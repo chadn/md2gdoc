@@ -823,6 +823,16 @@ class Footer(_WithDoc):
             self.assertEqual(self.lines(self.drive.docs["doc-1"])[0], FOOTER_MARK + "2026-10-30 10:02am UTC")
             self.assertEqual(self.lines(self.md.read_text(encoding="utf-8"))[0], FOOTER_MARK + "2026-10-30 10:02am UTC")
 
+    def test_a_list_item_appended_after_the_footer_joins_the_list_without_the_footers_blank(self):
+        self.md.write_text("# T\n\n- [ ] T-001 one\n- [ ] T-002 two\n", encoding="utf-8")
+        self.run_cmd("init", str(self.md))
+        self.md.write_text(self.md.read_text(encoding="utf-8") + "- [ ] T-003 appended by a tool\n", encoding="utf-8")
+        code, out, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual((code, err), (EXIT_OK, ""))
+        body, footer = split_footer(self.md.read_text(encoding="utf-8"))
+        self.assertEqual(body, "# T\n\n- [ ] T-001 one\n- [ ] T-002 two\n- [ ] T-003 appended by a tool\n")
+        self.assertIn("T-002 two\n- [ ] T-003 appended by a tool\n", self.drive.docs["doc-1"])
+
     def test_a_line_appended_after_the_footer_is_body_and_the_footer_moves_back_to_the_end(self):
         self.run_cmd("init", str(self.md))
         self.md.write_text(self.md.read_text(encoding="utf-8") + "- [ ] T-009 appended by a tool\n", encoding="utf-8")
@@ -830,7 +840,7 @@ class Footer(_WithDoc):
         self.assertEqual((code, err), (EXIT_OK, ""))
         text = self.md.read_text(encoding="utf-8")
         body, footer = split_footer(text)
-        self.assertTrue(body.endswith("- [ ] T-009 appended by a tool\n"))
+        self.assertTrue(body.endswith("word.\n\n- [ ] T-009 appended by a tool\n"))  # a list after a paragraph
         self.assertEqual(text, with_footer(body, footer))
         self.assertEqual(text.count(FOOTER_MARK), 1)
         self.assertEqual(self.drive.docs["doc-1"].count(FOOTER_MARK), 1)

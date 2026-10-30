@@ -493,6 +493,7 @@ def replay(base: str, new: str, target: str) -> str:
 # off, and the state file remembers.
 
 FOOTER_MARK = "md2gdoc sync last change: "
+_LIST_START = re.compile(r"^ {0,3}(?:[-*+]|\d{1,9}[.)])[ \t]")
 
 
 def split_footer(text: str) -> tuple[str, list[str] | None]:
@@ -500,14 +501,22 @@ def split_footer(text: str) -> tuple[str, list[str] | None]:
     is the last line starting with the mark whose next two non-blank lines are a path (a code span, or bare since a
     Doc may lose the span, then a file name with its dot or a folder's slash) and a link, wherever it sits; lines
     appended after it (a task line `chadkit task add` wrote) stay body, so the next write moves the footer back to the
-    end."""
+    end. The blank before the mark was the footer's own: when a list item is appended right after a list, it goes
+    with the footer, since a blank there makes the Doc's list loose (PT-036/syncs.out.txt); elsewhere it stays, a
+    paragraph followed by a list or a paragraph wanting one."""
     lines = text.rstrip("\n").split("\n")
     kept = [i for i, line in enumerate(lines) if line.strip()]
     for n in range(len(kept) - 3, -1, -1):
         first, path, link = (lines[i] for i in kept[n:n + 3])
         span = path.startswith("`") and path.endswith("`")
         if first.startswith(FOOTER_MARK) and (span or "." in path or "/" in path) and link.startswith("http"):
-            body = lines[:kept[n]] + lines[kept[n + 2] + 1:]
+            before, after = lines[:kept[n]], lines[kept[n + 2] + 1:]
+            if after and after[0].strip() and before and before[-1] == "":
+                last = next((line for line in reversed(before) if line.strip()), "")
+                if _LIST_START.match(last) and _LIST_START.match(after[0]):
+                    while before[-1] == "":
+                        before.pop()
+            body = before + after
             while body and body[-1] == "":
                 body.pop()
             while len(body) > 1 and body[-1] == "" and body[-2] == "":
