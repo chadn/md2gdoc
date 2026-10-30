@@ -1,0 +1,5 @@
+$ uv run --script chadkit/work/PT-036/structure.py   # right after the whole replace (structure) of 3:40pm
+non-paragraph element: ['sectionBreak']
+paragraphs: 78
+indentStart {'magnitude': 36, 'unit': 'PT'} on '\n'  (x35)
+indent check done

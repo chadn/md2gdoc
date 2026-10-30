@@ -1,0 +1,12 @@
+# Syncs of chadkit/tasks.md on 2026-10-30 after PT-034 landed, each result line as printed (the uv install lines
+# dropped); every one ran by hand from the repository root with `uv run --script md2gdoc.py sync chadkit/tasks.md`
+# while the resolved PT-031 line sat in the list. None fell back for `layout`.
+# 12:31pm, after `chadkit task complete PT-016` ticked its box:
+synced https://docs.google.com/document/d/<live-doc-id>/edit?usp=drivesdk by a whole replace (tick)
+# 3:3xpm, after `chadkit task add` appended PT-036 after the footer, which left a blank line before it (the sync's
+# converter_diff then showed the Doc's export with a blank after every item: the import read the list as loose):
+synced https://docs.google.com/document/d/<live-doc-id>/edit?usp=drivesdk by a whole replace (blank)
+# after the blank line was removed by hand, so the list was tight again:
+synced https://docs.google.com/document/d/<live-doc-id>/edit?usp=drivesdk by a whole replace (structure)
+# after the PT-036 line was reworded on the gate's finding:
+synced https://docs.google.com/document/d/<live-doc-id>/edit?usp=drivesdk by a whole replace (structure)
