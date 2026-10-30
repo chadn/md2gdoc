@@ -1317,6 +1317,12 @@ class Plan(unittest.TestCase):
                 self.plan(None, (old, new))
             self.assertEqual(e.exception.args, (why,), (old, new))
 
+    def test_a_new_resolved_line_beside_boxes_is_inserted_as_an_open_box(self):
+        line = "- [ ] T-002 Call the vendor (due 2026-10-24)\n"
+        reqs = self.plan(None, (line, line + "- [-] T-002b resolved before it was ever in the Doc\n"))  # PT-036
+        self.assertEqual(self.kinds(reqs)[0], "insertText")
+        self.assertIn("T-002b resolved", reqs[0]["insertText"]["text"])
+
     def test_a_doc_that_does_not_match_its_export_falls_back(self):
         with self.assertRaises(Fallback) as e:
             plan_edits(self.doc, self.old.replace("Call the vendor", "Ring the vendor"), self.old)
@@ -1446,6 +1452,31 @@ class Writes(_WithDoc):
 
     def edit_local(self, old, new):
         self.md.write_text(self.md.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+
+    def pushed(self, command="push"):
+        code, out, err = self.run_cmd(command, str(self.md), "--json")
+        self.assertEqual(err, "")
+        return code, json.loads(out)
+
+    def test_a_resolved_line_is_an_open_box_to_the_edit_path(self):
+        # the push that resolves a task: the Doc keeps its open box, the file its [-] (PT-036)
+        self.edit_local("- [ ] T-002", "- [-] T-002")
+        code, obj = self.pushed()
+        self.assertEqual((code, obj["write"]), (EXIT_OK, "edits"), obj)
+        self.assertIn("- [ ] T-002 Call the vendor", self.drive.docs["doc-1"])
+        self.assertIn("-- [-] T-002", obj["converter_diff"])  # the export answers [ ]; `pull --force` would reopen it
+        self.assertIn("- [-] T-002", json.loads(state_path(self.md).read_text(encoding="utf-8"))["local"])
+        # an edit of the resolved line's text, and an edit elsewhere with the line present: edits, not a replace
+        self.edit_local("Call the vendor", "Phone the vendor")
+        code, obj = self.pushed()
+        self.assertEqual((code, obj["write"]), (EXIT_OK, "edits"), obj)
+        self.assertIn("- [ ] T-002 Phone the vendor", self.drive.docs["doc-1"])
+        self.edit_local("T-001 ", "T-001 Renamed ")
+        code, obj = self.pushed()
+        self.assertEqual((code, obj["write"]), (EXIT_OK, "edits"), obj)
+        code, obj = self.pushed("sync")
+        self.assertEqual((code, obj["reason"]), (EXIT_OK, "in_sync"))
+        self.assertIn("- [-] T-002 Phone the vendor", self.md.read_text(encoding="utf-8"))
 
     def test_a_text_edit_is_pushed_as_edits_and_the_doc_reads_back_the_same(self):
         self.drive.comment_in_ui("doc-1", "vendor", "which one?")

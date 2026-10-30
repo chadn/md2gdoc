@@ -573,7 +573,7 @@ def footer_for(want: bool, *present: list[str] | None, md: Path, link: str, fres
 # it cannot, and carries the comments over a replace. The rules are measured in chadkit/work/PT-009.md.
 
 _HEADING_LINE = re.compile(r"^(#{1,6}) (.+)$")
-_ITEM_LINE = re.compile(r"^((?:    )*)([-*+]|\d+[.)]) (?:\[([ xX])\] )?(.*)$")
+_ITEM_LINE = re.compile(r"^((?:    )*)([-*+]|\d+[.)]) (?:\[([ xX-])\] )?(.*)$")  # `[-]`: resolved, an open box
 _INTRAWORD = re.compile(r"\w")
 _HOLD = re.compile(r"&#?\w+;|<[\w/!]|!\[")  # an entity, a tag or autolink, an image: not written by the edit path
 _RESET = "bold,italic,strikethrough,underline,weightedFontFamily,foregroundColor,backgroundColor,link"
@@ -667,7 +667,7 @@ class Line:
             self.kind, self.heading, body = "heading", len(m.group(1)), m.group(2)
         elif m := _ITEM_LINE.match(text):
             self.kind, self.level, body = "item", len(m.group(1)) // 4, m.group(4)
-            self.marker, self.state = m.group(2), (m.group(3) or "").lower()
+            self.marker, self.state = m.group(2), (m.group(3) or "").lower().replace("-", " ")  # as the import
             self.list = "box" if m.group(3) is not None else "ordered" if m.group(2)[0].isdigit() else "bullet"
             if self.list == "ordered":
                 self.marker = m.group(2)[-1]  # the Doc numbers the items itself; only `.` against `)` matters

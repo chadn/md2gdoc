@@ -26,3 +26,14 @@ for el in doc["body"]["content"]:
         text = "".join(e.get("textRun", {}).get("content", "") for e in p["elements"])
         print(f"indentStart {p['paragraphStyle']['indentStart']} on {text[:60]!r}")
 print("indent check done")
+prev = None
+places = []
+for el in doc["body"]["content"]:
+    p = el.get("paragraph")
+    if not p:
+        continue
+    text = "".join(e.get("textRun", {}).get("content", "") for e in p["elements"])
+    if not p.get("bullet") and p.get("paragraphStyle", {}).get("indentStart", {}).get("magnitude") and text == "\n":
+        places.append(prev[:14] if prev else "<start>")
+    prev = text
+print("each indented empty paragraph follows:", ", ".join(repr(x) for x in places))

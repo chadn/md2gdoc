@@ -1,5 +1,13 @@
-$ uv run --script chadkit/work/PT-036/structure.py   # right after the whole replace (structure) of 3:40pm
+$ uv run --script chadkit/work/PT-036/structure.py   # first read, right after the second `structure` replace in syncs.out.txt
 non-paragraph element: ['sectionBreak']
 paragraphs: 78
 indentStart {'magnitude': 36, 'unit': 'PT'} on '\n'  (x35)
 indent check done
+
+$ uv run --script chadkit/work/PT-036/structure.py   # second read, the probe extended to show the places, 38 task lines by then
+# the identical indentStart lines are collapsed by `uniq -c` into one with their count, in both reads
+non-paragraph element: ['sectionBreak']
+paragraphs: 82
+indentStart {'magnitude': 36, 'unit': 'PT'} on '\n'  (x37)
+indent check done
+each indented empty paragraph follows: 'PT-001 [#spike', 'PT-002 [PG-01,', 'PT-003 [PG-02]', 'PT-004 [PG-01,', 'PT-005 [PG-04,', 'PT-006 [PG-01,', 'PT-007 [PG-01,', 'PT-008 [PG-01,', 'PT-009 [PG-01,', 'PT-010 [PG-03]', 'PT-011 [PG-03,', 'PT-012 [PG-04,', 'PT-013 [PG-04]', 'PT-014 [PG-02]', 'PT-015 [PG-03,', 'PT-016 [PG-02]', 'PT-017 [PG-02]', 'PT-018 [PG-01]', 'PT-019 [PG-02,', 'PT-020 [PG-02]', 'PT-021 [PG-02,', 'PT-022 [PG-02,', 'PT-023 [PG-04]', 'PT-024 [PG-04]', 'PT-025 [PG-02]', 'PT-026 [PG-02,', 'PT-027 [PG-02,', 'PT-028 [PG-01]', 'PT-029 [PG-01]', 'PT-030 [PG-02,', 'PT-031 [PG-02,', 'PT-032 [PG-03,', 'PT-033 [PG-03]', 'PT-034 [PG-01,', 'PT-035 [PG-04]', 'PT-036 [PG-01]', 'PT-037 [PG-01]'
