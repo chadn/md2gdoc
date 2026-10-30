@@ -32,12 +32,12 @@
 - [x] PT-030 [PG-02,PG-01] Dogfood before another repository adopts: this repository's task list syncs through the docs/agents.md hooks in real sessions for a week; what the runs show goes to chadkit/work/PT-030.md, and agents.md is corrected where a run disagrees with it. Completed: 2026-10-30
 - [-] PT-031 [PG-02,PG-01] A footer at the end of both the file and the Doc naming the other side, kept current by every sync, with a CLI option to leave it out. Shape and open points in chadkit/work/PT-031.md. Resolved: 2026-10-30 duplicate of PT-034
 - [x] PT-032 [PG-03,PG-04] Adopt the shared documentation gate by reference: the config names it, the local gate file gains a Documentation heading, the next prose change is the first run. Mechanism in chadkit/work/PT-032.md. Completed: 2026-10-28
-- [ ] PT-033 [PG-03] [#qa-gate] Take user-ck's fixed block of the linked-references check into scripts/gate-checks.sh: the failure guard this copy lacks, the leading dots of a relative reference kept, a reference-style link not reported; the defects are PLR-20261028-01.
+- [x] PT-033 [PG-03] [#qa-gate] Take user-ck's fixed block of the linked-references check into scripts/gate-checks.sh: the failure guard this copy lacks, the leading dots of a relative reference kept, a reference-style link not reported; the defects are PLR-20261028-01. Completed: 2026-10-30
 - [x] PT-034 [PG-01,PG-04,PG-02] On a Doc-only change, sync and pull put the Doc's changes into the file instead of the export over it, so an HTML comment survives; plus PT-031's footer on both sides, with an option to leave it out. Mechanism in chadkit/work/PT-034.md. Completed: 2026-10-30
 - [x] PT-035 [PG-04] Unescape `\+`, `\~` and a `\)` after digits that the export adds and the normalizer leaves in the file today; a fixture pins them, with a `\(` and `\)` the file holds (the import returns them plain) and a line-start `\+` that stops a bullet. Completed: 2026-10-30
 - [ ] PT-036 [PG-01] [needs:PT-034] A push whose hunk holds a resolved line, `- [-]`, the push that resolves a task or edits a resolved line's text, edits the Doc in place instead of the whole replace (`layout`) it takes today. Cause and shape in chadkit/work/PT-036.md.
 
-md2gdoc sync last change: 2026-10-30 03:38pm PDT
+md2gdoc sync last change: 2026-10-30 03:45pm PDT
 
 `chadkit/tasks.md`
 

@@ -10,9 +10,9 @@
 #            lines and the evidence folders under chadkit/work/ excepted) and no em dash;
 #            and linked references: an added line of a .md file that names a tracked
 #            file or folder, in backticks or not, links to it (the log, the task lines,
-#            fenced blocks and the evidence folders excepted); and evidence citations: every
-#            fixture docs/features.md cites exists under tests/fixtures/ and each tested row of
-#            its converter table cites a fixture pair. Prints the session id the t_qa record and the
+#            fenced blocks and the evidence folders excepted; a check that cannot run fails); and
+#            evidence citations: every fixture docs/features.md cites exists under tests/fixtures/ and each
+#            tested row of its converter table cites a fixture pair. Prints the session id the t_qa record and the
 #            Session: trailer carry.
 # REQUIRES:  The chadkit CLI, git, python3. Run from anywhere inside the repository.
 # CHANGES:   Nothing. Reads the tree and the git index only.
@@ -117,15 +117,17 @@ fi
 
 # Linked references: an added line of a .md file that names a file or folder of the repository links to it. A
 # reference is a run of path characters that, taken from the repository root or from the file's own folder, names
-# a tracked path (the index included), inside backticks or not; the text and target of a markdown link and a
-# reference-link definition are not references. The log, the task lines, lines inside a fenced block and a work
-# folder's evidence files are exempt.
+# a tracked path (the index included), inside backticks or not; the text and target of a markdown link, the text
+# of a full or collapsed reference link and a reference-link definition are not references. The log, the task lines,
+# lines inside a fenced block and a work folder's evidence files are exempt. A reference keeps its leading dots, so
+# a relative one is resolved from the file's folder; a check that cannot run fails the script (PLR-20261028-01,
+# the block as user-ck fixed it).
 unlinked=$( git diff -U0 "$since" 2>/dev/null | python3 -c '
 import posixpath, re, subprocess, sys
 tracked = set(subprocess.run(["git", "ls-files"], capture_output=True, text=True).stdout.split("\n")) - {""}
 folders = {p[: i + 1] for p in tracked for i, ch in enumerate(p) if ch == "/"}
 exempt = re.compile(r"^chadkit/(log|tasks)\.md$|^chadkit/work/[^/]+/")
-link = re.compile(r"!?\[[^\]]*\]\([^)]*\)|<https?://[^>]*>")
+link = re.compile(r"!?\[[^\]]*\]\([^)]*\)|\[[^\]]*\]\[[^\]]*\]|<https?://[^>]*>")
 definition = re.compile(r"^[ \t]*\[[^\]]+\]:[ \t]*\S+")
 token = re.compile(r"[A-Za-z0-9_./-]+")
 fence = re.compile(r"^[ \t]*(`{3,}|~{3,})")
@@ -157,13 +159,13 @@ for raw in sys.stdin:
         continue
     folder = path.rsplit("/", 1)[0] + "/" if "/" in path else ""
     for t in token.findall(link.sub(" ", definition.sub(" ", line[1:]))):
-        t = t.strip(".,:;")
+        t = t.rstrip(".,:;")
         if not re.search(r"[A-Za-z]", t):
             continue
         here = posixpath.normpath(folder + t) + ("/" if t.endswith("/") else "")
         if t in tracked or t in folders or here in tracked or here in folders:
             print(f"{path}:{n}: {t} is not a link")
-' | sort -u)
+' | sort -u) || { echo "gate: the linked-references check could not run"; status=1; }
 if [ -n "$unlinked" ]; then
     echo "== linked references: added lines name a file or folder without linking to it"
     printf '%s\n' "$unlinked"

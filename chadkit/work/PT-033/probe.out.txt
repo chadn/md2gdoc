@@ -1,0 +1,42 @@
+# PT-033 probe runs, 2026-10-30. Expected: the relative reference and the control reported, the reference-style
+# link not, status 1 on the crash. The `from` paths of the first two runs are annotated by hand: the before copy
+# was `git show fc8aaab:scripts/gate-checks.sh` written to a scratch file, the shared copy a checkout of
+# user-ck@87a215a.
+
+$ bash chadkit/work/PT-033/probe.sh scripts/gate-checks.sh   # before, at fc8aaab
+block:       44 lines from scripts/gate-checks.sh (fc8aaab)
+== the three added lines
+reported:
+  docs/a.md:5: scripts/x.sh is not a link
+  docs/a.md:6: scripts/x.sh is not a link
+status: 0
+== the python crashes (a python3 shim that exits 2)
+python3: boom
+reported: ''
+status: 0
+
+$ bash chadkit/work/PT-033/probe.sh ~/src/user-ck/scripts/gate-checks.sh   # the shared copy, user-ck@87a215a
+block:       44 lines from ~/src/user-ck/scripts/gate-checks.sh
+== the three added lines
+reported:
+  docs/a.md:4: ../chadkit/work/PT-006.md is not a link
+  docs/a.md:6: scripts/x.sh is not a link
+status: 0
+== the python crashes (a python3 shim that exits 2)
+python3: boom
+gate: the linked-references check could not run
+reported: ''
+status: 1
+
+$ bash chadkit/work/PT-033/probe.sh scripts/gate-checks.sh   # after
+block:       44 lines from scripts/gate-checks.sh
+== the three added lines
+reported:
+  docs/a.md:4: ../chadkit/work/PT-006.md is not a link
+  docs/a.md:6: scripts/x.sh is not a link
+status: 0
+== the python crashes (a python3 shim that exits 2)
+python3: boom
+gate: the linked-references check could not run
+reported: ''
+status: 1
