@@ -690,8 +690,9 @@ class Para:
             if "textRun" not in e:
                 raise Fallback("structure")
             r = e["textRun"]
-            if r.get("suggestedInsertionIds") or r.get("suggestedDeletionIds"):
-                raise Fallback("suggestion")
+            if any(key.startswith("suggested") and value for key, value in r.items()):  # a style change too
+                raise Fallback("suggestion")  # behind push's refusal (PT-029): reached only when a suggestion
+                # lands between the count's read and this one; with no Docs API the read above fails first
             runs.append(r["content"])
         self.plain = "".join(runs)[:-1]
         if "\u000b" in self.plain:
@@ -1051,9 +1052,10 @@ commands:
                  its own shape and its HTML comments away from the changed lines; refused when FILE changed
                  since the last sync; --force writes the Doc's text as it is, changed or not; refused while
                  the Doc holds a pending suggestion, which
-                 the export cannot tell from the text (sync and init --doc refuse it too; a dry run of init
-                 makes no call)
-  push FILE      write FILE's changes to the Doc; refused when the Doc changed since the last sync. Changed
+                 the export cannot tell from the text (push, sync and init --doc refuse it too; a dry run of
+                 init makes no call)
+  push FILE      write FILE's changes to the Doc; refused when the Doc changed since the last sync, or while
+                 it holds a pending suggestion, which a whole replace would drop. Changed
                  lines are edited in place through the Docs API, so comments and formatting elsewhere stay;
                  a diff that ticks a box, nests a list, or touches a table, code, an image or a rule replaces
                  the whole Doc, and the comments are written again at their text, by you, naming each author
@@ -1104,8 +1106,8 @@ exit codes:
   0  done            1  usage, setup, or Google error
   2  conflict: both sides changed one line (sync), or FILE still holds conflict markers (sync, push)
   3  refused: push when the Doc changed since the last sync, pull when FILE did (sync, or pull --force);
-     sync when the Doc changed between its export and its push (run it again); pull, sync and init --doc
-     while the Doc holds a pending suggestion (accept or reject it in the Doc)
+     sync when the Doc changed between its export and its push (run it again); pull, push, sync and
+     init --doc while the Doc holds a pending suggestion (accept or reject it in the Doc)
 """
 
 
@@ -1351,8 +1353,9 @@ NO_RIGHT = "this profile's access to the Doc shows none (Google refused the view
 
 
 def suggestions_held(args, out: dict, d, doc_id: str, verb: str) -> int | None:
-    """Before `pull`, `sync` or `init --doc` writes the Doc's export: how many suggestions are pending in it, through
-    the Docs API, since the export cannot tell one from the text. With any, the exit code the command returns, after
+    """Before `pull`, `sync` or `init --doc` writes the Doc's export, and before `push` writes the Doc: how many
+    suggestions are pending in it, through the Docs API, since the export cannot tell one from the text and a whole
+    replace would drop them. With any, the exit code the command returns, after
     the refusal is printed; else None, with `out["suggestions"]` the count, or null and a warning when the Doc
     cannot be read that way: the Docs API not enabled, or a profile that may only view the Doc, to which Google
     refuses the view that shows suggestions (403, per the SuggestionsViewMode reference; not measured)."""
@@ -1365,7 +1368,8 @@ def suggestions_held(args, out: dict, d, doc_id: str, verb: str) -> int | None:
             reason = NO_RIGHT
         else:
             raise
-        out["suggestions"], out["warnings"] = None, [UNCHECKED.format(reason)]
+        dropped = "; a whole replace drops any" if verb == "push" else ""
+        out["suggestions"], out["warnings"] = None, [UNCHECKED.format(reason) + dropped]
         return None
     out["suggestions"] = held
     if not held:
@@ -1421,6 +1425,8 @@ def cmd_push(args, drive) -> int:
         return _finish(args, out, EXIT_OK, "nothing_to_push", pushed=False,
                        lines=[f"nothing to push: {md} matches the last sync"])
     d = drive(args.account, args.scope)
+    if (code := suggestions_held(args, out, d, state["doc_id"], "push")) is not None:
+        return code  # a push with a change would replace the whole Doc and drop the suggestion (PT-029)
     # The guard exports and compares every time: a matching Drive version is not proof (design.md, item 2).
     doc_full = normalize(d.export(state["doc_id"]), text)
     theirs, doc_footer = split_footer(doc_full)

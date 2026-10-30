@@ -1,0 +1,22 @@
+$ setup.py
+live.md written from the export (7 lines), state at version 11, pending suggestions 2
+
+$ md2gdoc push live.md --dry-run
+push refused: the Doc holds 2 pending suggestions, which its export cannot tell from its text; accept or reject them in the Doc, then run again
+exit 3
+
+$ md2gdoc push live.md
+push refused: the Doc holds 2 pending suggestions, which its export cannot tell from its text; accept or reject them in the Doc, then run again
+exit 3
+
+$ md2gdoc push live.md --json
+{"command": "push", "file": "live.md", "dry_run": false, "doc_id": "<live-doc-id>", "link": "https://docs.google.com/document/d/<live-doc-id>/edit", "suggestions": 2, "exit": 3, "reason": "refused_suggestions", "message": "push refused: the Doc holds 2 pending suggestions, which its export cannot tell from its text; accept or reject them in the Doc, then run again"}
+exit 3
+
+$ md2gdoc status live.md
+live.md: changed since the last sync
+Doc https://docs.google.com/document/d/<live-doc-id>/edit: unchanged (version 11 -> 11)
+exit 0
+
+$ setup.py check
+Doc version 11, pending suggestions 2

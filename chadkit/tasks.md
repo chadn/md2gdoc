@@ -28,7 +28,7 @@
 - [x] PT-026 [PG-02,PG-01] [needs:PT-007] Add `--json` on every command for agents (status, diffs, exit reasons as one object) and a documented Claude Code hook recipe in docs/, not code in the script; PD-002. Completed: 2026-10-22
 - [x] PT-027 [PG-02,PG-04] [#qa-gate] Reword the goals after PD-002: PG-02 for anyone who downloads the one file on any desktop instead of a project that takes it; PG-04 for the most popular markdown features, no dialect named; the gate's PG-02 beneficiary follows. Completed: 2026-10-22
 - [x] PT-028 [PG-01] Address `pull` and `sync` reading a pending suggestion in the Doc as accepted text: warn or stop before the file is written; PT-009.md measured that two `documents.get` views differ for an inserted suggestion and the markdown export has no such view. Completed: 2026-10-27
-- [ ] PT-029 [PG-01] Stop `push` while the Doc holds a pending suggestion, instead of the whole replace that drops it; the edit path's `suggestion` check misses a style-change suggestion (PT-028/live.out.txt, the style-change run, against `Para` in md2gdoc.py).
+- [x] PT-029 [PG-01] Stop `push` while the Doc holds a pending suggestion, instead of the whole replace that drops it; the edit path's `suggestion` check misses a style-change suggestion (PT-028/live.out.txt, the style-change run, against `Para` in md2gdoc.py). Completed: 2026-10-30
 - [x] PT-030 [PG-02,PG-01] Dogfood before another repository adopts: this repository's task list syncs through the docs/agents.md hooks in real sessions for a week; what the runs show goes to chadkit/work/PT-030.md, and agents.md is corrected where a run disagrees with it. Completed: 2026-10-30
 - [-] PT-031 [PG-02,PG-01] A footer at the end of both the file and the Doc naming the other side, kept current by every sync, with a CLI option to leave it out. Shape and open points in chadkit/work/PT-031.md. Resolved: 2026-10-30 duplicate of PT-034
 - [x] PT-032 [PG-03,PG-04] Adopt the shared documentation gate by reference: the config names it, the local gate file gains a Documentation heading, the next prose change is the first run. Mechanism in chadkit/work/PT-032.md. Completed: 2026-10-28
@@ -37,7 +37,7 @@
 - [x] PT-035 [PG-04] Unescape `\+`, `\~` and a `\)` after digits that the export adds and the normalizer leaves in the file today; a fixture pins them, with a `\(` and `\)` the file holds (the import returns them plain) and a line-start `\+` that stops a bullet. Completed: 2026-10-30
 - [ ] PT-036 [PG-01] [needs:PT-034] A push whose hunk holds a resolved line, `- [-]`, the push that resolves a task or edits a resolved line's text, edits the Doc in place instead of the whole replace (`layout`) it takes today. Cause and shape in chadkit/work/PT-036.md.
 
-md2gdoc sync last change: 2026-10-30 03:45pm PDT
+md2gdoc sync last change: 2026-10-30 03:52pm PDT
 
 `chadkit/tasks.md`
 

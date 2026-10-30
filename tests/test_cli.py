@@ -414,6 +414,28 @@ class Commands(_WithDoc):
         state = json.loads(state_path(self.md).read_text(encoding="utf-8"))
         self.assertEqual((state["version"], state["snapshot"]), (6, normalize(self.md.read_text(encoding="utf-8"))))
 
+    def test_push_is_refused_while_the_doc_holds_a_pending_suggestion(self):
+        self.run_cmd("init", str(self.md))
+        text = self.md.read_text(encoding="utf-8").replace("- [ ] T-001", "- [x] T-001")
+        self.md.write_text(text, encoding="utf-8")
+        self.drive.suggest_in_ui("doc-1", "Call the vendor", "Call the vendor SUGGESTED")
+        before = self.drive.docs["doc-1"]
+        for argv in (("push", str(self.md)), ("push", str(self.md), "--dry-run")):
+            code, out, err = self.run_cmd(*argv)
+            self.assertEqual((code, out), (EXIT_MOVED, ""))
+            self.assertEqual(err.rstrip("\n"), "push refused: the Doc holds 1 pending suggestion, which its export "
+                             "cannot tell from its text; accept or reject it in the Doc, then run again")
+        self.assertEqual(self.drive.docs["doc-1"], before)
+        self.assertFalse({"update", "batch_update"} & set(self.drive.calls))
+        code, out, err = self.run_cmd("push", str(self.md), "--json")
+        obj = json.loads(out)
+        self.assertEqual((code, err, obj["reason"], obj["suggestions"]), (EXIT_MOVED, "", "refused_suggestions", 1))
+        self.assertNotIn("pushed", obj)
+        self.drive.suggestions.clear()  # rejected in the Doc
+        self.drive.edit_in_ui("doc-1", "Call the vendor SUGGESTED", "Call the vendor")
+        code, _, err = self.run_cmd("push", str(self.md))
+        self.assertEqual((code, err), (EXIT_OK, ""))
+
     def test_push_is_refused_when_the_doc_moved(self):
         self.run_cmd("init", str(self.md))
         self.md.write_text(self.md.read_text(encoding="utf-8").replace("- [ ] T-001", "- [x] T-001"), encoding="utf-8")
@@ -1175,6 +1197,15 @@ class Plan(unittest.TestCase):
         self.assertEqual(reqs[2]["updateTextStyle"]["range"], {"startIndex": 140, "endIndex": 140 + 39})
         self.assertEqual(len(reqs), 3)
 
+    def test_a_style_change_suggestion_on_a_run_falls_back_like_an_insertion(self):
+        doc = json.loads(json.dumps(self.doc))  # a suggestion that landed between push's count and this read (PT-029)
+        run = next(el["paragraph"]["elements"][0]["textRun"] for el in doc["body"]["content"]
+                   if "paragraph" in el and "Call the vendor" in el["paragraph"]["elements"][0]["textRun"]["content"])
+        run["suggestedTextStyleChanges"] = {"suggest.1": {"textStyle": {"bold": True}}}
+        with self.assertRaises(Fallback) as e:
+            plan_edits(doc, self.old, self.old.replace("## Notes", "## Remarks"))
+        self.assertEqual(e.exception.args, ("suggestion",))
+
     def test_a_styled_line_edit_sets_every_span_again(self):
         reqs = self.plan(None, ("T-003 Done item", "T-003 Finished item"))
         self.assertEqual(self.kinds(reqs), ["deleteContentRange", "insertText", "updateTextStyle", "updateTextStyle",
@@ -1423,7 +1454,7 @@ class Writes(_WithDoc):
         code, out, err = self.run_cmd("push", str(self.md))
         self.assertEqual((code, err), (EXIT_OK, ""))
         self.assertIn("pushed https://docs.google.com/document/d/doc-1/edit by 8 edits", out)
-        self.assertEqual(self.drive.calls, ["export", "get_doc", "batch_update", "export"])
+        self.assertEqual(self.drive.calls, ["get_doc", "export", "get_doc", "batch_update", "export"])  # count first
         self.assertIn("- [ ] T-002 Phone the vendor (due 2026-10-24)\n", self.drive.docs["doc-1"])
         self.assertIn("## Notes\n\nA new paragraph.\n\nPlain paragraph", self.drive.docs["doc-1"])
         self.assertEqual(self.drive.comments["doc-1"][0]["anchored"], "vendor")  # untouched: still anchored
@@ -1466,7 +1497,9 @@ class Writes(_WithDoc):
         code, out, err = self.run_cmd("push", str(self.md), "--json")
         result = json.loads(out)
         self.assertEqual((code, result["write"], result["why"]), (EXIT_OK, "replace", "docs_api"))
-        self.assertEqual(self.drive.calls, ["export", "get_doc", "update", "export"])
+        self.assertEqual(self.drive.calls, ["get_doc", "export", "get_doc", "update", "export"])
+        self.assertEqual(result["suggestions"], None)  # unchecked, and the warning says what that costs a push
+        self.assertTrue(result["warnings"][0].endswith("; a whole replace drops any"), result["warnings"])
 
     def test_write_doc_reports_edits_or_the_replace(self):
         text = (FIXTURES / "04-task-list.in.md").read_text(encoding="utf-8")

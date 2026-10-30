@@ -175,12 +175,13 @@ how far the current state has got; where the two differ, the end state wins and 
 - Push guard: before `files.update`, export and compare normalized text to the snapshot; abort (exit 3) if the content
   moved. The Drive `version` is stored and shown but never trusted alone, since a match is not proof ("What is not
   proven", item 2; PT-007 may let it skip the export once PT-018 reads the UI case). `pull` has the mirror guard on
-  the file, lifted by `--force`. Before either reads the export, `pull`, `sync` and `init --doc` count the Doc's
+  the file, lifted by `--force`. Before reading the export, `pull`, `push`, `sync` and `init --doc` count the Doc's
   pending suggestions through the Docs API and stop while there are any (exit 3), since the export cannot tell a
-  suggestion from the text (PT-028); without the Docs API, or for a profile Google shows no suggestions to, they warn
-  and read on. Skip the push when the file's normalized text is what the last sync sent, so no empty revisions. Do not
-  use `revisionId` as the guard (see [similar.md](similar.md)); the edit path sends it as the batch's write control,
-  read seconds before, so a Doc that moved in between is refused.
+  suggestion from the text and a whole replace would drop them (PT-028, PT-029); without the Docs API, or for a
+  profile Google shows no suggestions to, they warn and go on, a push then replacing the Doc over any. Skip the push
+  when the file's normalized text is what the last sync sent, so no empty revisions. Do not use `revisionId` as the
+  guard (see [similar.md](similar.md)); the edit path sends it as the batch's write control, read seconds before,
+  so a Doc that moved in between is refused.
 - After a successful push, pull once more and store the new `version` and snapshot. In `sync` the guard is a
   second export right before the push, compared to the one the merge read: a Doc that changed meanwhile refuses the
   push with exit 3, and the merge already written to the file waits for the next run. The `version` is not
