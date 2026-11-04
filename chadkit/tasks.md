@@ -36,10 +36,10 @@
 - [x] PT-034 [PG-01,PG-04,PG-02] On a Doc-only change, sync and pull put the Doc's changes into the file instead of the export over it, so an HTML comment survives; plus PT-031's footer on both sides, with an option to leave it out. Mechanism in chadkit/work/PT-034.md. Completed: 2026-10-30
 - [x] PT-035 [PG-04] Unescape `\+`, `\~` and a `\)` after digits that the export adds and the normalizer leaves in the file today; a fixture pins them, with a `\(` and `\)` the file holds (the import returns them plain) and a line-start `\+` that stops a bullet. Completed: 2026-10-30
 - [x] PT-036 [PG-01] [needs:PT-034] A push whose hunk holds a resolved line, `- [-]`, the push that resolves a task or edits a resolved line's text, edits the Doc in place instead of the whole replace (`layout`) it took. Cause and shape in chadkit/work/PT-036.md. Completed: 2026-10-30
-- [ ] PT-037 [PG-01] Pushes of this repository's task list fall back with `structure` since 2026-10-30: the import leaves an indented empty paragraph after every item, which the export does not show. Evidence and shape in chadkit/work/PT-037.md.
+- [ ] PT-037 [PG-01] Pushes of this repository's task list take the whole replace (`structure`) since 2026-10-30: the import leaves an indented empty paragraph after every item, which the export does not show. Evidence and shape in chadkit/work/PT-037.md.
 - [ ] PT-038 [PG-03] [#qa-gate] The long-lines and em-dash pipelines in scripts/gate-checks.sh take the failure guard the linked-references check got in PT-033, so a failing awk fails the gate instead of passing silently (PLR-20261030-05).
 
-md2gdoc sync last change: 2026-10-30 04:12pm PDT
+md2gdoc sync last change: 2026-11-04 12:52pm PST
 
 `chadkit/tasks.md`
 

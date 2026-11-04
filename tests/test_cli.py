@@ -1153,7 +1153,7 @@ if __name__ == "__main__":
 
 
 class Inline(unittest.TestCase):
-    """`inline`: a line's plain text and spans from the syntax the edit path writes; anything else falls back."""
+    """`inline`: a line's plain text and spans from the syntax the edit path writes; the rest is a whole replace."""
 
     def test_plain_and_escapes(self):
         self.assertEqual(inline(r"T-001 [PG-003] a \- dash, a_snake_case word"),
@@ -1176,7 +1176,7 @@ class Inline(unittest.TestCase):
 
 class Plan(unittest.TestCase):
     """`plan_edits` against the `documents.get` of fixture 04's Doc, kept in `04-task-list.doc.json`: the requests a
-    diff becomes, and the diffs that must fall back to the whole replace."""
+    diff becomes, and the diffs that must take the whole replace."""
 
     def setUp(self):
         self.doc = json.loads((FIXTURES / "04-task-list.doc.json").read_text(encoding="utf-8"))

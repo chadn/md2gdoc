@@ -216,7 +216,7 @@ how far the current state has got; where the two differ, the end state wins and 
   inherits a bullet of its kind, a checkbox also fresh; deleted lines go in one range, the last through the newline
   before it. The batch carries `requiredRevisionId` from the read, so a Doc that moved in between is refused (exit
   3). The replace path reads the comments first (`documents.get` with comments), replaces, then re-inserts each at
-  its text, preferring the same offset of the paragraph that held it. The fallback reasons are the words under
+  its text, preferring the same offset of the paragraph that held it. The replace's reasons are the words under
   "Whole-document replace" below; `--json` carries them ([agents.md](agents.md)). Measured on the fixtures' Docs
   and a live run, [chadkit/work/PT-009.md](../chadkit/work/PT-009.md), "The build".
 
@@ -268,7 +268,7 @@ d. The *docx carrier*: send a `.docx` through `files.update` instead of markdown
   content change aborts the push. `revisionId` is not stored at all; the edit path reads it and sends it back
   within one command (PT-009).
 - None of the three does checkboxes, so there is nothing to fork. Build, borrowing three pieces:
-  gdoc-sync `src/gdoc_sync/merge.py` (diff3 via `git merge-file` with pure-Python fallback, no Google deps),
+  gdoc-sync `src/gdoc_sync/merge.py` (diff3 via `git merge-file`, else pure-Python diff3, no Google deps),
   md-gdoc `src/md_gdoc/unescape.py` `clean()` (the escape list), gdoc `gdoc/api/drive.py` `update_doc_content`
   and `export_doc` (the two Drive calls with `fields="version"`).
 - Keep `drive.file`; all three take full Drive access, which is the main reason not to adopt any of them as is.
