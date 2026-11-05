@@ -180,6 +180,7 @@ class FakeDrive:
 
     def update(self, doc_id, markdown):
         self.calls.append("update")
+        self.sent = markdown  # the payload as given, before the fake import
         self.docs[doc_id] = self.imported(markdown)
         self.versions[doc_id] += 1
         self.revisions[doc_id] = self.revisions.get(doc_id, 0) + 1
@@ -1491,6 +1492,27 @@ class Writes(_WithDoc):
         self.assertEqual(self.drive.comments["doc-1"][0]["anchored"], "vendor")  # untouched: still anchored
         state = json.loads(state_path(self.md).read_text(encoding="utf-8"))
         self.assertEqual(state["snapshot"], state["local"])
+
+    def test_a_whole_replace_sends_the_files_form_so_a_loose_doc_list_ends_there(self):
+        # PT-037: Google exports a loose list with a blank after every item; a replace that sent the Doc's form
+        # imported the list loose again, so every later push was a replace (`structure`) for good
+        loose = re.sub(r"(- \[[^\n]*\n)(?=- \[)", r"\1\n", self.drive.docs["doc-1"])
+        self.assertGreater(loose.count("\n\n- ["), 2)
+        self.drive.docs["doc-1"] = loose
+        state = json.loads(state_path(self.md).read_text(encoding="utf-8"))
+        state["snapshot"] = normalize(loose)
+        state_path(self.md).write_text(json.dumps(state), encoding="utf-8")
+        self.edit_local("- [ ] T-002", "- [x] T-002")
+        self.edit_local("## Notes", "<!-- kept in the file -->\n\n## Notes")
+        code, obj = self.pushed("sync")
+        self.assertEqual((code, obj["write"]), (EXIT_OK, "replace"), obj)  # `blank`: the loose form around the tick
+        self.assertNotIn("<!--", self.drive.sent)  # the file's form goes through doc_view, as init sends it
+        self.assertEqual(self.drive.docs["doc-1"].count("\n\n- ["), 1)  # the file's one blank, before the list
+        self.assertIn("- [x] T-002", self.drive.docs["doc-1"])
+        state = json.loads(state_path(self.md).read_text(encoding="utf-8"))
+        self.assertEqual(state["snapshot"].count("\n\n- ["), 1)
+        self.assertNotIn("\n\n- [", self.md.read_text(encoding="utf-8").split("- [", 1)[1])
+        self.assertEqual(obj["converter_diff"], "")
 
     def test_a_tick_replaces_the_doc_and_carries_the_comments(self):
         self.drive.comment_in_ui("doc-1", "vendor", "which one?", author="Ann")

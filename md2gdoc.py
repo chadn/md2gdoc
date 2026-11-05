@@ -1010,9 +1010,12 @@ def pending_suggestions(doc: dict) -> set[str]:
     return ids
 
 
-def write_doc(d, doc_id: str, old_text: str, text: str) -> dict:
-    """Push `text` over a Doc whose normalized export is `old_text`: by edits when `plan_edits` can, else by the
-    whole replace with the comments carried over. Returns what `--json` and the prose report."""
+def write_doc(d, doc_id: str, old_text: str, text: str, file_text: str | None = None) -> dict:
+    """Push `text`, the Doc's form with the change carried onto it, over a Doc whose normalized export is `old_text`: by
+    edits when `plan_edits` can, else by the whole replace with the comments carried over. The replace sends
+    `file_text`, the file's form through `doc_view()` as `init` sends it, when given: the Doc's form may carry the
+    converter's own reshaping, a loose list's blank after every item, which sent back would keep the Doc in that shape
+    for good (PT-037). Returns what `--json` and the prose report."""
     try:
         doc = d.get_doc(doc_id)
         reqs = plan_edits(doc, old_text, normalize(text))
@@ -1026,7 +1029,7 @@ def write_doc(d, doc_id: str, old_text: str, text: str) -> dict:
         d.batch_update(doc_id, reqs, doc.get("revisionId"))
         return {"write": "edits", "requests": len(reqs)}
     comments = anchored_comments(d.get_doc(doc_id, comments=True)) if why != "docs_api" else []
-    d.update(doc_id, push_form(text))
+    d.update(doc_id, push_form(doc_view(file_text) if file_text is not None else text))
     return {"write": "replace", "why": why, **carry_comments(d, doc_id, comments)}
 
 
@@ -1438,7 +1441,8 @@ def cmd_push(args, drive) -> int:
         return _finish(args, out, EXIT_OK, "pushed", pushed=False, diff=changes, lines=[changes])
     new_doc = replay(doc_view(state["local"]), doc_view(local), theirs)
     footer = footer_for(want, md=md, link=state["link"], fresh=True)
-    return _write(args, out, md, with_footer(new_doc, footer), local, state, d, doc_full, "pushed")
+    return _write(args, out, md, with_footer(new_doc, footer), with_footer(local, footer), local, state, d, doc_full,
+                  "pushed")
 
 
 def cmd_status(args, drive) -> int:
@@ -1526,16 +1530,17 @@ def cmd_sync(args, drive) -> int:
     if normalize(d.export(state["doc_id"]), text) != doc_full:
         return _finish(args, out, EXIT_MOVED, "refused_doc_changed", pushed=False, errors=[
             "push refused: the Doc changed while syncing; run sync again"])
-    return _write(args, out, md, doc_text, merged, state, d, doc_full, "synced")
+    return _write(args, out, md, doc_text, file_text, merged, state, d, doc_full, "synced")
 
 
-def _write(args, out: dict, md: Path, doc_text: str, body: str, state: dict, d: Drive, old_doc: str,
-           verb: str) -> int:
+def _write(args, out: dict, md: Path, doc_text: str, file_text: str, body: str, state: dict, d: Drive,
+           old_doc: str, verb: str) -> int:
     """The write of push and sync: edits when the diff allows, else the whole replace with the comments carried,
     then the record; `old_doc` is the Doc's normalized export the guard just compared, footer and all, `doc_text`
-    what the Doc is to hold, and `body` the file's form the state keeps as `local`."""
+    what the Doc is to hold in its own form, `file_text` the same in the file's form, which the whole replace sends,
+    and `body` the file's form the state keeps as `local`."""
     try:
-        wrote = write_doc(d, state["doc_id"], old_doc, doc_text)
+        wrote = write_doc(d, state["doc_id"], old_doc, doc_text, file_text)
     except Exception as e:
         if "revision" not in str(e).lower():
             raise
@@ -1548,7 +1553,8 @@ def _write(args, out: dict, md: Path, doc_text: str, body: str, state: dict, d: 
             how += f", {len(wrote['unplaced'])} not placed (their text changed)"
     errors = [f"{len(wrote['unplaced'])} comments could not be carried; they stay in the Doc's comment list "
               f"without an anchor: {'; '.join(repr(t) for t in wrote['unplaced'])}"] if wrote.get("unplaced") else []
-    return _record(args, out, md, body, split_footer(doc_text)[0], state, d, verb, how, errors, **wrote)
+    sent = doc_view(file_text) if wrote["write"] == "replace" else doc_text
+    return _record(args, out, md, body, split_footer(sent)[0], state, d, verb, how, errors, **wrote)
 
 
 def _record(args, out: dict, md: Path, body: str, sent: str, state: dict, d: Drive, verb: str, how: str = "",

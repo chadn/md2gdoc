@@ -1,0 +1,10 @@
+live doc: paragraphs 88 bullets 41 indented-empty 40 lists 1
+live doc: NORMAL_TEXT {'spaceAbove': {'unit': 'PT'}, 'spaceBelow': {'unit': 'PT'}}; first list level0 {glyph 'GLYPH_TYPE_UNSPECIFIED', indentStart {'magnitude': 36, 'unit': 'PT'}, indentFirstLine {'magnitude': 18, 'unit': 'PT'}}
+fresh, tight: paragraphs 3 bullets 3 indented-empty 0 lists 1
+fresh, tight: NORMAL_TEXT {'spaceAbove': {'unit': 'PT'}, 'spaceBelow': {'unit': 'PT'}}; first list level0 {glyph 'GLYPH_TYPE_UNSPECIFIED', indentStart {'magnitude': 36, 'unit': 'PT'}, indentFirstLine {'magnitude': 18, 'unit': 'PT'}}
+then loose: paragraphs 5 bullets 3 indented-empty 2 lists 1
+then loose: NORMAL_TEXT {'spaceAbove': {'unit': 'PT'}, 'spaceBelow': {'unit': 'PT'}}; first list level0 {glyph 'GLYPH_TYPE_UNSPECIFIED', indentStart {'magnitude': 36, 'unit': 'PT'}, indentFirstLine {'magnitude': 18, 'unit': 'PT'}}
+then tight again: paragraphs 3 bullets 3 indented-empty 0 lists 1
+then tight again: NORMAL_TEXT {'spaceAbove': {'unit': 'PT'}, 'spaceBelow': {'unit': 'PT'}}; first list level0 {glyph 'GLYPH_TYPE_UNSPECIFIED', indentStart {'magnitude': 36, 'unit': 'PT'}, indentFirstLine {'magnitude': 18, 'unit': 'PT'}}
+then heading+tight: paragraphs 6 bullets 3 indented-empty 0 lists 1
+scratch doc trashed

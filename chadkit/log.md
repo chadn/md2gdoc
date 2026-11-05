@@ -345,3 +345,10 @@
 - Related: PT-038,PT-033,PG-03,PG-05
 - Tags: #qa-gate
 
+### PLR-20261104-05 t_qa [PG-01,PT-041,PG-04,PT-037,PT-036,PT-034,PG-05] Full gate on PT-037, the whole replace sends the file's form, so the task list's Doc is tight again and the edit path returns
+
+- Date: 2026-11-04
+- Summary: judge 9 (1 medium-high, 3 medium, 3 low, 2 notes; 7 applied, 1 answered), second pass 1 residual answered, 0 refuted; one agent holding both roles, qa-gate-reviewer on claude-fable-5-1 (correctness focus with documentation questions; tokens per the dispatching tool 98,699 first pass), full tier (gate paths README.md, docs/features.md; diff over 100 lines); gate user-ck@main; session afc5dd9a-1d1b-4a6d-8541-d875b5430374. Double-loop: the right thing, the cause measured (a fresh import of the file's text is clean, a loose list imports as the indented empty paragraphs, the snapshot was loose while the file was tight, the sync sending the Doc's form back on every replace closed the loop on 2026-10-30); done right after the passes: the replace sent the file's form without doc_view, so a whole-line HTML comment would have gone to Google and shown in converter_diff on every replace (fixed, pinned by a payload assertion the fake Drive now allows), features.md's resolved-line row was stale and silent on the per-replace report, the done-when had been deleted rather than answered (restored; run 4, the sync after task mod, edited in place by 6 edits), the transcript's hand assembly unsaid, the task citing PG-01 alone. Answered: PT-041's task line names what the check scanned, chadkit/workflows included, not what the commit touched; its wording now says scanning. Validation, PG-01 92, PG-04 90; Consistency 82. Score 77, 88.
+- Related: PT-037,PT-036,PT-034,PT-041,PG-01,PG-04,PG-05
+- Tags: #qa-gate
+

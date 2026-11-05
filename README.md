@@ -55,8 +55,8 @@ kept and the footer moves back to the end.
 
 A sync keeps the file's own text where the Doc did not change it: the Doc's changes are carried onto the file, so an
 HTML comment, which the Doc cannot hold, and the file's own line breaks and blank lines stay, except in the lines
-right around a change, which take the Doc's shape; a change made in the file is carried onto the Doc the same way.
-`pull --force` writes the Doc's text as it is.
+right around a change, which take the Doc's shape; a change made in the file is carried onto the Doc the same way, and a
+whole replace sends the file's text, so the Doc takes the file's shape. `pull --force` writes the Doc's text as it is.
 
 A conflict, the same line changed differently on both sides, is written to the file between `<<<<<<< api-edited`
 (the file's version) and `>>>>>>> hand-edited` (the Doc's); nothing is pushed, and `sync` and `push` exit 2 until it

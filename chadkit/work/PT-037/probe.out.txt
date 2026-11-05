@@ -1,0 +1,14 @@
+scratch doc 1RT7dV...
+full as synced                 paragraphs  48 bullets  41 indented-empty   0  after: []
+no footer                      paragraphs  42 bullets  41 indented-empty   0  after: []
+no resolved line               paragraphs  41 bullets  40 indented-empty   0  after: []
+no backslashes                 paragraphs  42 bullets  41 indented-empty   0  after: []
+items only                     paragraphs  41 bullets  41 indented-empty   0  after: []
+first 3 items                  paragraphs   3 bullets   3 indented-empty   0  after: []
+3 short boxes                  paragraphs   3 bullets   3 indented-empty   0  after: []
+3 short boxes, one resolved    paragraphs   3 bullets   3 indented-empty   0  after: []
+3 short, brackets              paragraphs   3 bullets   3 indented-empty   0  after: []
+3 short, one long              paragraphs   3 bullets   3 indented-empty   0  after: []
+3 short, backticks             paragraphs   3 bullets   3 indented-empty   0  after: []
+heading, para, 3 boxes         paragraphs   6 bullets   3 indented-empty   0  after: []
+scratch doc trashed

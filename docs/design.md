@@ -154,10 +154,10 @@ how far the current state has got; where the two differ, the end state wins and 
   that side's shape; a comment the hunk spans is kept after the hunk's lines, between blank lines. A Doc-only change
   thus leaves the file's form and its comments; a file-only change pushes nothing but the file's hunks, carried
   through `doc_view()`, the file's form without the comments, which would otherwise go to the Doc as paragraphs
-  (`init` sends `doc_view()` whole). Pinned by fixture 15 (what the converter rewrites), the `Forms` and `FileSide`
-  tests (what the file keeps) and the live run in [chadkit/work/PT-034/](../chadkit/work/PT-034/), whose paragraph
-  probe shows the import puts an empty paragraph before a list that follows a paragraph, so the export's blank line
-  there is a paragraph the edit path can map.
+  (`init` and the whole replace send `doc_view()` whole). Pinned by fixture 15 (what the converter rewrites), the
+  `Forms` and `FileSide` tests (what the file keeps) and the live run in
+  [chadkit/work/PT-034/](../chadkit/work/PT-034/), whose paragraph probe shows the import puts an empty paragraph before
+  a list that follows a paragraph, so the export's blank line there is a paragraph the edit path can map.
 - Merge: three-way in the file's form, base = `local` at the last sync, the file's side = the file, the Doc's side =
   the Doc's changes carried onto that base. Added lines on either side are kept; a line changed on one side only takes
   that change; a checkbox ticked on one side wins over an untouched box. A line deleted on one side and edited on the
@@ -187,8 +187,11 @@ how far the current state has got; where the two differ, the end state wins and 
   push with exit 3, and the merge already written to the file waits for the next run. The `version` is not
   consulted, since a UI edit moves it late (item 2). The converter's own difference between the two stored texts
   (the blank line before a list, [features.md](features.md)) never reads as a conflict, since the two forms are
-  never compared (above); before PT-034 the shortcut was to take the changed side whole, which wrote the Doc's form
-  over the file.
+  never compared (above); before PT-034 the shortcut was to take the changed side whole, which wrote the Doc's form over
+  the file. The whole replace sends the file's form, not the Doc's (PT-037): the Doc's form carries the converter's
+  reshaping, a loose list's blank after every item, which an import reads back as the same loose list, so a Doc once
+  loose stayed loose and every later push of it was a replace (`structure`, the indented empty paragraph the import
+  writes between loose items).
 - Footer (PT-031, PT-034): three paragraphs at the end of both sides, separated by blank lines since two prose lines
   in a row send the edit path to the whole replace: `md2gdoc sync last change: <date time>` in the machine's zone,
   the file's path from the repository root (the folder holding `.git` above it, else the path as given) as a code
