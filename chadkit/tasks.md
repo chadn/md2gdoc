@@ -8,7 +8,7 @@
 - [x] PT-006 [PG-01,PG-02] [needs:PT-004,PT-005] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`. Completed: 2026-10-22
 - [x] PT-007 [PG-01,PG-04] [needs:PT-006] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md "Borrowed pieces". Completed: 2026-10-22
 - [x] PT-008 [PG-01,PG-04] [needs:PT-007] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21. Completed: 2026-10-22
-- [x] PT-009 [PG-01,PG-04,PG-02] [needs:PT-007] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); Document what does and does not work for targeted edits. Completed: 2026-10-26
+- [x] PT-009 [PG-01,PG-04,PG-02] [needs:PT-007] Replace the whole-document push with the edit path, Docs API `batchUpdate` requests, so comments and formatting on untouched paragraphs survive (PD-001 option C'); Document what does and does not work for the edit path. Completed: 2026-10-26
 - [x] PT-010 [PG-03] [#qa-gate] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21
 - [x] PT-011 [PG-03,PG-01,PG-02,PG-04] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21
 - [x] PT-012 [PG-04,PG-02,PG-03] [#docs] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21
@@ -40,9 +40,9 @@
 - [ ] PT-038 [PG-03] [#qa-gate] The long-lines and em-dash pipelines in scripts/gate-checks.sh take the failure guard the linked-references check got in PT-033, so a failing awk fails the gate instead of passing silently (PLR-20261030-05).
 - [x] PT-039 [PG-03,PG-05] Add goal PG-05, correct, current and unambiguous throughout: what is true today, a record's facts in today's words, one name per concept; with its standing question. Wording in chadkit/work/PT-039.md. Completed: 2026-11-04
 - [ ] PT-040 [PG-02] [#spike] Prepare md2gdoc as an agent skill, a SKILL.md folder around docs/agents.md and the hook recipe in the Agent Skills shape Claude Code and marketplaces such as agensi.io read. Shape and questions in chadkit/work/PT-040.md.
-- [ ] PT-041 [PG-05] Sweep the Avoid-form uses chadkit language check lists (41 hits in 9 files over README.md, docs/, chadkit/work/ and chadkit/*.md but the log, 2026-11-04): reword where the term is meant, prune language.md's Avoid lists where the ordinary word is.
+- [x] PT-041 [PG-05] Sweep the Avoid-form uses chadkit language check lists (41 hits in 9 files over README.md, docs/, chadkit/work/ and chadkit/*.md but the log, 2026-11-04): reword where the term is meant, prune language.md's Avoid lists where the ordinary word is. Completed: 2026-11-04
 
-md2gdoc sync last change: 2026-11-04 06:28pm PST
+md2gdoc sync last change: 2026-11-04 06:50pm PST
 
 `chadkit/tasks.md`
 

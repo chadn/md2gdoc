@@ -12,7 +12,7 @@ repository's conventions. The first proof is a scratch Doc, not a real list.
 
 ## What is proven (2026-10-21, through the Google Drive connector, same converter as the API)
 
-- Uploading `text/markdown` creates a native Doc. Checkboxes (`- [ ]`, `- [x]`), nested items, headings, bold,
+- Importing `text/markdown` creates a native Doc. Checkboxes (`- [ ]`, `- [x]`), nested items, headings, bold,
   italic, inline code, links, tables, footnotes, rules survive. A raw fenced code block does not; a code run
   does (Push form, below; PT-013).
 - Exporting as `text/markdown` returns the content, including checkbox state and lines typed or ticked in the Docs
@@ -33,7 +33,7 @@ how far the current state has got; where the two differ, the end state wins and 
 ## What is not proven (needs real credentials; PT-004 does these first on a scratch Doc)
 
 1. `files.update` with a `text/markdown` media body replaces a native Doc's content in place and keeps its id and
-   link. Google's upload guide lists Markdown as an import format for both create and update, and the gdoc project
+   link. Google's guide to uploads lists Markdown as an import format for both create and update, and the gdoc project
    relies on it (see [similar.md](similar.md)); still confirm on a scratch Doc. Proven 2026-10-22 by PT-003's probe
    ([chadkit/work/PT-003.md](../chadkit/work/PT-003.md)): same id and link, version 4 to 7.
 2. The Drive `version` integer from `files.get` moves on every UI edit, including cosmetic ones, so it is a safe
@@ -86,7 +86,7 @@ how far the current state has got; where the two differ, the end state wins and 
   committed file; stdout and stderr are reconfigured to UTF-8 at the entry point, so a diff with non-ASCII text
   prints under any console code page. [.github/workflows/tests.yml](../.github/workflows/tests.yml) runs the tests
   on Ubuntu, macOS and Windows.
-- Media upload: `googleapiclient.http.MediaIoBaseUpload(io.BytesIO(md.encode()), mimetype="text/markdown")`.
+- Media body: `googleapiclient.http.MediaIoBaseUpload(io.BytesIO(md.encode()), mimetype="text/markdown")`.
 - Import the Google client libraries lazily, inside the auth path, so `tests/` can import the script and run the
   normalizer and merge tests without the libraries installed or any network.
 
@@ -99,10 +99,10 @@ how far the current state has got; where the two differ, the end state wins and 
   `--account NAME` picks a profile, a folder under the config directory holding that account's client file
   and token, `--scope` chooses `drive.file` or `drive` at the profile's first login and the token remembers it
   (PD-002, PT-020).
-- State file next to the markdown (for example `tasks.md.gdoc.json`): Doc id, link, Drive `version` at last sync,
-  the normalized snapshot of what the Doc held after the last sync (the merge base), and the normalized text the
-  file held then (`local`, so a converter change in the Doc does not read as a local edit, PT-006). It is
-  committed to git, so a clone syncs the same Doc; only the credentials and token stay out (decided 2026-10-21).
+- State file next to the markdown (for example `tasks.md.gdoc.json`): Doc id, link, Drive `version` at last sync, the
+  normalized snapshot of what the Doc held after the last sync (from which the Doc's changes are read), and the
+  normalized text the file held then (`local`, so a converter change in the Doc does not read as a local edit, PT-006).
+  It is committed to git, so a clone syncs the same Doc; only the credentials and token stay out (decided 2026-10-21).
 - Normalizer (applied to both sides before any comparison; export noise observed in the fixtures and PT-013's probes,
   all reversible; a fence the text already holds and the inside of a code span are left as they are): strip `**`
   wrapping a heading; unescape `\-`, `\[`, `\]`, `\#`, `\_`, `\<`, `\>`, `\:`, `\*`, `\.`, `\!`, `\$`, `\\` (the last
@@ -227,14 +227,14 @@ Not necessarily, but the alternative is costly. Options, in order of effort:
 a. Whole replace via `files.update` (recommended for v1): one call, deterministic. Side effects: comments and
    suggestions anchored in the Doc are orphaned on the next push (listed, their anchors gone), manual formatting in
    the Doc is lost, and version history gains one unnamed revision per push (skipping no-op pushes limits this).
-b. Targeted edits via Docs API `batchUpdate`: pull the document JSON, map paragraphs to markdown lines, delete and
+b. The edit path, Docs API `batchUpdate`: read the document JSON, map paragraphs to markdown lines, delete and
    insert only the changed paragraphs, re-apply the checkbox bullet (a box, never a tick). Untouched paragraphs keep
    their comments.
    Measured 2026-10-26 ([chadkit/work/PT-009.md](../chadkit/work/PT-009.md)): the Docs API cannot set a checkbox's
    state, so b cannot tick a box and needs a for that; text, headings, lists, links, code, tables, quotes and images
    it can edit, some with a fix-up request; comments on untouched text stay anchored where a replaces them with
    orphans. Expect several days of work and index arithmetic bugs.
-c. Hybrid: b for small diffs, a when the diff is large or b fails. Needs b first. Built 2026-10-26 (PT-009, the
+c. Both: b for small diffs, a when the diff is large or b fails. Needs b first. Built 2026-10-26 (PT-009, the
    *write path* under Script design): b for a diff of prose, headings, blank lines and level-0 list items, a for
    the rest; which change goes which way, with the `why` word each, is the table "Which push writes what" in
    [features.md](features.md), kept there alone so the lists do not drift. Before each a the comments

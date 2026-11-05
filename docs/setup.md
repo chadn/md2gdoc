@@ -245,6 +245,6 @@ points to if the test disagrees.
   the April 2025 date: [an n8n community thread](https://community.n8n.io/t/upload-file-google-drive-node-with-service-account-not-working/147750)
 - Client secrets: [Setting up OAuth 2.0](https://support.google.com/cloud/answer/6158849)
 - Console steps: [Docs API Python quickstart](https://developers.google.com/workspace/docs/api/quickstart/python)
-- Upload and convert: [Drive upload guide](https://developers.google.com/workspace/drive/api/guides/manage-uploads)
+- Import: [Drive guide on uploads](https://developers.google.com/workspace/drive/api/guides/manage-uploads)
 - Docs API quotas: [Docs API usage limits](https://developers.google.com/docs/api/limits)
 - Project evidence: [design.md](design.md) "Google API facts"

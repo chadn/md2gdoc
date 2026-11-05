@@ -569,7 +569,7 @@ def footer_for(want: bool, *present: list[str] | None, md: Path, link: str, fres
     return footer_now(md, link)
 
 
-# ---- Targeted edits (PT-009, PD-001 option C'): a push edits the Doc's paragraphs when it can, replaces it when
+# ---- The push (PT-009, PD-001 option C'): edits to the Doc's paragraphs when it can, the whole Doc replaced when
 # it cannot, and carries the comments over a replace. The rules are measured in chadkit/work/PT-009.md.
 
 _HEADING_LINE = re.compile(r"^(#{1,6}) (.+)$")
