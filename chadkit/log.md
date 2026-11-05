@@ -324,3 +324,10 @@
 - Related: PT-036,PG-03,PG-04
 - Tags: #qa-gate
 
+### PLR-20261104-02 t_qa [PT-039,PG-03,PG-05,PT-040,PLR-20261030-01,PT-041] Full gate on PT-039, goal PG-05 added with its standing question; PT-040 and PT-041 allocated
+
+- Date: 2026-11-04
+- Summary: judge 13 (1 high, 4 medium, 7 low, 1 left to Chad; 12 applied), second pass 3 residuals and 1 new (applied), third pass clean, 0 refuted; one agent holding both roles, docs-gate-reviewer on claude-opus-5-5 (documentation focus; tokens per the dispatching tool 106,639 first pass, 114,244 after the second), full tier (gate paths chadkit/goals.md, chadkit/workflows/qa-gate.md); gate user-ck@main; session afc5dd9a-1d1b-4a6d-8541-d875b5430374. Double-loop: the right thing, Chad's ask of 2026-11-04 for a goal that the repository is correct, current and unambiguous, modelled after a review of the other ChadKit projects' goals (git-forgejo's written-record goal the sibling); done right after the passes: the goal's rule that a record's wording follows a term contradicted the model's Log rule with no override declared (now in config.yaml, log and decision records both), two sentences were rules not states (same commit, dated note), the title carried record in two senses, PT-039 cited PG-03 but not PG-05, the language check count was files scanned not files hit (re-measured: 41 hits in 9 files at a stated scope), the diff-grows-past-the-task sentence clashed with the shared gate's scope rule (reconciled in qa-gate.md), PT-040 misdescribed a skill (a folder whose SKILL.md says when it loads, the Agent Skills standard). Left to Chad: PT-039.md names other projects' goals, against the Greenfield override, the open question of PLR-20261030-01. Validation, goals PG-03 82, PG-05 90; Consistency 90. Score 72, 84, 88.
+- Related: PT-039,PT-040,PT-041,PG-05,PG-03
+- Tags: #qa-gate
+

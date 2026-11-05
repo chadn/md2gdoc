@@ -21,6 +21,7 @@ chadkit-version: 0.7.0
 overrides:
   # This project should stand on its own, so if someone forks it they can still build on it.
   - Greenfield: every artifact reads as native to this repository and cites no other project's records.
+  - Record wording: a log or decision record keeps its facts in today's words, so a term change reaches it (PG-05).
 
 # Settings by workflow name; the CLI checks only the entries it knows. The QA
 # gate (see the model's Workflows section; `chadkit model` says where) reads checks, paths, since.

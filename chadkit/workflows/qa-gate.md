@@ -23,13 +23,18 @@ are under Documentation.
 
 Beneficiaries: PG-01 a person or agent editing the task list on either side; PG-02 a person or agent who downloads the
 one file and runs it on their own machine; PG-03 Chad reading the gate's record; PG-04 a user whose file goes through
-Google's converter.
+Google's converter; PG-05 anyone reading the repository cold, Chad and a session resuming.
 
 - PG-01: If I change this on either side, do I get my change back, does a real conflict stop rather than guess, and
   can I get back what a sync replaced?
 - PG-02: Could I download this one file, run it on my machine from `--help` alone, with no access it does not need?
 - PG-03: Was this examined independently before it landed, and does the record show what the examination missed?
 - PG-04: Is what survives the round trip proven by a fixture, and is what does not survive written down?
+- PG-05: If I read the tree cold after this change, does anything in it, in or out of the diff, say what the change
+  made false, and does each concept the change names go by language.md's name, quoted mentions aside?
+
+A hunk that corrects a mention the change made stale, anywhere in the tree, traces to the task's scope under PG-05;
+it is not a drive-by edit in the shared file's sense.
 
 ## Checks
 

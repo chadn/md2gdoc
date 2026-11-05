@@ -22,3 +22,12 @@ record.
 
 The markdown features people use most survive the round trip. Which ones do is proven by fixtures, not assumed,
 and which ones do not is written where a user looks before syncing a file.
+
+## PG-05 - Correct, current and unambiguous
+
+Every file here, the docs, the tests and the comments in the code, describes the current state, and no statement a
+change made false is left standing. A log record or a decision record keeps the facts of its day, told in
+today's words, and a correction to it is dated and visible, never a silent rewrite. Every concept goes by the one name
+[language.md](language.md) gives it, so a search finds all of it and a reader never weighs whether two words mean one
+thing. A reader, human or AI, acts on what is written without checking the code or the Doc first. This rules out
+history narrated as state and a stale mention left for later; it costs a sweep of the tree at every change.
