@@ -37,12 +37,12 @@
 - [x] PT-035 [PG-04] Unescape `\+`, `\~` and a `\)` after digits that the export adds and the normalizer leaves in the file today; a fixture pins them, with a `\(` and `\)` the file holds (the import returns them plain) and a line-start `\+` that stops a bullet. Completed: 2026-10-30
 - [x] PT-036 [PG-01] [needs:PT-034] A push whose hunk holds a resolved line, `- [-]`, the push that resolves a task or edits a resolved line's text, edits the Doc in place instead of the whole replace (`layout`) it took. Cause and shape in chadkit/work/PT-036.md. Completed: 2026-10-30
 - [ ] PT-037 [PG-01] Pushes of this repository's task list take the whole replace (`structure`) since 2026-10-30: the import leaves an indented empty paragraph after every item, which the export does not show. Evidence and shape in chadkit/work/PT-037.md.
-- [ ] PT-038 [PG-03] [#qa-gate] The long-lines and em-dash pipelines in scripts/gate-checks.sh take the failure guard the linked-references check got in PT-033, so a failing awk fails the gate instead of passing silently (PLR-20261030-05).
+- [x] PT-038 [PG-03] [#qa-gate] The long-lines and em-dash pipelines in scripts/gate-checks.sh take the failure guard the linked-references check got in PT-033, so a failing awk fails the gate instead of passing silently (PLR-20261030-05). Completed: 2026-11-04
 - [x] PT-039 [PG-03,PG-05] Add goal PG-05, correct, current and unambiguous throughout: what is true today, a record's facts in today's words, one name per concept; with its standing question. Wording in chadkit/work/PT-039.md. Completed: 2026-11-04
 - [ ] PT-040 [PG-02] [#spike] Prepare md2gdoc as an agent skill, a SKILL.md folder around docs/agents.md and the hook recipe in the Agent Skills shape Claude Code and marketplaces such as agensi.io read. Shape and questions in chadkit/work/PT-040.md.
 - [x] PT-041 [PG-05] Sweep the Avoid-form uses chadkit language check lists (41 hits in 9 files over README.md, docs/, chadkit/work/ and chadkit/*.md but the log, 2026-11-04): reword where the term is meant, prune language.md's Avoid lists where the ordinary word is. Completed: 2026-11-04
 
-md2gdoc sync last change: 2026-11-04 06:50pm PST
+md2gdoc sync last change: 2026-11-04 06:57pm PST
 
 `chadkit/tasks.md`
 

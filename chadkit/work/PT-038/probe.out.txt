@@ -1,0 +1,78 @@
+PT-038 probe, 2026-11-04, after the final script: a doubled brace in the long-lines awk in a copy of HEAD's
+script (d6b6933) and in a copy of the guarded one, then a missing parenthesis in the guarded one's evidence-citation
+python; all run from scripts/ against HEAD. Each run's output follows in full, except the language check's warning
+lines, cut by hand; the exit code is the script's.
+
+== scripts/zz-probe-old.sh
+== session afc5dd9a-1d1b-4a6d-8541-d875b5430374
+== chadkit validate
+checked chadkit/tasks.md, chadkit/goals.md, chadkit/log.md, chadkit/language.md: 41 tasks, 5 goals, 48 log records; no problems found
+== chadkit doctor
+no health notes
+== chadkit language check (changed prose; warnings never fail)
+== python3 -m unittest discover -s tests -p test_*.py
+...................................................................................................................................
+----------------------------------------------------------------------
+Ran 131 tests in 0.235s
+
+OK
+awk: syntax error at source line 2
+ context is
+	           {{print f": "length(t)-1" chars: >>>  "substr($0,2,60)"..."} <<< 
+awk: illegal statement at source line 2
+	missing }
+== long lines: none added
+== em dashes: none added
+== linked references: every added reference is a link
+== evidence citations: every cited fixture exists; every tested converter row cites a pair
+== gate checks passed
+exit 0
+
+== scripts/zz-probe-new.sh
+== session afc5dd9a-1d1b-4a6d-8541-d875b5430374
+== chadkit validate
+checked chadkit/tasks.md, chadkit/goals.md, chadkit/log.md, chadkit/language.md: 41 tasks, 5 goals, 48 log records; no problems found
+== chadkit doctor
+no health notes
+== chadkit language check (changed prose; warnings never fail)
+== python3 -m unittest discover -s tests -p test_*.py
+...................................................................................................................................
+----------------------------------------------------------------------
+Ran 131 tests in 0.225s
+
+OK
+awk: syntax error at source line 2
+ context is
+	           {{print f": "length(t)-1" chars: >>>  "substr($0,2,60)"..."} <<< 
+awk: illegal statement at source line 2
+	missing }
+== long lines: the check could not run (the gate fails)
+== em dashes: none added
+== linked references: every added reference is a link
+== evidence citations: every cited fixture exists; every tested converter row cites a pair
+== gate checks FAILED
+exit 1
+
+== scripts/zz-probe-cite.sh
+== session afc5dd9a-1d1b-4a6d-8541-d875b5430374
+== chadkit validate
+checked chadkit/tasks.md, chadkit/goals.md, chadkit/log.md, chadkit/language.md: 41 tasks, 5 goals, 48 log records; no problems found
+== chadkit doctor
+no health notes
+== chadkit language check (changed prose; warnings never fail)
+== python3 -m unittest discover -s tests -p test_*.py
+...................................................................................................................................
+----------------------------------------------------------------------
+Ran 131 tests in 0.230s
+
+OK
+== long lines: none added
+== em dashes: none added
+== linked references: every added reference is a link
+  File "<string>", line 28
+    print(f"docs/features.md:{n}: tested row cites no fixture pair: {cells[0]}"
+         ^
+SyntaxError: '(' was never closed
+== evidence citations: the check could not run (the gate fails)
+== gate checks FAILED
+exit 1

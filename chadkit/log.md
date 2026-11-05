@@ -338,3 +338,10 @@
 - Related: PT-041,PG-05,PD-001
 - Tags: #qa-gate,#language
 
+### PLR-20261104-04 t_qa [PLR-20261030-05,PLR-20261104-03,PG-03,PT-038,PT-033,PG-05] Full gate on PT-038, every check of scripts/gate-checks.sh fails the gate when it cannot run
+
+- Date: 2026-11-04
+- Summary: judge 5 (1 high, 2 medium, 2 low; all applied, the medium out-of-line one taken in), second pass 2 low (applied), 0 refuted; one agent holding both roles, qa-gate-reviewer on claude-fable-5-1 (correctness focus; tokens per the dispatching tool 58,140 first pass), full tier (gate paths scripts/gate-checks.sh, chadkit/workflows/qa-gate.md); gate user-ck@main; session afc5dd9a-1d1b-4a6d-8541-d875b5430374. Double-loop: the right thing, PLR-20261030-05's residual; done right after the passes: the staged work file failed the gate's own linked-references check (a probe transcript older than the file), the two older guards printed their passing verdict after failing and in another message shape, so all four checks took one guard and the probe grew a python break; a ran flag set before each block; the #language tag row PLR-20261104-03 needed. Left for chad-project-kit: none. Validation, PG-03 92; Consistency 88. Score 77, 90.
+- Related: PT-038,PT-033,PG-03,PG-05
+- Tags: #qa-gate
+

@@ -10,10 +10,10 @@
 #            lines and the evidence folders under chadkit/work/ excepted) and no em dash;
 #            and linked references: an added line of a .md file that names a tracked
 #            file or folder, in backticks or not, links to it (the log, the task lines,
-#            fenced blocks and the evidence folders excepted; a check that cannot run fails); and
+#            fenced blocks and the evidence folders excepted); and
 #            evidence citations: every fixture docs/features.md cites exists under tests/fixtures/ and each
-#            tested row of its converter table cites a fixture pair. Prints the session id the t_qa record and the
-#            Session: trailer carry.
+#            tested row of its converter table cites a fixture pair. A check that cannot run fails the script
+#            (PT-033, PT-038). Prints the session id the t_qa record and the Session: trailer carry.
 # REQUIRES:  The chadkit CLI, git, python3. Run from anywhere inside the repository.
 # CHANGES:   Nothing. Reads the tree and the git index only.
 #
@@ -83,7 +83,10 @@ fi
 # Lines past 120 characters, in what a person reads or edits: added lines only, so old text is not judged; a
 # table row, a URL, the log, the task lines, a work folder's evidence files and a fixture's export (both kept
 # byte for byte) are exempt. Untracked files are not judged until staged. awk's length() counts bytes on macOS,
-# so under LC_ALL=C the UTF-8 continuation bytes are dropped first to count characters.
+# so under LC_ALL=C the UTF-8 continuation bytes are dropped first to count characters. A pipeline that cannot run
+# fails the script instead of passing it silently (PT-038, as the linked-references check since PT-033); `ran` is
+# the flag each check's guard clears, so a check that did not run prints no verdict of its own.
+ran=1
 long=$( git diff -U0 "$since" 2>/dev/null \
     | LC_ALL=C awk '/^\+\+\+ b\//{f=substr($0,7)}
            /^\+[^+]/ && f ~ /\.(md|py|sh)$/ && f !~ /chadkit\/(log|tasks)\.md/ && f !~ /chadkit\/work\/[^\/]+\// \
@@ -91,8 +94,8 @@ long=$( git diff -U0 "$since" 2>/dev/null \
            && (t=$0) && gsub(/[\200-\277]/, "", t) >= 0 && length(t) > 121 \
            && $0 !~ /https?:\/\// && $0 !~ /^\+\|/ \
            {print f": "length(t)-1" chars: "substr($0,2,60)"..."}' \
-    | sort -u)
-if [ -n "$long" ]; then
+    | sort -u) || { echo "== long lines: the check could not run (the gate fails)"; status=1; long=; ran=0; }
+if [ "$ran" = 0 ]; then :; elif [ -n "$long" ]; then
     echo "== long lines: added lines past 120 characters (wrap them)"
     printf '%s\n' "$long"
     status=1
@@ -101,13 +104,14 @@ else
 fi
 
 # Em dashes: none in an added line of the same files. A pattern that must match one writes it as the
-# escape, backslash u2014.
+# escape, backslash u2014. The same failure guard.
+ran=1
 emdash=$( git diff -U0 "$since" 2>/dev/null \
     | LC_ALL=C awk '/^\+\+\+ b\//{f=substr($0,7)}
            /^\+[^+]/ && f ~ /\.(md|py|sh)$/ && index($0, "\342\200\224") \
            {print f": "substr($0,2,70)"..."}' \
-    | sort -u)
-if [ -n "$emdash" ]; then
+    | sort -u) || { echo "== em dashes: the check could not run (the gate fails)"; status=1; emdash=; ran=0; }
+if [ "$ran" = 0 ]; then :; elif [ -n "$emdash" ]; then
     echo "== em dashes: added lines carry one (write a normal dash, or \\u2014 in a pattern)"
     printf '%s\n' "$emdash"
     status=1
@@ -121,7 +125,8 @@ fi
 # of a full or collapsed reference link and a reference-link definition are not references. The log, the task lines,
 # lines inside a fenced block and a work folder's evidence files are exempt. A reference keeps its leading dots, so
 # a relative one is resolved from the file's folder; a check that cannot run fails the script (PLR-20261028-01,
-# the block as user-ck fixed it).
+# the python as user-ck fixed it, the guard around it this script's own since PT-038).
+ran=1
 unlinked=$( git diff -U0 "$since" 2>/dev/null | python3 -c '
 import posixpath, re, subprocess, sys
 tracked = set(subprocess.run(["git", "ls-files"], capture_output=True, text=True).stdout.split("\n")) - {""}
@@ -165,8 +170,8 @@ for raw in sys.stdin:
         here = posixpath.normpath(folder + t) + ("/" if t.endswith("/") else "")
         if t in tracked or t in folders or here in tracked or here in folders:
             print(f"{path}:{n}: {t} is not a link")
-' | sort -u) || { echo "gate: the linked-references check could not run"; status=1; }
-if [ -n "$unlinked" ]; then
+' | sort -u) || { echo "== linked references: the check could not run (the gate fails)"; status=1; unlinked=; ran=0; }
+if [ "$ran" = 0 ]; then :; elif [ -n "$unlinked" ]; then
     echo "== linked references: added lines name a file or folder without linking to it"
     printf '%s\n' "$unlinked"
     status=1
@@ -179,6 +184,7 @@ fi
 # "fixtures NN, NN" or "fixtures NN and NN"; a backticked `.suffix.md` or `.suffix.html` names the file NN-*.suffix
 # of the fixture cited last before it. The whole file is judged, not only added lines, since a fixture can be
 # renamed or removed under a citation that did not change. A failure of the check itself fails the gate.
+ran=1
 cited=$( python3 -c '
 import glob, re
 converter = "## Markdown through Google\u0027s converter"
@@ -207,8 +213,8 @@ for n, line in enumerate(open("docs/features.md", encoding="utf-8"), 1):
         continue
     if cells[1].strip("`").startswith("tested") and not any(pair(nn) for nn in numbers):
         print(f"docs/features.md:{n}: tested row cites no fixture pair: {cells[0]}")
-' | sort -u ) || { echo "gate: the evidence-citation check could not run"; status=1; }
-if [ -n "$cited" ]; then
+' | sort -u ) || { echo "== evidence citations: the check could not run (the gate fails)"; status=1; cited=; ran=0; }
+if [ "$ran" = 0 ]; then :; elif [ -n "$cited" ]; then
     echo "== evidence citations: docs/features.md cites a fixture that does not exist, or a tested row cites no pair"
     printf '%s\n' "$cited"
     status=1

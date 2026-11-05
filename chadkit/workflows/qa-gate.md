@@ -48,7 +48,8 @@ dash; and *linked references*: an added line of a `.md` file that names a file o
 backticks or not, links to it, so a reader lands on the evidence (the log, the task lines, fenced blocks and the
 evidence folders are exempt); and *evidence citations*: every fixture [docs/features.md](../../docs/features.md)
 cites exists under [tests/fixtures/](../../tests/fixtures/), and each `tested` row of its converter table cites
-a fixture pair, so a status rests on files and not on memory. It prints the session id the trailer below needs.
+a fixture pair, so a status rests on files and not on memory. A check that cannot run fails the script. It prints
+the session id the trailer below needs.
 
 ## The brief, item 2
 
