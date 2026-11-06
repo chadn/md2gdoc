@@ -47,9 +47,9 @@ characters (the evidence folders under [chadkit/work/](../work/) and the `.out.m
 dash; and *linked references*: an added line of a `.md` file that names a file or folder of this repository, in
 backticks or not, links to it, so a reader lands on the evidence (the log, the task lines, fenced blocks and the
 evidence folders are exempt); and *evidence citations*: every fixture [docs/features.md](../../docs/features.md)
-cites exists under [tests/fixtures/](../../tests/fixtures/), and each `tested` row of its converter table cites
-a fixture pair, so a status rests on files and not on memory. A check that cannot run fails the script. It prints
-the session id the trailer below needs.
+or [docs/similar.md](../../docs/similar.md) cites exists under [tests/fixtures/](../../tests/fixtures/), and each
+`tested` row of the features converter table cites a fixture pair, so a status rests on files and not on memory. A
+check that cannot run fails the script. It prints the session id the trailer below needs.
 
 ## The brief, item 2
 
@@ -81,7 +81,7 @@ The shared documentation focus's Local list, for this repository.
   - [docs/agents.md](../../docs/agents.md) answers how an agent or a script drives the tool and reads its output,
     for an agent's author and the person installing its hooks.
   - [docs/similar.md](../../docs/similar.md) answers what else does this and how this tool differs, for someone
-    choosing one.
+    choosing one, and for the evidence-citation check.
   - [PRIVACY.md](../../PRIVACY.md) answers who receives the user's data, for someone about to consent on the OAuth
     screen.
   - [tests/fixtures/README.md](../../tests/fixtures/README.md) answers what each fixture pair proves and how one is
@@ -109,5 +109,6 @@ The shared documentation focus's Local list, for this repository.
 
 Adopted 2026-10-21 (PT-010) with the shape of smb-reports' local file, at the shared revision current that day; the
 revision followed is always the one the config names. The evidence-citation check was added 2026-10-22 (PT-015)
-after the mis-cited-evidence class was confirmed four times (PLR-20261021-05, -07, -08 and PLR-20261022-01).
+after the mis-cited-evidence class was confirmed four times (PLR-20261021-05, -07, -08 and PLR-20261022-01), and
+widened to [docs/similar.md](../../docs/similar.md) 2026-11-06 (PT-042).
 Documentation focus adopted by reference 2026-10-28 (PT-032).

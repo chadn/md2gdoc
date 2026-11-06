@@ -352,3 +352,19 @@
 - Related: PT-037,PT-036,PT-034,PT-041,PG-01,PG-04,PG-05
 - Tags: #qa-gate
 
+### PLR-20261106-01 t_feedback [PG-03,PG-05] The chadkit CLI at its development head (0.7.0 build…
+
+- Date: 2026-11-06
+- Source: The chadkit maintainer's session, 2026-11-06, answering md2gdoc's gate feedback of 2026-10-22 (the exempt key the config refused) and 2026-11-04 (the Record wording override)
+- Summary: The chadkit CLI at its development head (0.7.0 build 205d126, installed on this machine) took three changes md2gdoc's gate asked for. The project config accepts a local mapping under workflows.qa-gate, any mapping the config's YAML subset holds, never interpreted by the CLI, so the exemption rules scripts/gate-checks.sh keeps in a regular expression can move into chadkit/config.yaml beside the gate's other settings; the keys beside local stay closed. A script reads a workflow's settings with chadkit --json workflows qa-gate, under data.settings; numbers arrive as strings, true and false as booleans, and a workflow name the config does not declare is refused. task add refuses a line over 250 characters that names its own work file and notes any other long line; every note any command writes prints on stderr, so a script parsing stdout sees only the result. The Record wording override and the proposal it carries for the model's Log rule are received upstream as a spike, undecided; the override stays until the model answers. Verified upstream against this repository's config: with a local block added it loads, lists and round-trips through the new command.
+- Related: PG-03,PG-05
+- Action: Move the exemption regular expression of scripts/gate-checks.sh under workflows.qa-gate.local and read it through chadkit --json workflows qa-gate; a task here, once the next chadkit release is cut and chadkit upgrade run
+- Tags: #qa-gate
+
+### PLR-20261106-02 t_qa [PG-05,PT-003,PT-004,PG-01,PG-03,PT-015,PT-038,PG-04,PT-042] Full gate on PT-042, this project's column of the tool comparison cites what proves each cell, the citation check widened to similar.md
+
+- Date: 2026-11-06
+- Summary: judge 14 (first pass; 13 applied, 1 declined), second pass 4 low (applied), 0 refuted; one agent holding both roles, docs-gate-reviewer on claude-opus-5-5 (documentation focus with the script change; tokens per the dispatching tool 131,538 first pass), full tier (gate paths chadkit/workflows/qa-gate.md, scripts/gate-checks.sh); gate user-ck@main; session afc5dd9a-1d1b-4a6d-8541-d875b5430374. Double-loop: the right thing, each cell tied to its features.md row or fixture under PG-05; done right after the passes: the column meant to fix citations added two wrong ones (the probe that proved the link was PT-003's, not PT-004's; 131 tests claimed in CI where the last push ran 125), the Main risk cell cited nothing and called the converter undocumented, which no document says, two cells contradicted each other on suggestions (the guard is blind where the Docs API shows none), Purpose said one task list where PG-01 says one markdown file, design.md called the docx carrier gdoc's path where it is gdoc-sync's, the widened check bound a backticked suffix to a fixture cited in another column of the same row (now bound within the cell, mutation-tested five ways, the probe in the work file), the task carried the spike tag and no PG-03 though it changed the gate script as PT-015 and PT-038 did, the Platform paths cell PT-004 confirms it here, and three low wording and count findings. Declined: a check that a cited section name exists, which becomes a check when the gate confirms a wrong name a second time (user-ck step 10). Noted: the linked-references check does not resolve a bare basename from another folder. Validation, task intent 88, PG-05 82, PG-04 88, PG-03 85; Consistency 88. Score 73, 86.
+- Related: PT-042,PT-015,PG-05,PG-04,PG-03
+- Tags: #qa-gate
+

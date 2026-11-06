@@ -1,0 +1,15 @@
+Three runs of the gate script on 2026-11-06, each trimmed to its evidence-citation lines and the verdict, joined by hand.
+
+$ bash scripts/gate-checks.sh HEAD   # 2026-11-06, the widened check on the first draft of the column
+== evidence citations: a doc cites a fixture that does not exist, or a tested features row cites no pair
+docs/similar.md:43: no fixture 08 file ends in .after-ui-edit.out.md
+== gate checks FAILED
+
+$ bash scripts/gate-checks.sh HEAD   # the cell reworded so the suffix follows the fixture it belongs to
+== evidence citations: every cited fixture exists; every tested converter row cites a pair
+== gate checks passed
+
+$ bash scripts/gate-checks.sh HEAD   # a probe row appended to similar.md: "fixture 01" in one cell, a `.remote.md` suffix in the next, "fixture 99" in a third
+== evidence citations: a doc cites a fixture that does not exist, or a tested features row cites no pair
+docs/similar.md:143: fixture 99 has no file under tests/fixtures/
+== gate checks FAILED

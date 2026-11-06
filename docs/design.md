@@ -245,7 +245,7 @@ c. Both: b for small diffs, a when the diff is large or b fails. Needs b first. 
    comments ([chadkit/work/PT-009.md](../chadkit/work/PT-009.md), probe 14b and the live proof): the carried thread
    is authored by the token's user with the original author named in its body, and a comment on text the push
    changed has no place.
-d. The *docx carrier*: send a `.docx` through `files.update` instead of markdown, gdoc's path
+d. The *docx carrier*: send a `.docx` through `files.update` instead of markdown, gdoc-sync's path
    ([similar.md](similar.md)). Measured 2026-10-26 ([chadkit/work/PT-009.md](../chadkit/work/PT-009.md), probes 11, 12
    and 14) on one comment and one red word: the export's `.docx` carries both with their ranges, and sent back edited
    both survive; but the import turns the checklist into plain bullets even when the export goes back unchanged, adds

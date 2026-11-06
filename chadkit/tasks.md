@@ -41,8 +41,9 @@
 - [x] PT-039 [PG-03,PG-05] Add goal PG-05, correct, current and unambiguous throughout: what is true today, a record's facts in today's words, one name per concept; with its standing question. Wording in chadkit/work/PT-039.md. Completed: 2026-11-04
 - [ ] PT-040 [PG-02] [#spike] Prepare md2gdoc as an agent skill, a SKILL.md folder around docs/agents.md and the hook recipe in the Agent Skills shape Claude Code and marketplaces such as agensi.io read. Shape and questions in chadkit/work/PT-040.md.
 - [x] PT-041 [PG-05] Sweep the Avoid-form uses chadkit language check lists (41 hits in 9 files, the check scanning README.md, docs/, chadkit/work/ and the chadkit task, goal, language and workflow files, 2026-11-04): reword where the term is meant, prune language.md's Avoid lists where the ordinary word is. Completed: 2026-11-04
+- [x] PT-042 [PG-05,PG-04,PG-03] [#docs,#qa-gate] Connect docs/similar.md "Custom tools on GitHub" to docs/features.md and tests/fixtures/: each claim in the This project column backed by the row or fixture that proves it, stale cells listed. Findings in chadkit/work/PT-042.md. Completed: 2026-11-06
 
-md2gdoc sync last change: 2026-11-04 07:20pm PST
+md2gdoc sync last change: 2026-11-06 01:21pm PST
 
 `chadkit/tasks.md`
 

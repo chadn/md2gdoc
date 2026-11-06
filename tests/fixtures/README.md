@@ -5,7 +5,9 @@ PT-035 (2026-10-30). Each `.in.*` file was uploaded to Google Drive with convers
 `.out.md` is the `text/markdown` export of the resulting Doc, byte for byte. Use them as normalizer test cases:
 normalize(out) must equal normalize(in) for pair 04 and, with the losses
 [tests/test_normalize.py](../test_normalize.py) lists, for 01 and 03; the task-list pair must preserve checkbox state;
-05, 06, 07 and 09 to 12 have their own equalities below.
+05, 06, 07 and 09 to 12 have their own equalities below. [docs/features.md](../../docs/features.md) cites them by
+number, one row per feature, and this project's column in [docs/similar.md](../../docs/similar.md) cites them where a
+fixture is what backs a cell; the gate checks that every number cited in either file exists here.
 
 - 01-markdown-import: markdown with every feature; `.round2.out.md` is the export after feeding `.out.md` back in.
 - 02-html-import: the same content as HTML; shows what HTML conversion keeps.
