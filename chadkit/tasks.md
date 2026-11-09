@@ -48,3 +48,4 @@ md2gdoc sync last change: 2026-11-06 01:21pm PST
 `chadkit/tasks.md`
 
 https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk
+- [x] PT-043 [PG-02,PG-03,PG-05] [#qa-gate] Local copy of shared workflows: opt in so a clone holds the gate it references and a contributor can roughly follow it without user-ck or the chadkit CLI; built after user-ck's copy script ships (PLR-20261106-03). Shape in chadkit/work/PT-043.md. Completed: 2026-11-09

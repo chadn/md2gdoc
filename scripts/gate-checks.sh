@@ -14,8 +14,16 @@
 #            evidence citations: every fixture docs/features.md or docs/similar.md cites exists under
 #            tests/fixtures/ and each tested row of the features converter table cites a fixture pair. A check
 #            that cannot run fails the script (PT-033, PT-038). Prints the session id the t_qa record and the
-#            Session: trailer carry.
-# REQUIRES:  The chadkit CLI, git, python3. Run from anywhere inside the repository.
+#            Session: trailer carry. After doctor, the local copy of shared workflows: user-ck's copy script
+#            in check mode over chadkit/workflows/user-ck/ and .claude/agents/ when the user-ck checkout is
+#            present (the user config's known install whose path ends in /user-ck, else ~/src/user-ck),
+#            "skipped" when it is not, and a checkout without the script fails the gate; the two copy folders
+#            are left out of the language check and exempt from the long-lines, em-dash and linked-references
+#            checks, since the copied text is another repository's and is never edited by hand (PT-043).
+# REQUIRES:  git, python3. The chadkit CLI for validate, doctor, the language check and the copy check; without
+#            it, a contributor's run, those four print skipped, the other checks still judge the change, and the
+#            run says so at its end (PT-043).
+#            Run from anywhere inside the repository.
 # CHANGES:   Nothing. Reads the tree and the git index only.
 #
 # EXAMPLE RUN:
@@ -45,25 +53,71 @@ changed=$( { git diff --name-only "$since"...HEAD 2>/dev/null || git diff --name
              git diff --name-only --cached; git diff --name-only;
              git ls-files --others --exclude-standard; } | sort -u | grep -v '^$' )
 
-run chadkit validate
+# The chadkit CLI reads the records; a contributor's clone need not have it (AGENTS.md), so without it the three
+# checks that need it print skipped and say so, and the maintainer's gate at merge runs them.
+if command -v chadkit >/dev/null 2>&1; then cli=1; else
+    cli=0
+    echo "== chadkit CLI: not installed; validate, doctor and the language check are skipped (a contributor's run)"
+fi
 
-echo "== chadkit doctor"
-chadkit doctor
-notes=$(chadkit --json doctor | python3 -c '
+if [ "$cli" = 1 ]; then
+    run chadkit validate
+
+    echo "== chadkit doctor"
+    chadkit doctor
+    notes=$(chadkit --json doctor | python3 -c '
 import json, sys
 notes = [n for n in json.load(sys.stdin)["data"]["notes"]
          if n["check"] not in ("waiting", "qa-gate-trailer")]
 print(len(notes))')
-if [ -z "$notes" ]; then
-    echo "gate: could not read doctor's JSON output"
-    status=1
-elif [ "$notes" != "0" ]; then
-    echo "gate: doctor has $notes health note(s) to resolve or record before landing"
-    status=1
+    if [ -z "$notes" ]; then
+        echo "gate: could not read doctor's JSON output"
+        status=1
+    elif [ "$notes" != "0" ]; then
+        echo "gate: doctor has $notes health note(s) to resolve or record before landing"
+        status=1
+    fi
 fi
 
-md=$(printf '%s\n' "$changed" | grep '\.md$' | while read -r f; do [ -f "$f" ] && echo "$f"; done)
-if [ -n "$md" ]; then
+# Local copy of shared workflows: the shared gate files under chadkit/workflows/user-ck/ and the two agent
+# definitions under .claude/agents/ are written by user-ck's copy script from the commit each workflow's `from`
+# resolves to and checked back by it here, so a hand edit, an untaken shared change or an orphan fails the gate.
+# user-ck is the user config's known install whose path ends in /user-ck, else ~/src/user-ck; without it, skipped
+# and said. The two folders are `workflows.qa-gate.local` in chadkit/config.yaml, written into this script's
+# exemptions below as well, since reading the mapping needs the CLI a contributor's run lacks; a change to the
+# mapping edits both.
+userck=$( python3 -c '
+import os, re, sys
+cfg = os.path.expanduser("~/.config/chadkit/config.yaml")
+found = ""
+if os.path.exists(cfg):
+    for line in open(cfg, encoding="utf-8"):
+        m = re.match(r"\s*-\s*path:\s*[\x27\"]?([^\x27\"#]*?/user-ck)/?[\x27\"]?\s*(#.*)?$", line)
+        if m:
+            found = os.path.expanduser(m.group(1)); break
+if not found and os.path.isdir(os.path.expanduser("~/src/user-ck")):
+    found = os.path.expanduser("~/src/user-ck")
+print(found)' )
+copy="$userck/scripts/copy-shared-workflows.sh"
+skipped=0
+if [ "$cli" = 0 ]; then
+    echo "== local copy of shared workflows: skipped (the copy script needs the chadkit CLI)"
+    skipped=1
+elif [ -n "$userck" ] && [ -x "$copy" ]; then
+    run "$copy" --check .
+elif [ -n "$userck" ]; then
+    echo "== local copy of shared workflows: $userck has no scripts/copy-shared-workflows.sh (the gate fails)"
+    status=1
+else
+    echo "== local copy of shared workflows: skipped (no user-ck checkout; the maintainer's gate checks the copies)"
+    skipped=1
+fi
+
+md=$(printf '%s\n' "$changed" | grep '\.md$' | grep -vE '^(chadkit/workflows/user-ck|\.claude/agents)/' \
+    | while read -r f; do [ -f "$f" ] && echo "$f"; done)
+if [ "$cli" = 0 ]; then
+    echo "== chadkit language check: skipped (no chadkit CLI)"
+elif [ -n "$md" ]; then
     echo "== chadkit language check (changed prose; warnings never fail)"
     # shellcheck disable=SC2086
     chadkit language check $md
@@ -83,7 +137,8 @@ fi
 
 # Lines past 120 characters, in what a person reads or edits: added lines only, so old text is not judged; a
 # table row, a URL, the log, the task lines, a work folder's evidence files and a fixture's export (both kept
-# byte for byte) are exempt. Untracked files are not judged until staged. awk's length() counts bytes on macOS,
+# byte for byte) and the local copy of shared workflows (another repository's text) are exempt. Untracked files
+# are not judged until staged. awk's length() counts bytes on macOS,
 # so under LC_ALL=C the UTF-8 continuation bytes are dropped first to count characters. A pipeline that cannot run
 # fails the script instead of passing it silently (PT-038, as the linked-references check since PT-033); `ran` is
 # the flag each check's guard clears, so a check that did not run prints no verdict of its own.
@@ -92,6 +147,7 @@ long=$( git diff -U0 "$since" 2>/dev/null \
     | LC_ALL=C awk '/^\+\+\+ b\//{f=substr($0,7)}
            /^\+[^+]/ && f ~ /\.(md|py|sh)$/ && f !~ /chadkit\/(log|tasks)\.md/ && f !~ /chadkit\/work\/[^\/]+\// \
            && f !~ /tests\/fixtures\/.*\.out\.md$/ \
+           && f !~ /^chadkit\/workflows\/user-ck\// && f !~ /^\.claude\/agents\// \
            && (t=$0) && gsub(/[\200-\277]/, "", t) >= 0 && length(t) > 121 \
            && $0 !~ /https?:\/\// && $0 !~ /^\+\|/ \
            {print f": "length(t)-1" chars: "substr($0,2,60)"..."}' \
@@ -104,12 +160,13 @@ else
     echo "== long lines: none added"
 fi
 
-# Em dashes: none in an added line of the same files. A pattern that must match one writes it as the
-# escape, backslash u2014. The same failure guard.
+# Em dashes: none in an added line of the same files, the local copy of shared workflows excepted. A pattern that
+# must match one writes it as the escape, backslash u2014. The same failure guard.
 ran=1
 emdash=$( git diff -U0 "$since" 2>/dev/null \
     | LC_ALL=C awk '/^\+\+\+ b\//{f=substr($0,7)}
            /^\+[^+]/ && f ~ /\.(md|py|sh)$/ && index($0, "\342\200\224") \
+           && f !~ /^chadkit\/workflows\/user-ck\// && f !~ /^\.claude\/agents\// \
            {print f": "substr($0,2,70)"..."}' \
     | sort -u) || { echo "== em dashes: the check could not run (the gate fails)"; status=1; emdash=; ran=0; }
 if [ "$ran" = 0 ]; then :; elif [ -n "$emdash" ]; then
@@ -124,7 +181,8 @@ fi
 # reference is a run of path characters that, taken from the repository root or from the file's own folder, names
 # a tracked path (the index included), inside backticks or not; the text and target of a markdown link, the text
 # of a full or collapsed reference link and a reference-link definition are not references. The log, the task lines,
-# lines inside a fenced block and a work folder's evidence files are exempt. A reference keeps its leading dots, so
+# lines inside a fenced block, a work folder's evidence files and the local copy of shared workflows are exempt. A
+# reference keeps its leading dots, so
 # a relative one is resolved from the file's folder; a check that cannot run fails the script (PLR-20261028-01,
 # the python as user-ck fixed it, the guard around it this script's own since PT-038).
 ran=1
@@ -132,7 +190,7 @@ unlinked=$( git diff -U0 "$since" 2>/dev/null | python3 -c '
 import posixpath, re, subprocess, sys
 tracked = set(subprocess.run(["git", "ls-files"], capture_output=True, text=True).stdout.split("\n")) - {""}
 folders = {p[: i + 1] for p in tracked for i, ch in enumerate(p) if ch == "/"}
-exempt = re.compile(r"^chadkit/(log|tasks)\.md$|^chadkit/work/[^/]+/")
+exempt = re.compile(r"^chadkit/(log|tasks)\.md$|^chadkit/work/[^/]+/|^chadkit/workflows/user-ck/|^\.claude/agents/")
 link = re.compile(r"!?\[[^\]]*\]\([^)]*\)|\[[^\]]*\]\[[^\]]*\]|<https?://[^>]*>")
 definition = re.compile(r"^[ \t]*\[[^\]]+\]:[ \t]*\S+")
 token = re.compile(r"[A-Za-z0-9_./-]+")
@@ -233,4 +291,8 @@ if [ "$status" -ne 0 ]; then
     echo "== gate checks FAILED"
     exit 1
 fi
-echo "== gate checks passed"
+if [ "$cli" = 0 ] || [ "$skipped" = 1 ]; then
+    echo "== gate checks passed, with checks skipped above (a contributor's run; the maintainer's gate runs them)"
+else
+    echo "== gate checks passed"
+fi

@@ -10,7 +10,8 @@ normal, not a missing piece.
 Who writes what:
 
 - Structured record mutation, such as allocating a PT- or PLR- id, completing a task, changing
-  a task's bracket fields, or appending a log record, goes through the `chadkit` CLI.
+  a task's bracket fields, or appending a log record, goes through the `chadkit` CLI; a contributor's clone
+  without it follows the model's text by hand and says so in the pull request ([AGENTS.md](../AGENTS.md)).
 - Prose, such as goals, terminology, decision records, workflows, and task or goal text,
   including this file, is edited normally.
 - `thoughts.md` is never edited by tooling or agents (`init` only seeds it); jot anything, no format.

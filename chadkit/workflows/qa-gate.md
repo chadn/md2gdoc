@@ -1,11 +1,15 @@
 # QA gate
 
-The independent adversarial examination a change takes before it lands, and the record it leaves. The procedure
-is user-ck's `chadkit/workflows/qa-gate.md` at the revision `workflows.qa-gate.from` names in `chadkit/config.yaml`;
-this file holds only this repository's parts, the shared QA gate file's Local list. Thresholds are the shared
-defaults. A change that takes the documentation focus follows user-ck's `chadkit/workflows/docs-gate.md` at the
-revision `workflows.docs-gate.from` names, which wins over the shared QA gate file where they differ; its local parts
-are under Documentation.
+The independent adversarial examination a change takes before it lands, and the record it leaves. The procedure is the
+shared QA gate file, user-ck's [chadkit/workflows/qa-gate.md](user-ck/qa-gate.md) at the revision
+`workflows.qa-gate.from` names in [chadkit/config.yaml](../config.yaml); this file holds only this repository's parts,
+the shared QA gate file's Local list. The shared files and the two agent definitions are also in the tree, the *local
+copy of shared workflows*: [user-ck/](user-ck/) beside this file and [.claude/agents/](../../.claude/agents/), written
+by user-ck's copy script from the commit each workflow's `from` resolves to, each headed by its source and commit, so
+a clone reads the gate it follows (opt-in: `workflows.qa-gate.local`, PT-043). Thresholds are the shared defaults. A
+change that takes the documentation focus follows user-ck's [chadkit/workflows/docs-gate.md](user-ck/docs-gate.md) at
+the revision `workflows.docs-gate.from` names, which wins over the shared QA gate file where they differ; its local
+parts are under Documentation.
 
 ## Which commits take it
 
@@ -38,18 +42,21 @@ it is not a drive-by edit in the shared file's sense.
 
 ## Checks
 
-`scripts/gate-checks.sh` runs `chadkit validate`; `chadkit doctor`, failing on any health note except a task
-waiting on a human and a commit with no QA-Gate trailer, which the stamp about to land resolves; `chadkit language
-check` on the changed Markdown (printed, never failing); the sync script's tests under `tests/` when the change
-touches a Python file or a fixture; over added lines in `.md`, `.py` and `.sh` files, no line past 120
-characters (the evidence folders under [chadkit/work/](../work/) and the `.out.md` exports under
-[tests/fixtures/](../../tests/fixtures/), both kept as returned, excepted) and no em
-dash; and *linked references*: an added line of a `.md` file that names a file or folder of this repository, in
-backticks or not, links to it, so a reader lands on the evidence (the log, the task lines, fenced blocks and the
-evidence folders are exempt); and *evidence citations*: every fixture [docs/features.md](../../docs/features.md)
-or [docs/similar.md](../../docs/similar.md) cites exists under [tests/fixtures/](../../tests/fixtures/), and each
-`tested` row of the features converter table cites a fixture pair, so a status rests on files and not on memory. A
-check that cannot run fails the script. It prints the session id the trailer below needs.
+[scripts/gate-checks.sh](../../scripts/gate-checks.sh) runs `chadkit validate`; `chadkit doctor`, failing on any
+health note except a task waiting on a human and a commit with no QA-Gate trailer, which the stamp about to land
+resolves; the local copy of shared workflows, user-ck's copy script in check mode where its checkout is present and
+`skipped` where it is not; `chadkit language check` on the changed Markdown (printed, never failing; the copies left
+out); the sync script's tests under [tests/](../../tests/) when the change touches a Python file or a fixture; over
+added lines in `.md`, `.py` and `.sh` files, no line past 120 characters (the evidence folders under
+[chadkit/work/](../work/), the `.out.md` exports under [tests/fixtures/](../../tests/fixtures/), both kept as
+returned, and the copies excepted) and no em dash (the copies excepted); and *linked references*: an added line of a
+`.md` file that names a file or folder of this repository, in backticks or not, links to it, so a reader lands on the
+evidence (the log, the task lines, fenced blocks, the evidence folders and the copies are exempt); and *evidence
+citations*: every fixture [docs/features.md](../../docs/features.md) or [docs/similar.md](../../docs/similar.md) cites
+exists under [tests/fixtures/](../../tests/fixtures/), and each `tested` row of the features converter table cites a
+fixture pair, so a status rests on files and not on memory. A check that cannot run fails the script; without the
+chadkit CLI, a contributor's run, validate, doctor, the language check and the copy check print skipped and the rest
+judge the change. It prints the session id the trailer below needs.
 
 ## The brief, item 2
 
@@ -72,6 +79,8 @@ The shared documentation focus's Local list, for this repository.
 - **Audience**: the question each document class answers and who asks it, for the brief's item 2.
   - [README.md](../../README.md) answers how to install and use the one file and where the rest is written, for
     someone who downloads it and runs it (PG-02).
+  - [AGENTS.md](../../AGENTS.md) answers how an AI agent in any tool changes this repository and runs the gate
+    before a commit, for a contributor's agent in a clone with neither the user-ck checkout nor the chadkit CLI.
   - [docs/setup.md](../../docs/setup.md) answers how to do the one-time Google Cloud steps and which access each
     setup grants, for a person at the Cloud console and a terminal.
   - [docs/features.md](../../docs/features.md) answers what the tool does and what survives the round trip, for a
@@ -112,3 +121,4 @@ revision followed is always the one the config names. The evidence-citation chec
 after the mis-cited-evidence class was confirmed four times (PLR-20261021-05, -07, -08 and PLR-20261022-01), and
 widened to [docs/similar.md](../../docs/similar.md) 2026-11-06 (PT-042).
 Documentation focus adopted by reference 2026-10-28 (PT-032).
+Local copy of shared workflows opted in 2026-11-09 (PT-043), the first follower to do so.

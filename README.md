@@ -92,6 +92,7 @@ Environment variables: `MD2GDOC_CONFIG_DIR`, the config directory; `MD2GDOC_ACCO
 - [md2gdoc.py](md2gdoc.py) - the main tool (this is really all you need)
 - [pyproject.toml](pyproject.toml) - install plumbing for `uv tool install`; nothing imports it
 - [PRIVACY.md](PRIVACY.md) - privacy policy; the link the OAuth consent screen points at
+- [AGENTS.md](AGENTS.md) - how an AI agent changes this repository: the QA gate before a commit
 - [chadkit/](chadkit/) - project mgmt from [chadkit.com](https://chadkit.com)
 	- [tasks.md](chadkit/tasks.md) - for the `PT-NNN` task list.
 	- [language.md](chadkit/language.md) - for defining terms used in this repo.
@@ -104,3 +105,9 @@ Environment variables: `MD2GDOC_CONFIG_DIR`, the config directory; `MD2GDOC_ACCO
 - [tests/](tests/)
 	- [fixtures/](tests/fixtures/) - round-trip fixtures through Google's converter; the normalizer's test cases
 - [scripts/](scripts/) - repo maintenance
+
+## Contributing
+
+A pull request roughly follows this repository's QA gate, the independent review every change takes before it lands;
+[AGENTS.md](AGENTS.md) says how an agent runs it, and a person follows the same steps. A gate record in the pull
+request is welcome and not required; the maintainer's gate at merge decides.
