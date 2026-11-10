@@ -1,5 +1,5 @@
 <!-- Local copy of shared workflows (user-ck/PD-004): chadkit/workflows/qa-gate.md
-at user-ck@d244dcb62e18517bf363b21b75ff50534fdb2e92, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
+at user-ck@d14645ed036df5f68ac7216f6632be22934c8978, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
 edit the source, never this copy. -->
 
 # QA gate
@@ -169,7 +169,8 @@ double-loop review.
 3. **Verify** every finding against the real tree: reproduce it or refute it with evidence. Nothing is applied on
    the reviewer's or the judge's word alone.
 4. **Apply** every confirmed finding, or decline it with a reason in the record. A finding that belongs to a
-   later task is a decline with the task named. A judge's finding that the task cites the wrong goals is applied
+   later task is a decline with the task named, or, where no task exists yet, with the proposed task quoted as
+   the report puts it to the decider (user-ck/PT-025). A judge's finding that the task cites the wrong goals is applied
    to the task line before anything else.
 5. **Concision pass.** Every hunk traces to the task's stated scope; no drive-by edits.
 6. **Checks.** Run the script declared under `workflows.qa-gate.checks`. Language findings are each fixed or left
@@ -191,8 +192,8 @@ double-loop review.
    Summary holds the verdict until the kit gives `t_qa` a Verdict field that `validate` can check.
 9. **Stamp.** The commit carries the `QA-Gate:` trailer naming the record or `clean`, then the tier word
    (`QA-Gate: PLR-20260916-01 full`, `QA-Gate: clean light`), and any trailer the local file adds. A commit in the
-   gate's scope with no trailer was not gated. When a work branch is squashed onto `main`, the squash message
-   keeps every trailer, or the clean runs leave no trace.
+   gate's scope with no trailer was not gated. When a branch is squashed into the branch it was cut from, or onto
+   `main`, the squash message keeps every trailer, or the clean runs leave no trace (user-ck/PT-025).
 10. **Improve.** A finding class the gate confirms for the second time becomes a task tagged `#qa-gate` that makes
     it deterministic: a check in the checks script, a test, a `validate` rule. A light-gate finding class that
     recurs moves that kind of change to the full tier. A finding class confirmed in two projects is a change to

@@ -1,5 +1,5 @@
 <!-- Local copy of shared workflows (user-ck/PD-004): chadkit/workflows/docs-gate.md
-at user-ck@d244dcb62e18517bf363b21b75ff50534fdb2e92, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
+at user-ck@d14645ed036df5f68ac7216f6632be22934c8978, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
 edit the source, never this copy. -->
 
 # Documentation gate
