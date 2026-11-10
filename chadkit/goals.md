@@ -1,6 +1,6 @@
 # Goals
 
-## PG-01 - Two-way sync of one markdown file with one native Google Doc
+## PG-01 - Two-way sync of one or more markdown files with one native Google Doc
 
 Either side may add a line, edit it, or tick a task done, and gets its change back after a sync. A true conflict
 is shown and stops the sync; it is never resolved silently. The text on either side is never lost: what a sync

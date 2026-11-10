@@ -14,9 +14,10 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from md2gdoc import (  # noqa: E402
-    EXIT_CONFLICT, EXIT_MOVED, EXIT_OK, FOOTER_MARK, SCOPE_URL, Fallback, anchored_comments, carry_comments,
-    config_dir, doc_view, error_object, inline, main, merge3, normalize, pending_suggestions, plan_edits, profile_dir,
-    push_form, replay, split_footer, state_path, token_scope, with_footer, write_doc,
+    EXIT_CONFLICT, EXIT_MOVED, EXIT_OK, FILE_MARK, FOOTER_MARK, SCOPE_URL, Fallback, Marks, anchored_comments,
+    carry_comments, config_dir, doc_view, error_object, inline, main, marks, merge3, normalize, pending_suggestions,
+    plan_edits, profile_dir, push_form, replay, split_footer, split_group, state_path, token_scope, with_footer,
+    write_doc,
 )
 
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -928,6 +929,317 @@ class Footer(_WithDoc):
         self.assertIsNone(self.lines(self.md.read_text(encoding="utf-8")))
         self.assertIsNone(self.lines(self.drive.docs["doc-1"]))
         self.assertIn("- [x] T-001", self.drive.docs["doc-1"])
+
+
+class _Group(_WithDoc):
+    """Two files for one Doc: the task list as the lead file, and notes.md beside it."""
+
+    NOTES = "# Notes\n\n- [ ] N-001 Write the plan\n- [ ] N-002 Review it\n\nClosing paragraph.\n"
+    MARK = FILE_MARK + "`notes.md`"
+
+    def setUp(self):
+        super().setUp()
+        self.notes = Path(self.tmp.name) / "notes.md"
+        self.notes.write_text(self.NOTES, encoding="utf-8")
+        self.tasks = self.md.read_text(encoding="utf-8")
+
+    def init(self):
+        code, out, err = self.run_cmd("init", str(self.md), str(self.notes))
+        self.assertEqual((code, err), (EXIT_OK, ""))
+        self.drive.calls.clear()
+
+    def state(self):
+        return json.loads(state_path(self.md).read_text(encoding="utf-8"))
+
+    def edit(self, path, old, new):
+        path.write_text(path.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+
+
+class Group(_Group):
+    """A file group (PT-044, PD-003): several files in one Doc, the lead file's text first and each other file's
+    under its file mark; one merge on the joined text, split back into the files."""
+
+    def test_init_joins_the_files_under_a_file_mark_and_writes_one_state_file(self):
+        code, out, _ = self.run_cmd("init", str(self.md), str(self.notes), "--dry-run")
+        self.assertIn(f"from {self.md}, {self.notes} ", out)
+        self.assertEqual(self.drive.calls, [])
+        self.init()
+        joined = self.tasks + "\n" + self.MARK + "\n\n" + self.NOTES
+        self.assertEqual(self.drive.docs["doc-1"], push_form(joined))
+        state = self.state()
+        self.assertEqual((state["files"], state["local"], state["snapshot"]), (["notes.md"], joined, joined))
+        self.assertFalse(state_path(self.notes).exists())
+        self.assertEqual((self.md.read_text(encoding="utf-8"), self.notes.read_text(encoding="utf-8")),
+                         (self.tasks, self.NOTES))  # the files never hold a mark
+        code, out, _ = self.run_cmd("sync", str(self.md))
+        self.assertIn(f"in sync: neither {self.md}'s file group nor the Doc", out)
+        code, out, _ = self.run_cmd("status", str(self.md))
+        self.assertIn(f"{self.md}'s file group: unchanged", out)
+
+    def test_a_change_on_each_side_reaches_the_other_and_only_the_changed_file_is_written(self):
+        self.init()
+        self.edit(self.md, "Call the vendor", "Phone the vendor")
+        self.drive.edit_in_ui("doc-1", "N-002 Review it", "N-002 Review it twice")
+        self.drive.edit_in_ui("doc-1", "Closing paragraph.", "Closing paragraph.\n\nTyped at the end of the Doc.")
+        code, out, err = self.run_cmd("sync", str(self.md), "--json")
+        obj = json.loads(out)
+        self.assertEqual((code, obj["reason"], obj["written"], obj["pushed"]), (EXIT_OK, "synced", True, True))
+        self.assertEqual(obj["files"], [str(self.md), str(self.notes)])
+        self.assertEqual(self.md.read_text(encoding="utf-8"), self.tasks.replace("Call the", "Phone the"))
+        self.assertEqual(self.notes.read_text(encoding="utf-8"),
+                         self.NOTES.replace("Review it", "Review it twice") + "\nTyped at the end of the Doc.\n")
+        self.assertIn("Phone the vendor", self.drive.docs["doc-1"])
+        self.assertEqual([name for _, name in marks(self.drive.docs["doc-1"])], ["notes.md"])
+        stamp = self.md.stat().st_mtime_ns
+        self.drive.edit_in_ui("doc-1", "N-001 Write the plan", "N-001 Draft the plan")
+        code, out, _ = self.run_cmd("sync", str(self.md))
+        self.assertIn("pulled, nothing to push", out)
+        self.assertIn("N-001 Draft the plan", self.notes.read_text(encoding="utf-8"))
+        self.assertEqual(self.md.stat().st_mtime_ns, stamp)  # a file whose text did not change is not written
+
+    def test_text_typed_above_the_mark_is_the_file_befores_and_below_it_the_marked_files(self):
+        self.init()
+        self.drive.edit_in_ui("doc-1", self.MARK, "Typed above the mark.\n\n" + self.MARK + "\n\nTyped below it.")
+        code, _, _ = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_OK)
+        self.assertTrue(self.md.read_text(encoding="utf-8").endswith("a_snake_case word.\n\nTyped above the mark.\n"))
+        self.assertTrue(self.notes.read_text(encoding="utf-8").startswith("Typed below it.\n\n# Notes\n"))
+
+    def test_a_conflict_is_marked_in_the_file_whose_line_it_is(self):
+        self.init()
+        self.edit(self.notes, "Review it", "Review it, ours")
+        self.drive.edit_in_ui("doc-1", "Review it", "Review it, theirs")
+        code, _, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_CONFLICT)
+        self.assertIn(f"wrote both versions to {self.md}'s file group", err)
+        self.assertIn("<<<<<<< api-edited\n- [ ] N-002 Review it, ours\n=======\n- [ ] N-002 Review it, theirs\n",
+                      self.notes.read_text(encoding="utf-8"))
+        self.assertEqual(self.md.read_text(encoding="utf-8"), self.tasks)
+        self.assertNotIn("update", self.drive.calls)
+        code, _, err = self.run_cmd("push", str(self.md))
+        self.assertEqual(code, EXIT_CONFLICT)
+        self.assertIn(f"{self.md}'s file group holds conflict markers", err)
+
+    def test_a_mark_changed_in_the_doc_refuses_pull_and_sync_and_writes_nothing(self):
+        self.init()
+        state = self.state()
+        for old, new, said in ((self.MARK + "\n\n", "", "missing `notes.md`"),
+                               (self.MARK, FILE_MARK + "`other.md`", "missing `notes.md`; unknown `other.md`"),
+                               (self.MARK, self.MARK + "\n\n" + self.MARK, "twice `notes.md`")):
+            doc = self.drive.docs["doc-1"]
+            self.drive.edit_in_ui("doc-1", old, new)
+            self.drive.edit_in_ui("doc-1", "N-001 Write", "N-001 Rewrite")
+            for command in ("sync", "pull"):
+                code, out, err = self.run_cmd(command, str(self.md), "--json")
+                obj = json.loads(out)
+                self.assertEqual((code, obj["reason"]), (EXIT_MOVED, "refused_marks"), (command, said))
+                self.assertIn(f"{command} refused: the Doc's file marks changed ({said})", obj["message"])
+            self.assertEqual((self.md.read_text(encoding="utf-8"), self.notes.read_text(encoding="utf-8")),
+                             (self.tasks, self.NOTES))
+            self.assertEqual(self.state(), state)
+            self.drive.docs["doc-1"] = doc
+        code, out, _ = self.run_cmd("sync", str(self.md))  # the marks put back: the sync runs again
+        self.assertIn("in sync", out)
+
+    def test_a_mark_that_lost_its_span_in_the_doc_still_splits_and_the_span_goes_back(self):
+        self.init()
+        self.drive.edit_in_ui("doc-1", self.MARK, FILE_MARK + "notes.md")
+        self.drive.edit_in_ui("doc-1", "N-001 Write", "N-001 Rewrite")
+        code, _, _ = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_OK)
+        self.assertEqual(self.notes.read_text(encoding="utf-8"), self.NOTES.replace("N-001 Write", "N-001 Rewrite"))
+        self.assertEqual(self.md.read_text(encoding="utf-8"), self.tasks)
+        code, _, _ = self.run_cmd("sync", str(self.md))  # the file side's mark has its span, so it is pushed back
+        self.assertEqual(code, EXIT_OK)
+        code, out, _ = self.run_cmd("sync", str(self.md))
+        self.assertIn("in sync", out)
+
+    def test_a_file_that_would_swallow_or_fake_a_mark_is_refused_by_name(self):
+        for text, said in (("# Notes\n\n```\nnever closed\n", "opens a fenced block it never closes"),
+                           ("# Notes\n\n<!-- never closed\n", "opens an HTML comment it never closes"),
+                           ("# Notes\n\n" + FILE_MARK + "x.md\n", "holds a line that starts with")):
+            self.notes.write_text(text, encoding="utf-8")
+            with self.assertRaises(SystemExit) as e:
+                self.run_cmd("init", str(self.md), str(self.notes))
+            self.assertIn(f"{self.notes} {said}", str(e.exception))
+        self.assertEqual(self.drive.calls, [])
+        self.assertFalse(state_path(self.md).exists())
+        self.notes.write_text("# Notes\n\n```\nclosed\n```\n\n<!-- closed -->\n", encoding="utf-8")
+        code, _, _ = self.run_cmd("init", str(self.md), str(self.notes))  # closed, both are a file's own business
+        self.assertEqual((code, self.state()["files"]), (EXIT_OK, ["notes.md"]))
+
+    def test_init_refuses_a_file_named_twice_a_missing_one_and_one_with_a_doc_of_its_own(self):
+        for more, said in (((str(self.notes), str(self.notes)), "is named twice"),
+                           ((str(self.md),), "is named twice"),
+                           ((str(Path(self.tmp.name) / "none.md"),), "is not a file")):
+            with self.assertRaises(SystemExit) as e:
+                self.run_cmd("init", str(self.md), *more)
+            self.assertIn(said, str(e.exception))
+        self.run_cmd("init", str(self.notes))
+        with self.assertRaises(SystemExit) as e:
+            self.run_cmd("init", str(self.md), str(self.notes))
+        self.assertIn("so a Doc of its own", str(e.exception))
+        self.assertFalse(state_path(self.md).exists())
+
+    def test_a_file_of_a_group_named_in_place_of_its_lead_file_is_sent_to_the_lead_file(self):
+        self.init()
+        for command in ("sync", "status", "push", "pull"):
+            with self.assertRaises(SystemExit) as e:
+                self.run_cmd(command, str(self.notes))
+            self.assertIn(f"{self.notes} is in {self.md}'s file group; name {self.md}", str(e.exception))
+        other = Path(self.tmp.name) / "other.md"
+        other.write_text("# Other\n", encoding="utf-8")
+        for argv in ((str(self.notes),), (str(other), str(self.notes))):  # as a lead file, or in a second group
+            with self.assertRaises(SystemExit) as e:
+                self.run_cmd("init", *argv)
+            self.assertIn(f"{self.notes} is already in {self.md}'s file group", str(e.exception))
+        self.assertEqual(self.drive.calls, [])
+        self.assertFalse(state_path(self.notes).exists() or state_path(other).exists())
+
+    def test_a_files_list_edited_into_a_bad_one_is_refused_before_anything_is_read(self):
+        self.init()
+        state = self.state()
+        for files, said in ((["notes.md", "notes.md"], "'notes.md', which is named twice"),
+                            (["notes.md", "tasks.md"], "'tasks.md', which is named twice"),
+                            (["no`tes.md"], "has a backtick"), ([""], "is not a path")):
+            state_path(self.md).write_text(json.dumps({**state, "files": files}), encoding="utf-8")
+            with self.assertRaises(SystemExit) as e:
+                self.run_cmd("sync", str(self.md))
+            self.assertIn(said, str(e.exception))
+        self.assertEqual(self.drive.calls, [])
+
+    def test_a_line_that_becomes_a_mark_once_its_escape_is_dropped_is_refused_too(self):
+        self.notes.write_text("# Notes\n\nmd2gdoc file\\: x.md\n", encoding="utf-8")
+        with self.assertRaises(SystemExit) as e:
+            self.run_cmd("init", str(self.md), str(self.notes))
+        self.assertIn(f"{self.notes} holds a line that starts with", str(e.exception))
+
+    def test_marks_in_another_order_refuse_and_a_mark_moved_hands_its_lines_to_the_file_beside_it(self):
+        third = Path(self.tmp.name) / "third.md"
+        third.write_text("Third file.\n", encoding="utf-8")
+        self.run_cmd("init", str(self.md), str(self.notes), str(third))
+        doc = self.drive.docs["doc-1"]
+        mark3 = FILE_MARK + "`third.md`"
+        self.drive.docs["doc-1"] = doc.replace(self.MARK, "@").replace(mark3, self.MARK).replace("@", mark3)
+        code, out, _ = self.run_cmd("sync", str(self.md), "--json")
+        self.assertEqual((code, json.loads(out)["reason"]), (EXIT_MOVED, "refused_marks"))
+        self.assertIn("in another order: `third.md`, `notes.md`", json.loads(out)["message"])
+        self.drive.docs["doc-1"] = doc.replace("\n\n" + mark3, "").replace("- [ ] N-002", mark3 + "\n\n- [ ] N-002")
+        code, _, _ = self.run_cmd("sync", str(self.md))  # the mark moved up: the lines it passed are third.md's now
+        self.assertEqual(code, EXIT_OK)
+        self.assertEqual(self.notes.read_text(encoding="utf-8"), "# Notes\n\n- [ ] N-001 Write the plan\n")
+        self.assertEqual(third.read_text(encoding="utf-8"),
+                         "- [ ] N-002 Review it\n\nClosing paragraph.\n\nThird file.\n")
+
+    def test_a_files_edit_the_doc_has_not_seen_refuses_a_pull_and_a_sync_it_cannot_split(self):
+        third = Path(self.tmp.name) / "third.md"
+        third.write_text("Third file.\n", encoding="utf-8")
+        self.run_cmd("init", str(self.md), str(self.notes), str(third))
+        state = self.state()
+        state_path(self.md).write_text(json.dumps({**state, "files": ["third.md"]}), encoding="utf-8")
+        self.drive.edit_in_ui("doc-1", "N-001 Write", "N-001 Rewrite")  # inside the file just taken out
+        for argv in (("sync", "--dry-run"), ("sync",), ("pull", "--force")):
+            code, out, _ = self.run_cmd(argv[0], str(self.md), *argv[1:], "--json")
+            obj = json.loads(out)
+            self.assertEqual((code, obj["reason"]), (EXIT_MOVED, "refused_marks"), argv)
+            self.assertIn("the text to write has other file marks than `files`", obj["message"])
+        self.assertEqual(self.notes.read_text(encoding="utf-8"), self.NOTES)
+        self.assertIn("N-001 Rewrite", self.drive.docs["doc-1"])
+        state_path(self.md).write_text(json.dumps(state), encoding="utf-8")  # the edit undone: the sync runs
+        code, _, _ = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_OK)
+        self.assertIn("N-001 Rewrite", self.notes.read_text(encoding="utf-8"))
+
+    def test_a_file_in_a_folder_below_is_listed_and_marked_by_its_path_from_the_lead_file(self):
+        sub = Path(self.tmp.name) / "docs"
+        sub.mkdir()
+        deep = sub / "deep.md"
+        deep.write_text("Deep text.\n", encoding="utf-8")
+        code, _, _ = self.run_cmd("init", str(self.md), str(deep))
+        self.assertEqual((code, self.state()["files"]), (EXIT_OK, ["docs/deep.md"]))
+        self.assertIn(FILE_MARK + "`docs/deep.md`\n\nDeep text.", self.drive.docs["doc-1"])
+        self.drive.edit_in_ui("doc-1", "Deep text.", "Deeper text.")
+        self.run_cmd("sync", str(self.md))
+        self.assertEqual(deep.read_text(encoding="utf-8"), "Deeper text.\n")
+
+    def test_a_file_added_to_or_taken_from_the_state_files_list_is_carried_by_the_next_sync(self):
+        self.init()
+        third = Path(self.tmp.name) / "third.md"
+        third.write_text("Third file.\n", encoding="utf-8")
+        state = self.state()
+        state["files"].append("third.md")
+        state_path(self.md).write_text(json.dumps(state), encoding="utf-8")
+        code, _, _ = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_OK)
+        self.assertEqual([name for _, name in marks(self.drive.docs["doc-1"])], ["notes.md", "third.md"])
+        self.assertTrue(self.drive.docs["doc-1"].rstrip("\n").endswith("Third file."))
+        state = self.state()
+        state["files"].remove("notes.md")
+        state_path(self.md).write_text(json.dumps(state), encoding="utf-8")
+        code, _, _ = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_OK)
+        self.assertEqual([name for _, name in marks(self.drive.docs["doc-1"])], ["third.md"])
+        self.assertNotIn("N-001", self.drive.docs["doc-1"])
+        self.assertEqual(self.notes.read_text(encoding="utf-8"), self.NOTES)  # the file stays; the Doc lets it go
+
+    def test_init_doc_writes_each_file_from_its_part_of_the_doc_and_refuses_other_marks(self):
+        doc_id = self.drive.make_by_hand(self.tasks + "\n" + self.MARK + "\n\n" + self.NOTES)
+        a, b = Path(self.tmp.name) / "a.md", Path(self.tmp.name) / "b.md"
+        code, out, _ = self.run_cmd("init", str(a), str(b), "--doc", doc_id, "--json")
+        obj = json.loads(out)
+        self.assertEqual((code, obj["reason"]), (EXIT_MOVED, "refused_marks"))
+        self.assertIn("init refused: the Doc's file marks are not the files named (missing `b.md`; unknown "
+                      "`notes.md`)", obj["message"])
+        self.assertFalse(a.exists() or b.exists() or state_path(a).exists())
+        self.notes.unlink()
+        code, _, err = self.run_cmd("init", str(a), str(self.notes), "--doc", doc_id)
+        self.assertEqual((code, err), (EXIT_OK, ""))
+        self.assertEqual((a.read_text(encoding="utf-8"), self.notes.read_text(encoding="utf-8")),
+                         (normalize(self.tasks), self.NOTES))
+        self.assertEqual(json.loads(state_path(a).read_text(encoding="utf-8"))["files"], ["notes.md"])
+        code, out, _ = self.run_cmd("sync", str(a))
+        self.assertIn("in sync", out)
+
+    def test_split_group_reads_the_marks_and_names_how_they_differ(self):
+        text = "lead\n\n" + FILE_MARK + "`b.md`\n\nb text\n\n" + FILE_MARK + "c.md\n"
+        self.assertEqual(split_group(text, ["b.md", "c.md"]), ["lead\n", "b text\n", ""])
+        self.assertEqual(split_group("\nlead\n", []), ["\nlead\n"])
+        for names, said in ((["c.md", "b.md"], "in another order: `b.md`, `c.md`"), (["b.md"], "unknown `c.md`")):
+            with self.assertRaises(Marks) as e:
+                split_group(text, names)
+            self.assertEqual(e.exception.args[0], said)
+
+
+class GroupFooter(_Group):
+    """The footer of a file group: one in the Doc naming the lead file, one in each file naming itself, and a file's
+    is refreshed only when that file is written."""
+
+    footer = True
+
+    def test_each_file_has_its_own_footer_and_keeps_it_when_another_file_changes(self):
+        self.init()
+        tasks, notes = self.md.read_text(encoding="utf-8"), self.notes.read_text(encoding="utf-8")
+        link = "https://docs.google.com/document/d/doc-1/edit"
+        self.assertEqual([split_footer(text)[1][1:] for text in (tasks, notes)],
+                         [[f"`{self.md.as_posix()}`", link], [f"`{self.notes.as_posix()}`", link]])
+        self.assertEqual((split_footer(tasks)[0], split_footer(notes)[0]), (self.tasks, self.NOTES))
+        doc = self.drive.docs["doc-1"]
+        self.assertEqual(doc.count(FOOTER_MARK), 1)
+        self.assertEqual(split_footer(doc)[1][1].strip("`"), self.md.as_posix())
+        code, out, _ = self.run_cmd("sync", str(self.md))
+        self.assertIn("in sync", out)
+        self.drive.edit_in_ui("doc-1", "N-001 Write", "N-001 Rewrite")
+        with patch("md2gdoc.footer_now", lambda md, link: [FOOTER_MARK + "later", f"`{md.as_posix()}`", link]):
+            code, _, _ = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_OK)
+        self.assertEqual(self.md.read_text(encoding="utf-8"), tasks)
+        self.assertEqual(split_footer(self.notes.read_text(encoding="utf-8"))[1],
+                         [FOOTER_MARK + "later", f"`{self.notes.as_posix()}`", link])
+        self.notes.write_text(split_footer(self.notes.read_text(encoding="utf-8"))[0], encoding="utf-8")
+        code, _, _ = self.run_cmd("sync", str(self.md))  # a footer gone from one file comes back to that file
+        self.assertEqual(code, EXIT_OK)
+        self.assertIsNotNone(split_footer(self.notes.read_text(encoding="utf-8"))[1])
+        self.assertEqual(self.md.read_text(encoding="utf-8"), tasks)
 
 
 class Json(_WithDoc):

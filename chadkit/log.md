@@ -397,3 +397,26 @@
 - Related: PT-043,PG-02,PG-03,PG-05,PLR-20261109-01,PLR-20261109-02
 - Tags: #qa-gate
 
+### PLR-20261110-01 t_feedback [PT-040,PG-01] Chad asked for a task that enables tracking 2 or more…
+
+- Date: 2026-11-10
+- Source: Chad, session 2026-11-10
+- Summary: Chad asked for a task that enables tracking 2 or more markdown files together with a single Google Doc. Asked when the only open task was PT-040; how the files share the Doc was not said and is the task's to settle. PG-01 as written covers one markdown file with one Doc.
+- Related: PG-01
+- Action: Task allocated, citing this record
+
+### PLR-20261110-02 t_feedback [PT-044,PG-01,PLR-20261110-01,PD-003] Chad decided PT-044's two open questions…
+
+- Date: 2026-11-10
+- Source: Chad, session 2026-11-10
+- Summary: Chad decided PT-044's two open questions. PG-01 is widened to one or more markdown files with one native Doc, its promises unchanged. The shape, his: one combined text holding the files, kept in sync with the Doc, then split back into the files; the session's refinement, which he let stand: the combined text is rebuilt from the files at every run and never kept, so the one merge the tool has does the work. He asked for the build to start.
+- Related: PT-044,PG-01,PLR-20261110-01,PD-003
+- Action: PG-01 reworded; the design and its alternatives in PD-003; PT-044 built
+
+### PLR-20261110-03 t_qa [PD-003,PG-04,PD-001,PLR-20261110-01,PLR-20261110-02,PG-01,PT-006,PT-034,PT-044] Full gate on PT-044: a file group, several markdown files in one Doc
+
+- Date: 2026-11-10
+- Summary: 19 confirmed, 0 refuted, 1 declined. Two dispatches, never seeing each other: qa-gate-reviewer on claude-fable-5-2 (both roles, correctness; 100,471 tokens) and docs-gate-reviewer on claude-opus-5-5 (both roles, the documentation focus, the prose lines past the light floor; 118,338 tokens); full tier (gate paths README.md, docs/features.md, chadkit/goals.md, chadkit/decisions/, and past the full line); gate user-ck@d14645e; docs-gate user-ck@d14645e; session f01f9a58-bf20-4656-b5f8-195555123daf. Double-loop, both judges: the right thing as scoped, Chad's ask and his shape, PD-003 option C adding no second merge or state file; the reservation, both: it lands as tested with no run against Google. Applied, code: a line that becomes a file mark once the normalizer drops an escape passed the join check, and every later write then stopped (reproduced; the check reads the normalized text too); a hand-edited files list got none of init's checks, so a file listed twice synced with exit 0 and the second part overwrote the first (reproduced; files is checked at every read); a file taken from files while the Doc changed inside it exited 1 on the run and 2 on the dry run (reproduced; a refusal before the write, exit 3, both); a file could be in two groups, and a command naming a file other than the lead file was told to run init, which would have made a second Doc writing the same file (lead_of reads the state files in the folder and above, the message names the lead file, init refuses); init --doc with other names said the marks changed; a linked file was listed by its target; the task line still said the shape was open; the task cites PG-04 now, a new paragraph kind going through the converter. Applied, prose: four documents said a moved mark is refused where only the names in order are compared, so a mark moved between its neighbours hands the lines it passed to the other file (said so, a test added for both); the hook recipe did not say a file group names the lead file; the work file advised writing the mark indented, which Google's import would likely bring back as a mark; PD-003 claimed the export holds no tab without a source and misread PD-001, said replaced where it amends, and promised loses nothing untested; design.md said the Doc is the one place a mark changes; joined text had no language row; three lines named FILE where the group is meant. The refresh of the local copy of shared workflows rode in the same diff and went to a commit of its own, 3c9fde8. Declined: the tested status without a run against Google, since the status's own definition is a test under tests and the rows say what is assumed; the live run on a scratch Doc is Chad Needed 1 of the session's report. Verdict, before the fixes, judged by claude-fable-5-2 then claude-opus-5-5: Verification 72, 80 (144 tests and the checks script passing; the three reproduced defects; the false moved claim on a tested row; no live run); Validation, task intent 85, 92 (PLR-20261110-01 and PLR-20261110-02 met; init --doc, files in --json and the meaning of written added and recorded in the work file); Validation, goals PG-01 76, 84 (a change returns and a conflict stops on the fake; the doubled entry guessed, two cases stopped for good, a moved mark re-homed lines unsaid), PG-04 not scored, cited after the judges ran; Consistency 82, 85 (the footer's paragraph pattern and PD-001's export reused, PD-003 written first; PT-006 and PT-034 proved their rows with real runs before tested); Score 77, 82.
+- Related: PT-044,PG-01,PG-04,PD-003,PLR-20261110-01,PLR-20261110-02
+- Tags: #qa-gate
+

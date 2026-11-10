@@ -32,6 +32,7 @@ needs Google opens a browser once; after that the token refreshes itself and the
 ```text
 md2gdoc init tasks.md      # create the Doc from the file, write tasks.md.gdoc.json, print the link
 md2gdoc init notes.md --doc ID  # attach a new file to the Doc with that id; needs a --scope drive profile
+md2gdoc init tasks.md notes.md plan.md  # one Doc for several files, a file group; later commands name tasks.md
 md2gdoc sync tasks.md      # merge both sides' changes since the last sync: write the file, push the Doc
 md2gdoc status tasks.md    # which side changed since the last sync
 md2gdoc push tasks.md      # write the file's changes to the Doc; refused when the Doc changed since the last sync
@@ -53,6 +54,19 @@ in the Doc the file's time is the newer; the footer never counts as a change, an
 kept and the footer moves back to the end.
 `--no-footer` on `init`, `pull`, `push` or `sync` turns it off for that file, which the state file remembers.
 
+Several files can share one Doc as a file group: `init FILE MORE...` puts `FILE`'s text first and each other file's
+under a paragraph `md2gdoc file: PATH`, its file mark, with `PATH` from `FILE`'s folder. Every later command names
+`FILE` alone and reads and writes the whole group, and `FILE.gdoc.json` is the group's one state file. A change in
+the Doc lands in the file whose part it is in, text typed above the first file mark is `FILE`'s, a conflict is marked
+in the file whose line it is, and a file whose text did not change is not written. A file mark deleted, renamed,
+doubled or put in another order in the Doc stops `pull` and `sync`, exit 3, until it is put back, which the Doc's
+version history can do; a mark moved up or down hands the lines it passed to the file on its other side.
+A file that holds a line starting with `md2gdoc file: `, or opens a fenced block or an HTML comment it never closes,
+cannot be in a group, and the command says which file; so does a command that names a file of a group other than
+`FILE`, or an `init` naming a file a group already holds. To add or remove a file later, edit `files` in the state
+file: the next `push` or `sync` carries it to the Doc, and when the Doc changed inside a file being taken out, sync
+before the edit. Each file has its own footer, refreshed when that file is written; the Doc has one, naming `FILE`.
+
 A sync keeps the file's own text where the Doc did not change it: the Doc's changes are carried onto the file, so an
 HTML comment, which the Doc cannot hold, and the file's own line breaks and blank lines stay, except in the lines
 right around a change, which take the Doc's shape; a change made in the file is carried onto the Doc the same way, and a
@@ -71,13 +85,13 @@ reject it in the Doc first. Without the Docs API the Doc goes unchecked, with a 
 ([docs/setup.md](docs/setup.md), step 2).
 
 Exit codes: 0 done; 1 usage, setup or Google error; 2 conflict; 3 refused, the other side changed since the last
-sync, or a suggestion is pending in the Doc.
+sync, a suggestion is pending in the Doc, or a file group's file marks changed in the Doc.
 
 Files:
 
 | File | Where | What |
 |---|---|---|
-| `FILE.gdoc.json` | next to `FILE` | the state file: Doc id, link, Drive version, both sides' text at the last sync; commit it, so a clone syncs the same Doc |
+| `FILE.gdoc.json` | next to `FILE` | the state file: Doc id, link, Drive version, both sides' text at the last sync, and for a file group `files`, the other files; commit it, so a clone syncs the same Doc |
 | `client_secret.json` | `<config>/<account>/` | the OAuth client from your Cloud project; never in a repository |
 | `token.json` | `<config>/<account>/` | the cached token, which remembers the scope; never in a repository |
 

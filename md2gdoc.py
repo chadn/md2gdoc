@@ -7,13 +7,14 @@
 #   "google-auth-httplib2",
 # ]
 # ///
-"""md2gdoc: two-way sync between a markdown file and a native Google Doc.
+"""md2gdoc: two-way sync between one or more markdown files and a native Google Doc.
 
 This file is the whole tool. The text layer, `normalize()` and `push_form()`, follows docs/design.md "Script
 design" with tests/fixtures/ as its evidence (PT-005). The commands `init`, `pull`, `push`, `sync` and `status`,
 the state file and the merge follow the same section (PT-006, PT-007). The write path, `plan_edits` and `write_doc`,
 edits the Doc in place where it can and replaces it where it cannot, carrying the comments over (PT-009, "Whole-document
-replace" there). The Google client libraries are imported only on the auth path, so the text layer and the tests run
+replace" there). Several files share one Doc as a file group, `read_group` and `write_group` (PT-044, PD-003).
+The Google client libraries are imported only on the auth path, so the text layer and the tests run
 without them.
 """
 
@@ -1043,14 +1044,24 @@ SCOPE_URL = "https://www.googleapis.com/auth/"
 CLIENT_FILE, TOKEN_FILE = "client_secret.json", "token.json"
 
 HELP = f"""\
-Two-way sync between one markdown file and one native Google Doc. Either side may add, edit, or tick a line;
-`sync` merges both, `push` and `pull` move one way.
+Two-way sync between one or more markdown files and one native Google Doc. Either side may add, edit, or tick a
+line; `sync` merges both, `push` and `pull` move one way.
 
 commands:
   init FILE      create the Doc from FILE and write the state file; prints the Doc's link
+  init FILE MORE...  one Doc for several files, a file group: FILE's text first, then each of MORE under a
+                 paragraph `md2gdoc file: PATH`, its file mark, PATH from FILE's folder; the options go after
+                 the files. Every later command names FILE alone and reads and writes the whole group; FILE
+                 holds the one state file. A file mark deleted, renamed, doubled or put in another order in
+                 the Doc refuses pull and sync until it is put back; a mark moved up or down hands the lines
+                 it passed to the file on its other side, and text above the first mark is FILE's. A file that
+                 holds a line starting with `md2gdoc file: `, or opens a fenced block or an HTML comment it
+                 never closes, cannot be in a group. To add or remove a file later, edit `files` in the
+                 state file; the next push or sync carries it to the Doc
   init FILE --doc ID  attach FILE, new or empty, to the Doc with id ID (the /d/ID/ part of its link): write
                  its text to FILE and the state file; a Doc the script did not make needs a `--scope drive`
-                 profile; refused with --name or --folder, or when FILE holds text
+                 profile; refused with --name or --folder, or when FILE holds text; with MORE, the
+                 Doc must hold their file marks, and each file, new or empty, gets its part
   pull FILE      export the Doc, undo the converter's noise, carry the Doc's changes onto FILE, which keeps
                  its own shape and its HTML comments away from the changed lines; refused when FILE changed
                  since the last sync; --force writes the Doc's text as it is, changed or not; refused while
@@ -1070,13 +1081,15 @@ commands:
   --no-footer    on init, pull, push, sync: no footer; by default every synced file and its Doc end with three
                  paragraphs, `md2gdoc sync last change: 2026-10-30 09:43am PDT` (this machine's clock and
                  zone), FILE's path from the repository root in backticks, and the Doc's link, refreshed by
-                 whichever command writes that side and never read as a change; remembered in the state
-                 file, so one --no-footer is enough
+                 whichever command writes that side and never read as a change (each file of a file group
+                 has its own, refreshed when that file is written); remembered in the state file, so one
+                 --no-footer is enough
   --dry-run      on any command: say what would happen, change nothing (status: local side only, no network)
   --json         on any command: one JSON object on stdout and nothing else: command, file, exit, reason (a
                  fixed word: created, attached, pulled, pushed, synced, status, in_sync, nothing_to_push,
-                 conflict, markers, refused_doc_changed, refused_file_changed, refused_suggestions, error),
-                 message (the prose), and per command written, pushed, conflicts, version, link, the diffs,
+                 conflict, markers, refused_doc_changed, refused_file_changed, refused_suggestions,
+                 refused_marks, error), message (the prose), files (a file group's, FILE first), and per
+                 command written, pushed, conflicts, version, link, the diffs,
                  suggestions and warnings, write (edits or replace, with requests, or why and the comments
                  carried); for agents (docs/agents.md)
   --account NAME on any command: the profile to use (default: $MD2GDOC_ACCOUNT, else `default`)
@@ -1098,7 +1111,8 @@ setup (once per profile; the full walkthrough is docs/setup.md at github.com/cha
 files:
   FILE{STATE_SUFFIX}       the state file next to FILE: Doc id, link, Drive version, the normalized snapshot of
                        what the Doc held after the last sync and of what FILE held (the merge base), and
-                       `footer: false` after --no-footer; commit it, so a clone syncs the same Doc
+                       `footer: false` after --no-footer; for a file group, `files`, the other files'
+                       paths from FILE's folder; commit it, so a clone syncs the same Doc
   <config>/NAME/       one folder per profile, NAME the account name, holding that profile's {CLIENT_FILE}
                        (the OAuth client, from a Cloud project under that Google account) and {TOKEN_FILE} (the
                        cached token, which remembers the scope); neither is ever in a repository
@@ -1107,10 +1121,12 @@ files:
 
 exit codes:
   0  done            1  usage, setup, or Google error
-  2  conflict: both sides changed one line (sync), or FILE still holds conflict markers (sync, push)
+  2  conflict: both sides changed one line (sync), or FILE, or a file of its group, still holds conflict
+     markers (sync, push)
   3  refused: push when the Doc changed since the last sync, pull when FILE did (sync, or pull --force);
      sync when the Doc changed between its export and its push (run it again); pull, push, sync and
-     init --doc while the Doc holds a pending suggestion (accept or reject it in the Doc)
+     init --doc while the Doc holds a pending suggestion (accept or reject it in the Doc); pull, sync and
+     init --doc when a file group's file marks in the Doc are not the ones expected
 """
 
 
@@ -1121,6 +1137,9 @@ def state_path(md: Path) -> Path:
 def load_state(md: Path) -> dict:
     path = state_path(md)
     if not path.exists():
+        if lead := lead_of(md):
+            raise SystemExit(f"md2gdoc: {md} is in {lead}'s file group; name {lead}, which reads and writes every "
+                             f"file of the group")
         raise SystemExit(f"md2gdoc: no state file {path}; run `init {md}` first")
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -1145,6 +1164,227 @@ def write_md(md: Path, text: str) -> None:
 
 def diff(a: str, b: str, a_name: str, b_name: str) -> str:
     return "".join(difflib.unified_diff(a.splitlines(True), b.splitlines(True), a_name, b_name))
+
+
+# The file group (PT-044, PD-003): the markdown files one Doc holds. The first, the lead file, has the state file,
+# whose `files` lists the others by their path from the lead file's folder. A command reads the group as one joined
+# text, the lead file's body and then each other file's under its file mark, a paragraph of its own, and writes it
+# back split at the marks, so the snapshot, the merge and the push work on the joined text as on one file. A state
+# file without `files` is a group of one, read and written as before.
+
+FILE_MARK = "md2gdoc file: "
+
+
+class Marks(Exception):
+    """The file marks of a text are not the ones expected; the one argument says how."""
+
+
+def group_paths(md: Path, state: dict) -> list[Path]:
+    return [md, *(md.parent / name for name in state.get("files", []))]
+
+
+def who(md: Path, state: dict) -> str:
+    """The file side in a message: the file, or the group when a change may be in any of its files."""
+    return f"{md}'s file group" if state.get("files") else str(md)
+
+
+def group_names(md: Path, more: list[str], attach: bool = False) -> list[str]:
+    """`init FILE MORE...`: each other file's path from the lead file's folder, as the state file lists it."""
+    names: list[str] = []
+    for path in (md, *(Path(arg) for arg in more)):
+        if lead := lead_of(path):
+            raise SystemExit(f"md2gdoc: {path} is already in {lead}'s file group")
+    for arg in more:
+        path = Path(arg)
+        try:  # the path as given, a link not followed, so the mark names the file the user named
+            name = Path(os.path.relpath(os.path.abspath(path), os.path.abspath(md.parent))).as_posix()
+        except ValueError:  # Windows: another drive has no path from the lead file's folder
+            raise SystemExit(f"md2gdoc: {path} is on another drive than {md}; a file group shares one") from None
+        if why := _bad_name(md, name, names):
+            raise SystemExit(f"md2gdoc: {path} {why}")
+        if not attach and not path.is_file():
+            raise SystemExit(f"md2gdoc: {path} is not a file")
+        names.append(name)
+    return names
+
+
+def _bad_name(md: Path, name: str, before: list[str]) -> str | None:
+    """Why a path cannot be the next of a group's `files`, or None; asked of each file `init` names and of each
+    entry of a state file, which a person may have edited."""
+    if not isinstance(name, str) or not name.strip():
+        return "is not a path"
+    if os.path.abspath(md.parent / name) == os.path.abspath(md) or name in before:
+        return "is named twice"
+    if "`" in name:
+        return "has a backtick in its path, which a file mark cannot hold"
+    if state_path(md.parent / name).exists():
+        return f"has a state file, {state_path(md.parent / name)}, so a Doc of its own"
+    return None
+
+
+def lead_of(path: Path) -> Path | None:
+    """The lead file of the file group that lists `path`, from the state files in the path's folder and, inside a
+    repository, in each folder above it through the repository root; None when no state file there lists it."""
+    full = Path(os.path.abspath(path))
+    above = [full.parent, *full.parent.parents]
+    root = next((i for i, folder in enumerate(above) if (folder / ".git").exists()), 0)
+    for folder in above[:root + 1]:
+        for state_file in sorted(folder.glob("*" + STATE_SUFFIX)):
+            try:
+                names = json.loads(state_file.read_text(encoding="utf-8")).get("files") or []
+                if any(os.path.abspath(folder / name) == str(full) for name in names):
+                    return state_file.with_name(state_file.name[:-len(STATE_SUFFIX)])
+            except (OSError, ValueError, AttributeError, TypeError):  # not a state file of this tool: not a group
+                continue
+    return None
+
+
+def marks(text: str) -> list[tuple[int, str]]:
+    """(line index, path) of each file mark in a text; the path with or without its span, which a Doc may lose."""
+    return [(i, line[len(FILE_MARK):].strip().strip("`")) for i, line in enumerate(text.split("\n"))
+            if line.startswith(FILE_MARK)]
+
+
+def _unjoinable(text: str) -> str | None:
+    """Why a file cannot be one of several in a joined text, or None: what would pass for a file mark, or swallow
+    the next file's."""
+    lines = text.split("\n")
+    i = 0
+    while i < len(lines):
+        fence = _FENCE.match(lines[i])
+        if fence:
+            close = _find_close(lines, i + 1, fence.group(1))
+            if close is None:
+                return "opens a fenced block it never closes"
+            if any(line.startswith(FILE_MARK) for line in lines[i:close]):
+                return f"holds a line that starts with `{FILE_MARK}`, the file mark"
+            i = close + 1
+            continue
+        if _COMMENT_OPEN.match(lines[i]) and not any("-->" in line for line in lines[i:]):
+            return "opens an HTML comment it never closes"
+        i += 1
+    if marks(text) or marks(normalize(text)):  # as written, or once an escape is dropped (`md2gdoc file\: x`)
+        return f"holds a line that starts with `{FILE_MARK}`, the file mark"
+    return None
+
+
+def read_group(md: Path, state: dict, missing_ok: bool = False) -> str:
+    """The text a command reads as the file: the file's own, or for a group the joined text, each file's body
+    without its footer, a file mark before every file but the lead file, and one footer when every file has one."""
+    names = state.get("files") or []
+    for n, name in enumerate(names):
+        if why := _bad_name(md, name, names[:n]):
+            raise SystemExit(f"md2gdoc: `files` in {state_path(md)} names {name!r}, which {why}")
+    paths = group_paths(md, state)
+    texts = ["" if missing_ok and not path.is_file() else read_md(path) for path in paths]
+    if len(paths) == 1:
+        return texts[0]
+    pieces: list[str] = []
+    footers: list[list[str] | None] = []
+    for n, (path, text) in enumerate(zip(paths, texts)):
+        if why := _unjoinable(text):
+            raise SystemExit(f"md2gdoc: {path} {why}; a file group cannot hold it")
+        body, footer = split_footer(text)
+        footers.append(footer)
+        if n:
+            pieces.append(f"{FILE_MARK}`{state['files'][n - 1]}`")
+        if body.strip("\n"):
+            pieces.append(body.rstrip("\n") if n == 0 else body.strip("\n"))
+    return with_footer("\n\n".join(pieces) + "\n", footers[0] if all(footers) else None)
+
+
+def split_group(text: str, names: list[str]) -> list[str]:
+    """The joined text's parts, the lead file's first, each ending with a newline or empty; raises Marks when the
+    file marks are not exactly `names`, in order."""
+    found = marks(text)
+    if [name for _, name in found] != names:
+        raise Marks(_marks_differ([name for _, name in found], names))
+    lines = text.rstrip("\n").split("\n")
+    parts: list[str] = []
+    start = 0
+    for i in [i for i, _ in found] + [len(lines)]:
+        part = lines[start:i]
+        while part and part[-1] == "":
+            part.pop()
+        while parts and part and part[0] == "":  # the blank after a mark is the mark's; the lead file keeps its own
+            part.pop(0)
+        parts.append("\n".join(part) + "\n" if part else "")
+        start = i + 1
+    return parts
+
+
+def _marks_differ(found: list[str], names: list[str]) -> str:
+    missing = [n for n in names if n not in found]
+    extra = [n for n in found if n not in names]
+    twice = sorted({n for n in found if found.count(n) > 1})
+    said = [f"{word} {', '.join(f'`{n}`' for n in ns)}" for word, ns in (("missing", missing), ("unknown", extra),
+                                                                         ("twice", twice)) if ns]
+    return "; ".join(said) or "in another order: " + ", ".join(f"`{n}`" for n in found)
+
+
+def write_group(md: Path, text: str, state: dict) -> bool:
+    """Write the text a command made for the file; whether a file was written. A group's text is split at its file
+    marks before the first write, so marks that do not match the state file write nothing. A file whose body did not
+    change keeps its bytes and its footer's time; a file written takes the footer with its own path."""
+    names = state.get("files", [])
+    if not names:
+        write_md(md, text)
+        return True
+    body, footer = split_footer(text)
+    try:
+        parts = split_group(body, names)
+    except Marks as e:
+        raise SystemExit(f"md2gdoc: the file marks do not match `files` in {state_path(md)} ({e.args[0]}); nothing "
+                         f"written") from None
+    wrote = False
+    for path, part in zip(group_paths(md, state), parts):
+        if path.is_file():
+            had, had_footer = split_footer(read_md(path))
+            if normalize(had).strip("\n") == normalize(part).strip("\n") and (had_footer is None) == (footer is None):
+                continue
+        write_md(path, with_footer(part, footer and [footer[0], f"`{repo_path(path)}`", footer[2]]))
+        wrote = True
+    return wrote
+
+
+def _marks_at_sync(state: dict) -> list[str]:
+    """The file marks the Doc held at the last sync; a file added to or taken from `files` since is not among them
+    or still is, which is how the next push carries that change to the Doc."""
+    return [name for _, name in marks(state["snapshot"])]
+
+
+def marks_held(args, out: dict, md: Path, state: dict, doc_body: str, names: list[str], verb: str) -> int | None:
+    """Before `pull`, `sync` or `init --doc` writes: the Doc's file marks against `names`, the marks of the last
+    sync (the files named, for `init --doc`), since the Doc is where a reader can delete, rename or move one. On a
+    difference, the exit code the command returns, after the refusal is printed; else None."""
+    found = [name for _, name in marks(doc_body)]
+    if not state.get("files") or found == names:
+        return None
+    if verb == "init":
+        return _finish(args, out, EXIT_MOVED, "refused_marks", errors=[
+            f"init refused: the Doc's file marks are not the files named ({_marks_differ(found, names)}); each file "
+            f"but the first opens in the Doc with a paragraph `{FILE_MARK}PATH`, PATH from {md}'s folder"])
+    return _finish(args, out, EXIT_MOVED, "refused_marks", errors=[
+        f"{verb} refused: the Doc's file marks changed ({_marks_differ(found, names)}); each file of {who(md, state)} "
+        f"but the first opens in the Doc with a paragraph `{FILE_MARK}PATH`; put them back as they were (the Doc's "
+        f"version history has them), then run again"])
+
+
+def split_held(args, out: dict, md: Path, state: dict, text: str, verb: str) -> int | None:
+    """Before `pull` or `sync` writes a file: the text to write splits at the marks `files` lists. It does not when
+    `files` was edited since the last sync and the change has not reached the Doc (pull), or the Doc changed inside a
+    file taken out (sync). The exit code the command returns, after the refusal is printed; else None."""
+    names = state.get("files") or []
+    if not names:
+        return None
+    try:
+        split_group(text, names)
+    except Marks as e:
+        way = "push or sync first" if verb == "pull" else "undo that edit, sync, then edit `files` again"
+        return _finish(args, out, EXIT_MOVED, "refused_marks", errors=[
+            f"{verb} refused: the text to write has other file marks than `files` in {state_path(md)} lists "
+            f"({e.args[0]}), as when `files` was edited since the last sync and the Doc changed too; {way}"])
+    return None
 
 
 class Drive:
@@ -1270,9 +1510,13 @@ def connect(account: str | None, scope: str | None = None) -> Drive:
     return Drive(creds)
 
 
-def _out(args, md: Path) -> dict:
-    """The one object `--json` prints; the prose commands fill the same fields and print lines instead."""
-    return {"command": args.command, "file": str(md), "dry_run": bool(args.dry_run)}
+def _out(args, md: Path, state: dict | None = None) -> dict:
+    """The one object `--json` prints; the prose commands fill the same fields and print lines instead. A file
+    group adds `files`, every file of it, the lead file first."""
+    out = {"command": args.command, "file": str(md), "dry_run": bool(args.dry_run)}
+    if state and state.get("files"):
+        out["files"] = [str(path) for path in group_paths(md, state)]
+    return out
 
 
 def _finish(args, out: dict, code: int, reason: str, *, lines=(), errors=(), **fields) -> int:
@@ -1300,50 +1544,60 @@ def error_object(message: str, argv: list[str]) -> dict:
 
 def cmd_init(args, drive) -> int:
     md = Path(args.file)
-    out = _out(args, md)
     if state_path(md).exists():
         raise SystemExit(f"md2gdoc: {state_path(md)} exists; this file already has a Doc")
+    names = group_names(md, args.more, attach=bool(args.doc))
+    state: dict = {"files": names} if names else {}
+    out = _out(args, md, state)
     if args.doc:
-        return _attach(args, out, md, drive)
-    text = read_md(md)
+        return _attach(args, out, md, drive, names)
+    text = read_group(md, state)
     name = args.name or md.stem
     if args.dry_run:
         return _finish(args, out, EXIT_OK, "created", name=name, lines=[
-            f"would create Doc {name!r} from {md} ({len(text.splitlines())} lines) and write {state_path(md)}"])
+            f"would create Doc {name!r} from {', '.join(str(path) for path in group_paths(md, state))} "
+            f"({len(text.splitlines())} lines) and write {state_path(md)}"])
     d = drive(args.account, args.scope)
-    state = {}
     want = footer_wanted(args, state)
     body, _ = split_footer(normalize(text))
     state.update(d.create(name, push_form(doc_view(body)), args.folder))
     footer = footer_for(want, md=md, link=state["link"], fresh=True)
     if footer is not None:  # the file gets its footer, and the Doc, which the create could not name, gets it by edits
         raw, _ = split_footer(text)
-        write_md(md, with_footer(raw if raw.endswith("\n") else raw + "\n", footer))
+        write_group(md, with_footer(raw if raw.endswith("\n") else raw + "\n", footer), state)
         doc_full = normalize(d.export(state["doc_id"]), body)
         write_doc(d, state["doc_id"], doc_full, with_footer(doc_full, footer))
     return _record(args, out, md, body, doc_view(body), state, d, "created")
 
 
-def _attach(args, out: dict, md: Path, drive) -> int:
-    """`init --doc`: the state file for a Doc that already exists, and its text into FILE, as a first pull."""
+def _attach(args, out: dict, md: Path, drive, names: list[str]) -> int:
+    """`init --doc`: the state file for a Doc that already exists, and its text into FILE, as a first pull; with
+    more files, into each at the file marks the Doc holds, which must be theirs."""
     if args.name or args.folder:
         raise SystemExit("md2gdoc: --doc attaches a Doc that exists; --name and --folder are for creating one")
-    if md.is_file() and read_md(md).strip():
-        raise SystemExit(f"md2gdoc: {md} exists and is not empty; init --doc writes the Doc's text into a new or "
-                         f"empty FILE")
+    paths = group_paths(md, {"files": names})
+    for path in paths:
+        if path.is_file() and read_md(path).strip():
+            raise SystemExit(f"md2gdoc: {path} exists and is not empty; init --doc writes the Doc's text into a new "
+                             f"or empty FILE")
     out.update(doc_id=args.doc)
     if args.dry_run:
         return _finish(args, out, EXIT_OK, "attached", written=False, lines=[
-            f"would write {md} from Doc {args.doc} and write {state_path(md)}"])
+            f"would write {', '.join(str(path) for path in paths)} from Doc {args.doc} and write {state_path(md)}"])
     d = drive(args.account, args.scope)
     new = normalize(d.export(args.doc))  # first, for its error on a Doc the app may not open (setup.md, PT-022)
     if (code := suggestions_held(args, out, d, args.doc, "init")) is not None:
         return code
     state = d.lookup(args.doc)
+    if names:
+        state["files"] = names
     want = footer_wanted(args, state)
     body, doc_footer = split_footer(new)
+    if (code := marks_held(args, out, md, state, body, names, "init")) is not None:
+        return code
     footer = footer_for(want, doc_footer, md=md, link=state["link"], fresh=doc_footer is None)
-    write_md(md, with_footer(body, footer))  # the Doc, a first pull's source, is not written; its first push adds one
+    # the Doc, a first pull's source, is not written; its first push adds a footer
+    write_group(md, with_footer(body, footer), state)
     state.update(snapshot=body, local=body)
     save_state(md, state)
     return _finish(args, out, EXIT_OK, "attached", written=True, link=state["link"], version=state["version"],
@@ -1384,49 +1638,52 @@ def suggestions_held(args, out: dict, d, doc_id: str, verb: str) -> int | None:
 
 def cmd_pull(args, drive) -> int:
     md = Path(args.file)
-    out = _out(args, md)
     state = load_state(md)
-    text = read_md(md) if md.is_file() else ""
+    out = _out(args, md, state)
+    text = read_group(md, state, missing_ok=True)
     local, file_footer = split_footer(normalize(text))
     want = footer_wanted(args, state, md)
     out.update(doc_id=state["doc_id"], link=state["link"])
     if local != state["local"] and not args.force and not args.dry_run:
         return _finish(args, out, EXIT_MOVED, "refused_file_changed", errors=[
-            f"pull refused: {md} changed since the last sync; sync, or pull --force to overwrite it"])
+            f"pull refused: {who(md, state)} changed since the last sync; sync, or pull --force to overwrite it"])
     d = drive(args.account, args.scope)
     if (code := suggestions_held(args, out, d, state["doc_id"], "pull")) is not None:
         return code
     theirs, doc_footer = split_footer(normalize(d.export(state["doc_id"]), text))
+    if (code := marks_held(args, out, md, state, theirs, _marks_at_sync(state), "pull")) is not None:
+        return code
     # The Doc's changes carried onto the file's form; with --force, the Doc's text as it is
     new = theirs if args.force else replay(state["snapshot"], theirs, state["local"])
+    if (code := split_held(args, out, md, state, new, "pull")) is not None:
+        return code
     footer = footer_for(want, file_footer, doc_footer, md=md, link=state["link"], fresh=new != local)
     new_text = with_footer(new, footer)
     changes = diff(text, new_text, f"{md} (local)", f"{md} (Doc)")
     if args.dry_run:
         return _finish(args, out, EXIT_OK, "pulled", diff=changes, written=False,
-                       lines=[changes or f"{md} already matches the Doc"])
-    if new_text != text:
-        write_md(md, new_text)
+                       lines=[changes or f"{who(md, state)} already matches the Doc"])
+    written = new_text != text and write_group(md, new_text, state)
     state.update(version=d.version(state["doc_id"]), snapshot=theirs, local=new)
     save_state(md, state)
-    return _finish(args, out, EXIT_OK, "pulled", written=new_text != text, version=state["version"],
-                   lines=[f"pulled {md}: {'changed' if new_text != text else 'unchanged'}"])
+    return _finish(args, out, EXIT_OK, "pulled", written=written, version=state["version"],
+                   lines=[f"pulled {who(md, state)}: {'changed' if written else 'unchanged'}"])
 
 
 def cmd_push(args, drive) -> int:
     md = Path(args.file)
-    out = _out(args, md)
     state = load_state(md)
-    text = read_md(md)
+    out = _out(args, md, state)
+    text = read_group(md, state)
     out.update(doc_id=state["doc_id"], link=state["link"])
     if has_markers(text):
         return _finish(args, out, EXIT_CONFLICT, "markers", errors=[
-            f"push refused: {md} holds conflict markers from the last sync; resolve them first"])
+            f"push refused: {who(md, state)} holds conflict markers from the last sync; resolve them first"])
     local, _ = split_footer(normalize(text))
     want = footer_wanted(args, state, md)
     if local == state["local"]:
         return _finish(args, out, EXIT_OK, "nothing_to_push", pushed=False,
-                       lines=[f"nothing to push: {md} matches the last sync"])
+                       lines=[f"nothing to push: {who(md, state)} matches the last sync"])
     d = drive(args.account, args.scope)
     if (code := suggestions_held(args, out, d, state["doc_id"], "push")) is not None:
         return code  # a push with a change would replace the whole Doc and drop the suggestion (PT-029)
@@ -1447,11 +1704,11 @@ def cmd_push(args, drive) -> int:
 
 def cmd_status(args, drive) -> int:
     md = Path(args.file)
-    out = _out(args, md)
     state = load_state(md)
-    local = split_footer(normalize(read_md(md)))[0] if md.is_file() else ""
+    out = _out(args, md, state)
+    local = split_footer(normalize(read_group(md, state, missing_ok=True)))[0]
     out.update(doc_id=state["doc_id"], link=state["link"], local_changed=local != state["local"])
-    lines = [f"{md}: {'changed' if out['local_changed'] else 'unchanged'} since the last sync"]
+    lines = [f"{who(md, state)}: {'changed' if out['local_changed'] else 'unchanged'} since the last sync"]
     if args.dry_run:
         return _finish(args, out, EXIT_OK, "status", lines=lines)
     d = drive(args.account, args.scope)
@@ -1465,13 +1722,13 @@ def cmd_status(args, drive) -> int:
 
 def cmd_sync(args, drive) -> int:
     md = Path(args.file)
-    out = _out(args, md)
     state = load_state(md)
-    text = read_md(md)
+    out = _out(args, md, state)
+    text = read_group(md, state)
     out.update(doc_id=state["doc_id"], link=state["link"])
     if has_markers(text):
         return _finish(args, out, EXIT_CONFLICT, "markers", errors=[
-            f"sync refused: {md} holds conflict markers from the last sync; resolve them first"])
+            f"sync refused: {who(md, state)} holds conflict markers from the last sync; resolve them first"])
     local, file_footer = split_footer(normalize(text))
     want = footer_wanted(args, state, md)
     d = drive(args.account, args.scope)
@@ -1479,12 +1736,14 @@ def cmd_sync(args, drive) -> int:
         return code
     doc_full = normalize(d.export(state["doc_id"]), text)
     theirs, doc_footer = split_footer(doc_full)
+    if (code := marks_held(args, out, md, state, theirs, _marks_at_sync(state), "sync")) is not None:
+        return code
     version = d.version(state["doc_id"])
     file_changed, doc_changed = local != state["local"], theirs != state["snapshot"]
     footer_ok = (file_footer is None) == (not want)  # the Doc's footer moves with its next write for a change
     if not file_changed and not doc_changed and footer_ok:
         return _finish(args, out, EXIT_OK, "in_sync", written=False, pushed=False,
-                       lines=[f"in sync: neither {md} nor the Doc changed since the last sync"])
+                       lines=[f"in sync: neither {who(md, state)} nor the Doc changed since the last sync"])
     # The Doc's changes in the file's form, then the merge in that form; the two forms are never compared, so the
     # converter's own differences between the two texts of the last sync never read as a conflict.
     carried = replay(state["snapshot"], theirs, state["local"]) if doc_changed else state["local"]
@@ -1494,16 +1753,19 @@ def cmd_sync(args, drive) -> int:
         merged, conflicts = local, 0
     else:
         merged, conflicts = merge3(state["local"], local, carried)
+    if (code := split_held(args, out, md, state, merged, "sync")) is not None:
+        return code
     footer = footer_for(want, file_footer, doc_footer, md=md, link=state["link"],
                         fresh=file_changed or doc_changed)
     if conflicts:
         changes = diff(local, merged, f"{md} (local)", f"{md} (merged, with markers)")
         if not args.dry_run:
-            write_md(md, with_footer(merged, footer))
+            write_group(md, with_footer(merged, footer), state)
         return _finish(args, out, EXIT_CONFLICT, "conflict", conflicts=conflicts, written=not args.dry_run,
                        pushed=False, diff_file=changes, lines=[changes] if args.dry_run else [], errors=[
                            f"conflict: {conflicts} place{'s' if conflicts > 1 else ''} changed differently on both "
-                           f"sides; {'would write' if args.dry_run else 'wrote'} both versions to {md} between "
+                           f"sides; {'would write' if args.dry_run else 'wrote'} both versions to "
+                           f"{who(md, state)} between "
                            f"<<<<<<< {OURS} and >>>>>>> {THEIRS}; nothing pushed"])
     new_doc = replay(doc_view(carried), doc_view(merged), theirs) if file_changed else theirs
     # The Doc is written for a change it would show, and takes or loses its footer then; never for the footer alone,
@@ -1518,9 +1780,7 @@ def cmd_sync(args, drive) -> int:
                        diff_doc=diff_doc, lines=[diff_file or f"{md} would not change",
                                                  diff_doc or "the Doc would not change"])
     file_text = with_footer(merged, footer)
-    out["written"] = file_text != text
-    if out["written"]:
-        write_md(md, file_text)
+    out["written"] = file_text != text and write_group(md, file_text, state)
     if doc_text == doc_full:
         state.update(version=version, snapshot=theirs, local=merged)
         save_state(md, state)
@@ -1597,6 +1857,8 @@ def main(argv: list[str] | None = None, drive=connect) -> int:
         p.add_argument("--scope", choices=SCOPES, help="the Google scope for a profile's first login (default: "
                        "drive.file); remembered in its token")
         if name == "init":
+            p.add_argument("more", nargs="*", metavar="MORE", help="more markdown files for the same Doc, a file "
+                           "group; every later command names FILE alone")
             p.add_argument("--name", help="the Doc's title (default: the file's name without .md)")
             p.add_argument("--folder", help="Drive folder id to create the Doc in")
             p.add_argument("--doc", metavar="ID", help="attach FILE to the Doc with this id instead of creating one")

@@ -12,11 +12,12 @@ without it. Fields:
 | Field | On | Meaning |
 |---|---|---|
 | `command`, `file`, `dry_run` | every object | what ran, on which file, whether `--dry-run` was given; on an error, read from the arguments as given |
+| `files` | every object of a file group, once the state file is read (on `init`, once the files are named) | every file of the group, the lead file, which `file` names, first; any of them may be the one a command wrote |
 | `exit` | every object | the exit code: 0 done, 1 error, 2 conflict or markers, 3 refused |
-| `reason` | every object | one fixed word: `created`, `attached`, `pulled`, `pushed`, `synced`, `status`, `in_sync`, `nothing_to_push`, `conflict`, `markers`, `refused_doc_changed`, `refused_file_changed`, `refused_suggestions`, `error` |
+| `reason` | every object | one fixed word: `created`, `attached`, `pulled`, `pushed`, `synced`, `status`, `in_sync`, `nothing_to_push`, `conflict`, `markers`, `refused_doc_changed`, `refused_file_changed`, `refused_suggestions`, `refused_marks` (a file group's file marks changed in the Doc, or do not fit an edited `files`: exit 3, nothing written, `message` says which), `error` |
 | `message` | every object | the prose the command would have printed, the stderr lines first, joined by newlines |
 | `doc_id`, `link` | once the state file is read | the Doc |
-| `written`, `pushed` | pull, push, sync, init, once past the refusals | whether the file was written, whether the Doc was; `pushed` is `false` on a dry run |
+| `written`, `pushed` | pull, push, sync, init, once past the refusals | whether the file, or any file of a file group, was written, whether the Doc was; `pushed` is `false` on a dry run |
 | `version`, `version_at_sync` | status, and pull, push, sync, init once a push or pull happened | the Drive `version` now, and at the last sync (status) |
 | `local_changed`, `doc_changed` | status | which side changed since the last sync; `doc_changed` only without `--dry-run` |
 | `suggestions`, `warnings` | pull, push, sync and `init --doc`, once the Doc was read | how many suggestions are pending in the Doc, counted through the Docs API before the export is read, since the export cannot tell one from the text: any refuses the command (`refused_suggestions`, exit 3, nothing written); `null` when the Doc could not be read that way (the Docs API not enabled, or a profile Google shows no suggestions to), and then `warnings` holds the line that says the Doc went unchecked and why |
@@ -84,6 +85,10 @@ What happens, per Claude Code's hooks reference (read 2026-10-22,
   ([chadkit/work/PT-030.md](../chadkit/work/PT-030.md)): each hook was seen firing once, `PostToolUse` on an `Edit` and
   `SessionStart` at a context compaction. Not seen in a session: a `Write`, a conflict, a refusal, a sync near
   the 60 second timeout (syncs by hand took 3 to 6 seconds; the hook runs were not timed).
+
+For a file group the command names the lead file, whichever file changed, and the `PostToolUse` group wants one
+hook entry per file of the group, each with that file's own `if` rule, all running the sync on the lead file; the
+recipe above covers a lead file's edits only. Untried in a session.
 
 Any unattended runner is the same shape: a cron line or a git `post-commit` hook running `md2gdoc sync FILE` on a
 machine that logged in once ([setup.md](setup.md)).

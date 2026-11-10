@@ -3,7 +3,7 @@
 [project]
 name = "md2gdoc"
 version = "0.1.0"
-description = "Two-way sync between one markdown file and one native Google Doc"
+description = "Two-way sync between one or more markdown files and one native Google Doc"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"

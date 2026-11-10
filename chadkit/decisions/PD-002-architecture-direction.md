@@ -48,6 +48,8 @@ history but informed by it and by single-file Python CLI practice, for anyone wh
   docs, not code. Unattended runs are cron and git hooks on a machine that logged in once; CI is out of scope
   until a service-account path exists.
 - **One file per command** for now; a folder or list is a later task the state file's shape must not block.
+  Amended 2026-11-10 (PT-044, PD-003): a command still names one file, the lead file of a file group, whose state
+  file lists the other files of the same Doc; a folder, or several Docs in one run, stays a later task.
 - **Markdown flavour.** GitHub Flavored Markdown is the target, task lists included, then GitHub.com's platform
   layer (mermaid, alerts, math); each proven by fixtures as PG-04 asks. This repository's habits are a fixture
   set, not the definition.

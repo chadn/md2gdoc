@@ -42,10 +42,11 @@
 - [ ] PT-040 [PG-02] [#spike] Prepare md2gdoc as an agent skill, a SKILL.md folder around docs/agents.md and the hook recipe in the Agent Skills shape Claude Code and marketplaces such as agensi.io read. Shape and questions in chadkit/work/PT-040.md.
 - [x] PT-041 [PG-05] Sweep the Avoid-form uses chadkit language check lists (41 hits in 9 files, the check scanning README.md, docs/, chadkit/work/ and the chadkit task, goal, language and workflow files, 2026-11-04): reword where the term is meant, prune language.md's Avoid lists where the ordinary word is. Completed: 2026-11-04
 - [x] PT-042 [PG-05,PG-04,PG-03] [#docs,#qa-gate] Connect docs/similar.md "Custom tools on GitHub" to docs/features.md and tests/fixtures/: each claim in the This project column backed by the row or fixture that proves it, stale cells listed. Findings in chadkit/work/PT-042.md. Completed: 2026-11-06
+- [x] PT-043 [PG-02,PG-03,PG-05] [#qa-gate] Local copy of shared workflows: opt in so a clone holds the gate it references and a contributor can roughly follow it without user-ck or the chadkit CLI; built after user-ck's copy script ships (PLR-20261106-03). Shape in chadkit/work/PT-043.md. Completed: 2026-11-09
 
-md2gdoc sync last change: 2026-11-06 01:21pm PST
+md2gdoc sync last change: 2026-11-10 12:35pm PST
 
 `chadkit/tasks.md`
 
 https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk
-- [x] PT-043 [PG-02,PG-03,PG-05] [#qa-gate] Local copy of shared workflows: opt in so a clone holds the gate it references and a contributor can roughly follow it without user-ck or the chadkit CLI; built after user-ck's copy script ships (PLR-20261106-03). Shape in chadkit/work/PT-043.md. Completed: 2026-11-09
+- [x] PT-044 [PG-01,PG-04] Several markdown files, one Doc: enable tracking 2 or more markdown files together with a single Google Doc. Asked by Chad, PLR-20261110-01; as a file group, PD-003; work file chadkit/work/PT-044.md. Completed: 2026-11-10

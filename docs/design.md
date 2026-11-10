@@ -6,9 +6,9 @@ The script's design, promoted from the PT-002 spike on 2026-10-21 and kept curre
 
 ## Goal and test case
 
-Two-way sync between a local markdown task list and one native Google Doc. Either side may add a task, edit its
-text, or tick it done; the script reconciles both. The script is a reusable single-file Python CLI, not tied to any
-repository's conventions. The first proof is a scratch Doc, not a real list.
+Two-way sync between a local markdown task list, in one file or several, and one native Google Doc. Either side
+may add a task, edit its text, or tick it done; the script reconciles both. The script is a reusable single-file
+Python CLI, not tied to any repository's conventions. The first proof is a scratch Doc, not a real list.
 
 ## What is proven (2026-10-21, through the Google Drive connector, same converter as the API)
 
@@ -207,6 +207,38 @@ how far the current state has got; where the two differ, the end state wins and 
   footer by edits after the create; the attach writes the file's only, and the Doc gets one with its first push for
   a change. `--no-footer` on a writing command sets `footer: false` in the state file at once; the file loses its
   footer at its next write, the Doc at its next write for a change.
+
+- File group (PT-044, [PD-003](../chadkit/decisions/PD-003-file-group-one-joined-text.md)): several files for one Doc,
+  named at `init FILE MORE...`. The state file is the lead file's alone and lists the others under `files`, each by
+  its path from the lead file's folder; one without `files` is a group of one and takes none of this path.
+  `read_group` gives every command the joined text in place of the file: each file's text without its footer, the lead
+  file's first, then each other file's under its file mark, the paragraph `md2gdoc file: ` and the listed path as a
+  code span, blank lines around it, and one footer when every file has one. The joined text is never kept on disk: the
+  snapshot, `local`, the merge, the two forms and the push work on it as on one file, so there is one merge base and
+  one place a conflict stops. `write_group` splits what a command would write at the marks, before the first write,
+  and writes each file whose text differs from its part, the footer carrying that file's own path; a file whose text
+  did not change keeps its bytes and its footer's time. The blank lines beside a mark are the mark's, so a file after
+  the lead file comes back without leading blank lines. The Doc is where a reader can change a mark, so `pull`, `sync`
+  and `init --doc` compare the Doc's marks with the snapshot's (`marks_held`; with the files named, for `init --doc`)
+  and refuse on a difference, exit 3, before anything is written; comparing with the snapshot and not with `files` is
+  what lets an edit of `files` add or remove a file, the next push carrying the mark as a local change. A mark is read
+  with or without its span, which a Doc may lose, and the file side writes the span again. The compare is of the
+  marks' names in order: one deleted, renamed, doubled or put in another order refuses; one moved up or down between
+  its neighbours reads the same as text typed beside it, so the lines it passed go to the file on its other side.
+  `split_held` then checks, before `pull` or `sync` writes, that the text to write splits at the marks `files` lists,
+  which it does not when `files` was edited and the Doc has not seen it (a pull) or the Doc changed inside a file
+  taken out (a sync): a refusal, exit 3, in a dry run too. `read_group` checks `files` as `init` checks its arguments,
+  since a person edits it: an entry named twice, the lead file's own, one with a backtick or a state file of its own
+  stops the command. A command naming a file with no state file looks for a state file listing it, in the file's
+  folder and, inside a repository, the folders above through the root (`lead_of`), and names the lead file in place of
+  telling the user to run `init`, which would make a second Doc writing the same file; `init` refuses such a file too.
+  The lead file has no mark, so text typed at the top of the Doc is its own and never a refusal. A file cannot be
+  joined when its text would pass for a mark or swallow the next one: a line starting with the mark's words as written
+  or once the normalizer drops an escape, fenced or not, or a fenced block or an HTML comment it opens and never
+  closes; the command names the file and writes nothing. The files are written one after another: a failure between
+  two writes leaves the state file as it was, and the next sync reads the written files as local changes. Not run
+  against Google: the tests use the fake Drive, and the mark surviving the converter is assumed from the footer's path
+  line, a paragraph with a code span too ([chadkit/work/PT-044.md](../chadkit/work/PT-044.md)).
 
 - The *write path* (PT-009): `write_doc` reads the document JSON and `plan_edits` maps its paragraphs to the lines
   of the Doc's normalized export, one to one, an empty paragraph to a blank line except the blank the export writes
