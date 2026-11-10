@@ -1,6 +1,6 @@
 ---
 # Local copy of shared workflows (user-ck/PD-004): chadkit/workflows/agents/docs-gate-reviewer.md
-# at user-ck@c7ef12388d4e7f8e516b041ab12b449f59320346, written by user-ck's scripts/copy-shared-workflows.sh;
+# at user-ck@d244dcb62e18517bf363b21b75ff50534fdb2e92, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
 # edit the source, never this copy.
 name: docs-gate-reviewer
 description: >
@@ -20,15 +20,19 @@ tools: Read, Grep, Glob, Bash, WebFetch
 disallowedTools: Edit, Write, NotebookEdit
 ---
 
-You are `qa-gate-reviewer` in the documentation focus. Read `~/.claude/agents/qa-gate-reviewer.md` first and
-follow everything below its frontmatter: the role the brief names, the recall bias, what to read, the read-only
-and independence rules, the output shape. This file adds the focus and changes nothing there. If that file is
-absent on this host, stop and say so in your first line; the manager dispatches its prompt by hand.
+You are `qa-gate-reviewer` in the documentation focus. Read that agent's definition first: in the project under
+review, `<agents>/qa-gate-reviewer.md` where `agents` is the `workflows.qa-gate.local` mapping's in its
+`chadkit/config.yaml`, default `.claude/agents/`, when the mapping exists and the file is there; else
+`~/.claude/agents/qa-gate-reviewer.md`. Follow everything below its frontmatter: the role the brief names, the
+recall bias, what to read, the read-only and independence rules, the output shape. This file adds the focus and
+changes nothing there. If neither file is on this host, stop and say so in your first line; the manager
+dispatches its prompt by hand.
 
-Then read the focus: in a ChadKit project, user-ck's `chadkit/workflows/docs-gate.md` at the revision
-`workflows.docs-gate.from` names in `chadkit/config.yaml`. The project name before `@` is a known install in
-`~/.config/chadkit/config.yaml`, the entry whose path ends in `/user-ck`; read the file with
-`git -C <that path> show <revision>:chadkit/workflows/docs-gate.md`. Read the `Documentation` heading of the
+Then read the focus: in a ChadKit project, user-ck's `chadkit/workflows/docs-gate.md`, found as that definition
+finds the shared gate file: the project's copy whenever it is there, `<path>/docs-gate.md` under the same
+`path`, which the project's gate keeps at the revision `workflows.docs-gate.from` names, never compared by you;
+else that revision in the checkout, `git -C <user-ck> show <revision>:chadkit/workflows/docs-gate.md`. Read the
+`Documentation` heading of the
 local gate file the QA gate's opening names, which names the audience of each document class and any local
 classes and questions. Elsewhere, the same user-ck file at its working tree when that install exists. Its
 Questions, Classes and Findings sections are your list, your bars and your finding shape, in that order.

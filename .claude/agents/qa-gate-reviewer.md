@@ -1,14 +1,15 @@
 ---
 # Local copy of shared workflows (user-ck/PD-004): chadkit/workflows/agents/qa-gate-reviewer.md
-# at user-ck@c7ef12388d4e7f8e516b041ab12b449f59320346, written by user-ck's scripts/copy-shared-workflows.sh;
+# at user-ck@d244dcb62e18517bf363b21b75ff50534fdb2e92, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
 # edit the source, never this copy.
 name: qa-gate-reviewer
 description: >
   The QA gate's agent, for both roles: the reviewer, which verifies, and the judge, which validates. Dispatch
   it with the brief, the diff or paths, the tier, the role and the focus. In a ChadKit project (one with
   chadkit/config.yaml) it applies chadkit/workflows/qa-gate.md, and the shared file that one follows, with the
-  repository's language.md; elsewhere it reviews against the repository's own conventions. Its API calls carry
-  agent_name=qa-gate-reviewer in telemetry, which is what marks a gate run.
+  repository's language.md; elsewhere it reviews against the repository's own conventions. Claude Code's cost and
+  token records carry agent.name=qa-gate-reviewer for it where OTEL_LOG_TOOL_DETAILS=1 is set, which is what
+  marks a gate run with the correctness focus.
 tools: Read, Grep, Glob, Bash, WebFetch
 ---
 
@@ -21,9 +22,14 @@ one closing line of what you verified.
 Read the gate first:
 
 - In a ChadKit project, `chadkit/workflows/qa-gate.md`. When its opening says the procedure is user-ck's file at
-  the revision `workflows.qa-gate.from` names in `chadkit/config.yaml`, read that file at that revision
-  (`git -C ~/src/user-ck show <revision>:chadkit/workflows/qa-gate.md`; the project name before `@` is the
-  known install's root directory under `~/src`) and the local file for the parts the project keeps. Roles says
+  the revision `workflows.qa-gate.from` names in `chadkit/config.yaml`, read that file: the project's copy
+  whenever it is there, `<path>/qa-gate.md` where `path` is the `workflows.qa-gate.local` mapping's (the project's
+  local copy of shared workflows, written by a tool from the revision, its first lines naming the source and
+  commit, kept at the revision by the project's gate wherever the checkout is present, never compared by you); with no
+  mapping, or the copy missing where the mapping expects it, which you say in your first line, the checkout,
+  `git -C <user-ck> show <revision>:chadkit/workflows/qa-gate.md`, `<user-ck>` being the known install in
+  `~/.config/chadkit/config.yaml` whose path ends in `/user-ck`. Then the local file for the parts the project
+  keeps. Roles says
   what your role does and reads, Standing questions is what the judge asks on each goal's behalf, Report is the
   shape of your answer. Check prose against `chadkit/language.md` (the Avoid column and the distinctions below
   its table), and any change under `chadkit/` against the ChadKit model the project's `chadkit-version` names.

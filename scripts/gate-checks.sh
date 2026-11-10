@@ -22,7 +22,8 @@
 #            checks, since the copied text is another repository's and is never edited by hand (PT-043).
 # REQUIRES:  git, python3. The chadkit CLI for validate, doctor, the language check and the copy check; without
 #            it, a contributor's run, those four print skipped, the other checks still judge the change, and the
-#            run says so at its end (PT-043).
+#            run says so at its end (PT-043). Model version: AGENTS.md names the ChadKit model at the version
+#            chadkit/config.yaml names, so an upgrade that moves one and not the other fails here (PT-043).
 #            Run from anywhere inside the repository.
 # CHANGES:   Nothing. Reads the tree and the git index only.
 #
@@ -53,11 +54,11 @@ changed=$( { git diff --name-only "$since"...HEAD 2>/dev/null || git diff --name
              git diff --name-only --cached; git diff --name-only;
              git ls-files --others --exclude-standard; } | sort -u | grep -v '^$' )
 
-# The chadkit CLI reads the records; a contributor's clone need not have it (AGENTS.md), so without it the three
+# The chadkit CLI reads the records; a contributor's clone need not have it (AGENTS.md), so without it the four
 # checks that need it print skipped and say so, and the maintainer's gate at merge runs them.
 if command -v chadkit >/dev/null 2>&1; then cli=1; else
     cli=0
-    echo "== chadkit CLI: not installed; validate, doctor and the language check are skipped (a contributor's run)"
+    echo "== chadkit CLI: not installed; validate, doctor, the language check and the copy check are skipped"
 fi
 
 if [ "$cli" = 1 ]; then
@@ -98,7 +99,7 @@ if os.path.exists(cfg):
 if not found and os.path.isdir(os.path.expanduser("~/src/user-ck")):
     found = os.path.expanduser("~/src/user-ck")
 print(found)' )
-copy="$userck/scripts/copy-shared-workflows.sh"
+copy="$userck/user-claude/scripts/copy-shared-workflows.sh"
 skipped=0
 if [ "$cli" = 0 ]; then
     echo "== local copy of shared workflows: skipped (the copy script needs the chadkit CLI)"
@@ -106,7 +107,7 @@ if [ "$cli" = 0 ]; then
 elif [ -n "$userck" ] && [ -x "$copy" ]; then
     run "$copy" --check .
 elif [ -n "$userck" ]; then
-    echo "== local copy of shared workflows: $userck has no scripts/copy-shared-workflows.sh (the gate fails)"
+    echo "== local copy of shared workflows: $copy is missing (the gate fails)"
     status=1
 else
     echo "== local copy of shared workflows: skipped (no user-ck checkout; the maintainer's gate checks the copies)"
@@ -285,6 +286,18 @@ if [ "$ran" = 0 ]; then :; elif [ -n "$cited" ]; then
     status=1
 else
     echo "== evidence citations: every cited fixture exists; every tested converter row cites a pair"
+fi
+
+# Model version: AGENTS.md names the ChadKit model at the version chadkit/config.yaml names (PT-043), so a
+# `chadkit upgrade` that leaves AGENTS.md behind is caught here. The same failure guard.
+cfgv=$(sed -n 's/^chadkit-version:[[:space:]]*\([0-9.]*\).*/\1/p' chadkit/config.yaml)
+agv=$(grep -o 'chadkit\.com/ver/[0-9.]*/CHADKIT-MODEL\.md' AGENTS.md | sed 's#.*/ver/\([0-9.]*\)/.*#\1#' | sort -u)
+if [ -z "$cfgv" ] || [ -z "$agv" ]; then
+    echo "== model version: the check could not run (the gate fails)"; status=1
+elif [ "$cfgv" != "$agv" ]; then
+    echo "== model version: AGENTS.md names $agv where chadkit/config.yaml names $cfgv (edit AGENTS.md)"; status=1
+else
+    echo "== model version: AGENTS.md and chadkit/config.yaml both name $cfgv"
 fi
 
 if [ "$status" -ne 0 ]; then

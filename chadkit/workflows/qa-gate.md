@@ -54,9 +54,10 @@ returned, and the copies excepted) and no em dash (the copies excepted); and *li
 evidence (the log, the task lines, fenced blocks, the evidence folders and the copies are exempt); and *evidence
 citations*: every fixture [docs/features.md](../../docs/features.md) or [docs/similar.md](../../docs/similar.md) cites
 exists under [tests/fixtures/](../../tests/fixtures/), and each `tested` row of the features converter table cites a
-fixture pair, so a status rests on files and not on memory. A check that cannot run fails the script; without the
-chadkit CLI, a contributor's run, validate, doctor, the language check and the copy check print skipped and the rest
-judge the change. It prints the session id the trailer below needs.
+fixture pair, so a status rests on files and not on memory; and *model version*: [AGENTS.md](../../AGENTS.md) names
+the ChadKit model at the version [chadkit/config.yaml](../config.yaml) names. A check that cannot run fails the
+script; without the chadkit CLI, a contributor's run, validate, doctor, the language check and the copy check print
+skipped and the rest judge the change. It prints the session id the trailer below needs.
 
 ## The brief, item 2
 

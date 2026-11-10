@@ -1,5 +1,5 @@
 <!-- Local copy of shared workflows (user-ck/PD-004): chadkit/workflows/qa-gate.md
-at user-ck@c7ef12388d4e7f8e516b041ab12b449f59320346, written by user-ck's scripts/copy-shared-workflows.sh;
+at user-ck@d244dcb62e18517bf363b21b75ff50534fdb2e92, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
 edit the source, never this copy. -->
 
 # QA gate
@@ -20,18 +20,25 @@ workflows:
     checks: scripts/gate-checks.sh
     paths: [...]
     since: main
+    local:                       # opt-in, a local copy of shared workflows (PD-004): the folder the copy
+      path: chadkit/workflows/user-ck/   # script writes the shared files to; `agents:` for the agent definitions,
+                                         # default .claude/agents/
 ```
 
 and its own `chadkit/workflows/qa-gate.md` holds only the parts listed under Local, opening with a line that names
-this file and says the revision is the one `workflows.qa-gate.from` names, so the revision is written once. The
-CLI checks the key's shape and nothing resolves it (chad-project-kit/PT-112, 0.7.0); the reader does.
-The project that holds this file keeps its own parts in [qa-gate-local.md](qa-gate-local.md) beside it.
-`user-ck` is the user config's known install whose path ends in `/user-ck`; a host without that checkout follows
-the local file alone and its record says so, and since PT-018 it has no gate agents until its `~/.claude/agents/`
-links reach a checkout. What is local never moves here; what is here never gets a second
-copy. A project tracking `main` takes each change when it merges there; one naming a hash moves by changing it
-and reading the diff between the two revisions, and may stay behind, deliberately, its record saying where it
-stands.
+this file and says the revision is the one `workflows.qa-gate.from` names, so the revision is written once. The CLI
+checks the key's shape and nothing resolves it (chad-project-kit/PT-112, 0.7.0); the reader does. The project that
+holds this file keeps its own parts in [qa-gate-local.md](qa-gate-local.md) beside it. `user-ck` is the user config's
+known install whose path ends in `/user-ck`; a host without that checkout follows the local file alone and its record
+says so, and since PT-018 it has no gate agents until its `~/.claude/agents/` links reach a checkout, unless the
+project holds a local copy of shared workflows: `local` above, written by user-ck's
+[copy-shared-workflows.sh](../../user-claude/scripts/copy-shared-workflows.sh) (moved there by PT-022 on 2026-11-09: a
+follower's checks script naming the path changes it, and the copies' note changes, so they read as differing until
+refreshed) from the commit `from` resolves to, checked back against it by the project's checks script at every gate
+run where the checkout is present, and read before the checkout by the agents (PD-004; PT-019, PT-020). What is local
+never moves here; what is here never gets a second copy, the tool-written one aside. A project tracking `main` takes
+each change when it merges there; one naming a hash moves by changing it and reading the diff between the two
+revisions, and may stay behind, deliberately, its record saying where it stands.
 
 ## Local
 
@@ -87,10 +94,15 @@ Both roles are the agent `qa-gate-reviewer`, or the one a focus's file names; th
 The definition is
 [agents/qa-gate-reviewer.md](agents/qa-gate-reviewer.md) here, reached by Claude Code through a file link at
 `~/.claude/agents/qa-gate-reviewer.md` (PT-018), and serves every project; a project-local definition of the same
-name is a pointer at the project's local file, kept only while it needs wording the shared one lacks, and
-versioned and gated like any adapter. Dispatch it by that `subagent_type`, never as a fork, so its calls carry
-`agent_name="qa-gate-reviewer"` in telemetry. `/code-review high` may run in addition for code. Edits to an agent
-file are picked up live, but a session started
+name is the tool-written copy in a project holding a local copy of shared workflows (PD-004), or else a pointer
+at the project's local file, kept only while it needs wording the shared one lacks, and
+versioned and gated like any adapter. Dispatch it by that `subagent_type`, never as a fork, so Claude Code's cost
+and token records carry `agent.name` for it: the real name where `OTEL_LOG_TOOL_DETAILS=1` is set, `custom`
+otherwise ([monitoring usage](https://code.claude.com/docs/en/monitoring-usage), read 2026-11-06). `/code-review
+high` may run in addition for code. Edits to an agent
+file are picked up live, minutes rather than seconds later through the file link (PT-020: a dispatch two minutes
+after an edit ran the old text, one twenty minutes after ran the new; confirm with a cheap dispatch that quotes
+its prompt before a run that must use the edit), but a session started
 before the file existed dispatches a general-purpose subagent given the file's prompt; say which in the record.
 
 ## Tiers
@@ -112,7 +124,8 @@ like any other file. Below the **light floor**, 42 lines, no reviewer runs: the 
 read, and no trailer; the gate's scope begins at the floor. From the floor to the **full line**, 100 lines, the
 **light gate**. Above it, the full gate. A gate-path commit always takes the full gate, whatever its size.
 Priority orders work and is not a trigger, and a spike closing is judged by what it changes like any other commit
-(smb-reports/PLR-20260925-04: with priority as a trigger every run was full). The numbers are defaults; a
+(smb-reports/PLR-20260925-04: gate paths and priority together made every run full, so the light tier never
+fired). The numbers are defaults; a
 project that sets others says so under Thresholds in its local file, and they move into the config when a tool
 reads them.
 

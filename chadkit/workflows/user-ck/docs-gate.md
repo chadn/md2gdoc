@@ -1,5 +1,5 @@
 <!-- Local copy of shared workflows (user-ck/PD-004): chadkit/workflows/docs-gate.md
-at user-ck@c7ef12388d4e7f8e516b041ab12b449f59320346, written by user-ck's scripts/copy-shared-workflows.sh;
+at user-ck@d244dcb62e18517bf363b21b75ff50534fdb2e92, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
 edit the source, never this copy. -->
 
 # Documentation gate
@@ -23,8 +23,8 @@ A project adopts this file by reference, as it adopts the QA gate (PD-003):
 workflows:
   qa-gate:
     from: user-ck@main
-    ...
-  docs-gate:
+    ...                        # `local:` here opts in to a local copy of shared workflows (PD-004); this
+  docs-gate:                   # file and docs-gate-reviewer are then copied too, from the commit below
     from: user-ck@main           # this file as merged into user-ck's main; a hash to stay behind, or until it is there
 ```
 
@@ -70,6 +70,8 @@ The QA gate's two roles, held by the agent `docs-gate-reviewer`: a definition he
 PD-002), that pins the language model, names this file as its
 reading, adds the rules under Questions that are the focus's own, and otherwise follows `qa-gate-reviewer`'s
 definition by reading it, so the two definitions never hold a second copy of the same rule (PT-004's constraint).
+In a project holding a local copy of shared workflows, Claude Code reads the tool-written copy under the project's
+`.claude/agents/` instead, the project's agents taking priority over the user's (PD-004, PT-019).
 The definition's content is ChadKit truth drafted here, as
 [PT-007/docs-gate-reviewer.md](../work/PT-007/docs-gate-reviewer.md), and kept at the path above since PT-018, the
 only copy edited; the draft is history.
@@ -181,13 +183,13 @@ with the class's tracked issue, and it adds or sharpens one line here, citing th
 the next version against it; a second feedback record on the same point means the line was unclear and is
 rewritten, never repeated. A class one project alone has is an entry under that project's Documentation heading.
 
-- **Executive summary** (`#exec-summary`). Answers: what does this mean for my goal, and what do I now decide or
-  rely on? Asked by the person who decides but did not do the work and may read nothing else. Good: one to three
-  sentences, in the reader's terms rather than the work's, saying what they can now rely on and what is theirs to
-  decide; nothing the body already carries (user-ck/PLR-20261027-01); no implementation detail and no restatement
-  of the task (Chad's report rules in his agent instructions, a dotfile; this entry is the copy the gate reads,
-  and a difference between the two resolves toward this one). Not followed: a summary that narrates what was done,
-  names files or commands, or leaves the reader to infer what changed for them.
+- **Executive summary** (`#exec-summary`). Answers: what does this mean for my goal, and what do I now decide or rely
+on? Asked by the person who decides but did not do the work and may read nothing else. Good: one to three sentences,
+in the reader's terms rather than the work's, saying what they can now rely on and what is theirs to decide; nothing
+the body already carries (user-ck/PLR-20261027-01); no implementation detail and no restatement of the task (Chad's
+report rules in his agent rules file, kept in user-ck since PT-022; this entry is the copy the gate reads, and a
+difference between the two resolves toward this one). Not followed: a summary that narrates what was done, names files
+or commands, or leaves the reader to infer what changed for them.
 
 ## Evidence
 
