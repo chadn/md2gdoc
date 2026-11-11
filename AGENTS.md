@@ -20,7 +20,7 @@ How an AI agent, in any agent tool, makes a change here. How an agent drives the
   [.claude/agents/](.claude/agents/) are written by a script from their source and carry its commit in their first
   lines; the maintainer's gate fails on a hand edit. A change to the procedure goes in the pull request's description.
 - **The project follows the ChadKit model** at the version [chadkit/config.yaml](chadkit/config.yaml) names,
-  https://chadkit.com/ver/0.8.0/CHADKIT-MODEL.md: the tasks in [chadkit/tasks.md](chadkit/tasks.md), the log, the
+  https://chadkit.com/ver/0.8.1/CHADKIT-MODEL.md: the tasks in [chadkit/tasks.md](chadkit/tasks.md), the log, the
   decision records under [chadkit/decisions/](chadkit/decisions/), and one name per concept in
   [chadkit/language.md](chadkit/language.md). The chadkit CLI is optional: without it, follow the model's text by hand
   and say so in the pull request.

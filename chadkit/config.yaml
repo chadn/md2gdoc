@@ -3,7 +3,7 @@
 # Declares deviations from ChadKit defaults; leave the rest commented out.
 # See "The project config" in the ChadKit model (`chadkit model` says where) for the full shape.
 
-chadkit-version: 0.8.0
+chadkit-version: 0.8.1
 
 # Omit paths that use ChadKit defaults.
 # paths:
