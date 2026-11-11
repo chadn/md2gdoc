@@ -1,5 +1,5 @@
 <!-- Local copy of shared workflows (user-ck/PD-004): chadkit/workflows/docs-gate.md
-at user-ck@d14645ed036df5f68ac7216f6632be22934c8978, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
+at user-ck@ddfe1b2db4b5a2e1f67d676d2929a5f85facbe24, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
 edit the source, never this copy. -->
 
 # Documentation gate
@@ -39,9 +39,9 @@ file says: tracking `main` takes each change at the merge, a hash moves by chang
 A change takes the documentation focus when any of these holds:
 
 - the requester names it;
-- every file the diff changes, leaving out [chadkit/tasks.md](../tasks.md), [chadkit/log.md](../log.md) and
-  [chadkit/work/](../work/) as the QA gate's Tiers do, is a prose file: `.md`, `.txt`, and whatever the local parts
-  add. Such a change takes this focus in place of the correctness focus;
+- every file the diff changes, leaving out [chadkit/tasks.md](../tasks.md), [chadkit/log.md](../log.md),
+  [chadkit/work/](../work/) and the handoff file as the QA gate's Tiers do, is a prose file: `.md`, `.txt`, and
+  whatever the local parts add. Such a change takes this focus in place of the correctness focus;
 - a mixed change's prose lines alone reach the QA gate's light floor. The prose files then take this focus in a
   dispatch of their own, beside the code reviewer, as the QA gate's step 2 allows: two reviewers with different
   focuses, never seeing each other's findings.
@@ -150,7 +150,8 @@ Each finding the agent reports opens with the question it belongs to by its name
 `Q-sources`, `Q-strength`, `Q-stale`, `Q-terms`, `Q-shape`, `Q-repeat`, or `unclassed`, and the tracked issue's
 tag when one applies, then the file and line, the claim quoted, what it was checked against, and confirmed or
 unverified. The names are stable when a question is added or retired, where numbers would not be; the numbers
-above order the list only. The manager's record keeps the name and the tag on each finding it lists. The point is
+above order the list only. The manager's record keeps the name and the tag on each finding it lists; a project's
+checks script may refuse a record that names none, as user-ck's does (user-ck/PT-030). The point is
 counting: `grep -o 'Q-[a-z]*'` over the logs of the known installs says which classes fire where, `unclassed` is
 the list of candidates for a new question, and a question that has fired in no project between two improvement
 rounds on this file (PT-008) is retired.
@@ -172,7 +173,8 @@ Whether
 `task info` should pull records by a tag the task carries is a generic ask for chad-project-kit (PG-002), noted
 in PT-007. `grep -c` across the known installs is an issue's trend. The first two are `#source-links` and
 `#exec-summary` (user-ck/PLR-20261027-01). A tag that has fired in no gate between two improvement rounds on this
-file is retired with its row.
+file, while a gated change in that window held what the issue tracks (a document of the class, a line with a source),
+is retired with its row; a window with none is no verdict (user-ck/PLR-20261110-05).
 
 ## Classes
 
@@ -187,8 +189,9 @@ rewritten, never repeated. A class one project alone has is an entry under that 
 on? Asked by the person who decides but did not do the work and may read nothing else. Good: one to three sentences,
 in the reader's terms rather than the work's, saying what they can now rely on and what is theirs to decide; nothing
 the body already carries (user-ck/PLR-20261027-01); no implementation detail and no restatement of the task (Chad's
-report rules in his agent rules file, kept in user-ck since PT-022; this entry is the copy the gate reads, and a
-difference between the two resolves toward this one). Not followed: a summary that narrates what was done, names files
+agent rules file, its BLUF section, defers to this entry for a document's executive summary, user-ck/PT-025). Not
+followed: a
+summary that narrates what was done, names files
 or commands, or leaves the reader to infer what changed for them.
 
 ## Evidence
@@ -198,16 +201,19 @@ so a round can say whether documents got better by a measure, better at followin
 
 - **Objective**, checkable without taste: per run, from the record, findings per question name and per tracked issue,
   the refuted count, the language model and the tokens each dispatch reported; the cost from telemetry by `agent.name`
-  (Roles) where the host exports it; across runs, the trend per project. Outcomes: a document a reader acted on and
+  (Roles) where the host exports it; across runs, the trend per project; the known-answer reruns and their misses
+  (Changing this file), evidence about the agent rather than the documents. Outcomes: a document a reader acted on and
   found wrong, a `t_qa` tagged `#outcome` and the issue's tag, a measure of what the gate missed. The time from a
   feedback record to the next version that follows it.
 - **Rule-bound**: per class bar line, followed or not, per run, which Record below asks for; feedback records per
   class, and for each whether the next version followed it.
 - **Chad's own**: his hand edit after a gate. The difference between the gated version and what he changed by hand is
   the signal of voice and priority PT-009 needs, in the doer's judgement, and nothing else records it: whoever notices
-  it writes a `t_feedback` with the class's or issue's tag and keeps the diff as `hand-edit-NN.patch` under the task's
-  work folder, with the commit it applies to in the record. His one-word verdict on a document, good, mixed or bad,
-  opens an `#outcome` record as the QA gate's Outcomes already shape it. PT-009 is meant to be built on these.
+  it writes a `t_feedback` with the class's or issue's tag, naming the commit that holds the edit, or the file and
+  date for an edit made outside git (the first such edit, user-ck/PT-023, left a record with neither,
+  user-ck/PLR-20261110-05). His
+  one-word verdict on a document, good, mixed or bad, is feedback: a `t_feedback` with the class's tag, as Classes
+  says, not an outcome. user-ck/PT-009 is meant to be built on these.
 
 ## Record
 
@@ -231,16 +237,21 @@ What stays in the project's local gate file, under a `Documentation` heading:
 
 ## Changing this file
 
-As for the QA gate's file: a change here is a user-ck commit on its own, carrying at most this project's record and
-work-file note of it; the projects that follow it take it at the merge or by changing the hash they name. A gate run on
+As for the QA gate's file, its Changing this file says how a change here lands;
+the projects that follow it take it at the merge or by changing the hash they name. A gate run on
 a change to this file's Questions or Classes, or to the agent definition, keeps the scope as it was dispatched: a patch
 in the task's folder under [chadkit/work/](../work/) named `known-answer-NN.patch`, with the commit it applies to in
 the record, committed with the change. Its record is the answer key for what that run found. Before the next change to
 any of the three lands, the agent is rerun on each kept known-answer patch against its base commit, each rerun named in
 the landing record with the tokens it reported (user-ck/PLR-20261028-01), and a finding it no longer makes is reported
-with the change; one miss by an agent that is not deterministic is a note, the same miss on a second rerun is a finding
-against the change. The counts under Findings, the
-tracked issues' trends and these reruns are what an improvement round on the focus reads (PT-008); this file sets no
+with the change; one miss by an agent that is not deterministic is a note; the same miss on a second rerun is a finding
+against the change, unless a rerun on text before the change also missed it, which makes it the agent's own, named
+once in the record that first called it so and not re-reported after (user-ck/PLR-20261110-05). The reruns are owed by
+a change to a
+question's text, a class's bar line or the definition, not by a citation, a provenance clause or a sentence elsewhere
+in Questions or Classes: eight reruns found no miss that was a change's (user-ck/PLR-20261110-05). What an improvement
+round on the focus
+reads is Evidence (user-ck/PT-008); this file sets no
 review cadence of its own. A question joins this list once a gate has confirmed its class in one project and a second
 project asks it, as a lesson, a standing question or a check; a class one project alone has met is that project's local
 question. A change any ChadKit user would want is routed to chad-project-kit as well (PG-002); the Questions are of that

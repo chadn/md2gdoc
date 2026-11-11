@@ -1,5 +1,5 @@
 <!-- Local copy of shared workflows (user-ck/PD-004): chadkit/workflows/qa-gate.md
-at user-ck@d14645ed036df5f68ac7216f6632be22934c8978, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
+at user-ck@ddfe1b2db4b5a2e1f67d676d2929a5f85facbe24, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
 edit the source, never this copy. -->
 
 # QA gate
@@ -127,7 +127,8 @@ Priority orders work and is not a trigger, and a spike closing is judged by what
 (smb-reports/PLR-20260925-04: gate paths and priority together made every run full, so the light tier never
 fired). The numbers are defaults; a
 project that sets others says so under Thresholds in its local file, and they move into the config when a tool
-reads them.
+reads them. The handoff file `next.md`, rewritten whole at every task commit, is excepted from the count too
+(user-ck/PT-007's same-diff run).
 
 The trailer records the tier: `QA-Gate: PLR-YYYYMMDD-NN full`, `QA-Gate: clean light`.
 
@@ -169,8 +170,10 @@ double-loop review.
 3. **Verify** every finding against the real tree: reproduce it or refute it with evidence. Nothing is applied on
    the reviewer's or the judge's word alone.
 4. **Apply** every confirmed finding, or decline it with a reason in the record. A finding that belongs to a
-   later task is a decline with the task named, or, where no task exists yet, with the proposed task quoted as
-   the report puts it to the decider (user-ck/PT-025). A judge's finding that the task cites the wrong goals is applied
+   later task is a decline with the task named, or, where no task exists yet, with the proposed task quoted in the
+   record as the report closing the work will put it to the decider; the record comes first, the report copies it
+   (user-ck/PT-025; the order and the report named after chad-project-kit's gate, user-ck/PLR-20261110-15). A judge's
+   finding that the task cites the wrong goals is applied
    to the task line before anything else.
 5. **Concision pass.** Every hunk traces to the task's stated scope; no drive-by edits.
 6. **Checks.** Run the script declared under `workflows.qa-gate.checks`. Language findings are each fixed or left
@@ -239,7 +242,9 @@ results, including anything the checks could not run.
 
 ## Changing this file
 
-A change here is a user-ck commit on its own, carrying at most this project's record and work-file note of it; the
+A change here lands in the commit of the one user-ck task it belongs to, with that task's record and work-file note; a
+change with no task, or serving several, is a commit of its own, carrying the records and the handoff file's rewrite
+that come with it (user-ck/PLR-20261110-12). The
 projects tracking `main` take it at the merge; those naming a hash move by changing it.
 Before changing a rule, check which projects follow the current revision and whether the change is generic (any
 ChadKit user would want it, route to chad-project-kit as well, PG-002) or Chad's (stays here). A change a single
