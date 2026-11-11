@@ -236,9 +236,13 @@ how far the current state has got; where the two differ, the end state wins and 
   joined when its text would pass for a mark or swallow the next one: a line starting with the mark's words as written
   or once the normalizer drops an escape, fenced or not, or a fenced block or an HTML comment it opens and never
   closes; the command names the file and writes nothing. The files are written one after another: a failure between
-  two writes leaves the state file as it was, and the next sync reads the written files as local changes. Not run
-  against Google: the tests use the fake Drive, and the mark surviving the converter is assumed from the footer's path
-  line, a paragraph with a code span too ([chadkit/work/PT-044.md](../chadkit/work/PT-044.md)).
+  two writes leaves the state file as it was, and the next sync should read the written files as local changes; no
+  test stops a write halfway. Run against Google on a scratch Doc
+  ([chadkit/work/PT-044/live.out.txt](../chadkit/work/PT-044/live.out.txt)): the mark comes back from the export as
+  sent, through the edit path and a whole replace; a mark that took a heading's style is no mark, since `marks()`
+  reads lines that start with the mark's words, and refuses as missing, seen once
+  ([chadkit/work/PT-044/live-first.out.txt](../chadkit/work/PT-044/live-first.out.txt), step 5;
+  [chadkit/work/PT-044.md](../chadkit/work/PT-044.md)).
 
 - The *write path* (PT-009): `write_doc` reads the document JSON and `plan_edits` maps its paragraphs to the lines
   of the Doc's normalized export, one to one, an empty paragraph to a blank line except the blank the export writes

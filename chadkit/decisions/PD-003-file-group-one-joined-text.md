@@ -25,9 +25,9 @@ a reader can delete or move anything.
   second sync between it
   and the files (Chad's first shape). Two syncs in a row need two merge bases and two places a conflict can stop, and
   that file is a third copy that can drift from both.
-- C. The same text, the *joined text*, never kept: joined from the files when a command starts, synced with the Doc by the one
-  merge, split back into the files when the command writes. The files are a view of the text the engine already
-  handles.
+- C. The same text, the *joined text*, never kept: joined from the files when a command starts, synced with the Doc by
+  the one merge, split back into the files when the command writes. The files are a view of the text the engine
+  already handles.
 - For the boundary inside the Doc, under B or C: an HTML comment, which the Doc cannot hold
   ([docs/features.md](../../docs/features.md), the HTML comments row); a heading per file, which lands in the Doc's
   outline and competes with the files' own headings; a plain paragraph with a fixed opening, as the footer has.
@@ -63,8 +63,9 @@ C, with a paragraph as the boundary and none before the first file.
 
 - PD-002's "one file per command" clause is amended by the lead file: a command still names one file, and the state
   file's shape took the list as that clause required.
-- A group's files are written one after another, not as one step: a failure between two writes leaves the earlier
-  ones written and the state file as it was, so the next sync should read them as local changes; no test stops a write halfway.
+- A group's files are written one after another, not as one step: a failure between two writes leaves the earlier ones
+  written and the state file as it was, so the next sync should read them as local changes; no test stops a write
+  halfway.
 - Adding or removing a file is an edit of `files` in the state file; the next `push` or `sync` carries it to the Doc
   as any other local change. No command does it. A file taken out while the Doc changed inside it is a refusal:
   the edit is undone, the sync run, the edit made again.
