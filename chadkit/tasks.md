@@ -50,3 +50,4 @@ md2gdoc sync last change: 2026-11-10 12:35pm PST
 
 https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk
 - [x] PT-044 [PG-01,PG-04] Several markdown files, one Doc: enable tracking 2 or more markdown files together with a single Google Doc. Asked by Chad, PLR-20261110-01; as a file group, PD-003; work file chadkit/work/PT-044.md. Completed: 2026-11-10
+- [ ] PT-045 [PG-04] Fixture pair for a file mark: a .in.md and .out.md pair under tests/fixtures/ holding a file mark, made by one more run against Google, cited from the file group row of docs/features.md. Approved by Chad, PLR-20261110-06.

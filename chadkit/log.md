@@ -435,3 +435,11 @@
 - Related: PT-044,PG-01,PG-04,PD-003,PLR-20261110-03,PLR-20261110-04
 - Tags: #qa-gate
 
+### PLR-20261110-06 t_feedback [PLR-20261110-05,PG-04,PT-044] Chad approved, with '2 ok' to the session's report, the…
+
+- Date: 2026-11-10
+- Source: Chad, session 2026-11-10
+- Summary: Chad approved, with '2 ok' to the session's report, the task PLR-20261110-05 declined a finding for: a fixture pair holding a file mark, since PG-04 asks for proof by fixture and the file group's proof is a live run's output. In the same reply he said chadkit 0.8.1 is official and to run chadkit upgrade, done in the commit before this record.
+- Related: PT-044,PG-04,PLR-20261110-05
+- Action: Task allocated, citing this record
+
