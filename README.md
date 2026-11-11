@@ -61,7 +61,8 @@ the Doc lands in the file whose part it is in, text typed above the first file m
 in the file whose line it is, and a file whose text did not change is not written. A file mark deleted, renamed,
 doubled or put in another order in the Doc stops `pull` and `sync`, exit 3, until it is put back, which the Doc's
 version history can do; a mark moved up or down hands the lines it passed to the file on its other side.
-A file that holds a line starting with `md2gdoc file: `, or opens a fenced block or an HTML comment it never closes,
+A file that holds a line starting with `md2gdoc file: `, indented or not, or opens a fenced block or an HTML
+comment it never closes,
 cannot be in a group, and the command says which file; so does a command that names a file of a group other than
 `FILE`, or an `init` naming a file a group already holds. To add or remove a file later, edit `files` in the state
 file: the next `push` or `sync` carries it to the Doc, and when the Doc changed inside a file being taken out, sync

@@ -1,7 +1,8 @@
 # Fixtures
 
 Made by PT-002 and PT-013 (2026-10-21), PT-004 (2026-10-22), PT-023 (2026-10-25), PT-024 (2026-10-27), PT-034 and
-PT-035 (2026-10-30). Each `.in.*` file was uploaded to Google Drive with conversion to a native Google Doc; each
+PT-035 (2026-10-30), PT-045 (2026-11-10). Each `.in.*` file was uploaded to Google Drive with conversion to a
+native Google Doc; each
 `.out.md` is the `text/markdown` export of the resulting Doc, byte for byte. Use them as normalizer test cases:
 normalize(out) must equal normalize(in) for pair 04 and, with the losses
 [tests/test_normalize.py](../test_normalize.py) lists, for 01 and 03; the task-list pair must preserve checkbox state;
@@ -57,6 +58,10 @@ fixture is what backs a cell; the gate checks that every number cited in either 
   normalize(in), which is `in` with its six deliberate escapes of `(`, `)`, `+` and `~` dropped and `\#tag` unescaped;
   the export escapes a literal `+` or `~`, each tilde of `~~~` and a `)` after digits before a space, consumes the
   file's `\(` and `\)`, and writes back the file's `\+`, `\~`, `\---` and the line-start `\+ ` and `\#`.
+- 17-file-marks: the joined text of a file group of eight files, a file mark before each but the first, the files
+  ending with a paragraph, a checklist item, a nested item, nothing (an empty file, so two marks in a row), a
+  heading, a table and a quote, one path with a folder, an underscore and a space (PT-045). A pair: normalize(out)
+  == in, every mark with its span; split at the marks, the export's eight parts join back to `in`.
 
 Trailing double spaces on list lines are part of Google's export; keep them when copying. PT-013's probes went
 through the same converter and are kept as evidence, not test cases (recovered from the session transcript), under
@@ -65,4 +70,5 @@ PT-023's fixtures went through the script's own `Drive.create` and `Drive.export
 [chadkit/work/PT-023/probe.py](../../chadkit/work/PT-023/probe.py); PT-024's by
 [chadkit/work/PT-024/probe.py](../../chadkit/work/PT-024/probe.py); PT-034's by
 [chadkit/work/PT-034/probe.py](../../chadkit/work/PT-034/probe.py); PT-035's by
-[chadkit/work/PT-035/probe.py](../../chadkit/work/PT-035/probe.py).
+[chadkit/work/PT-035/probe.py](../../chadkit/work/PT-035/probe.py); PT-045's by
+[chadkit/work/PT-045/probe.py](../../chadkit/work/PT-045/probe.py).

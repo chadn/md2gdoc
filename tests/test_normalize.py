@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from md2gdoc import doc_view, normalize, push_form  # noqa: E402
+from md2gdoc import doc_view, marks, normalize, push_form, read_group, split_group  # noqa: E402
 
 FIXTURES = ROOT / "tests" / "fixtures"
 
@@ -101,6 +101,36 @@ class ExportEscapes(unittest.TestCase):
         for dropped, plain in (("\\+1 a", "+1 a"), ("\\#tag", "#tag"), ("\\##tag", "##tag"), ("a \\~ b", "a ~ b"),
                                ("15105550100\\) x", "15105550100) x"), ("a \\+ b", "a + b"), ("(x\\)", "(x)")):
             self.assertEqual(normalize(dropped), plain + "\n")
+
+
+class FileMarks(unittest.TestCase):
+    """Fixture 17 (PT-045): the joined text of a file group of eight files through Google's converter. Every file
+    mark comes back as sent, its span and an underscore, a slash and a space in its path kept, whatever the file
+    before it ends with: a paragraph, a checklist item, a nested item, another mark (an empty file), a heading, a
+    table, a quote."""
+
+    NAMES = ["notes.md", "docs/my_plan v2.md", "empty.md", "heading_only.md", "table.md", "quote.md", "last.md"]
+
+    def test_the_export_normalizes_to_the_joined_text_with_every_mark(self):
+        src, out = fixture("17-file-marks.in.md"), fixture("17-file-marks.out.md")
+        self.assertEqual(push_form(src), src)  # the joined text is its own push form: no fence, no soft break
+        for name in self.NAMES:
+            self.assertIn(f"\n\nmd2gdoc file: `{name}`\n\n", out)
+        self.assertEqual(normalize(out), src)
+        self.assertEqual([name for _, name in marks(normalize(out))], self.NAMES)
+
+    def test_the_export_splits_into_the_files_and_they_join_back_to_the_upload(self):
+        import tempfile
+
+        parts = split_group(normalize(fixture("17-file-marks.out.md")), self.NAMES)
+        self.assertEqual(len(parts), 8)
+        self.assertEqual((parts[3], parts[4]), ("", "### A file that is one heading\n"))
+        with tempfile.TemporaryDirectory() as tmp:
+            lead = Path(tmp) / "lead.md"
+            (Path(tmp) / "docs").mkdir()
+            for name, part in zip(["lead.md", *self.NAMES], parts):
+                (Path(tmp) / name).write_text(part, encoding="utf-8")
+            self.assertEqual(read_group(lead, {"files": self.NAMES}), fixture("17-file-marks.in.md"))
 
 
 class TaskList(unittest.TestCase):

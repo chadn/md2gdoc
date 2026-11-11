@@ -233,13 +233,18 @@ how far the current state has got; where the two differ, the end state wins and 
   folder and, inside a repository, the folders above through the root (`lead_of`), and names the lead file in place of
   telling the user to run `init`, which would make a second Doc writing the same file; `init` refuses such a file too.
   The lead file has no mark, so text typed at the top of the Doc is its own and never a refusal. A file cannot be
-  joined when its text would pass for a mark or swallow the next one: a line starting with the mark's words as written
-  or once the normalizer drops an escape, fenced or not, or a fenced block or an HTML comment it opens and never
-  closes; the command names the file and writes nothing. The files are written one after another: a failure between
+  joined when its text would pass for a mark or swallow the next one: a line starting with the mark's words as written,
+  or indented, or with a character written as an entity, or once the normalizer drops an escape, fenced or not; or
+  a fenced block, opened up to three spaces in, or an HTML comment it opens and never closes. This is the *join
+  check*, and each case is measured against Google's import in [chadkit/work/PT-045.md](../chadkit/work/PT-045.md).
+  The command names the file and writes nothing. Behind it, a push that comes back with marks the group does not
+  have says so, since a line the check did not foresee would refuse the next sync. The files are
+  written one after another: a failure between
   two writes leaves the state file as it was, and the next sync should read the written files as local changes; no
   test stops a write halfway. Run against Google on a scratch Doc
   ([chadkit/work/PT-044/live.out.txt](../chadkit/work/PT-044/live.out.txt)): the mark comes back from the export as
-  sent, through the edit path and a whole replace; a mark that took a heading's style is no mark, since `marks()`
+  sent, through the edit path and a whole replace, and fixture 17 pins it after seven kinds of
+  block; a mark that took a heading's style is no mark, since `marks()`
   reads lines that start with the mark's words, and refuses as missing, seen once
   ([chadkit/work/PT-044/live-first.out.txt](../chadkit/work/PT-044/live-first.out.txt), step 5;
   [chadkit/work/PT-044.md](../chadkit/work/PT-044.md)).

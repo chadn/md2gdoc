@@ -1057,7 +1057,15 @@ class Group(_Group):
     def test_a_file_that_would_swallow_or_fake_a_mark_is_refused_by_name(self):
         for text, said in (("# Notes\n\n```\nnever closed\n", "opens a fenced block it never closes"),
                            ("# Notes\n\n<!-- never closed\n", "opens an HTML comment it never closes"),
-                           ("# Notes\n\n" + FILE_MARK + "x.md\n", "holds a line that starts with")):
+                           ("# Notes\n\n" + FILE_MARK + "x.md\n", "holds a line that starts with"),
+                           ("# Notes\n\n   " + FILE_MARK + "x.md\n", "holds a line that starts with"),
+                           ("# Notes\n\n " + FILE_MARK + "x.md\n", "holds a line that starts with"),
+                           ("# Notes\n\n\t" + FILE_MARK + "x.md\n", "holds a line that starts with"),
+                           ("# Notes\n\nmd2gdoc file&#58; x.md\n", "holds a line that starts with"),
+                           ("# Notes\n\nmd2gdoc&#32;file: x.md\n", "holds a line that starts with"),
+                           ("# Notes\n\n```\n" + FILE_MARK + "x.md\n```\n", "holds a line that starts with"),
+                           ("# Notes\n\n   ```\nthree spaces in\n", "opens a fenced block it never closes"),
+                           ("- item\n    " + FILE_MARK + "x.md\n", "holds a line that starts with")):
             self.notes.write_text(text, encoding="utf-8")
             with self.assertRaises(SystemExit) as e:
                 self.run_cmd("init", str(self.md), str(self.notes))
@@ -1067,6 +1075,14 @@ class Group(_Group):
         self.notes.write_text("# Notes\n\n```\nclosed\n```\n\n<!-- closed -->\n", encoding="utf-8")
         code, _, _ = self.run_cmd("init", str(self.md), str(self.notes))  # closed, both are a file's own business
         self.assertEqual((code, self.state()["files"]), (EXIT_OK, ["notes.md"]))
+
+    def test_a_mark_the_join_check_did_not_foresee_is_named_at_the_push_that_made_it(self):
+        self.notes.write_text("# Notes\n\n@@ x.md\n", encoding="utf-8")
+        real = self.drive.export
+        self.drive.export = lambda doc_id: real(doc_id).replace("@@ ", FILE_MARK)  # the converter's doing
+        code, _, err = self.run_cmd("init", str(self.md), str(self.notes))
+        self.assertEqual(code, EXIT_OK)
+        self.assertIn("the Doc came back with other file marks than the group's (unknown `x.md`)", err)
 
     def test_init_refuses_a_file_named_twice_a_missing_one_and_one_with_a_doc_of_its_own(self):
         for more, said in (((str(self.notes), str(self.notes)), "is named twice"),

@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import difflib
+import html
 import json
 import os
 import re
@@ -1055,9 +1056,9 @@ commands:
                  holds the one state file. A file mark deleted, renamed, doubled or put in another order in
                  the Doc refuses pull and sync until it is put back; a mark moved up or down hands the lines
                  it passed to the file on its other side, and text above the first mark is FILE's. A file that
-                 holds a line starting with `md2gdoc file: `, or opens a fenced block or an HTML comment it
-                 never closes, cannot be in a group. To add or remove a file later, edit `files` in the
-                 state file; the next push or sync carries it to the Doc
+                 holds a line starting with `md2gdoc file: `, indented or not, or opens a fenced block or
+                 an HTML comment it never closes, cannot be in a group. To add or remove a file later, edit
+                 `files` in the state file; the next push or sync carries it to the Doc
   init FILE --doc ID  attach FILE, new or empty, to the Doc with id ID (the /d/ID/ part of its link): write
                  its text to FILE and the state file; a Doc the script did not make needs a `--scope drive`
                  profile; refused with --name or --folder, or when FILE holds text; with MORE, the
@@ -1247,8 +1248,10 @@ def marks(text: str) -> list[tuple[int, str]]:
 
 def _unjoinable(text: str) -> str | None:
     """Why a file cannot be one of several in a joined text, or None: what would pass for a file mark, or swallow
-    the next file's."""
-    lines = text.split("\n")
+    the next file's. The join check; what Google's import does to each case is measured in chadkit/work/PT-045/."""
+    # a fence opener up to three spaces in is a fence to the import, which runs it to the end of the Doc when
+    # nothing closes it (endings.out.md); four spaces in, under a list item, the import closes it (uncaught.out.md)
+    lines = [re.sub(r"^ {1,3}(?=```|~~~)", "", line) for line in text.split("\n")]
     i = 0
     while i < len(lines):
         fence = _FENCE.match(lines[i])
@@ -1256,14 +1259,16 @@ def _unjoinable(text: str) -> str | None:
             close = _find_close(lines, i + 1, fence.group(1))
             if close is None:
                 return "opens a fenced block it never closes"
-            if any(line.startswith(FILE_MARK) for line in lines[i:close]):
-                return f"holds a line that starts with `{FILE_MARK}`, the file mark"
             i = close + 1
             continue
         if _COMMENT_OPEN.match(lines[i]) and not any("-->" in line for line in lines[i:]):
             return "opens an HTML comment it never closes"
         i += 1
-    if marks(text) or marks(normalize(text)):  # as written, or once an escape is dropped (`md2gdoc file\: x`)
+    # As written, fenced or not; once an escape is dropped (`md2gdoc file\: x`); indented, since the import drops a
+    # paragraph's indent and the line comes back at the margin (uncaught.out.md); or with a character written as an
+    # entity, which the import decodes (`md2gdoc file&#58; x`, endings.out.md).
+    forms = (text, normalize(text), html.unescape(text))
+    if any(marks(line.lstrip(" \t")) for form in forms for line in form.split("\n")):
         return f"holds a line that starts with `{FILE_MARK}`, the file mark"
     return None
 
@@ -1826,6 +1831,11 @@ def _record(args, out: dict, md: Path, body: str, sent: str, state: dict, d: Dri
     state.update(version=d.version(state["doc_id"]), snapshot=snapshot, local=body)
     save_state(md, state)
     lost = diff(sent, snapshot, f"{md} (sent)", f"{md} (Doc)")
+    came_back = [name for _, name in marks(snapshot)]
+    if state.get("files") and came_back != state["files"]:  # behind the join check: a line it did not foresee
+        errors = [*errors, f"the Doc came back with other file marks than the group's "
+                           f"({_marks_differ(came_back, state['files'])}): a line of a file reads as a file mark once "
+                           f"through Google, and the next sync will refuse; reword that line, then push"]
     errors = [*errors] + ([f"the Doc holds a different text; `pull --force` would write it back (docs/features.md "
                            f"lists what the converter loses):\n{lost}"] if lost else [])
     return _finish(args, out, EXIT_OK, verb, pushed=True, doc_id=state["doc_id"], link=state["link"],

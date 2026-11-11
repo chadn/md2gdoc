@@ -1,0 +1,12 @@
+17-file-marks.in.md: 768 chars in, 789 chars out, version 4, Doc trashed
+marks in: ['notes.md', 'docs/my_plan v2.md', 'empty.md', 'heading_only.md', 'table.md', 'quote.md', 'last.md']
+marks out: ['notes.md', 'docs/my_plan v2.md', 'empty.md', 'heading_only.md', 'table.md', 'quote.md', 'last.md']
+push_form(in) == in: True
+uncaught.in.md: 456 chars in, 459 chars out, version 4, Doc trashed
+marks in: ['after_open_fence.md', 'after_open_comment.md']
+marks out: ['one_space.md', 'three_spaces.md', 'after_open_fence.md', 'after_open_comment.md']
+push_form(in) == in: True
+endings.in.md: 754 chars in, 683 chars out, version 4, Doc trashed
+marks in: ['after_fence.md', 'after_ordered.md', 'after_rule.md', 'after_comment.md', 'after_indented_fence.md']
+marks out: ['after_fence.md', 'after_ordered.md', 'after_rule.md', 'after_comment.md', 'entity_colon.md', 'entity_space.md', 'after_indented_fence.md']
+sent == in: False
