@@ -14,8 +14,9 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from md2gdoc import (  # noqa: E402
-    EXIT_CONFLICT, EXIT_MOVED, EXIT_OK, FILE_MARK, FOOTER_MARK, SCOPE_URL, Fallback, Marks, anchored_comments,
-    carry_comments, config_dir, doc_view, error_object, inline, main, marks, merge3, normalize, pending_suggestions,
+    EXIT_CONFLICT, EXIT_MOVED, EXIT_OK, FILE_MARK, FOOTER_LABEL, FOOTER_MARK, SCOPE_URL, Fallback, Marks,
+    anchored_comments, carry_comments, config_dir, doc_view, error_object, inline, main, marks, merge3, normalize,
+    pending_suggestions,
     plan_edits, profile_dir, push_form, replay, split_footer, split_group, state_path, token_scope, with_footer,
     write_doc,
 )
@@ -785,7 +786,8 @@ class Footer(_WithDoc):
         self.assertTrue(footer[0].startswith(FOOTER_MARK + "20"))
         self.assertEqual(footer[1], self.md.as_posix())  # no repository root above the temp folder
         self.assertEqual(footer[2], "https://docs.google.com/document/d/doc-1/edit")
-        self.assertEqual(text, split_footer(text)[0] + "\n" + "\n\n".join(split_footer(text)[1]) + "\n")
+        items = "".join(f"* {line}\n" for line in split_footer(text)[1])
+        self.assertEqual(text, split_footer(text)[0] + "\n" + FOOTER_LABEL + "\n\n" + items)  # no blank between items
         self.assertEqual(split_footer(text)[1][1], f"`{footer[1]}`")
         self.assertEqual(self.lines(self.drive.docs["doc-1"]), footer)
         state = json.loads(state_path(self.md).read_text(encoding="utf-8"))
@@ -793,6 +795,12 @@ class Footer(_WithDoc):
         self.assertNotIn(FOOTER_MARK, state["local"] + state["snapshot"])
         code, out, _ = self.run_cmd("sync", str(self.md))
         self.assertIn("in sync", out)
+
+    def test_init_writes_the_docs_footer_by_edits_not_a_whole_replace(self):
+        code, out, err = self.run_cmd("init", str(self.md))
+        self.assertEqual((code, err), (EXIT_OK, ""))
+        self.assertIn("batch_update", self.drive.calls)
+        self.assertNotIn("update", self.drive.calls)
 
     def test_a_sync_refreshes_the_written_sides_time_and_a_missing_footer_comes_back(self):
         self.run_cmd("init", str(self.md))
@@ -856,6 +864,42 @@ class Footer(_WithDoc):
         body, footer = split_footer(self.md.read_text(encoding="utf-8"))
         self.assertEqual(body, "# T\n\n- [ ] T-001 one\n- [ ] T-002 two\n- [ ] T-003 appended by a tool\n")
         self.assertIn("T-002 two\n- [ ] T-003 appended by a tool\n", self.drive.docs["doc-1"])
+
+    def test_a_footer_after_a_list_stays_its_own_list_under_its_label(self):
+        footer = [FOOTER_MARK + "2026-11-12 03:51pm PST", "`a.md`", "https://docs.google.com/document/d/x/edit"]
+        body = "# T\n\n- [ ] T-001 one\n- [ ] T-002 two\n"
+        text = with_footer(body, footer)
+        self.assertIn("T-002 two\n\n" + FOOTER_LABEL + "\n\n* " + FOOTER_MARK, text)
+        self.assertEqual(split_footer(text), (body, footer))
+        self.assertEqual(split_footer(text + "- [ ] T-003 appended\n"), (body + "- [ ] T-003 appended\n", footer))
+        self.assertEqual(split_footer(body + "\n- " + "\n- ".join(footer) + "\n")[1], None)  # no label, no footer
+        bold = text.replace(FOOTER_LABEL, "**" + FOOTER_LABEL + "**")  # the label bolded in the Doc
+        self.assertEqual(split_footer(bold), (body, footer))
+
+    def test_a_footer_of_three_paragraphs_from_before_pt_047_is_read_and_rewritten_as_the_list(self):
+        self.run_cmd("init", str(self.md))
+        body, footer = split_footer(self.md.read_text(encoding="utf-8"))
+        self.md.write_text(body + "\n" + "\n\n".join(footer) + "\n", encoding="utf-8")
+        self.assertEqual(split_footer(self.md.read_text(encoding="utf-8")), (body, footer))
+        self.drive.edit_in_ui("doc-1", "- [ ] T-002", "- [x] T-002")
+        code, out, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual((code, err), (EXIT_OK, ""))
+        text = self.md.read_text(encoding="utf-8")
+        self.assertEqual(text, with_footer(split_footer(text)[0], split_footer(text)[1]))
+        self.assertEqual(text.count(FOOTER_MARK), 1)
+
+    def test_a_doc_with_the_footer_of_three_paragraphs_takes_one_whole_replace_then_edits(self):
+        self.run_cmd("init", str(self.md))
+        body, footer = split_footer(self.drive.docs["doc-1"])
+        self.drive.docs["doc-1"] = body + "\n" + "\n\n".join(footer) + "\n"  # as a Doc synced before PT-047
+        self.md.write_text(self.md.read_text(encoding="utf-8").replace("Call the", "Phone the"), encoding="utf-8")
+        code, out, err = self.run_cmd("push", str(self.md))
+        self.assertEqual((code, err), (EXIT_OK, ""))
+        self.assertIn("whole replace", out)  # `list` on Google (PT-047/live.out.txt, C); the fake says `inline`
+        self.assertIn(FOOTER_LABEL + "\n\n* " + FOOTER_MARK, self.drive.docs["doc-1"])
+        self.md.write_text(self.md.read_text(encoding="utf-8").replace("Phone the", "Ring the"), encoding="utf-8")
+        code, out, err = self.run_cmd("push", str(self.md))
+        self.assertIn("edits", out)
 
     def test_a_line_appended_after_the_footer_is_body_and_the_footer_moves_back_to_the_end(self):
         self.run_cmd("init", str(self.md))
@@ -1608,7 +1652,7 @@ class Plan(unittest.TestCase):
         self.assertEqual(reqs[0], {"insertText": {"location": {"index": 1}, "text": "Top line\n"}})
         self.assertEqual(reqs[-1]["updateParagraphStyle"]["range"], {"startIndex": 1, "endIndex": 10})
 
-    def test_a_fresh_checkbox_is_created_and_a_fresh_bullet_falls_back(self):
+    def test_a_fresh_checkbox_or_star_bullet_is_created_and_a_fresh_dash_bullet_falls_back(self):
         reqs = self.plan(None, ("word.\n", "word.\n\n- [ ] a box under the notes\n"))
         # the box goes in first, then the blank line before it, an empty paragraph
         self.assertEqual(self.kinds(reqs), ["insertText", "updateTextStyle", "createParagraphBullets", "insertText"])
@@ -1617,6 +1661,15 @@ class Plan(unittest.TestCase):
         with self.assertRaises(Fallback) as e:
             self.plan(None, ("word.\n", "word.\n\n- a bullet under the notes\n"))
         self.assertEqual(e.exception.args, ("list",))
+        reqs = self.plan(None, ("word.\n", "word.\n\n* a star bullet under the notes\n"))  # a footer item's shape
+        self.assertEqual(reqs[2]["createParagraphBullets"]["bulletPreset"], "BULLET_DISC_CIRCLE_SQUARE")
+        reqs = self.plan(None, ("and **bold**\n", "and **bold**\n\nA label\n\n* a star bullet after the checklist\n"))
+        self.assertEqual([r["createParagraphBullets"]["bulletPreset"] for r in reqs if "createParagraphBullets" in r],
+                         ["BULLET_DISC_CIRCLE_SQUARE"])
+        at = self.kinds(reqs).index("createParagraphBullets")
+        self.assertEqual(self.kinds(reqs)[at - 1], "deleteParagraphBullets")  # the inherited box removed first
+        with self.assertRaises(Fallback):  # after an item of another list, no paragraph between
+            self.plan(None, ("and **bold**\n", "and **bold**\n\n* a star bullet after the checklist\n"))
 
     def test_deleted_paragraphs_go_in_one_range_and_the_last_through_the_newline_before_it(self):
         gone = "- [ ] T-002 Call the vendor (due 2026-10-24)\n    - [ ] sub-task with 4-space indent\n"

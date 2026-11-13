@@ -192,8 +192,11 @@ how far the current state has got; where the two differ, the end state wins and 
   reshaping, a loose list's blank after every item, which an import reads back as the same loose list, so a Doc once
   loose stayed loose and every later push of it was a replace (`structure`, the indented empty paragraph the import
   writes between loose items).
-- Footer (PT-031, PT-034): three paragraphs at the end of both sides, separated by blank lines since two prose lines
-  in a row send the edit path to the whole replace: `md2gdoc sync last change: <date time>` in the machine's zone,
+- Footer (PT-031, PT-034, PT-047): at the end of both sides, the paragraph `Read-only Footer For Sync`, then a `*`
+  bullet list of three items, since two prose lines in a row are one paragraph with soft breaks, which sends the edit
+  path to the whole replace; the label keeps the list apart from a list that ends the body (PLR-20261112-01), and `*`
+  is how a bullet the edit path creates exports ([PT-009.md](../chadkit/work/PT-009.md), f); the items:
+  `md2gdoc sync last change: <date time>` in the machine's zone,
   the file's path from the repository root (the folder holding `.git` above it, else the path as given) as a code
   span, so a `_` in it is never italics, and the Doc's link. Split off both sides before the compare and the merge,
   written after: the file's at every write of the file, with a new time when a body changed; the Doc's only when
@@ -201,11 +204,14 @@ how far the current state has got; where the two differ, the end state wins and 
   edit or an attached Doc would then write the Doc, by the whole replace where a line forces it, with the comments
   that costs. A footer is recognized as the last line starting with the mark whose next two non-blank lines are a
   path (a code span, or bare since a Doc may lose the span, then a name with its dot or a folder's slash, spaces
-  allowed) and a link, wherever it sits: a line a tool appends after it (`chadkit task add` appends to the file) is
+  allowed) and a link, the three as bullet items under the label or, as written before PT-047, three bare paragraphs,
+  wherever it sits: a line a tool appends after it (`chadkit task add` appends to the file) is
   body, and the footer moves back to the end at the next write; a footer line edited past recognition is body too,
   and a fresh footer follows it. `init` writes the file as it was with the footer appended, and gives the Doc its
   footer by edits after the create; the attach writes the file's only, and the Doc gets one with its first push for
-  a change. `--no-footer` on a writing command sets `footer: false` in the state file at once; the file loses its
+  a change. A Doc whose footer is the three paragraphs from before PT-047 takes one whole replace (`list`) at its
+  first push for a change, since the edit path does not turn a paragraph into an item. `--no-footer` on a writing
+  command sets `footer: false` in the state file at once; the file loses its
   footer at its next write, the Doc at its next write for a change.
 
 - File group (PT-044, [PD-003](../chadkit/decisions/PD-003-file-group-one-joined-text.md)): several files for one Doc,
@@ -257,7 +263,9 @@ how far the current state has got; where the two differ, the end state wins and 
   inside its paragraph (so a comment on an untouched word stays), then every text style reset and the line's spans
   set again, then the paragraph's style or bullet fixed; new lines go in after the paragraph before them (before
   the first), inherit its style and bullet, and are reset and fixed the same way, a list item only where it
-  inherits a bullet of its kind, a checkbox also fresh; deleted lines go in one range, the last through the newline
+  inherits a bullet of its kind, or fresh from a preset, a checkbox or a `*` bullet (PT-047), the inherited bullet of
+  another list removed first where a paragraph of the new lines comes before it; deleted lines go in one range, the
+  last through the newline
   before it. The batch carries `requiredRevisionId` from the read, so a Doc that moved in between is refused (exit
   3). The replace path reads the comments first (`documents.get` with comments), replaces, then re-inserts each at
   its text, preferring the same offset of the paragraph that held it. The replace's reasons are the words under

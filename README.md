@@ -46,12 +46,14 @@ of prose, for agents and scripts ([docs/agents.md](docs/agents.md) has the field
 a profile's first login. `init` also takes `--name` (the Doc's title) and `--folder` (a Drive folder id); `pull`
 takes `--force`.
 
-Every synced file and its Doc end with a footer of three paragraphs: `md2gdoc sync last change: 2026-10-30 09:43am
-PDT` (the machine's clock and zone), the file's path from the repository root in backticks (the path as given when no
-repository holds it), and the Doc's link; a search for `md2gdoc sync` finds every synced file. Whichever command
+Every synced file and its Doc end with a footer: the paragraph `Read-only Footer For Sync`, then a `*` bullet list
+of three items, `md2gdoc sync last change: 2026-10-30 09:43am PDT` (the machine's clock and zone), the file's path from
+the repository root in backticks (the path as given when no repository holds it), and the Doc's link; a search for
+`md2gdoc sync` finds every synced file. Whichever command
 writes a side for a change refreshes that side's footer (a renamed file's path line too), so after a change made only
 in the Doc the file's time is the newer; the footer never counts as a change, and a line a tool appends after it is
-kept and the footer moves back to the end.
+kept and the footer moves back to the end. A Doc whose footer is still the three paragraphs md2gdoc wrote before
+the list takes one whole replace at its next push for a change, its comments written again by you.
 `--no-footer` on `init`, `pull`, `push` or `sync` turns it off for that file, which the state file remembers.
 
 Several files can share one Doc as a file group: `init FILE MORE...` puts `FILE`'s text first and each other file's

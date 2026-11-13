@@ -43,12 +43,13 @@
 - [x] PT-041 [PG-05] Sweep the Avoid-form uses chadkit language check lists (41 hits in 9 files, the check scanning README.md, docs/, chadkit/work/ and the chadkit task, goal, language and workflow files, 2026-11-04): reword where the term is meant, prune language.md's Avoid lists where the ordinary word is. Completed: 2026-11-04
 - [x] PT-042 [PG-05,PG-04,PG-03] [#docs,#qa-gate] Connect docs/similar.md "Custom tools on GitHub" to docs/features.md and tests/fixtures/: each claim in the This project column backed by the row or fixture that proves it, stale cells listed. Findings in chadkit/work/PT-042.md. Completed: 2026-11-06
 - [x] PT-043 [PG-02,PG-03,PG-05] [#qa-gate] Local copy of shared workflows: opt in so a clone holds the gate it references and a contributor can roughly follow it without user-ck or the chadkit CLI; built after user-ck's copy script ships (PLR-20261106-03). Shape in chadkit/work/PT-043.md. Completed: 2026-11-09
+- [x] PT-044 [PG-01,PG-04] Several markdown files, one Doc: enable tracking 2 or more markdown files together with a single Google Doc. Asked by Chad, PLR-20261110-01; as a file group, PD-003; work file chadkit/work/PT-044.md. Completed: 2026-11-10
+- [x] PT-045 [PG-04,PG-01] Fixture pair for a file mark: a pair under tests/fixtures/ holding file marks, cited from docs/features.md; with it, what the join check missed, fixed. Work file chadkit/work/PT-045.md. Approved by Chad, PLR-20261110-06. Completed: 2026-11-10
+- [ ] PT-046 [PG-03,PG-05] [#qa-gate] Evidence cells that restate their source: a check or a written rule so a docs/features.md evidence cell cites its source and does not repeat it clause by clause; the gate confirmed the class twice, PLR-20261110-05 and PLR-20261110-07.
 
-md2gdoc sync last change: 2026-11-10 12:35pm PST
+md2gdoc sync last change: 2026-11-12 03:43pm PST
 
 `chadkit/tasks.md`
 
 https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk
-- [x] PT-044 [PG-01,PG-04] Several markdown files, one Doc: enable tracking 2 or more markdown files together with a single Google Doc. Asked by Chad, PLR-20261110-01; as a file group, PD-003; work file chadkit/work/PT-044.md. Completed: 2026-11-10
-- [x] PT-045 [PG-04,PG-01] Fixture pair for a file mark: a pair under tests/fixtures/ holding file marks, cited from docs/features.md; with it, what the join check missed, fixed. Work file chadkit/work/PT-045.md. Approved by Chad, PLR-20261110-06. Completed: 2026-11-10
-- [ ] PT-046 [PG-03,PG-05] [#qa-gate] Evidence cells that restate their source: a check or a written rule so a docs/features.md evidence cell cites its source and does not repeat it clause by clause; the gate confirmed the class twice, PLR-20261110-05 and PLR-20261110-07.
+- [x] PT-047 [PG-01,PG-04] Footer as a labelled list: the paragraph Read-only Footer For Sync, then the footer's three lines as a bullet list with no blank lines between them, on both sides; the old three-paragraph footer still recognized. Asked by Chad, PLR-20261112-01. Completed: 2026-11-12

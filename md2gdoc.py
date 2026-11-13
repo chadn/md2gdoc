@@ -489,30 +489,44 @@ def replay(base: str, new: str, target: str) -> str:
     return "\n".join(out)
 
 
-# The footer (PT-031, built by PT-034): three paragraphs at the end of both the file and the Doc, the time of the
-# last sync that wrote that side, the file's path from the repository root as a code span, the Doc's link. Stripped
-# from both sides before they are compared or merged, written after; `--no-footer` on a writing command turns it
-# off, and the state file remembers.
+# The footer (PT-031, built by PT-034, a labelled list since PT-047): at the end of both the file and the Doc, the
+# paragraph FOOTER_LABEL, then a `*` bullet list of three items: the time of the last sync that wrote that side, the
+# file's path from the repository root as a code span, the Doc's link. The label keeps the list apart from a list
+# that ends the body. Stripped from both sides before they are compared or merged, written after; `--no-footer` on a
+# writing command turns it off, and the state file remembers.
 
 FOOTER_MARK = "md2gdoc sync last change: "
+FOOTER_LABEL = "Read-only Footer For Sync"
 _LIST_START = re.compile(r"^ {0,3}(?:[-*+]|\d{1,9}[.)])[ \t]")
+_BULLET = re.compile(r"^[-*+][ \t]+")
 
 
 def split_footer(text: str) -> tuple[str, list[str] | None]:
     """The text without its footer, and the footer's three lines, or None when the text holds no footer. The footer
     is the last line starting with the mark whose next two non-blank lines are a path (a code span, or bare since a
-    Doc may lose the span, then a file name with its dot or a folder's slash) and a link, wherever it sits; lines
-    appended after it (a task line `chadkit task add` wrote) stay body, so the next write moves the footer back to the
-    end. The blank before the mark was the footer's own: when a list item is appended right after a list, it goes
-    with the footer, since a blank there makes the Doc's list loose (PT-036/syncs.out.txt); elsewhere it stays, a
+    Doc may lose the span, then a file name with its dot or a folder's slash) and a link, wherever it sits, each line
+    a bullet item and the label the non-blank line before them (bold, italic or a heading too), or all three bare
+    as before PT-047; lines appended after it (a task line `chadkit task add` wrote) stay body, so the next write
+    moves the footer back to the end.
+    The blank before the footer was the footer's own: when a list item is appended right after a list, it goes with
+    the footer, since a blank there makes the Doc's list loose (PT-036/syncs.out.txt); elsewhere it stays, a
     paragraph followed by a list or a paragraph wanting one."""
     lines = text.rstrip("\n").split("\n")
     kept = [i for i, line in enumerate(lines) if line.strip()]
     for n in range(len(kept) - 3, -1, -1):
-        first, path, link = (lines[i] for i in kept[n:n + 3])
+        three = [lines[i] for i in kept[n:n + 3]]
+        bullets = [_BULLET.match(line) for line in three]
+        label = n > 0 and re.sub(r"[#*_\s]", "", lines[kept[n - 1]]) == re.sub(r"\s", "", FOOTER_LABEL)
+        if all(bullets) and label:
+            first, path, link = (line[m.end():].rstrip() for line, m in zip(three, bullets))
+            start = kept[n - 1]
+        elif not any(bullets):
+            (first, path, link), start = three, kept[n]
+        else:
+            continue
         span = path.startswith("`") and path.endswith("`")
         if first.startswith(FOOTER_MARK) and (span or "." in path or "/" in path) and link.startswith("http"):
-            before, after = lines[:kept[n]], lines[kept[n + 2] + 1:]
+            before, after = lines[:start], lines[kept[n + 2] + 1:]
             if after and after[0].strip() and before and before[-1] == "":
                 last = next((line for line in reversed(before) if line.strip()), "")
                 if _LIST_START.match(last) and _LIST_START.match(after[0]):
@@ -530,7 +544,8 @@ def split_footer(text: str) -> tuple[str, list[str] | None]:
 def with_footer(body: str, footer: list[str] | None) -> str:
     if footer is None:
         return body
-    return (body + "\n" if body.strip() else "") + "\n\n".join(footer) + "\n"
+    items = "".join(f"* {line}\n" for line in footer)  # `*`, as the edit path's fresh bullet exports
+    return (body + "\n" if body.strip() else "") + FOOTER_LABEL + "\n\n" + items
 
 
 def footer_now(md: Path, link: str) -> list[str]:
@@ -581,7 +596,13 @@ _HOLD = re.compile(r"&#?\w+;|<[\w/!]|!\[")  # an entity, a tag or autolink, an i
 _RESET = "bold,italic,strikethrough,underline,weightedFontFamily,foregroundColor,backgroundColor,link"
 _LINK_COLOR = {"color": {"rgbColor": {"red": 0.06666667, "green": 0.33333334, "blue": 0.8}}}
 _MONO = {"fontFamily": "Roboto Mono", "weight": 400}
-_PRESETS = {"box": "BULLET_CHECKBOX"}
+_PRESETS = {"box": "BULLET_CHECKBOX", "*": "BULLET_DISC_CIRCLE_SQUARE"}
+
+
+def _preset(line: "Line") -> str | None:
+    """The preset that creates this item fresh, as its export reads it: a box, or a bullet whose marker is `*`
+    (chadkit/work/PT-009.md, f)."""
+    return _PRESETS.get("*" if line.list == "bullet" and line.marker == "*" else line.list)
 
 
 class Fallback(Exception):
@@ -828,9 +849,11 @@ def _edit(para: Para, line: Line) -> list[dict]:
 def _insert(lines: list[Line], at: int, after: bool, anchor: Para) -> list[dict]:
     """New paragraphs beside `anchor`: after it (at its text's end) or before it (at its start). Each inherits the
     anchor's style and bullet, so each is reset and fixed up; a list item is written only where it inherits a
-    bullet of its own kind, a checkbox also fresh."""
+    bullet of its own kind, or fresh from a preset, the inherited bullet of another list removed first only where
+    a paragraph or heading of these lines comes before it (a footer item after a task line, the label between)."""
     reqs: list[dict] = []
-    for line in reversed(lines):  # each insert at the same point, so the last line goes in first
+    for k in range(len(lines) - 1, -1, -1):  # each insert at the same point, so the last line goes in first
+        line = lines[k]
         if line.level:
             raise Fallback("nesting")
         plain, spans = line.rendered()
@@ -842,8 +865,10 @@ def _insert(lines: list[Line], at: int, after: bool, anchor: Para) -> list[dict]
                 raise Fallback("tick")
             if inherits and anchor.line is not None and (anchor.line.list, anchor.line.marker) != (line.list,
                                                                                                     line.marker):
-                raise Fallback("list")
-            if not inherits and line.list not in _PRESETS:
+                if not _preset(line) or not any(e.kind in ("para", "heading") for e in lines[:k]):
+                    raise Fallback("list")
+                inherits = "replaced"
+            if not inherits and not _preset(line):
                 raise Fallback("list")
         start = at + 1 if after else at
         reqs.append({"insertText": {"location": {"index": at}, "text": "\n" + plain if after else plain + "\n"}})
@@ -854,11 +879,15 @@ def _insert(lines: list[Line], at: int, after: bool, anchor: Para) -> list[dict]
                 reqs.append({"deleteParagraphBullets": {"range": {"startIndex": start, "endIndex": end}}})
             if anchor.heading != line.heading:
                 reqs.append(_named(start, end, line.heading))
+        elif inherits == "replaced":
+            reqs.append({"deleteParagraphBullets": {"range": {"startIndex": start, "endIndex": end}}})
+            reqs.append({"createParagraphBullets": {"range": {"startIndex": start, "endIndex": end},
+                                                    "bulletPreset": _preset(line)}})
         elif not inherits:
             if anchor.heading:
                 reqs.append(_named(start, end, 0))
             reqs.append({"createParagraphBullets": {"range": {"startIndex": start, "endIndex": end},
-                                                    "bulletPreset": _PRESETS[line.list]}})
+                                                    "bulletPreset": _preset(line)}})
     return reqs
 
 
@@ -1079,8 +1108,9 @@ commands:
                  >>>>>>> hand-edited (the Doc's), nothing is pushed, and the exit code is 2; refused while
                  the Doc holds a pending suggestion, like pull
   status FILE    which side changed since the last sync
-  --no-footer    on init, pull, push, sync: no footer; by default every synced file and its Doc end with three
-                 paragraphs, `md2gdoc sync last change: 2026-10-30 09:43am PDT` (this machine's clock and
+  --no-footer    on init, pull, push, sync: no footer; by default every synced file and its Doc end with the
+                 paragraph `Read-only Footer For Sync` and a list of `md2gdoc sync last change: 2026-10-30
+                 09:43am PDT` (this machine's clock and
                  zone), FILE's path from the repository root in backticks, and the Doc's link, refreshed by
                  whichever command writes that side and never read as a change (each file of a file group
                  has its own, refreshed when that file is written); remembered in the state file, so one

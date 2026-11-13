@@ -1,0 +1,97 @@
+# PT-047 live run against Google, 2026-11-12, the default profile, three scratch Docs the run created and trashed
+# (live.py); each line as printed, the uv install line dropped, the Docs' ids and the temp folder replaced.
+# A. init, a file ending in a paragraph; then sync; then a body change pushed
+created https://docs.google.com/document/d/<live-doc-id>/edit?usp=drivesdk
+   exit 0
+   raw export, last lines: ['# **Scratch A (PT-047 live run)**', '', 'A paragraph that ends the body.', '', 'Read-only Footer For Sync', '', '* md2gdoc sync last change: 2026-11-12 04:30pm PST  ', '* `<tmp>/a.md`  ', '* https\\://docs.google.com/document/d/<live-doc-id>/edit?usp=drivesdk']
+   bulleted paragraphs (list id, text): [('jd1uvm', 'md2gdoc sync last change: 20'), ('qoprl8', '<tmp>/...'), ('f1m9al', 'https://docs.google.com/docu')]
+   file footer: True ; Doc footer: True
+in sync: neither <tmp>/a.md nor the Doc changed since the last sync
+   exit 0
+pushed https://docs.google.com/document/d/<live-doc-id>/edit?usp=drivesdk by 2 edits
+   exit 0
+in sync: neither <tmp>/a.md nor the Doc changed since the last sync
+   exit 0
+# B. init, a file ending in a checklist, as tasks.md; then sync
+created https://docs.google.com/document/d/<live-doc-id>/edit?usp=drivesdk
+   exit 0
+   raw export, last lines: ['', '- [ ] T-001 First task  ', '- [ ] T-002 Second task', '', 'Read-only Footer For Sync', '', '* md2gdoc sync last change: 2026-11-12 04:30pm PST  ', '* `<tmp>/b.md`  ', '* https\\://docs.google.com/document/d/<live-doc-id>/edit?usp=drivesdk']
+   bulleted paragraphs (list id, text): [('v8snui', 'T-001 First task'), ('v8snui', 'T-002 Second task'), ('5m473h', 'md2gdoc sync last change: 20'), ('sbe2w5', '<tmp>/...'), ('ggpnow', 'https://docs.google.com/docu')]
+   file footer: True ; Doc footer: True
+in sync: neither <tmp>/b.md nor the Doc changed since the last sync
+   exit 0
+# B2. a task line appended after the footer, as `chadkit task add` does; then sync
+synced https://docs.google.com/document/d/<live-doc-id>/edit?usp=drivesdk by 2 edits
+   exit 0
+   raw export, last lines: ['- [ ] T-001 First task  ', '- [ ] T-002 Second task  ', '- [ ] T-003 Appended by a tool', '', 'Read-only Footer For Sync', '', '* md2gdoc sync last change: 2026-11-12 04:30pm PST  ', '* `<tmp>/b.md`  ', '* https\\://docs.google.com/document/d/<live-doc-id>/edit?usp=drivesdk']
+   bulleted paragraphs (list id, text): [('v8snui', 'T-001 First task'), ('v8snui', 'T-002 Second task'), ('v8snui', 'T-003 Appended by a tool'), ('5m473h', 'md2gdoc sync last change: 20'), ('sbe2w5', '<tmp>/...'), ('ggpnow', 'https://docs.google.com/docu')]
+   file footer: True ; Doc footer: True
+in sync: neither <tmp>/b.md nor the Doc changed since the last sync
+   exit 0
+# C. a Doc with the footer of three paragraphs from before PT-047, attached; then a change pushed
+attached <tmp>/c.md to https://docs.google.com/document/d/<live-doc-id>/edit?usp=drivesdk
+   exit 0
+   raw export, last lines: ['# **Scratch C (PT-047 live run)**', '', '- [ ] T-001 First task', '', 'md2gdoc sync last change: 2026-11-01 10:00am PST', '', '`c.md`', '', '[https\\://example.com/old-footer](https://example.com/old-footer)']
+   file footer: True ; Doc footer: True
+   the file: ['# Scratch C (PT-047 live run)', '', '- [ ] T-001 First task', '', 'Read-only Footer For Sync', '', '* md2gdoc sync last change: 2026-11-01 10:00am PST', '* `c.md`', '* https://example.com/old-footer', '']
+pushed https://docs.google.com/document/d/<live-doc-id>/edit?usp=drivesdk by a whole replace (list)
+   exit 0
+   raw export, last lines: ['# **Scratch C (PT-047 live run)**', '', '- [ ] T-001 First task, changed', '', 'Read-only Footer For Sync', '', '* md2gdoc sync last change: 2026-11-12 04:30pm PST  ', '* `<tmp>/c.md`  ', '* [https\\://docs.google.com/document/d/<live-doc-id>/edit?usp=drivesdk](https://docs.google.com/document/d/<live-doc-id>/edit?usp=drivesdk)']
+   bulleted paragraphs (list id, text): [('3sqftw', 'T-001 First task, changed'), ('93ntf0', 'md2gdoc sync last change: 20'), ('93ntf0', '<tmp>/...'), ('93ntf0', 'https://docs.google.com/docu')]
+   file footer: True ; Doc footer: True
+in sync: neither <tmp>/c.md nor the Doc changed since the last sync
+   exit 0
+# D. in A: a new first `*` item before a `*` list, and a new two-item `*` list after a paragraph
+pushed https://docs.google.com/document/d/<live-doc-id>/edit?usp=drivesdk by 10 edits
+   exit 0
+pushed https://docs.google.com/document/d/<live-doc-id>/edit?usp=drivesdk by 3 edits
+   exit 0
+pushed https://docs.google.com/document/d/<live-doc-id>/edit?usp=drivesdk by 10 edits
+   exit 0
+   raw export, last lines: ['* Star zero  ', '* Star one  ', '* Star two', '', 'Another paragraph.', '', '* New one  ', '* New two', '', 'Read-only Footer For Sync', '', '* md2gdoc sync last change: 2026-11-12 04:31pm PST  ', '* `<tmp>/a.md`  ', '* https\\://docs.google.com/document/d/<live-doc-id>/edit?usp=drivesdk']
+   bulleted paragraphs (list id, text): [('kviq86', 'Star zero'), ('mfk6ug', 'Star one'), ('2rk4ru', 'Star two'), ('jt7bb1', 'New one'), ('itd39t', 'New two'), ('jd1uvm', 'md2gdoc sync last change: 20'), ('qoprl8', '<tmp>/...'), ('f1m9al', 'https://docs.google.com/docu')]
+in sync: neither <tmp>/a.md nor the Doc changed since the last sync
+   exit 0
+# files at the end
+--- a.md
+# Scratch A (PT-047 live run)
+
+A paragraph, changed, that ends the body.
+
+* Star zero
+* Star one
+* Star two
+
+Another paragraph.
+
+* New one
+* New two
+
+Read-only Footer For Sync
+
+* md2gdoc sync last change: 2026-11-12 04:30pm PST
+* `<tmp>/a.md`
+* https://docs.google.com/document/d/<live-doc-id>/edit?usp=drivesdk
+--- b.md
+# Scratch B (PT-047 live run)
+
+- [ ] T-001 First task
+- [ ] T-002 Second task
+- [ ] T-003 Appended by a tool
+
+Read-only Footer For Sync
+
+* md2gdoc sync last change: 2026-11-12 04:30pm PST
+* `<tmp>/b.md`
+* https://docs.google.com/document/d/<live-doc-id>/edit?usp=drivesdk
+--- c.md
+# Scratch C (PT-047 live run)
+
+- [ ] T-001 First task, changed
+
+Read-only Footer For Sync
+
+* md2gdoc sync last change: 2026-11-01 10:00am PST
+* `c.md`
+* https://example.com/old-footer
+# trashed 3 scratch Docs; the scratch folder: <tmp>
