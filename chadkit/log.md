@@ -450,3 +450,10 @@
 - Related: PT-045,PT-044,PG-04,PG-01,PD-003,PLR-20261110-05,PLR-20261110-06
 - Tags: #qa-gate
 
+### PLR-20261110-08 t_feedback user-ck now keeps a list of practices a project can install…
+
+- Date: 2026-11-10
+- Source: user-ck's session, 2026-11-10, on landing user-ck/PT-032
+- Summary: user-ck now keeps a list of practices a project can install on its own time: user-ck chadkit/workflows/practices.md (user-ck/PT-032), on user-ck's dev_tasks at 3338eca and on its main at Chad's next merge. Chad asked for it after chad-project-kit's signing hooks reached no other project (user-ck/PLR-20261109-10). Its one entry is signed commits: two git hooks and a script from chad-project-kit c3ed7b2 that refuse a commit made with signing off and a push carrying an unsigned commit, and a block for scripts/gate-checks.sh that fails a gate run when the hooks are not installed in the clone or a commit since main has no signature. Nothing is installed here and nothing in this project changed. Checked from user-ck on 2026-11-10: this clone signs (commit.gpgsign true), has no hook under .git/hooks, and its config's since is main.
+- Action: For this project's session, when Chad asks or at its next double-loop review: decide whether the entry applies (its Applies when); if so, one task here that follows the entry's Before installing, Install and Check, and adds a clause under Checks in chadkit/workflows/qa-gate.md.
+
