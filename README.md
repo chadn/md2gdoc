@@ -17,7 +17,7 @@ curl -O https://raw.githubusercontent.com/chadn/md2gdoc/main/md2gdoc.py    # the
 uv run --script md2gdoc.py --help                                           # uv installs its three dependencies
 
 uv tool install git+https://github.com/chadn/md2gdoc                        # or: the command md2gdoc on PATH
-md2gdoc --help
+md2gdoc --help                                                              # --version: which version it is
 
 pip install google-api-python-client google-auth-oauthlib google-auth-httplib2   # or: plain Python
 python md2gdoc.py --help
@@ -122,6 +122,18 @@ Environment variables: `MD2GDOC_CONFIG_DIR`, the config directory; `MD2GDOC_ACCO
 - [tests/](tests/)
 	- [fixtures/](tests/fixtures/) - round-trip fixtures through Google's converter; the normalizer's test cases
 - [scripts/](scripts/) - repo maintenance
+
+## Release
+
+The version is `__version__` in [md2gdoc.py](md2gdoc.py), which [pyproject.toml](pyproject.toml) reads; `--version`
+prints it, with the commit and its date when run from md2gdoc's git checkout. Pre-1.0: a minor bump for a changed
+command, option, state file or footer, a patch for a fix.
+
+1. The work landed on `dev_tasks`, gated, tests and [scripts/gate-checks.sh](scripts/gate-checks.sh) green.
+2. Set `__version__`; `chadkit log add --type t_release --version X.Y.Z --summary "..." --related PT-...` as the
+   release note; commit as `Release X.Y.Z`.
+3. Once that commit is on `main`, the maintainer tags it and pushes the tag: `git tag -a vX.Y.Z -m "md2gdoc X.Y.Z"`,
+   `git push origin vX.Y.Z`. Then `uv tool install git+https://github.com/chadn/md2gdoc@vX.Y.Z` installs that release.
 
 ## Contributing
 

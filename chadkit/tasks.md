@@ -53,3 +53,4 @@ md2gdoc sync last change: 2026-11-12 03:43pm PST
 
 https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk
 - [x] PT-047 [PG-01,PG-04] Footer as a labelled list: the paragraph Read-only Footer For Sync, then the footer's three lines as a bullet list with no blank lines between them, on both sides; the old three-paragraph footer still recognized. Asked by Chad, PLR-20261112-01. Completed: 2026-11-12
+- [x] PT-048 [PG-02] Version option and releases: md2gdoc --version printing the version, and on a run from a git checkout its commit and date; one version string, and a Release section as chadkit's README has. Asked by Chad, PLR-20261112-03. Completed: 2026-11-12

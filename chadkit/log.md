@@ -472,3 +472,17 @@
 - Related: PT-047
 - Tags: #qa-gate
 
+### PLR-20261112-03 t_feedback A version option, and versions tracked as chadkit does
+
+- Date: 2026-11-12
+- Source: Chad, session 2026-11-12
+- Summary: Chad asked for a version option on the CLI and for this repository to track its version similar to chadkit.com's versioning. chadkit keeps one version string in its code (src/chadkit_cli/__init__.py, read by hatchling), prints it with the commit and date on a development build (chadkit --version), and releases by a README Release section: pick the bump (pre-1.0: minor for a changed command surface, patch for fixes), set the version, a t_release log record, a commit Release X.Y.Z, an annotated tag vX.Y.Z.
+- Action: One task: md2gdoc --version, one version string in md2gdoc.py that pyproject.toml reads, a test that the copies agree, and a Release section in the README.
+
+### PLR-20261112-04 t_qa [PG-02,PT-048] QA gate, PT-048 version option and releases
+
+- Date: 2026-11-12
+- Summary: 6 confirmed, 0 refuted, 2 declined; reviewer claude-opus-5-5, one dispatch, 37070 tokens; full; gate user-ck@ddfe1b2; session f33fcad1-4763-4c20-8f1b-6e47a7e70c45. Judge's double-loop answer: built as scoped; the gaps were in carrying out the release steps and one decision. Findings: a copy of md2gdoc.py committed to another repository printed that repository's commit, fixed by requiring the checkout root to hold the file and a pyproject.toml naming md2gdoc, with a test; the Release steps lacked pushing the tag and who does it, fixed; the features row claimed tagged releases as tested with none cut, fixed; the README install comment promised more than a wheel prints, fixed; the README and a docstring leaned on chadkit's name in a repository read as native, reworded; the help text listed --version among per-command options, fixed. Declined: git log -1 names HEAD on a dirty tree, as chadkit's does, a development aid; the new tests unrun on Windows CI, which runs them at the next push. Verdict, judged by claude-opus-5-5: Verification 85 (159 tests OK; gate-checks.sh passed; --version run six ways by hand); Validation, task intent 90 (--version, the commit and date from a checkout, one string, a Release section; nothing unasked); Validation, goals PG-02 85 (the one downloaded file prints its own version with no package; a wheel prints no commit); Consistency 80 (mirrors chadkit's cli.py version_string and hatch dynamic version, departing where a committed copy needed it); Score 84
+- Related: PT-048
+- Tags: #qa-gate
+

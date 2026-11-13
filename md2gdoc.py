@@ -30,6 +30,9 @@ import re
 import sys
 from pathlib import Path
 
+# The one version string (PT-048): pyproject.toml reads it, `--version` prints it, a release sets it (README, Release).
+__version__ = "0.1.0"
+
 # A heading whose whole text the export wrapped in bold.
 _HEADING_BOLD = re.compile(r"^(#{1,6} )\*\*((?:(?!\*\*).)+)\*\*[ \t]*$")
 # Characters the export escapes in prose (`!`, `$` and `\` since fixture 14's math and alerts; `+`, `~` and `)` since
@@ -1115,6 +1118,7 @@ commands:
                  whichever command writes that side and never read as a change (each file of a file group
                  has its own, refreshed when that file is written); remembered in the state file, so one
                  --no-footer is enough
+  --version      alone, no command: md2gdoc's version, and run from its git checkout, the commit and date
   --dry-run      on any command: say what would happen, change nothing (status: local side only, no network)
   --json         on any command: one JSON object on stdout and nothing else: command, file, exit, reason (a
                  fixed word: created, attached, pulled, pushed, synced, status, in_sync, nothing_to_push,
@@ -1873,6 +1877,43 @@ def _record(args, out: dict, md: Path, body: str, sent: str, state: dict, d: Dri
                    lines=[f"{verb} {state['link']}" + (f" by {how}" if how else "")], errors=errors)
 
 
+def version_string() -> str:
+    """`md2gdoc 0.1.0`, and on a run from md2gdoc's own git checkout, its commit and date, `md2gdoc 0.1.0
+    (abc1234 2026-11-12)`, which the version alone cannot say. The checkout is md2gdoc's when git tracks this file at
+    the root of a repository whose pyproject.toml names md2gdoc, so a copy committed to another repository never
+    reports that repository's commit. Any git failure: no commit."""
+    import subprocess
+
+    here = Path(__file__).resolve()  # through a symlink on PATH to the checkout's file
+    build = None
+    try:
+        def git(*a: str) -> subprocess.CompletedProcess:
+            return subprocess.run(["git", "-C", str(here.parent), *a], capture_output=True, text=True,
+                                  errors="replace", timeout=5)
+
+        top = git("rev-parse", "--show-toplevel")
+        root = Path(top.stdout.strip()).resolve() if top.returncode == 0 and top.stdout.strip() else None
+        own = root == here.parent and 'name = "md2gdoc"' in (root / "pyproject.toml").read_text(encoding="utf-8")
+        if own and git("ls-files", "--error-unmatch", here.name).returncode == 0:
+            proc = git("log", "-1", "--format=%h %ad", "--date=short")
+            build = proc.stdout.strip() if proc.returncode == 0 else None
+    except (OSError, UnicodeDecodeError, subprocess.TimeoutExpired):  # OSError: no git, no pyproject.toml
+        pass
+    return f"md2gdoc {__version__} ({build})" if build else f"md2gdoc {__version__}"
+
+
+class _Version(argparse.Action):
+    """`--version`: the string computed only when asked for, so building the parser never runs git."""
+
+    def __init__(self, option_strings, dest, **kwargs):
+        super().__init__(option_strings, dest, nargs=0, default=argparse.SUPPRESS,
+                         help="show the version and, run from md2gdoc's git checkout, the commit and its date")
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        print(version_string())
+        parser.exit()
+
+
 class _Parser(argparse.ArgumentParser):
     def error(self, message):  # usage errors exit 1, as `--help` says; 2 is a conflict
         self.print_usage(sys.stderr)
@@ -1882,6 +1923,7 @@ class _Parser(argparse.ArgumentParser):
 def main(argv: list[str] | None = None, drive=connect) -> int:
     prog = Path(sys.argv[0]).name or "md2gdoc"  # md2gdoc.py when run as the file, md2gdoc as the installed command
     parser = _Parser(prog=prog, description=HELP, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--version", action=_Version)
     sub = parser.add_subparsers(dest="command", required=True, metavar="command")
     for name, fn, what in (("init", cmd_init, "create the Doc and the state file"),
                            ("pull", cmd_pull, "carry the Doc's changes onto the file"),

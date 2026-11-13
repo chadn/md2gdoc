@@ -18,7 +18,7 @@ from md2gdoc import (  # noqa: E402
     anchored_comments, carry_comments, config_dir, doc_view, error_object, inline, main, marks, merge3, normalize,
     pending_suggestions,
     plan_edits, profile_dir, push_form, replay, split_footer, split_group, state_path, token_scope, with_footer,
-    write_doc,
+    write_doc, __version__, version_string,
 )
 
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -1943,3 +1943,43 @@ class Writes(_WithDoc):
         old = normalize(self.drive.export("doc-1"))
         self.assertEqual(write_doc(self.drive, "doc-1", old, text.replace("## Notes", "## Remarks\n\n---")),
                          {"write": "replace", "why": "structure", "carried": 0, "unplaced": [], "undeleted": 0})
+
+
+class Version(unittest.TestCase):
+    """`--version` and the one version string (PT-048)."""
+
+    def test_version_prints_the_version_and_in_this_checkout_the_commit(self):
+        out = io.StringIO()
+        with redirect_stdout(out), self.assertRaises(SystemExit) as e:
+            main(["--version"])
+        self.assertEqual(e.exception.code, 0)
+        self.assertEqual(out.getvalue(), version_string() + "\n")
+        self.assertRegex(version_string(), r"^md2gdoc \d+\.\d+\.\d+( \([0-9a-f]{7,} \d{4}-\d{2}-\d{2}\))?$")
+
+    def test_pyproject_reads_the_version_from_the_script(self):
+        import tomllib
+
+        project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        self.assertNotIn("version", project["project"])
+        self.assertIn("version", project["project"]["dynamic"])
+        self.assertEqual(project["tool"]["hatch"]["version"]["path"], "md2gdoc.py")
+        self.assertRegex(__version__, r"^\d+\.\d+\.\d+$")
+
+    def test_a_copy_in_another_repository_tracked_or_not_reports_no_commit(self):
+        import shutil
+        import subprocess
+
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            git = ["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@example.com",
+                   "-c", "commit.gpgsign=false"]
+            subprocess.run([*git, "init", "-q"], check=True)
+            shutil.copy(ROOT / "md2gdoc.py", repo / "md2gdoc.py")
+            (repo / "pyproject.toml").write_text('[project]\nname = "docs"\n', encoding="utf-8")
+            for tracked in (False, True):
+                if tracked:
+                    subprocess.run([*git, "add", "."], check=True)
+                    subprocess.run([*git, "commit", "-q", "-m", "x"], check=True)
+                out = subprocess.run([sys.executable, str(repo / "md2gdoc.py"), "--version"], capture_output=True,
+                                     text=True, check=True).stdout
+                self.assertEqual(out, f"md2gdoc {__version__}\n", tracked)
