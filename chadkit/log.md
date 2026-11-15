@@ -486,3 +486,10 @@
 - Related: PT-048
 - Tags: #qa-gate
 
+### PLR-20261115-01 t_release [PT-047,PT-048] md2gdoc 0.1.0, the first release: init, sync, status, push…
+
+- Date: 2026-11-15
+- Version: 0.1.0
+- Summary: md2gdoc 0.1.0, the first release: init, sync, status, push and pull between markdown files and a Google Doc, file groups, the footer as a labelled list, and --version
+- Related: PT-047,PT-048
+
