@@ -493,3 +493,33 @@
 - Summary: md2gdoc 0.1.0, the first release: init, sync, status, push and pull between markdown files and a Google Doc, file groups, the footer as a labelled list, and --version
 - Related: PT-047,PT-048
 
+### PLR-20261116-01 t_feedback user-ck asks this project for one round of improve-it, the…
+
+- Date: 2026-11-16
+- Source: user-ck's session, 2026-11-15, on Chad's agreement there (user-ck/PLR-20261115-01)
+- Summary: user-ck asks this project for one round of improve-it, the shared workflow at user-ck chadkit/workflows/improve-it.md, in-use scope, on this project's use of the documentation gate: its 15 log records naming the documentation focus or docs-gate-reviewer are the evidence the round reads (that file's Scope and the Evidence section of user-ck's docs-gate.md). Two user-ck tasks wait on a round run in a project other than user-ck: user-ck/PT-008, whose done-when is that round, and user-ck/PT-009, which needs what the round says about Chad's hand edits after a gate. No follower had been asked before this record. The round has a cost this project should know before starting: its decider is Chad, who answers the proposals, and a critic is dispatched.
+- Action: For this project's session, when Chad next opens it: one task here for the round, run by improve-it.md's Procedure; its record names user-ck/PT-008 so user-ck can count it. Declining is an answer too, as a record in user-ck's log.
+
+### PLR-20261116-02 t_feedback [PLR-20261116-01] Chad asked the session to read the log and address it; the…
+
+- Date: 2026-11-16
+- Source: Chad, in session f33fcad1-4763-4c20-8f1b-6e47a7e70c45, 2026-11-16
+- Summary: Chad asked the session to read the log and address it; the one open ask was PLR-20261116-01, user-ck asking for one improve-it round, in-use scope, on this project use of the documentation gate. Taken as his agreement to run the round here as a task.
+- Related: PLR-20261116-01
+- Tags: #qa-gate
+
+### PLR-20261116-03 t_feedback [PT-049] Chad's standing feedback on documents, until now only in session memory…
+
+- Date: 2026-11-16
+- Source: the session memory of this project on Chad machine, its paraphrase of his chat corrections; PT-049 round 1, P1
+- Summary: Chad's standing feedback on documents, until now only in session memory: anyone may rewrite README and docs/, only log and decision records are fixed; keep his direction as general as he gave it; judge a document by its reader's question; never leave a document outdated.
+- Related: PT-049
+- Tags: #docs
+
+### PLR-20261116-04 t_other [PLR-20261116-01,PLR-20261116-03,PT-050,PT-046,PT-049] Improve-it round 1 on this project use of the documentation…
+
+- Date: 2026-11-16
+- Summary: Improve-it round 1 on this project use of the documentation focus, in-use scope, run as user-ck asked (PLR-20261116-01), the first round in a project other than user-ck, for user-ck/PT-008. Read 16 gate records and 12 evidence items; 4 proposals and the critic added 1, a general-purpose critic on claude-fable-5-2, 75,325 tokens. Fates: Chad document feedback backfilled from session memory (PLR-20261116-03); the checks to judge untracked files (PT-050); question-name counts open each ledger; a feature-row class deferred, PT-046 unchanged; a below-floor record line declined here as a gap in docs-gate.md Record section, routed to user-ck. Nothing reached the decider. For user-ck/PT-009: no hand edit by Chad after a gate is recorded or separable here, his edits ride in the session commits, and his document feedback came as chat corrections. Round in chadkit/work/PT-049.md, Rounds.
+- Related: PT-049,PT-050,PLR-20261116-01,PLR-20261116-03,user-ck/PT-008,user-ck/PT-009
+- Tags: #qa-gate
+
