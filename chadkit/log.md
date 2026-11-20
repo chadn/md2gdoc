@@ -523,3 +523,10 @@
 - Related: PT-049,PT-050,PLR-20261116-01,PLR-20261116-03,user-ck/PT-008,user-ck/PT-009
 - Tags: #qa-gate
 
+### PLR-20261120-01 t_feedback Chad asked for a task, Support auto-sync: a CLI param that…
+
+- Date: 2026-11-20
+- Source: Chad, in session f33fcad1-4763-4c20-8f1b-6e47a7e70c45, 2026-11-20
+- Summary: Chad asked for a task, Support auto-sync: a CLI param that manages auto-syncing, such as a daily cron, with a work file researching the best options and a possible CLI design; the param to take plain English such as daily 3am as well as a crontab line such as 0 3 * * *.
+- Tags: #spike
+

@@ -56,3 +56,4 @@ Read-only Footer For Sync
 * https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk
 - [x] PT-049 [PG-03] [#qa-gate] Improve-it round on the documentation gate: one user-ck improve-it.md round, in-use scope, on this project use of the documentation focus, asked in PLR-20261116-01 (user-ck/PT-008), agreed in PLR-20261116-02. Work file chadkit/work/PT-049.md. Completed: 2026-11-16
 - [ ] PT-050 [PG-03] [#qa-gate] Checks judge untracked files: scripts/gate-checks.sh reads new untracked files in its long-line, em-dash and linked-reference checks, as it does a tracked file added lines; PT-049 round 1, P2, after PLR-20261110-05.
+- [ ] PT-051 [PG-01,PG-02] [#spike] Support auto-sync: CLI param that manages auto-syncing, like daily cron, taking plain English (daily 3am) or a crontab line (0 3 * * *); asked in PLR-20261120-01. Options and design in chadkit/work/PT-051.md.
