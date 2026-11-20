@@ -530,3 +530,9 @@
 - Summary: Chad asked for a task, Support auto-sync: a CLI param that manages auto-syncing, such as a daily cron, with a work file researching the best options and a possible CLI design; the param to take plain English such as daily 3am as well as a crontab line such as 0 3 * * *.
 - Tags: #spike
 
+### PLR-20261120-02 t_feedback Chad asked for a task, Do in-place edits only: track which…
+
+- Date: 2026-11-20
+- Source: Chad, in session f33fcad1-4763-4c20-8f1b-6e47a7e70c45, 2026-11-20
+- Summary: Chad asked for a task, Do in-place edits only: track which features take the whole replace, find the best workaround for each, and where none is good, say the feature will not sync properly; the reason, some Docs where he wants headings preserved. He suggested considering a third write path, section edits, rewriting the lines between two headings, beside in-place edits and the whole replace. Prompted by a whole replace of an smb-reports Doc on 2026-11-20 from nested list items and a code span. Task created, not started.
+
