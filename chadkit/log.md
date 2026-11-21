@@ -536,3 +536,10 @@
 - Source: Chad, in session f33fcad1-4763-4c20-8f1b-6e47a7e70c45, 2026-11-20
 - Summary: Chad asked for a task, Do in-place edits only: track which features take the whole replace, find the best workaround for each, and where none is good, say the feature will not sync properly; the reason, some Docs where he wants headings preserved. He suggested considering a third write path, section edits, rewriting the lines between two headings, beside in-place edits and the whole replace. Prompted by a whole replace of an smb-reports Doc on 2026-11-20 from nested list items and a code span. Task created, not started.
 
+### PLR-20261121-01 t_feedback [PT-052] Chad answered PT-052 questions…
+
+- Date: 2026-11-21
+- Source: Chad, in session f33fcad1-4763-4c20-8f1b-6e47a7e70c45, 2026-11-21
+- Summary: Chad answered PT-052 questions. Preserve headings means links to a heading (#heading=h.) keep working, and so the Doc outline; he wants a test of whether editing a heading text loses its link; new headings are fine. Comments surviving matters but less: a workaround such as commenting on a heading for its whole section is acceptable. In-place edits only is a per-file setting, not the default. He asked whether a fourth write path, whole-line edits, is needed: worth doing for any change that fails as an in-place edit but works as a whole-line edit.
+- Related: PT-052
+
