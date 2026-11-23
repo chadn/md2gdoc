@@ -17,7 +17,8 @@ from md2gdoc import (  # noqa: E402
     EXIT_CONFLICT, EXIT_MOVED, EXIT_OK, FILE_MARK, FOOTER_LABEL, FOOTER_MARK, SCOPE_URL, Fallback, Marks,
     anchored_comments, carry_comments, config_dir, doc_view, error_object, inline, main, marks, merge3, normalize,
     pending_suggestions,
-    plan_edits, profile_dir, push_form, replay, split_footer, split_group, state_path, token_scope, with_footer,
+    _paragraphs, plan_edits, profile_dir, push_form, replay, split_footer, split_group, state_path, token_scope,
+    with_footer,
     write_doc, __version__, version_string,
 )
 
@@ -73,6 +74,10 @@ class FakeDoc:
             at += size
         raise IndexError(index)
 
+    def spanned(self, rng: dict) -> range:
+        """The paragraphs a range touches, its end exclusive."""
+        return range(self.locate(rng["startIndex"])[0], self.locate(rng["endIndex"] - 1)[0] + 1)
+
     def markdown(self) -> str:
         """The export's layout: a blank line on each side of a heading, else only an empty paragraph is one."""
         out: list[str] = []
@@ -120,21 +125,26 @@ class FakeDoc:
             n1, o1 = self.locate(body["range"]["startIndex"])
             n2, o2 = self.locate(body["range"]["endIndex"])
             md1, md2 = self.paras[n1][1], self.paras[n2][1]
+            if o1 == o2 == 0:  # whole paragraphs: the one after them keeps its own style (PT-052's live run, 4)
+                del self.paras[n1:n2]
+                return
             self.paras[n1][1] = md1[:self.md_offset(md1, o1)] + md2[self.md_offset(md2, o2):]
             del self.paras[n1 + 1:n2 + 1]
         elif kind == "updateParagraphStyle":
-            n, _ = self.locate(body["range"]["startIndex"])
-            named = body["paragraphStyle"]["namedStyleType"]
-            prefix = self.paras[n][0]
-            self.paras[n][0] = "#" * int(named[-1]) + " " if named.startswith("HEADING_") else (
-                "" if prefix.startswith("#") else prefix)
+            named = body["paragraphStyle"].get("namedStyleType")
+            for n in self.spanned(body["range"]) if named else ():  # an indent reset changes nothing here
+                prefix = self.paras[n][0]
+                self.paras[n][0] = "#" * int(named[-1]) + " " if named.startswith("HEADING_") else (
+                    "" if prefix.startswith("#") else prefix)
         elif kind == "deleteParagraphBullets":
             n, _ = self.locate(body["range"]["startIndex"])
             if not self.paras[n][0].startswith("#"):
                 self.paras[n][0] = ""
-        elif kind == "createParagraphBullets":
-            n, _ = self.locate(body["range"]["startIndex"])
-            self.paras[n][0] = _PRESETS[body["bulletPreset"]]
+        elif kind == "createParagraphBullets":  # over every paragraph of the range, a leading tab a level
+            for n in self.spanned(body["range"]):
+                md = self.paras[n][1]
+                text = md.lstrip("\t")
+                self.paras[n] = ["    " * (len(md) - len(text)) + _PRESETS[body["bulletPreset"]], text]
         elif kind != "updateTextStyle":
             raise ValueError(kind)
 
@@ -598,7 +608,7 @@ class Sync(_WithDoc):
         self.drive.edit_in_ui("doc-1", "- [ ] T-002", "- [x] T-002")
         self.drive.edit_in_ui("doc-1", "## Notes", "- [ ] T-004 typed in the Doc\n\n## Notes")
         code, out, err = self.run_cmd("sync", str(self.md), "--dry-run")
-        self.assertEqual((code, self.drive.calls), (EXIT_OK, ["get_doc", "export"]))
+        self.assertEqual((code, self.drive.calls), (EXIT_OK, ["get_doc", "export", "get_doc"]))  # reads, no write
         self.assertIn("+- [x] T-002", out)
         self.assertIn("+- [x] T-001", out)
         code, out, err = self.run_cmd("sync", str(self.md))
@@ -609,8 +619,8 @@ class Sync(_WithDoc):
         self.assertEqual(self.drive.docs["doc-1"], push_form(text))
         # each run reads the Doc for suggestions first; then the guard export, the edit path's read, the tick that
         # sends it to the whole replace, the comments read, the replace and the re-pull
-        self.assertEqual(self.drive.calls, ["get_doc", "export", "get_doc", "export", "export", "get_doc", "get_doc",
-                                            "update", "export"])
+        self.assertEqual(self.drive.calls, ["get_doc", "export", "get_doc", "get_doc", "export", "export", "get_doc",
+                                            "get_doc", "update", "export"])  # the dry run's three reads first
         state = json.loads(state_path(self.md).read_text(encoding="utf-8"))
         self.assertEqual((state["version"], state["local"], state["snapshot"]), (8, text, text))
         code, out, _ = self.run_cmd("sync", str(self.md))
@@ -1590,7 +1600,9 @@ class Plan(unittest.TestCase):
         reqs = self.plan(None, ("## Notes", "## Remarks"))
         self.assertEqual(self.kinds(reqs), ["deleteContentRange", "insertText", "updateTextStyle"])
         reqs = self.plan(None, ("## Notes", "### Notes"))
-        self.assertEqual(reqs[-1]["updateParagraphStyle"]["paragraphStyle"], {"namedStyleType": "HEADING_3"})
+        self.assertEqual(reqs[0]["updateParagraphStyle"]["paragraphStyle"], {"namedStyleType": "HEADING_3"})
+        # the named style goes before the spans, which it would clear (PT-052, probe 4)
+        self.assertEqual(self.kinds(reqs), ["updateParagraphStyle", "updateTextStyle"])
 
     def test_new_lines_go_in_after_the_paragraph_before_them(self):
         reqs = self.plan(None, ("and **bold**\n", "and **bold**\n- [ ] T-004 new box\n"))
@@ -1600,19 +1612,21 @@ class Plan(unittest.TestCase):
 
     def test_a_paragraph_after_a_list_drops_the_bullet_and_after_a_heading_the_style(self):
         reqs = self.plan(None, ("and **bold**\n", "and **bold**\n\nA closing line.\n"))
-        self.assertEqual(self.kinds(reqs), ["insertText", "updateTextStyle", "deleteParagraphBullets", "insertText",
+        self.assertEqual(self.kinds(reqs), ["insertText", "deleteParagraphBullets", "updateTextStyle", "insertText",
                                             "deleteParagraphBullets"])  # the line, then its blank, both inherit
         # the blank after a heading is no paragraph; the one before the list is, and both inherit the heading style
         reqs = self.plan(None, ("## Open\n", "## Open\n\nAn intro.\n"))
-        self.assertEqual(self.kinds(reqs), ["insertText", "updateParagraphStyle", "insertText", "updateTextStyle",
-                                            "updateParagraphStyle"])
+        self.assertEqual(self.kinds(reqs), ["insertText", "updateParagraphStyle", "insertText",
+                                            "updateParagraphStyle", "updateTextStyle"])  # the style, then the spans
         self.assertEqual(reqs[0], {"insertText": {"location": {"index": 42}, "text": "\n"}})
-        self.assertEqual(reqs[-1]["updateParagraphStyle"]["paragraphStyle"], {"namedStyleType": "NORMAL_TEXT"})
+        self.assertEqual(reqs[-2]["updateParagraphStyle"]["paragraphStyle"], {"namedStyleType": "NORMAL_TEXT"})
 
-    def test_lines_after_a_nested_item_drop_its_bullet_and_a_new_item_there_falls_back(self):
+    def test_lines_after_a_nested_item_drop_its_bullet_and_indent_and_a_new_item_there_falls_back(self):
         reqs = self.plan(None, ("4-space indent\n", "4-space indent\n\nSome prose here.\n\n"))
-        self.assertEqual(self.kinds(reqs), ["insertText", "deleteParagraphBullets", "insertText", "updateTextStyle",
-                                            "deleteParagraphBullets", "insertText", "deleteParagraphBullets"])
+        drop = ["deleteParagraphBullets", "updateParagraphStyle"]  # the indent a nested bullet leaves (PT-052, probe 3)
+        self.assertEqual(self.kinds(reqs), ["insertText", *drop, "insertText", *drop, "updateTextStyle",
+                                            "insertText", *drop])
+        self.assertEqual(reqs[2]["updateParagraphStyle"]["fields"], "indentStart,indentFirstLine")
         with self.assertRaises(Fallback) as e:
             self.plan(None, ("4-space indent\n", "4-space indent\n- [ ] a box after the child\n"))
         self.assertEqual(e.exception.args, ("nesting",))
@@ -1642,7 +1656,7 @@ class Plan(unittest.TestCase):
         for why, a, b in (("list", "- Dash one\n", "- Dash zero\n- Dash one\n"),
                           ("layout", "- Dash two\n", "- Dash two\n- [ ] a box after the bullets\n"),
                           ("layout", "- Dash two", "1. Dash two"),
-                          ("list", "+ Plus one\n+ Plus two", "1. Plus one\n2. Plus two")):
+                          ("list", "+ Plus one\n+ Plus two", "- Plus one\n- Plus two")):
             with self.assertRaises(Fallback, msg=(a, b)) as e:
                 plan_edits(doc, old, old.replace(a, b))
             self.assertEqual(e.exception.args, (why,), (a, b))
@@ -1650,7 +1664,8 @@ class Plan(unittest.TestCase):
     def test_a_first_line_goes_in_before_the_first_paragraph(self):
         reqs = self.plan(None, "Top line\n\n" + self.old)
         self.assertEqual(reqs[0], {"insertText": {"location": {"index": 1}, "text": "Top line\n"}})
-        self.assertEqual(reqs[-1]["updateParagraphStyle"]["range"], {"startIndex": 1, "endIndex": 10})
+        named = next(r["updateParagraphStyle"] for r in reqs if "updateParagraphStyle" in r)
+        self.assertEqual(named["range"], {"startIndex": 1, "endIndex": 10})
 
     def test_a_fresh_checkbox_or_star_bullet_is_created_and_a_fresh_dash_bullet_falls_back(self):
         reqs = self.plan(None, ("word.\n", "word.\n\n- [ ] a box under the notes\n"))
@@ -1667,7 +1682,7 @@ class Plan(unittest.TestCase):
         self.assertEqual([r["createParagraphBullets"]["bulletPreset"] for r in reqs if "createParagraphBullets" in r],
                          ["BULLET_DISC_CIRCLE_SQUARE"])
         at = self.kinds(reqs).index("createParagraphBullets")
-        self.assertEqual(self.kinds(reqs)[at - 1], "deleteParagraphBullets")  # the inherited box removed first
+        self.assertEqual(self.kinds(reqs)[at - 2:at], ["deleteParagraphBullets", "updateTextStyle"])  # the box first
         with self.assertRaises(Fallback):  # after an item of another list, no paragraph between
             self.plan(None, ("and **bold**\n", "and **bold**\n\n* a star bullet after the checklist\n"))
 
@@ -1682,7 +1697,6 @@ class Plan(unittest.TestCase):
         for why, old, new in (
             ("tick", "- [ ] T-002", "- [x] T-002"),
             ("tick", "and **bold**\n", "and **bold**\n- [x] T-004 born ticked\n"),
-            ("nesting", "sub-task with", "subtask with"),
             ("nesting", "and **bold**\n", "and **bold**\n    - [ ] a new child\n"),
             ("list", "- [ ] T-002", "* [ ] T-002"),
             ("layout", "- [ ] T-002", "1. T-002"),
@@ -1698,6 +1712,84 @@ class Plan(unittest.TestCase):
             with self.assertRaises(Fallback, msg=(old, new)) as e:
                 self.plan(None, (old, new))
             self.assertEqual(e.exception.args, (why,), (old, new))
+
+    def test_a_nested_item_is_edited_in_place_and_a_new_one_after_it_takes_its_level(self):
+        reqs = self.plan(None, ("sub-task with", "subtask with"))  # PT-052, probe 1, F
+        self.assertEqual(self.kinds(reqs), ["deleteContentRange", "updateTextStyle"])
+        child = "    - [ ] sub-task with 4-space indent\n"
+        reqs = self.plan(None, (child, child + "    - [ ] a second child\n"))  # probe 1, G: the level is inherited
+        self.assertEqual(self.kinds(reqs), ["insertText", "updateTextStyle"])
+        self.assertEqual(reqs[0]["insertText"]["text"], "\na second child")
+        for new in (child + "- [ ] a box at the margin after the child\n",  # it would take the child's level
+                    child + "        - [ ] a grandchild\n"):
+            with self.assertRaises(Fallback, msg=new) as e:
+                self.plan(None, (child, new))
+            self.assertEqual(e.exception.args, ("nesting",), new)
+        with self.assertRaises(Fallback) as e:  # the child made prose: its bullet removed would leave the indent
+            self.plan(None, ("    - [ ] sub-task with 4-space indent", "sub-task with 4-space indent"))
+        self.assertEqual(e.exception.args, ("layout",))
+
+    def test_a_numbered_or_nested_list_where_none_is_goes_in_as_one_fresh_list(self):
+        new = "word.\n\n1. one\n    1. sub **bold**\n        1. deep\n2. two\n"  # PT-052, probe 2, A
+        reqs = self.plan(None, ("word.\n", new))
+        self.assertEqual(self.kinds(reqs), ["insertText", "updateParagraphStyle", "updateTextStyle", "updateTextStyle",
+                                            "updateTextStyle", "updateTextStyle", "updateTextStyle",
+                                            "createParagraphBullets", "insertText"])  # the named style, then spans
+        self.assertEqual(reqs[0], {"insertText": {"location": {"index": 329},
+                                                  "text": "\none\n\tsub bold\n\t\tdeep\ntwo"}})
+        bold = next(r["updateTextStyle"] for r in reqs
+                    if r.get("updateTextStyle", {}).get("textStyle") == {"bold": True})
+        self.assertEqual(bold["range"], {"startIndex": 339, "endIndex": 343})  # past the line's tab
+        bullets = reqs[-2]["createParagraphBullets"]
+        self.assertEqual((bullets["range"], bullets["bulletPreset"]),
+                         ({"startIndex": 330, "endIndex": 355}, "NUMBERED_DECIMAL_ALPHA_ROMAN"))
+        for marker, preset in (("1)", "NUMBERED_DECIMAL_ALPHA_ROMAN_PARENS"), ("*", "BULLET_DISC_CIRCLE_SQUARE"),
+                               ("- [ ]", "BULLET_CHECKBOX")):
+            reqs = self.plan(None, ("word.\n", f"word.\n\n{marker} one\n    {marker} sub\n"))
+            self.assertEqual(reqs[-2]["createParagraphBullets"]["bulletPreset"], preset, marker)
+        for why, lines in (("list", "- one\n    - sub\n"), ("list", "3. three\n4. four\n"),
+                           ("list", "1. one\n    * sub\n"), ("list", "1. one\n        1. skipped a level\n"),
+                           ("tick", "- [ ] one\n    - [x] sub\n")):
+            with self.assertRaises(Fallback, msg=lines) as e:
+                self.plan(None, ("word.\n", "word.\n\n" + lines))
+            self.assertEqual(e.exception.args, (why,), lines)
+
+    def test_a_list_the_edits_cannot_change_is_written_again_whole(self):
+        doc = json.loads((FIXTURES / "13-list-kinds.doc.json").read_text(encoding="utf-8"))
+        old = normalize((FIXTURES / "13-list-kinds.out.md").read_text(encoding="utf-8"))
+        paras = _paragraphs(doc)
+        first = next(p for p in paras if p.plain == "Paren one")
+        last = next(p for p in paras if p.plain == "Paren two")
+        # a child under an item that has none: no request nests an item of a list that exists (PT-009, probe 9)
+        reqs = plan_edits(doc, old, old.replace("2) Paren two\n", "2) Paren two changed\n    1) a child\n"))
+        self.assertEqual(reqs[0], {"deleteContentRange": {"range": {"startIndex": first.start, "endIndex": last.end}}})
+        self.assertEqual(reqs[1], {"insertText": {"location": {"index": first.start},
+                                                  "text": "Paren one\nParen two changed\n\ta child\n"}})
+        self.assertEqual(self.kinds(reqs)[2], "updateParagraphStyle")
+        self.assertEqual(reqs[-1]["createParagraphBullets"]["bulletPreset"], "NUMBERED_DECIMAL_ALPHA_ROMAN_PARENS")
+        # with a second change elsewhere: the heading's edit is planned as before, after the list's (index order)
+        for new in (old.replace("* Star one", "* Star 1").replace("* Star two\n", "* Star two\n    * a child\n"),
+                    old.replace("* Star one\n", "").replace("* Star two\n", "* Star two\n    * a child\n"),
+                    old.replace("* Star one\n", "* Star one\n    * kid\n").replace("* Star two\n",
+                                                                                 "* Star two\n    * a child\n")):
+            reqs = plan_edits(doc, old, new)  # every stretch inside the list is in its one rewrite (the gate, PT-052)
+            self.assertEqual((self.kinds(reqs)[0], self.kinds(reqs)[-1], self.kinds(reqs).count("insertText")),
+                             ("deleteContentRange", "createParagraphBullets", 1), new)
+        both = old.replace("2) Paren two\n", "2) Paren two\n    1) a child\n").replace("## Boxes", "## Checkboxes")
+        reqs = plan_edits(doc, old, both)
+        self.assertEqual(self.kinds(reqs).count("createParagraphBullets"), 1)
+        gone = {"deleteContentRange": {"range": {"startIndex": first.start, "endIndex": last.end}}}
+        self.assertGreater(reqs.index(gone), 0)  # the heading is further down, so its requests come first
+        self.assertGreater(reqs[0]["deleteContentRange"]["range"]["startIndex"], last.end)
+        # a paragraph made a numbered list, and stars turned into numbers
+        self.assertTrue(plan_edits(doc, old, old.replace("Stars:\n\n* Star one\n* Star two",
+                                                           "Stars:\n\n1. Star one\n2. Star two")))
+        for why, a, b in (("nesting", "- Dash two\n", "- Dash two\n    - a child\n"),  # no preset makes a dash
+                          ("nesting", "3. Three\n4. Four\n", "3. Three\n    1. a child\n4. Four\n"),  # from 3
+                          ("nesting", "- [ ] open box\n", "- [ ] open box\n    - [ ] a child\n")):  # a ticked box
+            with self.assertRaises(Fallback, msg=(a, b)) as e:
+                plan_edits(doc, old, old.replace(a, b))
+            self.assertEqual(e.exception.args, (why,), (a, b))
 
     def test_a_new_resolved_line_beside_boxes_is_inserted_as_an_open_box(self):
         line = "- [ ] T-002 Call the vendor (due 2026-10-24)\n"
@@ -1839,6 +1931,79 @@ class Writes(_WithDoc):
         code, out, err = self.run_cmd(command, str(self.md), "--json")
         self.assertEqual(err, "")
         return code, json.loads(out)
+
+    def test_an_edits_only_file_refuses_the_whole_replace_and_one_run_may_allow_it(self):
+        self.edit_local("- [ ] T-002", "- [x] T-002")  # a tick: no request sets one, so the whole replace
+        before = self.drive.docs["doc-1"]
+        code, out, err = self.run_cmd("push", str(self.md), "--edits-only", "--json")
+        obj = json.loads(out)
+        self.assertEqual((code, obj["reason"], obj["why"], obj["pushed"]), (EXIT_MOVED, "refused_replace", "tick",
+                                                                           False), obj)
+        self.assertIn("--replace", obj["message"])
+        self.assertEqual(self.drive.docs["doc-1"], before)
+        self.assertNotIn("update", self.drive.calls)
+        state = json.loads(state_path(self.md).read_text(encoding="utf-8"))
+        self.assertTrue(state["edits_only"])  # remembered, and the last sync's texts untouched
+        self.assertIn("- [ ] T-002", state["local"])
+        code, obj = self.pushed("sync")  # the option not given again
+        self.assertEqual((code, obj["reason"]), (EXIT_MOVED, "refused_replace"), obj)
+        self.drive.calls.clear()
+        code, out, err = self.run_cmd("push", str(self.md), "--dry-run", "--json")  # a dry run says the same
+        obj = json.loads(out)
+        self.assertEqual((code, obj["reason"], obj["why"]), (EXIT_MOVED, "refused_replace", "tick"), obj)
+        self.assertNotIn("batch_update", self.drive.calls)
+        code, out, err = self.run_cmd("push", str(self.md), "--dry-run", "--replace", "--json")
+        obj = json.loads(out)
+        self.assertEqual((code, obj["reason"], obj["write"], obj["pushed"]), (EXIT_OK, "pushed", "replace", False))
+        self.drive.edit_in_ui("doc-1", "Last synced: 2026-10-21", "Last synced: today")  # a sync merges the file
+        code, obj = self.pushed("sync")                                                 # before its push is refused
+        self.assertEqual((code, obj["reason"], obj["written"]), (EXIT_MOVED, "refused_replace", True), obj)
+        self.assertIn("Last synced: today", self.md.read_text(encoding="utf-8"))
+        code, obj = self.pushed("sync")  # and the next one tries again from the same state
+        self.assertEqual((code, obj["reason"]), (EXIT_MOVED, "refused_replace"), obj)
+        self.drive.edit_in_ui("doc-1", "Last synced: today", "Last synced: 2026-10-21")
+        self.edit_local("Last synced: today", "Last synced: 2026-10-21")
+        self.edit_local("Call the vendor", "Phone the vendor")  # a change edits can write, beside one they cannot
+        self.assertEqual(self.pushed()[1]["reason"], "refused_replace")
+        code, out, err = self.run_cmd("push", str(self.md), "--replace", "--json")
+        obj = json.loads(out)
+        self.assertEqual((code, obj["write"], obj["why"]), (EXIT_OK, "replace", "tick"), obj)
+        self.assertIn("- [x] T-002 Phone the vendor", self.drive.docs["doc-1"])
+        self.edit_local("Phone the vendor", "Ring the vendor")
+        code, obj = self.pushed()
+        self.assertEqual((code, obj["write"]), (EXIT_OK, "edits"), obj)  # still edits-only, and edits suffice
+
+    def test_edits_only_is_remembered_by_a_command_that_writes_nothing(self):
+        code, obj = self.pushed()
+        self.assertEqual(obj["reason"], "nothing_to_push")
+        self.run_cmd("push", str(self.md), "--edits-only", "--dry-run", "--json")  # a dry run keeps nothing
+        self.assertNotIn("edits_only", json.loads(state_path(self.md).read_text(encoding="utf-8")))
+        self.run_cmd("push", str(self.md), "--edits-only", "--json")  # nothing to push, the option still kept
+        self.assertTrue(json.loads(state_path(self.md).read_text(encoding="utf-8"))["edits_only"])
+        self.edit_local("- [ ] T-002", "- [x] T-002")
+        self.assertEqual(self.pushed()[1]["reason"], "refused_replace")
+        state_path(self.md).write_text(json.dumps({k: v for k, v in json.loads(state_path(self.md).read_text(
+            encoding="utf-8")).items() if k != "edits_only"}), encoding="utf-8")
+        self.edit_local("- [x] T-002", "- [ ] T-002")
+        code, out, err = self.run_cmd("sync", str(self.md), "--edits-only", "--json")  # in sync, and kept
+        self.assertEqual(json.loads(out)["reason"], "in_sync")
+        self.assertTrue(json.loads(state_path(self.md).read_text(encoding="utf-8"))["edits_only"])
+
+    def test_a_fresh_nested_list_and_a_list_rewrite_reach_the_doc_as_the_file_has_them(self):
+        self.edit_local("word.\n", "word.\n\n* one\n    * sub item\n* two\n\nAn end.\n")
+        code, obj = self.pushed()
+        self.assertEqual((code, obj["write"], obj["converter_diff"]), (EXIT_OK, "edits", ""), obj)
+        self.assertIn("* one\n    * sub item\n* two\n", self.drive.docs["doc-1"])
+        # two changes in the one list, neither a line-by-line edit can make alone and one it can: one rewrite
+        self.edit_local("* one\n    * sub item\n* two\n", "* one changed\n* sub\n* two\n    * child\n")
+        code, obj = self.pushed()
+        self.assertEqual((code, obj["write"], obj["converter_diff"]), (EXIT_OK, "edits", ""), obj)
+        self.assertIn("word.\n\n* one changed\n* sub\n* two\n    * child\n\nAn end.\n", self.drive.docs["doc-1"])
+        self.edit_local("* one changed\n* sub\n", "* one changed\n    * kid one\n* sub\n    * kid two\n")
+        code, obj = self.pushed()  # a child under each of two items: two stretches the edits cannot make
+        self.assertEqual((code, obj["write"], obj["converter_diff"]), (EXIT_OK, "edits", ""), obj)
+        self.assertIn("* one changed\n    * kid one\n* sub\n    * kid two\n* two\n    * child\n",
+                      self.drive.docs["doc-1"])
 
     def test_a_resolved_line_is_an_open_box_to_the_edit_path(self):
         # the push that resolves a task: the Doc keeps its open box, the file its [-] (PT-036)

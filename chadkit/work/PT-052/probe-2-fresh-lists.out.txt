@@ -1,0 +1,296 @@
+
+== 0 as imported
+   heading 'Title'                    id h.xjj7ggu3lq97
+   heading 'Beta'                     id h.n3nsjayms4t2
+   item    'one'                      level 0 list kix.xgizwtnxrp07
+   item    'sub a'                    level 1 list kix.xgizwtnxrp07
+   item    'two'                      level 0 list kix.xgizwtnxrp07
+-- export
+# Title
+
+Para one.
+
+## Beta
+
+Para two.
+
+1. one
+    1. sub a
+2. two
+
+Last.
+
+
+== A numbered, nested, before a paragraph, a bold word in a nested line
+   heading 'Title'                    id h.xjj7ggu3lq97
+   item    'n one'                    level 0 list kix.syegls3x3cm0
+   item    'n sub bold word'          level 1 list kix.syegls3x3cm0
+   item    'n deep'                   level 2 list kix.syegls3x3cm0
+   item    'n two'                    level 0 list kix.syegls3x3cm0
+   heading 'Beta'                     id h.n3nsjayms4t2
+   item    'one'                      level 0 list kix.xgizwtnxrp07
+   item    'sub a'                    level 1 list kix.xgizwtnxrp07
+   item    'two'                      level 0 list kix.xgizwtnxrp07
+-- export
+# Title
+
+1. n one
+    1. n sub **bold** word
+        1. n deep
+2. n two
+
+Para one.
+
+## Beta
+
+Para two.
+
+1. one
+    1. sub a
+2. two
+
+Last.
+
+
+== B star bullets, nested, before a heading
+   heading 'Title'                    id h.xjj7ggu3lq97
+   item    'n one'                    level 0 list kix.syegls3x3cm0
+   item    'n sub bold word'          level 1 list kix.syegls3x3cm0
+   item    'n deep'                   level 2 list kix.syegls3x3cm0
+   item    'n two'                    level 0 list kix.syegls3x3cm0
+   item    's one'                    level 0 list kix.9n352z4k9zxe
+   item    's sub'                    level 1 list kix.9n352z4k9zxe
+   item    's two'                    level 0 list kix.9n352z4k9zxe
+   heading 'Beta'                     id h.n3nsjayms4t2
+   item    'one'                      level 0 list kix.xgizwtnxrp07
+   item    'sub a'                    level 1 list kix.xgizwtnxrp07
+   item    'two'                      level 0 list kix.xgizwtnxrp07
+-- export
+# Title
+
+1. n one
+    1. n sub **bold** word
+        1. n deep
+2. n two
+
+Para one.
+
+* s one
+    * s sub
+* s two
+
+## Beta
+
+Para two.
+
+1. one
+    1. sub a
+2. two
+
+Last.
+
+
+== C checkboxes, nested, before a paragraph
+   heading 'Title'                    id h.xjj7ggu3lq97
+   item    'n one'                    level 0 list kix.syegls3x3cm0
+   item    'n sub bold word'          level 1 list kix.syegls3x3cm0
+   item    'n deep'                   level 2 list kix.syegls3x3cm0
+   item    'n two'                    level 0 list kix.syegls3x3cm0
+   item    's one'                    level 0 list kix.9n352z4k9zxe
+   item    's sub'                    level 1 list kix.9n352z4k9zxe
+   item    's two'                    level 0 list kix.9n352z4k9zxe
+   heading 'Beta'                     id h.n3nsjayms4t2
+   item    'c one'                    level 0 list kix.j7kmjdsoy6ur
+   item    'c sub'                    level 1 list kix.j7kmjdsoy6ur
+   item    'c two'                    level 0 list kix.j7kmjdsoy6ur
+   item    'one'                      level 0 list kix.xgizwtnxrp07
+   item    'sub a'                    level 1 list kix.xgizwtnxrp07
+   item    'two'                      level 0 list kix.xgizwtnxrp07
+-- export
+# Title
+
+1. n one
+    1. n sub **bold** word
+        1. n deep
+2. n two
+
+Para one.
+
+* s one
+    * s sub
+* s two
+
+## Beta
+
+- [ ] c one
+    - [ ] c sub
+- [ ] c two
+
+Para two.
+
+1. one
+    1. sub a
+2. two
+
+Last.
+
+
+== D numbered with ) preset, before the last paragraph
+   heading 'Title'                    id h.xjj7ggu3lq97
+   item    'n one'                    level 0 list kix.syegls3x3cm0
+   item    'n sub bold word'          level 1 list kix.syegls3x3cm0
+   item    'n deep'                   level 2 list kix.syegls3x3cm0
+   item    'n two'                    level 0 list kix.syegls3x3cm0
+   item    's one'                    level 0 list kix.9n352z4k9zxe
+   item    's sub'                    level 1 list kix.9n352z4k9zxe
+   item    's two'                    level 0 list kix.9n352z4k9zxe
+   heading 'Beta'                     id h.n3nsjayms4t2
+   item    'c one'                    level 0 list kix.j7kmjdsoy6ur
+   item    'c sub'                    level 1 list kix.j7kmjdsoy6ur
+   item    'c two'                    level 0 list kix.j7kmjdsoy6ur
+   item    'one'                      level 0 list kix.xgizwtnxrp07
+   item    'sub a'                    level 1 list kix.xgizwtnxrp07
+   item    'two'                      level 0 list kix.xgizwtnxrp07
+   item    'p one'                    level 0 list kix.176vdwymiiae
+   item    'p sub'                    level 1 list kix.176vdwymiiae
+   item    'p two'                    level 0 list kix.176vdwymiiae
+-- export
+# Title
+
+1. n one
+    1. n sub **bold** word
+        1. n deep
+2. n two
+
+Para one.
+
+* s one
+    * s sub
+* s two
+
+## Beta
+
+- [ ] c one
+    - [ ] c sub
+- [ ] c two
+
+Para two.
+
+1. one
+    1. sub a
+2. two
+
+1) p one
+    1) p sub
+2) p two
+
+Last.
+
+
+== E an existing nested item made prose: deleteParagraphBullets on it
+   heading 'Title'                    id h.xjj7ggu3lq97
+   item    'n one'                    level 0 list kix.syegls3x3cm0
+   item    'n sub bold word'          level 1 list kix.syegls3x3cm0
+   item    'n deep'                   level 2 list kix.syegls3x3cm0
+   item    'n two'                    level 0 list kix.syegls3x3cm0
+   item    's one'                    level 0 list kix.9n352z4k9zxe
+   item    's sub'                    level 1 list kix.9n352z4k9zxe
+   item    's two'                    level 0 list kix.9n352z4k9zxe
+   heading 'Beta'                     id h.n3nsjayms4t2
+   item    'c one'                    level 0 list kix.j7kmjdsoy6ur
+   item    'c sub'                    level 1 list kix.j7kmjdsoy6ur
+   item    'c two'                    level 0 list kix.j7kmjdsoy6ur
+   item    'one'                      level 0 list kix.xgizwtnxrp07
+   para    'sub a'                    indentStart 36
+   item    'two'                      level 0 list kix.xgizwtnxrp07
+   item    'p one'                    level 0 list kix.176vdwymiiae
+   item    'p sub'                    level 1 list kix.176vdwymiiae
+   item    'p two'                    level 0 list kix.176vdwymiiae
+-- export
+# Title
+
+1. n one
+    1. n sub **bold** word
+        1. n deep
+2. n two
+
+Para one.
+
+* s one
+    * s sub
+* s two
+
+## Beta
+
+- [ ] c one
+    - [ ] c sub
+- [ ] c two
+
+Para two.
+
+1. one
+   sub a
+2. two
+
+1) p one
+    1) p sub
+2) p two
+
+Last.
+
+
+== F new item after the fresh list's level-2 item
+   heading 'Title'                    id h.xjj7ggu3lq97
+   item    'n one'                    level 0 list kix.syegls3x3cm0
+   item    'n sub bold word'          level 1 list kix.syegls3x3cm0
+   item    'n deep'                   level 2 list kix.syegls3x3cm0
+   item    'n after deep'             level 2 list kix.syegls3x3cm0
+   item    'n two'                    level 0 list kix.syegls3x3cm0
+   item    's one'                    level 0 list kix.9n352z4k9zxe
+   item    's sub'                    level 1 list kix.9n352z4k9zxe
+   item    's two'                    level 0 list kix.9n352z4k9zxe
+   heading 'Beta'                     id h.n3nsjayms4t2
+   item    'c one'                    level 0 list kix.j7kmjdsoy6ur
+   item    'c sub'                    level 1 list kix.j7kmjdsoy6ur
+   item    'c two'                    level 0 list kix.j7kmjdsoy6ur
+   item    'one'                      level 0 list kix.xgizwtnxrp07
+   para    'sub a'                    indentStart 36
+   item    'two'                      level 0 list kix.xgizwtnxrp07
+   item    'p one'                    level 0 list kix.176vdwymiiae
+   item    'p sub'                    level 1 list kix.176vdwymiiae
+   item    'p two'                    level 0 list kix.176vdwymiiae
+-- export
+# Title
+
+1. n one
+    1. n sub **bold** word
+        1. n deep
+        2. n after deep
+2. n two
+
+Para one.
+
+* s one
+    * s sub
+* s two
+
+## Beta
+
+- [ ] c one
+    - [ ] c sub
+- [ ] c two
+
+Para two.
+
+1. one
+   sub a
+2. two
+
+1) p one
+    1) p sub
+2) p two
+
+Last.
+
+
+Doc trashed

@@ -260,16 +260,28 @@ how far the current state has got; where the two differ, the end state wins and 
   on each side of a heading, which no paragraph holds; every pair must agree on kind, level and plain text, else
   the whole replace. The lines are then diffed against the file's and each hunk becomes requests, the hunks taken
   from the end of the Doc backwards so no index moves under a later one: a changed line is the smallest text change
-  inside its paragraph (so a comment on an untouched word stays), then every text style reset and the line's spans
-  set again, then the paragraph's style or bullet fixed; new lines go in after the paragraph before them (before
+  inside its paragraph (so a comment on an untouched word stays), then the paragraph's style or bullet fixed, then
+  every text style reset and the line's spans set again, in that order since a named style set after the spans
+  clears them ([probe 4](../chadkit/work/PT-052/probe-4-fresh-styles.out.txt), PT-052); new lines go in after the
+  paragraph before them (before
   the first), inherit its style and bullet, and are reset and fixed the same way, a list item only where it
-  inherits a bullet of its kind, or fresh from a preset, a checkbox or a `*` bullet (PT-047), the inherited bullet of
-  another list removed first where a paragraph of the new lines comes before it; deleted lines go in one range, the
+  inherits a bullet of its kind and level, or fresh from a preset, a checkbox or a `*` bullet (PT-047), the
+  inherited bullet of another list removed first where a paragraph of the new lines comes before it, and with it
+  the indent a nested item leaves; a run of new items with no item on either side, numbered or nested, goes in as
+  one fresh list, its lines led by a tab per level and one bullet request over them, which reads the tabs as levels
+  (PT-052); a list the hunks cannot change line by line is written again whole the same way, the *list rewrite*,
+  where the paragraph on each side is unchanged and the new list is one a preset makes
+  ([features.md](features.md), "Which push writes what"); deleted lines go in one range, the
   last through the newline
-  before it. The batch carries `requiredRevisionId` from the read, so a Doc that moved in between is refused (exit
+  before it. A file whose state says `edits_only` takes the whole replace only in a run given `--replace`: `write_doc`
+  raises and the
+  command refuses, exit 3 (PT-052), because a heading's id, and so its link, survives every edit and no replace
+  ([probe 1](../chadkit/work/PT-052/probe-1-headings-nesting.out.txt)). The batch carries `requiredRevisionId`
+  from the read, so a Doc that moved in between is refused (exit
   3). The replace path reads the comments first (`documents.get` with comments), replaces, then re-inserts each at
-  its text, preferring the same offset of the paragraph that held it. The replace's reasons are the words under
-  "Whole-document replace" below; `--json` carries them ([agents.md](agents.md)). Measured on the fixtures' Docs
+  its text, preferring the same offset of the paragraph that held it. The replace's reasons are the words in
+  [features.md](features.md), "Which push writes what"; `--json` carries them ([agents.md](agents.md)). Measured on the
+  fixtures' Docs
   and a live run, [chadkit/work/PT-009.md](../chadkit/work/PT-009.md), "The build".
 
 ## Whole-document replace: must every push replace the Doc?
@@ -287,7 +299,8 @@ b. The edit path, Docs API `batchUpdate`: read the document JSON, map paragraphs
    it can edit, some with a fix-up request; comments on untouched text stay anchored where a replaces them with
    orphans. Expect several days of work and index arithmetic bugs.
 c. Both: b for small diffs, a when the diff is large or b fails. Needs b first. Built 2026-10-26 (PT-009, the
-   *write path* under Script design): b for a diff of prose, headings, blank lines and level-0 list items, a for
+   *write path* under Script design): b for a diff of prose, headings, blank lines and list items, nested ones
+   since PT-052, a for
    the rest; which change goes which way, with the `why` word each, is the table "Which push writes what" in
    [features.md](features.md), kept there alone so the lists do not drift. Before each a the comments
    are read, after it each is written again at its text with its replies, and the orphan deleted. Measured on two

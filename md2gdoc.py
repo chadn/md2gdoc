@@ -577,6 +577,16 @@ def footer_wanted(args, state: dict, md: Path | None = None) -> bool:
     return state.get("footer", True)
 
 
+def edits_only(args, state: dict, md: Path) -> bool:
+    """Whether this file's Doc is written by edits alone, a whole replace refused: on once `--edits-only` was given,
+    which the state file remembers; `--replace` lifts it for one run (PT-052)."""
+    if getattr(args, "edits_only", False) and not state.get("edits_only"):
+        state["edits_only"] = True
+        if state_path(md).exists() and not args.dry_run:
+            save_state(md, state)
+    return bool(state.get("edits_only")) and not getattr(args, "replace", False)
+
+
 def footer_for(want: bool, *present: list[str] | None, md: Path, link: str, fresh: bool) -> list[str] | None:
     """The footer a side gets: none when off; new when a body was written (`fresh`); else the footer a side already
     has, so an in-sync run adds a missing footer without changing the other side's time."""
@@ -600,6 +610,12 @@ _RESET = "bold,italic,strikethrough,underline,weightedFontFamily,foregroundColor
 _LINK_COLOR = {"color": {"rgbColor": {"red": 0.06666667, "green": 0.33333334, "blue": 0.8}}}
 _MONO = {"fontFamily": "Roboto Mono", "weight": 400}
 _PRESETS = {"box": "BULLET_CHECKBOX", "*": "BULLET_DISC_CIRCLE_SQUARE"}
+# The presets that write a whole list fresh, nested or not, by its kind and marker (chadkit/work/PT-052, probe 2);
+# no preset makes a `-` or `+` bullet, whose glyph only the import sets.
+_RUN_PRESETS = {("ordered", "."): "NUMBERED_DECIMAL_ALPHA_ROMAN",
+                ("ordered", ")"): "NUMBERED_DECIMAL_ALPHA_ROMAN_PARENS",
+                ("bullet", "*"): "BULLET_DISC_CIRCLE_SQUARE", ("box", "-"): "BULLET_CHECKBOX"}
+_NO_INDENT = {"indentStart": {"magnitude": 0, "unit": "PT"}, "indentFirstLine": {"magnitude": 0, "unit": "PT"}}
 
 
 def _preset(line: "Line") -> str | None:
@@ -610,6 +626,11 @@ def _preset(line: "Line") -> str | None:
 
 class Fallback(Exception):
     """The edit path cannot write this diff; the one argument names why, a word the output carries."""
+
+
+class Refused(Exception):
+    """The edits cannot write this diff and the file allows nothing else (`edits_only`); the argument is the
+    Fallback's word."""
 
 
 def _u16(s: str) -> int:
@@ -696,6 +717,7 @@ class Line:
             self.marker, self.state = m.group(2), (m.group(3) or "").lower().replace("-", " ")  # as the import
             self.list = "box" if m.group(3) is not None else "ordered" if m.group(2)[0].isdigit() else "bullet"
             if self.list == "ordered":
+                self.number = int(m.group(2)[:-1])  # a list written fresh starts at 1, whatever the file says
                 self.marker = m.group(2)[-1]  # the Doc numbers the items itself; only `.` against `)` matters
         elif text.startswith((" ", "\t", ">", "|", "```", "~~~", "---", "***", "<", "![", "[^", "=")):
             self.kind = "other"
@@ -822,8 +844,8 @@ def _edit(para: Para, line: Line) -> list[dict]:
             raise Fallback("tick")
     elif old.kind == "item" and line.kind == "heading":
         raise Fallback("list")
-    if line.level:
-        raise Fallback("nesting")
+    elif old.level:
+        raise Fallback("nesting")  # a nested item's bullet removed leaves its indent (PT-052, probe 2, E)
     plain, spans = line.rendered()
     before = para.plain
     i = 0
@@ -839,31 +861,85 @@ def _edit(para: Para, line: Line) -> list[dict]:
                                                       "endIndex": at + _u16(before[i:len(before) - j])}}})
     if plain[i:len(plain) - j]:
         reqs.append({"insertText": {"location": {"index": at}, "text": plain[i:len(plain) - j]}})
-    reqs.extend(_styles(para.start, plain, spans))
     end = para.start + _u16(plain) + 1
     if line.kind != "item":
         if old.kind == "item":
             reqs.append({"deleteParagraphBullets": {"range": {"startIndex": para.start, "endIndex": end}}})
         if old.heading != line.heading or old.kind == "item":
             reqs.append(_named(para.start, end, line.heading))
+    reqs.extend(_styles(para.start, plain, spans))  # last: a named style set after the spans clears them (probe 4)
     return reqs
 
 
-def _insert(lines: list[Line], at: int, after: bool, anchor: Para) -> list[dict]:
+def _unindent(start: int, end: int) -> dict:
+    return {"updateParagraphStyle": {"range": {"startIndex": start, "endIndex": end}, "paragraphStyle": _NO_INDENT,
+                                     "fields": "indentStart,indentFirstLine"}}
+
+
+def _run_preset(run: list[Line]) -> str:
+    """The preset that writes these items as one fresh list, or a Fallback: one kind and marker throughout, a kind
+    a preset makes, no ticked box (no request ticks one), the first item at the margin and numbered 1 (no request
+    sets a start number), no level skipped."""
+    first = run[0]
+    if any(line.state == "x" for line in run):
+        raise Fallback("tick")
+    preset = _RUN_PRESETS.get((first.list, first.marker))
+    if (not preset or first.level or (first.list == "ordered" and first.number != 1)
+            or any((line.list, line.marker) != (first.list, first.marker) for line in run)
+            or any(b.level > a.level + 1 for a, b in zip(run, run[1:]))):
+        raise Fallback("list")
+    return preset
+
+
+def _fresh_run(run: list[Line], at: int, after: bool) -> list[dict]:
+    """A whole list written fresh at `at`; the caller sees that no list item is on either side. Its lines go in one
+    insert, each led by one tab per level, styled while the tabs are still text, then one bullet request over them,
+    which reads the tabs as levels and removes them (PT-052, probe 2)."""
+    preset = _run_preset(run)
+    texts = [line.rendered() for line in run]
+    block = ["\t" * line.level + plain for line, (plain, _) in zip(run, texts)]
+    start = at + 1 if after else at
+    reqs: list[dict] = [{"insertText": {"location": {"index": at},
+                                        "text": "\n" + "\n".join(block) if after else "\n".join(block) + "\n"}}]
+    end = start + sum(line.level + _u16(plain) + 1 for line, (plain, _) in zip(run, texts))
+    reqs.append(_named(start, end, 0))  # before the spans: a named style set after them clears them (probe 4)
+    pos = start
+    for line, (plain, spans) in zip(run, texts):
+        reqs.extend(_styles(pos + line.level, plain, spans))
+        pos += line.level + _u16(plain) + 1
+    reqs.append({"createParagraphBullets": {"range": {"startIndex": start, "endIndex": end}, "bulletPreset": preset}})
+    return reqs
+
+
+def _insert(lines: list[Line], at: int, after: bool, anchor: Para, beside: str = "") -> list[dict]:
     """New paragraphs beside `anchor`: after it (at its text's end) or before it (at its start). Each inherits the
     anchor's style and bullet, so each is reset and fixed up; a list item is written only where it inherits a
-    bullet of its own kind, or fresh from a preset, the inherited bullet of another list removed first only where
-    a paragraph or heading of these lines comes before it (a footer item after a task line, the label between)."""
+    bullet of its own kind and level, or fresh from a preset, the inherited bullet of another list removed first
+    only where a paragraph or heading of these lines comes before it (a footer item after a task line, the label
+    between). A run of items with no item on either side, numbered or nested, is one fresh list (`_fresh_run`);
+    `beside` is the kind of the paragraph on the far side of the insertion point, empty at an end of the Doc."""
     reqs: list[dict] = []
-    for k in range(len(lines) - 1, -1, -1):  # each insert at the same point, so the last line goes in first
+    k = len(lines) - 1
+    while k >= 0:  # each insert at the same point, so the last line goes in first
         line = lines[k]
-        if line.level:
-            raise Fallback("nesting")
+        if line.kind == "item":
+            a = k
+            while a and lines[a - 1].kind == "item":
+                a -= 1
+            run = lines[a:k + 1]
+            prev = lines[a - 1].kind if a else anchor.kind if after else beside
+            nxt = lines[k + 1].kind if k + 1 < len(lines) else beside if after else anchor.kind
+            if "item" not in (prev, nxt, anchor.kind) and any(e.level or e.list == "ordered" for e in run):
+                reqs.extend(_fresh_run(run, at, after))
+                k = a - 1
+                continue
         plain, spans = line.rendered()
         inherits = anchor.kind == "item"
         if line.kind == "item":
-            if anchor.level:
-                raise Fallback("nesting")
+            if (line.level or anchor.level) and not (
+                    inherits and anchor.line is not None and (anchor.line.list, anchor.line.marker, anchor.level)
+                    == (line.list, line.marker, line.level)):
+                raise Fallback("nesting")  # a new item takes its level from the item it follows (probe 1, G)
             if line.state == "x":
                 raise Fallback("tick")
             if inherits and anchor.line is not None and (anchor.line.list, anchor.line.marker) != (line.list,
@@ -875,29 +951,75 @@ def _insert(lines: list[Line], at: int, after: bool, anchor: Para) -> list[dict]
                 raise Fallback("list")
         start = at + 1 if after else at
         reqs.append({"insertText": {"location": {"index": at}, "text": "\n" + plain if after else plain + "\n"}})
-        reqs.extend(_styles(start, plain, spans))
         end = start + _u16(plain) + 1
-        if line.kind != "item":
-            if inherits:
-                reqs.append({"deleteParagraphBullets": {"range": {"startIndex": start, "endIndex": end}}})
-            if anchor.heading != line.heading:
-                reqs.append(_named(start, end, line.heading))
-        elif inherits == "replaced":
+        fresh = line.kind == "item" and inherits is not True
+        if inherits and (line.kind != "item" or fresh):
             reqs.append({"deleteParagraphBullets": {"range": {"startIndex": start, "endIndex": end}}})
+            if anchor.level:  # a nested item's bullet removed leaves an indent (PT-052, probe 3)
+                reqs.append(_unindent(start, end))
+        if anchor.heading != line.heading and (line.kind != "item" or fresh):
+            reqs.append(_named(start, end, line.heading))
+        reqs.extend(_styles(start, plain, spans))  # after the named style, which would clear them (probe 4)
+        if fresh:
             reqs.append({"createParagraphBullets": {"range": {"startIndex": start, "endIndex": end},
                                                     "bulletPreset": _preset(line)}})
-        elif not inherits:
-            if anchor.heading:
-                reqs.append(_named(start, end, 0))
-            reqs.append({"createParagraphBullets": {"range": {"startIndex": start, "endIndex": end},
-                                                    "bulletPreset": _preset(line)}})
+        k -= 1
     return reqs
+
+
+def _hunk(paras: list[Para], new: list[Line], i1: int, i2: int, j1: int, j2: int) -> list[dict]:
+    """The requests for one changed stretch: paragraphs `i1` to `i2` become the lines `j1` to `j2`."""
+    reqs: list[dict] = []
+    pairs = min(i2 - i1, j2 - j1)
+    if j2 - j1 > pairs:  # more new lines than paragraphs: the extras go in first, after the last paragraph kept
+        extra = new[j1 + pairs:j2]
+        if pairs or i1:
+            anchor = paras[i1 + pairs - 1]
+            reqs.extend(_insert(extra, anchor.end - 1, True, anchor, paras[i2].kind if i2 < len(paras) else ""))
+        else:
+            reqs.extend(_insert(extra, paras[0].start, False, paras[0]))
+    elif i2 - i1 > pairs:  # paragraphs with no line left: one range, through the previous newline at the end
+        first, last = paras[i1 + pairs], paras[i2 - 1]
+        if last is paras[-1]:
+            if first is paras[0]:
+                raise Fallback("structure")
+            reqs.append({"deleteContentRange": {"range": {"startIndex": paras[i1 + pairs - 1].end - 1,
+                                                          "endIndex": last.end - 1}}})
+        else:
+            reqs.append({"deleteContentRange": {"range": {"startIndex": first.start, "endIndex": last.end}}})
+    for k in reversed(range(pairs)):
+        reqs.extend(_edit(paras[i1 + k], new[j1 + k]))
+    return reqs
+
+
+def _list_run(old: list[Line], new: list[Line], ops: list[tuple], i1: int, i2: int, e: Fallback) -> tuple:
+    """Where a list the edits cannot change line by line can be written again whole (the *list rewrite*): the
+    stretch `i1` to `i2` widened over the items around it, as (a, b) in the Doc's paragraphs and (c, d) in the new
+    lines. The paragraph on each side must be unchanged and no item, and the new lines one list a preset writes;
+    else `e`, the Fallback the line-by-line edit raised."""
+    a, b = i1, i2
+    while a and old[a - 1].kind == "item":
+        a -= 1
+    while b < len(old) and old[b].kind == "item":
+        b += 1
+    same = {x1 + n: y1 + n for tag, x1, x2, y1, _ in ops if tag == "equal" for n in range(x2 - x1)}
+    if a == b or a - 1 not in same or b not in same:
+        raise e
+    c, d = same[a - 1] + 1, same[b]
+    if c >= d or any(line.kind != "item" for line in new[c:d]):
+        raise e
+    try:
+        _run_preset(new[c:d])
+    except Fallback:
+        raise e from None
+    return a, b, c, d
 
 
 def plan_edits(doc: dict, old_text: str, new_text: str) -> list[dict]:
     """The batchUpdate requests that turn the Doc, whose normalized export is `old_text`, into `new_text`; raises
     Fallback when the whole replace must do it. Hunks are written from the end of the Doc backwards, so no index
-    moves under a later request."""
+    moves under a later request. A list the edits cannot change line by line is written again whole where it can
+    be, its paragraphs deleted and one fresh list put in their place (`_list_run`)."""
     import difflib
 
     paras = _paragraphs(doc)
@@ -907,30 +1029,31 @@ def plan_edits(doc: dict, old_text: str, new_text: str) -> list[dict]:
     for para, line in zip(paras, old):
         _check(para, line)
         para.line = line
-    reqs: list[dict] = []
     ops = difflib.SequenceMatcher(None, [l.text for l in old], [l.text for l in new], autojunk=False).get_opcodes()
-    for tag, i1, i2, j1, j2 in reversed(ops):
-        if tag == "equal":
-            continue
-        pairs = min(i2 - i1, j2 - j1)
-        if j2 - j1 > pairs:  # more new lines than paragraphs: the extras go in first, after the last paragraph kept
-            extra = new[j1 + pairs:j2]
-            if pairs or i1:
-                anchor = paras[i1 + pairs - 1]
-                reqs.extend(_insert(extra, anchor.end - 1, True, anchor))
-            else:
-                reqs.extend(_insert(extra, paras[0].start, False, paras[0]))
-        elif i2 - i1 > pairs:  # paragraphs with no line left: one range, through the previous newline at the end
-            first, last = paras[i1 + pairs], paras[i2 - 1]
-            if last is paras[-1]:
-                if first is paras[0]:
-                    raise Fallback("structure")
-                reqs.append({"deleteContentRange": {"range": {"startIndex": paras[i1 + pairs - 1].end - 1,
-                                                              "endIndex": last.end - 1}}})
-            else:
-                reqs.append({"deleteContentRange": {"range": {"startIndex": first.start, "endIndex": last.end}}})
-        for k in reversed(range(pairs)):
-            reqs.extend(_edit(paras[i1 + k], new[j1 + k]))
+    plans: list[tuple[tuple, list[dict] | None]] = []  # per changed stretch: its requests, or None inside a run
+    runs: list[tuple] = []
+    for _, i1, i2, j1, j2 in (op for op in ops if op[0] != "equal"):
+        try:
+            plans.append(((i1, i2), _hunk(paras, new, i1, i2, j1, j2)))
+        except Fallback as e:
+            if e.args[0] not in ("nesting", "list"):
+                raise
+            run = _list_run(old, new, ops, i1, i2, e)
+            if run not in runs:
+                runs.append(run)
+            plans.append(((i1, i2), None))
+    reqs: list[dict] = []
+    written: list[tuple] = []
+    for (i1, i2), part in reversed(plans):
+        run = next((r for r in runs if r[0] <= i1 and i2 <= r[1]), None)
+        if run is None:
+            assert part is not None
+            reqs.extend(part)
+        elif run not in written:  # once, at its place among the stretches; every other stretch inside it is in it
+            written.append(run)
+            a, b, c, d = run
+            reqs.append({"deleteContentRange": {"range": {"startIndex": paras[a].start, "endIndex": paras[b - 1].end}}})
+            reqs.extend(_fresh_run(new[c:d], paras[a].start, False))
     return reqs
 
 
@@ -1044,12 +1167,14 @@ def pending_suggestions(doc: dict) -> set[str]:
     return ids
 
 
-def write_doc(d, doc_id: str, old_text: str, text: str, file_text: str | None = None) -> dict:
+def write_doc(d, doc_id: str, old_text: str, text: str, file_text: str | None = None,
+              edits_only: bool = False) -> dict:
     """Push `text`, the Doc's form with the change carried onto it, over a Doc whose normalized export is `old_text`: by
     edits when `plan_edits` can, else by the whole replace with the comments carried over. The replace sends
     `file_text`, the file's form through `doc_view()` as `init` sends it, when given: the Doc's form may carry the
     converter's own reshaping, a loose list's blank after every item, which sent back would keep the Doc in that shape
-    for good (PT-037). Returns what `--json` and the prose report."""
+    for good (PT-037). With `edits_only` the replace is never made: Refused, nothing written (PT-052). Returns what
+    `--json` and the prose report."""
     try:
         doc = d.get_doc(doc_id)
         reqs = plan_edits(doc, old_text, normalize(text))
@@ -1062,13 +1187,14 @@ def write_doc(d, doc_id: str, old_text: str, text: str, file_text: str | None = 
     else:
         d.batch_update(doc_id, reqs, doc.get("revisionId"))
         return {"write": "edits", "requests": len(reqs)}
+    if edits_only:
+        raise Refused(why)
     comments = anchored_comments(d.get_doc(doc_id, comments=True)) if why != "docs_api" else []
     d.update(doc_id, push_form(doc_view(file_text) if file_text is not None else text))
     return {"write": "replace", "why": why, **carry_comments(d, doc_id, comments)}
 
 
-# The commands. Exit codes: 0 done, 1 usage, setup or Google error, 2 a conflict (sync), 3 the Doc changed since
-# the last sync so a push was refused.
+# The commands. Exit codes: 0 done, 1 usage, setup or Google error, 2 a conflict, 3 refused (HELP lists each).
 
 EXIT_OK, EXIT_ERROR, EXIT_CONFLICT, EXIT_MOVED = 0, 1, 2, 3
 STATE_SUFFIX = ".gdoc.json"
@@ -1104,8 +1230,9 @@ commands:
   push FILE      write FILE's changes to the Doc; refused when the Doc changed since the last sync, or while
                  it holds a pending suggestion, which a whole replace would drop. Changed
                  lines are edited in place through the Docs API, so comments and formatting elsewhere stay;
-                 a diff that ticks a box, nests a list, or touches a table, code, an image or a rule replaces
-                 the whole Doc, and the comments are written again at their text, by you, naming each author
+                 a diff that ticks a box or changes a `-` list's nesting, and any push of a Doc that holds
+                 a table, code, an image or a rule, replaces the whole Doc, and the comments are written
+                 again at their text, by you, naming each author
   sync FILE      merge both sides' changes since the last sync, write FILE, push the Doc; a line changed
                  differently on both sides is written to FILE between <<<<<<< api-edited (FILE's version) and
                  >>>>>>> hand-edited (the Doc's), nothing is pushed, and the exit code is 2; refused while
@@ -1118,12 +1245,19 @@ commands:
                  whichever command writes that side and never read as a change (each file of a file group
                  has its own, refreshed when that file is written); remembered in the state file, so one
                  --no-footer is enough
+  --edits-only   on push, sync: from now on write this file's Doc by edits alone, so every heading keeps its link
+                 (#heading=...) and the Doc its outline, which a whole replace renews; a push whose changes
+                 need the whole replace is then refused, exit 3, the Doc untouched (sync has written FILE by
+                 then; the next sync tries again), and a dry run says so too; remembered in the state file
+                 as `edits_only`. --replace allows the whole replace for one run
   --version      alone, no command: md2gdoc's version, and run from its git checkout, the commit and date
-  --dry-run      on any command: say what would happen, change nothing (status: local side only, no network)
+  --dry-run      on any command: say what would happen, change nothing (status: local side only, no network;
+                 push and sync: with --json, `write` says edits or replace)
   --json         on any command: one JSON object on stdout and nothing else: command, file, exit, reason (a
                  fixed word: created, attached, pulled, pushed, synced, status, in_sync, nothing_to_push,
                  conflict, markers, refused_doc_changed, refused_file_changed, refused_suggestions,
-                 refused_marks, error), message (the prose), files (a file group's, FILE first), and per
+                 refused_marks, refused_replace, error), message (the prose), files (a file group's, FILE
+                 first), and per
                  command written, pushed, conflicts, version, link, the diffs,
                  suggestions and warnings, write (edits or replace, with requests, or why and the comments
                  carried); for agents (docs/agents.md)
@@ -1146,7 +1280,8 @@ setup (once per profile; the full walkthrough is docs/setup.md at github.com/cha
 files:
   FILE{STATE_SUFFIX}       the state file next to FILE: Doc id, link, Drive version, the normalized snapshot of
                        what the Doc held after the last sync and of what FILE held (the merge base), and
-                       `footer: false` after --no-footer; for a file group, `files`, the other files'
+                       `footer: false` after --no-footer, `edits_only: true` after --edits-only; for a file
+                       group, `files`, the other files'
                        paths from FILE's folder; commit it, so a clone syncs the same Doc
   <config>/NAME/       one folder per profile, NAME the account name, holding that profile's {CLIENT_FILE}
                        (the OAuth client, from a Cloud project under that Google account) and {TOKEN_FILE} (the
@@ -1161,7 +1296,8 @@ exit codes:
   3  refused: push when the Doc changed since the last sync, pull when FILE did (sync, or pull --force);
      sync when the Doc changed between its export and its push (run it again); pull, push, sync and
      init --doc while the Doc holds a pending suggestion (accept or reject it in the Doc); pull, sync and
-     init --doc when a file group's file marks in the Doc are not the ones expected
+     init --doc when a file group's file marks in the Doc are not the ones expected; push and sync of an
+     edits-only file when the changes need a whole replace
 """
 
 
@@ -1720,6 +1856,7 @@ def cmd_push(args, drive) -> int:
             f"push refused: {who(md, state)} holds conflict markers from the last sync; resolve them first"])
     local, _ = split_footer(normalize(text))
     want = footer_wanted(args, state, md)
+    edits_only(args, state, md)  # remembered from this command on, whatever it goes on to write
     if local == state["local"]:
         return _finish(args, out, EXIT_OK, "nothing_to_push", pushed=False,
                        lines=[f"nothing to push: {who(md, state)} matches the last sync"])
@@ -1732,11 +1869,14 @@ def cmd_push(args, drive) -> int:
     if theirs != state["snapshot"]:
         return _finish(args, out, EXIT_MOVED, "refused_doc_changed", pushed=False, errors=[
             "push refused: the Doc changed since the last sync; pull or sync first"])
-    if args.dry_run:
-        changes = diff(state["local"], local, f"{md} (last sync)", f"{md} (local)")
-        return _finish(args, out, EXIT_OK, "pushed", pushed=False, diff=changes, lines=[changes])
     new_doc = replay(doc_view(state["local"]), doc_view(local), theirs)
     footer = footer_for(want, md=md, link=state["link"], fresh=True)
+    if args.dry_run:
+        changes = diff(state["local"], local, f"{md} (last sync)", f"{md} (local)")
+        how = would_write(d, state["doc_id"], doc_full, with_footer(new_doc, footer))
+        if how["write"] == "replace" and edits_only(args, state, md):
+            return _refused(args, out, md, "push", how["why"], diff=changes)
+        return _finish(args, out, EXIT_OK, "pushed", pushed=False, diff=changes, **how, lines=[changes])
     return _write(args, out, md, with_footer(new_doc, footer), with_footer(local, footer), local, state, d, doc_full,
                   "pushed")
 
@@ -1770,6 +1910,7 @@ def cmd_sync(args, drive) -> int:
             f"sync refused: {who(md, state)} holds conflict markers from the last sync; resolve them first"])
     local, file_footer = split_footer(normalize(text))
     want = footer_wanted(args, state, md)
+    edits_only(args, state, md)  # remembered from this command on, whatever it goes on to write
     d = drive(args.account, args.scope)
     if (code := suggestions_held(args, out, d, state["doc_id"], "sync")) is not None:
         return code
@@ -1815,8 +1956,11 @@ def cmd_sync(args, drive) -> int:
         diff_file = diff(with_footer(local, file_footer), with_footer(merged, footer), f"{md} (local)",
                          f"{md} (merged)")
         diff_doc = diff(doc_full, doc_text, f"{md} (Doc)", f"{md} (merged)")
+        how = would_write(d, state["doc_id"], doc_full, doc_text) if doc_text != doc_full else {}
+        if how.get("write") == "replace" and edits_only(args, state, md):
+            return _refused(args, out, md, "sync", how["why"], written=False, diff_file=diff_file, diff_doc=diff_doc)
         return _finish(args, out, EXIT_OK, "synced", written=False, pushed=False, diff_file=diff_file,
-                       diff_doc=diff_doc, lines=[diff_file or f"{md} would not change",
+                       diff_doc=diff_doc, **how, lines=[diff_file or f"{md} would not change",
                                                  diff_doc or "the Doc would not change"])
     file_text = with_footer(merged, footer)
     out["written"] = file_text != text and write_group(md, file_text, state)
@@ -1832,6 +1976,26 @@ def cmd_sync(args, drive) -> int:
     return _write(args, out, md, doc_text, file_text, merged, state, d, doc_full, "synced")
 
 
+def would_write(d, doc_id: str, old_text: str, text: str) -> dict:
+    """What `write_doc` would do, for a dry run: the same plan, nothing sent."""
+    try:
+        return {"write": "edits", "requests": len(plan_edits(d.get_doc(doc_id), old_text, normalize(text)))}
+    except Fallback as e:
+        return {"write": "replace", "why": e.args[0]}
+    except Exception as e:
+        if not docs_api_off(e):
+            raise
+        return {"write": "replace", "why": "docs_api"}
+
+
+def _refused(args, out: dict, md: Path, verb: str, why: str, **fields) -> int:
+    """The refusal of an edits-only file's whole replace (PT-052); nothing was sent to the Doc."""
+    return _finish(args, out, EXIT_MOVED, "refused_replace", pushed=False, why=why, **fields, errors=[
+        f"{verb} refused: this push needs a whole replace of the Doc ({why}), which gives every heading a new "
+        f"link, and {state_path(md).name} says `edits_only`; docs/features.md, Which push writes what, says what "
+        f"to do about each cause; or run again with --replace"])
+
+
 def _write(args, out: dict, md: Path, doc_text: str, file_text: str, body: str, state: dict, d: Drive,
            old_doc: str, verb: str) -> int:
     """The write of push and sync: edits when the diff allows, else the whole replace with the comments carried,
@@ -1839,7 +2003,9 @@ def _write(args, out: dict, md: Path, doc_text: str, file_text: str, body: str, 
     what the Doc is to hold in its own form, `file_text` the same in the file's form, which the whole replace sends,
     and `body` the file's form the state keeps as `local`."""
     try:
-        wrote = write_doc(d, state["doc_id"], old_doc, doc_text, file_text)
+        wrote = write_doc(d, state["doc_id"], old_doc, doc_text, file_text, edits_only(args, state, md))
+    except Refused as e:
+        return _refused(args, out, md, verb[:-2], e.args[0])
     except Exception as e:
         if "revision" not in str(e).lower():
             raise
@@ -1949,6 +2115,11 @@ def main(argv: list[str] | None = None, drive=connect) -> int:
         if name != "status":
             p.add_argument("--no-footer", action="store_true",
                            help="no footer naming the other side at the end of the file and the Doc; remembered")
+        if name in ("push", "sync"):
+            p.add_argument("--edits-only", action="store_true",
+                           help="write the Doc by edits alone and refuse a whole replace; remembered")
+            p.add_argument("--replace", action="store_true",
+                           help="allow a whole replace this once, for a file that is edits-only")
         p.set_defaults(fn=fn)
     args = parser.parse_args(argv)
     try:
