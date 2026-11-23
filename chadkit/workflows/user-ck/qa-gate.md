@@ -1,5 +1,5 @@
 <!-- Local copy of shared workflows (user-ck/PD-004): chadkit/workflows/qa-gate.md
-at user-ck@656a853e918e62b9dfbd48525e440890e7dc84a5, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
+at user-ck@c350ee3ccf55db6461506f3e33c8498b95ace217, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
 edit the source, never this copy. -->
 
 # QA gate
