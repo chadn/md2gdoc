@@ -543,3 +543,18 @@
 - Summary: Chad answered PT-052 questions. Preserve headings means links to a heading (#heading=h.) keep working, and so the Doc outline; he wants a test of whether editing a heading text loses its link; new headings are fine. Comments surviving matters but less: a workaround such as commenting on a heading for its whole section is acceptable. In-place edits only is a per-file setting, not the default. He asked whether a fourth write path, whole-line edits, is needed: worth doing for any change that fails as an in-place edit but works as a whole-line edit.
 - Related: PT-052
 
+### PLR-20261122-01 t_feedback [PT-053] Chad asked for a task, Compare Google MD to us: compare…
+
+- Date: 2026-11-22
+- Source: Chad, in session 43d03d48-579b-4b59-a9b9-6542705f04c5, 2026-11-22
+- Summary: Chad asked for a task, Compare Google MD to us: compare Copy as Markdown from a Google Doc with the markdown md2gdoc creates, based on the example in a diff file he named, the diff a sync of an smb-reports file left on 2026-11-20; findings in a work file, docs updated as needed, the diff file deleted and optionally copied into the work file.
+- Related: PT-053
+- Tags: #spike
+
+### PLR-20261122-02 t_qa [PT-052,PT-053,PG-04,PT-035] QA gate, PT-053 findings: Google export compared with md2gdoc
+
+- Date: 2026-11-22
+- Summary: 15 confirmed, 0 refuted, 0 declined; judge and reviewer claude-opus-5-5, one dispatch by the name docs-gate-reviewer (the agent reported reading the qa-gate-reviewer definition and the documentation focus file), 85098 tokens; full, docs/features.md being a gate path; gate user-ck@c350ee3; focus documentation; docs-gate user-ck@c350ee3; session 43d03d48-579b-4b59-a9b9-6542705f04c5; no class bar applied. Judge on the double loop: mostly the right thing as scoped, the export a fair stand-in said to be one, the task rightly left open for the clipboard. Findings, all applied: the log record named a diff file whose name holds a client first name, in a public repository, reworded before the commit; the work file and similar.md stated the clipboard result as fact, now conditional; the ampersand escape rule was stated too wide, the export leaving an ampersand inside a link target alone, 8 of them, corrected in the work file and the features row; the restarted numbers were under-reported, two lists not one, and the verdict claimed every line better, corrected; 7 of 10 examples were the client text verbatim though called made up, replaced with invented ones and checked absent from the export; no fixture has an ampersand before a letter was false of the inputs, narrowed to the exports; 5 of 11 self-linked URLs do not collapse, said in the row; two code spans and 197 lines, not one and 196; round-trips was uncited, now not measured; the work file lacked a status line and Done when; the record header cited PT-052 and had no Related; the avoided word ours, a term defined twice and a name never reused; similar.md said the project removes the noise, now most of it; one repeated sentence; one unsourced cause. Verdict, judged by claude-opus-5-5 on the text before the fixes: Verification 70 (counts 123, 97, 14, 44, 35, 8 and 10 reproduced; findings 3 to 8 refuted single facts; gate-checks.sh passed after the fixes, 159 tests OK); Validation, task intent 70 (export compared and docs updated; the clipboard comparison pending, PT-053 open); Validation, goals PG-04 75 (the ampersand escape written in features.md with no fixture yet; the restarted numbers only in the work file); Consistency 80 (the features row follows PT-035 escape rows; the log header and the client name departed, both fixed); Score 73
+- Related: PT-053
+- Tags: #qa-gate
+
