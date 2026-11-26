@@ -56,10 +56,10 @@
 - [x] PT-054 [PG-04] Unescape the ampersand: the export writes `\&` for an `&` before a letter and the normalizer keeps the backslash, so a URL holding one is not collapsed; a normalizer rule and a fixture pair; found by PT-053, ok in PLR-20261125-01. Completed: 2026-11-25
 - [x] PT-055 [PG-01] Edits past a table: let the edit path step over an unchanged table, code block, quote, rule or image, so a push that changes other lines edits in place and such a file can be edits-only; found by PT-052, ok in PLR-20261125-01. Completed: 2026-11-25
 - [ ] PT-056 [PG-01] Lines added before the first paragraph: generated edits show them taking the wrong style in the test double, with no block near; probe a real Doc first, then fix the edit path or the double; found by the PT-055 gate, ok in PLR-20261125-04.
-- [ ] PT-057 [PG-01] State files outlive the rules: on load, normalize the stored local and snapshot again by the current rules, and keep a rules number there so status says when one was refreshed; an old one read unchanged lines as changed; ok in PLR-20261126-01.
+- [x] PT-057 [PG-01] State files outlive the rules: on load, normalize the stored local and snapshot again by the current rules, and keep a rules number there so status says when one was refreshed; an old one read unchanged lines as changed; ok in PLR-20261126-01. Completed: 2026-11-26
 
 Read-only Footer For Sync
 
-* md2gdoc sync last change: 2026-11-22 06:13pm PST
+* md2gdoc sync last change: 2026-11-26 01:18am EST
 * `chadkit/tasks.md`
 * https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk

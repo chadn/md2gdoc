@@ -1,5 +1,6 @@
 """The text layer against tests/fixtures/: see that folder's README for what each equality means."""
 
+import hashlib
 import sys
 import unittest
 from pathlib import Path
@@ -7,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from md2gdoc import doc_view, marks, normalize, push_form, read_group, split_group  # noqa: E402
+from md2gdoc import RULES, doc_view, marks, normalize, push_form, read_group, split_group  # noqa: E402
 
 FIXTURES = ROOT / "tests" / "fixtures"
 
@@ -342,6 +343,24 @@ class GithubPlatform(unittest.TestCase):
         for raw in ("> \\[\\!NOTE\\]  \n> Useful", "\\$\\\\sqrt{3x-1}+(1+x)^2\\$", "\\$\\$  \n\\\\left(",
                     "`\\frac{a}{b} = c`", "issue \\#1"):
             self.assertIn(raw, out)
+
+
+class RulesNumber(unittest.TestCase):
+    """PT-057: a state file holds both texts as `normalize` left them, under the number `RULES`. This pins what
+    `normalize` gives for every fixture's export to that number."""
+
+    PIN = (1, "d3d41861a20f550f")
+
+    def test_the_rules_number_moves_with_what_normalize_gives(self):
+        digest = hashlib.sha256()
+        for path in sorted(FIXTURES.glob("*.out.md")):
+            src = path.with_name(path.name.split(".")[0] + ".src.md")
+            text = normalize(fixture(path.name), fixture(src.name) if src.exists() else None)
+            digest.update(path.name.encode() + b"\0" + text.encode("utf-8") + b"\0")
+        self.assertEqual((RULES, digest.hexdigest()[:16]), self.PIN, (
+            "normalize gives another text for a fixture's export, or a fixture was added. Where a text it took "
+            "before comes out different, raise RULES in md2gdoc.py by one, so every state file is cleaned again; "
+            "either way set PIN to the pair shown first"))
 
 
 class Rules(unittest.TestCase):

@@ -94,15 +94,15 @@ holds a pending suggestion, since the export cannot tell one from the text and a
 reject it in the Doc first. Without the Docs API the Doc goes unchecked, with a warning, and a push replaces it over any
 ([docs/setup.md](docs/setup.md), step 2).
 
-Exit codes: 0 done; 1 usage, setup or Google error; 2 conflict; 3 refused, the other side changed since the last
-sync, a suggestion is pending in the Doc, a file group's file marks changed in the Doc, or an edits-only file's
+Exit codes: 0 done; 1 usage, setup, state file or Google error; 2 conflict; 3 refused, the other side changed since the
+last sync, a suggestion is pending in the Doc, a file group's file marks changed in the Doc, or an edits-only file's
 changes need the whole replace.
 
 Files:
 
 | File | Where | What |
 |---|---|---|
-| `FILE.gdoc.json` | next to `FILE` | the state file: Doc id, link, Drive version, both sides' text at the last sync, and for a file group `files`, the other files; commit it, so a clone syncs the same Doc |
+| `FILE.gdoc.json` | next to `FILE` | the state file: Doc id, link, Drive version, both sides' text at the last sync, `rules` (the number of the normalizer's rules that wrote them; a state file with a lower one is normalized again when read), `footer` and `edits_only` where those options were given, and for a file group `files`, the other files; commit it, so a clone syncs the same Doc |
 | `client_secret.json` | `<config>/<account>/` | the OAuth client from your Cloud project; never in a repository |
 | `token.json` | `<config>/<account>/` | the cached token, which remembers the scope; never in a repository |
 

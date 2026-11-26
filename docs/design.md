@@ -103,6 +103,12 @@ how far the current state has got; where the two differ, the end state wins and 
   normalized snapshot of what the Doc held after the last sync (from which the Doc's changes are read), and the
   normalized text the file held then (`local`, so a converter change in the Doc does not read as a local edit, PT-006).
   It is committed to git, so a clone syncs the same Doc; only the credentials and token stay out (decided 2026-10-21).
+  Both texts are stored as the normalizer left them, so the file also holds `rules`, the rules number, raised
+  with every change to what the normalizer gives; a state file with a lower number has both normalized again
+  when it is read, the lines the file holds today left as they are, and one with a higher number is refused
+  (PT-057). The raw texts are not kept, so a line an old rule stripped of what today's keeps still shows as a
+  change in the Doc once, a conflict if the file edits it first (one such line in the fixtures,
+  [chadkit/work/PT-057.md](../chadkit/work/PT-057.md)).
 - Normalizer (applied to both sides before any comparison; export noise observed in the fixtures and PT-013's probes,
   all reversible; a fence the text already holds and the inside of a code span are left as they are): strip `**`
   wrapping a heading; unescape `\-`, `\[`, `\]`, `\#`, `\_`, `\<`, `\>`, `\:`, `\*`, `\.`, `\!`, `\$`, `\\` (the last

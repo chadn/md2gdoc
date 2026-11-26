@@ -72,6 +72,13 @@ _QUOTE = re.compile(r"^(?:[ \t]*>[ \t]?)*")
 _NO_BREAK = re.compile(r"^(?:$|#{1,6} |\||```|~~~|---|\*\*\*|=+$)")
 
 
+# The rules number (PT-057): raised by one whenever `normalize` gives another text for one it took before. The state
+# file holds both sides as the rules of its last sync left them and says by which, `rules`; one with a lower
+# number has both normalized again as it is read (`load_state`), since a line the old rules left other than today's
+# reads as changed on a side nobody touched, and two such sides as a conflict. tests/test_normalize.py pins it.
+RULES = 1
+
+
 def normalize(text: str, src: str | None = None) -> str:
     """Undo the export's noise so a Doc's markdown compares to the file's.
 
@@ -1435,7 +1442,11 @@ files:
                        what the Doc held after the last sync and of what FILE held (the merge base), and
                        `footer: false` after --no-footer, `edits_only: true` after --edits-only; for a file
                        group, `files`, the other files'
-                       paths from FILE's folder; commit it, so a clone syncs the same Doc
+                       paths from FILE's folder; commit it, so a clone syncs the same Doc; `rules` numbers the
+                       normalizing rules that wrote the two texts: one with a lower number than this md2gdoc's
+                       has both normalized again and is rewritten by the next command, status and a refused
+                       one too, dry runs aside, which says so when a line came out different; one with a
+                       higher number, written by a newer md2gdoc, is refused, exit 1
   <config>/NAME/       one folder per profile, NAME the account name, holding that profile's {CLIENT_FILE}
                        (the OAuth client, from a Cloud project under that Google account) and {TOKEN_FILE} (the
                        cached token, which remembers the scope); neither is ever in a repository
@@ -1443,7 +1454,7 @@ files:
                        else ~/.config/md2gdoc
 
 exit codes:
-  0  done            1  usage, setup, or Google error
+  0  done            1  usage, setup, state file or Google error
   2  conflict: both sides changed one line (sync), or FILE, or a file of its group, still holds conflict
      markers (sync, push)
   3  refused: push when the Doc changed since the last sync, pull when FILE did (sync, or pull --force);
@@ -1465,11 +1476,58 @@ def load_state(md: Path) -> dict:
             raise SystemExit(f"md2gdoc: {md} is in {lead}'s file group; name {lead}, which reads and writes every "
                              f"file of the group")
         raise SystemExit(f"md2gdoc: no state file {path}; run `init {md}` first")
-    return json.loads(path.read_text(encoding="utf-8"))
+    try:
+        state = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as e:
+        raise SystemExit(f"md2gdoc: state file {path} is not JSON ({e}); restore it from git") from None
+    wrong = [key for key, kind in STATE_KEYS.items()
+             if not isinstance(state, dict) or type(state.get(key, 0 if key == "rules" else None)) is not kind]
+    if not wrong and state.get("rules", 0) < 0:
+        wrong = ["rules"]
+    if wrong:
+        raise SystemExit(f"md2gdoc: state file {path} is not one md2gdoc wrote (no {', '.join(wrong)} of the kind "
+                         f"it writes); restore it from git")
+    wrote = state.get("rules", 0)
+    if wrote > RULES:
+        raise SystemExit(f"md2gdoc: state file {path} was written by a newer md2gdoc (rules {wrote}; this one has "
+                         f"{RULES}), whose text this one would read as changed; update md2gdoc")
+    if wrote < RULES:
+        # A stored line the file holds today, as today's rules read it, is today's already and stays: the normalizer
+        # run twice drops a second backslash (`\\*`), which would make a change of a line nobody touched.
+        try:
+            keep = set(normalize(read_group(md, state, missing_ok=True)).split("\n"))
+        except SystemExit:
+            keep = set()  # a file group the command is about to refuse
+        local = _refreshed(state["local"], None, keep)
+        snapshot = _refreshed(state["snapshot"], local, keep)
+        state[REFRESHED] = {"from": wrote, "to": RULES, "lines": max(_lines_apart(state["local"], local),
+                                                                     _lines_apart(state["snapshot"], snapshot))}
+        state.update(local=local, snapshot=snapshot, rules=RULES)
+    return state
+
+
+def _refreshed(stored: str, src: str | None, keep: set[str]) -> str:
+    """A state file's text normalized again, but for the lines of `keep`."""
+    new = normalize(stored, src)
+    a, b = stored.split("\n"), new.split("\n")
+    if len(a) != len(b):
+        return new
+    return "\n".join(old if old in keep else line for old, line in zip(a, b))
+
+
+# What every state file holds, and of which kind; `rules` may be missing, in one from before PT-057.
+STATE_KEYS = {"doc_id": str, "link": str, "version": int, "snapshot": str, "local": str, "rules": int}
+REFRESHED = "refreshed"  # in a state just loaded and normalized again, until `_out` reports it; never in the file
+
+
+def _lines_apart(a: str, b: str) -> int:
+    ops = difflib.SequenceMatcher(None, a.split("\n"), b.split("\n"), autojunk=False).get_opcodes()
+    return sum(max(i2 - i1, j2 - j1) for tag, i1, i2, j1, j2 in ops if tag != "equal")
 
 
 def save_state(md: Path, state: dict) -> None:
     # newline="\n" on every platform, so a Windows checkout does not rewrite a committed file with CRLF
+    state = {**{key: value for key, value in state.items() if key != REFRESHED}, "rules": RULES}
     state_path(md).write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
@@ -1844,6 +1902,21 @@ def _out(args, md: Path, state: dict | None = None) -> dict:
     out = {"command": args.command, "file": str(md), "dry_run": bool(args.dry_run)}
     if state and state.get("files"):
         out["files"] = [str(path) for path in group_paths(md, state)]
+    if state and (was := state.pop(REFRESHED, None)):
+        # A state file of older rules, normalized again by `load_state`: kept so at once, since a command that ends in
+        # a refusal or in sync saves nothing, and said only when a line came out other than it was stored.
+        if not args.dry_run:
+            try:
+                save_state(md, state)
+            except OSError:
+                pass  # a state file that cannot be written is refreshed again by the next command
+        if was["lines"]:
+            out["state_refreshed"] = was
+            out["warnings"] = [
+                f"{state_path(md).name} held both sides as older rules normalized them (rules {was['from']}, now "
+                f"{was['to']}); {'would normalize' if args.dry_run else 'normalized'} them again, {was['lines']} "
+                f"line{'s' if was['lines'] > 1 else ''} other than stored, so a line only the rules changed is "
+                f"not read as a change"]
     return out
 
 
@@ -1954,7 +2027,7 @@ def suggestions_held(args, out: dict, d, doc_id: str, verb: str) -> int | None:
         else:
             raise
         dropped = "; a whole replace drops any" if verb == "push" else ""
-        out["suggestions"], out["warnings"] = None, [UNCHECKED.format(reason) + dropped]
+        out["suggestions"], out["warnings"] = None, [*out.get("warnings", []), UNCHECKED.format(reason) + dropped]
         return None
     out["suggestions"] = held
     if not held:

@@ -14,7 +14,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from md2gdoc import (  # noqa: E402
-    EXIT_CONFLICT, EXIT_MOVED, EXIT_OK, FILE_MARK, FOOTER_LABEL, FOOTER_MARK, SCOPE_URL, Fallback, Marks,
+    EXIT_CONFLICT, EXIT_MOVED, EXIT_OK, FILE_MARK, FOOTER_LABEL, FOOTER_MARK, RULES, SCOPE_URL, Fallback, Marks,
     anchored_comments, carry_comments, config_dir, doc_view, error_object, inline, main, marks, merge3, normalize,
     pending_suggestions,
     _paragraphs, plan_edits, profile_dir, push_form, replay, split_footer, split_group, state_path, token_scope,
@@ -568,7 +568,7 @@ class Commands(_WithDoc):
         state = json.loads(state_path(self.md).read_text(encoding="utf-8"))
         text = self.md.read_text(encoding="utf-8")
         self.assertEqual((state["version"], state["snapshot"], state["local"]), (6, text, text))
-        self.assertEqual(sorted(state), ["doc_id", "footer", "link", "local", "snapshot", "version"])
+        self.assertEqual(sorted(state), ["doc_id", "footer", "link", "local", "rules", "snapshot", "version"])
 
     def test_help_covers_setup_files_and_exit_codes(self):
         out = io.StringIO()
@@ -722,6 +722,127 @@ class Sync(_WithDoc):
         self.assertIn("changed while syncing", err)
         self.assertNotIn("update", drive.calls)
         self.assertIn("- [x] T-001", self.md.read_text(encoding="utf-8"))  # written; the next sync pushes it
+
+
+class OldState(_WithDoc):
+    """A state file older rules wrote (PT-057): its two texts are normalized again when it is read, so a line the
+    rules changed since, and nobody else, is on neither side a change."""
+
+    TEXT = "# Plan\n\nBudget for R&D rises.\n\n- one\n- two\n"
+
+    def setUp(self):
+        super().setUp()
+        self.md.write_text(self.TEXT, encoding="utf-8")
+        self.run_cmd("init", str(self.md))
+        self.drive.calls.clear()
+
+    def state(self):
+        return json.loads(state_path(self.md).read_text(encoding="utf-8"))
+
+    def age(self, old="R&D", new="R\\&D", **more):
+        """The state file as a script before PT-054 left it: no rules number, the export's `\\&` kept."""
+        state = {k: v.replace(old, new) if k in ("local", "snapshot") else v for k, v in self.state().items()}
+        del state["rules"]
+        state_path(self.md).write_text(json.dumps({**state, **more}), encoding="utf-8")
+
+    def test_init_writes_the_rules_number(self):
+        self.assertEqual(self.state()["rules"], RULES)
+
+    def test_a_line_only_the_rules_changed_is_no_conflict(self):
+        self.age()
+        self.md.write_text(self.TEXT.replace("rises", "rises fast"), encoding="utf-8")
+        code, out, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_OK, err)  # without the refresh: both sides changed that line, a conflict
+        self.assertIn("held both sides as older rules normalized them (rules 0, now %d); normalized" % RULES, err)
+        self.assertIn("1 line other than stored", err)
+        self.assertNotIn("<<<<<<<", self.md.read_text(encoding="utf-8"))
+        self.assertIn("Budget for R&D rises fast.", self.drive.docs["doc-1"])
+        self.assertEqual(self.drive.calls.count("update"), 0)  # by edits: the Doc's side read as unchanged
+        state = self.state()
+        self.assertEqual((state["rules"], state["local"]), (RULES, self.TEXT.replace("rises", "rises fast")))
+        self.assertNotIn("refreshed", state)
+        _, _, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual(err, "")
+
+    def test_in_sync_and_status_keep_the_refreshed_state_and_say_so_once(self):
+        self.age()
+        code, out, err = self.run_cmd("status", str(self.md))
+        self.assertEqual(code, EXIT_OK)
+        self.assertIn("tasks.md: unchanged", out)
+        self.assertIn("unchanged (version", out)
+        self.assertIn("rules 0, now", err)
+        self.assertEqual((self.state()["rules"], self.state()["local"]), (RULES, self.TEXT))
+        self.assertEqual(self.run_cmd("status", str(self.md))[2], "")
+        self.age()
+        code, out, err = self.run_cmd("sync", str(self.md))
+        self.assertIn("in sync", out)
+        self.assertIn("rules 0, now", err)
+        self.assertEqual(self.state()["snapshot"], self.TEXT)
+
+    def test_a_dry_run_says_it_and_leaves_the_state_file(self):
+        self.age()
+        before = state_path(self.md).read_bytes()
+        for command in ("status", "sync", "push", "pull"):
+            code, out, err = self.run_cmd(command, str(self.md), "--dry-run")
+            self.assertEqual(code, EXIT_OK, command)
+            self.assertIn("would normalize them again, 1 line ", err, command)
+            self.assertEqual(state_path(self.md).read_bytes(), before, command)
+        code, out, _ = self.run_cmd("status", str(self.md), "--dry-run", "--json")
+        self.assertEqual(json.loads(out)["state_refreshed"], {"from": 0, "to": RULES, "lines": 1})
+
+    def test_an_old_state_the_rules_leave_as_it_is_takes_the_number_unsaid(self):
+        self.age("R&D", "R&D")
+        code, out, err = self.run_cmd("status", str(self.md), "--json")
+        self.assertNotIn("state_refreshed", json.loads(out))
+        self.assertEqual(self.state()["rules"], RULES)
+
+    def test_a_line_today_s_rules_wrote_is_not_normalized_twice(self):
+        text = self.TEXT + "\nUse a \\\\* b here.\n"  # normalized once `a \* b`, twice `a * b`
+        self.md.write_text(text, encoding="utf-8")
+        self.run_cmd("push", str(self.md))
+        self.age("R&D", "R&D")
+        for command, said in (("status", "tasks.md: unchanged"), ("push", "nothing to push"), ("sync", "in sync")):
+            code, out, err = self.run_cmd(command, str(self.md))
+            self.assertEqual((code, err), (EXIT_OK, ""), command)
+            self.assertIn(said, out)
+        self.assertIn("a \\* b", self.state()["local"])
+
+    def test_a_state_file_that_cannot_be_written_is_no_error(self):
+        self.age()
+        with patch("md2gdoc.save_state", side_effect=PermissionError("read-only")):
+            code, out, err = self.run_cmd("status", str(self.md))
+        self.assertEqual(code, EXIT_OK)
+        self.assertIn("rules 0, now", err)
+
+    def test_the_warning_stands_beside_the_one_for_suggestions(self):
+        self.age()
+        self.drive.docs_api_enabled = False
+        _, _, err = self.run_cmd("sync", str(self.md))
+        self.assertIn("rules 0, now", err)
+        self.assertIn("was not checked for pending suggestions", err)
+
+    def test_a_state_file_of_newer_rules_is_refused(self):
+        state_path(self.md).write_text(json.dumps({**self.state(), "rules": RULES + 1}), encoding="utf-8")
+        for command in ("status", "sync", "push", "pull"):
+            with self.assertRaises(SystemExit) as e:
+                self.run_cmd(command, str(self.md))
+            self.assertIn("written by a newer md2gdoc (rules %d; this one has %d)" % (RULES + 1, RULES),
+                          str(e.exception))
+        self.assertEqual(self.drive.calls, [])
+
+    def test_a_state_file_that_is_not_one_is_refused(self):
+        whole = self.state()
+        for text, said in (("{\"doc_id\": \"doc-1\", ", "is not JSON"), ("[]", "no doc_id, link"),
+                           (json.dumps({k: v for k, v in whole.items() if k != "snapshot"}), "(no snapshot of"),
+                           (json.dumps({**whole, "local": None}), "(no local of"),
+                           (json.dumps({**whole, "rules": "1"}), "(no rules of"),
+                           (json.dumps({**whole, "rules": -3}), "(no rules of")):
+            state_path(self.md).write_text(text, encoding="utf-8")
+            with self.assertRaises(SystemExit) as e:
+                self.run_cmd("sync", str(self.md))
+            self.assertIn(said, str(e.exception))
+            self.assertIn("restore it from git", str(e.exception))
+        self.assertEqual(self.drive.calls, [])
 
 
 class FileSide(_WithDoc):
