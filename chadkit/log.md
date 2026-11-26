@@ -579,3 +579,30 @@
 - Related: PT-054
 - Tags: #qa-gate
 
+### PLR-20261125-03 t_qa [PLR-20261125-01,PG-01,PT-052,PT-055] QA gate, PT-055 edits past a table: the sealed block, and an added paragraph the first build lost
+
+- Date: 2026-11-25
+- Summary: 22 confirmed, 2 refuted, 1 declined; two dispatches, never seeing each other: qa-gate-reviewer as judge and reviewer on claude-fable-5-2, correctness, 133030 tokens, and docs-gate-reviewer as reviewer on claude-opus-5-5, documentation, 145040 tokens; full, README.md and docs/features.md being gate paths and the diff past the full line; gate user-ck@25f3549; focus correctness and documentation; docs-gate user-ck@25f3549; session 43d03d48-579b-4b59-a9b9-6542705f04c5; no class bar applied. Judge on the double loop: the right thing as scoped, blocks sealed and never written, and not built right as dispatched. Correctness findings: high, a paragraph added after a block was placed one line off the block for the plan while the list rewrite below it still read the first placement, so the paragraph never reached the Doc and the push reported edits; fixed by placing every changed stretch once, before anything reads the opcodes, with an end-to-end test of both reproductions, and the reviewer 144000 generated edits rerun: no request in or across a block, no block-only mismatch left. Refuted by probe 3 on a real Doc: a one-line code block does hold a line break, the push form giving it a second line, so it is a block on both sides. A line glued under a table or quote was planned as a paragraph where a reader takes it into the block: now layout. A last line reading as a link definition was set aside: now only the export image definition. Tests added for the Doc that ends with a table, and the range check now counts an insertion at a block start. Declined, Approve 1 of the report: 79 generated edits with no block in them, the same at HEAD and in the test double only, several lines added before the first paragraph taking the wrong style. Documentation findings, applied: a footnote now reports mapping, not structure, and --replace does not end it; a block right after a heading was unmeasured, now probe 4, which also removes an item beside a block; the blank line beside a block is no paragraph next to a heading; the refusals at a block edge were missing from the row, the README and the term; the mapping bullet in design.md lacked three exceptions; the fixture masking misdescribed; the term defined in five places; history told as state; the tenth push and the converter diff of the replace missing from the work file; two pointers to the live run above. Refuted: a loose list still reports structure, its blank lines no blocks in the text. Verdict, judged by claude-fable-5-2 on the diff as dispatched: Verification 55 (174 tests passed while the high finding stood; after the fixes 177 pass, gate-checks.sh passed, the live run of 17 pushes and four probes on real Docs); Validation, task intent 80 (edits past an unchanged block and the edits-only file delivered, PLR-20261125-01); Validation, goals PG-01 60 (a file change did not reach the Doc and the push said edits, fixed before the commit); Consistency 85 (probe, fixture and live run as PT-052, failing closed elsewhere); Score 67
+- Related: PT-055
+- Tags: #qa-gate
+
+### PLR-20261125-04 t_feedback [PT-055,PLR-20261125-03] Chad ok to a task: lines added before the first paragraph take the wrong style
+
+- Date: 2026-11-25
+- Source: Chad
+- Summary: Chad, 2026-11-25, ok to Approve 1 of the PT-055 report. The PT-055 gate (PLR-20261125-03) ran generated edits through the edit path and found 79 where the Doc did not end as the text sent, none with a block in it and the same at the commit before: several lines added before the first paragraph take the wrong style, as old Para 1., a heading, Para 1. made Para 1. edited, the heading renamed, Para 1. The evidence is the test double only, so the task opens with a probe on a real Doc.
+- Related: PT-055
+
+### PLR-20261125-05 t_feedback [PT-035] Chad ok to a task: no conflict where the two sides differ only by leading indent
+
+- Date: 2026-11-25
+- Source: Chad
+- Summary: Chad, 2026-11-25, after a sync of an smb-reports file stopped on a conflict and he asked why. The state file was from 2026-10-29 and held the line indented by two with an escaped plus on both sides; the Doc now reads indented with the plus bare, the escape dropped since PT-035, and the file held the line with no indent and no escape, so both sides had changed and differed by two leading spaces: a conflict by the rule, no real disagreement. Indented by two is the form the converter gives a continuation line (fixture 15), which the replay already pairs with its other form. Ok to a task: the merge takes the file line where the two sides differ only by leading indent.
+
+### PLR-20261126-01 t_feedback [PT-057] Chad: the indent conflict is one case of old state files; PT-057 becomes the generic fix
+
+- Date: 2026-11-26
+- Source: Chad
+- Summary: Chad, 2026-11-26, asked whether PT-057 was the right way, the problem being bigger than one case, and whether stale, old or corrupted state files can be caught in general. Checked on the smb-reports file that raised it: its state file of 2026-10-29 holds both sides as the normalizer of that day wrote them, so each later rule reads the Doc as changed; the two sides rebuilt from the conflicted file and merged against the state as stored gave 2 conflicts, against the stored state passed through the current normalizer first 0, and normalizing the stored text twice gave the same as once. The Doc side was rebuilt from the file, not read from Google again. Ok to replace PT-057: on load the stored local and snapshot are normalized again by the current rules, and the state file carries a rules number so status can say a state file was refreshed. The indent-only rule is dropped as not needed. Not covered: a rule that discards what an older one kept, to be tried on the fixture exports, and a corrupted state file, for which a check is possible and none has been seen.
+- Related: PT-057
+

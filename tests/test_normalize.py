@@ -71,6 +71,20 @@ class HtmlComment(unittest.TestCase):
         self.assertEqual(normalize(fixture("15-html-comment.out.md"), src), expected)
 
 
+class SealedBlocks(unittest.TestCase):
+    """Fixture 19 (PT-055): a table, a code block, a quote, a rule and an image among paragraphs and lists; the pair
+    behind `19-sealed-blocks.doc.json`, the edit path's test bed for a Doc that holds them."""
+
+    def test_the_pair_round_trips_but_for_the_image(self):
+        src = fixture("19-sealed-blocks.src.md")
+        self.assertEqual(push_form(src), fixture("19-sealed-blocks.in.md"))
+        kept = normalize(fixture("19-sealed-blocks.out.md"), src)
+        image = next(line for line in src.split("\n") if line.startswith("![alt]("))
+        body, _, definition = kept.partition("\n[image1]: <data:image/png;base64,")
+        self.assertEqual(body, src.replace(image, "![alt][image1]"))  # the image's data moves to a definition
+        self.assertTrue(definition.endswith(">\n"))
+
+
 class ExportEscapes(unittest.TestCase):
     """Fixture 16 (PT-035): the export escapes a literal `+` or `~` in prose, each tilde of a literal `~~~` and a `)`
     after digits before a space, and consumes the file's own `\(`, `\)`, `\+`, `\~`; the normalizer drops them all,

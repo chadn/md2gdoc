@@ -1,0 +1,11 @@
+Installed 25 packages in 49ms
+push form: 'Before.\n\n`x = 1`  \n&nbsp;\n\nAfter.\n'
+para 'Before.\n'
+para '\n'
+para 'x = 1\x0b \n'
+para '\n'
+para 'After.\n'
+export: 'Before.\n\n```\nx = 1\n```\n\nAfter.\n'
+blocks: Doc 1 text 1
+plan: [{'insertText': {'location': {'index': 24}, 'text': ', edited'}}, {'updateTextStyle': {'range': {'startIndex': 19, 'endIndex': 33}, 'textStyle': {}, 'fields': 'bold,italic,strikethrough,underline,weightedFontFamily,foregroundColor,backgroundColor,link'}}]
+Doc trashed

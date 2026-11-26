@@ -260,7 +260,8 @@ how far the current state has got; where the two differ, the end state wins and 
 
 - The *write path* (PT-009): `write_doc` reads the document JSON and `plan_edits` maps its paragraphs to the lines
   of the Doc's normalized export, one to one, an empty paragraph to a blank line except the blank the export writes
-  on each side of a heading, which no paragraph holds; every pair must agree on kind, level and plain text, else
+  on each side of a heading, which no paragraph holds, an image's definition after the last line, set aside, and
+  the empty paragraph after a table that ends the Doc; every pair must agree on kind, level and plain text, else
   the whole replace. The lines are then diffed against the file's and each hunk becomes requests, the hunks taken
   from the end of the Doc backwards so no index moves under a later one: a changed line is the smallest text change
   inside its paragraph (so a comment on an untouched word stays), then the paragraph's style or bullet fixed, then
@@ -276,7 +277,12 @@ how far the current state has got; where the two differ, the end state wins and 
   where the paragraph on each side is unchanged and the new list is one a preset makes
   ([features.md](features.md), "Which push writes what"); deleted lines go in one range, the
   last through the newline
-  before it. A file whose state says `edits_only` takes the whole replace only in a run given `--replace`: `write_doc`
+  before it. A table, and a paragraph the mapping refuses, code, a quote, a rule, an image, is a sealed block:
+  it holds one place in the list of paragraphs against one run of such lines in the text, no request is planned
+  inside it or against its edge, a change the diff could place either side of a blank line goes on the side away
+  from the block, the two sides must count as many blocks, and a block whose lines differ is the whole replace (PT-055,
+  [probe 1](../chadkit/work/PT-055/probe-1-blocks.out.txt)). A file whose state says `edits_only` takes the
+  whole replace only in a run given `--replace`: `write_doc`
   raises and the
   command refuses, exit 3 (PT-052), because a heading's id, and so its link, survives every edit and no replace
   ([probe 1](../chadkit/work/PT-052/probe-1-headings-nesting.out.txt)). The batch carries `requiredRevisionId`

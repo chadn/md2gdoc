@@ -80,13 +80,15 @@ A conflict, the same line changed differently on both sides, is written to the f
 is resolved.
 
 A push edits the changed lines in place, so comments and formatting elsewhere in the Doc stay, and every heading
-keeps its link. A diff that ticks a box or changes the nesting of a `-` list, and every push of a Doc that holds a
-table, code, an image or a rule, replaces the whole Doc instead: the comments are written again at their text, by you,
+keeps its link. A diff that ticks a box, changes the nesting of a `-` list, or changes, adds or removes a table, code, a
+quote, an image or a rule replaces the whole Doc instead: the comments are written again at their text, by you,
 each naming its author,
 and every heading gets a new link ([docs/features.md](docs/features.md), "Which push writes what", says which diffs
 take the whole replace, why, and what to write instead). `push --edits-only`, remembered for the file, refuses such
-a push and leaves the Doc as it is; `--replace` allows it once. A file whose Doc holds a table or code cannot be
-edits-only, every push of it being refused. `pull`, `push`, `sync` and `init --doc` stop while
+a push and leaves the Doc as it is; `--replace` allows it once. A table or code block left as it is does not
+get in the way: the lines around it are still edited in place, a paragraph added or removed right against it
+aside; a file with a footnote or an HTML block is replaced at every push. `pull`, `push`, `sync` and `init --doc` stop
+while
 the Doc
 holds a pending suggestion, since the export cannot tell one from the text and a whole replace would drop it; accept or
 reject it in the Doc first. Without the Docs API the Doc goes unchecked, with a warning, and a push replaces it over any

@@ -41,12 +41,37 @@ class FakeHttpError(Exception):
 class FakeDoc:
     """A Doc as paragraphs of (prefix, markdown text): the prefix is what the export writes before the text, `# `,
     `- [ ] `, `    - `, or nothing. Indexes count as the Docs API does: the body starts at 1, a paragraph is its
-    plain text plus a newline. `updateTextStyle` is ignored, so a paragraph keeps the inline markup it had."""
+    plain text plus a newline. `updateTextStyle` is ignored, so a paragraph keeps the inline markup it had. A table,
+    a fenced block, a quote and a rule are each one paragraph of prefix `BLOCK` holding the lines as written, which
+    `documents.get` shows with line breaks inside, so the mapping refuses to read it (PT-055; a real table is its
+    own element, fixture 19's); a request that touches one fails the test."""
+
+    BLOCK = "\0"
 
     def __init__(self, markdown: str):
-        lines = markdown.rstrip("\n").split("\n")
-        self.paras = [list(_PREFIX.match(line).groups("")) for i, line in enumerate(lines) if line.strip() or not (
+        lines: list[str] = []
+        fence = False
+        for line in markdown.rstrip("\n").split("\n"):
+            sealed = fence or line.startswith(("|", ">", "```", "---"))
+            if line.startswith("```"):
+                fence = not fence
+            if sealed and lines and lines[-1].startswith(self.BLOCK):
+                lines[-1] += "\n" + line
+            else:
+                lines.append(self.BLOCK + line if sealed else line)
+        self.paras = [[self.BLOCK, line[1:]] if line.startswith(self.BLOCK) else list(_PREFIX.match(line).groups(""))
+                      for i, line in enumerate(lines) if line.strip() or not (
             (i and lines[i - 1].startswith("#")) or (i + 1 < len(lines) and lines[i + 1].startswith("#")))]
+
+    def text(self, n: int) -> str:
+        """Paragraph `n` as `documents.get` holds it, without its newline."""
+        prefix, md = self.paras[n]
+        return "\u000b" + md.replace("\n", "\u000b") if prefix == self.BLOCK else self.plain(md)
+
+    def untouched(self, ns) -> None:
+        for n in ns:
+            if self.paras[n][0] == self.BLOCK:
+                raise AssertionError(f"a request touches the sealed block {self.paras[n][1]!r}")
 
     @staticmethod
     def plain(md: str) -> str:
@@ -67,8 +92,8 @@ class FakeDoc:
     def locate(self, index: int) -> tuple[int, int]:
         """(paragraph number, plain offset) of a Docs index; the offset equal to the text's length is its newline."""
         at = 1
-        for n, (_, md) in enumerate(self.paras):
-            size = len(self.plain(md)) + 1
+        for n in range(len(self.paras)):
+            size = len(self.text(n)) + 1
             if index < at + size:
                 return n, index - at
             at += size
@@ -84,19 +109,19 @@ class FakeDoc:
         for prefix, md in self.paras:
             if out and (prefix.startswith("#") or out[-1].startswith("#")) and out[-1] != "":
                 out.append("")
-            out.append(prefix + md)
+            out.append(md if prefix == self.BLOCK else prefix + md)
         return "\n".join(out) + "\n"
 
     def json(self) -> dict:
         content = [{"startIndex": 0, "endIndex": 1, "sectionBreak": {}}]
         at = 1
-        for prefix, md in self.paras:
-            plain = self.plain(md) + "\n"
+        for n, (prefix, md) in enumerate(self.paras):
+            plain = self.text(n) + "\n"
             p: dict = {"elements": [{"startIndex": at, "endIndex": at + len(plain),
                                      "textRun": {"content": plain, "textStyle": {}}}],
                        "paragraphStyle": {"namedStyleType": f"HEADING_{len(prefix) - 1}" if prefix.startswith("#")
                                           else "NORMAL_TEXT"}}
-            if prefix and not prefix.startswith("#"):
+            if prefix and not prefix.startswith(("#", self.BLOCK)):
                 kind = "box" if "[" in prefix else "ordered" if prefix.lstrip()[0].isdigit() else "bullet"
                 p["bullet"] = {"listId": f"kix.{kind}", "nestingLevel": (len(prefix) - len(prefix.lstrip())) // 4}
                 if not p["bullet"]["nestingLevel"]:
@@ -112,6 +137,7 @@ class FakeDoc:
         kind, body = next(iter(req.items()))
         if kind == "insertText":
             n, o = self.locate(body["location"]["index"])
+            self.untouched([n])
             prefix, md = self.paras[n]
             i = self.md_offset(md, o)
             parts = body["text"].split("\n")
@@ -125,12 +151,14 @@ class FakeDoc:
             n1, o1 = self.locate(body["range"]["startIndex"])
             n2, o2 = self.locate(body["range"]["endIndex"])
             md1, md2 = self.paras[n1][1], self.paras[n2][1]
+            self.untouched(range(n1, n2 + (o2 > 0)))
             if o1 == o2 == 0:  # whole paragraphs: the one after them keeps its own style (PT-052's live run, 4)
                 del self.paras[n1:n2]
                 return
             self.paras[n1][1] = md1[:self.md_offset(md1, o1)] + md2[self.md_offset(md2, o2):]
             del self.paras[n1 + 1:n2 + 1]
         elif kind == "updateParagraphStyle":
+            self.untouched(self.spanned(body["range"]))
             named = body["paragraphStyle"].get("namedStyleType")
             for n in self.spanned(body["range"]) if named else ():  # an indent reset changes nothing here
                 prefix = self.paras[n][0]
@@ -138,9 +166,11 @@ class FakeDoc:
                     "" if prefix.startswith("#") else prefix)
         elif kind == "deleteParagraphBullets":
             n, _ = self.locate(body["range"]["startIndex"])
+            self.untouched([n])
             if not self.paras[n][0].startswith("#"):
                 self.paras[n][0] = ""
         elif kind == "createParagraphBullets":  # over every paragraph of the range, a leading tab a level
+            self.untouched(self.spanned(body["range"]))
             for n in self.spanned(body["range"]):
                 md = self.paras[n][1]
                 text = md.lstrip("\t")
@@ -1834,6 +1864,103 @@ class Plan(unittest.TestCase):
         self.assertEqual(e.exception.args, ("list",))
 
 
+class Blocks(unittest.TestCase):
+    """`plan_edits` against the `documents.get` of fixture 19's Doc, which holds two tables, a code block, a quote,
+    a rule and an image (PT-055): edits beside a sealed block, and what stays a whole replace."""
+
+    def setUp(self):
+        self.doc = json.loads((FIXTURES / "19-sealed-blocks.doc.json").read_text(encoding="utf-8"))
+        self.old = normalize((FIXTURES / "19-sealed-blocks.out.md").read_text(encoding="utf-8"),
+                             (FIXTURES / "19-sealed-blocks.src.md").read_text(encoding="utf-8"))
+        self.blocks = [(p.start, p.end) for p in _paragraphs(self.doc) if p.kind == "block"]
+
+    def plan(self, old, new):
+        self.assertIn(old, self.old)
+        return plan_edits(self.doc, self.old, self.old.replace(old, new))
+
+    def ranges(self, reqs):
+        """What each stretch deletes and where it inserts; the style requests after them count the new text."""
+        for req in reqs:
+            kind, body = next(iter(req.items()))
+            if kind == "deleteContentRange":
+                yield body["range"]["startIndex"], body["range"]["endIndex"]
+            elif kind == "insertText":  # one past, so that an insertion at a block's start index counts as in it
+                yield body["location"]["index"], body["location"]["index"] + 1
+
+    def test_the_doc_maps_with_six_sealed_blocks(self):
+        self.assertEqual(len(self.blocks), 6)  # two tables, the code, the quote, the rule, the image
+        self.assertEqual(sum("table" in el for el in self.doc["body"]["content"]), 2)
+        self.assertEqual(plan_edits(self.doc, self.old, self.old), [])
+
+    def test_edits_beside_a_block_stay_outside_it(self):
+        for old, new in (("Para before the table.", "Para before the table, edited."),
+                         ("Para after the table.", "Para after it."),
+                         ("- item two\n", "- item two\n- item three\n"),
+                         ("Para before the table.\n", "Para before the table.\n\nA new paragraph.\n"),
+                         ("## Beta", "### Beta renamed"),
+                         ("box after a table", "box after the table"),
+                         ("2. two", "    1. two"),  # the list rewrite, a blank paragraph between it and the table
+                         ("Last.", "Last one.\n\nThe very last."),
+                         ("- item one\n- item two\n", "- item one\n"),  # an item removed, a blank line then the code
+                         # at a block's edge the diff may place the change either way; it is placed off the block
+                         ("| 1 | 2 |\n\n", "| 1 | 2 |\n\nRight after the table.\n\n"),
+                         ("item two\n\n", "item two\n\nRight before the code.\n\n"),
+                         ("\nPara after the table.\n", "")):
+            reqs = self.plan(old, new)
+            self.assertTrue(reqs, old)
+            for start, end in self.ranges(reqs):
+                for a, b in self.blocks:  # no request reaches into a block or deletes across one
+                    self.assertTrue(end <= a or start >= b, (old, start, end, a, b))
+
+    def test_a_block_changed_added_or_removed_and_a_paragraph_removed_at_its_edge_fall_back(self):
+        for why, old, new in (("structure", "| 1 | 2 |", "| 1 | 3 |"),
+                              ("structure", "x = 1", "x = 2"),
+                              ("structure", "> a quote line", "> another quote line"),
+                              ("structure", "Last.", "Last.\n\n| z |\n| --- |\n| 9 |"),
+                              ("structure", "iVBOR", "iVBOX"),               # the image's data, in its definition
+                              ("structure", "\n---\n", "\n"),                # the rule removed
+                              ("structure", "Para after the quote.\n\n", ""),   # all there is between two blocks
+                              ("structure", "Para before the table.\n\n", ""),  # a heading left against the table
+                              ("blank", "| c |\n| --- |\n| 3 |\n\n", "")):   # a table removed from between two lists
+            with self.assertRaises(Fallback, msg=old) as e:
+                self.plan(old, new)
+            self.assertEqual(e.exception.args, (why,), old)
+
+    def test_a_line_glued_under_a_block_and_a_last_line_that_reads_as_a_definition(self):
+        with self.assertRaises(Fallback) as e:  # with no blank between, a reader takes the line into the quote
+            self.plan("> its second line\n\nPara after the quote.", "> its second line\nPara after the quote.")
+        self.assertEqual(e.exception.args, ("layout",))
+        # only the export's own image definition is set aside; a person's `[word]: text` is a line like any other
+        reqs = self.plan("Last.", "Last.\n\n[word]: text")
+        self.assertEqual([r["insertText"]["text"] for r in reqs if "insertText" in r], ["\n[word]: text", "\n"])
+
+    def test_a_doc_that_ends_with_a_table_maps_past_the_empty_paragraph_after_it(self):
+        doc = json.loads(json.dumps(self.doc))
+        content = doc["body"]["content"]
+        table = json.loads(json.dumps(next(el for el in content if "table" in el)))
+        size, at = table["endIndex"] - table["startIndex"], content[-1]["endIndex"]
+        table["startIndex"], table["endIndex"] = at + 1, at + 1 + size
+        for start in (at, at + 1 + size):  # an empty paragraph before the table, as after any paragraph, and after
+            content.append({"startIndex": start, "endIndex": start + 1, "paragraph": {
+                "elements": [{"textRun": {"content": "\n"}}], "paragraphStyle": {"namedStyleType": "NORMAL_TEXT"}}})
+        content.insert(-1, table)
+        old, defs = self.old.split("\n[image1]: ")
+        old = old + "\n| a | b |\n| --- | --- |\n| 1 | 2 |\n\n[image1]: " + defs
+        reqs = plan_edits(doc, old, old.replace("Para after the table.", "Para after it."))
+        self.assertEqual([next(iter(r)) for r in reqs], ["deleteContentRange", "insertText", "updateTextStyle"])
+        with self.assertRaises(Fallback):  # nothing is added after the table that ends the Doc
+            plan_edits(doc, old, old.replace("| 1 | 2 |\n\n[image1]", "| 1 | 2 |\n\nThe end.\n\n[image1]"))
+
+    def test_a_block_only_the_doc_shows_is_structure_as_before(self):
+        doc = json.loads(json.dumps(self.doc))  # a line break typed inside a paragraph: plain lines to the export
+        runs = (el["paragraph"]["elements"][0].get("textRun", {}) for el in doc["body"]["content"] if "paragraph" in el)
+        run = next(r for r in runs if r.get("content") == "Last.\n")
+        run["content"] = "La\u000bst.\n"
+        with self.assertRaises(Fallback) as e:
+            plan_edits(doc, self.old, self.old.replace("Para after the table.", "Para after it."))
+        self.assertEqual(e.exception.args, ("structure",))
+
+
 class Suggestions(unittest.TestCase):
     """`pending_suggestions` over the shapes a `documents.get` uses for a suggestion."""
 
@@ -2014,6 +2141,53 @@ class Writes(_WithDoc):
         self.assertEqual((code, obj["write"], obj["converter_diff"]), (EXIT_OK, "edits", ""), obj)
         self.assertIn("* one changed\n    * kid one\n* sub\n    * kid two\n* two\n    * child\n",
                       self.drive.docs["doc-1"])
+
+    def test_edits_beside_a_table_and_a_rule_leave_them_alone_and_a_changed_table_is_a_replace(self):
+        table = "| a | b |\n| --- | --- |\n| 1 | 2 |\n"
+        self.edit_local("word.\n", "word.\n\n" + table + "\nAfter the table.\n\n---\n\nThe end.\n")
+        code, obj = self.pushed()  # the table and the rule arrive by a whole replace
+        self.assertEqual((code, obj["write"], obj["why"]), (EXIT_OK, "replace", "structure"), obj)
+        self.run_cmd("push", str(self.md), "--edits-only", "--json")
+        # FakeDoc fails the test on any request that touches a sealed block
+        for old, new in (("word.\n", "word, edited.\n"),                      # the paragraph before the table
+                         ("After the table.", "After it."),                 # between the table and the rule
+                         ("- [ ] T-001", "- [ ] T-001 reworded"),               # far from both
+                         ("edited.\n", "edited.\n\nOne more paragraph.\n"),     # added before the table's blank line
+                         ("The end.\n", "The end.\n\nAnd after it.\n"),         # added at the end, past the rule
+                         ("\nOne more paragraph.\n", "")):                      # and removed again
+            self.edit_local(old, new)
+            code, obj = self.pushed()
+            self.assertEqual((code, obj.get("write"), obj.get("converter_diff")), (EXIT_OK, "edits", ""), (old, obj))
+            self.assertIn(table + "\nAfter", self.drive.docs["doc-1"])
+            self.assertIn("\n---\n", self.drive.docs["doc-1"])
+        self.assertEqual(normalize(self.drive.docs["doc-1"]), self.md.read_text(encoding="utf-8"))
+        for old, new in (("| 1 | 2 |", "| 1 | 3 |"),                 # a cell changed
+                         (table + "\n", ""),                          # the table removed
+                         ("\n---\n", "\n---\n\n> a quote\n"),          # a block added
+                         ("After it.\n\n", "")):                 # the one paragraph between two blocks removed
+            text = self.md.read_text(encoding="utf-8")
+            self.edit_local(old, new)
+            code, obj = self.pushed()
+            self.assertEqual((code, obj["reason"]), (EXIT_MOVED, "refused_replace"), (old, obj))
+            self.assertIn(obj["why"], ("structure", "blank", "layout"), (old, obj))
+            self.md.write_text(text, encoding="utf-8")
+        self.edit_local("| 1 | 2 |", "| 1 | 3 |")
+        code, out, _ = self.run_cmd("push", str(self.md), "--replace", "--json")
+        self.assertEqual((code, json.loads(out)["write"]), (EXIT_OK, "replace"))
+        self.assertIn("| 1 | 3 |", self.drive.docs["doc-1"])
+
+    def test_a_paragraph_added_after_a_table_with_a_list_rewrite_below_it_is_not_dropped(self):
+        """PT-055's gate: the added paragraph was placed off the block, then lost to the list rewrite beside it, the
+        push reporting edits. Either both reach the Doc or the push is a whole replace."""
+        table = "| a |\n| --- |\n| 1 |\n"
+        self.md.write_text(table + "\n* one\n* two\n* three\n\nZ.\n", encoding="utf-8")
+        self.run_cmd("push", str(self.md), "--json")
+        for new in (table + "\nNew para.\n\n* one\n* two\n    * three\n\nZ.\n",
+                    table + "\n1. two\n\nPara.\n\n* one\n* two\n    * three\n\nZ.\n"):
+            self.md.write_text(new, encoding="utf-8")
+            code, obj = self.pushed()
+            self.assertEqual((code, obj["converter_diff"]), (EXIT_OK, ""), obj)
+            self.assertEqual(normalize(self.drive.docs["doc-1"]), new)
 
     def test_a_resolved_line_is_an_open_box_to_the_edit_path(self):
         # the push that resolves a task: the Doc keeps its open box, the file its [-] (PT-036)

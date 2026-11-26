@@ -737,6 +737,14 @@ class Line:
             self.kind = "other"
         self.body = body
 
+    @classmethod
+    def block(cls, text: str) -> "Line":
+        """The lines of one *sealed block*, a table, code, a quote, a rule or an image, as one line the edit path
+        only compares: kind `block`, its text the lines joined."""
+        line = cls("")
+        line.text, line.kind, line.body = text, "block", text
+        return line
+
     def rendered(self) -> tuple[str, list[tuple[int, int, dict]]]:
         return inline(self.body)
 
@@ -781,14 +789,40 @@ class Para:
         return "item" if self.list else "heading" if self.heading else "para" if self.plain else "blank"
 
 
+class Block(Para):
+    """A *sealed block* of the Doc: one or more body elements in a row the mapping does not read, a table or a
+    paragraph `Para` refuses (code and a quote's line breaks, a rule, an image). It holds a place in the list and
+    its indexes; no request is ever planned inside it or against its edges (PT-055)."""
+
+    def __init__(self, el: dict):
+        self.start, self.end = el["startIndex"], el["endIndex"]
+        self.plain, self.heading, self.list, self.level, self.line = "", 0, "", 0, None
+
+    @property
+    def kind(self) -> str:
+        return "block"
+
+
 def _paragraphs(doc: dict) -> list[Para]:
-    """The body's paragraphs in order, an empty one a blank line; a table or a second section is a Fallback."""
+    """The body's paragraphs in order, an empty one a blank line; a table, and a paragraph the mapping does not read,
+    is a `Block`, those side by side one; a second section or a table of contents is a Fallback."""
     out: list[Para] = []
     for i, el in enumerate(doc["body"]["content"]):
+        if "sectionBreak" in el and not i:
+            continue
+        para = None
         if "paragraph" in el:
-            out.append(Para(el, doc.get("lists", {})))
-        elif "sectionBreak" not in el or i:
+            try:
+                para = Para(el, doc.get("lists", {}))
+            except Fallback as e:
+                if e.args[0] != "structure":
+                    raise
+        elif "table" not in el:
             raise Fallback("structure")
+        if para is None and out and out[-1].kind == "block":
+            out[-1].end = el["endIndex"]
+            continue
+        out.append(para or Block(el))
     return out
 
 
@@ -797,18 +831,32 @@ def _lines(text: str) -> list[Line]:
     side of a heading, which no paragraph holds. Checked for a layout the edit path can place: two prose lines in a
     row would be one paragraph, a blank between list items makes the list loose, two kinds of list side by side are
     unmeasured."""
-    lines = [Line(raw) for raw in text.rstrip("\n").split("\n")]
+    lines: list[Line] = []
+    raws = text.rstrip("\n").split("\n")
+    i = 0
+    while i < len(raws):  # a fence takes its lines to the closing one, whatever they look like
+        line, j = Line(raws[i]), i + 1
+        if m := _FENCE.match(raws[i]):
+            while j < len(raws) and not ((n := _FENCE.match(raws[j])) and n.group(1)[0] == m.group(1)[0]
+                                         and len(n.group(1)) >= len(m.group(1)) and not n.group(2).strip()):
+                j += 1
+            j = min(j + 1, len(raws))
+        if line.kind != "other":
+            lines.append(line)
+        elif lines and lines[-1].kind == "block":
+            lines[-1] = Line.block(lines[-1].text + "\n" + "\n".join(raws[i:j]))
+        else:
+            lines.append(Line.block("\n".join(raws[i:j])))
+        i = j
     out: list[Line] = []
     for i, line in enumerate(lines):
-        if line.kind == "other":
-            raise Fallback("structure")
         if line.kind == "blank" and ((i and lines[i - 1].kind == "heading")
                                      or (i + 1 < len(lines) and lines[i + 1].kind == "heading")):
             continue
         out.append(line)
     for prev, line in zip(out, out[1:]):
-        if line.kind == "para" and prev.kind in ("para", "item"):
-            raise Fallback("layout")
+        if line.kind == "para" and prev.kind in ("para", "item", "block"):
+            raise Fallback("layout")  # under a table or a quote with no blank, a reader takes the line into it
         if line.kind == "item" and prev.kind == "item" and prev.list != line.list and line.level == prev.level:
             raise Fallback("layout")
     for a, b, c in zip(out, out[1:], out[2:]):
@@ -817,8 +865,91 @@ def _lines(text: str) -> list[Line]:
     return out
 
 
+_DEFINITION = re.compile(r"^\[image\d+\]: <")  # as the export writes an image's data, and nothing a person does
+
+
+def _definitions(text: str) -> tuple[str, str]:
+    """The text without the link reference definitions that end it, and those lines: the export writes an image's
+    data there, after everything, and no paragraph of the Doc holds it."""
+    lines = text.rstrip("\n").split("\n")
+    n = len(lines)
+    while n and (_DEFINITION.match(lines[n - 1]) or (lines[n - 1] == "" and n < len(lines))):
+        n -= 1
+    return "\n".join(lines[:n]) + "\n", "\n".join(lines[n:])
+
+
+def _blocks(text: str) -> int:
+    """How many sealed blocks the text holds, read as `_lines` reads them but with no layout refused."""
+    count, fence, inside = 0, None, False
+    for raw in text.rstrip("\n").split("\n"):
+        m = _FENCE.match(raw)
+        if fence is not None:
+            if m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence) and not m.group(2).strip():
+                fence = None
+            continue
+        if m:
+            fence = m.group(1)
+        other = Line(raw).kind == "other"
+        count += other and not inside
+        inside = other
+    return count
+
+
+def _slide(paras: list[Para], old: list[Line], new: list[Line], i1: int, i2: int, j1: int, j2: int) -> tuple:
+    """The same change placed one line away from a sealed block where the diff could have put it either way: lines
+    removed that end at a block, or lines added that start at one, with a blank line at each end of the stretch,
+    as a paragraph and its blank line are. The text that results is the same; the request no longer meets the block."""
+    if j1 == j2 and i2 < len(paras) and paras[i2].kind == "block":  # removed, up to a block: take the blank before
+        if i1 and paras[i1 - 1].kind != "block" and old[i1 - 1].text == old[i2 - 1].text:
+            i1, i2, j1, j2 = i1 - 1, i2 - 1, j1 - 1, j2 - 1
+    elif j1 == j2 and i1 and paras[i1 - 1].kind == "block":  # removed, from a block on: take the blank after
+        if i2 < len(old) and paras[i2].kind != "block" and old[i1].text == old[i2].text:
+            i1, i2, j1, j2 = i1 + 1, i2 + 1, j1 + 1, j2 + 1
+    elif i1 == i2 and i1 and paras[i1 - 1].kind == "block":  # added right after a block: after the blank instead
+        if i1 < len(old) and paras[i1].kind != "block" and new[j1].text == old[i1].text:
+            i1, i2, j1, j2 = i1 + 1, i2 + 1, j1 + 1, j2 + 1
+    return i1, i2, j1, j2
+
+
+def _slid(paras: list[Para], old: list[Line], new: list[Line], ops: list[tuple]) -> list[tuple]:
+    """The diff's opcodes with each changed stretch placed by `_slide`, and the equal stretches between them drawn
+    again, so everything that reads the opcodes afterwards, the list rewrite's unchanged neighbours among it, sees
+    the one placement."""
+    out: list[tuple] = []
+    pi = pj = 0
+    for tag, *span in ops:
+        if tag == "equal":
+            continue
+        i1, i2, j1, j2 = _slide(paras, old, new, *span)
+        if i1 > pi:
+            out.append(("equal", pi, i1, pj, j1))
+        out.append((tag, i1, i2, j1, j2))
+        pi, pj = i2, j2
+    if pi < len(old):
+        out.append(("equal", pi, len(old), pj, len(new)))
+    return out
+
+
+def _clear_of_blocks(paras: list[Para], old: list[Line], new: list[Line], i1: int, i2: int, j1: int, j2: int) -> None:
+    """A changed stretch the edits may write beside a sealed block: no block in it on either side, and where
+    paragraphs are added or removed, none at the edge the request would be placed against. A block before an
+    insertion's anchor or on either side of a deletion is a Fallback, those requests being unmeasured there."""
+    if any(line.kind == "block" for line in old[i1:i2] + new[j1:j2]):
+        raise Fallback("structure")
+    pairs = min(i2 - i1, j2 - j1)
+    before = paras[i1 + pairs - 1].kind == "block" if i1 + pairs else False
+    after = i2 < len(paras) and paras[i2].kind == "block"
+    if (j2 - j1 > pairs and (before or (not i1 + pairs and after))) or (i2 - i1 > pairs and (before or after)):
+        raise Fallback("structure")
+
+
 def _check(para: Para, line: Line) -> None:
-    """The paragraph holds this line: same kind, level, heading and plain text, else the mapping is off."""
+    """The paragraph holds this line: same kind, level, heading and plain text, else the mapping is off. A sealed
+    block is matched by its place alone, between paragraphs that do hold their lines."""
+    if "block" in (para.kind, line.kind):
+        if para.kind != line.kind:
+            raise Fallback("mapping")
+        return
     if (para.kind, para.level, para.heading) != (line.kind, line.level, line.heading):
         raise Fallback("mapping")
     if line.kind == "item" and para.list != line.list:
@@ -1017,7 +1148,7 @@ def _list_run(old: list[Line], new: list[Line], ops: list[tuple], i1: int, i2: i
     while b < len(old) and old[b].kind == "item":
         b += 1
     same = {x1 + n: y1 + n for tag, x1, x2, y1, _ in ops if tag == "equal" for n in range(x2 - x1)}
-    if a == b or a - 1 not in same or b not in same:
+    if a == b or a - 1 not in same or b not in same or "block" in (old[a - 1].kind, old[b].kind):
         raise e
     c, d = same[a - 1] + 1, same[b]
     if c >= d or any(line.kind != "item" for line in new[c:d]):
@@ -1037,16 +1168,24 @@ def plan_edits(doc: dict, old_text: str, new_text: str) -> list[dict]:
     import difflib
 
     paras = _paragraphs(doc)
+    old_text, old_defs = _definitions(old_text)
+    new_text, new_defs = _definitions(new_text)
+    if old_defs != new_defs or len([p for p in paras if p.kind == "block"]) != _blocks(old_text):
+        raise Fallback("structure")  # an image changed, or the Doc holds what the text shows as plain lines
     old, new = _lines(old_text), _lines(new_text)
+    if len(paras) == len(old) + 1 and paras[-1].kind == "blank" and paras[-2].kind == "block":
+        paras.pop()  # the empty paragraph a Doc keeps after a table that ends it, which the export does not show
     if len(paras) != len(old):
         raise Fallback("mapping")
     for para, line in zip(paras, old):
         _check(para, line)
         para.line = line
-    ops = difflib.SequenceMatcher(None, [l.text for l in old], [l.text for l in new], autojunk=False).get_opcodes()
+    ops = _slid(paras, old, new, difflib.SequenceMatcher(None, [l.text for l in old], [l.text for l in new],
+                                                         autojunk=False).get_opcodes())
     plans: list[tuple[tuple, list[dict] | None]] = []  # per changed stretch: its requests, or None inside a run
     runs: list[tuple] = []
     for _, i1, i2, j1, j2 in (op for op in ops if op[0] != "equal"):
+        _clear_of_blocks(paras, old, new, i1, i2, j1, j2)
         try:
             plans.append(((i1, i2), _hunk(paras, new, i1, i2, j1, j2)))
         except Fallback as e:
@@ -1244,8 +1383,8 @@ commands:
   push FILE      write FILE's changes to the Doc; refused when the Doc changed since the last sync, or while
                  it holds a pending suggestion, which a whole replace would drop. Changed
                  lines are edited in place through the Docs API, so comments and formatting elsewhere stay;
-                 a diff that ticks a box or changes a `-` list's nesting, and any push of a Doc that holds
-                 a table, code, an image or a rule, replaces the whole Doc, and the comments are written
+                 a diff that ticks a box, changes a `-` list's nesting, or changes, adds or removes a table,
+                 code, a quote, an image or a rule replaces the whole Doc, and the comments are written
                  again at their text, by you, naming each author
   sync FILE      merge both sides' changes since the last sync, write FILE, push the Doc; a line changed
                  differently on both sides is written to FILE between <<<<<<< api-edited (FILE's version) and
