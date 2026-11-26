@@ -1065,13 +1065,17 @@ def _fresh_run(run: list[Line], at: int, after: bool) -> list[dict]:
 
 def _insert(lines: list[Line], at: int, after: bool, anchor: Para, beside: str = "") -> list[dict]:
     """New paragraphs beside `anchor`: after it (at its text's end) or before it (at its start). Each inherits the
-    anchor's style and bullet, so each is reset and fixed up; a list item is written only where it inherits a
+    style and bullet of the paragraph at the insertion point: after the anchor that is the anchor every time, before
+    it the anchor for the last line only, and for each other line the one put in just before it, which now stands
+    there (PT-056, measured). So each is reset and fixed up; a list item is written only where it inherits a
     bullet of its own kind and level, or fresh from a preset, the inherited bullet of another list removed first
     only where a paragraph or heading of these lines comes before it (a footer item after a task line, the label
     between). A run of items with no item on either side, numbered or nested, is one fresh list (`_fresh_run`);
     `beside` is the kind of the paragraph on the far side of the insertion point, empty at an end of the Doc."""
     reqs: list[dict] = []
     k = len(lines) - 1
+    # What the next line put in inherits from: the anchor, its kind, heading, level and line
+    kind, heading, level, of = anchor.kind, anchor.heading, anchor.level, anchor.line
     while k >= 0:  # each insert at the same point, so the last line goes in first
         line = lines[k]
         if line.kind == "item":
@@ -1083,19 +1087,20 @@ def _insert(lines: list[Line], at: int, after: bool, anchor: Para, beside: str =
             nxt = lines[k + 1].kind if k + 1 < len(lines) else beside if after else anchor.kind
             if "item" not in (prev, nxt, anchor.kind) and any(e.level or e.list == "ordered" for e in run):
                 reqs.extend(_fresh_run(run, at, after))
+                if not after:
+                    kind, heading, level, of = "item", 0, run[0].level, run[0]
                 k = a - 1
                 continue
         plain, spans = line.rendered()
-        inherits = anchor.kind == "item"
+        inherits = kind == "item"
         if line.kind == "item":
-            if (line.level or anchor.level) and not (
-                    inherits and anchor.line is not None and (anchor.line.list, anchor.line.marker, anchor.level)
+            if (line.level or level) and not (
+                    inherits and of is not None and (of.list, of.marker, level)
                     == (line.list, line.marker, line.level)):
                 raise Fallback("nesting")  # a new item takes its level from the item it follows (probe 1, G)
             if line.state == "x":
                 raise Fallback("tick")
-            if inherits and anchor.line is not None and (anchor.line.list, anchor.line.marker) != (line.list,
-                                                                                                    line.marker):
+            if inherits and of is not None and (of.list, of.marker) != (line.list, line.marker):
                 if not _preset(line) or not any(e.kind in ("para", "heading") for e in lines[:k]):
                     raise Fallback("list")
                 inherits = "replaced"
@@ -1107,14 +1112,16 @@ def _insert(lines: list[Line], at: int, after: bool, anchor: Para, beside: str =
         fresh = line.kind == "item" and inherits is not True
         if inherits and (line.kind != "item" or fresh):
             reqs.append({"deleteParagraphBullets": {"range": {"startIndex": start, "endIndex": end}}})
-            if anchor.level:  # a nested item's bullet removed leaves an indent (PT-052, probe 3)
+            if level:  # a nested item's bullet removed leaves an indent (PT-052, probe 3)
                 reqs.append(_unindent(start, end))
-        if anchor.heading != line.heading and (line.kind != "item" or fresh):
+        if heading != line.heading and (line.kind != "item" or fresh):
             reqs.append(_named(start, end, line.heading))
         reqs.extend(_styles(start, plain, spans))  # after the named style, which would clear them (probe 4)
         if fresh:
             reqs.append({"createParagraphBullets": {"range": {"startIndex": start, "endIndex": end},
                                                     "bulletPreset": _preset(line)}})
+        if not after:
+            kind, heading, level, of = line.kind, line.heading, line.level, line
         k -= 1
     return reqs
 

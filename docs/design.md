@@ -274,7 +274,8 @@ how far the current state has got; where the two differ, the end state wins and 
   every text style reset and the line's spans set again, in that order since a named style set after the spans
   clears them ([probe 4](../chadkit/work/PT-052/probe-4-fresh-styles.out.txt), PT-052); new lines go in after the
   paragraph before them (before
-  the first), inherit its style and bullet, and are reset and fixed the same way, a list item only where it
+  the first), inherit the style and bullet of the paragraph at that point, which before the first paragraph is the
+  line put in just before (PT-056), and are reset and fixed the same way, a list item only where it
   inherits a bullet of its kind and level, or fresh from a preset, a checkbox or a `*` bullet (PT-047), the
   inherited bullet of another list removed first where a paragraph of the new lines comes before it, and with it
   the indent a nested item leaves; a run of new items with no item on either side, numbered or nested, goes in as

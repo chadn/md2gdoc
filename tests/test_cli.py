@@ -2190,6 +2190,27 @@ class Writes(_WithDoc):
         self.assertEqual(err, "")
         return code, json.loads(out)
 
+    def test_lines_put_before_the_first_paragraph_each_take_their_own_style(self):
+        """PT-056: before the first paragraph each new line inherits from the one put in just before it, not from
+        the Doc's first paragraph; a heading put in second made the paragraph put in first a heading."""
+        for old, new in (
+                ("- item b\n\nPara 1.\n", "Para 1. edited\n\n## Head renamed\n\n- item b\n\nPara 1.\n"),
+                ("Para 1.\n", "Intro.\n\n## New head\n\nPara 1.\n"),
+                ("## Head\n\nPara 1.\n", "## First\n\nIntro.\n\n## Head\n\nPara 1.\n"),
+                ("## Head\n\nPara 1.\n", "### Sub\n\n## First\n\nIntro.\n\n## Head\n\nPara 1.\n"),
+                ("- item a\n\nPara 1.\n", "Intro.\n\n- item x\n- item a\n\nPara 1.\n"),  # right before too
+                ("First.\n", "New0.\n\n1. New1\n\nFirst.\n"),  # after a fresh list, which `_fresh_run` writes
+                ("* First\n", "- [ ] New0\n\nNew1.\n\n* First\n")):  # the whole replace before PT-056
+            with self.subTest(new=new):
+                state_path(self.md).unlink()
+                self.md.write_text(old, encoding="utf-8")
+                self.drive = FakeDrive()
+                self.run_cmd("init", str(self.md))
+                self.md.write_text(new, encoding="utf-8")
+                code, obj = self.pushed()
+                self.assertEqual((code, obj["write"], obj["converter_diff"]), (EXIT_OK, "edits", ""), obj)
+                self.assertEqual(normalize(self.drive.docs["doc-1"]), new)
+
     def test_an_edits_only_file_refuses_the_whole_replace_and_one_run_may_allow_it(self):
         self.edit_local("- [ ] T-002", "- [x] T-002")  # a tick: no request sets one, so the whole replace
         before = self.drive.docs["doc-1"]

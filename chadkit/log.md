@@ -613,3 +613,10 @@
 - Related: PT-057
 - Tags: #qa-gate
 
+### PLR-20261126-03 t_qa [PT-056] QA gate, PT-056 lines added before the first paragraph: light, one branch of the fix untested and unmeasured
+
+- Date: 2026-11-26
+- Summary: 4 confirmed, 1 refuted, 0 declined, 1 unverified; one dispatch: qa-gate-reviewer as reviewer on claude-fable-5-2, correctness, 79860 tokens; light, the diff at the light floor and no gate path in it as dispatched; gate user-ck@25f3549; focus correctness; session 43d03d48-579b-4b59-a9b9-6542705f04c5; no judge and no verdict on the light tier. Validation line: the task as asked, a real Doc probed first and the fault placed and fixed in the edit path; one thing beyond it, edits now reaching a case that took the whole replace, written down in the work file and shown on a real Doc (case I). Findings: the work file said all five test cases fail without the fix, four did: corrected and each claim rerun. The two lines that follow a fresh list had no test and no measurement, 127 of the reviewer 10624 generated edits going wrong without them: a test case and probe case H on a real Doc. docs/design.md still gave the old rule for the before case: corrected, which adds a line of a document outside the gate paths after the review. Refuted by probe cases J and K on a real Doc: a new open box beside a ticked one does not take the tick, the test double does. Unverified by the reviewer: the manager own count of generated edits, a script not kept; replaced in the work file by the reviewer count. The reviewer: every insert not before the first paragraph identical to the commit before in outcome and final Doc, no case worse, 325 wrong edits now right. Not reviewed again after the fixes; the manager ran the 189 tests and the gate checks.
+- Related: PT-056
+- Tags: #qa-gate
+

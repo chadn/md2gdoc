@@ -1,0 +1,52 @@
+A paragraph, then a heading, before a list: 7 requests, export equals the text sent: True
+    NORMAL_TEXT         'Para 1. edited\n'
+    HEADING_2           'Head renamed\n'
+    NORMAL_TEXT  bullet 'item b\n'
+    NORMAL_TEXT         '\n'
+    NORMAL_TEXT         'Para 1.\n'
+B paragraph, then a heading, before a paragraph: 6 requests, export equals the text sent: True
+    NORMAL_TEXT         'Intro.\n'
+    HEADING_2           'New head\n'
+    NORMAL_TEXT         'Para 1.\n'
+C heading, then a paragraph, before a heading: 6 requests, export equals the text sent: True
+    HEADING_2           'First\n'
+    NORMAL_TEXT         'Intro.\n'
+    HEADING_2           'Head\n'
+    NORMAL_TEXT         'Para 1.\n'
+D paragraph, then a list item, before a paragraph: whole replace (list), nothing sent
+E one paragraph before a heading, the case the planner already resets: 3 requests, export equals the text sent: True
+    NORMAL_TEXT         'Intro.\n'
+    HEADING_2           'Head\n'
+    NORMAL_TEXT         'Para 1.\n'
+F a heading, a heading, a paragraph, before a heading: 9 requests, export equals the text sent: True
+    HEADING_3           'Sub\n'
+    HEADING_2           'First\n'
+    NORMAL_TEXT         'Intro.\n'
+    HEADING_2           'Head\n'
+    NORMAL_TEXT         'Para 1.\n'
+G a paragraph, then an item, before an item of the same list: 6 requests, export equals the text sent: True
+    NORMAL_TEXT         'Intro.\n'
+    NORMAL_TEXT         '\n'
+    NORMAL_TEXT  bullet 'item x\n'
+    NORMAL_TEXT  bullet 'item a\n'
+    NORMAL_TEXT         '\n'
+    NORMAL_TEXT         'Para 1.\n'
+H a paragraph, then a fresh numbered list, before a paragraph: 9 requests, export equals the text sent: True
+    NORMAL_TEXT         'New0.\n'
+    NORMAL_TEXT         '\n'
+    NORMAL_TEXT  bullet 'New1\n'
+    NORMAL_TEXT         '\n'
+    NORMAL_TEXT         'First.\n'
+I a box, then a paragraph, before an item of another list: 8 requests, export equals the text sent: True
+    NORMAL_TEXT  bullet 'New0\n'
+    NORMAL_TEXT         '\n'
+    NORMAL_TEXT         'New1.\n'
+    NORMAL_TEXT         '\n'
+    NORMAL_TEXT  bullet 'First\n'
+J an open box before a ticked one: 2 requests, export equals the text sent: True
+    NORMAL_TEXT  bullet 'New0\n'
+    NORMAL_TEXT  bullet 'First\n'
+K an open box after a ticked one: 2 requests, export equals the text sent: True
+    NORMAL_TEXT  bullet 'First\n'
+    NORMAL_TEXT  bullet 'New0\n'
+every Doc trashed
