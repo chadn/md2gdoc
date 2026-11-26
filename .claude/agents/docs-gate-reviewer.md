@@ -1,6 +1,6 @@
 ---
 # Local copy of shared workflows (user-ck/PD-004): chadkit/workflows/agents/docs-gate-reviewer.md
-# at user-ck@c350ee3ccf55db6461506f3e33c8498b95ace217, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
+# at user-ck@25f35499e9084a882af8a0ff5e92f0687d44b7fd, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
 # edit the source, never this copy.
 name: docs-gate-reviewer
 description: >
