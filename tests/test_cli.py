@@ -1450,6 +1450,16 @@ class Forms(unittest.TestCase):
         self.assertEqual(replay(doc_view(self.file), doc_view(edited), self.doc),
                          self.doc.replace("- a", "- a, edited"))
 
+    def test_replay_of_a_first_line_only_the_base_writes_differently_replaces_it(self):
+        """PT-054's gate: a state file whose snapshot holds an escape the normalizer now drops, on the first line;
+        the hunk has no block before it and used to land at the target's end, a second copy of the line."""
+        for first in ("# Q&A", "- R&D", "AT&T and more"):
+            base, now = first.replace("&", "\\&") + "\n\nbody\n\nend", first + "\n\nbody\n\nend"
+            self.assertEqual(replay(base, now, now), now)
+        now = "AT&T\n\nmid\n\nQ&A"
+        self.assertEqual(replay("AT\\&T\n\nmid\n\nQ\\&A", now, now), now)
+        self.assertEqual(replay("a\\&b", "a&b", "a&b"), "a&b")
+
     def test_replay_on_the_same_form_is_the_new_text(self):
         new = self.doc.replace("Also:", "Also, now:").replace("- b\n", "")
         self.assertEqual(replay(self.doc, new, self.doc), new)

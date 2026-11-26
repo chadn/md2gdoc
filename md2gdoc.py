@@ -23,7 +23,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import difflib
-import html
+import html.entities
 import json
 import os
 import re
@@ -40,7 +40,12 @@ _HEADING_BOLD = re.compile(r"^(#{1,6} )\*\*((?:(?!\*\*).)+)\*\*[ \t]*$")
 # `(` because the import consumes a `\(` the file holds). `\`` is left alone, since no push sends a raw fence. A
 # deliberate escape of one of these in the file is dropped too, as fixture 07's `\_`, which can turn text into markup
 # (`\***x***`, `\~\~x\~\~`).
-_ESCAPE = re.compile(r"\\([-\[\]#_<>:*.!$\\+~()])")
+_ESCAPE = re.compile(r"\\([-\[\]#_<>:*.!$\\+~()&])")
+# What makes an `&` a character reference when it follows one: a name and `;`, or `#`, a number and `;` (CommonMark
+# 2.5). The export escapes an `&` before a letter as `\&`, and a `#` as anywhere, so `&\#` (fixture 18, PT-054);
+# where dropping that escape would make a reference, `&copy;` for the Doc's own text, it stays, written `\&`.
+_REF = re.compile(r"(?:#(?:[0-9]{1,7}|[xX][0-9a-fA-F]{1,6})|([A-Za-z][A-Za-z0-9]*));")
+_REF_HASH = re.compile(r"&\\#(?=(?:[0-9]{1,7}|[xX][0-9a-fA-F]{1,6});)")
 # An escape that keeps a line from becoming a block, where the character would make one: a bullet or heading marker
 # followed by a space or the end, a quote mark, an ordered marker of up to nine digits before a space, a rule or
 # fence opener (`\---`, `\***`, `\___`, `\~~~`, which the export writes `\~\~\~`); `\+1` or `\#tag` is prose and is
@@ -194,7 +199,16 @@ def _unescape(text: str, at_line_start: bool = True) -> str:
     (after a code span the export escapes a dash too, PT-008's real run, and there it is prose)."""
     keep = _BLOCK_ESCAPE.match(text) if at_line_start else None
     head, tail = (text[: keep.end()], text[keep.end():]) if keep else ("", text)
-    return head + _AUTOLINK.sub(r"\1", _ESCAPE.sub(r"\1", tail))
+    return head + _AUTOLINK.sub(r"\1", _ESCAPE.sub(_drop_escape, _REF_HASH.sub(r"\\&#", tail)))
+
+
+def _drop_escape(m: re.Match) -> str:
+    """The escaped character alone, but an `&` keeps its backslash where it would start a character reference."""
+    if m.group(1) == "&":
+        ref = _REF.match(m.string, m.end())
+        if ref and (ref.group(1) is None or ref.group(1) + ";" in html.entities.html5):
+            return m.group(0)
+    return m.group(1)
 
 
 def _info_strings(src: str) -> list[str]:
@@ -468,7 +482,7 @@ def replay(base: str, new: str, target: str) -> str:
         for ai, bj, n in blocks:
             if ai <= i <= ai + n:
                 return bj + i - ai
-        return len(b)
+        return 0  # before the first block: the forms differ from their first line on, and the hunk opens `b`
 
     out: list[str] = []
     pos = 0

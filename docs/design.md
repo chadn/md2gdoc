@@ -108,7 +108,10 @@ how far the current state has got; where the two differ, the end state wins and 
   wrapping a heading; unescape `\-`, `\[`, `\]`, `\#`, `\_`, `\<`, `\>`, `\:`, `\*`, `\.`, `\!`, `\$`, `\\` (the last
   three since fixture 14's alerts and math), `\+`, `\~`, `\(` and `\)` (fixture 16, PT-035: the export escapes a
   literal `+` or `~` in prose, each tilde of a literal `~~~`, and a `)` after digits before a space, and it consumes a
-  `\(` or `\)` the file holds), except an escape that keeps a line from becoming a block, which stays where the
+  `\(` or `\)` the file holds), `\&` (fixture 18, PT-054: the export escapes an `&` before a letter; the escape
+  stays, written `\&`, where dropping it would make a character reference, a name HTML knows or a number, then
+  `;`, and the export's `&\#169;` is written `\&#169;`), except an escape that keeps a line from
+  becoming a block, which stays where the
   character would make one: a `-`, `+` or `*` followed by a space or the end, `#` marks followed by a space or the
   end, a `>`, an ordered marker of up to nine digits with `.` or `)` before a space, and the rule or fence openers
   `---`, `***`, `___` and `~~~` (the export writes the last `\~\~\~`); so a deliberate escape elsewhere is dropped on

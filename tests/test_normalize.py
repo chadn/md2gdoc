@@ -94,6 +94,40 @@ class ExportEscapes(unittest.TestCase):
                      "\n~85 at the start"):
             self.assertIn(line, kept)
 
+    def test_an_ampersand_is_unescaped_unless_it_would_make_a_character_reference(self):
+        """Fixture 18 (PT-054): the export escapes an `&` before a letter and nowhere else."""
+        src = fixture("18-ampersand.in.md")
+        out = fixture("18-ampersand.out.md")
+        for escaped in ("## **Q\\&A**", "R\\&D Works", "AT\\&T", "a&\\&b",
+                        "a=1\\&b=2\\&c=3](https://example.com/page.php?a=1&b=2&c=3)",
+                        "[search for x\\&y](https://example.com/?q=x&y=1)",
+                        "\\&copy; &\\#169; &\\#xA9; \\&amp; and \\&lt;", "\\&copy without", "\\&nosuchname;",
+                        "fish\\&chips", "| a\\&b |"):
+            self.assertIn(escaped, out)
+        for plain in ("salt & pepper", "a line &\n", "a&1", "a&; a&. a&)", "&\\#; alone", "`a&b` and `&copy;`"):
+            self.assertIn(plain, out)
+        kept = normalize(out)
+        self.assertEqual(kept, normalize(src).replace("&amp;lt;", "\\&lt;"))
+        self.assertEqual(normalize(src), src.replace("R\\&D.", "R&D.").replace("| ----- |", "| --- |"))
+        for line in ("## Q&A", "A bare address: https://example.com/page.php?a=1&b=2&c=3\n",
+                     "[a&b](https://example.com/)",
+                     "text: \\&copy; \\&#169; \\&#xA9; \\&amp; and \\&lt; the", "&copy without",
+                     "&nosuchname; and &#; alone"):
+            self.assertIn(line, kept)
+        self.assertEqual((normalize(kept), push_form(kept)), (kept, kept))
+        self.assertEqual(fixture("18-ampersand.round2.out.md"), out)  # the cleaned text, pushed, exports the same
+
+    def test_the_ampersand_escape_stays_only_before_what_commonmark_reads_as_a_reference(self):
+        for kept in ("\\&copy;", "\\&COPY;", "\\&#1234567;", "\\&#x10FFFF;", "\\&#X41;", "[x](u) \\&lt;"):
+            self.assertEqual(normalize(kept), kept + "\n")
+        for text, plain in (("\\&Copy;", "&Copy;"), ("\\&#12345678;", "&#12345678;"), ("&\\#12345678;", "&#12345678;"),
+                            ("\\&#x1234567;", "&#x1234567;"), ("\\&#xZ;", "&#xZ;"), ("\\&copy", "&copy"),
+                            ("&\\#169;", "\\&#169;"), ("a \\& b", "a & b"), ("`\\&copy;` \\&c", "`\\&copy;` &c")):
+            self.assertEqual(normalize(text), plain + "\n")
+        # a URL whose query reads as a reference stays a link to itself: bare, a push would decode it
+        link = "[https://e.com/?a=1\\&lt;](https://e.com/?a=1&lt;)"
+        self.assertEqual(normalize("[https\\://e.com/?a=1\\&lt;](https://e.com/?a=1&lt;)"), link + "\n")
+
     def test_a_line_start_escape_stays_where_the_character_would_make_a_block(self):
         for kept in ("\\- a", "\\+ a", "\\* a", "\\#", "\\# h", "\\## h", "\\>q", "1\\. a", "1\\) a", "\\---", "\\***",
                      "\\___", "\\~~~py"):
