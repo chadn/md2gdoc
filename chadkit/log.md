@@ -565,3 +565,10 @@
 - Related: PT-052
 - Tags: #qa-gate
 
+### PLR-20261125-01 t_feedback [PT-053,PT-052,PT-040] Chad on the PT-053 and PT-052 report: two tasks ok, why Google writes what it writes, the PT-040 line
+
+- Date: 2026-11-25
+- Source: Chad
+- Summary: Chad, 2026-11-25, answering the report of PT-053 Compare Google MD to us and PT-052 Do in-place edits only. Ok to a task that fixes the ampersand escape, a normalizer rule and a fixture pair. Ok to a task that lets the edit path step over an unchanged table, code block, quote, rule or image, so a file holding one can be edits-only; he asked whether the two can be one task. Decided: two tasks, since they share no code, the escape rule is an hour and brings a one-time Doc changed for older state files while the other needs probes of its own, and one commit per task would tie the revert of one to the other; they can run back to back in one session. He asked what noisier means, Google having a reputation for doing things for a reason: answered in the PT-053 work file, Why the export writes it. Ok to committing the uncommitted line in the PT-040 work file if it is useful, another agent having written it: it is the task line word for word, so not useful, and it is left for him to drop. The clipboard paste PT-053 waits on was not answered.
+- Related: PT-053,PT-052,PT-040
+

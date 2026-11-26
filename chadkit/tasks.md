@@ -53,9 +53,11 @@
 - [ ] PT-051 [PG-01,PG-02] [#spike] Support auto-sync: CLI param that manages auto-syncing, like daily cron, taking plain English (daily 3am) or a crontab line (0 3 * * *); asked in PLR-20261120-01. Options and design in chadkit/work/PT-051.md.
 - [x] PT-052 [PG-01,PG-04] Do in-place edits only: for each change that takes the whole replace, the best workaround, or a note that it will not sync properly; a third write path, section edits, considered; asked in PLR-20261120-02. Work file chadkit/work/PT-052.md. Completed: 2026-11-22
 - [ ] PT-053 [PG-04] [#spike] Compare Google MD to us: compare Copy as Markdown from a Google Doc with the markdown md2gdoc creates, on the example of an smb-reports sync diff of 2026-11-20; asked in PLR-20261122-01. Findings in chadkit/work/PT-053.md.
+- [ ] PT-054 [PG-04] Unescape the ampersand: the export writes `\&` for an `&` before a letter and the normalizer keeps the backslash, so a URL holding one is not collapsed; a normalizer rule and a fixture pair; found by PT-053, ok in PLR-20261125-01.
+- [ ] PT-055 [PG-01] Edits past a table: let the edit path step over an unchanged table, code block, quote, rule or image, so a push that changes other lines edits in place and such a file can be edits-only; found by PT-052, ok in PLR-20261125-01.
 
 Read-only Footer For Sync
 
-* md2gdoc sync last change: 2026-11-22 04:03pm PST
+* md2gdoc sync last change: 2026-11-22 06:13pm PST
 * `chadkit/tasks.md`
 * https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk
