@@ -49,7 +49,7 @@
 - [x] PT-047 [PG-01,PG-04] Footer as a labelled list: the paragraph Read-only Footer For Sync, then the footer's three lines as a bullet list with no blank lines between them, on both sides; the old three-paragraph footer still recognized. Asked by Chad, PLR-20261112-01. Completed: 2026-11-12
 - [x] PT-048 [PG-02] Version option and releases: md2gdoc --version printing the version, and on a run from a git checkout its commit and date; one version string, and a Release section as chadkit's README has. Asked by Chad, PLR-20261112-03. Completed: 2026-11-12
 - [x] PT-049 [PG-03] [#qa-gate] Improve-it round on the documentation gate: one user-ck improve-it.md round, in-use scope, on this project use of the documentation focus, asked in PLR-20261116-01 (user-ck/PT-008), agreed in PLR-20261116-02. Work file chadkit/work/PT-049.md. Completed: 2026-11-16
-- [ ] PT-050 [PG-03] [#qa-gate] Checks judge untracked files: scripts/gate-checks.sh reads new untracked files in its long-line, em-dash and linked-reference checks, as it does a tracked file added lines; PT-049 round 1, P2, after PLR-20261110-05.
+- [x] PT-050 [PG-03] [#qa-gate] Checks judge untracked files: scripts/gate-checks.sh reads new untracked files in its long-line, em-dash and linked-reference checks, as it does a tracked file added lines; PT-049 round 1, P2, after PLR-20261110-05. Completed: 2026-12-02
 - [ ] PT-051 [PG-01,PG-02] [#spike] Support auto-sync: CLI param that manages auto-syncing, like daily cron, taking plain English (daily 3am) or a crontab line (0 3 * * *); asked in PLR-20261120-01. Options and design in chadkit/work/PT-051.md.
 - [x] PT-052 [PG-01,PG-04] Do in-place edits only: for each change that takes the whole replace, the best workaround, or a note that it will not sync properly; a third write path, section edits, considered; asked in PLR-20261120-02. Work file chadkit/work/PT-052.md. Completed: 2026-11-22
 - [x] PT-053 [PG-04] [#spike] Compare Google MD to us: compare Copy as Markdown from a Google Doc with the markdown md2gdoc creates, on the example of an smb-reports sync diff of 2026-11-20; asked in PLR-20261122-01. Findings in chadkit/work/PT-053.md. Completed: 2026-11-25
@@ -60,6 +60,6 @@
 
 Read-only Footer For Sync
 
-* md2gdoc sync last change: 2026-11-26 01:18am EST
+* md2gdoc sync last change: 2026-12-02 10:38am PST
 * `chadkit/tasks.md`
 * https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk

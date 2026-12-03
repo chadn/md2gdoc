@@ -48,7 +48,9 @@ health note except a task waiting on a human and a commit with no QA-Gate traile
 resolves; the local copy of shared workflows, user-ck's copy script in check mode where its checkout is present and
 `skipped` where it is not; `chadkit language check` on the changed Markdown (printed, never failing; the copies left
 out); the sync script's tests under [tests/](../../tests/) when the change touches a Python file or a fixture; over
-added lines in `.md`, `.py` and `.sh` files, no line past 120 characters (the evidence folders under
+added lines in `.md`, `.py` and `.sh` files, every line of an untracked file that git does not ignore among them
+(one not meant to land is ignored or removed first),
+no line past 120 characters (the evidence folders under
 [chadkit/work/](../work/), the `.out.md` exports under [tests/fixtures/](../../tests/fixtures/), both kept as
 returned, and the copies excepted) and no em dash (the copies excepted); and *linked references*: an added line of a
 `.md` file that names a file or folder of this repository, in backticks or not, links to it, so a reader lands on the
@@ -126,3 +128,4 @@ Documentation focus adopted by reference 2026-10-28 (PT-032).
 Local copy of shared workflows opted in 2026-11-09 (PT-043), the first follower to do so.
 The copy widened 2026-12-02 to the roles folder and the builder's and the documenter's agent definitions, at user-ck's
 ask (PLR-20261130-01).
+The long-lines, em-dash and linked-references checks read untracked files since 2026-12-02 (PT-050).
