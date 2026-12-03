@@ -14,6 +14,7 @@ design" with tests/fixtures/ as its evidence (PT-005). The commands `init`, `pul
 the state file and the merge follow the same section (PT-006, PT-007). The write path, `plan_edits` and `write_doc`,
 edits the Doc in place where it can and replaces it where it cannot, carrying the comments over (PT-009, "Whole-document
 replace" there). Several files share one Doc as a file group, `read_group` and `write_group` (PT-044, PD-003).
+`auto` puts an unattended run on a schedule, a launchd agent on macOS (PT-051).
 The Google client libraries are imported only on the auth path, so the text layer and the tests run
 without them.
 """
@@ -23,11 +24,16 @@ from __future__ import annotations
 import argparse
 import datetime
 import difflib
+import hashlib
 import html.entities
+import itertools
 import json
 import os
+import plistlib
 import re
+import shlex
 import sys
+import time
 from pathlib import Path
 
 # The one version string (PT-048): pyproject.toml reads it, `--version` prints it, a release sets it (README, Release).
@@ -1405,6 +1411,45 @@ commands:
                  >>>>>>> hand-edited (the Doc's), nothing is pushed, and the exit code is 2; refused while
                  the Doc holds a pending suggestion, like pull
   status FILE    which side changed since the last sync
+  auto FILE WHEN install or replace FILE's schedule: an unattended run at WHEN, one of `daily 3am`, `every day
+                 at 3:30pm`, `daily 15:30`, `weekdays 9am`, `weekends 10am`, `mon,thu 6pm`, `hourly`, `every 2
+                 hours`, `every 15 minutes`, or the five fields of a crontab line (`0 3 * * *`). Inside a
+                 crontab line a month or a day of the week may be one name (`jan`, `mon`), never a list or a
+                 range of names (`mon-fri`), and a step is at most its field's range (`*/70` is refused);
+                 `@daily` and any phrase not listed here are refused, never guessed. On macOS the schedule is
+                 a launchd agent, ~/Library/LaunchAgents/md2gdoc.auto.NAME.HASH.plist, which runs only while
+                 you are logged in (Apple's guide, Creating Launch Daemons and Agents) and, by
+                 launchd.plist(5), once at the next wake for times the Mac slept through, which no run here
+                 has shown; the next run's
+                 time is printed. Refused there: a minute field of `*` or of all sixty minutes, whatever the
+                 other fields; a day of the month together with a day of the week, unless one of them is `*`
+                 or `*/1`: cron runs `0 0 */2 * 1` only when both days match, launchd when either does; and
+                 a line
+                 whose listed minutes, hours, days and months combine to more than 600 launchd entries.
+                 macOS privacy protections apply to a launchd job and may keep a run from a FILE in a folder
+                 macOS protects (launchd.plist(5), CAVEATS); Apple's page on access to files and folders names
+                 Desktop, Documents and Downloads; no run has tried one
+                 (https://support.apple.com/guide/mac-help/control-access-to-files-and-folders-on-mac-mchld5a35146/mac).
+                 On Linux and Windows nothing is installed: exit 1, and what to add by hand is printed, the
+                 line for your crontab, or on Windows the `schtasks` command for a daily or weekly time, an
+                 hourly step that divides 24 or a minute step that divides 60, and for any other schedule
+                 only the program a task you make in Task Scheduler runs; Microsoft's page says `schtasks`
+                 asks for a password unless one is given. FILE needs its state file; a file group is
+                 scheduled by its lead file. --dry-run prints the plist and writes nothing
+  auto FILE      FILE's schedule and its next run, on macOS, and its last unattended run with the result
+  auto FILE --off  remove FILE's schedule (macOS); exit 1, the plist kept, when launchd still holds the job 5
+                 seconds after unloading it; a job left loaded with its plist gone is unloaded
+  auto --list    every md2gdoc schedule on this machine (macOS)
+  auto FILE --run  what a schedule runs, the unattended run: as sync, the whole replace of the Doc included
+                 when a change needs one (an edits-only file refuses it, exit 3: --edits-only below), but it
+                 never opens a browser (a token
+                 that is missing or that Google refuses is exit 1; any command run by hand logs in again;
+                 Google not reached is one more try after 5 seconds, then exit 1 with the token kept), and
+                 on a conflict it writes neither FILE nor the Doc, exit 2, until `sync FILE` by hand writes
+                 both versions to FILE. After a conflict or a refused token every later run does the same and
+                 nothing notifies you: `auto FILE` shows the last run. Each run appends one line to auto.log
+                 in the profile's folder, a JSON
+                 object of time, file, exit, reason and message
   --no-footer    on init, pull, push, sync: no footer; by default every synced file and its Doc end with the
                  paragraph `Read-only Footer For Sync` and a list of `md2gdoc sync last change: 2026-10-30
                  09:43am PDT` (this machine's clock and
@@ -1423,14 +1468,15 @@ commands:
   --json         on any command: one JSON object on stdout and nothing else: command, file, exit, reason (a
                  fixed word: created, attached, pulled, pushed, synced, status, in_sync, nothing_to_push,
                  conflict, markers, refused_doc_changed, refused_file_changed, refused_suggestions,
-                 refused_marks, refused_replace, error), message (the prose), files (a file group's, FILE
+                 refused_marks, refused_replace, error; from auto: scheduled, schedule, no_schedule,
+                 unscheduled, schedules, by_hand), message (the prose), files (a file group's, FILE
                  first), and per
                  command written, pushed, conflicts, version, link, the diffs,
                  suggestions and warnings, write (edits or replace, with requests, or why and the comments
                  carried); for agents (docs/agents.md)
   --account NAME on any command: the profile to use (default: $MD2GDOC_ACCOUNT, else `default`)
-  --scope NAME   on any command: `drive.file` (default) or `drive`; chosen at a profile's first login, then
-                 remembered in its token
+  --scope NAME   on any command but auto: `drive.file` (default) or `drive`; chosen at a profile's first login,
+                 then remembered in its token
 
 setup (once per profile; the full walkthrough is docs/setup.md at github.com/chadn/md2gdoc):
   1. a Google Cloud project with the Drive API and the Google Docs API enabled and an OAuth consent screen, scope
@@ -1456,14 +1502,18 @@ files:
                        higher number, written by a newer md2gdoc, is refused, exit 1
   <config>/NAME/       one folder per profile, NAME the account name, holding that profile's {CLIENT_FILE}
                        (the OAuth client, from a Cloud project under that Google account) and {TOKEN_FILE} (the
-                       cached token, which remembers the scope); neither is ever in a repository
+                       cached token, which remembers the scope); neither is ever in a repository; and
+                       once FILE has a schedule, auto.log, one line per unattended run, and auto.out, what
+                       launchd caught of a run's own output
   <config>             $MD2GDOC_CONFIG_DIR; else on Windows %APPDATA%\\md2gdoc; else $XDG_CONFIG_HOME/md2gdoc,
                        else ~/.config/md2gdoc
 
 exit codes:
-  0  done            1  usage, setup, state file or Google error
-  2  conflict: both sides changed one line (sync), or FILE, or a file of its group, still holds conflict
-     markers (sync, push)
+  0  done            1  usage, setup, state file or Google error; auto FILE WHEN on Linux and Windows, where
+     nothing is installed, and auto --off and --list there; an install or a removal launchd refused
+  2  conflict: both sides changed one line (sync; auto --run, which then writes neither FILE nor the Doc), or
+     FILE, or a file
+     of its group, still holds conflict markers (sync, push)
   3  refused: push when the Doc changed since the last sync, pull when FILE did (sync, or pull --force);
      sync when the Doc changed between its export and its push (run it again); pull, push, sync and
      init --doc while the Doc holds a pending suggestion (accept or reject it in the Doc); pull, sync and
@@ -1878,8 +1928,17 @@ def token_scope(token_scopes: list[str] | None, requested: str | None) -> str:
     return held[0] if held else requested or SCOPES[0]
 
 
-def connect(account: str | None, scope: str | None = None) -> Drive:
-    """The auth path: the profile's cached token, else one browser login with its client file."""
+NO_LOGIN = ("an unattended run opens no browser: run a command by hand, such as `md2gdoc status FILE`, to log in "
+            "again")
+REFRESH_WAIT = 5  # seconds before an unattended run's second and last try at Google's token server
+
+
+def connect(account: str | None, scope: str | None = None, login: bool = True) -> Drive:
+    """The auth path: the profile's cached token, else one browser login with its client file. Without `login`, an
+    unattended run (PT-051), nobody is there to answer a browser: a token that is missing or that Google refuses to
+    refresh stops the run with a message instead. Google not being reached, as at a wake before the network is up,
+    is not a refused token: the run tries once more after REFRESH_WAIT seconds, then stops and says so."""
+    from google.auth.exceptions import RefreshError, TransportError
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
     from google_auth_oauthlib.flow import InstalledAppFlow
@@ -1889,12 +1948,27 @@ def connect(account: str | None, scope: str | None = None) -> Drive:
     creds = Credentials.from_authorized_user_file(token) if token.exists() else None
     scopes = [SCOPE_URL + token_scope(creds.scopes if creds else None, scope)]
     if creds and creds.expired and creds.refresh_token:
-        try:
-            creds.refresh(Request())
-            token.write_text(creds.to_json())
-        except Exception as e:  # a revoked or expired token (Testing status): log in again
-            print(f"md2gdoc: the token did not refresh ({e}); opening the browser", file=sys.stderr)
+        for last in (False, True):
+            try:
+                creds.refresh(Request())
+                token.write_text(creds.to_json())
+            except Exception as e:  # a revoked or expired token (Testing status): log in again
+                if login:
+                    print(f"md2gdoc: the token did not refresh ({e}); opening the browser", file=sys.stderr)
+                elif isinstance(e, RefreshError):  # Google's answer: this token is refused
+                    raise SystemExit(f"md2gdoc: the token did not refresh ({e}); {NO_LOGIN}") from None
+                elif not isinstance(e, TransportError):  # neither Google's refusal nor the network: not hidden
+                    raise
+                elif last:
+                    raise SystemExit(f"md2gdoc: the network did not reach Google to refresh the token ({e}); the "
+                                     f"token is kept, and the next run tries again") from None
+                else:
+                    time.sleep(REFRESH_WAIT)
+                    continue
+            break
     if not creds or not creds.valid:
+        if not login:
+            raise SystemExit(f"md2gdoc: no usable token in {token}; {NO_LOGIN}")
         if not client.exists():
             raise SystemExit(f"md2gdoc: no {client}; save the OAuth client's JSON there (see `--help` under "
                              f"setup)")
@@ -1932,6 +2006,8 @@ def _finish(args, out: dict, code: int, reason: str, *, lines=(), errors=(), **f
     holding `exit`, `reason`, `message` (the prose joined) and every field a command recorded."""
     warnings = out.get("warnings", [])
     out.update(fields, exit=code, reason=reason, message="\n".join([*warnings, *errors, *lines]))
+    if getattr(args, "unattended", False) and not args.dry_run:
+        log_run(args, code, reason, out["message"])
     if args.json:
         print(json.dumps(out, ensure_ascii=False))
     else:
@@ -2172,12 +2248,20 @@ def cmd_sync(args, drive) -> int:
                         fresh=file_changed or doc_changed)
     if conflicts:
         changes = diff(local, merged, f"{md} (local)", f"{md} (merged, with markers)")
+        places = f"conflict: {conflicts} place{'s' if conflicts > 1 else ''} changed differently on both sides"
+        if getattr(args, "unattended", False):
+            # Nobody is looking at the file when a schedule runs, so the markers are not written (PT-051): neither
+            # side is touched, and the conflict is in the log line until a sync by hand writes both versions.
+            return _finish(args, out, EXIT_CONFLICT, "conflict", conflicts=conflicts, written=False, pushed=False,
+                           diff_file=changes, lines=[changes] if args.dry_run else [], errors=[
+                               f"{places}; an unattended run writes neither {who(md, state)} nor the Doc: run "
+                               f"`md2gdoc sync {md}` by hand, which writes both versions to the file between "
+                               f"<<<<<<< {OURS} and >>>>>>> {THEIRS}"])
         if not args.dry_run:
             write_group(md, with_footer(merged, footer), state)
         return _finish(args, out, EXIT_CONFLICT, "conflict", conflicts=conflicts, written=not args.dry_run,
                        pushed=False, diff_file=changes, lines=[changes] if args.dry_run else [], errors=[
-                           f"conflict: {conflicts} place{'s' if conflicts > 1 else ''} changed differently on both "
-                           f"sides; {'would write' if args.dry_run else 'wrote'} both versions to "
+                           f"{places}; {'would write' if args.dry_run else 'wrote'} both versions to "
                            f"{who(md, state)} between "
                            f"<<<<<<< {OURS} and >>>>>>> {THEIRS}; nothing pushed"])
     new_doc = replay(doc_view(carried), doc_view(merged), theirs) if file_changed else theirs
@@ -2276,6 +2360,677 @@ def _record(args, out: dict, md: Path, body: str, sent: str, state: dict, d: Dri
                    lines=[f"{verb} {state['link']}" + (f" by {how}" if how else "")], errors=errors)
 
 
+# ---- auto (PT-051): an unattended run on a schedule. WHEN is a crontab line or one of a few English forms, each
+# turned into a crontab line, which is what is kept and shown. On macOS the schedule is a launchd agent, one plist
+# per file in ~/Library/LaunchAgents, whose StartCalendarInterval is the crontab line as dictionaries; the plist is
+# the record, never the state file, which every clone reads. On any other platform nothing is installed and the
+# line to add by hand is printed. What the schedule runs is `auto FILE --run`: a sync that opens no browser and, on a
+# conflict, writes neither side. chadkit/work/PT-051.md has the sources and what no run has proven yet.
+
+AUTO_PREFIX = "md2gdoc.auto."  # a label, and its plist's name, opens with it
+AUTO_FILE, AUTO_WHEN = "MD2GDOC_AUTO_FILE", "MD2GDOC_AUTO_WHEN"  # in the plist's environment: the markers
+AUTO_LOG, AUTO_OUT = "auto.log", "auto.out"  # in the profile's folder: one line per run; what launchd captured
+AUTO_MOST = 600  # dictionaries in one plist; a guess that lets `*/5 9-17 * * 1-5` through, launchd names no limit
+AUTO_TAIL = 65536  # bytes of the log read at a time, from its end
+AUTO_WAITS = 50  # tenths of a second to wait for a label to be gone after its bootout
+STD_PATH = "/usr/bin:/bin:/usr/sbin:/sbin"  # a launchd job's PATH
+WHEN_FORMS = ("`daily 3am`, `every day at 3:30pm`, `daily 15:30`, `weekdays 9am`, `weekends 10am`, `mon,thu 6pm`, "
+              "`hourly`, `every 2 hours`, `every 15 minutes`, or a crontab line of five fields, `0 3 * * *` (a month "
+              "or a day of the week may be one name, `jan`, `mon`; no `@daily`)")
+# The five fields of a crontab line: its name, its range, its key in a StartCalendarInterval dictionary.
+_CRON_FIELDS = (("minute", 0, 59, "Minute"), ("hour", 0, 23, "Hour"), ("day of month", 1, 31, "Day"),
+                ("month", 1, 12, "Month"), ("day of week", 0, 7, "Weekday"))
+_CRON_ITEM = re.compile(r"(\*|(\d+)(?:-(\d+))?)(?:/(\d+))?")
+_MONTH_NAMES = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")  # 1 to 12
+_DAY_NAMES = ("sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday")  # crontab's 0 to 6
+_DAY_SETS = {"daily": "*", "every day": "*", "weekdays": "1-5", "weekends": "0,6"}
+_CLOCK = re.compile(r"(\d{1,2})(?::(\d{2}))?(am|pm)?")
+
+
+def when_to_cron(when: str) -> str:
+    """WHEN as a crontab line: one given as such, checked, or one of the English forms; any other phrase is refused
+    with the forms listed, never guessed."""
+    text = " ".join(when.lower().split())
+
+    def refuse(why: str = "") -> SystemExit:
+        return SystemExit(f"md2gdoc: auto does not read {when!r} as a schedule{why}; it takes {WHEN_FORMS}")
+
+    if len(text.split(" ")) == 5 and re.fullmatch(r"[0-9*,/-]+", text.split(" ")[0]):  # no English form opens so
+        cron_sets(text)
+        return text
+    text = re.sub(r" ?, ?", ",", text)  # `mon, thu 6pm`
+    if text in ("hourly", "every hour"):
+        return "0 * * * *"
+    if m := re.fullmatch(r"every (\d+) (hours|minutes)", text):
+        n, unit = int(m.group(1)), m.group(2)
+        whole = 24 if unit == "hours" else 60
+        if n < 2 or n > whole // 2 or whole % n:  # `*/7` would leave a shorter gap at the end of each hour
+            raise refuse(f" (`every N {unit}` takes an N that divides {whole}, 2 to {whole // 2}, so the runs are "
+                         f"evenly spaced)")
+        return f"0 */{n} * * *" if unit == "hours" else f"*/{n} * * * *"
+    m = re.fullmatch(r"(daily|every day|weekdays|weekends|[a-z]+(?:,[a-z]+)*)(?: at)? (\S+)", text)
+    if not m:
+        raise refuse()
+    if m.group(1) in _DAY_SETS:
+        days = _DAY_SETS[m.group(1)]
+    else:
+        numbers = [next((i for i, name in enumerate(_DAY_NAMES) if word in (name, name[:3])), None)
+                   for word in m.group(1).split(",")]
+        if None in numbers:
+            raise refuse(" (a day is `mon` to `sun`, or its full name)")
+        days = ",".join(str(n) for n in sorted(set(numbers)))
+    clock = _CLOCK.fullmatch(m.group(2))
+    if not clock or (clock.group(3) is None and clock.group(2) is None):
+        raise refuse(" (a time is `3am`, `3:30pm` or `15:30`)")
+    hour, minute, half = int(clock.group(1)), int(clock.group(2) or 0), clock.group(3)
+    if minute > 59 or (half and not 1 <= hour <= 12) or (not half and hour > 23):
+        raise refuse(" (no such time of day)")
+    if half:
+        hour = hour % 12 + (12 if half == "pm" else 0)
+    return f"{minute} {hour} * * {days}"
+
+
+def cron_sets(cron: str) -> list[list[int] | None]:
+    """The five fields of a crontab line, each its values in order, or None for any value: `*`, a number, a list
+    `1,4`, a range `1-5`, a step `*/15` or `0-23/2`, and for a month or a day of the week one name, `jan` or `mon`,
+    as crontab(5) has them. A field that names its whole range is any value, and weekday 7 is 0, Sunday. A line that
+    is not that is refused, and so is a step larger than its field's range, `*/70`, which cron takes as the first
+    value alone. Whether a day field was written `*` is `cron_either()`'s to say."""
+    fields = cron.split()
+    if len(fields) != 5:
+        raise SystemExit(f"md2gdoc: a crontab line has five fields, minute, hour, day of month, month and day of "
+                         f"week; {cron!r} has {len(fields)}")
+    out: list[list[int] | None] = []
+    for text, (name, low, high, _) in zip(fields, _CRON_FIELDS):
+        names = {"month": _MONTH_NAMES, "day of week": tuple(day[:3] for day in _DAY_NAMES)}.get(name, ())
+        if text.lower() in names:  # crontab(5): the first three letters, case does not matter
+            text = str(names.index(text.lower()) + low)
+        values: set[int] = set()
+        for item in text.split(","):
+            m = _CRON_ITEM.fullmatch(item)
+            if not m:
+                named = (f"; a name is the whole field, `{names[0]}`, never in a list or a range, as crontab(5) has "
+                         f"it" if names else "")
+                raise SystemExit(f"md2gdoc: crontab line {cron!r}: the {name} field's {item!r} is not `*`, a number, "
+                                 f"a range `1-5` or a step `*/15`{named}")
+            star, first, last, step = m.group(1) == "*", m.group(2), m.group(3), m.group(4)
+            a, b = (low, high) if star else (int(first), int(last or first))
+            if step is not None and (int(step) == 0 or not (star or last)):
+                raise SystemExit(f"md2gdoc: crontab line {cron!r}: the {name} field's {item!r} has a step of 0, or "
+                                 f"a step after one number; a step follows `*` or a range")
+            if step is not None and int(step) > high - low:  # cron takes `*/70` as the first value alone
+                raise SystemExit(f"md2gdoc: crontab line {cron!r}: the {name} field's {item!r} has a step larger "
+                                 f"than the field's range, {low} to {high}; a step is at most {high - low}")
+            if a > b or a < low or b > high:
+                raise SystemExit(f"md2gdoc: crontab line {cron!r}: the {name} field's {item!r} is outside {low} to "
+                                 f"{high}, or a range written high to low")
+            values.update(range(a, b + 1, int(step or 1)))
+        if name == "day of week":
+            values, low, high = {v % 7 for v in values}, 0, 6
+        out.append(None if len(values) == high - low + 1 else sorted(values))
+    return out
+
+
+def cron_either(cron: str) -> bool:
+    """Whether the line's day of the month and day of the week are both restricted, which crontab(5)'s Note has as
+    "are not *": cron then runs it when either matches, and when both match otherwise. `0 0 1-31 * 1` is such a
+    line, and runs every day. A field that begins with `*` is a star to cron, `*/2` too: Vixie cron's entry.c sets
+    DOM_STAR and DOW_STAR on the field's first character, so `0 0 */2 * 1` runs on the Mondays of odd days."""
+    fields = cron.split()
+    return not fields[2].startswith("*") and not fields[4].startswith("*")
+
+
+def cron_dicts(cron: str) -> list[dict[str, int]]:
+    """A crontab line as launchd's StartCalendarInterval: one dictionary per combination of the values its fields
+    list, a field of any value giving no key, so `*/15 * * * *` is four dictionaries that start the job when cron
+    would, and `0 * * * *` is one. Refused, since nothing here has measured launchd on them: a minute field of any
+    value, every minute, whatever the other fields say (the dictionary would have no `Minute`); a day of the month
+    together with a day of the week, neither a star to cron (either starts the job, in cron and in launchd); and more
+    than AUTO_MOST dictionaries. Refused because launchd cannot hold it: both day fields naming days with one a step
+    of `*`, `0 0 */2 * 1`, which cron runs when both match, while a dictionary with `Day` and `Weekday` starts the
+    job when either does (launchd.plist(5))."""
+    sets = cron_sets(cron)
+    if sets[0] is None:
+        raise SystemExit(f"md2gdoc: {cron!r} runs every minute of the hours it names, which auto does not schedule "
+                         f"on macOS; name the minutes, as `*/2`, every 2 minutes, does")
+    if cron_either(cron):
+        raise SystemExit(f"md2gdoc: {cron!r} names a day of the month and a day of the week, and a run would start "
+                         f"when either matches; auto does not schedule that on macOS: write one of them as `*`")
+    if sets[2] is not None and sets[4] is not None:  # a step of `*` in one: cron wants both, launchd takes either
+        raise SystemExit(f"md2gdoc: {cron!r} names a day of the month and a day of the week, one as a step of `*`, "
+                         f"and cron starts a run only when both match; a launchd schedule starts one when either "
+                         f"does, so auto does not schedule that on macOS: write one of them as `*`")
+    keyed = [(key, values) for values, (_, _, _, key) in zip(sets, _CRON_FIELDS) if values is not None]
+    count = 1
+    for _, values in keyed:
+        count *= len(values)
+    if count > AUTO_MOST:
+        raise SystemExit(f"md2gdoc: {cron!r} is {count} entries in a launchd schedule, one for each combination of "
+                         f"the minutes, hours, days and months it lists; auto installs at most {AUTO_MOST}")
+    return [dict(zip([key for key, _ in keyed], combo)) for combo in itertools.product(*(v for _, v in keyed))]
+
+
+def next_run(cron: str, now: datetime.datetime) -> datetime.datetime | None:
+    """The first time after `now`, both on the machine's clock, that the crontab line names; None when it names no
+    date of the next eight years (`0 0 31 2 *`). As cron: with a day of the month and a day of the week, neither
+    a star to cron, either (`cron_either()`)."""
+    minutes, hours, days, months, weekdays = cron_sets(cron)
+    either = cron_either(cron)
+    day = now.date()
+    for _ in range(8 * 366):
+        on_day = days is None or day.day in days
+        on_weekday = weekdays is None or (day.weekday() + 1) % 7 in weekdays
+        if (months is None or day.month in months) and ((on_day or on_weekday) if either else (on_day and on_weekday)):
+            for hour in range(24) if hours is None else hours:
+                for minute in range(60) if minutes is None else minutes:
+                    at = datetime.datetime.combine(day, datetime.time(hour, minute))
+                    if at > now:
+                        return at
+        day += datetime.timedelta(days=1)
+    return None
+
+
+def auto_path(md: Path) -> Path:
+    """The file's absolute path in the file system's own spelling, so `Tasks.md` and `tasks.md`, one file on a Mac's
+    disk, are one schedule and one name in the log. `Path.resolve()` keeps the case that was typed; on macOS the
+    file system is asked, through fcntl's F_GETPATH (fcntl(2)). A file that is gone has its folder asked, and its
+    name kept as typed."""
+    full = md.resolve()
+    if sys.platform != "darwin":
+        return full
+    import fcntl
+
+    for path, tail in ((full, None), (full.parent, full.name)):
+        if not hasattr(fcntl, "F_GETPATH"):
+            break
+        try:
+            fd = os.open(path, os.O_RDONLY)
+        except OSError:
+            continue
+        try:
+            own = Path(os.fsdecode(fcntl.fcntl(fd, fcntl.F_GETPATH, bytes(1024)).split(b"\0", 1)[0]))
+        except OSError:
+            return full
+        finally:
+            os.close(fd)
+        return own / tail if tail else own
+    return full
+
+
+def auto_label(full: Path) -> str:
+    """The launchd label of a file's schedule: the file's name without `.md`, cut to letters, digits, `-` and `_`,
+    and the first eight hex digits of the SHA-256 of its absolute path, so two files of one name do not meet."""
+    name = full.name[:-3] if full.name.lower().endswith(".md") else full.name
+    stem = re.sub(r"[^A-Za-z0-9_-]", "", name) or "file"
+    return f"{AUTO_PREFIX}{stem}.{hashlib.sha256(str(full).encode('utf-8')).hexdigest()[:8]}"
+
+
+def auto_program(environ, executable: str, script: Path) -> list[str]:
+    """What a schedule runs to start this script, every element absolute: under `uv`, which sets `UV` to its own
+    path, `uv run --script SCRIPT`; else this run's interpreter and the script. Refused when the path is not
+    absolute or is in uv's cache, a folder uv rebuilds, since the schedule would then run a file that is gone."""
+    uv = environ.get("UV")
+    program = [uv, "run", "--script", str(script)] if uv else [executable, str(script)]
+    caches = [Path(environ[key]) / tail for key, tail in (("UV_CACHE_DIR", ""), ("XDG_CACHE_HOME", "uv"))
+              if environ.get(key)] + [Path.home() / ".cache" / "uv"]
+    for part in (program[0], str(script)):
+        if not part or not os.path.isabs(part) or any(Path(part).is_relative_to(cache) for cache in caches):
+            raise SystemExit(f"md2gdoc: auto cannot schedule {part or 'this interpreter'!r}: a schedule needs an "
+                             f"absolute path that stays, not one in uv's cache; run md2gdoc as the installed command "
+                             f"(`uv tool install`), with `uv run --script`, or with a Python of your own")
+    return program
+
+
+def auto_env(environ, program: list[str]) -> dict[str, str]:
+    """The environment a schedule's run needs beyond launchd's: uv's folder ahead of the standard PATH, for uv's
+    own lookups, and the two variables that say where the config directory is, each when set at install."""
+    env = {"PATH": f"{os.path.dirname(program[0])}:{STD_PATH}"} if environ.get("UV") else {}
+    for key in ("MD2GDOC_CONFIG_DIR", "XDG_CONFIG_HOME"):
+        if environ.get(key):
+            env[key] = environ[key]
+    return env
+
+
+def auto_plist(label: str, full: Path, cron: str, command: list[str], env: dict[str, str], cwd: str,
+               out_path: str) -> dict:
+    """The launchd agent of one file's schedule. The markers `--list` and `--off` know their own entries by are the
+    label's prefix and, in the environment, the file's absolute path and the crontab line. No RunAtLoad and no
+    StartInterval: the job starts at the times of the crontab line alone."""
+    dicts = cron_dicts(cron)
+    return {"Label": label, "ProgramArguments": command, "WorkingDirectory": cwd,
+            "EnvironmentVariables": {**env, AUTO_FILE: str(full), AUTO_WHEN: cron},
+            "StartCalendarInterval": dicts[0] if len(dicts) == 1 else dicts,
+            "StandardOutPath": out_path, "StandardErrorPath": out_path}
+
+
+def _schtasks_when(cron: str) -> str | None:
+    """A crontab line as `schtasks /create` options, for the shapes its /sc types hold; None for any other."""
+    minutes, hours, days, months, weekdays = cron_sets(cron)
+    fields = cron.split()
+    if cron_either(cron) or days is not None or months is not None or minutes is None:
+        return None
+    if len(minutes) == 1 and hours is not None and len(hours) == 1:
+        at = f"/st {hours[0]:02d}:{minutes[0]:02d}"
+        if weekdays is None:
+            return f"/sc DAILY {at}"
+        return f"/sc WEEKLY /d {','.join(_DAY_NAMES[day][:3].upper() for day in weekdays)} {at}"
+    if weekdays is not None:
+        return None
+    if len(minutes) == 1 and hours is None:
+        return f"/sc HOURLY /st 00:{minutes[0]:02d}"
+    step = re.fullmatch(r"\*/(\d+)", fields[1])
+    if len(minutes) == 1 and step and 24 % int(step.group(1)) == 0:
+        return f"/sc HOURLY /mo {step.group(1)} /st 00:{minutes[0]:02d}"
+    step = re.fullmatch(r"\*/(\d+)", fields[0])
+    if step and hours is None and 60 % int(step.group(1)) == 0:
+        return f"/sc MINUTE /mo {step.group(1)} /st 00:00"
+    return None
+
+
+def auto_by_hand(platform: str, cron: str, command: list[str], env: dict[str, str], cwd: str, name: str) -> str | None:
+    """Where md2gdoc installs no schedule: the line to add by hand. Windows, the `schtasks` command, or None when
+    the crontab line is of a shape its schedule types do not hold; any other platform, the crontab line, the
+    run started from the folder `auto` was run in."""
+    if platform == "win32":
+        when = _schtasks_when(cron)
+        if when is None:
+            return None
+        import subprocess
+
+        run = subprocess.list2cmdline(command).replace('"', '\\"')
+        return f'schtasks /create /tn "md2gdoc auto {name}" {when} /tr "{run}"'
+    sets = "".join(f"{key}={shlex.quote(value)} " for key, value in env.items())
+    # a `%` in a crontab command is a line break unless escaped (crontab(5))
+    return f"{cron} cd {shlex.quote(cwd)} && {'env ' + sets if sets else ''}{shlex.join(command)}".replace("%", "\\%")
+
+
+def _launchctl(*args: str) -> tuple[int, str]:
+    import subprocess
+
+    done = subprocess.run(["/bin/launchctl", *args], capture_output=True, text=True, errors="replace")
+    return done.returncode, done.stdout
+
+
+class Scheduler:
+    """The machine's scheduler as `auto` uses it: the platform, the folder the plists are in, and the calls to
+    `launchctl`, of which only the exit code is read, and of `launchctl error CODE` the text. The tests pass one
+    with another platform, a temporary folder and a `launchctl` that records its calls, so no test loads a job."""
+
+    def __init__(self, platform: str | None = None, folder: Path | None = None, launchctl=None,
+                 uid: int | None = None, sleep=time.sleep):
+        self.platform = platform or sys.platform
+        self.folder = folder or Path.home() / "Library" / "LaunchAgents"
+        self.launchctl = launchctl or _launchctl
+        self.uid = uid if uid is not None else getattr(os, "getuid", lambda: 0)()
+        self.sleep = sleep
+
+    def name(self) -> str:
+        return {"darwin": "macOS", "win32": "Windows", "linux": "Linux"}.get(self.platform, self.platform)
+
+    def plist_path(self, label: str) -> Path:
+        return self.folder / f"{label}.plist"
+
+    def entry(self, label: str) -> dict | None:
+        """The schedule of that label, when its plist is one md2gdoc wrote: the prefix in its name, the same Label
+        inside, and the file's path among its environment variables. Any other plist is nobody's to touch here."""
+        path = self.plist_path(label)
+        if not path.name.startswith(AUTO_PREFIX) or not path.is_file():
+            return None
+        try:
+            with open(path, "rb") as f:
+                plist = plistlib.load(f)
+            env = plist["EnvironmentVariables"]
+            if plist["Label"] != label or not isinstance(env[AUTO_FILE], str):
+                return None
+            return {"label": label, "plist": str(path), "file": env[AUTO_FILE], "schedule": str(env.get(AUTO_WHEN, "")),
+                    "out": plist.get("StandardOutPath")}
+        except Exception:  # not a plist, or not one of this shape: not md2gdoc's
+            return None
+
+    def entries(self) -> list[dict]:
+        found = [self.entry(path.name[:-len(".plist")]) for path in sorted(self.folder.glob(AUTO_PREFIX + "*.plist"))]
+        return [entry for entry in found if entry]
+
+    def target(self, label: str) -> str:
+        return f"gui/{self.uid}/{label}"
+
+    def loaded(self, label: str) -> bool:
+        return self.launchctl("print", self.target(label))[0] == 0
+
+    def _do(self, verb: str, *args: str) -> None:
+        code = self.launchctl(verb, *args)[0]
+        if code:
+            why = self.launchctl("error", str(code))[1].strip() or str(code)
+            raise SystemExit(f"md2gdoc: `launchctl {verb} {' '.join(args)}` failed ({why})")
+
+    def _bootout(self, label: str) -> None:
+        """Unload the label and wait until it is gone, AUTO_WAITS tenths of a second at most; a label still loaded
+        then is a failure, since the caller's next step is a bootstrap of that label or its plist's removal."""
+        self._do("bootout", self.target(label))
+        for _ in range(AUTO_WAITS):  # the manual does not say the job is gone when bootout returns
+            if not self.loaded(label):
+                return
+            self.sleep(0.1)
+        if self.loaded(label):
+            raise SystemExit(f"md2gdoc: {label} is still loaded {AUTO_WAITS // 10} seconds after `launchctl bootout "
+                             f"{self.target(label)}` returned")
+
+    def install(self, label: str, data: bytes) -> None:
+        """Load the plist, written for the user alone to write; a label already loaded is unloaded first, with its
+        own plist still in place. A failure exits 1 and leaves the schedule that was there before, loaded, or
+        nothing installed, and the message says which. The new plist is written beside the old one before the
+        unload, so a folder or a disk that takes no write fails while the old job is still loaded."""
+        path = self.plist_path(label)
+        beside = path.with_name(path.name + ".new")  # not a `.plist`, so never one of `entries()`
+        old = path.read_bytes() if path.is_file() else None
+        try:
+            self.folder.mkdir(parents=True, exist_ok=True)
+            self._write_beside(beside, data)
+        except OSError as e:
+            now = "the schedule that was there before is as it was" if old is not None else "nothing is installed"
+            raise SystemExit(f"md2gdoc: {path} was not written ({e}); nothing was changed, so {now}") from None
+        try:
+            if self.loaded(label):
+                self._bootout(label)
+            os.replace(beside, path)
+            self._do("bootstrap", f"gui/{self.uid}", str(path))
+        except (SystemExit, OSError) as e:
+            why = e.code if isinstance(e, SystemExit) else f"md2gdoc: {path} was not written ({e})"
+            raise SystemExit(f"{why}; {self._put_back(label, old)}") from None
+        finally:
+            self._unlink(beside)
+
+    @staticmethod
+    def _unlink(path: Path) -> None:
+        try:
+            path.unlink(missing_ok=True)
+        except OSError:
+            pass  # a `.new` file left behind is not a `.plist`: nothing reads it, the next install writes over it
+
+    def _write_beside(self, beside: Path, data: bytes) -> None:
+        """The plist's content in the file beside it, whole, mode 0644, since a configuration file "must disallow
+        group and world writes" (launchctl(1)); a write that fails leaves no such file."""
+        try:
+            beside.write_bytes(data)
+            beside.chmod(0o644)
+        except OSError:
+            self._unlink(beside)
+            raise
+
+    def _write(self, path: Path, data: bytes) -> None:
+        """The plist, whole or not at all: written beside itself and moved into place."""
+        beside = path.with_name(path.name + ".new")
+        try:
+            self._write_beside(beside, data)
+            os.replace(beside, path)
+        finally:
+            self._unlink(beside)
+
+    def _put_back(self, label: str, old: bytes | None) -> str:
+        """After a failed install: the plist that was there before, loaded again, or no plist. What is true now, as
+        the words the failure's message ends with. An old plist still in place is loaded as it is, not written
+        again, so a disk that takes no write does not cost the schedule."""
+        path = self.plist_path(label)
+        try:
+            if old is not None:
+                if not path.is_file() or path.read_bytes() != old:
+                    self._write(path, old)
+                if self.loaded(label) or self.launchctl("bootstrap", f"gui/{self.uid}", str(path))[0] == 0:
+                    return "the schedule that was there before is unchanged and loaded"
+            path.unlink(missing_ok=True)
+        except OSError as e:
+            return f"{path} could not be put right ({e}): remove it by hand, or it is loaded at the next login"
+        if self.loaded(label):  # its plist is gone, so the next login does not bring it back
+            self.launchctl("bootout", self.target(label))
+        was = " the schedule that was there before could not be loaded again and is removed;" if old else ""
+        return f"{was} nothing is installed now".strip()
+
+    def remove(self, label: str) -> None:
+        """Unload the label, then remove its plist; a label still loaded after the wait keeps its plist, the record
+        of a job that still runs. A label loaded with no plist, one removed by hand, is unloaded."""
+        path = self.plist_path(label)
+        if self.loaded(label):
+            try:
+                self._bootout(label)
+            except SystemExit as e:
+                kept = f"; {path} is left in place, the schedule is not removed" if path.exists() else ""
+                raise SystemExit(f"{e.code}{kept}") from None
+        path.unlink(missing_ok=True)
+
+
+def log_run(args, code: int, reason: str, message: str) -> None:
+    """One line for one unattended run, appended to the profile's log, since nobody watches a schedule's terminal:
+    a JSON object of the time on this machine's clock with its offset, the file's absolute path, the exit code, the
+    reason word and the prose. A log that cannot be written is said on stderr and changes nothing else."""
+    path = profile_dir(args.account) / AUTO_LOG
+    line = {"time": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+            "file": str(auto_path(Path(args.file))), "exit": code, "reason": reason, "message": message}
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(line, ensure_ascii=False) + "\n")
+    except OSError as e:
+        print(f"md2gdoc: the run was not logged in {path} ({e})", file=sys.stderr)
+
+
+def last_run(log: Path, full: Path) -> dict | None:
+    """The last line of the log that is about this file, the log read from its end, AUTO_TAIL bytes at a time, since
+    it only grows; a line that is not one `log_run` wrote is passed over."""
+    try:
+        with open(log, "rb") as f:
+            at, rest = f.seek(0, os.SEEK_END), b""
+            while at > 0:
+                size = min(AUTO_TAIL, at)
+                at -= size
+                f.seek(at)
+                lines = (f.read(size) + rest).split(b"\n")
+                rest = lines.pop(0) if at else b""  # the first may be the end of a line the next read begins
+                for text in reversed(lines):
+                    try:
+                        line = json.loads(text)
+                    except ValueError:  # a bad line, bytes that are not UTF-8 among them
+                        continue
+                    if isinstance(line, dict) and line.get("file") == str(full):
+                        return line
+    except OSError:
+        pass
+    return None
+
+
+def cmd_auto(args, drive, scheduler) -> int:
+    if sum((args.when is not None, args.off, args.list, args.run)) > 1:
+        raise SystemExit("md2gdoc: auto takes one of WHEN, --off, --list and --run")
+    if args.list and args.file:
+        raise SystemExit("md2gdoc: auto --list takes no FILE; it lists every md2gdoc schedule on this machine")
+    if not args.list and not args.file:
+        raise SystemExit("md2gdoc: auto needs FILE, or --list")
+    if args.when is None and not args.list and not Path(args.file).exists():
+        try:  # `auto "daily 3am"`: the one argument is taken as FILE
+            when_to_cron(args.file)
+        except SystemExit:
+            pass
+        else:
+            raise SystemExit(f"md2gdoc: auto needs FILE before WHEN: {args.file!r} is a schedule and no file of that "
+                             f"name exists; `auto FILE {shlex.quote(args.file)}` installs it")
+    if args.run:
+        return _auto_run(args, drive)
+    sched = scheduler()
+    if args.list:
+        return _auto_list(args, sched)
+    if args.when is not None:
+        return _auto_install(args, sched)
+    if args.off:
+        return _auto_off(args, sched)
+    return _auto_show(args, sched)
+
+
+def _auto_run(args, drive) -> int:
+    """The unattended run, what a schedule runs: `cmd_sync` in one pass, with no browser login and no write on a
+    conflict, and whatever the end, a line in the log (`_finish` writes it for a result, this for an error)."""
+    args.unattended = True
+
+    def no_login(account, scope):
+        return drive(account, scope, login=False)
+
+    try:
+        return cmd_sync(args, no_login)
+    except SystemExit as e:
+        if isinstance(e.code, str) and not args.dry_run:
+            log_run(args, EXIT_ERROR, "error", e.code)
+        raise
+    except Exception as e:  # a Google error, which `cli` prints as one line, or a bug, whose traceback launchd keeps
+        if not args.dry_run:
+            log_run(args, EXIT_ERROR, "error", f"md2gdoc: {type(e).__name__}: {e}")
+        raise
+
+
+def _auto_install(args, sched: Scheduler) -> int:
+    md = Path(args.file)
+    state = load_state(md)  # a file with no Doc has nothing to sync; a group's other file names its lead file
+    out = _out(args, md, state)
+    cron = when_to_cron(args.when)
+    at = next_run(cron, datetime.datetime.now())
+    if at is None:
+        raise SystemExit(f"md2gdoc: {cron!r} names no date in the next eight years")
+    full, cwd = auto_path(md), os.getcwd()
+    account = args.account or os.environ.get("MD2GDOC_ACCOUNT")
+    program = auto_program(os.environ, sys.executable, Path(__file__).resolve())
+    env = auto_env(os.environ, program)
+    # the file as it was typed, from the folder it was typed in, so the footer and the messages read as by hand
+    run = ["auto", args.file, "--run", *(["--account", account] if account else [])]
+    out.update(schedule=cron, next_run=at.isoformat(timespec="minutes"))
+    if sched.platform != "darwin":
+        if sched.platform == "win32":  # schtasks sets no folder to start in, so the file by its absolute path
+            run[1] = str(full)
+        line = auto_by_hand(sched.platform, cron, program + run, env, cwd, md.name)
+        how = "run this once, as you" if sched.platform == "win32" else "add this line to `crontab -e`"
+        errors = [f"auto installs a schedule on macOS only; on {sched.name()}, {how}:"]
+        if line is None:
+            errors = [f"auto installs a schedule on macOS only, and `schtasks` has no one line for {cron!r}; make a "
+                      f"task in Task Scheduler that runs: {' '.join(program + run)}"]
+        elif sched.platform == "win32" and (shell := [key for key in env if key != "PATH"]):
+            errors.append(f"({', '.join(shell)} is set in this shell; the task reads it only as a user variable)")
+        return _finish(args, out, EXIT_ERROR, "by_hand", line=line, installed=False, errors=errors,
+                       lines=[line] if line else [])
+    label = auto_label(full)
+    path = sched.plist_path(label)
+    if path.exists() and not sched.entry(label):
+        raise SystemExit(f"md2gdoc: {path} is not a schedule md2gdoc wrote; auto leaves it alone")
+    _same_file(sched.entry(label), full)
+    profile = Path(os.path.abspath(profile_dir(args.account)))
+    data = plistlib.dumps(auto_plist(label, full, cron, program + run, env, cwd, str(profile / AUTO_OUT)),
+                          sort_keys=False)
+    out.update(label=label, plist=str(path), replaced=path.exists(), log=str(profile / AUTO_LOG))
+    when = f"{cron}, next {at:%a %Y-%m-%d %H:%M}, or, by launchd.plist(5), at the next wake when the Mac sleeps then"
+    if args.dry_run:
+        return _finish(args, out, EXIT_OK, "scheduled", installed=False, plist_text=data.decode("utf-8"), lines=[
+            f"would {'replace' if path.exists() else 'write'} {path} and load it as {label}: {who(md, state)} "
+            f"synced at {when}", data.decode("utf-8").rstrip("\n")])
+    profile.mkdir(parents=True, exist_ok=True)  # launchd's output file goes there, before any run made the folder
+    sched.install(label, data)
+    return _finish(args, out, EXIT_OK, "scheduled", installed=True, lines=[
+        f"scheduled {who(md, state)}: {when} ({path})",
+        f"each run adds a line to {profile / AUTO_LOG}; `auto {md}` shows the last, `auto {md} --off` removes the "
+        f"schedule"])
+
+
+def _auto_out(args, file: str | None) -> dict:
+    return {"command": args.command, "file": file, "dry_run": bool(args.dry_run)}
+
+
+def _no_scheduler(sched: Scheduler, what: str) -> SystemExit:
+    return SystemExit(f"md2gdoc: auto installs a schedule on macOS only, so on {sched.name()} it has none to {what}; "
+                      f"a line added by hand is yours to {what}")
+
+
+def _same_file(entry: dict | None, full: Path) -> None:
+    """Refuse a schedule whose marker names another file: two paths of one label, which the eight hex digits of
+    the hash allow, so neither file's command replaces or removes the other's schedule."""
+    if entry and entry["file"] != str(full):
+        raise SystemExit(f"md2gdoc: {entry['plist']} is the schedule of {entry['file']}, not of {full}: the two "
+                         f"paths have one label, {entry['label']}; auto leaves it alone")
+
+
+def _auto_off(args, sched: Scheduler) -> int:
+    md = Path(args.file)
+    if sched.platform != "darwin":
+        raise _no_scheduler(sched, "remove")
+    full = auto_path(md)
+    label = auto_label(full)
+    path = sched.plist_path(label)
+    entry = sched.entry(label)
+    out = _auto_out(args, str(md))
+    if entry is None:
+        if path.exists():
+            raise SystemExit(f"md2gdoc: {path} is not a schedule md2gdoc wrote; auto leaves it alone")
+        if not args.dry_run and sched.loaded(label):  # its plist was removed by hand and the job left loaded
+            sched.remove(label)
+            return _finish(args, out, EXIT_OK, "unscheduled", removed=True, label=label, lines=[
+                f"unloaded {md}'s schedule, {label}, which was loaded with its plist {path} gone"])
+        return _finish(args, out, EXIT_OK, "no_schedule", lines=[f"{md}: no schedule to remove{_lead_hint(md)}"])
+    _same_file(entry, full)
+    out.update(schedule=entry["schedule"], label=label, plist=str(path))
+    if args.dry_run:
+        return _finish(args, out, EXIT_OK, "unscheduled", removed=False,
+                       lines=[f"would unload {label} and remove {path}"])
+    sched.remove(label)
+    return _finish(args, out, EXIT_OK, "unscheduled", removed=True,
+                   lines=[f"removed {md}'s schedule, {entry['schedule']} ({path}); the log keeps its runs"])
+
+
+def _lead_hint(md: Path) -> str:
+    lead = None if state_path(md).exists() else lead_of(md)
+    return f"; it is in {lead}'s file group, whose schedule is on {lead}" if lead else ""
+
+
+def _auto_show(args, sched: Scheduler) -> int:
+    """`auto FILE`: the file's schedule, and the last unattended run from the log, which a line added by hand on
+    another platform writes too. A dry run asks launchd nothing, so it does not say whether the job is loaded."""
+    md = Path(args.file)
+    full = auto_path(md)
+    out = _auto_out(args, str(md))
+    entry = sched.entry(auto_label(full)) if sched.platform == "darwin" else None
+    log = Path(entry["out"]).with_name(AUTO_LOG) if entry and entry["out"] else profile_dir(args.account) / AUTO_LOG
+    last = last_run(log, full)
+    out.update(schedule=entry and entry["schedule"], last_run=last, log=str(log))
+    if entry:
+        loaded = None if args.dry_run else sched.loaded(entry["label"])
+        try:
+            at = next_run(entry["schedule"], datetime.datetime.now())
+        except SystemExit:  # a plist whose crontab line was edited by hand into something else
+            at = None
+        out.update(label=entry["label"], plist=entry["plist"], loaded=loaded,
+                   next_run=at and at.isoformat(timespec="minutes"))
+        state = "" if loaded is not False else (f"; not loaded, so it does not run: `launchctl bootstrap "
+                                                f"gui/{sched.uid} {entry['plist']}` loads it")
+        lines = [f"{md}: {entry['schedule']}, next {f'{at:%a %Y-%m-%d %H:%M}' if at else 'run unknown'} "
+                 f"({entry['plist']}){state}"]
+    elif sched.platform != "darwin":
+        lines = [f"{md}: auto installs a schedule on macOS only; on {sched.name()} the schedule is the line added by "
+                 f"hand"]
+    else:
+        lines = [f"{md}: no schedule{_lead_hint(md)}"]
+    if last:
+        lines.append(f"last run {last.get('time')}: exit {last.get('exit')}, {last.get('reason')}: "
+                     f"{last.get('message')}")
+    else:
+        lines.append(f"no run of it in {log}")
+    return _finish(args, out, EXIT_OK, "schedule" if entry else "no_schedule", lines=lines)
+
+
+def _auto_list(args, sched: Scheduler) -> int:
+    if sched.platform != "darwin":
+        raise _no_scheduler(sched, "list")
+    found = sorted(sched.entries(), key=lambda entry: entry["file"])
+    for entry in found:
+        entry.pop("out")
+        entry["loaded"] = None if args.dry_run else sched.loaded(entry["label"])
+    lines = [f"{entry['schedule']}  {entry['file']}  ({entry['label']}"
+             f"{', not loaded' if entry['loaded'] is False else ''})" for entry in found]
+    return _finish(args, _auto_out(args, None), EXIT_OK, "schedules", schedules=found,
+                   lines=lines or [f"no md2gdoc schedule in {sched.folder}"])
+
+
 def version_string() -> str:
     """`md2gdoc 0.1.0`, and on a run from md2gdoc's own git checkout, its commit and date, `md2gdoc 0.1.0
     (abc1234 2026-11-12)`, which the version alone cannot say. The checkout is md2gdoc's when git tracks this file at
@@ -2319,7 +3074,9 @@ class _Parser(argparse.ArgumentParser):
         raise SystemExit(f"md2gdoc: {message}")
 
 
-def main(argv: list[str] | None = None, drive=connect) -> int:
+def main(argv: list[str] | None = None, drive=connect, scheduler=Scheduler) -> int:
+    """Parse and run one command. `drive` makes the Drive and `scheduler` the machine's scheduler, each called only
+    by a command that needs it; the tests pass a fake of each."""
     prog = Path(sys.argv[0]).name or "md2gdoc"  # md2gdoc.py when run as the file, md2gdoc as the installed command
     parser = _Parser(prog=prog, description=HELP, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--version", action=_Version)
@@ -2354,6 +3111,20 @@ def main(argv: list[str] | None = None, drive=connect) -> int:
             p.add_argument("--replace", action="store_true",
                            help="allow a whole replace this once, for a file that is edits-only")
         p.set_defaults(fn=fn)
+    p = sub.add_parser("auto", help="a schedule for an unattended run: install, show, remove, list")
+    p.add_argument("file", nargs="?", help="the markdown file; a file group's lead file")
+    p.add_argument("when", nargs="?", metavar="WHEN", help="install or replace the schedule: the five fields of "
+                   "a crontab line, \"0 3 * * *\", or English, \"daily 3am\"; without it, show the schedule and its "
+                   "last run")
+    p.add_argument("--off", action="store_true", help="remove the file's schedule")
+    p.add_argument("--list", action="store_true", help="every md2gdoc schedule on this machine; no FILE")
+    p.add_argument("--run", action="store_true", help="what a schedule runs: a sync that opens no browser, writes "
+                   "neither the file nor the Doc on a conflict, and adds a line to the profile's auto.log")
+    p.add_argument("--dry-run", action="store_true", help="say what would happen; change nothing")
+    p.add_argument("--json", action="store_true", help="one JSON object on stdout instead of prose")
+    p.add_argument("--account", metavar="NAME", help="the profile to use (default: $MD2GDOC_ACCOUNT, else default); "
+                   "a schedule keeps the one it was installed with")
+    p.set_defaults(fn=lambda args, drive: cmd_auto(args, drive, scheduler), scope=None)
     args = parser.parse_args(argv)
     try:
         return args.fn(args, drive)

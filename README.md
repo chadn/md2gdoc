@@ -36,12 +36,16 @@ md2gdoc sync tasks.md      # merge both sides' changes since the last sync: writ
 md2gdoc status tasks.md    # which side changed since the last sync
 md2gdoc push tasks.md      # write the file's changes to the Doc; refused when the Doc changed since the last sync
 md2gdoc pull tasks.md      # write the Doc's content to the file; refused when the file changed, unless --force
+md2gdoc auto tasks.md "daily 3am"  # sync it on a schedule (macOS); or a crontab line, "0 3 * * *"
+md2gdoc auto tasks.md      # its schedule, the next run, the last run and its result; --off removes it (macOS)
+md2gdoc auto --list        # every md2gdoc schedule on this machine (macOS)
 md2gdoc --help             # all of this, plus the setup steps
 ```
 
 On every command: `--dry-run` says what would happen and changes nothing; `--json` prints one JSON object instead
 of prose, for agents and scripts ([docs/agents.md](docs/agents.md) has the fields and a Claude Code hook recipe);
-`--account NAME` picks the profile; `--scope drive.file` (the default) or `--scope drive` chooses the Google scope at
+`--account NAME` picks the profile; `--scope drive.file` (the default) or `--scope drive`, on every command but
+`auto`, chooses the Google scope at
 a profile's first login. `init` also takes `--name` (the Doc's title) and `--folder` (a Drive folder id); `pull`
 takes `--force`.
 
@@ -78,6 +82,41 @@ A conflict, the same line changed differently on both sides, is written to the f
 (the file's version) and `>>>>>>> hand-edited` (the Doc's); nothing is pushed, and `sync` and `push` exit 2 until it
 is resolved.
 
+`auto FILE WHEN` gives a file a schedule, so it is synced with nobody there: on macOS it installs the schedule,
+on Linux and Windows it prints the line to add by hand. `WHEN` is one of
+`daily 3am`, `every day at 3:30pm`, `daily 15:30`, `weekdays 9am`, `weekends 10am`, `mon,thu 6pm`, `hourly`,
+`every 2 hours`, `every 15 minutes`, or the five fields of a crontab line, `0 3 * * *`. Inside a crontab line a month
+or a day of the week may be one name, `jan` or `mon`, never a list or a range of names, `mon-fri`, and a step is at
+most its field's range, so `*/70` is refused; `@daily` and any phrase not listed here are refused, never guessed.
+On macOS it installs a launchd agent for the file, a plist in `~/Library/LaunchAgents`, replacing the one the file
+had, and prints the next run's time; a file group is scheduled by its lead file. The schedule runs only while you
+are logged in
+([Apple's guide](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html)),
+and a time the Mac sleeps through runs once at the next wake, by `launchd.plist(5)`; no run here has shown that yet.
+Refused on macOS: a minute field of
+`*`, a day of the month together with a day of the week unless one of them is `*` or `*/1` (cron runs `0 0 */2 * 1`
+only when both days match, launchd when either does), and a line that lists more than 600 combinations of
+minutes, hours, days and months. macOS privacy protections apply to a launchd job and may keep a run from a file in
+a folder macOS protects (`launchd.plist(5)`, CAVEATS);
+[Apple's page](https://support.apple.com/guide/mac-help/control-access-to-files-and-folders-on-mac-mchld5a35146/mac)
+on access to files and folders names Desktop, Documents and Downloads; no run has tried one.
+On Linux and Windows it installs nothing: it exits 1 and prints what to add by hand, the line for your crontab, or
+on Windows the `schtasks` command for a daily or weekly time, an hourly step that divides 24 or a minute step that
+divides 60, and for any other schedule only the program a task you make in Task Scheduler runs;
+[Microsoft's page](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks-create) says `schtasks` asks for a password unless one is given.
+The unattended run, `auto FILE --run`, is a sync that
+never opens a browser, so a token that no longer refreshes ends it with exit 1, and that on a conflict writes
+neither the file nor the Doc and exits 2: `auto FILE` shows that result, and `sync FILE` by hand then writes both
+versions to the file. After a conflict, or a token that no longer refreshes, every later run changes nothing until
+you act, and nothing notifies you: check `md2gdoc auto FILE`. Google not reached is not that: the run tries once more
+after 5 seconds, then exits 1, the token kept, and the next run tries again. Like any sync, the run takes the whole
+replace of the Doc when a change needs one, unless the file is an edits-only file, which refuses it with exit 3
+(`push --edits-only`, below).
+`auto FILE --off` exits 1 and keeps the plist when launchd still holds the job 5 seconds after unloading it.
+Each run adds one line to `auto.log` in the profile's folder; a run that fails before md2gdoc starts, `uv` not
+found, is only in `auto.out`. What
+is tested and what no run has proven yet is in [docs/features.md](docs/features.md), Setup and access.
+
 A push edits the changed lines in place, so comments and formatting elsewhere in the Doc stay, and every heading
 keeps its link. A diff that ticks a box, changes the nesting of a `-` list, or changes, adds or removes a table, code, a
 quote, an image or a rule replaces the whole Doc instead: the comments are written again at their text, by you,
@@ -104,6 +143,7 @@ Files:
 | `FILE.gdoc.json` | next to `FILE` | the state file: Doc id, link, Drive version, both sides' text at the last sync, `rules` (the number of the normalizer's rules that wrote them; a state file with a lower one is normalized again when read), `footer` and `edits_only` where those options were given, and for a file group `files`, the other files; commit it, so a clone syncs the same Doc |
 | `client_secret.json` | `<config>/<account>/` | the OAuth client from your Cloud project; never in a repository |
 | `token.json` | `<config>/<account>/` | the cached token, which remembers the scope; never in a repository |
+| `auto.log`, `auto.out` | `<config>/<account>/` | once a file has a schedule: one JSON line per unattended run (time, file, exit, reason, message), and what launchd caught of a run's own output |
 
 `<config>` is `MD2GDOC_CONFIG_DIR` when set, else `%APPDATA%\md2gdoc` on Windows, else `$XDG_CONFIG_HOME/md2gdoc` or
 `~/.config/md2gdoc`. `<account>` is `--account`, else `MD2GDOC_ACCOUNT`, else `default`; a second profile is how one
@@ -126,7 +166,7 @@ Environment variables: `MD2GDOC_CONFIG_DIR`, the config directory; `MD2GDOC_ACCO
 	- [design.md](docs/design.md) - how the script works: API calls, normalizer, merge, push guard
 	- [similar.md](docs/similar.md) - what else does this, platform paths and tools on GitHub
 	- [setup.md](docs/setup.md) - one-time Google Cloud and OAuth setup
-	- [agents.md](docs/agents.md) - `--json` fields and hook recipes for AI agents
+	- [agents.md](docs/agents.md) - `--json` fields, hook recipes for AI agents, unattended runs
 - [tests/](tests/)
 	- [fixtures/](tests/fixtures/) - round-trip fixtures through Google's converter; the normalizer's test cases
 - [scripts/](scripts/) - repo maintenance

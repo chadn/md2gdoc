@@ -32,14 +32,18 @@ On your own computer, or in a repository you keep there:
 | `client_secret.json`, in a profile folder under your config directory (`~/.config/md2gdoc`, `%APPDATA%\md2gdoc` on Windows, or the folder `MD2GDOC_CONFIG_DIR` names) | The OAuth client from your own Google Cloud project |
 | `token.json`, in the same folder | Your OAuth token for the scope you chose |
 | Your markdown files and the script's state file beside them | Doc content, Doc ids, and a snapshot used for merging; both go wherever you push that repository |
+| `auto.log` and `auto.out`, in the profile folder, once a file has a schedule | One line per unattended run: the time, the file's path, the exit code and the run's messages, which can quote Doc text; and what the scheduler caught of a run's own output |
+| On macOS, `~/Library/LaunchAgents/md2gdoc.auto.*.plist`, one per file with a schedule | The file's path, its schedule as a crontab line, and the command the schedule runs |
 
 Data leaves your computer only in requests to Google's APIs, over HTTPS, and in your own pushes of that repository.
-Deleting these files deletes everything md2gdoc has stored.
+Deleting these files deletes everything md2gdoc has stored; `md2gdoc auto FILE --off` removes a file's schedule and
+its plist, and leaves the two log files.
 
 ## Revoking access
 
 - Remove md2gdoc at [Google Account > Third-party apps & services](https://myaccount.google.com/connections).
 - Delete the profile's `token.json`.
+- Remove each schedule with `md2gdoc auto FILE --off`, so no unattended run starts; `md2gdoc auto --list` names them.
 
 ## Google API Services User Data Policy
 

@@ -93,12 +93,43 @@ how far the current state has got; where the two differ, the end state wins and 
 ## Script design
 
 - Subcommands: `init` (create the Doc from the markdown file, write the state file), `pull`, `push`, `sync`,
-  `status`, each with `--dry-run` and `--json` (one object on stdout and nothing on stderr: `exit`, a fixed
+  `status`, `auto`, each with `--dry-run` and `--json` (one object on stdout and nothing on stderr: `exit`, a fixed
   `reason` word, `message` holding the prose, and what the command recorded, [agents.md](agents.md); PT-026).
   `--help` must explain setup, files, and exit codes. Built by PT-006 and PT-007;
   `--account NAME` picks a profile, a folder under the config directory holding that account's client file
-  and token, `--scope` chooses `drive.file` or `drive` at the profile's first login and the token remembers it
+  and token, `--scope`, on every command but `auto`, chooses `drive.file` or `drive` at the profile's first login
+  and the token remembers it
   (PD-002, PT-020).
+- `auto` puts an unattended run on a schedule (PT-051, [chadkit/work/PT-051.md](../chadkit/work/PT-051.md)). `WHEN`
+  is the five fields of a crontab line or one of a few English forms, each turned into a crontab line by
+  `when_to_cron()`, with no
+  library, so the script stays one file; a phrase outside the forms is refused, and so is a step larger than its
+  field's range, `*/70` (`cron_sets()`). A day field that begins with
+  `*` is a star to cron, `*/2` too, as cronie's and FreeBSD's `entry.c` set the flag on the field's first character
+  (`cron_either()`): two day fields that both begin otherwise run when either matches, any other pair when both
+  do, and `next_run()` follows that on every platform. On macOS the schedule is a launchd
+  agent, one plist per file in `~/Library/LaunchAgents`, its `StartCalendarInterval` one dictionary per combination
+  of the values the crontab line's fields list (`cron_dicts()`), so `0 * * * *` is one dictionary; a minute field of
+  `*` is refused, so every dictionary names its minute, and so is a line that restricts both day fields:
+  `0 0 */2 * 1` because cron needs both to match and a dictionary with `Day` and `Weekday` starts the job on either
+  (`launchd.plist(5)`); `0 0 */1 * 1`, whose day of the month is every day, installs.
+  The plist is the record of the schedule, found again by its
+  label, the same `Label` inside and the variable `MD2GDOC_AUTO_FILE` in its environment (`Scheduler.entry()`), the
+  file's path in the file system's own spelling (`auto_path()`); the state file never holds it, since every clone
+  reads that. A plist whose `MD2GDOC_AUTO_FILE` names another file, two paths with one label, is refused by the
+  install and by `--off`, exit 1 (`_same_file()`). The install writes the new plist beside the old one before the
+  old job is unloaded, so a write that fails changes nothing; a replacement that launchd refuses leaves the schedule
+  that was there, or none
+  (`Scheduler.install()`). `--off` exits 1 and keeps the plist when the job is still loaded 5 seconds after its
+  bootout, and unloads a job whose plist is gone (`Scheduler.remove()`). Each of these is tested against a fake
+  `launchctl` only. On Linux and
+  Windows nothing is installed and the line to add by hand is printed, exit 1. What a schedule runs is
+  `auto FILE --run`: `cmd_sync()` in one pass, asking `connect()` for no browser login, so a token that Google
+  refuses to refresh ends the run, while Google not reached, as at a wake before the network is up, is one more try
+  after 5 seconds and then an exit 1 with its own message, the token kept;
+  and writing neither side on a conflict; `log_run()` then appends one JSON line to
+  `auto.log` in the profile's folder, which `auto FILE` reads back. The scheduler is an argument of `main()`, as
+  the Drive is, so the tests load no job.
 - State file next to the markdown (for example `tasks.md.gdoc.json`): Doc id, link, Drive `version` at last sync, the
   normalized snapshot of what the Doc held after the last sync (from which the Doc's changes are read), and the
   normalized text the file held then (`local`, so a converter change in the Doc does not read as a local edit, PT-006).
@@ -180,7 +211,8 @@ how far the current state has got; where the two differ, the end state wins and 
   the file's own form, as `pull` writes it since PT-034.
 - True conflict (same line changed differently on both sides): keep both lines, marked
   `<<<<<<< api-edited` ... `=======` ... `>>>>>>> hand-edited`, written to the file, exit code 2, no push; a file
-  that still holds a marker line is refused with exit 2 until it is resolved.
+  that still holds a marker line is refused with exit 2 until it is resolved. The unattended run, `auto FILE --run`,
+  writes no markers: the file and the Doc stay as they are, exit code 2, and the conflict is in its log line.
 - Push guard: before `files.update`, export and compare normalized text to the snapshot; abort (exit 3) if the content
   moved. The Drive `version` is stored and shown but never trusted alone, since a match is not proof ("What is not
   proven", item 2; PT-007 may let it skip the export once PT-018 reads the UI case). `pull` has the mirror guard on

@@ -47,6 +47,12 @@ history but informed by it and by single-file Python CLI practice, for anyone wh
 - **Users.** People and agents equally: prose output by default, `--json` on every command, agent hook recipes as
   docs, not code. Unattended runs are cron and git hooks on a machine that logged in once; CI is out of scope
   until a service-account path exists.
+  Amended 2026-12-03 (PT-051; the landing ok'd by Chad in PLR-20261203-01, the platform split the session's
+  proposal): the script also installs the schedule itself,
+  `md2gdoc auto FILE WHEN`, as a launchd job on macOS, its plist in `~/Library/LaunchAgents`, outside the config
+  directory; on Linux and Windows it prints the line to add by hand. An
+  unattended run never opens a browser login, and on a conflict it writes neither the file nor the Doc. Cron and git
+  hooks set up by hand stay supported.
 - **One file per command** for now; a folder or list is a later task the state file's shape must not block.
   Amended 2026-11-10 (PT-044, PD-003): a command still names one file, the lead file of a file group, whose state
   file lists the other files of the same Doc; a folder, or several Docs in one run, stays a later task.
