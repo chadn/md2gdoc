@@ -106,6 +106,10 @@ The shared documentation focus's Local list, for this repository.
     made, for someone adding or reading a fixture; a fixture pair under [tests/fixtures/](../../tests/fixtures/)
     answers what Google's converter does to one markdown feature, for the normalizer's tests and for someone reading
     a feature row's evidence.
+  - [tests/test-examples.md](../../tests/test-examples.md) answers, case by case, whether what the Doc shows for a
+    markdown feature and what comes back is acceptable, for Chad marking it beside its Doc; a statement there of
+    what the tool does today is a claim about [md2gdoc.py](../../md2gdoc.py), so the requester names the
+    correctness focus as well.
   - The `--help` text in [md2gdoc.py](../../md2gdoc.py) answers how to run the tool from the terminal, for a person
     with the file alone (PG-02); it sits in a `.py` file, so it takes the focus only when a requester names it.
   - A decision record under [chadkit/decisions/](../decisions/) answers why, and what was given up, for a
