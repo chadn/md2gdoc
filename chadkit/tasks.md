@@ -61,12 +61,14 @@
 - [ ] PT-059 [PG-01,PG-04] Footer improvement: the label becomes the heading Read-only Footer - DO NOT EDIT BELOW, level 2 by default, a level changed to 1, 3, 4 or 5 kept by sync while the words stay; asked in PLR-20261203-01. Work file chadkit/work/PT-059.md.
 - [ ] PT-060 [PG-01,PG-04] Feature improvements: a resolved task line shown as resolved in the Doc, a blank line between two lists kept there, and what the other 0.2.0 tasks turn up; asked in PLR-20261203-01. Work file chadkit/work/PT-060.md.
 - [ ] PT-061 [PG-02] [priority:low] Second person's setup: one person other than Chad sets the tool up from the README alone, and what stopped them is recorded and fixed; the first proof of PG-02; ok in PLR-20261203-01.
-- [ ] PT-062 [PG-01,PG-04,PG-02] [needs:PT-051,PT-058,PT-059,PT-060,PT-063,PT-064] Release 0.2.0: the feature for a sync Chad can use on long Docs, no whole replace and no content changed either way; asked in PLR-20261203-01. Members, proposed scope and open questions in chadkit/work/PT-062.md.
-- [ ] PT-063 [PG-01,PG-04] No whole replace: every change an edits-only file refuses is written by edits, and where no request writes the real thing the markdown source goes to the Doc as plain text; ok in PLR-20261203-05. Scope in chadkit/work/PT-062.md, proposal 1.
-- [ ] PT-064 [PG-04,PG-01] Content round-trip test: for every fixture, file to Doc, an edit in the Doc, and back, and the same the other way, failing when any content differs, the footer aside; ok in PLR-20261203-05. Scope in chadkit/work/PT-062.md, proposal 2.
+- [ ] PT-062 [PG-01,PG-04,PG-02] [needs:PT-051,PT-058,PT-059,PT-060,PT-063,PT-064,PT-065,PT-066] Release 0.2.0: the feature for a sync Chad can use on long Docs, no whole replace and no content changed either way; asked in PLR-20261203-01. Members, proposed scope and open questions in chadkit/work/PT-062.md.
+- [ ] PT-063 [PG-01,PG-04] [needs:PT-066] No whole replace: every change an edits-only file refuses is written by edits, the rows that lose content on every push are fixed (ok in PLR-20261203-09), else its markdown source goes as plain text; ok in PLR-20261203-05. Scope in chadkit/work/PT-062.md.
+- [ ] PT-064 [PG-04,PG-01] [needs:PT-066] Content round-trip test: for every fixture, file to Doc, an edit in the Doc, and back, and the same the other way, failing when any content differs, the footer aside; ok in PLR-20261203-05. Scope in chadkit/work/PT-062.md, proposal 2.
 
 Read-only Footer For Sync
 
 * md2gdoc sync last change: 2026-12-03 09:47am PST
 * `chadkit/tasks.md`
 * https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk
+- [ ] PT-065 [PG-02,PG-05] [#docs] Key concepts: the few things a user reads first, starting with edits in place against the whole replace and what --edits-only means; its own doc or another's first section, linked from the README and docs/examples.md; asked in PLR-20261203-09.
+- [ ] PT-066 [PG-04,PG-01] Test examples file: one large test-examples.md synced to a Doc, each feature in it, several implementations where unsure, for Chad to mark approved, fail or maybe side by side; settles content against formatting; asked in PLR-20261203-09.

@@ -726,3 +726,12 @@
 - Related: PT-051,PG-01,PG-02,PG-05,PLR-20261203-05,PLR-20261203-04
 - Tags: #qa-gate
 
+### PLR-20261203-09 t_feedback [PLR-20261203-07,PT-063,PT-058,PT-062,PT-064,PG-02,PG-05] Chad's feedback on the docs: key concepts are what a user should read, examples.md is the most important doc; and how to settle content against formatting
+
+- Date: 2026-12-03
+- Source: Chad, in session 841a3856-fc51-4b7e-a000-dd986b733b7b, 2026-12-03
+- Summary: Chad's feedback. Key concepts are the things a user should read; most of the docs a user does not need until they are sold on the tool or already using it. Most people looking at GitHub first ask what is this thing, then is it right for me, and only then, interested, look at whether it is worth their time, and read install, usage and the other details. So examples.md is the most important doc, which is why it is linked from the top of README.md. Key concepts should be linked from examples.md and from README.md, and be either a doc of their own or the first section of another doc. The first one he marked: the two ways a push writes the Doc, edits in place and the whole replace, and that --edits-only means never whole-replace this Doc (PLR-20261203-07). On where content ends and formatting begins, he does not know how to answer in the abstract: the fastest way is one giant test-examples.md with its Google Doc, holding the different features, and where unsure several implementations of one feature, so he can look at the Doc and the file side by side and mark each approved, fail or maybe. Ok to widening PT-063 to the rows that lose content on every push. He will log out and in, for the time zone the trial found.
+- Related: PT-058,PT-062,PT-063,PT-064,PG-02,PG-05,PLR-20261203-07
+- Action: Tasks allocated: Key concepts, and Test examples file; PT-063's line widened. The session's reading, his to correct: which concept 'this' named, taken as the one he had just quoted.
+- Tags: #docs
+
