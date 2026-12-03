@@ -115,7 +115,11 @@ The shared documentation focus's Local list, for this repository.
   - [chadkit/README.md](../README.md) answers who writes what in that directory, for a session arriving in it. The
     log, the task list and [chadkit/thoughts.md](../thoughts.md) have no audience line: the CLI owns the shape of
     the first two, and the third is Chad's notes.
-- **Questions** this repository adds: none.
+- **Questions** this repository adds: one, asked of each evidence cell a change touches in
+  [docs/features.md](../../docs/features.md): does the cell name where the proof is, say what survives or is lost,
+  and leave the rest to its source, as the rule in that file's opening asks? A finding under it is a `Q-repeat`.
+  [docs/similar.md](../../docs/similar.md) is not asked it: a cell there holds its claim and the citation together,
+  with no cell of its own for the evidence.
 - **Variants** on the focus: none; no `docs-model` variant was declared here.
 
 ## History
@@ -129,3 +133,6 @@ Local copy of shared workflows opted in 2026-11-09 (PT-043), the first follower 
 The copy widened 2026-12-02 to the roles folder and the builder's and the documenter's agent definitions, at user-ck's
 ask (PLR-20261130-01).
 The long-lines, em-dash and linked-references checks read untracked files since 2026-12-02 (PT-050).
+The question on an evidence cell that restates its source was added 2026-12-02 (PT-046), the class confirmed twice
+(PLR-20261110-05, PLR-20261110-07); a written rule and not a check, since whether a cell restates its source is a
+judgement a script cannot make, and a length limit would refuse honest cells without catching a short restatement.
