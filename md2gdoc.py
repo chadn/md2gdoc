@@ -1419,8 +1419,9 @@ commands:
                  `@daily` and any phrase not listed here are refused, never guessed. On macOS the schedule is
                  a launchd agent, ~/Library/LaunchAgents/md2gdoc.auto.NAME.HASH.plist, which runs only while
                  you are logged in (Apple's guide, Creating Launch Daemons and Agents) and, by
-                 launchd.plist(5), once at the next wake for times the Mac slept through, which no run here
-                 has shown; the next run's
+                 launchd.plist(5), once at the next wake for times the Mac slept through. Not shown yet: on
+                 the one Mac tried, no schedule started at its time, in three tries, cause unknown, and no
+                 run at a wake was seen; check `md2gdoc auto FILE` after the first time. The next run's
                  time is printed. Refused there: a minute field of `*` or of all sixty minutes, whatever the
                  other fields; a day of the month together with a day of the week, unless one of them is `*`
                  or `*/1`: cron runs `0 0 */2 * 1` only when both days match, launchd when either does; and

@@ -689,3 +689,10 @@
 - Related: PT-051,PG-01,PG-02,PG-05,PG-03,PD-002,PLR-20261203-01,PLR-20261120-01
 - Tags: #qa-gate
 
+### PLR-20261203-04 t_qa [PG-01,PG-02,PLR-20261203-01,PLR-20261202-05,PT-051,PG-05,PLR-20261203-03] QA gate, PT-051 trial write-up: the job runs under launchd, but no schedule started at its time, and the help still read as if one had
+
+- Date: 2026-12-03
+- Summary: 7 confirmed and applied, 0 refuted, 1 no change needed; one dispatch by the name qa-gate-reviewer as judge and reviewer on claude-fable-5-2 (correctness, the documentation focus's questions carried as a brief item), 51,021 tokens; full tier (gate paths docs/features.md and README.md); gate user-ck@c5e40d4; session 841a3856-fc51-4b7e-a000-dd986b733b7b. Verdict before the fixes: Verification 78, task intent 74, PG-01 85, PG-02 62, Consistency 80, Score 74. The trial Chad agreed to (PLR-20261203-01), run by the main session on his Mac after the landing: install, replace, list, show and remove did what they say; started by hand with launchctl kickstart the job ran under launchd, took the token with no browser, synced the task list by a whole replace (inline), exit 0, one log line; launchd did not start the job at its time in three tries, 85 seconds, 2.5 and 5 minutes ahead, cause unknown, the job's calendar event channel showing no port and the installs made from an agent session's shell. The schedule was removed. The task stays open: its Done when asks for a schedule that has run at its time. Findings applied: the help and the README named only the run at wake as unshown, now both; the write-up said some 40 task lines in the log where 16 are, named a cause for the whole replace that the run did not show, and said the token refreshed where that was not read; three older statements of the work file had no dated pointer to the trial. The copy check fails for user-ck's script change (PLR-20261202-05), not this change.
+- Related: PT-051,PG-01,PG-02,PG-05,PLR-20261203-01,PLR-20261203-03
+- Tags: #qa-gate
+
