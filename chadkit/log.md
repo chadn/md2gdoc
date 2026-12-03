@@ -620,3 +620,10 @@
 - Related: PT-056
 - Tags: #qa-gate
 
+### PLR-20261130-01 t_feedback [PT-050] user-ck asks this project to refresh its local copy of shared workflows: role files landed on user-ck's main
+
+- Date: 2026-11-30
+- Source: user-ck's session, 2026-11-30, on Chad's agreement there (user-ck/PLR-20261130-01)
+- Summary: user-ck asks this project to refresh its local copy of shared workflows: role files landed on user-ck's main at 1999dca (user-ck/PT-051, user-ck/PD-006), so this project's copy check now fails. The refresh, by user-ck's copy-shared-workflows.sh, rewrites the two gate files and the two reviewer definitions for the header each shared workflow gained, and adds four files: the builder's and the documenter's agent definitions under .claude/agents/ and a roles folder under chadkit/workflows/user-ck/. A trial in a scratch clone ran it: 8 files written, scripts/gate-checks.sh exit 0, no project file needing a change. Five places here then still say 'the two agent definitions' or name only the reviewers: chadkit/config.yaml line 44, chadkit/language.md line 56, chadkit/workflows/qa-gate.md line 6, scripts/gate-checks.sh lines 17-22 and 83-85, AGENTS.md lines 15-21. The same trial did this project's PT-050 in another scratch clone, as a test of user-ck's reduced rules file; that work is not here and may be redone or taken from the clone while it lasts (user-ck/chadkit/work/PT-051.md, The trial).
+- Action: For this project's session, after the work Chad asks for: run the refresh, correct the five places, gate and commit as a shared workflow change. Adopting a shared change Chad agreed in user-ck/PLR-20261130-01 counts as agreed by the ask rule.
+
