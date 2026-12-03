@@ -1,8 +1,12 @@
 <!-- Local copy of shared workflows (user-ck/PD-004): chadkit/workflows/docs-gate.md
-at user-ck@25f35499e9084a882af8a0ff5e92f0687d44b7fd, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
+at user-ck@c5e40d496dff1b56ee4de0d5c0bac76d07adb45e, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
 edit the source, never this copy. -->
 
 # Documentation gate
+
+- Role: the main session, as the QA gate's manager; it dispatches `docs-gate-reviewer` as reviewer and judge (Roles).
+- When: a QA gate run on a change to prose a reader acts on (Which changes take the focus).
+- Produces: the QA gate's record and trailer, each finding under a question's name.
 
 The QA gate's documentation focus, as one shared file, read by the session acting as gate manager in a project
 and by the agent that runs the focus: which changes take it, what the reviewer and the judge ask of prose a reader

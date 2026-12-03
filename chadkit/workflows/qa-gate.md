@@ -3,7 +3,8 @@
 The independent adversarial examination a change takes before it lands, and the record it leaves. The procedure is the
 shared QA gate file, user-ck's [chadkit/workflows/qa-gate.md](user-ck/qa-gate.md) at the revision
 `workflows.qa-gate.from` names in [chadkit/config.yaml](../config.yaml); this file holds only this repository's parts,
-the shared QA gate file's Local list. The shared files and the two agent definitions are also in the tree, the *local
+the shared QA gate file's Local list. The shared files, the roles folder [user-ck/roles/](user-ck/roles/) and
+the agent definitions, the two reviewers, the builder and the documenter, are also in the tree, the *local
 copy of shared workflows*: [user-ck/](user-ck/) beside this file and [.claude/agents/](../../.claude/agents/), written
 by user-ck's copy script from the commit each workflow's `from` resolves to, each headed by its source and commit, so
 a clone reads the gate it follows (opt-in: `workflows.qa-gate.local`, PT-043). Thresholds are the shared defaults. A
@@ -123,3 +124,5 @@ after the mis-cited-evidence class was confirmed four times (PLR-20261021-05, -0
 widened to [docs/similar.md](../../docs/similar.md) 2026-11-06 (PT-042).
 Documentation focus adopted by reference 2026-10-28 (PT-032).
 Local copy of shared workflows opted in 2026-11-09 (PT-043), the first follower to do so.
+The copy widened 2026-12-02 to the roles folder and the builder's and the documenter's agent definitions, at user-ck's
+ask (PLR-20261130-01).

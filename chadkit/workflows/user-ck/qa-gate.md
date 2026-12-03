@@ -1,8 +1,12 @@
 <!-- Local copy of shared workflows (user-ck/PD-004): chadkit/workflows/qa-gate.md
-at user-ck@25f35499e9084a882af8a0ff5e92f0687d44b7fd, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
+at user-ck@c5e40d496dff1b56ee4de0d5c0bac76d07adb45e, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
 edit the source, never this copy. -->
 
 # QA gate
+
+- Role: the main session, as requester and manager; it dispatches the reviewer and the judge (Roles).
+- When: before a commit that reaches the light floor, touches a gate path, or that a human asks to have gated (Tiers).
+- Produces: a `t_qa` record with a verdict, and the commit's `QA-Gate:` trailer.
 
 The independent adversarial examination a change takes before it lands, and the record it leaves. The shape is the
 ChadKit model's worked example; this file is the one procedure Chad's projects share (PG-001). It answers two

@@ -15,7 +15,8 @@
 #            tests/fixtures/ and each tested row of the features converter table cites a fixture pair. A check
 #            that cannot run fails the script (PT-033, PT-038). Prints the session id the t_qa record and the
 #            Session: trailer carry. After doctor, the local copy of shared workflows: user-ck's copy script
-#            in check mode over chadkit/workflows/user-ck/ and .claude/agents/ when the user-ck checkout is
+#            in check mode over chadkit/workflows/user-ck/, its roles/ folder included, and .claude/agents/ (the
+#            two reviewers, the builder and the documenter) when the user-ck checkout is
 #            present (the user config's known install whose path ends in /user-ck, else ~/src/user-ck),
 #            "skipped" when it is not, and a checkout without the script fails the gate; the two copy folders
 #            are left out of the language check and exempt from the long-lines, em-dash and linked-references
@@ -80,13 +81,14 @@ print(len(notes))')
     fi
 fi
 
-# Local copy of shared workflows: the shared gate files under chadkit/workflows/user-ck/ and the two agent
-# definitions under .claude/agents/ are written by user-ck's copy script from the commit each workflow's `from`
+# Local copy of shared workflows: the shared gate files under chadkit/workflows/user-ck/, the files of its
+# roles/ folder and the agent definitions under .claude/agents/ (the two reviewers, the builder and the
+# documenter) are written by user-ck's copy script from the commit each workflow's `from`
 # resolves to and checked back by it here, so a hand edit, an untaken shared change or an orphan fails the gate.
 # user-ck is the user config's known install whose path ends in /user-ck, else ~/src/user-ck; without it, skipped
 # and said. The two folders are `workflows.qa-gate.local` in chadkit/config.yaml, written into this script's
 # exemptions below as well, since reading the mapping needs the CLI a contributor's run lacks; a change to the
-# mapping edits both.
+# mapping edits both. Each exemption matches a folder's prefix, so the roles/ folder under the first is covered.
 userck=$( python3 -c '
 import os, re, sys
 cfg = os.path.expanduser("~/.config/chadkit/config.yaml")

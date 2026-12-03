@@ -40,7 +40,9 @@ workflows:
       - scripts/gate-checks.sh
     since: main                # audit dev_tasks commits not yet merged onto main
     local:                     # opt-in to a local copy of shared workflows: user-ck's copy script writes the
-      path: chadkit/workflows/user-ck/   # shared gate files here, headed by their source and commit, and
-      agents: .claude/agents/            # the two agent definitions here; scripts/gate-checks.sh checks them back
+      path: chadkit/workflows/user-ck/   # shared gate files here and the roles folder under it, and
+      agents: .claude/agents/            # the agent definitions here (the two reviewers, the builder, the
+                                         # documenter), each headed by its source and commit;
+                                         # scripts/gate-checks.sh checks them back
   docs-gate:
     from: user-ck@main         # the shared documentation focus as merged into user-ck's main (user-ck/PD-003)
