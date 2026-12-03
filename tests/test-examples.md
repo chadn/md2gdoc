@@ -1143,3 +1143,9 @@ A line that ends in a backslash\
 and the line after it.
 
 Mark TE-67:
+
+Read-only Footer For Sync
+
+* md2gdoc sync last change: 2026-12-03 03:42pm PST
+* `tests/test-examples.md`
+* https://docs.google.com/document/d/1YdndBzepUVgEv59BB0ArapvzLGhOyTlCd6EkqDsd44U/edit?usp=drivesdk
