@@ -54,7 +54,8 @@ no line past 120 characters (the evidence folders under
 [chadkit/work/](../work/), the `.out.md` exports under [tests/fixtures/](../../tests/fixtures/), both kept as
 returned, and the copies excepted) and no em dash (the copies excepted); and *linked references*: an added line of a
 `.md` file that names a file or folder of this repository, in backticks or not, links to it, so a reader lands on the
-evidence (the log, the task lines, fenced blocks, the evidence folders and the copies are exempt); and *evidence
+evidence (the log, the task lines, fenced blocks, the evidence folders and the copies are exempt, and so is a file's
+own name inside it, which a synced file's footer holds); and *evidence
 citations*: every fixture [docs/features.md](../../docs/features.md) or [docs/similar.md](../../docs/similar.md) cites
 exists under [tests/fixtures/](../../tests/fixtures/), and each `tested` row of the features converter table cites a
 fixture pair, so a status rests on files and not on memory; and *model version*: [AGENTS.md](../../AGENTS.md) names
@@ -93,6 +94,8 @@ The shared documentation focus's Local list, for this repository.
     resuming a task and a maintainer asking why.
   - [docs/agents.md](../../docs/agents.md) answers how an agent or a script drives the tool and reads its output,
     for an agent's author and the person installing its hooks.
+  - [docs/examples.md](../../docs/examples.md) answers what common markdown looks like after a sync, for a user
+    deciding whether it fits a file (PG-04); its footer is the tool's.
   - [docs/similar.md](../../docs/similar.md) answers what else does this and how this tool differs, for someone
     choosing one, and for the evidence-citation check.
   - [PRIVACY.md](../../PRIVACY.md) answers who receives the user's data, for someone about to consent on the OAuth
@@ -136,3 +139,5 @@ The long-lines, em-dash and linked-references checks read untracked files since 
 The question on an evidence cell that restates its source was added 2026-12-02 (PT-046), the class confirmed twice
 (PLR-20261110-05, PLR-20261110-07); a written rule and not a check, since whether a cell restates its source is a
 judgement a script cannot make, and a length limit would refuse honest cells without catching a short restatement.
+The linked-references check passes a file's own name since 2026-12-03 (PT-058): the footer of
+[docs/examples.md](../../docs/examples.md), the first synced file the check reads, names that file.

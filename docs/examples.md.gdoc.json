@@ -1,0 +1,8 @@
+{
+  "doc_id": "1V4f-9UCE8j2C7oef-V-RKTjMya0E7ErlJuT6gVNtdIk",
+  "link": "https://docs.google.com/document/d/1V4f-9UCE8j2C7oef-V-RKTjMya0E7ErlJuT6gVNtdIk/edit?usp=drivesdk",
+  "version": 9,
+  "snapshot": "# Examples\n\nHere are common markdown features\n\n## Lists\n\n1. Numbered list\n2. Again\n3. etc\n- bullet\n- points\n",
+  "local": "# Examples\n\nHere are common markdown features\n\n## Lists\n\n1. Numbered list\n2. Again\n3. etc\n\n\n- bullet\n- points\n",
+  "rules": 1
+}

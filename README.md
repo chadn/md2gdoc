@@ -4,9 +4,8 @@ Tool for 2-way sync between md files and google docs.
 
 - Single python file, nothing else needed except Google Cloud config
 - Designed to be used by both people and ai agents
-- Features are well documented - clearly found, clearly explained, and tested.
-- Supports the markdown features people use most, especially project mgmt ones like todo lists, documenting both
-  the supported and the unsupported ones in [docs/features.md](docs/features.md)
+- [Features](docs/features.md) are well documented - clearly found, clearly explained, tested, and
+  [examples](docs/examples.md).
 
 ## Install
 
@@ -123,6 +122,7 @@ Environment variables: `MD2GDOC_CONFIG_DIR`, the config directory; `MD2GDOC_ACCO
 	- [language.md](chadkit/language.md) - for defining terms used in this repo.
 - [docs/](docs/)
 	- [features.md](docs/features.md) - every known feature and its status (planned, built, not possible, etc)
+	- [examples.md](docs/examples.md) - common markdown features, synced to a public Google Doc
 	- [design.md](docs/design.md) - how the script works: API calls, normalizer, merge, push guard
 	- [similar.md](docs/similar.md) - what else does this, platform paths and tools on GitHub
 	- [setup.md](docs/setup.md) - one-time Google Cloud and OAuth setup

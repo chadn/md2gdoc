@@ -1,5 +1,8 @@
 # Features
 
+Goal is to support the markdown features people use most, especially project mgmt ones like todo lists, and coding
+ones like back tick, etc.  See [examples](examples.md) for how it looks.
+
 The complete list of known features, whether built or not. One row per feature. Status column is one of
 
 - `idea` (named, no task)

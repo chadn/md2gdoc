@@ -10,7 +10,7 @@
 #            lines and the evidence folders under chadkit/work/ excepted) and no em dash;
 #            and linked references: an added line of a .md file that names a tracked
 #            file or folder, in backticks or not, links to it (the log, the task lines,
-#            fenced blocks and the evidence folders excepted); and
+#            fenced blocks, the evidence folders and a file's own name excepted); and
 #            evidence citations: every fixture docs/features.md or docs/similar.md cites exists under
 #            tests/fixtures/ and each tested row of the features converter table cites a fixture pair. In the
 #            long-lines, em-dash and linked-references checks, every line of an untracked .md, .py or .sh file
@@ -216,7 +216,8 @@ fi
 # a tracked path (the index included) or an untracked one git does not ignore, inside backticks or not; the text
 # and target of a markdown link, the text
 # of a full or collapsed reference link and a reference-link definition are not references. The log, the task lines,
-# lines inside a fenced block, a work folder's evidence files and the local copy of shared workflows are exempt. A
+# lines inside a fenced block, a work folder's evidence files and the local copy of shared workflows are exempt, and
+# so is a file's own name inside it, which a synced file's footer holds. A
 # reference keeps its leading dots, so
 # a relative one is resolved from the file's folder; a check that cannot run fails the script (PLR-20261028-01,
 # the python as user-ck fixed it, the guard around it this script's own since PT-038).
@@ -264,6 +265,8 @@ for raw in sys.stdin:
         if not re.search(r"[A-Za-z]", t):
             continue
         here = posixpath.normpath(folder + t) + ("/" if t.endswith("/") else "")
+        if {c for c in (t, here) if c in tracked} == {path}:  # itself only, as in the footer of a synced file (PT-058)
+            continue
         if t in tracked or t in folders or here in tracked or here in folders:
             print(f"{path}:{n}: {t} is not a link")
 ' | sort -u) || { echo "== linked references: the check could not run (the gate fails)"; status=1; unlinked=; ran=0; }
