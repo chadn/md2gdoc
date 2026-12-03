@@ -92,9 +92,10 @@ On macOS it installs a launchd agent for the file, a plist in `~/Library/LaunchA
 had, and prints the next run's time; a file group is scheduled by its lead file. The schedule runs only while you
 are logged in
 ([Apple's guide](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html)),
-and a time the Mac sleeps through runs once at the next wake, by `launchd.plist(5)`. Neither is shown yet: on the
-one Mac tried, no schedule started at its time, in three tries, cause unknown, and no run at a wake was seen; check
-`md2gdoc auto FILE` after the first time.
+and a time the Mac sleeps through runs once at the next wake, by `launchd.plist(5)`. No run here has shown the
+wake yet. On the one Mac tried, after its time zone changed (macOS changes it itself when you travel),
+launchd went on reading schedule times in the old zone, so runs came three hours off the time printed; logging out
+and in should end that and was not tried. Check `md2gdoc auto FILE` after the first time.
 Refused on macOS: a minute field of
 `*`, a day of the month together with a day of the week unless one of them is `*` or `*/1` (cron runs `0 0 */2 * 1`
 only when both days match, launchd when either does), and a line that lists more than 600 combinations of

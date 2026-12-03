@@ -50,7 +50,7 @@
 - [x] PT-048 [PG-02] Version option and releases: md2gdoc --version printing the version, and on a run from a git checkout its commit and date; one version string, and a Release section as chadkit's README has. Asked by Chad, PLR-20261112-03. Completed: 2026-11-12
 - [x] PT-049 [PG-03] [#qa-gate] Improve-it round on the documentation gate: one user-ck improve-it.md round, in-use scope, on this project use of the documentation focus, asked in PLR-20261116-01 (user-ck/PT-008), agreed in PLR-20261116-02. Work file chadkit/work/PT-049.md. Completed: 2026-11-16
 - [x] PT-050 [PG-03] [#qa-gate] Checks judge untracked files: scripts/gate-checks.sh reads new untracked files in its long-line, em-dash and linked-reference checks, as it does a tracked file added lines; PT-049 round 1, P2, after PLR-20261110-05. Completed: 2026-12-02
-- [ ] PT-051 [PG-01,PG-02] Support auto-sync: CLI param that manages auto-syncing, like daily cron, taking plain English (daily 3am) or a crontab line (`0 3 * * *`); asked in PLR-20261120-01. Design, build and gate in chadkit/work/PT-051.md.
+- [x] PT-051 [PG-01,PG-02] Support auto-sync: CLI param that manages auto-syncing, like daily cron, taking plain English (daily 3am) or a crontab line (`0 3 * * *`); asked in PLR-20261120-01. Design, build and gate in chadkit/work/PT-051.md. Completed: 2026-12-03
 - [x] PT-052 [PG-01,PG-04] Do in-place edits only: for each change that takes the whole replace, the best workaround, or a note that it will not sync properly; a third write path, section edits, considered; asked in PLR-20261120-02. Work file chadkit/work/PT-052.md. Completed: 2026-11-22
 - [x] PT-053 [PG-04] [#spike] Compare Google MD to us: compare Copy as Markdown from a Google Doc with the markdown md2gdoc creates, on the example of an smb-reports sync diff of 2026-11-20; asked in PLR-20261122-01. Findings in chadkit/work/PT-053.md. Completed: 2026-11-25
 - [x] PT-054 [PG-04] Unescape the ampersand: the export writes `\&` for an `&` before a letter and the normalizer keeps the backslash, so a URL holding one is not collapsed; a normalizer rule and a fixture pair; found by PT-053, ok in PLR-20261125-01. Completed: 2026-11-25
@@ -62,11 +62,11 @@
 - [ ] PT-060 [PG-01,PG-04] Feature improvements: a resolved task line shown as resolved in the Doc, a blank line between two lists kept there, and what the other 0.2.0 tasks turn up; asked in PLR-20261203-01. Work file chadkit/work/PT-060.md.
 - [ ] PT-061 [PG-02] [priority:low] Second person's setup: one person other than Chad sets the tool up from the README alone, and what stopped them is recorded and fixed; the first proof of PG-02; ok in PLR-20261203-01.
 - [ ] PT-062 [PG-01,PG-04,PG-02] [needs:PT-051,PT-058,PT-059,PT-060,PT-063,PT-064] Release 0.2.0: the feature for a sync Chad can use on long Docs, no whole replace and no content changed either way; asked in PLR-20261203-01. Members, proposed scope and open questions in chadkit/work/PT-062.md.
+- [ ] PT-063 [PG-01,PG-04] No whole replace: every change an edits-only file refuses is written by edits, and where no request writes the real thing the markdown source goes to the Doc as plain text; ok in PLR-20261203-05. Scope in chadkit/work/PT-062.md, proposal 1.
+- [ ] PT-064 [PG-04,PG-01] Content round-trip test: for every fixture, file to Doc, an edit in the Doc, and back, and the same the other way, failing when any content differs, the footer aside; ok in PLR-20261203-05. Scope in chadkit/work/PT-062.md, proposal 2.
 
 Read-only Footer For Sync
 
-* md2gdoc sync last change: 2026-12-03 08:59am PST
+* md2gdoc sync last change: 2026-12-03 09:47am PST
 * `chadkit/tasks.md`
 * https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk
-- [ ] PT-063 [PG-01,PG-04] No whole replace: every change an edits-only file refuses is written by edits, and where no request writes the real thing the markdown source goes to the Doc as plain text; ok in PLR-20261203-05. Scope in chadkit/work/PT-062.md, proposal 1.
-- [ ] PT-064 [PG-04,PG-01] Content round-trip test: for every fixture, file to Doc, an edit in the Doc, and back, and the same the other way, failing when any content differs, the footer aside; ok in PLR-20261203-05. Scope in chadkit/work/PT-062.md, proposal 2.
