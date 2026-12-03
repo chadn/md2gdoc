@@ -60,6 +60,11 @@
 
 Read-only Footer For Sync
 
-* md2gdoc sync last change: 2026-12-02 10:38am PST
+* md2gdoc sync last change: 2026-12-02 11:10pm PST
 * `chadkit/tasks.md`
 * https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk
+- [ ] PT-058 [PG-04,PG-02] [#docs] Examples file: docs/examples.md synced to a Google Doc Chad makes public, the most common markdown features at its top, then the workarounds such as a fenced code block; from Chad's draft and README lines; asked in PLR-20261203-01.
+- [ ] PT-059 [PG-01,PG-04] Footer improvement: the label becomes the heading Read-only Footer - DO NOT EDIT BELOW, level 2 by default, a level changed to 1, 3, 4 or 5 kept by sync while the words stay; asked in PLR-20261203-01. Work file chadkit/work/PT-059.md.
+- [ ] PT-060 [PG-01,PG-04] Feature improvements: a resolved task line shown as resolved in the Doc, a blank line between two lists kept there, and what the other 0.2.0 tasks turn up; asked in PLR-20261203-01. Work file chadkit/work/PT-060.md.
+- [ ] PT-061 [PG-02] [priority:low] Second person's setup: one person other than Chad sets the tool up from the README alone, and what stopped them is recorded and fixed; the first proof of PG-02; ok in PLR-20261203-01.
+- [ ] PT-062 [PG-01,PG-04,PG-02] [needs:PT-051,PT-058,PT-059,PT-060] Release 0.2.0: the feature for a sync Chad can use on long Docs, no whole replace and no content changed either way; asked in PLR-20261203-01. Members, proposed scope and open questions in chadkit/work/PT-062.md.
