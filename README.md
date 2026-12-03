@@ -94,8 +94,9 @@ are logged in
 ([Apple's guide](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html)),
 and a time the Mac sleeps through runs once at the next wake, by `launchd.plist(5)`. No run here has shown the
 wake yet. On the one Mac tried, after its time zone changed (macOS changes it itself when you travel),
-launchd went on reading schedule times in the old zone, so runs came three hours off the time printed; logging out
-and in should end that and was not tried. Check `md2gdoc auto FILE` after the first time.
+launchd went on reading schedule times in the old zone, so runs came three hours off the time printed; ending your
+own copy of the process that times them, `pkill -u $(id -u) -x UserEventAgent`, which macOS starts again, put them
+right, and logging out and in should do the same and was not tried. Check `md2gdoc auto FILE` after the first time.
 Refused on macOS: a minute field of
 `*`, a day of the month together with a day of the week unless one of them is `*` or `*/1` (cron runs `0 0 */2 * 1`
 only when both days match, launchd when either does), and a line that lists more than 600 combinations of

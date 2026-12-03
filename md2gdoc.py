@@ -1423,8 +1423,11 @@ commands:
                  has shown. The next run's time is printed, by this Mac's clock. On the one Mac tried,
                  after its time zone changed (macOS changes it itself when you travel), launchd went on
                  reading schedule times in the old zone, so runs came three hours off the time printed;
-                 logging out and in should end that and was not tried. Check `md2gdoc auto FILE` after
-                 the first time. Refused on macOS: a minute field of `*` or of all sixty minutes, whatever the
+                 ending your own copy of the process that times them, `pkill -u $(id -u) -x UserEventAgent`,
+                 which macOS starts again, put them right, and logging out and in should do the same and
+                 was not tried.
+                 Check `md2gdoc auto FILE` after the first time.
+                 Refused on macOS: a minute field of `*` or of all sixty minutes, whatever the
                  other fields; a day of the month together with a day of the week, unless one of them is `*`
                  or `*/1`: cron runs `0 0 */2 * 1` only when both days match, launchd when either does; and
                  a line
