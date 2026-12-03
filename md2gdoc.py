@@ -322,18 +322,58 @@ def merge3(base: str, ours: str, theirs: str) -> tuple[str, int]:
     kept its line count on both sides is merged line by line, so a box ticked on each of two neighbouring lines is no
     conflict; and lines one side added right before or after a chunk the other side changed are kept around the
     change, as are lines both sides added at the same place, the file's first. A line deleted on one side and edited
-    on the other is a conflict, since the deletion is a change too.
+    on the other is a conflict, since the deletion is a change too. A chunk both sides changed to the same lines,
+    but for how many blank lines stand where at least one stands on both, is the same change and takes the file's
+    (PT-068): two blank lines against one is formatting. One against none is not, since a blank line ends a
+    paragraph, and stays a conflict; so does any difference in a chunk that touches a fenced block.
     """
     a, b, c = base.split("\n"), ours.split("\n"), theirs.split("\n")
     out: list[str] = []
     conflicts = 0
     ia = ib = ic = 0
+    code_b, code_c = _fenced_lines(b), _fenced_lines(c)
     for ja, jb, jc, size in _sync_regions(a, b, c):
-        lines, n = _merge_chunk(a[ia:ja], b[ib:jb], c[ic:jc])
+        y, z = b[ib:jb], c[ic:jc]
+        x = a[ia:ja]
+        same = (y != x and z != x and code_b.isdisjoint(range(ib, jb)) and code_c.isdisjoint(range(ic, jc))
+                and _blanks_folded(y, b[ib - 1:ib], b[jb:jb + 1]) == _blanks_folded(z, c[ic - 1:ic], c[jc:jc + 1]))
+        lines, n = (y, 0) if same else _merge_chunk(x, y, z)
         out.extend(lines + a[ja:ja + size])
         conflicts += n
         ia, ib, ic = ja + size, jb + size, jc + size
     return "\n".join(out), conflicts
+
+
+def _fenced_lines(lines: list[str]) -> set[int]:
+    """The indexes of the lines of fenced blocks, the fence lines among them, for `merge3`, which reads more as
+    fenced rather than less: a fence indented by any amount counts, as under a list item, and one never closed runs
+    to the end. A fence closes on a line of its own character, at least as long, with nothing after it."""
+    inside: set[int] = set()
+    fence: str | None = None
+    for i, line in enumerate(lines):
+        m = _FENCE.match(line.lstrip(" \t"))
+        if fence is not None or m:
+            inside.add(i)
+        if fence is None and m:
+            fence = m.group(1)
+        elif (fence is not None and m and m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence)
+              and not m.group(2).strip()):
+            fence = None
+    return inside
+
+
+def _blanks_folded(chunk: list[str], before: list[str], after: list[str]) -> list[str]:
+    """`chunk` with each run of blank lines as one, and none at an end where the line next to the chunk is blank too:
+    two texts equal this way differ only in how many blank lines stand where both have at least one."""
+    out: list[str] = []
+    last = before[0] if before else "x"
+    for line in chunk:
+        if line or last:
+            out.append(line)
+        last = line
+    if out and not out[-1] and after and not after[0]:
+        out.pop()
+    return out
 
 
 def _merge_chunk(x: list[str], y: list[str], z: list[str]) -> tuple[list[str], int]:

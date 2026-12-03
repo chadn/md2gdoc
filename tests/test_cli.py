@@ -1533,6 +1533,41 @@ class Json(_WithDoc):
 class Merge(unittest.TestCase):
     base = "# T\n\n- [ ] a\n- [ ] b\n- [ ] c\n"
 
+    def test_the_same_change_with_two_blank_lines_for_one_is_no_conflict(self):
+        # PT-068: the file's form held two blank lines under a heading; both sides replaced the lines under it the
+        # same way, the file with one blank line. Marked as a conflict, it came back at every sync.
+        base = "### Done\n\n\nConfirmed\nRenamed:\n\n1. one\n2. two\n\n## Footer\n"
+        ours = "### Done\n\n1. Confirmed\n2. Renamed:\n    1. one\n    2. two\n\n## Footer\n"
+        theirs = "### Done\n\n\n1. Confirmed\n2. Renamed:\n    1. one\n    2. two\n\n## Footer\n"
+        self.assertEqual(merge3(base, ours, theirs), (ours, 0))
+        self.assertEqual(merge3(base, theirs, ours), (theirs, 0))  # the file's blank lines are the ones kept
+        differs = theirs.replace("2. two", "2. two, edited")
+        self.assertEqual(merge3(base, ours, differs)[1], 1)  # a word of difference is still a conflict
+        # inside the chunk and at its end too
+        self.assertEqual(merge3("# T\n\na\n\nz\n", "# T\n\nb\n\nc\n\nz\n", "# T\n\nb\n\n\nc\n\n\nz\n"),
+                         ("# T\n\nb\n\nc\n\nz\n", 0))
+        # a change of the blank lines alone, on one side, is that side's change as before
+        self.assertEqual(merge3(base, base, base.replace("\n\n\n", "\n\n")), (base.replace("\n\n\n", "\n\n"), 0))
+
+    def test_a_blank_line_against_none_is_still_a_conflict(self):
+        # A blank line ends a paragraph, loosens a list, parts a heading from a rule: structure, not formatting.
+        for ours, theirs in (("# T\n\nA\nB\n", "# T\n\nA\n\nB\n"), ("# T\n\n- a\n- b\n", "# T\n\n- a\n\n- b\n"),
+                             ("# T\n\nTitle\n---\n", "# T\n\nTitle\n\n---\n")):
+            with self.subTest(ours=ours):
+                self.assertEqual(merge3("# T\n\nold\n", ours, theirs)[1], 1)
+                self.assertEqual(merge3("# T\n\nold\n", theirs, ours)[1], 1)
+
+    def test_a_blank_line_inside_a_fenced_block_is_code(self):
+        base = "# T\n\n```\na\n```\n"
+        ours, theirs = "# T\n\n```\nb\n\nc\n```\n", "# T\n\n```\nb\n\n\nc\n```\n"
+        self.assertEqual(merge3(base, ours, theirs)[1], 1)
+        indent = lambda t: t.replace("\n", "\n    ").replace("    \n", "\n")  # the fence under a list item
+        self.assertEqual(merge3("- i\n\n    " + indent(base[5:]), "- i\n\n    " + indent(ours[5:]),
+                                "- i\n\n    " + indent(theirs[5:]))[1], 1)
+        # a fence line with an info string does not close the block it is in
+        inner = "# T\n\n```md\n```py\nb\n\n{}c\n```\n"
+        self.assertEqual(merge3("# T\n\n```md\n```py\na\n```\n", inner.format(""), inner.format("\n"))[1], 1)
+
     def test_one_sided_changes_and_ticks_are_taken(self):
         ours = self.base.replace("[ ] a", "[x] a")
         theirs = self.base.replace("[ ] c", "[x] c").replace("- [ ] b", "- [ ] b, edited")

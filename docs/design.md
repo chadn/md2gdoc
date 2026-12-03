@@ -203,7 +203,11 @@ how far the current state has got; where the two differ, the end state wins and 
   that change; a checkbox ticked on one side wins over an untouched box. A line deleted on one side and edited on the
   other is a conflict, not a silent delete.
   Lines added at the same place on both sides are all kept, the file's first, since nothing is lost that way; git
-  would call that a conflict. Nothing in the Doc outside the markdown's content needs to survive a push (PD-001).
+  would call that a conflict. A place both sides changed to the same lines, but for how many blank lines stand
+  where both have at least one, is one change and takes the file's blank lines (PT-068), since the file's form may
+  hold two where the Doc's holds one; a blank line against none is structure and stays a conflict, and so does any
+  difference in a place that touches a fenced block. An indented code block is not told from prose there.
+  Nothing in the Doc outside the markdown's content needs to survive a push (PD-001).
   Recovery when a merge goes wrong is history on each side: git for the file, Drive version history for the Doc,
   which is what PG-01 rests on. The merge is `merge3()` in [md2gdoc.py](../md2gdoc.py): pure Python on
   `difflib` matching blocks, no `git merge-file` (gdoc-sync's first choice, below), so it runs the same on every

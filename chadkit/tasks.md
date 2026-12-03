@@ -73,3 +73,5 @@ Read-only Footer For Sync
 * `chadkit/tasks.md`
 * https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk
 - [ ] PT-067 [PG-05,PG-03] [#qa-gate] One place for unproven: what is proven and unproven about a feature is stated once, in its docs/features.md row, and the README, --help and work files point there; the gate found the copies stale three times (PLR-20261203-04, -08 and this run).
+- [x] PT-068 [PG-01,PG-04] [priority:high] Blank-line conflict: a place both sides changed to the same lines, one with two blank lines for one, is no conflict and takes the file's; it conflicted again at every sync of a client report; asked in PLR-20261203-11. Completed: 2026-12-03
+- [ ] PT-069 [PG-02] Auto interpreter check: auto FILE WHEN refuses or warns when the interpreter it writes into the schedule cannot import the Google libraries, instead of failing in auto.log at the first run; ok in PLR-20261203-11.
