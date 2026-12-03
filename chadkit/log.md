@@ -696,3 +696,26 @@
 - Related: PT-051,PG-01,PG-02,PG-05,PLR-20261203-01,PLR-20261203-03
 - Tags: #qa-gate
 
+### PLR-20261203-05 t_feedback [PT-051,PG-04,PT-062,PLR-20261203-01] Chad's answers on 0.2.0: the no-whole-replace task and the content test ok, the content rule into PG-04
+
+- Date: 2026-12-03
+- Source: Chad, in session 841a3856-fc51-4b7e-a000-dd986b733b7b, 2026-12-03
+- Summary: Chad answered the report on 0.2.0 and the PT-051 trial. Ok to a task in 0.2.0, No whole replace: every change an edits-only file refuses today is written by edits, and where the Docs API has no request for the real thing the markdown source goes to the Doc as plain text, so content is whole on both sides and only formatting is lost. Ok to a task in 0.2.0 for a test that fails when a round trip changes any content, the footer aside, in either direction, across every fixture. The rule, a sync never changes content, the footer aside, in both directions, becomes text of PG-04. Whether no whole replace becomes the default he left open, asking what the term meant. On the trial, where launchd did not start the schedule at its time: try again without his help, and ask again only if his help is really needed.
+- Related: PT-062,PT-051,PG-04,PLR-20261203-01
+- Action: Two tasks allocated as members of PT-062; PG-04 and its standing question edited under the gate; the trial retried from a shell with the sandbox off.
+
+### PLR-20261203-06 t_qa [PG-04,PG-01,PLR-20261203-05,PT-063,PT-064,PLR-20261202-05,PG-05,PT-062,PLR-20261203-01] QA gate, the content rule into PG-04: the rule had no line between content and formatting, and the task named as closing the gap did not cover it
+
+- Date: 2026-12-03
+- Summary: 6 confirmed, 1 refuted, 2 put to Chad; one dispatch by the name qa-gate-reviewer as judge and reviewer on claude-fable-5-2 (correctness, the documentation focus's questions carried as a brief item), 50,731 tokens; full tier (gate paths chadkit/goals.md and chadkit/workflows/qa-gate.md); gate user-ck@c5e40d4; session 841a3856-fc51-4b7e-a000-dd986b733b7b. Verdict before the fixes: Verification 82, task intent 74, PG-04 66, PG-01 80, Consistency 70, Score 73. The change: Chad's rule, no change to content by a sync, the footer aside, formatting free, both directions, as a sentence of PG-04 and in its standing question (PLR-20261203-05), with tasks PT-063 and PT-064. Applied: the sentence read literally denied PG-01, a sync existing to carry a change, so it now says no push, pull or sync makes a change of its own to content; it named sync alone, a term for one command; the History line said the feature rows that fail the rule are PT-063's work, false for rows that lose content on every path (a script's text, a link title, reference definitions, an image's URL, a written escape, an HTML comment), now said as it is; PT-064's line had dropped the edit in the Doc from its round trip; the 0.2.0 work file did not say Chad left the default open. Put to Chad, in the work file's open questions 5 and 6: where content ends and formatting begins, which the standing question and PT-064's test both need; and who owns the rows PT-063 does not cover. Not applied: a clause saying what does not survive is formatting only, a tightening of his goal the session leaves to him. The copy check fails for user-ck's script change (PLR-20261202-05), not this change.
+- Related: PG-04,PG-01,PG-05,PT-062,PT-063,PT-064,PLR-20261203-05,PLR-20261203-01
+- Tags: #qa-gate
+
+### PLR-20261203-07 t_feedback [PT-063,PLR-20261121-01,PT-062,PLR-20261203-05] Chad decided: no whole replace becomes the default in 0.2.0, and --edits-only keeps meaning never whole-replace this Doc
+
+- Date: 2026-12-03
+- Source: Chad, in session 841a3856-fc51-4b7e-a000-dd986b733b7b, 2026-12-03
+- Summary: After the session explained the term, Chad chose the first option: in 0.2.0, once PT-063 No whole replace is built, every file behaves as edits-only unless a run is given --replace. This turns around his answer of 2026-11-21 (PLR-20261121-01), where edits only was a per-file setting and not the default. He added a condition: more ways to write the Doc are coming, and that is fine as long as this stays true: --edits-only means never whole-replace this Doc.
+- Related: PT-062,PT-063,PLR-20261203-05,PLR-20261121-01
+- Action: The default's change is part of PT-063's scope, in chadkit/work/PT-062.md; open question 2 there is closed.
+

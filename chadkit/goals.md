@@ -21,7 +21,9 @@ record.
 ## PG-04 - Markdown fidelity is proven and documented
 
 The markdown features people use most survive the round trip. Which ones do is proven by fixtures, not assumed,
-and which ones do not is written where a user looks before syncing a file.
+and which ones do not is written where a user looks before syncing a file. No push, pull or sync
+makes a change of its own to content on either side, the tool's footer aside, however many times a file goes there
+and back; it may change formatting.
 
 ## PG-05 - Correct, current and unambiguous
 

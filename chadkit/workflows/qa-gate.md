@@ -34,7 +34,9 @@ Google's converter; PG-05 anyone reading the repository cold, Chad and a session
   can I get back what a sync replaced?
 - PG-02: Could I download this one file, run it on my machine from `--help` alone, with no access it does not need?
 - PG-03: Was this examined independently before it landed, and does the record show what the examination missed?
-- PG-04: Is what survives the round trip proven by a fixture, and is what does not survive written down?
+- PG-04: Is what survives the round trip proven by a fixture, is what does not survive written down, and does a
+  push, pull or sync make no change of its own to content on either side, the footer aside, changing formatting at
+  most?
 - PG-05: If I read the tree cold after this change, does anything in it, in or out of the diff, say what the change
   made false, and does each concept the change names go by language.md's name, quoted mentions aside?
 
@@ -139,5 +141,9 @@ The long-lines, em-dash and linked-references checks read untracked files since 
 The question on an evidence cell that restates its source was added 2026-12-02 (PT-046), the class confirmed twice
 (PLR-20261110-05, PLR-20261110-07); a written rule and not a check, since whether a cell restates its source is a
 judgement a script cannot make, and a length limit would refuse honest cells without catching a short restatement.
+PG-04's question asks since 2026-12-03 whether a sync leaves content as it was, after Chad added that rule to the
+goal (PLR-20261203-05). The feature list's rows that do not meet it yet are found by PT-064's test and are PT-063's
+work where an edits-only file refuses them; the rest have no task yet, and where content ends and formatting begins
+is not yet written down ([chadkit/work/PT-062.md](../work/PT-062.md), open questions).
 The linked-references check passes a file's own name since 2026-12-03 (PT-058): the footer of
 [docs/examples.md](../../docs/examples.md), the first synced file the check reads, names that file.
