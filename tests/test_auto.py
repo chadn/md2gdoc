@@ -953,6 +953,25 @@ class Unattended(_Auto):
         self.assertEqual(code, EXIT_CONFLICT)
         self.assertIn("<<<<<<< api-edited", self.md.read_text(encoding="utf-8"))
 
+    def test_a_conflict_keeps_nothing_to_resolve_until_a_sync_by_hand_marks_it(self):
+        # PT-070, PD-004: `pending` is written with the markers, so not by a run that writes none
+        self.edit_local("Call the vendor", "Call the vendor, ours")
+        self.drive.edit_in_ui("doc-1", "Call the vendor", "Call the vendor, theirs")
+        code, _, _ = self.auto(str(self.md), "--run")
+        self.assertEqual(code, EXIT_CONFLICT)
+        self.assertNotIn("pending", json.loads(state_path(self.md).read_text(encoding="utf-8")))
+        code, _, _ = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_CONFLICT)
+        self.assertIn("pending", json.loads(state_path(self.md).read_text(encoding="utf-8")))
+        text = self.md.read_text(encoding="utf-8")
+        start, end = text.index("<<<<<<< api-edited\n"), text.index(">>>>>>> hand-edited\n")
+        self.md.write_text(text[:start] + "- [ ] T-002 Call the vendor, ours and theirs (due 2026-10-24)\n"
+                           + text[end + len(">>>>>>> hand-edited\n"):], encoding="utf-8")
+        code, out, err = self.auto(str(self.md), "--run")  # the answer is in the file: the next run sends it
+        self.assertEqual((code, err), (EXIT_OK, ""))
+        self.assertIn("Call the vendor, ours and theirs", self.drive.docs["doc-1"])
+        self.assertNotIn("pending", json.loads(state_path(self.md).read_text(encoding="utf-8")))
+
     def test_a_conflict_in_a_file_group_writes_none_of_its_files(self):
         notes = self.tmp_path / "notes.md"
         notes.write_text("# Notes\n\n- [ ] N-001 Write the plan\n", encoding="utf-8")

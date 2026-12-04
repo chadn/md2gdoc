@@ -133,6 +133,8 @@ how far the current state has got; where the two differ, the end state wins and 
 - State file next to the markdown (for example `tasks.md.gdoc.json`): Doc id, link, Drive `version` at last sync, the
   normalized snapshot of what the Doc held after the last sync (from which the Doc's changes are read), and the
   normalized text the file held then (`local`, so a converter change in the Doc does not read as a local edit, PT-006).
+  Between a sync that marked a conflict and the next that completes it also holds `pending`: the Doc's text of
+  that sync in the two forms, and the texts `put_back()` reads (PD-004; True conflict, below).
   It is committed to git, so a clone syncs the same Doc; only the credentials and token stay out (decided 2026-10-21).
   Both texts are stored as the normalizer left them, so the file also holds `rules`, the rules number, raised
   with every change to what the normalizer gives; a state file with a lower number has both normalized again
@@ -217,6 +219,17 @@ how far the current state has got; where the two differ, the end state wins and 
   `<<<<<<< api-edited` ... `=======` ... `>>>>>>> hand-edited`, written to the file, exit code 2, no push; a file
   that still holds a marker line is refused with exit 2 until it is resolved. The unattended run, `auto FILE --run`,
   writes no markers: the file and the Doc stay as they are, exit code 2, and the conflict is in its log line.
+  A resolved conflict stays resolved (PD-004): the file a conflict sync writes already holds the Doc's changes
+  that did not conflict, so the next sync does not merge it from the old base again. The conflict sync keeps the
+  base and adds `pending` to the state file: the Doc's text of that moment in the two forms, and per conflict sync
+  a pair of texts, the file as that sync read it and what its merge made of it with the file's own lines at each
+  marked place. The next sync of a file without markers first gives the file those merged changes wherever it
+  holds what it held before them (`put_back()`), which is nothing for a file whose markers were answered and all
+  of them for a file restored to what it was; then the pending texts are the base, so what the file holds at a
+  marked place, either version or new lines, is the file's change and is pushed, and what the Doc changed since
+  is merged with it, a conflict again where the two meet. The state file keeps the old base until a sync
+  completes; that sync, a pull or a push drops the key. What `put_back()` gives up is in
+  [chadkit/work/PT-070.md](../chadkit/work/PT-070.md), Limits.
 - Push guard: before `files.update`, export and compare normalized text to the snapshot; abort (exit 3) if the content
   moved. The Drive `version` is stored and shown but never trusted alone, since a match is not proof ("What is not
   proven", item 2; PT-007 may let it skip the export once PT-018 reads the UI case). `pull` has the mirror guard on

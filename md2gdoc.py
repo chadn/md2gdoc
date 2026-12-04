@@ -22,6 +22,7 @@ without them.
 from __future__ import annotations
 
 import argparse
+import collections
 import datetime
 import difflib
 import hashlib
@@ -312,7 +313,7 @@ OURS, THEIRS = "api-edited", "hand-edited"  # the conflict-marker labels (langua
 _MARKER = re.compile(r"^(<{7} " + OURS + r"|>{7} " + THEIRS + r")$")
 
 
-def merge3(base: str, ours: str, theirs: str) -> tuple[str, int]:
+def merge3(base: str, ours: str, theirs: str, answer: str | None = None) -> tuple[str, int]:
     """Merge two edits of `base`; returns the text and the number of conflicts, each marked in the text.
 
     Lines that match on all three sides are sync points; between two of them, a chunk changed on one side only
@@ -326,6 +327,9 @@ def merge3(base: str, ours: str, theirs: str) -> tuple[str, int]:
     but for how many blank lines stand where at least one stands on both, is the same change and takes the file's
     (PT-068): two blank lines against one is formatting. One against none is not, since a blank line ends a
     paragraph, and stays a conflict; so does any difference in a chunk that touches a fenced block.
+
+    With `answer`, one of the two marker labels, a conflict is counted and not marked: the text holds that side's
+    lines there alone, the file's for `api-edited`, the Doc's for `hand-edited` (`cmd_sync`, for `put_back`).
     """
     a, b, c = base.split("\n"), ours.split("\n"), theirs.split("\n")
     out: list[str] = []
@@ -337,7 +341,7 @@ def merge3(base: str, ours: str, theirs: str) -> tuple[str, int]:
         x = a[ia:ja]
         same = (y != x and z != x and code_b.isdisjoint(range(ib, jb)) and code_c.isdisjoint(range(ic, jc))
                 and _blanks_folded(y, b[ib - 1:ib], b[jb:jb + 1]) == _blanks_folded(z, c[ic - 1:ic], c[jc:jc + 1]))
-        lines, n = (y, 0) if same else _merge_chunk(x, y, z)
+        lines, n = (y, 0) if same else _merge_chunk(x, y, z, answer)
         out.extend(lines + a[ja:ja + size])
         conflicts += n
         ia, ib, ic = ja + size, jb + size, jc + size
@@ -376,7 +380,7 @@ def _blanks_folded(chunk: list[str], before: list[str], after: list[str]) -> lis
     return out
 
 
-def _merge_chunk(x: list[str], y: list[str], z: list[str]) -> tuple[list[str], int]:
+def _merge_chunk(x: list[str], y: list[str], z: list[str], answer: str | None = None) -> tuple[list[str], int]:
     """Merge one chunk between two sync points: base `x`, the file's `y`, the Doc's `z`; see `merge3`."""
     if y == x:
         return z, 0
@@ -391,7 +395,7 @@ def _merge_chunk(x: list[str], y: list[str], z: list[str]) -> tuple[list[str], i
         out: list[str] = []
         conflicts = 0
         for lines in zip(x, y, z):
-            merged, n = _merge_chunk(*([line] for line in lines))
+            merged, n = _merge_chunk(*([line] for line in lines), answer)
             out.extend(merged)
             conflicts += n
         return out, conflicts
@@ -400,7 +404,48 @@ def _merge_chunk(x: list[str], y: list[str], z: list[str]) -> tuple[list[str], i
             return other + mine[len(x):], 0
         if len(mine) > len(x) and mine[len(mine) - len(x):] == x:
             return mine[:len(mine) - len(x)] + other, 0
+    if answer:
+        return (y if answer == OURS else z), 1
     return [f"<<<<<<< {OURS}", *y, "=======", *z, f">>>>>>> {THEIRS}"], 1
+
+
+def put_back(was: str, kept: str, target: str) -> str:
+    """`target`, the file now, with each change from `was` to `kept` put in where it still holds what `was` held
+    (PD-004). `was` is the file as a sync that marked a conflict read it, and `kept` what that sync's merge made of
+    it, the file's own lines at each marked place: so the changes are the Doc's that merged without a conflict. A
+    file that took them, with the markers answered, holds them already and comes back as it is, whatever was kept
+    at a marked place; a file restored to what it was gets them again; and a chunk the file changed since is the
+    file's, but for one that kept its line count, where each line the file still holds takes its change. Should
+    the three texts not line up, so that a line would be written more often than either text holds it, nothing is
+    put back."""
+    if target == was:
+        return kept
+    a, b, c = was.split("\n"), target.split("\n"), kept.split("\n")
+    out: list[str] = []
+    ia = ib = ic = 0
+    for ja, jb, jc, size in _sync_regions(a, b, c):
+        x, y, z = a[ia:ja], b[ib:jb], c[ic:jc]
+        if y == x:
+            out.extend(z)
+        elif len(x) == len(y) == len(z):
+            out.extend(new if line == old else line for old, line, new in zip(x, y, z))
+        else:
+            out.extend(y)
+        out.extend(a[ja:ja + size])
+        ia, ib, ic = ja + size, jb + size, jc + size
+    most = collections.Counter(b) | collections.Counter(c)
+    if any(line and n > most[line] for line, n in collections.Counter(out).items()):
+        return target
+    return "\n".join(out)
+
+
+def _without(base: str, new: str, gone: set[str]) -> str:
+    """`new`, an edit of `base`, with each change that wrote a line of `gone` taken back."""
+    a, c = base.split("\n"), new.split("\n")
+    out: list[str] = []
+    for tag, i1, i2, k1, k2 in difflib.SequenceMatcher(None, a, c, autojunk=False).get_opcodes():
+        out.extend(a[i1:i2] if tag != "equal" and gone.intersection(c[k1:k2]) else c[k1:k2])
+    return "\n".join(out)
 
 
 def _sync_regions(a: list[str], b: list[str], c: list[str]) -> list[tuple[int, int, int, int]]:
@@ -1448,8 +1493,9 @@ commands:
                  again at their text, by you, naming each author
   sync FILE      merge both sides' changes since the last sync, write FILE, push the Doc; a line changed
                  differently on both sides is written to FILE between <<<<<<< api-edited (FILE's version) and
-                 >>>>>>> hand-edited (the Doc's), nothing is pushed, and the exit code is 2; refused while
-                 the Doc holds a pending suggestion, like pull
+                 >>>>>>> hand-edited (the Doc's), nothing is pushed, and the exit code is 2; remove the
+                 markers, keeping the lines you want, and the next sync sends what FILE holds there to
+                 the Doc; refused while the Doc holds a pending suggestion, like pull
   status FILE    which side changed since the last sync
   auto FILE WHEN install or replace FILE's schedule: an unattended run at WHEN, one of `daily 3am`, `every day
                  at 3:30pm`, `daily 15:30`, `weekdays 9am`, `weekends 10am`, `mon,thu 6pm`, `hourly`, `every 2
@@ -1621,6 +1667,36 @@ def _refreshed(stored: str, src: str | None, keep: set[str]) -> str:
 # What every state file holds, and of which kind; `rules` may be missing, in one from before PT-057.
 STATE_KEYS = {"doc_id": str, "link": str, "version": int, "snapshot": str, "local": str, "rules": int}
 REFRESHED = "refreshed"  # in a state just loaded and normalized again, until `_out` reports it; never in the file
+# In a state file from a sync that wrote conflict markers until a sync completes or a pull or push writes the state
+# (PD-004): `local` and `snapshot`, the Doc's text of that sync in the two forms, which is the base of the next sync
+# once the file is read, and `steps`, one pair of texts for `put_back` per sync that marked a conflict since.
+PENDING = "pending"
+
+
+def _base_id(state: dict) -> str:
+    """A short name for the base a `pending` was written beside, so one left by a script that does not know the key,
+    which moves the base and keeps the key, counts for nothing."""
+    return hashlib.sha256((state["local"] + "\0" + state["snapshot"]).encode("utf-8")).hexdigest()[:16]
+
+
+def pending(state: dict) -> dict | None:
+    """The state's `pending` where it is of the kind `cmd_sync` writes, beside the base it was written beside; one of
+    another kind, or of another base, counts for nothing."""
+    waits = state.get(PENDING)
+    if (isinstance(waits, dict) and isinstance(waits.get("local"), str) and isinstance(waits.get("snapshot"), str)
+            and waits.get("base") == _base_id(state)
+            and isinstance(waits.get("steps"), list)
+            and all(isinstance(step, list) and len(step) == 2 and all(isinstance(text, str) for text in step)
+                    for step in waits["steps"])):
+        return waits
+    return None
+
+
+def _divider_left(local: str, waits: dict) -> bool:
+    """Whether the file holds more `=======` lines than any text of the conflict held: the middle line of a marker
+    block whose two outer lines were removed. A `=======` under a title is a heading and was there before."""
+    count = lambda text: text.split("\n").count("=======")
+    return count(local) > max(count(text) for text in [waits["local"], *(t for step in waits["steps"] for t in step)])
 
 
 def _lines_apart(a: str, b: str) -> int:
@@ -2031,7 +2107,7 @@ def _out(args, md: Path, state: dict | None = None) -> dict:
         out["files"] = [str(path) for path in group_paths(md, state)]
     if state and (was := state.pop(REFRESHED, None)):
         # A state file of older rules, normalized again by `load_state`: kept so at once, since a command that ends in
-        # a refusal or in sync saves nothing, and said only when a line came out other than it was stored.
+        # a refusal saves nothing, and said only when a line came out other than it was stored.
         if not args.dry_run:
             try:
                 save_state(md, state)
@@ -2195,6 +2271,7 @@ def cmd_pull(args, drive) -> int:
                        lines=[changes or f"{who(md, state)} already matches the Doc"])
     written = new_text != text and write_group(md, new_text, state)
     state.update(version=d.version(state["doc_id"]), snapshot=theirs, local=new)
+    state.pop(PENDING, None)
     save_state(md, state)
     return _finish(args, out, EXIT_OK, "pulled", written=written, version=state["version"],
                    lines=[f"pulled {who(md, state)}: {'changed' if written else 'unchanged'}"])
@@ -2240,9 +2317,21 @@ def cmd_status(args, drive) -> int:
     md = Path(args.file)
     state = load_state(md)
     out = _out(args, md, state)
-    local = split_footer(normalize(read_group(md, state, missing_ok=True)))[0]
+    text = read_group(md, state, missing_ok=True)
+    local = split_footer(normalize(text))[0]
     out.update(doc_id=state["doc_id"], link=state["link"], local_changed=local != state["local"])
     lines = [f"{who(md, state)}: {'changed' if out['local_changed'] else 'unchanged'} since the last sync"]
+    marked = sum(line == f"<<<<<<< {OURS}" for line in text.split("\n"))
+    waits = pending(state)
+    if marked or waits:  # a conflict the last sync marked, in the file still or answered there (PD-004)
+        left = bool(waits) and not marked and _divider_left(local, waits)
+        out.update(markers=marked, resolved=not marked and not left)
+        lines.append(f"{marked} conflict{'s' if marked > 1 else ''} marked in {who(md, state)}: remove the markers, "
+                     f"keeping the lines you want, and sync" if marked else
+                     f"{who(md, state)} holds a `=======` line the last sync's markers left: remove it, and sync"
+                     if left else
+                     f"the conflict the last sync marked has no markers left: the next sync sends what "
+                     f"{who(md, state)} holds there to the Doc")
     if args.dry_run:
         return _finish(args, out, EXIT_OK, "status", lines=lines)
     d = drive(args.account, args.scope)
@@ -2264,6 +2353,9 @@ def cmd_sync(args, drive) -> int:
         return _finish(args, out, EXIT_CONFLICT, "markers", errors=[
             f"sync refused: {who(md, state)} holds conflict markers from the last sync; resolve them first"])
     local, file_footer = split_footer(normalize(text))
+    if (waits := pending(state)) and _divider_left(local, waits):
+        return _finish(args, out, EXIT_CONFLICT, "markers", errors=[
+            f"sync refused: {who(md, state)} holds a `=======` line the last sync's markers left; remove it first"])
     want = footer_wanted(args, state, md)
     edits_only(args, state, md)  # remembered from this command on, whatever it goes on to write
     d = drive(args.account, args.scope)
@@ -2271,29 +2363,41 @@ def cmd_sync(args, drive) -> int:
         return code
     doc_full = normalize(d.export(state["doc_id"]), text)
     theirs, doc_footer = split_footer(doc_full)
-    if (code := marks_held(args, out, md, state, theirs, _marks_at_sync(state), "sync")) is not None:
+    # After a sync that marked a conflict (PD-004): the file was written from the Doc's text of that sync, so that
+    # text is the base, once the Doc's changes that merged then are put back where the file was restored to what it
+    # was before them. The state keeps the old base until a sync completes.
+    base, snapshot, steps, held = state["local"], state["snapshot"], [], local
+    if waits := pending(state):
+        for was, kept in waits["steps"]:
+            local = put_back(was, kept, local)
+        base, snapshot, steps = waits["local"], waits["snapshot"], waits["steps"]
+    if (code := marks_held(args, out, md, state, theirs, _marks_at_sync({"snapshot": snapshot}), "sync")) is not None:
         return code
     version = d.version(state["doc_id"])
-    file_changed, doc_changed = local != state["local"], theirs != state["snapshot"]
+    file_changed, doc_changed = local != base, theirs != snapshot
     footer_ok = (file_footer is None) == (not want)  # the Doc's footer moves with its next write for a change
-    if not file_changed and not doc_changed and footer_ok:
+    if not file_changed and not doc_changed and footer_ok and local == held:
+        if waits and not args.dry_run:  # every marked place holds the Doc's version: resolved, nothing to write
+            state.update(version=version, snapshot=snapshot, local=base)
+            del state[PENDING]
+            save_state(md, state)
         return _finish(args, out, EXIT_OK, "in_sync", written=False, pushed=False,
                        lines=[f"in sync: neither {who(md, state)} nor the Doc changed since the last sync"])
     # The Doc's changes in the file's form, then the merge in that form; the two forms are never compared, so the
     # converter's own differences between the two texts of the last sync never read as a conflict.
-    carried = replay(state["snapshot"], theirs, state["local"]) if doc_changed else state["local"]
+    carried = replay(snapshot, theirs, base) if doc_changed else base
     if not file_changed:
         merged, conflicts = carried, 0
     elif not doc_changed:
         merged, conflicts = local, 0
     else:
-        merged, conflicts = merge3(state["local"], local, carried)
+        merged, conflicts = merge3(base, local, carried)
     if (code := split_held(args, out, md, state, merged, "sync")) is not None:
         return code
     footer = footer_for(want, file_footer, doc_footer, md=md, link=state["link"],
-                        fresh=file_changed or doc_changed)
+                        fresh=file_changed or doc_changed or local != held)
     if conflicts:
-        changes = diff(local, merged, f"{md} (local)", f"{md} (merged, with markers)")
+        changes = diff(held, merged, f"{md} (local)", f"{md} (merged, with markers)")
         places = f"conflict: {conflicts} place{'s' if conflicts > 1 else ''} changed differently on both sides"
         if getattr(args, "unattended", False):
             # Nobody is looking at the file when a schedule runs, so the markers are not written (PT-051): neither
@@ -2305,18 +2409,22 @@ def cmd_sync(args, drive) -> int:
                                f"<<<<<<< {OURS} and >>>>>>> {THEIRS}"])
         if not args.dry_run:
             write_group(md, with_footer(merged, footer), state)
+            state[PENDING] = {"local": carried, "snapshot": theirs, "base": _base_id(state),
+                              "steps": _steps(steps, base, local, carried)}
+            save_state(md, state)  # `local`, `snapshot` and `version` as they were: the base moves when a sync ends
         return _finish(args, out, EXIT_CONFLICT, "conflict", conflicts=conflicts, written=not args.dry_run,
                        pushed=False, diff_file=changes, lines=[changes] if args.dry_run else [], errors=[
                            f"{places}; {'would write' if args.dry_run else 'wrote'} both versions to "
                            f"{who(md, state)} between "
-                           f"<<<<<<< {OURS} and >>>>>>> {THEIRS}; nothing pushed"])
+                           f"<<<<<<< {OURS} and >>>>>>> {THEIRS}; nothing pushed. Remove the markers, keeping "
+                           f"the lines you want, and sync again"])
     new_doc = replay(doc_view(carried), doc_view(merged), theirs) if file_changed else theirs
     # The Doc is written for a change it would show, and takes or loses its footer then; never for the footer alone,
     # since a Doc-only change, a comment-only edit or an attached Doc would then write the Doc, by the whole replace
     # where a line forces it, with the comments that costs.
     doc_text = with_footer(new_doc, footer) if new_doc != theirs else doc_full
     if args.dry_run:
-        diff_file = diff(with_footer(local, file_footer), with_footer(merged, footer), f"{md} (local)",
+        diff_file = diff(with_footer(held, file_footer), with_footer(merged, footer), f"{md} (local)",
                          f"{md} (merged)")
         diff_doc = diff(doc_full, doc_text, f"{md} (Doc)", f"{md} (merged)")
         how = would_write(d, state["doc_id"], doc_full, doc_text) if doc_text != doc_full else {}
@@ -2329,6 +2437,7 @@ def cmd_sync(args, drive) -> int:
     out["written"] = file_text != text and write_group(md, file_text, state)
     if doc_text == doc_full:
         state.update(version=version, snapshot=theirs, local=merged)
+        state.pop(PENDING, None)
         save_state(md, state)
         return _finish(args, out, EXIT_OK, "synced", pushed=False, version=version,
                        lines=[f"synced {state['link']}: pulled, nothing to push"])
@@ -2337,6 +2446,24 @@ def cmd_sync(args, drive) -> int:
         return _finish(args, out, EXIT_MOVED, "refused_doc_changed", pushed=False, errors=[
             "push refused: the Doc changed while syncing; run sync again"])
     return _write(args, out, md, doc_text, file_text, merged, state, d, doc_full, "synced")
+
+
+def _steps(steps: list, base: str, local: str, carried: str) -> list:
+    """The `steps` a sync that marks a conflict keeps for `put_back`: the ones it read, and its own. `base`, `local`
+    and `carried` are what its merge read: the base, the file and the Doc's text in the file's form."""
+    kept = merge3(base, local, carried, OURS)[0]  # what the merge made, the file's own lines at each marked place
+    # An earlier step takes what this merge took from the Doc, so a file restored to before that step gets the
+    # Doc's line as it is now; and it loses what it would put back of a line the Doc has changed or dropped since
+    # and this merge did not take, since the markers show that line, or the file's own lines stand in its place.
+    gone = set(base.split("\n")) - set(carried.split("\n")) - {""}
+    steps = [[was, _without(was, put_back(local, kept, older), gone)] for was, older in steps]
+    # Kept only if a file answered with the Doc's version everywhere would come back from it as it is, and if it
+    # holds no line more often than the file or the Doc did: where the texts do not line up that well, a restored
+    # file is not told from a resolved one, and nothing is put back.
+    answered = merge3(base, local, carried, THEIRS)[0]
+    most = collections.Counter(local.split("\n")) | collections.Counter(carried.split("\n"))
+    twice = any(line and n > most[line] for line, n in collections.Counter(kept.split("\n")).items())
+    return steps if twice or put_back(local, kept, answered) != answered else steps + [[local, kept]]
 
 
 def would_write(d, doc_id: str, old_text: str, text: str) -> dict:
@@ -2392,6 +2519,7 @@ def _record(args, out: dict, md: Path, body: str, sent: str, state: dict, d: Dri
     converter changed shows against it."""
     snapshot, _ = split_footer(normalize(d.export(state["doc_id"]), body))
     state.update(version=d.version(state["doc_id"]), snapshot=snapshot, local=body)
+    state.pop(PENDING, None)  # a new base: what a conflict left to resolve was resolved against the old one
     save_state(md, state)
     lost = diff(sent, snapshot, f"{md} (sent)", f"{md} (Doc)")
     came_back = [name for _, name in marks(snapshot)]

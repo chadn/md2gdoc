@@ -80,7 +80,10 @@ whole replace sends the file's text, so the Doc takes the file's shape. `pull --
 
 A conflict, the same line changed differently on both sides, is written to the file between `<<<<<<< api-edited`
 (the file's version) and `>>>>>>> hand-edited` (the Doc's); nothing is pushed, and `sync` and `push` exit 2 until it
-is resolved.
+is resolved. To resolve it, remove the marker lines and keep the lines you want, either version or your own; the next
+`sync` sends what the file holds there to the Doc. If the Doc changed at that place again in between, the place is
+marked again with the Doc's new version. A conflict stops once: a file written again whole after it, by a script or
+an agent, is the answer like any other, and its lines replace the Doc's at the marked places with no further word.
 
 `auto FILE WHEN` gives a file a schedule, so it is synced with nobody there: on macOS it installs the schedule,
 on Linux and Windows it prints the line to add by hand. `WHEN` is one of
@@ -144,7 +147,7 @@ Files:
 
 | File | Where | What |
 |---|---|---|
-| `FILE.gdoc.json` | next to `FILE` | the state file: Doc id, link, Drive version, both sides' text at the last sync, `rules` (the number of the normalizer's rules that wrote them; a state file with a lower one is normalized again when read), `footer` and `edits_only` where those options were given, and for a file group `files`, the other files; commit it, so a clone syncs the same Doc |
+| `FILE.gdoc.json` | next to `FILE` | the state file: Doc id, link, Drive version, both sides' text at the last sync, `pending` between a sync that marked a conflict and the next one that completes (the Doc's text of that sync, which the resolved file is then read against), `rules` (the number of the normalizer's rules that wrote them; a state file with a lower one is normalized again when read), `footer` and `edits_only` where those options were given, and for a file group `files`, the other files; commit it, so a clone syncs the same Doc |
 | `client_secret.json` | `<config>/<account>/` | the OAuth client from your Cloud project; never in a repository |
 | `token.json` | `<config>/<account>/` | the cached token, which remembers the scope; never in a repository |
 | `auto.log`, `auto.out` | `<config>/<account>/` | once a file has a schedule: one JSON line per unattended run (time, file, exit, reason, message), and what launchd caught of a run's own output |

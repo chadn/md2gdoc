@@ -23,6 +23,7 @@ without it. Fields:
 | `suggestions`, `warnings` | pull, push, sync and `init --doc`, once the Doc was read; `warnings` also on any command that refreshed the state file (`state_refreshed`) | how many suggestions are pending in the Doc, counted through the Docs API before the export is read, since the export cannot tell one from the text: any refuses the command (`refused_suggestions`, exit 3, nothing written); `null` when the Doc could not be read that way (the Docs API not enabled, or a profile Google shows no suggestions to), and then `warnings` holds the line that says the Doc went unchecked and why, after the one for a refreshed state file where there is one |
 | `state_refreshed` | pull, push, sync, status, when the state file was written by older rules and a line came out other than stored | `from` and `to`, the rules numbers, and `lines`, how many lines changed in the stored text that changed more; `warnings` and `message` say it too, and without `--dry-run` the state file is rewritten at once, where it can be written, whatever the command goes on to answer, a refusal too |
 | `conflicts` | sync, `auto FILE --run` | how many places changed differently on both sides; the markers are in the file after `sync`, and nowhere after `auto FILE --run`, which writes neither side (`written` is `false`) |
+| `markers`, `resolved` | status, while the file holds conflict markers, and after a `sync` that wrote them until a sync, pull or push completes | `markers`: how many marked places the file, or a file group's files, still hold; `resolved`: `true` once none is left, when the next `sync` sends what the file holds at those places to the Doc |
 | `diff` | pull and push with `--dry-run` | the unified diff of what would change |
 | `diff_file`, `diff_doc` | sync with `--dry-run`; a conflict carries `diff_file` only | what the merge changes on each side |
 | `converter_diff` | after a push or init | how the Doc's text differs from what the push sent after Google's import, empty when it does not ([features.md](features.md) lists what the converter changes) |
@@ -80,7 +81,10 @@ What happens, per Claude Code's hooks reference (read 2026-10-22,
   rules, and an `Edit(path)` rule covers every built-in tool that edits files, `Write` included, while a
   `Write(path)` rule never matches; the leading `/` anchors the path at the project root
   ([permissions](https://code.claude.com/docs/en/permissions)). On a conflict (exit 2) the hook's stderr, the
-  `conflict: ...` line, is shown to the agent, which can resolve the markers and edit again; a refusal (exit 3) is a
+  `conflict: ...` line, is shown to the agent, which can resolve the markers and edit again: with the marker lines
+  removed and the wanted lines kept, the next sync sends what the file holds there to the Doc, and so does a file the
+  agent writes again whole from its own source, with no further word: the conflict stops once (PD-004); a
+  refusal (exit 3) is a
   non-blocking error whose first stderr line is shown to the user.
 - The prose output is what the hooks relay, so the recipe does not pass `--json`; a wrapper script that parses the
   object would.

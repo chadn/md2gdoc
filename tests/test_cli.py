@@ -1,8 +1,10 @@
 """The commands against a fake Drive: the state file, the dry runs, the push guard, the exit codes."""
 
+import collections
 import io
 import json
 import os
+import random
 import re
 import sys
 import tempfile
@@ -15,7 +17,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from md2gdoc import (  # noqa: E402
     EXIT_CONFLICT, EXIT_MOVED, EXIT_OK, FILE_MARK, FOOTER_LABEL, FOOTER_MARK, RULES, SCOPE_URL, Fallback, Marks,
-    anchored_comments, carry_comments, config_dir, doc_view, error_object, inline, main, marks, merge3, normalize,
+    _base_id, _steps, anchored_comments, carry_comments, config_dir, doc_view, error_object, inline, main, marks,
+    merge3,
+    normalize, pending, put_back,
     pending_suggestions,
     _paragraphs, plan_edits, profile_dir, push_form, replay, split_footer, split_group, state_path, token_scope,
     with_footer,
@@ -684,6 +688,306 @@ class Sync(_WithDoc):
         self.assertIn("holds conflict markers", err)
         self.assertEqual(self.drive.calls, ["get_doc", "export", "get_doc", "export"])
 
+    # A resolved conflict stays resolved (PT-070, PD-004): the sync that writes the markers keeps the Doc's text of
+    # that moment in the state file, `pending`, and the next sync reads the file against it.
+    T2 = "- [ ] T-002 Call the vendor{} (due 2026-10-24)"
+    T3 = "- [x] T-003 Done item{} with `inline code` and **bold**"
+    T4 = "- [x] T-004 Added in the {}"  # ticked as the line above it, which a line added there comes back as
+    BLOCK = re.compile(r"<<<<<<< api-edited\n.*?\n>>>>>>> hand-edited\n", re.S)
+    ANSWERS = (", ours", ", theirs", ", ours and theirs")
+
+    def state(self):
+        return json.loads(state_path(self.md).read_text(encoding="utf-8"))
+
+    def text(self):
+        return self.md.read_text(encoding="utf-8")
+
+    def conflict(self, places=1):
+        """Both sides change T-002's line; the sync marks it, pushes nothing and keeps the base it had."""
+        before = self.state()
+        doc = self.drive.docs["doc-1"]
+        self.edit_local("Call the vendor", "Call the vendor, ours")
+        self.drive.edit_in_ui("doc-1", "Call the vendor", "Call the vendor, theirs")
+        code, _, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_CONFLICT)
+        self.assertIn(f"conflict: {places} place", err)
+        self.assertIn("nothing pushed. Remove the markers, keeping the lines you want, and sync again", err)
+        self.assertEqual(self.text().count("<<<<<<< api-edited\n"), places)
+        state = self.state()
+        waits = state.pop("pending")
+        self.assertEqual(state, before)
+        self.assertEqual(sorted(waits), ["base", "local", "snapshot", "steps"])
+        self.assertIn(self.T2.format(", theirs"), waits["local"])
+        self.assertIn(self.T2.format(", theirs"), waits["snapshot"])
+        self.assertEqual(self.drive.docs["doc-1"].replace(", theirs", ""), doc.replace(", theirs", ""))  # not written
+
+    def resolve(self, *lines):
+        """Each marked place in the file, in order, replaced by one line, or by none."""
+        text = self.text()
+        for line in lines:
+            text = self.BLOCK.sub(lambda m: line + "\n" if line else "", text, count=1)
+        self.assertNotIn("<<<<<<<", text)
+        self.md.write_text(text, encoding="utf-8")
+
+    def synced(self, *held, gone=()):
+        """The sync after the markers are gone: exit 0, both sides hold each line of `held` once and none of
+        `gone`, nothing is left to resolve, and one more sync finds nothing to do."""
+        code, out, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual((code, err), (EXIT_OK, ""))
+        text = self.text()
+        self.assertNotIn("<<<<<<<", text)
+        for line in held:
+            self.assertEqual((text.count(line + "\n"), self.drive.docs["doc-1"].count(line + "\n")), (1, 1), line)
+        for line in gone:
+            self.assertNotIn(line, text + self.drive.docs["doc-1"])
+        self.assertEqual(self.drive.docs["doc-1"], push_form(text))
+        state = self.state()
+        self.assertNotIn("pending", state)
+        self.assertEqual(state["local"], text)
+        self.assertIn("in sync", self.run_cmd("sync", str(self.md))[1])
+        return out
+
+    def test_a_conflict_resolved_to_the_files_version_is_pushed_at_the_next_sync(self):
+        self.conflict()
+        self.resolve(self.T2.format(", ours"))
+        out = self.synced(self.T2.format(", ours"), gone=["theirs"])
+        self.assertIn("synced https://docs.google.com/document/d/doc-1/edit by ", out)
+
+    def test_a_conflict_resolved_to_a_mix_of_both_is_pushed_at_the_next_sync(self):
+        self.conflict()
+        self.resolve(self.T2.format(", ours and theirs"))
+        self.synced(self.T2.format(", ours and theirs"))
+
+    def test_a_conflict_resolved_to_the_docs_version_is_in_sync_and_ends(self):
+        self.conflict()
+        self.resolve(self.T2.format(", theirs"))
+        self.drive.calls.clear()
+        code, out, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual((code, err), (EXIT_OK, ""))
+        self.assertIn("in sync", out)
+        self.assertEqual(self.drive.calls, ["get_doc", "export"])  # nothing written on either side
+        state = self.state()
+        self.assertNotIn("pending", state)  # the in-sync return ends it too
+        self.assertEqual((state["local"], state["version"]), (self.text(), self.drive.versions["doc-1"]))
+        self.synced(self.T2.format(", theirs"))
+
+    def test_a_marked_place_put_back_as_it_was_before_both_changes_is_the_files_too(self):
+        # every answer at a marked place is the file's, the old line among them, alone or with a change beside it
+        for beside in ("", ", edited beside the answer,"):
+            with self.subTest(beside=beside):
+                self.conflict()
+                self.resolve(self.T2.format(""))
+                self.edit_local("T-003 Done item", "T-003 Done item" + beside)
+                self.synced(self.T2.format(""), self.T3.format(beside), gone=["ours", "theirs"])
+                self.tearDown()
+                self.setUp()
+
+    def test_a_place_the_doc_changed_again_is_marked_again_with_its_new_version(self):
+        base = self.state()
+        self.conflict()
+        self.resolve(self.T2.format(", ours"))
+        self.drive.edit_in_ui("doc-1", "vendor, theirs", "vendor, theirs again")
+        code, _, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_CONFLICT)
+        self.assertIn("<<<<<<< api-edited\n" + self.T2.format(", ours") + "\n=======\n"
+                      + self.T2.format(", theirs again") + "\n>>>>>>> hand-edited\n", self.text())
+        state = self.state()
+        self.assertIn(self.T2.format(", theirs again"), state.pop("pending")["local"])
+        self.assertEqual(state, base)  # the base of the last sync that completed, still
+        self.assertIn("vendor, theirs again", self.drive.docs["doc-1"])  # nothing pushed
+        self.resolve(self.T2.format(", ours"))
+        self.synced(self.T2.format(", ours"), gone=["theirs"])
+
+    def test_a_file_restored_to_before_the_markers_keeps_the_docs_other_changes(self):
+        self.drive.edit_in_ui("doc-1", "Last synced: 2026-10-21", "Last synced: 2026-12-04")
+        self.drive.edit_in_ui("doc-1", "and **bold**\n", "and **bold**\n" + self.T4.format("Doc") + "\n")
+        self.edit_local("Call the vendor", "Call the vendor, ours")
+        self.edit_local("a_snake_case word.", "a_snake_case word, in the file.")
+        restored = self.text()
+        self.edit_local("Call the vendor, ours", "Call the vendor")
+        self.conflict()
+        self.assertIn("Last synced: 2026-12-04", self.text())  # merged beside the markers
+        self.md.write_text(restored, encoding="utf-8")  # as from git, or written again from its source
+        self.synced("Last synced: 2026-12-04", self.T4.format("Doc"), self.T2.format(", ours"),
+                    "Plain paragraph with a - dash, an & ampersand, 50% and a_snake_case word, in the file.",
+                    gone=["theirs", "2026-10-21"])
+
+    def test_a_file_restored_after_two_conflicts_keeps_what_the_doc_changed_before_each(self):
+        self.drive.edit_in_ui("doc-1", "Last synced: 2026-10-21", "Last synced: 2026-12-04")
+        self.edit_local("Call the vendor", "Call the vendor, ours")
+        restored = self.text()
+        self.edit_local("Call the vendor, ours", "Call the vendor")
+        self.conflict()
+        self.resolve(self.T2.format(", ours"))
+        self.drive.edit_in_ui("doc-1", "vendor, theirs", "vendor, theirs again")
+        self.drive.edit_in_ui("doc-1", "Last synced: 2026-12-04", "Last synced: 2026-12-05")
+        self.drive.edit_in_ui("doc-1", "and **bold**\n", "and **bold**\n" + self.T4.format("Doc") + "\n")
+        code, _, _ = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_CONFLICT)
+        self.assertEqual(len(self.state()["pending"]["steps"]), 2)
+        self.md.write_text(restored, encoding="utf-8")
+        self.synced("Last synced: 2026-12-05", self.T4.format("Doc"), self.T2.format(", ours"),
+                    gone=["theirs", "2026-10-21", "2026-12-04"])
+
+    def test_a_line_the_doc_added_beside_a_conflict_is_there_once_whatever_is_kept(self):
+        # the file edits T-003 and the Doc adds a line under it: no conflict there, and the sync that marks T-002
+        # writes the Doc's line into the file. Merged again from the old base, it was written twice (PLR-20261204-02).
+        for answer in self.ANSWERS:
+            with self.subTest(answer=answer):
+                self.edit_local("T-003 Done item", "T-003 Done item, edited in the file,")
+                self.drive.edit_in_ui("doc-1", "and **bold**\n", "and **bold**\n" + self.T4.format("Doc") + "\n")
+                self.conflict()
+                self.assertEqual(self.text().count(self.T4.format("Doc")), 1)
+                self.resolve(self.T2.format(answer))
+                self.synced(self.T2.format(answer), self.T4.format("Doc"), self.T3.format(", edited in the file,"))
+                self.tearDown()
+                self.setUp()  # a new file and Doc for the next answer
+
+    def test_a_line_the_file_added_beside_a_doc_edit_beside_a_conflict_is_no_new_conflict(self):
+        # the mirror: the Doc edits T-003 and the file adds a line under it. Merged again from the old base, the
+        # place the first sync had merged was marked at the next (PLR-20261204-02).
+        for answer in self.ANSWERS:
+            with self.subTest(answer=answer):
+                self.drive.edit_in_ui("doc-1", "T-003 Done item", "T-003 Done item, edited in the Doc,")
+                self.edit_local("and **bold**\n", "and **bold**\n" + self.T4.format("file") + "\n")
+                self.conflict()
+                self.resolve(self.T2.format(answer))
+                self.synced(self.T2.format(answer), self.T4.format("file"), self.T3.format(", edited in the Doc,"))
+                self.tearDown()
+                self.setUp()
+
+    def test_a_line_the_doc_added_and_the_answer_deleted_comes_back_once(self):
+        self.drive.edit_in_ui("doc-1", "and **bold**\n", "and **bold**\n" + self.T4.format("Doc") + "\n")
+        self.conflict()
+        self.resolve(self.T2.format(", ours"))
+        self.edit_local(self.T4.format("Doc") + "\n", "")  # reads as a file restored to before the Doc's line
+        self.synced(self.T2.format(", ours"), self.T4.format("Doc"))
+        self.edit_local(self.T4.format("Doc") + "\n", "")  # after that sync, a change of the file's like any other
+        self.synced(self.T2.format(", ours"), gone=["T-004"])
+
+    def test_two_conflicts_resolved_in_one_file_are_both_taken(self):
+        self.edit_local("a_snake_case word.", "a_snake_case word, ours.")
+        self.drive.edit_in_ui("doc-1", "a_snake_case word.", "a_snake_case word, theirs.")
+        self.conflict(places=2)
+        self.resolve(self.T2.format(", ours"), "Plain paragraph, rewritten after reading both.")
+        self.synced(self.T2.format(", ours"), "Plain paragraph, rewritten after reading both.", gone=["theirs"])
+
+    def test_a_place_already_answered_stays_so_when_another_is_marked_again(self):
+        self.edit_local("a_snake_case word.", "a_snake_case word, ours.")
+        self.drive.edit_in_ui("doc-1", "a_snake_case word.", "a_snake_case word, theirs.")
+        self.conflict(places=2)
+        self.resolve(self.T2.format(", ours"), "Plain paragraph, rewritten after reading both.")
+        self.drive.edit_in_ui("doc-1", "vendor, theirs", "vendor, theirs again")
+        code, _, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_CONFLICT)
+        self.assertIn("conflict: 1 place", err)
+        text = self.text()
+        self.assertEqual((text.count("<<<<<<<"), "Plain paragraph, rewritten after reading both.\n" in text), (1, True))
+        self.resolve(self.T2.format(", theirs again"))
+        self.synced(self.T2.format(", theirs again"), "Plain paragraph, rewritten after reading both.")
+
+    def test_a_dry_run_conflict_keeps_nothing_and_a_dry_run_after_one_ends_nothing(self):
+        self.edit_local("Call the vendor", "Call the vendor, ours")
+        self.drive.edit_in_ui("doc-1", "Call the vendor", "Call the vendor, theirs")
+        kept = state_path(self.md).read_bytes()
+        code, _, _ = self.run_cmd("sync", str(self.md), "--dry-run")
+        self.assertEqual((code, state_path(self.md).read_bytes()), (EXIT_CONFLICT, kept))
+        self.assertNotIn("pending", self.state())
+        self.edit_local("Call the vendor, ours", "Call the vendor")
+        self.drive.edit_in_ui("doc-1", "Call the vendor, theirs", "Call the vendor")
+        self.conflict()
+        for answer in (", theirs", ", ours"):  # the first is in sync, the second has a line to push
+            self.md.write_text(self.BLOCK.sub(self.T2.format(answer) + "\n", self.text()), encoding="utf-8")
+            kept = (state_path(self.md).read_bytes(), self.md.read_bytes(), self.drive.docs["doc-1"])
+            code, out, _ = self.run_cmd("sync", str(self.md), "--dry-run")
+            self.assertEqual((code, (state_path(self.md).read_bytes(), self.md.read_bytes(),
+                                     self.drive.docs["doc-1"])), (EXIT_OK, kept))
+            self.md.write_text(self.text().replace(self.T2.format(answer),
+                                                   "<<<<<<< api-edited\nx\n=======\ny\n>>>>>>> hand-edited"),
+                               encoding="utf-8")
+        self.assertIn("+" + self.T2.format(", ours"), out)
+        self.resolve(self.T2.format(", ours"))
+        self.synced(self.T2.format(", ours"))
+
+    def test_a_divider_left_from_the_markers_is_refused_and_a_heading_underline_is_not(self):
+        self.conflict()
+        text = self.text()
+        self.md.write_text(text.replace("<<<<<<< api-edited\n", "").replace(">>>>>>> hand-edited\n", ""),
+                           encoding="utf-8")
+        code, _, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_CONFLICT)
+        self.assertIn("holds a `=======` line the last sync's markers left; remove it first", err)
+        self.assertNotIn("update", self.drive.calls)
+        with redirect_stdout(io.StringIO()) as printed:
+            main(["status", str(self.md), "--json", "--dry-run"], drive=lambda account, scope: self.drive)
+        obj = json.loads(printed.getvalue())
+        self.assertEqual((obj["markers"], obj["resolved"]), (0, False))
+        self.assertIn("holds a `=======` line", obj["message"])
+        self.md.write_text(self.text().replace("=======\n", "", 1), encoding="utf-8")  # both versions kept
+        code, _, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual((code, err), (EXIT_OK, ""))
+
+    def test_a_pending_beside_another_base_counts_for_nothing(self):
+        # a script that does not know the key completes a sync and keeps it: the base moved, the key is stale
+        self.conflict()
+        state = self.state()
+        state["local"] += "\nA line an older script synced\n"
+        state_path(self.md).write_text(json.dumps(state), encoding="utf-8")
+        self.assertIsNone(pending(state))
+
+    def test_status_says_a_conflict_waits_and_a_pull_or_a_push_ends_it(self):
+        def status(*more):
+            with redirect_stdout(io.StringIO()) as printed:
+                main(["status", str(self.md), "--json", *more], drive=lambda account, scope: self.drive)
+            return json.loads(printed.getvalue())
+
+        self.assertNotIn("markers", status())
+        self.edit_local("a_snake_case word.", "a_snake_case word, ours.")
+        self.drive.edit_in_ui("doc-1", "a_snake_case word.", "a_snake_case word, theirs.")
+        self.conflict(places=2)
+        for more in ((), ("--dry-run",)):
+            obj = status(*more)
+            self.assertEqual((obj["exit"], obj["markers"], obj["resolved"]), (EXIT_OK, 2, False))
+            self.assertIn(f"2 conflicts marked in {self.md}: remove the markers, keeping the lines you want, and "
+                          f"sync", obj["message"])
+        self.md.write_text(self.BLOCK.sub(self.T2.format(", ours") + "\n", self.text(), count=1), encoding="utf-8")
+        self.assertEqual((status()["markers"], status()["resolved"]), (1, False))  # the blocks in the file, counted
+        self.resolve("Plain paragraph, rewritten after reading both.")
+        obj = status()
+        self.assertEqual((obj["markers"], obj["resolved"]), (0, True))
+        self.assertIn(f"the conflict the last sync marked has no markers left: the next sync sends what {self.md} "
+                      f"holds there to the Doc", obj["message"])
+        code, _, _ = self.run_cmd("pull", str(self.md), "--force")
+        self.assertEqual(code, EXIT_OK)
+        self.assertNotIn("pending", self.state())
+        self.assertNotIn("markers", status())
+        self.assertIn(self.T2.format(", theirs") + "\n", self.text())
+        # a push ends it as well, allowed once the Doc is back to what the state holds
+        self.edit_local("Last synced: 2026-10-21", "Last synced: ours")
+        self.drive.edit_in_ui("doc-1", "Last synced: 2026-10-21", "Last synced: theirs")
+        code, _, _ = self.run_cmd("sync", str(self.md))
+        self.assertEqual((code, "pending" in self.state()), (EXIT_CONFLICT, True))
+        self.resolve("Last synced: ours")
+        self.drive.edit_in_ui("doc-1", "Last synced: theirs", "Last synced: 2026-10-21")
+        code, _, err = self.run_cmd("push", str(self.md))
+        self.assertEqual((code, err), (EXIT_OK, ""))
+        self.assertNotIn("pending", self.state())
+        self.assertIn("Last synced: ours", self.drive.docs["doc-1"])
+        self.assertIn("in sync", self.run_cmd("sync", str(self.md))[1])
+
+    def test_a_pending_of_another_shape_counts_for_nothing(self):
+        self.conflict()
+        self.resolve(self.T2.format(", ours"))
+        waits = self.state()["pending"]
+        for other in ("yes", {**waits, "steps": "x"}, {**waits, "steps": [["one"]]}, {"local": waits["local"]}):
+            with self.subTest(other=other):
+                state_path(self.md).write_text(json.dumps({**self.state(), "pending": other}), encoding="utf-8")
+                code, _, _ = self.run_cmd("sync", str(self.md), "--dry-run")
+                self.assertEqual(code, EXIT_CONFLICT)  # as before PT-070: the old base, the same conflict
+        code, _, _ = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_CONFLICT)
+        self.assertEqual(self.state()["pending"], waits)  # written again by the sync that marked it again
+
     def test_the_converters_own_blank_line_is_never_a_conflict(self):
         self.md.write_text(self.md.read_text(encoding="utf-8").replace("- [ ] T-001", "- [x] T-001")
                            + "- [ ] T-004 right after the paragraph\n", encoding="utf-8")  # the tick: a whole replace
@@ -1225,6 +1529,26 @@ class Group(_Group):
         self.assertEqual(code, EXIT_CONFLICT)
         self.assertIn(f"{self.md}'s file group holds conflict markers", err)
 
+    def test_a_conflict_resolved_in_a_file_of_the_group_is_pushed_at_the_next_sync(self):
+        self.init()
+        self.edit(self.notes, "Review it", "Review it, ours")
+        self.drive.edit_in_ui("doc-1", "Review it", "Review it, theirs")
+        self.drive.edit_in_ui("doc-1", "Last synced: 2026-10-21", "Last synced: 2026-12-04")
+        code, _, _ = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_CONFLICT)
+        self.assertIn("- [ ] N-002 Review it, theirs", self.state()["pending"]["local"])
+        self.assertIn("Last synced: 2026-12-04", self.md.read_text(encoding="utf-8"))
+        # the lead file restored, the other file answered: the Doc's change is put back in the one it was taken from
+        self.md.write_text(self.tasks, encoding="utf-8")
+        self.notes.write_text(self.NOTES.replace("Review it", "Review it, ours and theirs"), encoding="utf-8")
+        code, _, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual((code, err), (EXIT_OK, ""))
+        self.assertIn("- [ ] N-002 Review it, ours and theirs\n", self.drive.docs["doc-1"])
+        self.assertIn("Last synced: 2026-12-04", self.md.read_text(encoding="utf-8"))
+        self.assertIn("Last synced: 2026-12-04", self.drive.docs["doc-1"])
+        self.assertNotIn("pending", self.state())
+        self.assertIn("in sync", self.run_cmd("sync", str(self.md))[1])
+
     def test_a_mark_changed_in_the_doc_refuses_pull_and_sync_and_writes_nothing(self):
         self.init()
         state = self.state()
@@ -1586,6 +1910,16 @@ class Merge(unittest.TestCase):
                          (self.base + "d\ne\nf\n", 0))
         self.assertEqual(merge3("", "Title\n=======\n", "Title\n=======\n"), ("Title\n=======\n", 0))
 
+    def test_an_answer_takes_one_sides_lines_at_a_conflict_and_marks_nothing(self):
+        base, ours, theirs = "# T\n\nline a\nb\nc\n", "# T\n\nline file\nb\nc, file\n", "# T\n\nline doc\nb, doc\nc\n"
+        self.assertEqual(merge3(base, ours, theirs)[1], 1)
+        self.assertEqual(merge3(base, ours, theirs, "api-edited"), ("# T\n\nline file\nb, doc\nc, file\n", 1))
+        self.assertEqual(merge3(base, ours, theirs, "hand-edited"), ("# T\n\nline doc\nb, doc\nc, file\n", 1))
+        # a chunk that is not merged line by line: the whole side
+        self.assertEqual(merge3("a\nz\n", "a f\nmore\nz\n", "z\n", "api-edited"), ("a f\nmore\nz\n", 1))
+        self.assertEqual(merge3("a\nz\n", "a f\nmore\nz\n", "z\n", "hand-edited"), ("z\n", 1))
+        self.assertEqual(merge3(base, ours, base, "api-edited"), (ours, 0))
+
     def test_neighbouring_lines_changed_on_each_side_are_no_conflict(self):
         ours = self.base.replace("[ ] a", "[x] a").replace("[ ] c", "[x] c")
         theirs = self.base.replace("- [ ] b", "- [x] b").replace("[ ] c", "[x] c")
@@ -1610,6 +1944,200 @@ class Merge(unittest.TestCase):
     def test_the_same_deletion_on_both_sides_is_not_a_conflict(self):
         gone = self.base.replace("- [ ] b\n", "")
         self.assertEqual(merge3(self.base, gone, gone), (gone, 0))
+
+
+class PutBack(unittest.TestCase):
+    """After a conflict (PT-070, PD-004): `put_back`, which gives a file the Doc's changes it was merged with where
+    it holds what it held before them, and the property the design rests on, on random texts."""
+
+    WAS = "# T\n\na\nb\nc\nd\n"
+    KEPT = "# T\n\na\nb, doc\nnew, doc\nc\n"  # the Doc changed b, added a line under it and deleted d
+
+    def test_a_file_as_it_was_gets_every_change_and_one_that_took_them_stays_as_it_is(self):
+        self.assertEqual(put_back(self.WAS, self.KEPT, self.WAS), self.KEPT)
+        self.assertEqual(put_back(self.WAS, self.KEPT, self.KEPT), self.KEPT)
+        for answered in (self.KEPT.replace("a\n", "a, kept at a marker\n"), self.KEPT.replace("a\n", "one\ntwo\n"),
+                         self.KEPT.replace("a\n", ""), self.KEPT + "added below\n"):
+            with self.subTest(answered=answered):
+                self.assertEqual(put_back(self.WAS, self.KEPT, answered), answered)
+
+    def test_each_place_the_file_holds_as_it_was_gets_its_change_and_no_other(self):
+        # restored but for its last line: the other places are as they were
+        self.assertEqual(put_back(self.WAS, self.KEPT, "# T\n\na\nb\nc\nd, file\n"),
+                         "# T\n\na\nb, doc\nnew, doc\nc\nd, file\n")
+        # a change of the file's right beside one that adds or drops a line makes the place the file's
+        self.assertEqual(put_back(self.WAS, self.KEPT, "# T\n\na, file\nb\nc\nd\n"), "# T\n\na, file\nb\nc\n")
+        # the line the Doc changed, changed in the file since: the file's, and the places beside it by themselves
+        self.assertEqual(put_back("a\nb\nc\n", "a\nb, doc\nc, doc\n", "a\nb, file\nc\n"), "a\nb, file\nc, doc\n")
+        # a place whose line count the file changed is the file's as a whole
+        self.assertEqual(put_back("a\nb\nc\n", "a\nb, doc\nc, doc\n", "a\nb, file\nmore\nc\n"),
+                         "a\nb, file\nmore\nc\n")
+        # a line the Doc added and the file lacks comes back; one the Doc deleted and the file holds goes again
+        self.assertEqual(put_back("a\nm\nz\n", "a\nm\nnew\nz\n", "a, file\nm\nz\n"), "a, file\nm\nnew\nz\n")
+        self.assertEqual(put_back("a\nb\nz\n", "a\nz\n", "a\nb\nz\nmore\n"), "a\nz\nmore\n")
+
+    def test_nothing_is_put_back_where_a_line_would_be_written_twice(self):
+        # the file moved the line the Doc's change wrote: the texts do not line up, and the file stands
+        was, kept, target = "a\nb\nc\n", "a\nnew\nb\nc\n", "b\nnew\na\nc\n"
+        self.assertEqual(put_back(was, kept, target), target)
+        self.assertEqual(put_back("a\n\nb\n", "a\n\n\nb\n", "a\n\nb\n\nc\n"), "a\n\n\nb\n\nc\n")  # blank lines may
+
+    def test_after_a_conflict_any_answer_syncs_at_once_and_writes_no_line_twice(self):
+        # Random texts through the functions `cmd_sync` calls, both forms the same text: a base of unique lines,
+        # each side editing, adding and deleting lines by itself. Where the merge marks a conflict, each marked
+        # place is answered with the file's lines, the Doc's, both or a new line, or the file is restored; the Doc
+        # is as it was, or changes again first. PLR-20261204-02: one conflict in twenty failed this.
+        conflicts, again, restored = self.answered_at_random(70, 400)
+        self.assertGreater(conflicts, 150)
+        self.assertGreater(again, 30)
+        self.assertGreater(restored, 20)
+
+    def answered_at_random(self, seed, cases):
+        """`cases` random pairs of edits, each conflict answered, synced and checked; how many conflicted, how many
+        met a Doc changed again, how many were answered by a restored file."""
+        rnd = random.Random(seed)
+        count = [0]
+
+        def edited(lines, side, rate=1.0):
+            out = []
+            for line in lines:
+                r, count[0] = rnd.random() / rate, count[0] + 1
+                out += ([f"{line} {side}{count[0]}"] if r < 0.2 else [] if r < 0.27
+                        else [line, f"new{count[0]} {side}"] if r < 0.35 else [line])
+            return out
+
+        def answered(text):
+            out, part, sides = [], None, ([], [])
+            for line in text.split("\n"):
+                if line == "<<<<<<< api-edited":
+                    part, sides = 0, ([], [])
+                elif line == "=======" and part == 0:
+                    part = 1
+                elif line == ">>>>>>> hand-edited" and part == 1:
+                    part, count[0] = None, count[0] + 1
+                    out += rnd.choice((sides[0], sides[1], sides[0] + sides[1], sides[1] + sides[0],
+                                       [f"answer {count[0]}"]))
+                elif part is None:
+                    out.append(line)
+                else:
+                    sides[part].append(line)
+            return "\n".join(out)
+
+        def sync(state, file, doc):
+            """`cmd_sync` on plain texts: the exit code, the state, the file and the Doc after it."""
+            base, steps = state["local"], []
+            if waits := pending(state):
+                for was, kept in waits["steps"]:
+                    file = put_back(was, kept, file)
+                base, steps = waits["local"], waits["steps"]
+            if file == base or doc == base:
+                merged, conflicts = (doc if file == base else file), 0
+            else:
+                merged, conflicts = merge3(base, file, doc)
+            if conflicts:
+                return 2, {**state, "pending": {"local": doc, "snapshot": doc, "base": _base_id(state),
+                                                "steps": _steps(steps, base, file, doc)}}, merged, doc
+            return 0, {"local": merged, "snapshot": merged}, merged, merged
+
+        def most(*texts):
+            held = collections.Counter()
+            for text in texts:
+                held |= collections.Counter(text.split("\n"))
+            return held
+
+        conflicts = again = restored = 0
+        for case in range(cases):
+            base = [f"line{n}" for n in range(rnd.randrange(3, 9))]
+            first = "\n".join(edited(base, "F"))
+            file, doc = first, "\n".join(edited(base, "D"))
+            state = {"local": "\n".join(base), "snapshot": "\n".join(base)}
+            texts = [file, doc]  # every text a side or an answer held
+            for attempt in range(8):
+                code, state, merged, doc = sync(state, file, doc)
+                if not code:
+                    break
+                conflicts += attempt == 0
+                self.assertEqual(state["local"], "\n".join(base))  # the base stays until a sync completes
+                was_restored = rnd.random() < 0.15
+                file = rnd.choice((first, file)) if was_restored else answered(merged)
+                restored += was_restored
+                changed = rnd.random() < 0.25  # the Doc changes again before the answer is synced
+                if changed:
+                    doc, again = "\n".join(edited(doc.split("\n"), "E", 0.4)), again + 1
+                texts += [file, doc]
+                if not changed:
+                    code, state, merged, doc = sync(state, file, doc)  # the Doc as it was: this sync ends it
+                    self.assertEqual(code, 0, (case, texts))
+                    if not was_restored:
+                        self.assertEqual(merged, file, (case, texts))  # an answered file is sent as it is
+                    break
+            self.assertEqual(code, 0, case)
+            self.assertNotIn("pending", state)
+            self.assertEqual(sync(state, merged, doc), (0, state, merged, doc), case)  # in sync
+            twice = collections.Counter(merged.split("\n")) - most(*texts)
+            self.assertFalse(twice, (case, texts, merged))  # no line more often than a side or an answer held it
+        return conflicts, again, restored
+
+
+class Resolved(_WithDoc):
+    """The same property through `sync` itself, on the fake Drive, for fewer texts (PT-070, PD-004)."""
+
+    def test_random_conflicts_answered_at_random_sync_at_once_through_the_command(self):
+        self.assertGreater(self.answered_at_random(704, 60), 20)
+
+    def answered_at_random(self, seed, cases):
+        """How many of `cases` random pairs of edits conflicted; each one answered, synced and checked."""
+        rnd = random.Random(seed)
+        count = [0]
+
+        def edited(text, side):
+            out = []
+            for line in text.split("\n"):
+                r, count[0] = rnd.random(), count[0] + 1
+                if not line.startswith("- "):
+                    out.append(line)
+                else:
+                    out += ([f"{line} {side}{count[0]}"] if r < 0.2 else [] if r < 0.27
+                            else [line, f"- new{count[0]} {side}"] if r < 0.35 else [line])
+            return "\n".join(out)
+
+        def answer(m):
+            ours, theirs = m.group(1), m.group(2)
+            count[0] += 1
+            return rnd.choice((ours, theirs, ours + theirs, f"- answer {count[0]}\n"))
+
+        # the last marker ends the file with no newline where the Doc's side dropped the file's last lines
+        block = re.compile(r"<<<<<<< api-edited\n(.*?)=======\n(.*?)>>>>>>> hand-edited(?:\n|$)", re.S)
+        conflicts = 0
+        for case in range(cases):
+            self.tearDown()
+            self.setUp()
+            self.md.write_text("# T\n\n" + "".join(f"- line{n}\n" for n in range(rnd.randrange(3, 9))),
+                               encoding="utf-8")
+            self.run_cmd("init", str(self.md))
+            self.md.write_text(edited(self.md.read_text(encoding="utf-8"), "F"), encoding="utf-8")
+            self.drive.docs["doc-1"] = edited(self.drive.docs["doc-1"], "D")
+            self.drive.versions["doc-1"] += 1
+            held = [self.md.read_text(encoding="utf-8"), self.drive.docs["doc-1"]]
+            code, _, _ = self.run_cmd("sync", str(self.md))
+            if code == EXIT_CONFLICT:
+                conflicts += 1
+                restored = rnd.random() < 0.15
+                text = held[0] if restored else block.sub(answer, self.md.read_text(encoding="utf-8"))
+                self.md.write_text(text, encoding="utf-8")
+                held.append(text)
+                code, _, _ = self.run_cmd("sync", str(self.md))
+                if not restored:
+                    self.assertEqual(self.md.read_text(encoding="utf-8"), text, case)  # sent as it was answered
+            text = self.md.read_text(encoding="utf-8")
+            self.assertEqual((code, self.drive.docs["doc-1"]), (EXIT_OK, push_form(text)), (case, held))
+            self.assertNotIn("pending", json.loads(state_path(self.md).read_text(encoding="utf-8")))
+            most = collections.Counter()
+            for one in held:
+                most |= collections.Counter(one.split("\n"))
+            self.assertFalse(collections.Counter(text.split("\n")) - most, (case, held, text))
+            self.assertIn("in sync", self.run_cmd("sync", str(self.md))[1], case)
+        return conflicts
 
 
 class Forms(unittest.TestCase):
