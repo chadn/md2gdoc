@@ -20,9 +20,20 @@ parts are under Documentation.
   `workflows.qa-gate.paths` in `chadkit/config.yaml`, so `chadkit doctor` names a commit on them that carries no
   trailer. Everything else, the sync script, its tests and the fixtures, is caught by the line count, which leaves
   out [chadkit/tasks.md](../tasks.md), [chadkit/log.md](../log.md) and [chadkit/work/](../work/) (the shared QA gate
-  file, Tiers).
+  file, Tiers). Here the count takes [chadkit/work/](../work/) in, by the variant `work-files-counted` below.
+- Any commit that adds or changes findings, a plan or a design in a work file, under the light floor too: it takes
+  the light gate at least. Whether lines are findings is the session's judgement, and the count above is a rule
+  the session applies, as the shared file's size trigger is; no check audits either. A work-file change takes the documentation focus, and the correctness focus
+  as well where it states what the tool or Google does.
 - Any diff at or above the light floor, on any path.
 - Anything a human asks to have gated, by naming the scope and the focus.
+
+## Variants
+
+- `work-files-counted`, since 2026-12-04 (PLR-20261204-04). Departs from the shared QA gate file's Tiers, where the
+  line count leaves out [chadkit/work/](../work/). Here the count takes in the work files and their evidence
+  folders: a work file is where a task's findings, plan and design are first written, before any other document
+  holds them. The task list and the log stay out of the count.
 
 ## Standing questions
 
@@ -151,3 +162,9 @@ work where an edits-only file refuses them; the rest have no task yet, and where
 is not yet written down ([chadkit/work/PT-062.md](../work/PT-062.md), open questions).
 The linked-references check passes a file's own name since 2026-12-03 (PT-058): the footer of
 [docs/examples.md](../../docs/examples.md), the first synced file the check reads, names that file.
+The line count takes [chadkit/work/](../work/) in since 2026-12-04, and findings, a plan or a design in a work file
+take the light gate at least. Chad said to remove the exception that let a commit of first probe findings land with
+no review, flaws its own session had seen among them; it was undone (PLR-20261204-04). Making the folder a gate path
+was weighed and not done: a gate path always takes the full gate, 26 of the 34 commits then on the branch touch the
+folder, and a light tier that never fires is the failure the shared file warns of. The cost of this choice: a small
+change to findings rests on the session's judgement, which `chadkit doctor` cannot see.

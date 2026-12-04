@@ -65,14 +65,14 @@
 - [ ] PT-063 [PG-01,PG-04] [needs:PT-066] No whole replace: every change an edits-only file refuses is written by edits, the rows that lose content on every push are fixed (PLR-20261203-09), else its markdown source goes as plain text; ok in PLR-20261203-05. Scope in chadkit/work/PT-062.md.
 - [ ] PT-064 [PG-04,PG-01] [needs:PT-066] Content round-trip test: for every fixture, file to Doc, an edit in the Doc, and back, and the same the other way, failing when any content differs, the footer aside; ok in PLR-20261203-05. Scope in chadkit/work/PT-062.md, proposal 2.
 - [ ] PT-065 [PG-02,PG-05] [#docs] Key concepts: the few things a user reads first, starting with edits in place against the whole replace and what --edits-only means; its own doc or another's first section, linked from the README and docs/examples.md; asked in PLR-20261203-09.
-- [ ] PT-066 [PG-04,PG-01] Test examples file: one large test-examples.md synced to a Doc, each feature in it, several implementations where unsure, for Chad to mark approved, fail or maybe side by side; settles content against formatting; asked in PLR-20261203-09.
-
-Read-only Footer For Sync
-
-* md2gdoc sync last change: 2026-12-03 10:02am PST
-* `chadkit/tasks.md`
-* https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk
+- [ ] PT-066 [PG-04,PG-01,PG-03] Test examples file: one large test-examples.md synced to a Doc, each feature in it, several implementations where unsure, for Chad to mark approved, fail or maybe side by side; settles content against formatting; asked in PLR-20261203-09.
 - [ ] PT-067 [PG-05,PG-03] [#qa-gate] One place for unproven: what is proven and unproven about a feature is stated once, in its docs/features.md row, and the README, --help and work files point there; the gate found the copies stale three times (PLR-20261203-04, -08 and this run).
 - [x] PT-068 [PG-01,PG-04] [priority:high] Blank-line conflict: a place both sides changed to the same lines, one with two blank lines for one, is no conflict and takes the file's; it conflicted again at every sync of a client report; asked in PLR-20261203-11. Completed: 2026-12-03
 - [ ] PT-069 [PG-02] Auto interpreter check: auto FILE WHEN refuses or warns when the interpreter it writes into the schedule cannot import the Google libraries, instead of failing in auto.log at the first run; ok in PLR-20261203-11.
 - [x] PT-070 [PG-01,PG-04] [priority:high] Resolved conflict stays resolved: after a conflict is written to the file and its markers are removed, the next sync takes what the file holds at that place and pushes it, unless the Doc changed there again; PD-004; asked in PLR-20261204-01. Completed: 2026-12-04
+
+Read-only Footer For Sync
+
+* md2gdoc sync last change: 2026-12-04 07:18am PST
+* `chadkit/tasks.md`
+* https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk
