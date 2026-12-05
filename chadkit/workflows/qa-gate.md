@@ -23,8 +23,8 @@ parts are under Documentation.
   file, Tiers). Here the count takes [chadkit/work/](../work/) in, by the variant `work-files-counted` below.
 - Any commit that adds or changes findings, a plan or a design in a work file, under the light floor too: it takes
   the light gate at least. Whether lines are findings is the session's judgement, and the count above is a rule
-  the session applies, as the shared file's size trigger is; no check audits either. A work-file change takes the documentation focus, and the correctness focus
-  as well where it states what the tool or Google does.
+  the session applies, as the shared file's size trigger is; no check audits either. A work-file change takes the
+  documentation focus, and the correctness focus as well where it states what the tool or Google does.
 - Any diff at or above the light floor, on any path.
 - Anything a human asks to have gated, by naming the scope and the focus.
 

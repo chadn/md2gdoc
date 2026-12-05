@@ -1,0 +1,343 @@
+{
+ "format": 2,
+ "route": "files.update",
+ "account": "a personal Google account (not Workspace)",
+ "md2gdoc": {
+  "commit": "a8c29990319cba41bc48d5cc09bfeffddd5b1393",
+  "md2gdoc_py_differs_from_commit": false
+ },
+ "recorder": {
+  "version": 5,
+  "record_py_sha256": "82eb6d3c9932ca0767d37cc96346cf4588d501b9d595e191eb50eb7cd09dc459",
+  "cases_py_sha256": "16cf72d1fb85207156e1a392b912d27beff21031e60d9342c76c40ab63c80f07",
+  "store_py_sha256": "25856b5a786023ad178100e5b96f5ecef91505d521d2c5a077b266ef31d18d14"
+ },
+ "input_sha256": "59d83f28b3fbc3e9261c05ce538291c5917fc6bc8a576f80a663cb1d044b836c",
+ "runs": [
+  {
+   "started": "2026-12-05T16:41:04Z",
+   "finished": "2026-12-05T16:41:14Z"
+  },
+  {
+   "started": "2026-12-05T16:41:14Z",
+   "finished": "2026-12-05T16:41:23Z"
+  }
+ ],
+ "digests": [
+  "93c90cf8f981be0b10d582a8a9c279b36ced79305bdbc713bd2376d3fc8a167c",
+  "93c90cf8f981be0b10d582a8a9c279b36ced79305bdbc713bd2376d3fc8a167c"
+ ],
+ "input": {
+  "text": "## CB-001\n\nPara before the block.\n\n```python\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n## CB-002\n\nPara before the block.\n\n```\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n## CB-003\n\nPara before the block.\n\n ```python\n alpha = 1\n beta = 2\n gamma = 3\n ```\n\nPara after the block.\n\n## CB-004\n\nPara before the block.\n\n  ```python\n  alpha = 1\n  beta = 2\n  gamma = 3\n  ```\n\nPara after the block.\n\n## CB-005\n\nPara before the block.\n\n   ```python\n   alpha = 1\n   beta = 2\n   gamma = 3\n   ```\n\nPara after the block.\n\n## CB-006\n\nPara before the block.\n\n~~~python\nalpha = 1\nbeta = 2\ngamma = 3\n~~~\n\nPara after the block.\n\n## CB-007\n\nPara before the block.\n\n    alpha = 1\n    beta = 2\n    gamma = 3\n\nPara after the block.\n\n## CB-008\n\nPara before the block.\n\n\talpha = 1\n\tbeta = 2\n\tgamma = 3\n\nPara after the block.\n\n## CB-009\n\nPara before the block.\n\n```python\nalpha = 1\n# not a heading *star* _under_ [link](url) `tick`\n<div class=\"x\">&amp; &lt;b&gt; <!-- c --></div>\ngamma = 3\n```\n\nPara after the block.\n\n## CB-010\n\nPara before the block.\n\n```python\nalpha = 1\npath = C:\\dir\\file \\* \\_ \\\\ \\n end\ngamma = 3\n```\n\nPara after the block.\n\n## CB-011\n\nPara before the block.\n\n```python\nalpha = 1\nbeta = 2  \ngamma = 3 \ndelta = 4\n```\n\nPara after the block.\n\n## CB-012\n\nPara before the block.\n\n```python\nalpha = 1\n\tbeta = 2\ngamma\t= 3\ndelta = 4\n```\n\nPara after the block.\n\n## CB-013\n\nPara before the block.\n\n```python\n\nalpha = 1\n\nbeta = 2\n\n```\n\nPara after the block.\n\n## CB-014\n\nPara before the block.\n\n```python\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n## CB-015\n\nPara before the block.\n\n````markdown\nalpha = 1\n```python\nbeta = 2\n```\ngamma = 3\n````\n\nPara after the block.\n\n## CB-016\n\nPara before the block.\n\n```\n```\n\nPara after the block.\n\n## CB-017\n\nPara before the block.\n\n```python\nalpha = 1\n```\n\nPara after the block.\n\n## CB-018\n\nPara before the block.\n\n- Item one holds a block:\n\n  ```python\n  alpha = 1\n  beta = 2\n  gamma = 3\n  ```\n\n- Item two.\n\nPara after the block.\n\n## CB-019\n\nPara before the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1\n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n\n## CB-020\n\nPara before the block.\n\n- [ ] Task one holds a block:\n\n  ```python\n  alpha = 1\n  beta = 2\n  gamma = 3\n  ```\n\n- [ ] Task two.\n\nPara after the block.\n\n## CB-021\n\nPara before the block.\n\n- Outer item:\n  - Inner item holds a block:\n\n    ```python\n    alpha = 1\n    beta = 2\n    gamma = 3\n    ```\n\n- Outer two.\n\nPara after the block.\n\n## CB-022\n\n> Quote before.\n>\n> ```python\n> alpha = 1\n> beta = 2\n> gamma = 3\n> ```\n>\n> Quote after.\n\n## CB-023\n\nPara before the block.\n```python\nalpha = 1\nbeta = 2\ngamma = 3\n```\nPara after the block.\n\n## CB-024\n\n```python\nalpha = 1\nbeta = 2\n```\n```text\ngamma = 3\ndelta = 4\n```\n\n## CB-025\n\nPara before the block.\n\n```python title=\"example.py\" {1,3}\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n## CB-026\n\nPara before the block.\n\n```nosuchlang\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n## CB-028\n\nPara before the block.\n\n    \\`\\`\\`python\n    alpha = 1\n    beta = 2\n    gamma = 3\n    \\`\\`\\`\n\nPara after the block.\n\n## CB-029\n\n```python\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n## CB-030\n\nPara before the block.\n\n```python\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n## CB-031\n\nPara before the block.\n\n`span line one`\n```python\nalpha = 1\nbeta = 2\ngamma = 3\n```\n`span line two`\n\nPara after the block.\n\n## CB-032\n\nPara before the block.\nIts second line.\n\n```python\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n## CB-027\n\nPara before the block.\n\n```python\nalpha = 1\nbeta = 2\ngamma = 3\n",
+  "odd": [
+   "tab: 5 on lines 87, 88, 89, 137, 138",
+   "trailing spaces on lines (count): 124 (2), 125 (1), 164 (4)"
+  ]
+ },
+ "transient_reads": [],
+ "export": {
+  "text": "## **CB-001**\n\nPara before the block.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n## **CB-002**\n\nPara before the block.\n\n```\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n## **CB-003**\n\nPara before the block.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n## **CB-004**\n\nPara before the block.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n## **CB-005**\n\nPara before the block.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n## **CB-006**\n\nPara before the block.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n## **CB-007**\n\nPara before the block.\n\n```\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n## **CB-008**\n\nPara before the block.\n\n```\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n## **CB-009**\n\nPara before the block.\n\n```py\nalpha = 1\n# not a heading *star* _under_ [link](url) `tick`\n<div class=\"x\">&amp; &lt;b&gt; <!-- c --></div>\ngamma = 3\n```\n\nPara after the block.\n\n## **CB-010**\n\nPara before the block.\n\n```py\nalpha = 1\npath = C:\\dir\\file \\* \\_ \\\\ \\n end\ngamma = 3\n```\n\nPara after the block.\n\n## **CB-011**\n\nPara before the block.\n\n```py\nalpha = 1\nbeta = 2  \ngamma = 3 \ndelta = 4\n```\n\nPara after the block.\n\n## **CB-012**\n\nPara before the block.\n\n```py\nalpha = 1\n\tbeta = 2\ngamma\t= 3\ndelta = 4\n```\n\nPara after the block.\n\n## **CB-013**\n\nPara before the block.\n\n```py\n\nalpha = 1\n\nbeta = 2\n\n```\n\nPara after the block.\n\n## **CB-014**\n\nPara before the block.\n\n```py\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n## **CB-015**\n\nPara before the block.\n\n````\nalpha = 1\n```python\nbeta = 2\n```\ngamma = 3\n````\n\nPara after the block.\n\n## **CB-016**\n\nPara before the block.\n\n```\n\n```\n\nPara after the block.\n\n## **CB-017**\n\nPara before the block.\n\n```py\nalpha = 1\n```\n\nPara after the block.\n\n## **CB-018**\n\nPara before the block.\n\n- Item one holds a block:\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n- Item two.\n\nPara after the block.\n\n## **CB-019**\n\nPara before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n\n## **CB-020**\n\nPara before the block.\n\n- [ ] Task one holds a block:\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n- [ ] Task two.\n\nPara after the block.\n\n## **CB-021**\n\nPara before the block.\n\n- Outer item:  \n    \n  - Inner item holds a block:\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n- Outer two.\n\nPara after the block.\n\n## **CB-022**\n\n> Quote before.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n> Quote after.\n\n## **CB-023**\n\nPara before the block.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n## **CB-024**\n\n```py\nalpha = 1\nbeta = 2\n```\n\n```\ngamma = 3\ndelta = 4\n```\n\n## **CB-025**\n\nPara before the block.\n\n```\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n## **CB-026**\n\nPara before the block.\n\n```\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n## **CB-028**\n\nPara before the block.\n\n```\n\\`\\`\\`python\nalpha = 1\nbeta = 2\ngamma = 3\n\\`\\`\\`\n```\n\nPara after the block.\n\n## **CB-029**\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n## **CB-030**\n\nPara before the block.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n## **CB-031**\n\nPara before the block.\n\n`span line one`\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n`span line two`\n\nPara after the block.\n\n## **CB-032**\n\nPara before the block. Its second line.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n## **CB-027**\n\nPara before the block.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n",
+  "odd": [
+   "tab: 2 on lines 141, 142",
+   "trailing spaces on lines (count): 128 (2), 129 (1), 168 (4), 261 (2), 262 (4)"
+  ]
+ },
+ "cases": {
+  "CB-001": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-002": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n```\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-003": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-004": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-005": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-006": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-007": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n```\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-008": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n```\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-009": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n```py\nalpha = 1\n# not a heading *star* _under_ [link](url) `tick`\n<div class=\"x\">&amp; &lt;b&gt; <!-- c --></div>\ngamma = 3\n```\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-010": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n```py\nalpha = 1\npath = C:\\dir\\file \\* \\_ \\\\ \\n end\ngamma = 3\n```\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-011": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n```py\nalpha = 1\nbeta = 2  \ngamma = 3 \ndelta = 4\n```\n\nPara after the block.\n\n",
+    "odd": [
+     "trailing spaces on lines (count): 7 (2), 8 (1)"
+    ]
+   },
+   "equals_alone": true
+  },
+  "CB-012": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n```py\nalpha = 1\n\tbeta = 2\ngamma\t= 3\ndelta = 4\n```\n\nPara after the block.\n\n",
+    "odd": [
+     "tab: 2 on lines 7, 8"
+    ]
+   },
+   "equals_alone": true
+  },
+  "CB-013": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n```py\n\nalpha = 1\n\nbeta = 2\n\n```\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-014": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n```py\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n",
+    "odd": [
+     "trailing spaces on lines (count): 7 (4)"
+    ]
+   },
+   "equals_alone": true
+  },
+  "CB-015": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n````\nalpha = 1\n```python\nbeta = 2\n```\ngamma = 3\n````\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-016": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n```\n\n```\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-017": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n```py\nalpha = 1\n```\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-018": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n- Item one holds a block:\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n- Item two.\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-019": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-020": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n- [ ] Task one holds a block:\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n- [ ] Task two.\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-021": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n- Outer item:  \n    \n  - Inner item holds a block:\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n- Outer two.\n\nPara after the block.\n\n",
+    "odd": [
+     "trailing spaces on lines (count): 5 (2), 6 (4)"
+    ]
+   },
+   "equals_alone": true
+  },
+  "CB-022": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\n> Quote before.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n> Quote after.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-023": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-024": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\n```py\nalpha = 1\nbeta = 2\n```\n\n```\ngamma = 3\ndelta = 4\n```\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-025": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n```\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-026": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n```\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-027": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-028": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n```\n\\`\\`\\`python\nalpha = 1\nbeta = 2\ngamma = 3\n\\`\\`\\`\n```\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-029": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-030": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-031": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block.\n\n`span line one`\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n`span line two`\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  },
+  "CB-032": {
+   "heading_found": true,
+   "alone_recorded": true,
+   "part": {
+    "text": "\n\nPara before the block. Its second line.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\n",
+    "odd": []
+   },
+   "equals_alone": true
+  }
+ }
+}

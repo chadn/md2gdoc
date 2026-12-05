@@ -176,6 +176,7 @@ Environment variables: `MD2GDOC_CONFIG_DIR`, the config directory; `MD2GDOC_ACCO
 	- [agents.md](docs/agents.md) - `--json` fields, hook recipes for AI agents, unattended runs
 - [tests/](tests/)
 	- [fixtures/](tests/fixtures/) - round-trip fixtures through Google's converter; the normalizer's test cases
+	- [roundtrip/](tests/roundtrip/) - the round-trip record: what Google Docs and md2gdoc did with each case, live
 - [scripts/](scripts/) - repo maintenance
 
 ## Release

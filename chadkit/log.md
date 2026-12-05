@@ -794,3 +794,18 @@
 - Related: PT-066,PT-064,PT-063,PG-03,PG-04,PLR-20261204-04
 - Tags: #qa-gate
 
+### PLR-20261205-01 t_feedback [PT-070,PT-066,PG-01,PG-03] Chad: a task for the merge fault with repeated lines, about 1,000 trashed test Docs allowed, and tasks need no approval when the plan does not need them
+
+- Date: 2026-12-05
+- Source: Chad, in session c3d4f8f9-85c7-43d8-ac75-9aa66b007e54, 2026-12-05
+- Summary: Chad approved two asks. One: a task for the fault PT-070 measured and left, where merge3() and put_back() on a text with one line repeated many times gave a file that differed in a line that was not blank, 2 of 26,270 in a random trial (chadkit/work/PT-070.md). Two: the round-trip recording of a few hundred cases may create and trash about 1,000 Docs in his Drive, at no more than 3 a case. He added a rule: keep the high level plan in mind and as the priority; create a task only for a thing that should be done and that the plan does not need; no approval is needed, he reviews new tasks later and cancels what he does not want.
+- Related: PT-070,PT-066,PG-01,PG-03
+- Action: The task is filed. Work the plan of 2026-12-04 needs is done inside it, not filed.
+
+### PLR-20261205-02 t_qa [PT-066,PT-064,PT-063,PG-04,PG-03,PG-05,PLR-20261204-04] QA gate, PT-066 step 1a, the recorder and the pilot of the round-trip record: 66, 74, 81, then 88 on the fourth pass
+
+- Date: 2026-12-05
+- Summary: 36 findings confirmed over three reviews and a confirmation, 34 applied, 2 declined to step 1b (a result that rests on an unsettled read is run again; edit names corrected in cases.py), 1 refuted (an edit taken for a recorder artifact was Google); three dispatches by the name qa-gate-reviewer as judge and reviewer on claude-fable-5-2 (correctness, documentation focus for the README), each new to the work, the third resumed once: 161,374, 271,885 and 217,572 tokens; one general-purpose agent re-measured 8 cases live with its own code and reported no difference, 103,845 tokens; full tier; gate user-ck@e06bb06; session c3d4f8f9-85c7-43d8-ac75-9aa66b007e54. Double-loop: the right thing as scoped, a measured foundation before any design. Pass 1: the record hid its main observation, md2gdoc acting on one export read that lacked the backticks, as not a result; two edits never ran on the tool layer; the tests compared the record with itself. Pass 2: the README dismissed two real events; the record came from four states of the recorder, so it was frozen and everything recorded once, then once more after three edits were found not to do what they are named. Pass 3: one stored result rests on two fluke runs (CB-012), now flagged with a test; tests passed on absent fields; the recorder file differed from the stamp. Confirmation: three statements in the work file went beyond the record and were corrected by the session, read by no reviewer after. Cost to Chad Drive: about 2,800 Docs created and trashed by the first build, which no brief had capped, then 327 under a cap of 3 a case. Not from this diff and still failing in scripts/gate-checks.sh: the local copy of shared workflows differs from user-ck@e06bb06, and two files of Chad.
+- Related: PT-066,PT-064,PT-063,PG-04,PG-03,PG-05,PLR-20261204-04
+- Tags: #qa-gate
+

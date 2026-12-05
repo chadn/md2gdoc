@@ -70,9 +70,10 @@
 - [x] PT-068 [PG-01,PG-04] [priority:high] Blank-line conflict: a place both sides changed to the same lines, one with two blank lines for one, is no conflict and takes the file's; it conflicted again at every sync of a client report; asked in PLR-20261203-11. Completed: 2026-12-03
 - [ ] PT-069 [PG-02] Auto interpreter check: auto FILE WHEN refuses or warns when the interpreter it writes into the schedule cannot import the Google libraries, instead of failing in auto.log at the first run; ok in PLR-20261203-11.
 - [x] PT-070 [PG-01,PG-04] [priority:high] Resolved conflict stays resolved: after a conflict is written to the file and its markers are removed, the next sync takes what the file holds at that place and pushes it, unless the Doc changed there again; PD-004; asked in PLR-20261204-01. Completed: 2026-12-04
+- [ ] PT-071 [PG-01] [needs:PT-063] [priority:low] Merge with repeated lines: merge3() and put_back() can write or drop a line where one line repeats many times, 2 of 26,270 in a trial (chadkit/work/PT-070.md); find it, test it, fix it, after the rebuild of PT-063
 
 Read-only Footer For Sync
 
-* md2gdoc sync last change: 2026-12-04 07:18am PST
+* md2gdoc sync last change: 2026-12-05 10:01am PST
 * `chadkit/tasks.md`
 * https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk

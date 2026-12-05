@@ -1,0 +1,86 @@
+{
+ "md2gdoc":{"commit":"a8c29990319cba41bc48d5cc09bfeffddd5b1393","md2gdoc_py_differs_from_commit":false},
+ "recorder":{
+  "version":5,
+  "record_py_sha256":"82eb6d3c9932ca0767d37cc96346cf4588d501b9d595e191eb50eb7cd09dc459",
+  "cases_py_sha256":"16cf72d1fb85207156e1a392b912d27beff21031e60d9342c76c40ab63c80f07",
+  "store_py_sha256":"25856b5a786023ad178100e5b96f5ecef91505d521d2c5a077b266ef31d18d14"
+ },
+ "note":"lines reached when each recorded md2gdoc command is run again offline; a line is a statement's first line, so a branch is the line it starts on",
+ "functions":{
+  "push_form":{"lines":19,"reached":19,"not_reached":[]},
+  "normalize":{
+   "lines":30,
+   "reached":29,
+   "not_reached":[
+    {"line":108,"source":"line = \"|\" + \"\".join(\" --- |\" for _ in line.strip(\"| \\t\").split(\"|\"))"}
+   ]
+  },
+  "_fold_code_runs":{"lines":40,"reached":40,"not_reached":[]},
+  "replay":{
+   "lines":56,
+   "reached":51,
+   "not_reached":[
+    {"line":597,"source":"if out and out[-1] != \"\":"},
+    {"line":598,"source":"out.append(\"\")"},
+    {"line":599,"source":"out.extend(kept)"},
+    {"line":600,"source":"if j2 < len(b) and b[j2] != \"\":"},
+    {"line":601,"source":"out.append(\"\")"}
+   ]
+  },
+  "plan_edits":{
+   "lines":42,
+   "reached":31,
+   "not_reached":[
+    {"line":1282,"source":"paras.pop()  # the empty paragraph a Doc keeps after a table that ends it, which the export does not show"},
+    {"line":1284,"source":"raise Fallback(\"mapping\")"},
+    {"line":1299,"source":"run = _list_run(old, new, ops, i1, i2, e)"},
+    {"line":1300,"source":"if run not in runs:"},
+    {"line":1301,"source":"runs.append(run)"},
+    {"line":1302,"source":"plans.append(((i1, i2), None))"},
+    {"line":1310,"source":"elif run not in written:  # once, at its place among the stretches; every other stretch inside it is in it"},
+    {"line":1311,"source":"written.append(run)"},
+    {"line":1312,"source":"a, b, c, d = run"},
+    {"line":1313,"source":"reqs.append({\"deleteContentRange\": {\"range\": {\"startIndex\": paras[a].start, \"endIndex\": paras[b - 1].end}}})"},
+    {"line":1314,"source":"reqs.extend(_fresh_run(new[c:d], paras[a].start, False))"}
+   ]
+  }
+ },
+ "cases":{
+  "CB-001":{"_fold_code_runs":39,"normalize":28,"plan_edits":30,"push_form":19,"replay":42},
+  "CB-002":{"_fold_code_runs":39,"normalize":28,"plan_edits":27,"push_form":19,"replay":42},
+  "CB-003":{"_fold_code_runs":39,"normalize":28,"plan_edits":6,"push_form":19,"replay":47},
+  "CB-004":{"_fold_code_runs":39,"normalize":28,"plan_edits":28,"push_form":19,"replay":49},
+  "CB-005":{"_fold_code_runs":39,"normalize":28,"plan_edits":6,"push_form":19,"replay":47},
+  "CB-006":{"_fold_code_runs":39,"normalize":28,"plan_edits":27,"push_form":19,"replay":49},
+  "CB-007":{"_fold_code_runs":39,"normalize":28,"plan_edits":28,"push_form":19,"replay":49},
+  "CB-008":{"_fold_code_runs":39,"normalize":28,"plan_edits":6,"push_form":19,"replay":48},
+  "CB-009":{"_fold_code_runs":39,"normalize":28,"plan_edits":27,"push_form":19,"replay":42},
+  "CB-010":{"_fold_code_runs":39,"normalize":28,"plan_edits":27,"push_form":19,"replay":42},
+  "CB-011":{"_fold_code_runs":39,"normalize":28,"plan_edits":27,"push_form":19,"replay":42},
+  "CB-012":{"_fold_code_runs":39,"normalize":28,"plan_edits":27,"push_form":19,"replay":42},
+  "CB-013":{"_fold_code_runs":40,"normalize":28,"plan_edits":28,"push_form":19,"replay":48},
+  "CB-014":{"_fold_code_runs":39,"normalize":28,"plan_edits":27,"push_form":19,"replay":42},
+  "CB-015":{"_fold_code_runs":39,"normalize":28,"plan_edits":6,"push_form":19,"replay":49},
+  "CB-016":{"_fold_code_runs":29,"normalize":28,"plan_edits":27,"push_form":19,"replay":49},
+  "CB-017":{"_fold_code_runs":40,"normalize":28,"plan_edits":27,"push_form":19,"replay":42},
+  "CB-018":{"_fold_code_runs":39,"normalize":28,"plan_edits":28,"push_form":19,"replay":49},
+  "CB-019":{"_fold_code_runs":39,"normalize":28,"plan_edits":6,"push_form":19,"replay":42},
+  "CB-020":{"_fold_code_runs":39,"normalize":28,"plan_edits":6,"push_form":19,"replay":42},
+  "CB-021":{"_fold_code_runs":39,"normalize":29,"plan_edits":6,"push_form":19,"replay":42},
+  "CB-022":{"_fold_code_runs":39,"normalize":28,"plan_edits":6,"push_form":19,"replay":49},
+  "CB-023":{"_fold_code_runs":39,"normalize":28,"plan_edits":6,"push_form":19,"replay":50},
+  "CB-024":{"_fold_code_runs":39,"normalize":28,"plan_edits":6,"push_form":19,"replay":50},
+  "CB-025":{"_fold_code_runs":39,"normalize":28,"plan_edits":27,"push_form":19,"replay":42},
+  "CB-026":{"_fold_code_runs":39,"normalize":28,"plan_edits":27,"push_form":19,"replay":42},
+  "CB-027":{"_fold_code_runs":39,"normalize":28,"plan_edits":6,"push_form":19,"replay":48},
+  "CB-028":{"_fold_code_runs":39,"normalize":28,"plan_edits":6,"push_form":19,"replay":42},
+  "CB-029":{"_fold_code_runs":39,"normalize":28,"plan_edits":27,"push_form":19,"replay":42},
+  "CB-030":{"_fold_code_runs":39,"normalize":28,"plan_edits":27,"push_form":19,"replay":42},
+  "CB-031":{"_fold_code_runs":39,"normalize":28,"plan_edits":6,"push_form":19,"replay":49},
+  "CB-032":{"_fold_code_runs":39,"normalize":28,"plan_edits":6,"push_form":19,"replay":42},
+  "LE-001":{"_fold_code_runs":39,"normalize":28,"plan_edits":30,"push_form":19,"replay":42},
+  "LE-002":{"_fold_code_runs":39,"normalize":28,"plan_edits":6,"push_form":19,"replay":42},
+  "LE-003":{"_fold_code_runs":39,"normalize":28,"plan_edits":6,"push_form":19,"replay":50}
+ }
+}

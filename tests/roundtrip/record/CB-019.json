@@ -1,0 +1,669 @@
+{
+ "format":2,
+ "id":"CB-019",
+ "feature":"code block",
+ "title":"$8051c5",
+ "covers":"$8051c5",
+ "input":"$43a8fd",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~ef0c13",
+  "recorder":"~a6c6ac",
+  "input_sha256":"22bf52e2d71e125bd92be319fb076702831c9267ba814c8d9ffd7b9db73215d0",
+  "runs":[
+   {"started":"2026-12-05T14:38:42Z","finished":"2026-12-05T14:43:05Z"},
+   {"started":"2026-12-05T14:43:05Z","finished":"2026-12-05T14:47:07Z"}
+  ],
+  "digest":"43c68abfda9c13a61987a8e54e0cb6264e4c0ad1f99c06cc2335d49d38735fd7",
+  "agreement":"~1ca047",
+  "observed":{
+   "route":"files.update",
+   "edits":{
+    "D01":{"edit":"~3f694e","before_equals_import":true,"used":"~fe9943","requests":"~86518d","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nCHANGED = 1\nbeta = 2\ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"~51ab57","body":"~be7d2a","lists":"$2d6c20"}},"landed":"~212311"},
+    "D02":{"edit":"~de4c68","before_equals_import":true,"used":"~5b9642","requests":"~fe5f61","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para CHANGED the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"~51ab57","body":"~7d7c0e","lists":"$2d6c20"}},"landed":"~ada3bf"},
+    "D03":{"edit":"~714712","before_equals_import":true,"used":"~c77c5d","requests":"~458fb1","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1\nADDEDLINE\nbeta = 2\ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"~51ab57","body":"~04e714","lists":"$2d6c20"}},"landed":"~98c98b"},
+    "D04":{"edit":"~14da88","before_equals_import":true,"used":"~4f6fe3","requests":"~5c7e17","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.  \nADDEDLINE paragraph.\n\n1. Item one holds a block:\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.","odd":"~fc6965"},"documents.get":{"$meta":"~51ab57","body":"~d2c064","lists":"$2d6c20"}},"landed":"~1b149a"},
+    "D05":{"edit":"~79d5eb","before_equals_import":true,"used":"~fadf96","requests":"~06b014","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nbeta = 2\ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"~51ab57","body":"~22cf26","lists":"$2d6c20"}},"landed":"~9da041"},
+    "D06":{"edit":"~45dbb6","before_equals_import":true,"used":"~10589b","requests":"~262438","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha\n = 1\nbeta = 2\ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"~51ab57","body":"~2ea451","lists":"$2d6c20"}},"landed":"~ee212d"},
+    "D07":{"edit":"~550ea5","before_equals_import":true,"used":"~b5c4d4","requests":"~870abb","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1beta = 2\ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"~51ab57","body":"~b1b60d","lists":"$2d6c20"}},"landed":"~51e49c"},
+    "D08":{"edit":"~a4a894","before_equals_import":true,"used":"~68fe2f","requests":"~bc01ff","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"STARTLINE here.  \nPara before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.","odd":"~fc6965"},"documents.get":{"$meta":"~51ab57","body":"~2fd14d","lists":"$2d6c20"}},"landed":"~a9217c"},
+    "D09":{"edit":"~f95df6","before_equals_import":true,"used":"~f7b316","requests":"~908735","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.  \nENDLINE here.","odd":"~1e32cf"},"documents.get":{"$meta":"~51ab57","body":"~a55682","lists":"$2d6c20"}},"landed":"~b49ae4"},
+    "D10":{"edit":"~ca3635","before_equals_import":true,"used":"~fe9943","requests":"~d0cce7","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":"$e32fa5","documents.get":{"$meta":"~51ab57","body":"~f308ee","lists":"$2d6c20"}},"landed":"~4dc8d4"},
+    "D11":{"edit":"~41705c","before_equals_import":true,"used":"~5b9642","requests":"~c6bfb5","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"Para **before** the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"~51ab57","body":"~d9838a","lists":"$2d6c20"}},"landed":"~a9ae50"},
+    "D12":{"edit":"~b9f7ac","before_equals_import":true,"used":"~10589b","requests":"~4759ea","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha\u000b = 1\nbeta = 2\ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.","odd":"~413d77"},"documents.get":{"$meta":"~51ab57","body":"~c648b3","lists":"$2d6c20"}},"landed":"~efc113"},
+    "D13":{"edit":"~868d88","before_equals_import":true,"used":"~0cd988","requests":"~59cb45","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":"$5b61cf","documents.get":{"$meta":"~51ab57","body":"~fc5439","lists":"$2d6c20"}},"landed":"~db149b"},
+    "D14":{"edit":"~11d69f","before_equals_import":true,"used":"~c0e839","requests":"~d25b20","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nQQAFTERalpha = 1\nbeta = 2\ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"~51ab57","body":"~4029ae","lists":"$2d6c20"}},"landed":"~e60828"},
+    "D15":{"edit":"~a0d5fa","before_equals_import":true,"used":"~090bd8","requests":"~0b6316","error":"~f0ffcb","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~d2c613","after":{"export":"$e32fa5","documents.get":"$e2750b"},"landed":"~4dc8d4"},
+    "D16":{"edit":"~698c29","before_equals_import":true,"used":"~b9c693","requests":"~f6ed4d","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\nLASTADDED\n```\n\n2. Item two.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"~51ab57","body":"~3a970a","lists":"$2d6c20"}},"landed":"~0dbeb5"},
+    "D17":{"edit":"~eb4b67","before_equals_import":true,"used":"~10589b","requests":"~416ab5","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalphaMIDDLE = 1\nbeta = 2\ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"~51ab57","body":"~96c5ac","lists":"$2d6c20"}},"landed":"~eadcb1"},
+    "D18":{"edit":"~471b29","before_equals_import":true,"used":"~278c85","requests":"~e80a08","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"\n\n1. Item one holds a block:\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"~51ab57","body":"~b7e6f4","lists":"$2d6c20"}},"landed":"~7e1734"},
+    "D19":{"edit":"~3f7e2f","before_equals_import":true,"used":"~4efde5","requests":"~19dd5a","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":"$5b61cf","documents.get":{"$meta":"~51ab57","body":"~bb2797","lists":"$2d6c20"}},"landed":"~c399fd"},
+    "D20":{"edit":"~463125","before_equals_import":true,"used":"~eef485","requests":"~cbcf46","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":"$e32fa5","documents.get":{"$meta":"~51ab57","body":"~2ac533","lists":"$2d6c20"}},"landed":"~6e2df8"},
+    "D21":{"edit":"~2b6c50","before_equals_import":true,"used":"~c77c5d","requests":"~f08a3a","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1\u000bRUNLINE\nbeta = 2\ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.","odd":"~413d77"},"documents.get":{"$meta":"~51ab57","body":"~6a3eaa","lists":"$2d6c20"}},"landed":"~8fb205"},
+    "D22":{"edit":"~eda93a","before_equals_import":true,"used":"~b9c693","requests":"~bb8d13","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\u000bRUNLAST\n```\n\n2. Item two.\n\nPara after the block.","odd":"~b8164b"},"documents.get":{"$meta":"~51ab57","body":"~505eb6","lists":"$2d6c20"}},"landed":"~401283"}
+   },
+   "import":{
+    "route":["files.update"],
+    "export":"$e32fa5",
+    "documents.get":"$e2750b",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~ef0c13",
+  "recorder":"~a6c6ac",
+  "input_sha256":"4e161e1e3eb4e1d9979ef3862a16916c266dfdcbd86ce1aec345b389188e3b30",
+  "runs":[
+   {"started":"2026-12-05T14:47:27Z","finished":"2026-12-05T14:56:53Z"},
+   {"started":"2026-12-05T14:56:53Z","finished":"2026-12-05T15:06:06Z"}
+  ],
+  "digest":"71dab773ba19bbacd7ba444ea548ca84188cebae4fa88dd54770e0894c80d2f9",
+  "agreement":{
+   "scenarios":38,
+   "agreed_in_two_runs":38,
+   "runs_of_the_others":{},
+   "unstable":[],
+   "first_after_init":{"A":"~782ded","B":{"scenario":"file_edits/F15","agreed_with_the_reset_run":true}}
+  },
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":"$abb7fb","route":["files.create"],"$calls":[["create","$e783a2","result","~b65518",1,""],"$8787fd","~b564fb"]},
+    "file_after":"$43a8fd",
+    "state":"$ed491c",
+    "export_after":"$874574",
+    "documents.get":"$2f817d",
+    "_settle":"~49fbbc"
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~029d84",
+    "before_equals_init":true,
+    "command":"$e46517",
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$43a8fd",
+    "state_after":"$ed491c"
+   },
+   "doc_edits":{
+    "D01":{"_start":"~029d84","before_equals_init":true,"edit":"~3f694e","used":"~fe9943","requests":"~86518d","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$85d127","documents.get_after_edit":{"documents.get":{"$meta":"~51ab57","body":"~4f3047","lists":"$2d6c20"}},"landed":"~990b30","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$006c1a"},1,""],"$788d37","~b564fb"]},"file_after":"$b5478b","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$dbe31e","local":"$b5478b","rules":1},"export_after":"$85d127","documents.get":"$006c1a","tool_last_read_equals_settled":true,"route":"~7b58c7"},
+    "D02":{"_start":"~029d84","before_equals_init":true,"edit":"~de4c68","used":"~5b9642","requests":"~fe5f61","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$c2b949","documents.get_after_edit":{"documents.get":{"$meta":"~51ab57","body":"~e5fe29","lists":"$2d6c20"}},"landed":"~ada3bf","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$e0d316"},1,""],"$5ca50a","~b564fb"]},"file_after":"$19cfd0","state_after":"$94b151","export_after":"$c2b949","documents.get":"$e0d316","tool_last_read_equals_settled":true,"route":"~7b58c7"},
+    "D03":{"_start":"~029d84","before_equals_init":true,"edit":"~714712","used":"~c77c5d","requests":"~458fb1","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$e3ff6c","documents.get_after_edit":{"documents.get":{"$meta":"~51ab57","body":"~48f1b1","lists":"$2d6c20"}},"landed":"~b37133","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$d93077"},1,""],["export",{"doc_id":"DOC"},"result","$e3ff6c",1,""],"~b564fb"]},"file_after":"$b6c414","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1\nADDEDLINE  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n","odd":"~1c9d5e"},"local":"$b6c414","rules":1},"export_after":"$e3ff6c","documents.get":"$d93077","tool_last_read_equals_settled":true,"route":"~7b58c7"},
+    "D04":{"_start":"~029d84","before_equals_init":true,"edit":"~14da88","used":"~4f6fe3","requests":"~5c7e17","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$81508f","documents.get_after_edit":{"documents.get":{"$meta":"~51ab57","body":"~2a89bb","lists":"$2d6c20"}},"landed":"~1b149a","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$085696"},1,""],["export",{"doc_id":"DOC"},"result","$81508f",1,""],"~b564fb"]},"file_after":"$9e8dad","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\nADDEDLINE paragraph.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n","odd":"~1c9d5e"},"local":"$9e8dad","rules":1},"export_after":"$81508f","documents.get":"$085696","tool_last_read_equals_settled":true,"route":"~7b58c7"},
+    "D05":{"_start":"~029d84","before_equals_init":true,"edit":"~79d5eb","used":"~a6d136","requests":"~31e5d2","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$498e6b","documents.get_after_edit":{"documents.get":{"$meta":"~51ab57","body":"~8908c1","lists":"$2d6c20"}},"landed":"~a11003","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$30c715"},1,""],"$d6653d","~b564fb"]},"file_after":"$96858b","state_after":"$33c69e","export_after":"$498e6b","documents.get":"$30c715","tool_last_read_equals_settled":true,"route":"~7b58c7"},
+    "D06":{"_start":"~029d84","before_equals_init":true,"edit":"~45dbb6","used":"~10589b","requests":"~262438","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$ac5c96","documents.get_after_edit":{"documents.get":{"$meta":"~51ab57","body":"~7d9709","lists":"$2d6c20"}},"landed":"~fe1cd6","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$9becfe"},1,""],["export",{"doc_id":"DOC"},"result","$ac5c96",1,""],"~b564fb"]},"file_after":"$ebfbba","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha\n = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n","odd":"~1c9d5e"},"local":"$ebfbba","rules":1},"export_after":"$ac5c96","documents.get":"$9becfe","tool_last_read_equals_settled":true,"route":"~7b58c7"},
+    "D07":{"_start":"~029d84","before_equals_init":true,"edit":"~550ea5","used":"~d603bb","requests":"~96eafb","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$fb5a22","documents.get_after_edit":{"documents.get":{"$meta":"~51ab57","body":"~9dddb5","lists":"$2d6c20"}},"landed":"~8c50ee","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$922442"},1,""],["export",{"doc_id":"DOC"},"result","$fb5a22",1,""],"~b564fb"]},"file_after":"$8e3bba","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  beta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n","odd":"~bcf9be"},"local":"$8e3bba","rules":1},"export_after":"$fb5a22","documents.get":"$922442","tool_last_read_equals_settled":true,"route":"~7b58c7"},
+    "D08":{"_start":"~029d84","before_equals_init":true,"edit":"~a4a894","used":"~68fe2f","requests":"~bc01ff","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$4f62c4","documents.get_after_edit":{"documents.get":{"$meta":"~51ab57","body":"~f677b8","lists":"$2d6c20"}},"landed":"~a9217c","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$094db6"},1,""],["export",{"doc_id":"DOC"},"result","$4f62c4",1,""],"~b564fb"]},"file_after":"$3495a9","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"STARTLINE here.\nPara before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n","odd":"~1c9d5e"},"local":"$3495a9","rules":1},"export_after":"$4f62c4","documents.get":"$094db6","tool_last_read_equals_settled":true,"route":"~7b58c7"},
+    "D09":{"_start":"~029d84","before_equals_init":true,"edit":"~f95df6","used":"~9c402c","requests":"~fba897","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$f7d0d4","documents.get_after_edit":{"documents.get":{"$meta":"~51ab57","body":"~139b4c","lists":"$2d6c20"}},"landed":"~b49ae4","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$2a17c2"},1,""],["export",{"doc_id":"DOC"},"result","$f7d0d4",1,""],"~b564fb"]},"file_after":"$45ba33","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\nENDLINE here.\n","odd":"~18328b"},"local":"$45ba33","rules":1},"export_after":"$f7d0d4","documents.get":"$2a17c2","tool_last_read_equals_settled":true,"route":"~7b58c7"},
+    "D10":{"_start":"~029d84","before_equals_init":true,"edit":"~ca3635","used":"~fe9943","requests":"~d0cce7","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$874574","documents.get_after_edit":{"documents.get":{"$meta":"~51ab57","body":"~bf2626","lists":"$2d6c20"}},"landed":"~cb410e","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$82781a"},1,""],"$8787fd","~b564fb"]},"file_after":"$43a8fd","state_after":"$ed491c","export_after":"$874574","documents.get":"$82781a","tool_last_read_equals_settled":true,"route":"~7b58c7"},
+    "D11":{"_start":"~029d84","before_equals_init":true,"edit":"~41705c","used":"~5b9642","requests":"~c6bfb5","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$4befeb","documents.get_after_edit":{"documents.get":{"$meta":"~51ab57","body":"~f2886e","lists":"$2d6c20"}},"landed":"~a9ae50","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$853893"},1,""],"$8d5d23","~b564fb"]},"file_after":"$13b3d9","state_after":"$bb7a96","export_after":"$4befeb","documents.get":"$853893","tool_last_read_equals_settled":true,"route":"~7b58c7"},
+    "D12":{"_start":"~029d84","before_equals_init":true,"edit":"~b9f7ac","used":"~10589b","requests":"~4759ea","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$52f655","documents.get_after_edit":{"documents.get":{"$meta":"~51ab57","body":"~d3e727","lists":"$2d6c20"}},"landed":"~2e9354","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$d97a9a"},1,""],["export",{"doc_id":"DOC"},"result","$52f655",1,""],"~b564fb"]},"file_after":"$e0f2d9","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha\u000b = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n","odd":"~3b5828"},"local":"$e0f2d9","rules":1},"export_after":"$52f655","documents.get":"$d97a9a","tool_last_read_equals_settled":true,"route":"~7b58c7"},
+    "D13":{"_start":"~029d84","before_equals_init":true,"edit":"~868d88","used":"~0cd988","requests":"~59cb45","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$2cd7ca","documents.get_after_edit":{"documents.get":{"$meta":"~51ab57","body":"~7aa59f","lists":"$2d6c20"}},"landed":"~db149b","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$690cf0"},1,""],"$6a3262","~b564fb"]},"file_after":"$8f22f0","state_after":"$74bb27","export_after":"$2cd7ca","documents.get":"$690cf0","tool_last_read_equals_settled":true,"route":"~7b58c7"},
+    "D14":{"_start":"~029d84","before_equals_init":true,"edit":"~11d69f","used":"~c0e839","requests":"~d25b20","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$fb50c7","documents.get_after_edit":{"documents.get":{"$meta":"~51ab57","body":"~aeea38","lists":"$2d6c20"}},"landed":"~7b21cd","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$26fbf5"},1,""],["export",{"doc_id":"DOC"},"result","$fb50c7",1,""],"~b564fb"]},"file_after":"$940f37","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nQQAFTERalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n","odd":"~18328b"},"local":"$940f37","rules":1},"export_after":"$fb50c7","documents.get":"$26fbf5","tool_last_read_equals_settled":true,"route":"~7b58c7"},
+    "D15":{"_start":"~029d84","before_equals_init":true,"edit":"~a0d5fa","used":"~090bd8","requests":"~0b6316","error":"~f0ffcb","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$874574","documents.get_after_edit":{"documents.get":"$2f817d"},"landed":"~cb410e","sync":"$e46517","file_after":"$43a8fd","state_after":"$ed491c","export_after":"$874574","documents.get":"$67b58f","tool_last_read_equals_settled":true,"route":"~091713"},
+    "D16":{"_start":"~029d84","before_equals_init":true,"edit":"~698c29","used":"~d57af4","requests":"~cf4369","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$52a24e","documents.get_after_edit":{"documents.get":{"$meta":"~51ab57","body":"~4d4fca","lists":"$2d6c20"}},"landed":"~0dbeb5","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$6c4116"},1,""],["export",{"doc_id":"DOC"},"result","$52a24e",1,""],"~b564fb"]},"file_after":"$e42add","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\nLASTADDED\n```\n\n2. Item two.\n\nPara after the block.\n","odd":"~18328b"},"local":"$e42add","rules":1},"export_after":"$52a24e","documents.get":"$6c4116","tool_last_read_equals_settled":true,"route":"~7b58c7"},
+    "D17":{"_start":"~029d84","before_equals_init":true,"edit":"~eb4b67","used":"~10589b","requests":"~416ab5","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$826654","documents.get_after_edit":{"documents.get":{"$meta":"~51ab57","body":"~51a9b3","lists":"$2d6c20"}},"landed":"~305445","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$158243"},1,""],["export",{"doc_id":"DOC"},"result","$826654",1,""],"~b564fb"]},"file_after":"$f0768b","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalphaMIDDLE = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n","odd":"~18328b"},"local":"$f0768b","rules":1},"export_after":"$826654","documents.get":"$158243","tool_last_read_equals_settled":true,"route":"~7b58c7"},
+    "D18":{"_start":"~07a6e4","before_equals_init":true,"edit":"~471b29","used":"~278c85","requests":"~e80a08","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$6cc6f6","documents.get_after_edit":{"documents.get":{"$meta":"~51ab57","body":"~790ac4","lists":"$2d6c20"}},"landed":"~7e1734","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$556bae"},1,""],["export",{"doc_id":"DOC"},"result","$6cc6f6",1,""],"~b564fb"]},"file_after":"$a4686f","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n","odd":"~18328b"},"local":"$a4686f","rules":1},"export_after":"$6cc6f6","documents.get":"$556bae","tool_last_read_equals_settled":true,"route":"~7b58c7"},
+    "D19":{"_start":"~029d84","before_equals_init":true,"edit":"~3f7e2f","used":"~4efde5","requests":"~19dd5a","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$2cd7ca","documents.get_after_edit":{"documents.get":{"$meta":"~51ab57","body":"~3070da","lists":"$2d6c20"}},"landed":"~c399fd","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$8647fe"},1,""],"$6a3262","~b564fb"]},"file_after":"$8f22f0","state_after":"$74bb27","export_after":"$2cd7ca","documents.get":"$8647fe","tool_last_read_equals_settled":true,"route":"~7b58c7"},
+    "D20":{"_start":"~029d84","before_equals_init":true,"edit":"~463125","used":"~eef485","requests":"~cbcf46","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$874574","documents.get_after_edit":{"documents.get":{"$meta":"~51ab57","body":"~020cf2","lists":"$2d6c20"}},"landed":"~6e2df8","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$1426f5"},1,""],"$8787fd","~b564fb"]},"file_after":"$43a8fd","state_after":"$ed491c","export_after":"$874574","documents.get":"$1426f5","tool_last_read_equals_settled":true,"route":"~7b58c7"},
+    "D21":{"_start":"~029d84","before_equals_init":true,"edit":"~2b6c50","used":"~c77c5d","requests":"~f08a3a","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$c8036d","documents.get_after_edit":{"documents.get":{"$meta":"~51ab57","body":"~14596f","lists":"$2d6c20"}},"landed":"~31bc9f","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$a4e3cd"},1,""],["export",{"doc_id":"DOC"},"result","$c8036d",1,""],"~b564fb"]},"file_after":"$2c366d","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1\u000bRUNLINE  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n","odd":"~3b5828"},"local":"$2c366d","rules":1},"export_after":"$c8036d","documents.get":"$a4e3cd","tool_last_read_equals_settled":true,"route":"~7b58c7"},
+    "D22":{"_start":"~029d84","before_equals_init":true,"edit":"~eda93a","used":"~d57af4","requests":"~0a1b4b","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$67f871","documents.get_after_edit":{"documents.get":{"$meta":"~51ab57","body":"~32338d","lists":"$2d6c20"}},"landed":"~401283","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$08dd8b"},1,""],["export",{"doc_id":"DOC"},"result","$67f871",1,""],"~b564fb"]},"file_after":"$b9fce8","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\u000bRUNLAST\n```\n\n2. Item two.\n\nPara after the block.\n","odd":"~96939e"},"local":"$b9fce8","rules":1},"export_after":"$67f871","documents.get":"$08dd8b","tool_last_read_equals_settled":true,"route":"~7b58c7"}
+   },
+   "file_edits":{
+    "F01":{"_start":"~029d84","before_equals_init":true,"edit":"~2bd9f6","file_before_sync":"$cbfa4e","landed":{"at":5,"before":["   alpha = 1\n"],"after":["   CHANGED = 1\n"]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -2,11 +2,11 @@\n \n 1. Item one holds a block:\n \n-   ```python\n-   CHANGED = 1\n-   beta = 2\n-   gamma = 3\n-   ```\n+```py\n+CHANGED = 1  \n+beta = 2  \n+gamma = 3\n+```\n \n 2. Item two.\n \n\n","odd":"~281c13"},"route":["files.update"],"$calls":["$2507cf","$8787fd","~b564fb","$8787fd","$549b0c","$4d093f",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\n   CHANGED = 1  \n   beta = 2  \n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n","odd":"~18328b"}},"result","VERSION",1,""],"$788d37","~b564fb"],"wrote":"~84b4e7"},"file_after":"$cbfa4e","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$dbe31e","local":"$cbfa4e","rules":1},"export_after":"$85d127","documents.get":{"$meta":"~51ab57","body":"~d07aeb","lists":"$c5e90f"},"_settle":"~49fbbc","tool_last_read_equals_settled":true,"route":["files.create","files.update"]},
+    "F02":{"_start":"~029d84","before_equals_init":true,"edit":"~1445fa","file_before_sync":"$19cfd0","landed":"~4ff291","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":"$abb7fb","route":["files.update"],"$calls":["$2507cf","$8787fd","~b564fb","$8787fd","$549b0c","$4d093f",["update",{"doc_id":"DOC","markdown":{"text":"Para CHANGED the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1  \n   beta = 2  \n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n","odd":"~18328b"}},"result","VERSION",1,""],"$5ca50a","~b564fb"],"wrote":"~84b4e7"},"file_after":"$19cfd0","state_after":"$94b151","export_after":"$c2b949","documents.get":{"$meta":"~51ab57","body":"~5cb48a","lists":"$c5e90f"},"_settle":"~49fbbc","tool_last_read_equals_settled":true,"route":["files.create","files.update"]},
+    "F03":{"_start":"~029d84","before_equals_init":true,"edit":"~f45465","file_before_sync":"$4f7a98","landed":{"at":6,"before":[],"after":["   ADDEDLINE = 9\n"]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -2,12 +2,12 @@\n \n 1. Item one holds a block:\n \n-   ```python\n-   alpha = 1\n-   ADDEDLINE = 9\n-   beta = 2\n-   gamma = 3\n-   ```\n+```py\n+alpha = 1  \n+ADDEDLINE = 9  \n+beta = 2  \n+gamma = 3\n+```\n \n 2. Item two.\n \n\n","odd":"~fc7a01"},"route":["files.update"],"$calls":["$2507cf","$8787fd","~b564fb","$8787fd","$549b0c","$4d093f",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1  \n   ADDEDLINE = 9  \n   beta = 2  \n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n","odd":"~b83767"}},"result","VERSION",1,""],["export",{"doc_id":"DOC"},"result","$7a42e7",1,""],"~b564fb"],"wrote":"~84b4e7"},"file_after":"$4f7a98","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nADDEDLINE = 9  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n","odd":"~b83767"},"local":"$4f7a98","rules":1},"export_after":"$7a42e7","documents.get":{"$meta":"~51ab57","body":"~dbbe6a","lists":"$c5e90f"},"_settle":"~49fbbc","tool_last_read_equals_settled":true,"route":["files.create","files.update"]},
+    "F04":{"_start":"~029d84","before_equals_init":true,"edit":"~46ca8d","file_before_sync":"$7f441d","landed":"~94f921","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":"$60fbc5","route":["files.update"],"$calls":["$2507cf","$8787fd","~b564fb","$8787fd","$549b0c","$4d093f",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nADDEDLINE paragraph.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1  \n   beta = 2  \n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n","odd":"~ed98c6"}},"result","VERSION",1,""],["export",{"doc_id":"DOC"},"result","$9bc708",1,""],"~b564fb"],"wrote":"~84b4e7"},"file_after":"$7f441d","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\nADDEDLINE paragraph.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n","odd":"~ed98c6"},"local":"$7f441d","rules":1},"export_after":"$9bc708","documents.get":{"$meta":"~51ab57","body":"~8dee3f","lists":"$c5e90f"},"_settle":"~49fbbc","tool_last_read_equals_settled":true,"route":["files.create","files.update"]},
+    "F05":{"_start":"~029d84","before_equals_init":true,"edit":"~e4ddbe","file_before_sync":"$96858b","landed":{"at":5,"before":["   alpha = 1\n"],"after":[]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -2,10 +2,10 @@\n \n 1. Item one holds a block:\n \n-   ```python\n-   beta = 2\n-   gamma = 3\n-   ```\n+```py\n+beta = 2  \n+gamma = 3\n+```\n \n 2. Item two.\n \n\n","odd":"~5914e6"},"route":["files.update"],"$calls":["$2507cf","$8787fd","~b564fb","$8787fd","$549b0c","$4d093f",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\n   beta = 2  \n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n","odd":"~bcf9be"}},"result","VERSION",1,""],"$d6653d","~b564fb"],"wrote":"~84b4e7"},"file_after":"$96858b","state_after":"$33c69e","export_after":"$498e6b","documents.get":{"$meta":"~51ab57","body":"~b9a8e4","lists":"$c5e90f"},"_settle":"~49fbbc","tool_last_read_equals_settled":true,"route":["files.create","files.update"]},
+    "F06":{"_start":"~029d84","before_equals_init":true,"edit":"~3e2ea7","file_before_sync":"$0ff9e3","landed":{"at":5,"before":["   alpha = 1\n"],"after":["   alpha\n","    = 1\n"]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -2,12 +2,12 @@\n \n 1. Item one holds a block:\n \n-   ```python\n-   alpha\n-    = 1\n-   beta = 2\n-   gamma = 3\n-   ```\n+```py\n+alpha  \n+ = 1  \n+beta = 2  \n+gamma = 3\n+```\n \n 2. Item two.\n \n\n","odd":"~fc7a01"},"route":["files.update"],"$calls":["$2507cf","$8787fd","~b564fb","$8787fd","$549b0c","$4d093f",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha  \n    = 1  \n   beta = 2  \n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n","odd":"~b83767"}},"result","VERSION",1,""],["export",{"doc_id":"DOC"},"result","$f4eb28",1,""],"~b564fb"],"wrote":"~84b4e7"},"file_after":"$0ff9e3","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha  \n = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n","odd":"~b83767"},"local":"$0ff9e3","rules":1},"export_after":"$f4eb28","documents.get":{"$meta":"~51ab57","body":"~f3036f","lists":"$c5e90f"},"_settle":"~49fbbc","tool_last_read_equals_settled":true,"route":["files.create","files.update"]},
+    "F07":{"_start":"~029d84","before_equals_init":true,"edit":"~8c74e7","file_before_sync":"$4dfee0","landed":{"at":5,"before":"~62195d","after":["   alpha = 1beta = 2\n"]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -2,10 +2,10 @@\n \n 1. Item one holds a block:\n \n-   ```python\n-   alpha = 1beta = 2\n-   gamma = 3\n-   ```\n+```py\n+alpha = 1beta = 2  \n+gamma = 3\n+```\n \n 2. Item two.\n \n\n","odd":"~5914e6"},"route":["files.update"],"$calls":["$2507cf","$8787fd","~b564fb","$8787fd","$549b0c","$4d093f",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1beta = 2  \n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n","odd":"~bcf9be"}},"result","VERSION",1,""],["export",{"doc_id":"DOC"},"result","$04908c",1,""],"~b564fb"],"wrote":"~84b4e7"},"file_after":"$4dfee0","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1beta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n","odd":"~bcf9be"},"local":"$4dfee0","rules":1},"export_after":"$04908c","documents.get":{"$meta":"~51ab57","body":"~388ce5","lists":"$c5e90f"},"_settle":"~49fbbc","tool_last_read_equals_settled":true,"route":["files.create","files.update"]},
+    "F08":{"_start":"~029d84","before_equals_init":true,"edit":"~b16216","file_before_sync":"$13ac28","landed":"~0f6605","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":"$60fbc5","route":["files.update"],"$calls":["$2507cf","$8787fd","~b564fb","$8787fd","$549b0c","$4d093f",["update",{"doc_id":"DOC","markdown":{"text":"STARTLINE here.\n\nPara before the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1  \n   beta = 2  \n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n","odd":"~ed98c6"}},"result","VERSION",1,""],["export",{"doc_id":"DOC"},"result","$e8cdd4",1,""],"~b564fb"],"wrote":"~84b4e7"},"file_after":"$13ac28","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"STARTLINE here.\n\nPara before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n","odd":"~ed98c6"},"local":"$13ac28","rules":1},"export_after":"$e8cdd4","documents.get":{"$meta":"~51ab57","body":"~2ddbd3","lists":"$c5e90f"},"_settle":"~49fbbc","tool_last_read_equals_settled":true,"route":["files.create","files.update"]},
+    "F09":{"_start":"~029d84","before_equals_init":true,"edit":"~a1221a","file_before_sync":"$77f695","landed":"~2ac871","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":"$abb7fb","route":["files.update"],"$calls":["$2507cf","$8787fd","~b564fb","$8787fd","$549b0c","$4d093f",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1  \n   beta = 2  \n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n\nENDLINE here.\n","odd":"~18328b"}},"result","VERSION",1,""],["export",{"doc_id":"DOC"},"result","$adaed2",1,""],"~b564fb"],"wrote":"~84b4e7"},"file_after":"$77f695","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n\nENDLINE here.\n","odd":"~18328b"},"local":"$77f695","rules":1},"export_after":"$adaed2","documents.get":{"$meta":"~51ab57","body":"~02d69b","lists":"$c5e90f"},"_settle":"~49fbbc","tool_last_read_equals_settled":true,"route":["files.create","files.update"]},
+    "F10":{"_start":"~029d84","before_equals_init":true,"edit":"~23f99d","file_before_sync":"$13b3d9","landed":"~b0266e","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":"$abb7fb","route":["files.update"],"$calls":["$2507cf","$8787fd","~b564fb","$8787fd","$549b0c","$4d093f",["update",{"doc_id":"DOC","markdown":{"text":"Para **before** the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1  \n   beta = 2  \n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n","odd":"~18328b"}},"result","VERSION",1,""],"$8d5d23","~b564fb"],"wrote":"~84b4e7"},"file_after":"$13b3d9","state_after":"$bb7a96","export_after":"$4befeb","documents.get":{"$meta":"~51ab57","body":"~200755","lists":"$c5e90f"},"_settle":"~49fbbc","tool_last_read_equals_settled":true,"route":["files.create","files.update"]},
+    "F11":{"_start":"~029d84","before_equals_init":true,"edit":"~2aaa36","file_before_sync":"$ba6dd9","landed":{"at":8,"before":[],"after":["   LASTADDED = 9\n"]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -2,12 +2,12 @@\n \n 1. Item one holds a block:\n \n-   ```python\n-   alpha = 1\n-   beta = 2\n-   gamma = 3\n-   LASTADDED = 9\n-   ```\n+```py\n+alpha = 1  \n+beta = 2  \n+gamma = 3  \n+LASTADDED = 9\n+```\n \n 2. Item two.\n \n\n","odd":"~fc7a01"},"route":["files.update"],"$calls":["$2507cf","$8787fd","~b564fb","$8787fd","$549b0c","$4d093f",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1  \n   beta = 2  \n   gamma = 3  \n   LASTADDED = 9\n   ```\n\n2. Item two.\n\nPara after the block.\n","odd":"~b83767"}},"result","VERSION",1,""],["export",{"doc_id":"DOC"},"result","$91c8c2",1,""],"~b564fb"],"wrote":"~84b4e7"},"file_after":"$ba6dd9","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3  \nLASTADDED = 9\n```\n\n2. Item two.\n\nPara after the block.\n","odd":"~b83767"},"local":"$ba6dd9","rules":1},"export_after":"$91c8c2","documents.get":{"$meta":"~51ab57","body":"~e4b194","lists":"$c5e90f"},"_settle":"~49fbbc","tool_last_read_equals_settled":true,"route":["files.create","files.update"]},
+    "F12":{"_start":"~029d84","before_equals_init":true,"edit":"~74fb53","file_before_sync":"$83cb37","landed":"~29b1ff","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,11 +1,10 @@\n-\n 1. Item one holds a block:\n \n-   ```python\n-   alpha = 1\n-   beta = 2\n-   gamma = 3\n-   ```\n+```py\n+alpha = 1  \n+beta = 2  \n+gamma = 3\n+```\n \n 2. Item two.\n \n\n","odd":"~8470dd"},"route":["files.update"],"$calls":["$2507cf","$8787fd","~b564fb","$8787fd","$549b0c","$4d093f",["update",{"doc_id":"DOC","markdown":{"text":"\n1. Item one holds a block:\n\n   ```python\n   alpha = 1  \n   beta = 2  \n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n","odd":"~78e8ae"}},"result","VERSION",1,""],["export",{"doc_id":"DOC"},"result","$f67aa8",1,""],"~b564fb"],"wrote":"~84b4e7"},"file_after":"$83cb37","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n","odd":"~295cb6"},"local":"$83cb37","rules":1},"export_after":"$f67aa8","documents.get":{"$meta":"~51ab57","body":"~7f7539","lists":"$c5e90f"},"_settle":"~49fbbc","tool_last_read_equals_settled":true,"route":["files.create","files.update"]},
+    "F13":{"_start":"~029d84","before_equals_init":true,"edit":"~9a6c7d","file_before_sync":"$8f22f0","landed":"~beb725","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,13 +1,13 @@\n Para before\n- the block.\n+the block.\n \n 1. Item one holds a block:\n \n-   ```python\n-   alpha = 1\n-   beta = 2\n-   gamma = 3\n-   ```\n+```py\n+alpha = 1  \n+beta = 2  \n+gamma = 3\n+```\n \n 2. Item two.\n \n\n","odd":"~247549"},"route":["files.update"],"$calls":["$2507cf","$8787fd","~b564fb","$8787fd","$549b0c","$4d093f",["update",{"doc_id":"DOC","markdown":{"text":"Para before  \n the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1  \n   beta = 2  \n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n","odd":"~b3cf83"}},"result","VERSION",1,""],["export",{"doc_id":"DOC"},"result","$151bb7",1,""],"~b564fb"],"wrote":"~84b4e7"},"file_after":"$8f22f0","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before\nthe block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n","odd":"~1c9d5e"},"local":"$8f22f0","rules":1},"export_after":"$151bb7","documents.get":{"$meta":"~51ab57","body":"~408889","lists":"$c5e90f"},"_settle":"~49fbbc","tool_last_read_equals_settled":true,"route":["files.create","files.update"]},
+    "F15":{"_start":"~029d84","before_equals_init":true,"edit":"~99bd8c","file_before_sync":"$429e5a","landed":{"at":0,"before":["Para before the block.\n","\n","1. Item one holds a block:\n"],"after":["$e7d93b"]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,10 +1,10 @@\n Para before the block.1. Item one holds a block:\n \n-   ```python\n-   alpha = 1\n-   beta = 2\n-   gamma = 3\n-   ```\n+```py\n+alpha = 1  \n+beta = 2  \n+gamma = 3\n+```\n \n 2. Item two.\n \n\n","odd":"~f7d81f"},"route":["files.update"],"$calls":["$2507cf","$8787fd","~b564fb","$8787fd","$549b0c","$4d093f",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.1. Item one holds a block:\n\n   ```python\n   alpha = 1  \n   beta = 2  \n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n","odd":"~295cb6"}},"result","VERSION",1,""],["export",{"doc_id":"DOC"},"result","$5a9281",1,""],"~b564fb"],"wrote":"~84b4e7"},"file_after":"$429e5a","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n","odd":"~295cb6"},"local":"$429e5a","rules":1},"export_after":"$5a9281","documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e",{"startIndex":0,"endIndex":49,"paragraph":{"elements":[{"startIndex":0,"endIndex":49,"textRun":{"content":"$e7d93b","textStyle":{}}}],"paragraphStyle":"~09c686"}},"~f01395","~841c1e","~c5b639","~b1a04a","~080409","~aab90a","~f01395","~0211a0"]},"lists":{"LIST_5":{"listProperties":{"nestingLevels":[{"bulletAlignment":"START","glyphType":"DECIMAL","glyphFormat":"%0.","indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"},"textStyle":"~456a27","startNumber":2},"$cc7576","$420ef9","$47a81c","$92e150","$b492c3","$c00683","$125914","$7bd2ad"]}}}},"_settle":"~49fbbc","tool_last_read_equals_settled":true,"route":["files.create","files.update"]}
+   }
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~ef0c13",
+  "recorder":"~a6c6ac",
+  "input_sha256":"dc1ce9a4a2554f4c49b169b0a13014b6daf6d6e8045934c49d35508fec464bab",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"$8214c6",
+    "started":"2026-12-05T15:06:06Z",
+    "finished":"2026-12-05T15:06:16Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":{"text":"created https://docs.google.com/document/d/0000000000000000000_000000000000000000000000/edit?usp=drivesdk\n","odd":[]},"stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -2,11 +2,11 @@\n \n 1. Item one holds a block:\n \n-   ```python\n-   alpha = 1\n-   beta = 2\n-   gamma = 3\n-   ```\n+```\n+alpha = 1\n+beta = 2\n+gamma = 3\n+```\n \n 2. Item two.\n \n\n","odd":"~563444"},"route":"~45ccde","$calls":[["create","$e783a2","result",{"doc_id":"$8214c6","link":"$7e5a3c","version":"VERSION"},1,"~e9eb3e"],"$8787fd",["get_doc","~06e8ff","result",{"documents.get":{"$meta":"$0a4658","body":"~c65d3f","lists":"$833236"}},1,""],["get_doc","~2c2141","result",{"documents.get":{"$meta":{"revisionId":"REVISION_ID","suggestionsViewMode":"SUGGESTIONS_INLINE","documentId":"$8214c6","commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","dropped_styles_sha256":"~3ad509"},"tabs":[{"tabProperties":"~4ebe8e","documentTab":{"body":"~734dd9","lists":"$e035cd"}}]}},1,""],["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n1. Item one holds a block:\n\n`alpha = 1  `  \n`beta = 2  `  \n`gamma = 3`\n\n2. Item two.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/0000000000000000000_000000000000000000000000/edit?usp=drivesdk\n","odd":"~78e8ae"}},"result","VERSION",1,""],"$2aa141","~b564fb"]},"file_after":"$b9d277","state":"$5045ef","export_after":"$205e8a","documents.get":{"$meta":"$0a4658","body":{"$content":["~11661e","~73a9d8","~f01395","~efa39c","~f01395","~256def","~f01395","~271c1e","~f01395","~0211a0","~f01395","~8f8c34","~f01395","~d4799e","~134a89",{"startIndex":0,"endIndex":98,"paragraph":{"elements":"$8578ac","paragraphStyle":"~16c851","bullet":"~684c13"}}]},"lists":{"LIST_5":"$f437fd","LIST_4":"$be5150"}},"_settle":"~59f175"},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":{"$meta":"$0a4658","body":{"$content":["~11661e","~73a9d8","~f01395","~7a6a7e","~f01395","~256def","~f01395","~535a7f","~f01395","~0211a0","~f01395","~8f8c34","~f01395","~ee745a","~c73c76",{"startIndex":0,"endIndex":98,"paragraph":{"elements":"$8578ac","paragraphStyle":"~16c851","bullet":"~9d0194"}}]},"lists":{"LIST_4":"$f437fd","LIST_3":"$be5150"}}},1,""],"$2aa141","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$b9d277","state_after":"$5045ef"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"000000000000000000000000000000000_0000000000",
+    "started":"2026-12-05T15:06:16Z",
+    "finished":"2026-12-05T15:06:24Z",
+    "observed":"~5f85db"
+   }
+  ],
+  "differ":false,
+  "differences":[],
+  "runs_again":{},
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "006c1a":{"$meta":"~51ab57","body":"~cf810f","lists":"$833236"},
+  "04908c":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1beta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~3e51b0"
+  },
+  "085696":{"$meta":"~51ab57","body":"~dd8fc8","lists":"$833236"},
+  "08dd8b":{"$meta":"~51ab57","body":"~28c2b8","lists":"$833236"},
+  "094db6":{"$meta":"~51ab57","body":"~de3b04","lists":"$833236"},
+  "0a4658":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$8214c6",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"~3ad509"
+  },
+  "0ff9e3":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha\n    = 1\n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "125914":{
+   "bulletAlignment":"START",
+   "glyphType":"ALPHA",
+   "glyphFormat":"%7.",
+   "indentFirstLine":{"magnitude":270,"unit":"PT"},
+   "indentStart":{"magnitude":288,"unit":"PT"},
+   "textStyle":"~456a27",
+   "startNumber":1
+  },
+  "13ac28":{
+   "text":"STARTLINE here.\n\nPara before the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1\n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "13b3d9":{
+   "text":"Para **before** the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1\n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "1426f5":{"$meta":"~51ab57","body":"~80a47a","lists":"$833236"},
+  "151bb7":{
+   "text":"Para before  \nthe block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~5ddc74"
+  },
+  "158243":{"$meta":"~51ab57","body":"~fd081e","lists":"$833236"},
+  "19cfd0":{
+   "text":"Para CHANGED the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1\n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "205e8a":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n`alpha = 1`    \n`beta = 2`    \n`gamma = 3`\n\n2. Item two.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* [https\\://docs.google.com/document/d/0000000000000000000\\_000000000000000000000000/edit?usp=drivesdk](https://docs.google.com/document/d/0000000000000000000_000000000000000000000000/edit?usp=drivesdk)",
+   "odd":"~0e48ed"
+  },
+  "2507cf":["get_doc","~06e8ff","result",{"documents.get":"$67b58f"},1,""],
+  "26fbf5":{"$meta":"~51ab57","body":"~69bc93","lists":"$833236"},
+  "2a17c2":{"$meta":"~51ab57","body":"~ee734f","lists":"$833236"},
+  "2aa141":["export",{"doc_id":"DOC"},"result","$205e8a",1,""],
+  "2c366d":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\nalpha = 1\u000bRUNLINE  \n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":"~8f8719"
+  },
+  "2cd7ca":{
+   "text":"Para before  \n the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~5ddc74"
+  },
+  "2d6c20":{"LIST_1":"$be5150"},
+  "2f817d":{"$meta":"~51ab57","body":"~ab4754","lists":"$2d6c20"},
+  "30c715":{"$meta":"~51ab57","body":"~a9a2c6","lists":"$833236"},
+  "33c69e":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n",
+    "odd":"~bcf9be"
+   },
+   "local":"$96858b",
+   "rules":1
+  },
+  "3495a9":{
+   "text":"STARTLINE here.\nPara before the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1\n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "420ef9":{
+   "bulletAlignment":"END",
+   "glyphType":"ROMAN",
+   "glyphFormat":"%2.",
+   "indentFirstLine":{"magnitude":90,"unit":"PT"},
+   "indentStart":{"magnitude":108,"unit":"PT"},
+   "textStyle":"~456a27",
+   "startNumber":1
+  },
+  "429e5a":{
+   "text":"Para before the block.1. Item one holds a block:\n\n   ```python\n   alpha = 1\n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "43a8fd":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1\n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "45ba33":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1\n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\nENDLINE here.\n",
+   "odd":[]
+  },
+  "47a81c":{
+   "bulletAlignment":"START",
+   "glyphType":"DECIMAL",
+   "glyphFormat":"%3.",
+   "indentFirstLine":{"magnitude":126,"unit":"PT"},
+   "indentStart":{"magnitude":144,"unit":"PT"},
+   "textStyle":"~456a27",
+   "startNumber":1
+  },
+  "498e6b":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~3e51b0"
+  },
+  "4befeb":{
+   "text":"Para **before** the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~c5849a"
+  },
+  "4d093f":[
+   "get_doc",
+   "~2c2141",
+   "result",
+   {
+    "documents.get":{"$meta":"~9658de","tabs":[{"tabProperties":"~4ebe8e","documentTab":{"body":"~a3e407","lists":{"LIST_4":"$be5150"}}}]}
+   },
+   1,
+   ""
+  ],
+  "4dfee0":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "4f62c4":{
+   "text":"STARTLINE here.  \nPara before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~5ddc74"
+  },
+  "4f7a98":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1\n   ADDEDLINE = 9\n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "5045ef":{
+   "doc_id":"$8214c6",
+   "link":"$7e5a3c",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para before the block.\n\n1. Item one holds a block:\n\n```\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "local":"$43a8fd",
+   "rules":1
+  },
+  "52a24e":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\nLASTADDED\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~c5849a"
+  },
+  "52f655":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha\u000b = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~e4f250"
+  },
+  "549b0c":[
+   "get_doc",
+   "~06e8ff",
+   "result",
+   {"documents.get":{"$meta":"~51ab57","body":"~734dd9","lists":"$e035cd"}},
+   1,
+   ""
+  ],
+  "556bae":{"$meta":"~51ab57","body":"~a05649","lists":"$833236"},
+  "5a9281":{
+   "text":"Para before the block.1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~42de88"
+  },
+  "5b61cf":{
+   "text":"Para before  \n the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~fc6965"
+  },
+  "5ca50a":["export",{"doc_id":"DOC"},"result","$c2b949",1,""],
+  "60fbc5":{
+   "text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -4,11 +4,11 @@\n \n 1. Item one holds a block:\n \n-   ```python\n-   alpha = 1\n-   beta = 2\n-   gamma = 3\n-   ```\n+```py\n+alpha = 1  \n+beta = 2  \n+gamma = 3\n+```\n \n 2. Item two.\n \n\n",
+   "odd":"~281c13"
+  },
+  "67b58f":{"$meta":"~51ab57","body":"~c65d3f","lists":"$833236"},
+  "67f871":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\u000bRUNLAST\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~32e803"
+  },
+  "690cf0":{"$meta":"~51ab57","body":"~e66234","lists":"$833236"},
+  "6a3262":["export",{"doc_id":"DOC"},"result","$2cd7ca",1,""],
+  "6c4116":{"$meta":"~51ab57","body":"~015d46","lists":"$833236"},
+  "6cc6f6":{
+   "text":"\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~c5849a"
+  },
+  "74bb27":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para before\n the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n",
+    "odd":"~1c9d5e"
+   },
+   "local":"$8f22f0",
+   "rules":1
+  },
+  "77f695":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1\n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n\nENDLINE here.\n",
+   "odd":[]
+  },
+  "788d37":["export",{"doc_id":"DOC"},"result","$85d127",1,""],
+  "7a42e7":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nADDEDLINE = 9  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~3a1833"
+  },
+  "7bd2ad":{
+   "bulletAlignment":"END",
+   "glyphType":"ROMAN",
+   "glyphFormat":"%8.",
+   "indentFirstLine":{"magnitude":306,"unit":"PT"},
+   "indentStart":{"magnitude":324,"unit":"PT"},
+   "textStyle":"~456a27",
+   "startNumber":1
+  },
+  "7e5a3c":"https://docs.google.com/document/d/0000000000000000000_000000000000000000000000/edit?usp=drivesdk",
+  "7f441d":{
+   "text":"Para before the block.\n\nADDEDLINE paragraph.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1\n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "8051c5":"a fence inside an ordered item",
+  "81508f":{
+   "text":"Para before the block.  \nADDEDLINE paragraph.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~5ddc74"
+  },
+  "8214c6":"0000000000000000000_000000000000000000000000",
+  "826654":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalphaMIDDLE = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~c5849a"
+  },
+  "82781a":{"$meta":"~51ab57","body":"~fa184d","lists":"$833236"},
+  "833236":{"LIST_2":"$be5150"},
+  "83cb37":{
+   "text":"\n1. Item one holds a block:\n\n   ```python\n   alpha = 1\n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "853893":{"$meta":"~51ab57","body":"~2cfa39","lists":"$833236"},
+  "8578ac":[
+   {
+    "startIndex":0,
+    "endIndex":97,
+    "textRun":{"content":"$7e5a3c","textStyle":{"underline":true,"foregroundColor":"~9bba45","link":{"url":"$7e5a3c"}}}
+   },
+   "~a9b353"
+  ],
+  "85d127":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nCHANGED = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~c5849a"
+  },
+  "8647fe":{"$meta":"~51ab57","body":"~6f8693","lists":"$833236"},
+  "874574":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~c5849a"
+  },
+  "8787fd":["export",{"doc_id":"DOC"},"result","$874574",1,""],
+  "8d5d23":["export",{"doc_id":"DOC"},"result","$4befeb",1,""],
+  "8e3bba":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\nalpha = 1  beta = 2  \n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":"~bcf9be"
+  },
+  "8f22f0":{
+   "text":"Para before\n the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1\n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "91c8c2":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3  \nLASTADDED = 9\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~3a1833"
+  },
+  "922442":{"$meta":"~51ab57","body":"~c02927","lists":"$833236"},
+  "92e150":{
+   "bulletAlignment":"START",
+   "glyphType":"ALPHA",
+   "glyphFormat":"%4.",
+   "indentFirstLine":{"magnitude":162,"unit":"PT"},
+   "indentStart":{"magnitude":180,"unit":"PT"},
+   "textStyle":"~456a27",
+   "startNumber":1
+  },
+  "940f37":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\nQQAFTERalpha = 1  \n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":"~bcf9be"
+  },
+  "94b151":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para CHANGED the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n",
+    "odd":"~18328b"
+   },
+   "local":"$19cfd0",
+   "rules":1
+  },
+  "96858b":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "9bc708":{
+   "text":"Para before the block.\n\nADDEDLINE paragraph.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~08ada5"
+  },
+  "9becfe":{"$meta":"~51ab57","body":"~da4851","lists":"$833236"},
+  "9e8dad":{
+   "text":"Para before the block.\nADDEDLINE paragraph.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1\n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "a4686f":{
+   "text":"\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1\n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "a4e3cd":{"$meta":"~51ab57","body":"~f9636c","lists":"$833236"},
+  "abb7fb":{
+   "text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -2,11 +2,11 @@\n \n 1. Item one holds a block:\n \n-   ```python\n-   alpha = 1\n-   beta = 2\n-   gamma = 3\n-   ```\n+```py\n+alpha = 1  \n+beta = 2  \n+gamma = 3\n+```\n \n 2. Item two.\n \n\n",
+   "odd":"~281c13"
+  },
+  "ac5c96":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha\n = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~eece63"
+  },
+  "adaed2":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n\nENDLINE here.",
+   "odd":"~c5849a"
+  },
+  "b492c3":{
+   "bulletAlignment":"END",
+   "glyphType":"ROMAN",
+   "glyphFormat":"%5.",
+   "indentFirstLine":{"magnitude":198,"unit":"PT"},
+   "indentStart":{"magnitude":216,"unit":"PT"},
+   "textStyle":"~456a27",
+   "startNumber":1
+  },
+  "b5478b":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\nCHANGED = 1  \n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":"~bcf9be"
+  },
+  "b6c414":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\nalpha = 1\nADDEDLINE  \n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":"~270ff3"
+  },
+  "b9d277":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1\n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/0000000000000000000_000000000000000000000000/edit?usp=drivesdk\n",
+   "odd":[]
+  },
+  "b9fce8":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1\n   beta = 2\ngamma = 3\u000bRUNLAST\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":"~f5781b"
+  },
+  "ba6dd9":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1\n   beta = 2\n   gamma = 3\n   LASTADDED = 9\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "bb7a96":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para **before** the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n",
+    "odd":"~18328b"
+   },
+   "local":"$13b3d9",
+   "rules":1
+  },
+  "be5150":{
+   "listProperties":{
+    "nestingLevels":[{"bulletAlignment":"START","glyphType":"DECIMAL","glyphFormat":"%0.","indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"},"textStyle":"~456a27","startNumber":1},"$cc7576","$420ef9","$47a81c","$92e150","$b492c3","$c00683","$125914","$7bd2ad"]
+   }
+  },
+  "c00683":{
+   "bulletAlignment":"START",
+   "glyphType":"DECIMAL",
+   "glyphFormat":"%6.",
+   "indentFirstLine":{"magnitude":234,"unit":"PT"},
+   "indentStart":{"magnitude":252,"unit":"PT"},
+   "textStyle":"~456a27",
+   "startNumber":1
+  },
+  "c2b949":{
+   "text":"Para CHANGED the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~c5849a"
+  },
+  "c5e90f":{"LIST_5":"$be5150"},
+  "c8036d":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1\u000bRUNLINE  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~e4f250"
+  },
+  "cbfa4e":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\n   CHANGED = 1\n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "cc7576":{
+   "bulletAlignment":"START",
+   "glyphType":"ALPHA",
+   "glyphFormat":"%1.",
+   "indentFirstLine":{"magnitude":54,"unit":"PT"},
+   "indentStart":{"magnitude":72,"unit":"PT"},
+   "textStyle":"~456a27",
+   "startNumber":1
+  },
+  "d6653d":["export",{"doc_id":"DOC"},"result","$498e6b",1,""],
+  "d93077":{"$meta":"~51ab57","body":"~265f13","lists":"$833236"},
+  "d97a9a":{"$meta":"~51ab57","body":"~9f664e","lists":"$833236"},
+  "dbe31e":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nCHANGED = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":"~18328b"
+  },
+  "e035cd":{"LIST_3":"$be5150"},
+  "e0d316":{"$meta":"~51ab57","body":"~f0864f","lists":"$833236"},
+  "e0f2d9":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\nalpha\u000b = 1  \n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":"~8f8719"
+  },
+  "e2750b":{"$meta":"~51ab57","body":"~838e36","lists":"$2d6c20"},
+  "e32fa5":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "e3ff6c":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1\nADDEDLINE  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~eece63"
+  },
+  "e42add":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1\n   beta = 2\n   gamma = 3\nLASTADDED\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "e46517":{
+   "argv":["sync","case.md"],
+   "exit":0,
+   "stdout":"~13f269",
+   "stderr":{"text":"","odd":[]},
+   "route":[],
+   "$calls":["$2507cf","$8787fd","~b564fb"]
+  },
+  "e783a2":{
+   "name":"md2gdoc roundtrip tool",
+   "markdown":{
+    "text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\n   alpha = 1  \n   beta = 2  \n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+    "odd":"~18328b"
+   },
+   "folder":null
+  },
+  "e7d93b":"Para before the block.1. Item one holds a block:\n",
+  "e8cdd4":{
+   "text":"STARTLINE here.\n\nPara before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~08ada5"
+  },
+  "ebfbba":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\nalpha\n = 1  \n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":"~270ff3"
+  },
+  "ed491c":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.\n",
+    "odd":"~18328b"
+   },
+   "local":"$43a8fd",
+   "rules":1
+  },
+  "f0768b":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n   ```python\nalphaMIDDLE = 1  \n   beta = 2\n   gamma = 3\n   ```\n\n2. Item two.\n\nPara after the block.\n",
+   "odd":"~bcf9be"
+  },
+  "f437fd":{
+   "listProperties":{
+    "nestingLevels":["~133ffe","$cc7576","$420ef9","$47a81c","$92e150","$b492c3","$c00683","$125914","$7bd2ad"]
+   }
+  },
+  "f4eb28":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha  \n = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~3a1833"
+  },
+  "f67aa8":{
+   "text":"1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~42de88"
+  },
+  "f7d0d4":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.  \nENDLINE here.",
+   "odd":"~f3465a"
+  },
+  "fb50c7":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nQQAFTERalpha = 1  \nbeta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~c5849a"
+  },
+  "fb5a22":{
+   "text":"Para before the block.\n\n1. Item one holds a block:\n\n```py\nalpha = 1  beta = 2  \ngamma = 3\n```\n\n2. Item two.\n\nPara after the block.",
+   "odd":"~3e51b0"
+  }
+ }
+}
