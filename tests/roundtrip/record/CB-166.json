@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-166",
+ "feature":"code block",
+ "title":"the language `ts`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```ts\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"7809142e4e3cb4d25431985c763a9602812f095b30792cba77b62dea984259e8",
+  "runs":[
+   {"started":"2026-12-06T05:40:26Z","finished":"2026-12-06T05:40:36Z"},
+   {"started":"2026-12-06T05:40:36Z","finished":"2026-12-06T05:40:46Z"}
+  ],
+  "digest":"~688ae6",
+  "agreement":"~11c501",
+  "observed":"~2489bf"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-256",
+ "feature":"code block",
+ "title":"code holding U+005B `[` alone on a line and in three places of a line",
+ "tier":"IMPORT",
+ "covers":"~cee2af",
+ "input":{
+  "text":"Para before the block.\n\n```python\nalpha = 1\n[\n[ lead\nmid[dle\ntrail [\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"efc37b9a34c3fde6b6465b220661769a644602136888aa6dd922ae5959ae9b94",
+  "runs":[
+   {"started":"2026-12-06T05:51:12Z","finished":"2026-12-06T05:51:21Z"},
+   {"started":"2026-12-06T05:51:21Z","finished":"2026-12-06T05:51:31Z"}
+  ],
+  "digest":"c1f2c0900114fa2a05758c32d549c3fdae2db7e30bdd3eb562df5cf2eb3f01a0",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\n```py\nalpha = 1\n[\n[ lead\nmid[dle\ntrail [\ngamma = 3\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~7db0b9 ~5a9151 ~5615fe ~b79c6c ~2d76dc ~b1a04a ~080409 ~0211a0]"}},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

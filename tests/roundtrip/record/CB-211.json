@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-211",
+ "feature":"code block",
+ "title":"an info string with a comma",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```python,linenos\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"6b062397d74e5810998d2a35079bc4cae78195b850e7598d67e44a89ce6ef621",
+  "runs":[
+   {"started":"2026-12-06T05:45:07Z","finished":"2026-12-06T05:45:18Z"},
+   {"started":"2026-12-06T05:45:18Z","finished":"2026-12-06T05:45:28Z"}
+  ],
+  "digest":"~b1e954",
+  "agreement":"~11c501",
+  "observed":"~d8a81c"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

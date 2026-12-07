@@ -1,0 +1,222 @@
+{
+ "format":2,
+ "id":"TX-586",
+ "feature":"text",
+ "title":"$dfb53f",
+ "tier":"IMPORT",
+ "covers":"$dfb53f",
+ "input":"$b98d57",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"41c6b79b6d1f47670bf106b3443b5e9df244759c8b2adc8226fc9cf3e8046519",
+  "runs":[
+   {"started":"2026-12-06T14:35:49Z","finished":"2026-12-06T14:35:58Z"},
+   {"started":"2026-12-06T14:35:58Z","finished":"2026-12-06T14:36:08Z"}
+  ],
+  "digest":"5c9a0fbe7be30aab243f61edd5f251e99584533e8012f1e54b4c9cf72b3a6f78",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\nAlpha term : Its definition\n\n\\==marked== and x^2^ and H~~2~~O and \\[\\[Wiki Page\\]\\] here.\n\n## **Beta heading**\n\n\\[TOC\\]\n\n\\*\\[HTML\\]: Hyper Text\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":28,"paragraph":{"elements":[{"startIndex":0,"endIndex":28,"textRun":{"content":"Alpha term : Its definition\n","textStyle":{}}}],"paragraphStyle":"~09c686"}},"~f01395","$a9979c","$7edaf6","$e55d13","~f01395","$52439f","~f01395","~0211a0"]}},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"6a0e324e876e510c333d1a5369d401b8a05f97b0560b196e595f78f7df37e8d1",
+  "runs":[
+   {"started":"2026-12-06T14:36:27Z","finished":"2026-12-06T14:36:33Z"},
+   {"started":"2026-12-06T14:36:33Z","finished":"2026-12-06T14:36:40Z"}
+  ],
+  "digest":"b9eecb738df3a8f632547d527ea0bacea08fddf3e2c157f5682e9107ffc469e5",
+  "agreement":"~58ea04",
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":"$a8649e","route":["files.create"],"$calls":[["create","$34845b","result","~b65518",1,""],"$eaf498","~b564fb"]},
+    "file_after":"$b98d57",
+    "state":"$580441",
+    "export_after":"$fec4e1",
+    "documents.get":"$b6577c",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~07a6e4",
+    "before_equals_init":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$b6577c"},1,""],"$eaf498","~b564fb"]},
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$b98d57",
+    "state_after":"$580441",
+    "export_after":"$fec4e1",
+    "documents.get":"$b6577c",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{},
+   "file_edits":{}
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"7e737d514d6893790d4a9104b78ed68430c753e3caec6e98c8e0e5a650ee7cee",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"$94f6cc",
+    "started":"2026-12-06T14:36:40Z",
+    "finished":"2026-12-06T14:36:54Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":{"text":"created https://docs.google.com/document/d/000000_0_000000_0-000000000000000000-0000000/edit?usp=drivesdk\n","odd":[]},"stderr":"$a8649e","route":"~45ccde","$calls":[["create","$34845b","result",{"doc_id":"$94f6cc","link":"$25f3fa","version":"VERSION"},1,"~e9eb3e"],"$eaf498",["get_doc","~06e8ff","result",{"documents.get":{"$meta":"$08bf6c","body":"$e541c2"}},1,""],["get_doc","~2c2141","result",{"documents.get":{"$meta":{"revisionId":"REVISION_ID","suggestionsViewMode":"SUGGESTIONS_INLINE","documentId":"$94f6cc","commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","dropped_styles_sha256":"~3ad509"},"tabs":[{"tabProperties":"~4ebe8e","documentTab":{"body":"$e541c2"}}]}},1,""],["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nAlpha term  \n: Its definition\n\n\\==marked== and x^2^ and H~~2~~O and [[Wiki Page]] here.\n\n## Beta heading\n\n[TOC]\n\n*[HTML]: Hyper Text\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/000000_0_000000_0-000000000000000000-0000000/edit?usp=drivesdk\n","odd":"~ed0b83"}},"result","VERSION",1,""],"$ad47fb","~b564fb"]},"file_after":"$15f093","state":"$f4ce74","export_after":"$483e85","documents.get":{"$meta":"$08bf6c","body":{"$content":["~11661e","~73a9d8","~f01395","$2538c3","~f01395","$a9979c",{"startIndex":0,"endIndex":13,"paragraph":{"elements":"$9c7a0c","paragraphStyle":"~d9d5fd"}},"$e55d13","~f01395","$52439f","~f01395","~0211a0","~f01395","~8f8c34","~f01395","~9c6771","~ac2e95","$862506"]},"lists":"~8d584a"},"_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$e0c9bd"},1,""],"$ad47fb","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$15f093","state_after":"$f4ce74","export_after":"$483e85","documents.get":"$e0c9bd","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~45ccde"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"00000000000000_0000000-000000000000000000000",
+    "started":"2026-12-06T14:36:54Z",
+    "finished":"2026-12-06T14:37:08Z",
+    "observed":"~5f85db"
+   }
+  ],
+  "differ":false,
+  "differences":[],
+  "runs_again":{},
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "08bf6c":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$94f6cc",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"~3ad509"
+  },
+  "15f093":{
+   "text":"Para before the block.\n\nAlpha term\n: Its definition\n\n==marked== and x^2^ and H~2~O and [[Wiki Page]] here.\n\n## Beta heading {#beta-id}\n\n[TOC]\n\n*[HTML]: Hyper Text\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/000000_0_000000_0-000000000000000000-0000000/edit?usp=drivesdk\n",
+   "odd":[]
+  },
+  "2538c3":{
+   "startIndex":0,
+   "endIndex":28,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":28,"textRun":{"content":"Alpha term\u000b: Its definition\n","textStyle":{}}}],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "25f3fa":"https://docs.google.com/document/d/000000_0_000000_0-000000000000000000-0000000/edit?usp=drivesdk",
+  "34845b":{
+   "name":"md2gdoc roundtrip tool",
+   "markdown":{
+    "text":"Para before the block.\n\nAlpha term  \n: Its definition\n\n==marked== and x^2^ and H~2~O and [[Wiki Page]] here.\n\n## Beta heading {#beta-id}\n\n[TOC]\n\n*[HTML]: Hyper Text\n\nPara after the block.\n",
+    "odd":"~ed0b83"
+   },
+   "folder":null
+  },
+  "3bc3ca":{
+   "text":"Para before the block.\n\nAlpha term\n: Its definition\n\n\\==marked== and x^2^ and H~~2~~O and [[Wiki Page]] here.\n\n## Beta heading\n\n[TOC]\n\n*[HTML]: Hyper Text\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "483e85":{
+   "text":"Para before the block.\n\nAlpha term  \n: Its definition\n\n\\==marked== and x^2^ and H~~2~~O and \\[\\[Wiki Page\\]\\] here.\n\n## **Beta heading**\n\n\\[TOC\\]\n\n\\*\\[HTML\\]: Hyper Text\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* [https\\://docs.google.com/document/d/000000\\_0\\_000000\\_0-000000000000000000-0000000/edit?usp=drivesdk](https://docs.google.com/document/d/000000_0_000000_0-000000000000000000-0000000/edit?usp=drivesdk)",
+   "odd":["trailing spaces on lines (count): 3 (2), 18 (2), 19 (2)","no newline at the end"]
+  },
+  "52439f":{
+   "startIndex":0,
+   "endIndex":20,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":20,"textRun":{"content":"*[HTML]: Hyper Text\n","textStyle":{}}}],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "580441":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$3bc3ca",
+   "local":"$b98d57",
+   "rules":1
+  },
+  "7edaf6":{"startIndex":0,"endIndex":13,"paragraph":{"elements":"$9c7a0c","paragraphStyle":"~dd1504"}},
+  "862506":{
+   "startIndex":0,
+   "endIndex":98,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":97,"textRun":{"content":"$25f3fa","textStyle":{"underline":true,"foregroundColor":"~9bba45","link":{"url":"$25f3fa"}}}},"~a9b353"],
+    "paragraphStyle":"~16c851",
+    "bullet":"~e55afa"
+   }
+  },
+  "94f6cc":"000000_0_000000_0-000000000000000000-0000000",
+  "9c7a0c":[{"startIndex":0,"endIndex":13,"textRun":{"content":"Beta heading\n","textStyle":{}}}],
+  "a8649e":{
+   "text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -3,9 +3,9 @@\n Alpha term\n : Its definition\n \n-==marked== and x^2^ and H~2~O and [[Wiki Page]] here.\n+\\==marked== and x^2^ and H~~2~~O and [[Wiki Page]] here.\n \n-## Beta heading {#beta-id}\n+## Beta heading\n \n [TOC]\n \n\n",
+   "odd":["trailing spaces on lines (count): 7 (1), 10 (1), 13 (1), 15 (1)"]
+  },
+  "a9979c":{
+   "startIndex":0,
+   "endIndex":52,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":25,"textRun":{"content":"==marked== and x^2^ and H","textStyle":{}}},{"startIndex":25,"endIndex":26,"textRun":{"content":"2","textStyle":{"strikethrough":true}}},{"startIndex":26,"endIndex":52,"textRun":{"content":"O and [[Wiki Page]] here.\n","textStyle":{}}}],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "ad47fb":["export",{"doc_id":"DOC"},"result","$483e85",1,""],
+  "b6577c":{"$meta":"~51ab57","body":"$e541c2"},
+  "b98d57":{
+   "text":"Para before the block.\n\nAlpha term\n: Its definition\n\n==marked== and x^2^ and H~2~O and [[Wiki Page]] here.\n\n## Beta heading {#beta-id}\n\n[TOC]\n\n*[HTML]: Hyper Text\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "dfb53f":"syntax GitHub does not have: a definition list, ==mark==, ^sup^, a wiki link, a heading id, [TOC], an abbreviation",
+  "e0c9bd":{
+   "$meta":"$08bf6c",
+   "body":{
+    "$content":"[~11661e ~73a9d8 ~f01395 $2538c3 ~f01395 $a9979c $7edaf6 $e55d13 ~f01395 $52439f ~f01395 ~0211a0 ~f01395 ~8f8c34 ~f01395 ~9c6771 ~ac2e95 $862506]"
+   },
+   "lists":"~8d584a"
+  },
+  "e541c2":{
+   "$content":"[~11661e ~73a9d8 ~f01395 $2538c3 ~f01395 $a9979c $7edaf6 $e55d13 ~f01395 $52439f ~f01395 ~0211a0]"
+  },
+  "e55d13":{
+   "startIndex":0,
+   "endIndex":6,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":6,"textRun":{"content":"[TOC]\n","textStyle":{}}}],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "eaf498":["export",{"doc_id":"DOC"},"result","$fec4e1",1,""],
+  "f4ce74":{
+   "doc_id":"$94f6cc",
+   "link":"$25f3fa",
+   "version":"VERSION",
+   "snapshot":"$3bc3ca",
+   "local":"$b98d57",
+   "rules":1
+  },
+  "fec4e1":{
+   "text":"Para before the block.\n\nAlpha term  \n: Its definition\n\n\\==marked== and x^2^ and H~~2~~O and \\[\\[Wiki Page\\]\\] here.\n\n## **Beta heading**\n\n\\[TOC\\]\n\n\\*\\[HTML\\]: Hyper Text\n\nPara after the block.",
+   "odd":"~d897e8"
+  }
+ }
+}

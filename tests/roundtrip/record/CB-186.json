@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-186",
+ "feature":"code block",
+ "title":"the language `sql`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```sql\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"353f95e6bd95e33b7fd6dc374ab2118d25cc6a30133929e8a2fd46349b2b0300",
+  "runs":[
+   {"started":"2026-12-06T05:42:44Z","finished":"2026-12-06T05:42:54Z"},
+   {"started":"2026-12-06T05:42:54Z","finished":"2026-12-06T05:43:03Z"}
+  ],
+  "digest":"2e1578f16b635964f0382f19670793cf50368f46d7824bad93b24c836f846ed7",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\n```sql\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":"~813299",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

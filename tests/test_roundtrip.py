@@ -10,6 +10,8 @@ import collections
 import copy
 import datetime
 import json
+import os
+import random
 import re
 import sys
 import tempfile
@@ -23,13 +25,60 @@ for _p in (str(ROOT), str(ROOT / "tests" / "roundtrip")):
         sys.path.insert(0, _p)
 import md2gdoc  # noqa: E402
 import cases  # noqa: E402
+import hand  # noqa: E402
 import record as rt  # noqa: E402
 import report  # noqa: E402
 import store  # noqa: E402
 
-RECORDS = {case_id: rt.load_record(case_id) for case_id in rt.recorded_ids()}
-STORED = {case_id: store.stored(rec) for case_id, rec in RECORDS.items()}  # made once, for the two tests of the form
+# Read for reading only: a value a file keeps once is one object wherever the record has it (`store.unpack`), so
+# no test changes a record in place.
+RECORDS = {case_id: rt.load_record(case_id, share=True) for case_id in rt.recorded_ids()}
 STATUS = rt.load_status()
+# The cases this recording is of: all of them, or the scope a smoke recording in another folder was begun with.
+DUE = [c for c in cases.CASES if c["id"] in (STATUS.get("scope") or cases.BY_ID)]
+IN_TREE = rt.RECORD_DIR.resolve() == (ROOT / "tests" / "roundtrip" / "record").resolve()
+# The two checks that cost seconds a case, the file's packed form made again and every command run again, are of
+# every case when MD2GDOC_ROUNDTRIP_ALL is set. Otherwise the commands are run again of every FULL case and of a
+# sample of the others, and the packed form is made again of a sample of the FULL cases and of that sample of the
+# others, by a seed the recording fixed: the hash of cases.py in the status file. Every other check here is of
+# every case.
+SAMPLE_OF_FULL, SAMPLE_OF_THE_OTHERS = 6, 24  # 12 and 40 until the pinned cases took their seconds
+# Of the others, the commands are run again of the cases a reader is pointed at, and of a sample of this many of
+# the rest that have a tool layer. A tool-layer case in neither is checked only with MD2GDOC_ROUNDTRIP_ALL.
+SAMPLE_REPLAYED = 6
+WORK_FILE, WORK_SECTION = ROOT / "chadkit" / "work" / "PT-066.md", "### Step 1b"
+
+
+def pinned() -> list[str]:
+    """The cases whose commands the default run always runs again: every case the task's work file names in its
+    section on step 1b, read as the tests run, and every case the README names outside its generated block. With
+    no such file or section this fails, and with it every test that runs commands again."""
+    work = WORK_FILE.read_text(encoding="utf-8")
+    if f"\n{WORK_SECTION}" not in work:
+        raise AssertionError(f"{WORK_FILE} has no section {WORK_SECTION!r}: the cases it cites cannot be pinned")
+    start = work.index(f"\n{WORK_SECTION}") + 1
+    ends = [x for x in (work.find("\n## ", start), work.find("\n### ", start)) if x != -1]
+    cited = work[start:min(ends) if ends else len(work)]
+    text = (rt.HERE / "README.md").read_text(encoding="utf-8")
+    written = text[:text.index(report.START)] + text[text.index(report.END):]
+    return sorted(i for i in set(re.findall(r"\b[A-Z]{2}-\d{3}\b", cited + written))
+                  if "tool" in RECORDS.get(i, {}))
+
+
+def costly_cases(every_full: bool = False) -> list[str]:
+    if os.environ.get("MD2GDOC_ROUNDTRIP_ALL"):
+        return list(RECORDS)
+    full = [i for i, r in RECORDS.items() if r.get("tier") == "FULL"]
+    rng = random.Random((STATUS.get("recorder") or {}).get("cases_py_sha256", "no status file"))
+    if every_full:  # the commands run again: a raw-layer case holds none
+        pins = pinned()
+        others = sorted(i for i in RECORDS if i not in full and i not in pins and "tool" in RECORDS[i])
+        return sorted(set(full) | set(pins) | set(rng.sample(others, min(SAMPLE_REPLAYED, len(others)))))
+    others = sorted(i for i in RECORDS if i not in full)
+    return sorted(rng.sample(sorted(full), min(SAMPLE_OF_FULL, len(full)))
+                  + rng.sample(others, min(SAMPLE_OF_THE_OTHERS, len(others))))
+
+
 DIGESTED = ("raw", "raw_create", "tool")  # the sections whose scenarios two runs agreed on
 MADE_UP = "1AbC_dEfGhIjKlMnOpQrStUvWxYz0123456789-_abcd"  # shaped as a document id; no Doc has it
 MARK, NBSP, VT = "\ue907", "\u00a0", "\u000b"
@@ -76,7 +125,7 @@ class TestRecordFiles(unittest.TestCase):
                 self.assertEqual(rec["format"], rt.FORMAT)
                 self.assertEqual(rec["input"], rt.T(case["markdown"]), "the case changed since it was recorded")
                 self.assertEqual(rec["account"], rt.ACCOUNT)
-                self.assertEqual(rec["covers"], cases.COVERS[case_id])
+                self.assertEqual((rec["covers"], rec["tier"]), (case["covers"], case["tier"]))
                 self.assertEqual(rec["hand"]["route"], "hand")
                 for section in (s for s in rt.LAYERS if s in rec):
                     body = rec[section]
@@ -91,7 +140,8 @@ class TestRecordFiles(unittest.TestCase):
                         for key in ("started", "finished"):
                             datetime.datetime.strptime(run[key], "%Y-%m-%dT%H:%M:%SZ")
                     if section in DIGESTED:
-                        self.assertEqual(len(runs), 2)
+                        self.assertGreaterEqual(len(runs), 2)
+                        self.assertLessEqual(runs[0]["started"], runs[-1]["finished"])
                         self.assertEqual(rt.digest(body["observed"]), body["digest"],
                                          f"{section}: what is stored is not what two runs agreed on")
                         how = body["agreement"]
@@ -116,23 +166,45 @@ class TestRecordFiles(unittest.TestCase):
                     made_from = rt.digest(rt.section_input(cases.BY_ID[case_id], section))
                     self.assertEqual(rec[section]["input_sha256"], made_from)
 
-    def test_each_file_is_what_the_recorder_writes(self):
-        """A file changed by hand, or by a script that is not the recorder, is not its own packed form."""
-        for case_id, rec in RECORDS.items():
+    def test_each_file_is_written_as_the_recorder_writes(self):
+        """Every file: ASCII, and its text the one form the recorder writes its values in, so a file a hand or
+        another script wrote out is not it."""
+        for case_id in RECORDS:
             with self.subTest(case=case_id):
                 text = rt.record_path(case_id).read_text(encoding="utf-8")
-                # as `dump_record` writes it; that the packed form comes back as the record is how `rec` was read
-                packed = store.pack(rec, rt.shared_store(), STORED[case_id])
-                self.assertEqual(text, store.lines(packed, 0, 4) + "\n")
                 self.assertTrue(text.isascii())
+                self.assertEqual(text, store.lines(json.loads(text), 0, 4) + "\n")
 
-    def test_the_shared_file_is_what_the_recorder_writes(self):
-        """The values two or more case files hold, built again from the case files."""
+    def test_each_file_is_its_own_packed_form(self):
+        """A file changed by hand, or by a script that is not the recorder, is not its own packed form: the record
+        packed again is the file, byte for byte. Of the cases `costly_cases` names."""
+        for case_id in costly_cases():
+            with self.subTest(case=case_id):
+                text = rt.record_path(case_id).read_text(encoding="utf-8")
+                rec = rt.load_record(case_id)
+                # as `dump_record` writes it; that the packed form comes back as the record is how `rec` was read
+                self.assertEqual(text, store.lines(store.pack(rec, rt.shared_store()), 0, 4) + "\n")
+
+    def test_the_shared_file_holds_what_the_case_files_point_at_and_nothing_else(self):
+        """Every pointer into the shared file, of a case file or of the shared file itself, is there. That it
+        holds nothing else is checked by building it again from every case file, which takes minutes at full
+        size and so runs with MD2GDOC_ROUNDTRIP_ALL."""
         path = rt.RECORD_DIR / store.SHARED_FILE
         if not path.exists():
             self.skipTest("no shared file: `record.py repack` has not run")
-        built = store.dump_shared(store.build_shared(list(RECORDS.values()), list(STORED.values())))
-        self.assertEqual(path.read_text(encoding="utf-8"), built)
+        text = path.read_text(encoding="utf-8")
+        shared = json.loads(text)["store"]
+        self.assertEqual(text, store.dump_shared(shared))
+        pointer = re.compile('"' + re.escape(store.SHARED) + '([0-9a-f]{6,})"')
+        used: collections.Counter = collections.Counter()
+        for case_id in RECORDS:
+            used.update(set(pointer.findall(rt.record_path(case_id).read_text(encoding="utf-8"))))
+        inside = set(pointer.findall(text))
+        self.assertEqual(set(used) - set(shared), set(), "a case file points at a value the shared file lacks")
+        self.assertEqual(inside - set(shared), set(), "the shared file points at a value it lacks")
+        if os.environ.get("MD2GDOC_ROUNDTRIP_ALL"):  # built again from every case file: minutes at full size
+            records = [rt.load_record(case_id) for case_id in RECORDS]
+            self.assertEqual(text, store.dump_shared(store.build_shared(records)))
 
     def test_each_stored_text_names_its_odd_characters(self):
         for case_id, rec in RECORDS.items():
@@ -160,8 +232,8 @@ class TestRecordFiles(unittest.TestCase):
                             continue
                         self.assertEqual(command["route"], rt.route_of(command["traffic"]), f"{label} {key}")
                         if "route" in entry:
-                            mine = [] if not key.startswith("doc_edits") else \
-                                [rt.API_REFUSED if "error" in entry else rt.API_EDIT]
+                            made = entry if key.startswith("doc_edits") else entry.get("doc_edit")
+                            mine = [] if made is None else [rt.API_REFUSED if "error" in made else rt.API_EDIT]
                             self.assertEqual(entry["route"], seen["init"]["command"]["route"] + mine
                                              + command["route"], f"{label} {key}")
 
@@ -169,7 +241,7 @@ class TestRecordFiles(unittest.TestCase):
         """Each edit of the case is there, or its scenario is named as one no two runs agreed on."""
         for case_id, rec in RECORDS.items():
             case = cases.BY_ID[case_id]
-            parts = [("raw", rec["raw"]["observed"], {"edits": case["doc_edits"]},
+            parts = [("raw", rec["raw"]["observed"], {"edits": rt.raw_edits(case)},
                       rec["raw"]["agreement"]["unstable"])] if "raw" in rec else []
             if "tool" in rec and not rec["tool"]["observed"]["init_failed"]:
                 parts.append(("tool", rec["tool"]["observed"], {k: case[k] for k in ("doc_edits", "file_edits")},
@@ -203,6 +275,8 @@ class TestRecordFiles(unittest.TestCase):
         """An edit that lands nowhere on a layer tests nothing there: its needle is wrong for that layer. An edit
         Google refuses everywhere is named in cases.py as expected, or it is a needle at a wrong place too. The
         footer-on sample is a layer here; D14, D15 and D92 are made at a mark its Docs do not hold."""
+        if STATUS.get("scope"):
+            self.skipTest("a recording of a few cases: an edit may have no place in any of them")
         no_mark = {("tool_footer", "D14"), ("tool_footer", "D15")}
         for (layer, edit_id), seen in sorted(self.edit_outcomes().items()):
             with self.subTest(layer=layer, edit=edit_id):
@@ -225,7 +299,8 @@ class TestRecordFiles(unittest.TestCase):
 
     def test_the_leak_check_catches_an_id(self):
         self.assertTrue(leaks({"a": [f"https://docs.google.com/document/d/{MADE_UP}/edit"]}))
-        self.assertTrue(leaks({"a": {"b": "someone@example.com"}}))
+        self.assertTrue(leaks({"a": {"b": "someone@mail.test"}}))
+        self.assertEqual(leaks({"a": "someone@example.com"}), [], "an address of a case's own, at a reserved name")
         self.assertTrue(leaks({"a": "https://docs.google.com/document/d/short/edit"}))
         self.assertTrue(leaks({"store": {"0a1b2c3d": MADE_UP}}))
         for mask in (rt.doc_token(MADE_UP), rt.doc_token(MADE_UP, shape=True)):
@@ -233,7 +308,8 @@ class TestRecordFiles(unittest.TestCase):
             self.assertEqual(leaks({"link": "docs.google.com/document/d/" + mask.replace("_", "\\_") + "/edit"}), [])
 
     def test_every_case_is_recorded_or_listed_as_not(self):
-        for case in cases.CASES:
+        self.assertLessEqual(set(RECORDS), {c["id"] for c in DUE}, "a case file of no case of this recording")
+        for case in DUE:
             for layer in case["layers"]:
                 with self.subTest(case=case["id"], layer=layer):
                     said = STATUS["cases"].get(case["id"], {}).get(layer, {}).get("status")
@@ -262,8 +338,8 @@ class TestRecordFiles(unittest.TestCase):
                     continue
                 listed = set(rec[section]["agreement"]["runs_of_the_others"])
                 odd = {e["scenario"] for e in rec["events"] if e["layer"] == section
-                       and e["kind"] in ("run_differs", "no_two_runs_agree")}  # not an error met: that run is
-                # made again at once and is no run of the two
+                       and e["kind"] in ("run_differs", "no_two_runs_agree", "rests_on_unsettled_read")}
+                # not an error met: that run is made again at once and is no run of the two
                 inits = {s for s in odd if s.endswith("init")}
                 self.assertEqual(listed, odd - inits, f"{case_id} {section}")
 
@@ -275,7 +351,9 @@ class TestRecordFiles(unittest.TestCase):
                 text = run["observed"]["init"]["file_after"]["text"]
                 shape = run["id_shape"]
                 self.assertTrue(shape in text or shape.replace("_", "\\_") in text, f"{case_id} {run['run']}")
-                others = [m for m in re.findall(r"[0_-]{40,}", text.replace("\\_", "_")) if m != shape]
+                own = cases.BY_ID[case_id]["markdown"]  # TH-004 holds a rule of 40 hyphens
+                others = [m for m in re.findall(r"[0_-]{40,}", text.replace("\\_", "_"))
+                          if m != shape and m not in own]
                 self.assertEqual(others, [], f"{case_id} {run['run']}")
 
     def test_the_events_are_the_ones_the_recording_left(self):
@@ -285,24 +363,41 @@ class TestRecordFiles(unittest.TestCase):
                          STATUS["events_sha256"])
 
     def test_the_readme_s_numbers_are_the_status_file_s(self):
+        block = report.generated(STATUS, RECORDS)
+        self.assertTrue(block.startswith(report.START) and block.endswith(report.END))
+        self.assertEqual([line for line in block.split("\n") if len(line) > 120 and not line.startswith("|")], [])
+        if not IN_TREE:
+            self.skipTest("the README is of the record in the tree, and this is another folder's")
         text = report.README.read_text(encoding="utf-8")
         self.assertEqual(report.readme_with(text, report.generated(STATUS, RECORDS)), text,
                          "stale: run `python3 tests/roundtrip/report.py readme`")
 
-    def test_a_result_that_rests_on_an_unsettled_read_is_in_the_readme(self):
-        """A stored result in which md2gdoc's last read was not the settled export is named in the README, with
-        the words that say it is not the usual behaviour; computed here with no function of the report's."""
-        text = " ".join(report.README.read_text(encoding="utf-8").split())
+    def test_no_stored_result_rests_on_an_unsettled_read(self):
+        """A run in which the last export md2gdoc read was not the export the Doc settled on is an event, and the
+        scenario is run again: no result is one. Computed here with no function of the recorder's or the
+        report's, and then held to theirs."""
+        found = []
         for case_id, rec in RECORDS.items():
             for part, seen in tool_parts(rec):
-                for key, entry in tool_entries(seen):
-                    if entry.get("tool_last_read_equals_settled") is False:
-                        part_name = part.replace(" run 1", " A").replace(" run 2", " B")
-                        self.assertIn(f"- {case_id} {part_name} {key} ", text)
-                        line = text[text.index(f"- {case_id} {part_name} {key} "):][:400]
-                        self.assertIn(report.NOT_USUAL, line)
-        self.assertEqual([(r["case"], r["scenario"]) for r in report.unsettled_results(RECORDS)],
-                         [("CB-012", "doc_edits/D06")], "the README's words about this list were written for one")
+                for key, entry in [("init", seen["init"])] + list(tool_entries(seen)):
+                    if entry.get(rt.UNSETTLED) is False:
+                        found.append(f"{case_id} {part} {key}")
+        self.assertEqual(found, [])
+        self.assertEqual(report.unsettled_results(RECORDS), [])
+        self.assertEqual(STATUS["summary"]["results_that_rest_on_an_unsettled_read"], [])
+
+    def test_a_run_that_rests_on_an_unsettled_read_is_no_result(self):
+        good = {"sync": {"exit": 0}, rt.UNSETTLED: True, "x": 1}
+        fluke = {"sync": {"exit": 0}, rt.UNSETTLED: False, "x": 2}
+        self.assertIsNone(rt.agreed([fluke, copy.deepcopy(fluke)]), "two runs that agree on a fluke are no result")
+        self.assertEqual(rt.agreed([fluke, good, copy.deepcopy(fluke), copy.deepcopy(good)]), 1)
+        live = type("live", (), {"transients": []})()
+        events, more = rt.Events(live, "tool"), [("A, again", copy.deepcopy(good)), ("B, again", copy.deepcopy(good))]
+        value, n = rt.settle_runs([("A", fluke), ("B", copy.deepcopy(fluke))], lambda: more.pop(0), events, "k")
+        self.assertEqual((value, n), (good, 4))
+        self.assertEqual([(e["kind"], e["run"]) for e in events.items],
+                         [("rests_on_unsettled_read", "A"), ("rests_on_unsettled_read", "B")])
+        self.assertIn(rt.ACTS["unsettled"], events.items[0]["acted"])
 
     def test_the_three_hashed_files_are_the_ones_that_made_the_record(self):
         """record.py, cases.py and store.py in the tree hash to the stamp every section carries: a change to any
@@ -315,13 +410,19 @@ class TestRecordFiles(unittest.TestCase):
                 self.assertEqual(stamp, now, f"{case_id} {section}")
 
     def test_every_section_a_case_is_due_is_there(self):
-        for case in cases.CASES:
+        for case in DUE:
             rec = RECORDS.get(case["id"]) or {}
-            due = set(case["layers"]) | set(STATUS["cases"].get(case["id"], {}))
-            due |= {"tool_footer"} if "tool" in case["layers"] else set()
+            due = set(rt.case_sections(case)) | set(STATUS["cases"].get(case["id"], {}))
+            self.assertEqual("tool_footer" in due, case["footer"] and "tool" in case["layers"], case["id"])
             due |= {"raw_create"} if case["id"] in cases.CREATE_SAMPLE and "raw" in case["layers"] else set()
-            due |= {"tool_fresh"} if case["id"] in cases.FRESH_SAMPLE else set()
-            self.assertEqual(due - set(rec), set(), case["id"])
+            due |= {"tool_fresh"} if case["id"] in {*cases.FRESH_SAMPLE, *cases.FRESH_FOOTER_SAMPLE} else set()
+            # a section the recording could not finish is named in the status file with the reason, and the
+            # README's block counts and lists those
+            left = {name for name, part in STATUS["cases"].get(case["id"], {}).items()
+                    if part["status"] != "finished"}
+            self.assertTrue(all(STATUS["cases"][case["id"]][name].get("why") for name in left), case["id"])
+            self.assertEqual(left & set(rec), set(), case["id"])
+            self.assertEqual(due - left - set(rec), set(), case["id"])
 
     def test_every_edit_that_was_made_holds_what_it_gave(self):
         """An applied edit has the Doc and the export after it and where it landed; a refused one where it would
@@ -347,7 +448,9 @@ class TestRecordFiles(unittest.TestCase):
                         if rt.edit_outcome(entry) == "not applicable":
                             continue
                         for key in wanted + ("sync", "file_after", "state_after", "export_after", "documents.get",
-                                             "tool_last_read_equals_settled", "route"):
+                                             rt.UNSETTLED, "route"):
+                            if key == rt.UNSETTLED and not entry.get("sync", {"traffic": [1]})["traffic"]:
+                                continue  # a command that made no call read no export: CB-511, refused at once
                             self.assertIn(key, entry, f"{case_id} {part} {group}/{edit_id}")
 
     def test_a_scenario_left_out_as_unstable_has_the_events_of_its_runs(self):
@@ -363,8 +466,10 @@ class TestRecordFiles(unittest.TestCase):
             if "tool" not in rec or rec["tool"]["observed"]["init_failed"]:
                 continue
             how = rec["tool"]["agreement"]
-            want = {run: {"scenario": key, "agreed_with_the_reset_run": key not in how["runs_of_the_others"]}
-                    for run, key in zip(("A", "B"), rt.first_keys(cases.BY_ID[case_id]))}
+            first = rt.first_keys(cases.BY_ID[case_id])
+            # one scenario in all: both runs make it on the new Doc, and no run from a reset is there to compare
+            want = {run: {"scenario": key, "agreed_with_the_reset_run": None if first[0] == first[1] else
+                          key not in how["runs_of_the_others"]} for run, key in zip(("A", "B"), first)}
             self.assertEqual(how["first_after_init"], want, case_id)
             self.assertEqual(how["scenarios"], 1 + len(rt.scenario_keys(cases.BY_ID[case_id])), case_id)  # and init
 
@@ -406,8 +511,9 @@ class TestRecordFiles(unittest.TestCase):
         fresh, smoke = made(lambda r: r.get("fresh")), made(lambda r: r.get("beside_the_recording"))
         created = made(lambda r: True) - fresh - smoke
         earlier = sum(r["docs_created"] for r in STATUS.get("earlier_recordings", []))
-        self.assertEqual(docs["this_recording"], {"created": created, "per_case": round(created / len(cases.CASES), 2),
+        self.assertEqual(docs["this_recording"], {"created": created, "per_case": round(created / len(DUE), 2),
                                                   "by_the_fresh_samples_beside_it": fresh})
+        self.assertLessEqual((docs["ledger_of_step_1b"] or {}).get("created", 0), docs["ledger_limit"])
         self.assertEqual((docs["smoke_runs_before_it"], docs["earlier_recordings"],
                           docs["all_the_status_file_counts"]), (smoke, earlier, created + fresh + smoke + earlier))
 
@@ -418,13 +524,19 @@ class TestRecordFiles(unittest.TestCase):
         for case_id, rec in RECORDS.items():
             for event in rec["events"]:
                 result = rt._result_of(rec, event)
-                if event["kind"] != "run_differs" or result is None or event["scenario"].endswith("init"):
+                if event["kind"] not in ("run_differs", "rests_on_unsettled_read") or result is None \
+                        or event["scenario"].endswith("init"):
                     continue
                 label = f"{case_id} event {event['n']}"
                 self.assertEqual(event["acted"], rt.acted(event["saw"], result), label)
-                self.assertEqual(event["cause"], rt.cause_of(result, event["saw"]), label)
+                self.assertEqual(event["cause"], rt.cause_of(result, event["saw"])
+                                 if event["kind"] == "run_differs" else rt.NOT_SETTLED, label)
+                if event["kind"] == "rests_on_unsettled_read":
+                    self.assertIs(event["saw"][rt.UNSETTLED], False, label)
                 checked += 1
-        self.assertGreater(checked, 0)
+        wanted = sum(n for kind, n in STATUS["summary"]["events"].items()
+                     if kind in ("run_differs", "rests_on_unsettled_read"))
+        self.assertTrue(checked or not wanted, "events of runs that differ, and none could be computed again")
 
     def test_each_event_says_what_was_sent_seen_and_done(self):
         for case_id, rec in RECORDS.items():
@@ -447,21 +559,53 @@ class TestRecordFiles(unittest.TestCase):
                                                      r"the recorder's own fault|the clock|not known)")
 
     def test_the_combined_run(self):
+        """The combined run was made after the recording in a record folder of its own, scoped without the cases
+        that have no import, and its file says so. Every part is cut again from the stored export and held
+        against the export the case gave alone, here, with no function of the recorder's but the cutting."""
         if not rt.COMBINED_FILE.exists():
             self.skipTest("no combined run recorded")
         combined = json.loads(rt.COMBINED_FILE.read_text(encoding="utf-8"))
         self.assertEqual(combined["route"], "files.update")
-        self.assertEqual(combined["input"], rt.T(cases.combined([c for c in cases.CASES if "raw" in c["layers"]])))
-        self.assertEqual(combined["input_sha256"], rt.digest(combined["input"]))
-        self.assertEqual(combined["digests"][0], combined["digests"][1])
-        self.assertEqual(combined["digests"][0], rt.digest(combined["export"]))
-        parts = rt.split_combined(combined["export"]["text"])
-        for case_id, entry in combined["cases"].items():
-            if entry["heading_found"]:
-                self.assertEqual(entry["part"], rt.T(parts[case_id]), case_id)
-            if "equals_alone" in entry:
-                alone = RECORDS[case_id]["raw"]["observed"]["import"]["export"]["text"]
-                self.assertEqual(entry["equals_alone"], entry["part"]["text"].strip("\n") == alone.strip("\n"), case_id)
+        self.assertEqual(combined["recorder"], STATUS["recorder"])
+        out_of_scope = combined.get("scope_left_out", {})
+        for case_id in out_of_scope:  # a case is out of the scope only where the record holds no import of it
+            self.assertNotEqual(STATUS["cases"][case_id]["raw"]["status"], "finished", case_id)
+        no_import = {i for i, parts in STATUS["cases"].items() if parts.get("raw", {}).get("status", "") not in
+                     ("finished", "")}
+        self.assertEqual(set(out_of_scope), no_import if IN_TREE else set(out_of_scope))
+        groups, left_out = cases.combined_groups([c for c in DUE if c["id"] not in out_of_scope],
+                                                 rt.COMBINED_MOST)
+        self.assertEqual(combined["left_out"], left_out)
+        self.assertEqual([g["group"] for g in combined["groups"]], [name for name, _ in groups])
+        counted: collections.Counter = collections.Counter()
+        for group, (name, chosen) in zip(combined["groups"], groups):
+            with self.subTest(group=name):
+                self.assertEqual(group["input"], rt.T(cases.combined(chosen)))
+                self.assertEqual(group["input_sha256"], rt.digest(group["input"]))
+                if "unstable" in group:
+                    self.assertNotEqual(group["digests"][0], group["digests"][1])
+                    continue
+                self.assertEqual(group["digests"], [rt.digest(group["export"])] * 2)
+                self.assertEqual(list(group["cases"]), [c["id"] for c in chosen])
+                parts = rt.split_combined(group["export"]["text"])
+                for case_id, entry in group["cases"].items():
+                    alone = RECORDS[case_id]["raw"]["observed"]["import"]["export"]["text"]
+                    self.assertEqual(entry["alone_recorded"], True, case_id)
+                    self.assertEqual(entry["heading_found"], case_id in parts, case_id)
+                    if not entry["heading_found"]:
+                        self.assertNotIn("part", entry, case_id)
+                        self.assertNotIn("equals_alone", entry, case_id)
+                        counted["heading not found"] += 1
+                        continue
+                    self.assertEqual(entry["part"], rt.T(parts[case_id]), case_id)
+                    self.assertIn(entry["part"]["text"], group["export"]["text"], case_id)
+                    self.assertEqual(entry["equals_alone"],
+                                     entry["part"]["text"].strip("\n") == alone.strip("\n"), case_id)
+                    counted["equal" if entry["equals_alone"] else "differ"] += 1
+        said = re.search(r"equals the export it gave alone: (\d+)\. It differs: (\d+):.*?no part was compared: "
+                         r"(\d+):", readme_block().replace("\n  ", " "), re.S)
+        self.assertEqual(tuple(int(n) for n in said.groups()),
+                         (counted["equal"], counted["differ"], counted["heading not found"]))
 
 
 class Recomputed(unittest.TestCase):
@@ -517,9 +661,18 @@ class Recomputed(unittest.TestCase):
                         self.assertEqual(entry["reports_in_sync"], command["stdout"]["text"].startswith("in sync"),
                                          label)
                         self.assertEqual(entry["file_changed"], entry["file_after"] != init["file_after"], label)
-                    if "tool_last_read_equals_settled" in entry:
-                        self.assertEqual(entry["tool_last_read_equals_settled"],
-                                         rt.last_export(command["traffic"]) == entry["export_after"]["text"], label)
+                    # every read of the command, held to the export that had settled before it and to the one
+                    # that settled after it; with the syncs that follow it in the scenario, each held the same way
+                    before = entry.get("doc_edit", entry).get("export_after_edit", init["export_after"])["text"]
+                    after = entry["export_after"]["text"]
+                    reads = [rt.reads_settled(command["traffic"], before, after)]
+                    for more in ("resolved", "sync_second"):
+                        if more in entry:
+                            then = entry[more].get("export_after", {"text": after})["text"]
+                            reads.append(rt.reads_settled(entry[more]["sync"]["traffic"], after, then))
+                            after = then
+                    judged = [r for r in reads if r is not None]
+                    self.assertEqual(entry.get(rt.UNSETTLED), all(judged) if judged else None, label)
 
     def test_a_file_edit_s_text_follows_from_the_file_after_init_and_the_edit(self):
         for case_id, rec in RECORDS.items():
@@ -571,12 +724,15 @@ class Recomputed(unittest.TestCase):
         footer or in it, and with one paragraph more for each paragraph break it put in, one U+000B more for each
         of those."""
         for label, case, entry, before, after, export in self.doc_edits():
-            if "error" in entry:
+            if "error" in entry:  # refused: nothing changed; why it was refused is Independent's to class
+                self.assertEqual(entry["landed"]["before"], entry["landed"]["after"], label)
+                self.assertEqual(own_text(before), own_text(after), label)
                 continue
             edit, landed, a = entry["edit"], entry["landed"], case["anchors"]
             was, now = "".join(landed["before"]), "".join(landed["after"])
+            if not landed["text_is_the_request_applied"]:
+                continue  # Google changed more than it was sent: counted and listed by the status file's summary
             with self.subTest(edit=label):
-                self.assertTrue(landed["text_is_the_request_applied"], "Google changed more text than it was sent")
                 put = "".join(r["insertText"]["text"] for r in entry["requests"] if "insertText" in r)
                 text, starts, ends = rt.doc_text(before)
                 cut = "".join(ch for r in entry["requests"] if "deleteContentRange" in r
@@ -589,18 +745,20 @@ class Recomputed(unittest.TestCase):
                     self.assertEqual(edit.get("by"), "paragraph break" if "\n" in put else "U+000B" if VT in put
                                      else None)
                     self.assertEqual(edit.get("by") is not None, edit.get("by", "no such text") in edit["kind"])
-                footer = text.find(md2gdoc.FOOTER_LABEL)
+                footer = -1 if md2gdoc.FOOTER_LABEL in case["markdown"] else text.find(md2gdoc.FOOTER_LABEL)
                 above = footer < 0 or sum(len(x) for x in rt.paragraphs(text)[:landed["at"]]) + len(was) <= footer
                 if edit["target"] == "footer":
                     self.assertFalse(above, "an edit named for the footer landed above it")
-                else:
+                elif edit["where"] != "DOC_ALL":  # which deletes the footer with everything else
                     self.assertTrue(above, "an edit not named for the footer landed in it or under it")
-                if edit["target"] == "code":  # in CB-023 the tool's Doc holds code and prose in one paragraph
-                    self.assertTrue(any(a[k] in was for k in ("code_line", "code_last") if k in a))
+                if edit["where"] == cases.OBJ:  # the object itself, which holds no word
+                    self.assertIn(cases.OBJ, was)
+                elif edit["target"] == case["unit"]:  # in CB-023 the tool's Doc holds code and prose in one paragraph
+                    self.assertTrue(any(a[k] in was for k in ("word", "line", "last") if k in a))
                 elif edit["target"] == "prose":
-                    self.assertIn(a["prose_line"], was)
-                    if edit.get("whole"):
-                        self.assertEqual((landed["before"], landed["after"]), ([entry["used"]["needle"]], []))
+                    self.assertTrue(a["prose_line"] in was or a.get("prose_word", "\n") in was)
+                    if edit.get("scope") == "para":  # the whole paragraph that holds the needle, and nothing else
+                        self.assertEqual((len(landed["before"]), landed["after"]), (1, []))
                 elif edit["target"] == "mark":  # at the mark; at another place only in a Doc that holds none
                     if entry["used"]["place"] == 0:
                         self.assertIn(MARK, was)
@@ -627,7 +785,9 @@ class Recomputed(unittest.TestCase):
                         self.assertEqual(landed, rt.landing(rt.paragraphs(file),
                                                             rt.paragraphs(entry["file_before_sync"]["text"])))
                         was = [line.strip(" \t>\n") for line in landed["before"]]
-                        footer = file.find("\n" + md2gdoc.FOOTER_LABEL + "\n")
+                        # a case whose own text holds the label (FT-002) has no footer to be above or under
+                        footer = -1 if md2gdoc.FOOTER_LABEL in cases.BY_ID[case_id]["markdown"] else \
+                            file.find("\n" + md2gdoc.FOOTER_LABEL + "\n")
                         at = sum(len(x) for x in rt.paragraphs(file)[:landed["at"]])
                         # lines put in right above the label are above the footer; the label's own line is in it
                         above = footer < 0 or at <= footer or (at == footer + 1 and not landed["before"])
@@ -635,9 +795,11 @@ class Recomputed(unittest.TestCase):
                         if edit["op"] == "join_lines":  # a join of two lines of the kind named, no fence line
                             self.assertEqual(len(was), 2)
                             self.assertFalse(any(line.startswith(fence) or not line for line in was), was)
+                        if "\n" not in file.strip("\n"):
+                            continue  # a file whose lines end in a lone CR is one line to `landing` (CB-316)
                         if edit["target"] == "code" and landed["before"]:
                             self.assertFalse(any(a.get("prose_line", "no such line") in line for line in was), was)
-                        if edit["target"] == "prose" and landed["before"]:
+                        if edit["target"] == "prose" and landed["before"]:  # F15's target says it takes more
                             self.assertTrue(all(line and not line.startswith(fence) for line in was), was)
 
     def test_the_doc_after_a_sync_holds_the_words_of_the_file_it_left(self):
@@ -650,11 +812,53 @@ class Recomputed(unittest.TestCase):
                     if entry.get("edit", {}).get("target") == "footer":
                         continue  # what is in or under the footer is each side's own, and not all of it crosses
                     if command and command["exit"] == 0 and "documents.get" in entry and \
-                            entry.get("tool_last_read_equals_settled", True):
-                        missing = rt.words_missing(entry["documents.get"], entry["file_after"]["text"])
+                            entry.get(rt.UNSETTLED, True):
+                        missing = not_in(rt.words_missing(entry["documents.get"], entry["file_after"]["text"]),
+                                         entry["file_after"]["text"])
                         # the footer's time is each side's own: the minute of the last sync that wrote that side
-                        self.assertEqual([w for w in missing if not re.fullmatch(r"\d\d[ap]m", w)], [],
+                        # and `nbsp` is md2gdoc's own stand-in for a blank code line, which Google shows as the
+                        # text `&nbsp;` where it takes the line for no code (CB-015 F21)
+                        self.assertEqual([w for w in missing if not re.fullmatch(r"\d\d[ap]m|nbsp", w)], [],
                                          f"{case_id} {part} {key}")
+
+    def test_what_a_further_sync_says_it_left_follows_from_what_it_holds(self):
+        """The `sync` after the markers are resolved and the second `sync`: `reports_in_sync` is the command's
+        first words, and each of the file, the state and the export is stored again exactly where
+        `after_equals_before` says it changed, and is then another value than the one before it."""
+        checked = 0
+        for case_id, rec in RECORDS.items():
+            for part, seen in tool_parts(rec):
+                for key, entry in tool_entries(seen):
+                    last = entry
+                    for name in ("resolved", "sync_second"):
+                        more = entry.get(name)
+                        if more is None:
+                            continue
+                        label = f"{case_id} {part} {key} {name}"
+                        checked += 1
+                        self.assertEqual(more["reports_in_sync"], more["sync"]["stdout"]["text"].startswith("in sync"),
+                                         label)
+                        self.assertEqual(set(more["after_equals_before"]), {"file", "state", "export"}, label)
+                        given = more.get("file_before_sync", last["file_after"])
+                        for what, stored, before in (("file", "file_after", given),
+                                                     ("state", "state_after", last["state_after"]),
+                                                     ("export", "export_after", last["export_after"])):
+                            same = more["after_equals_before"][what]
+                            self.assertEqual(same, stored not in more, f"{label} {what}")
+                            if not same:
+                                self.assertNotEqual(more[stored], before, f"{label} {what}")
+                        self.assertEqual("documents.get" in more, "export_after" in more, label)
+                        if name == "resolved":
+                            self.assertNotIn(f"<<<<<<< {md2gdoc.OURS}", more["file_before_sync"]["text"], label)
+                            self.assertIn(f"<<<<<<< {md2gdoc.OURS}", entry["file_after"]["text"], label)
+                        last = {"file_after": more.get("file_after", given),
+                                "state_after": more.get("state_after", last["state_after"]),
+                                "export_after": more.get("export_after", last["export_after"])}
+                    if "sync" in entry and "/" in key and not seen["init_failed"]:
+                        self.assertIn("sync_second", entry, f"{case_id} {part} {key}: every edit's command is "
+                                                            "followed by a second sync")
+        if any("tool" in rec for rec in RECORDS.values()):
+            self.assertGreater(checked, 0)
 
     def test_an_export_and_the_doc_read_with_it_agree_on_their_words(self):
         """Every word of the Doc's text is in the export read at the same moment, in the same order; read with no
@@ -679,7 +883,541 @@ class Recomputed(unittest.TestCase):
 
         for case_id, rec in RECORDS.items():
             for label, export, doc in pairs(rec):
-                self.assertEqual(rt.words_missing(doc, export["text"]), [], f"{case_id} {label}")
+                self.assertEqual(not_in(rt.words_missing(doc, export["text"]), export["text"]), [],
+                                 f"{case_id} {label}")
+
+
+def readme_parts() -> tuple[str, str]:
+    """The README's hand-written text and its generated block."""
+    text = (rt.HERE / "README.md").read_text(encoding="utf-8")
+    a, b = text.index(report.START), text.index(report.END)
+    return text[:a] + text[b:], text[a:b]
+
+
+def readme_block() -> str:
+    return readme_parts()[1]
+
+
+def own_chars(doc: dict) -> tuple[dict, set]:
+    """Read here from the stored JSON, with no function of the recorder's: the character at each index of a Doc's
+    body, its table cells included, and the index of each segment's last newline. An index counts UTF-16 code
+    units."""
+    chars: dict = {}
+    ends: set = set()
+
+    def walk(content: list) -> None:
+        last = None
+        for element in content:
+            if "paragraph" in element:
+                for run in element["paragraph"]["elements"]:
+                    at = run["startIndex"]
+                    for ch in run.get("textRun", {}).get("content", ""):
+                        chars[at] = ch
+                        at += len(ch.encode("utf-16-le")) // 2
+                last = element["endIndex"] - 1
+            elif "table" in element:
+                for row in element["table"]["tableRows"]:
+                    for cell in row["tableCells"]:
+                        walk(cell["content"])
+                last = None
+        if last is not None:
+            ends.add(last)
+
+    walk(doc["body"]["content"])
+    return chars, ends
+
+
+def own_text(doc: dict) -> str:
+    chars, _ = own_chars(doc)
+    return "".join(chars[k] for k in sorted(chars))
+
+
+ONE_MARK, BOTH_MARKS, LAST_NEWLINE, NEITHER = "one mark", "both marks", "last newline", "neither"
+RANGE_NAMES = {ONE_MARK: "the range holds one of a block's two marks U+E907",
+               BOTH_MARKS: "the range holds both marks U+E907 of a block",
+               LAST_NEWLINE: "the range holds its segment's last newline", NEITHER: "the range holds neither"}
+# What Google answered, in this record, to every deletion it refused whose range holds one mark of a block or a
+# segment's last newline. Nothing here says the API refuses every such range: a range with a last newline in it
+# is applied in D44, and the test below counts each class as applied and as refused.
+RANGE_REFUSALS = ("Invalid requests[0].deleteContentRange: Invalid deletion range. Cannot delete the requested "
+                  "range.",
+                  "Invalid requests[0].deleteContentRange: The range cannot include the newline character at the "
+                  "end of the segment.")
+
+
+def own_range_class(doc: dict, requests: list) -> str:
+    """A native code block opens with one U+E907 and closes with another, so the marks pair up in order. The
+    first that holds: one mark of a pair in the range without the other; whole pairs; a segment's last newline;
+    neither."""
+    chars, ends = own_chars(doc)
+    marks = sorted(k for k, ch in chars.items() if ch == MARK)
+    order = [ONE_MARK, BOTH_MARKS, LAST_NEWLINE, NEITHER]
+    found = NEITHER
+    for request in requests:
+        rng = request.get("deleteContentRange", {}).get("range")
+        if not rng:
+            continue
+        a, b = rng.get("startIndex", 0), rng["endIndex"]
+        inside = [n for n, k in enumerate(marks) if a <= k < b]
+        alone = [n for n in inside if (n ^ 1) not in inside]
+        kind = ONE_MARK if alone else BOTH_MARKS if inside else LAST_NEWLINE if any(a <= k < b for k in ends) \
+            else NEITHER
+        found = min(found, kind, key=order.index)
+    return found
+
+
+def every_doc_edit():
+    """(case, layer, edit id, the entry that holds the requests, the `documents.get` before it) for every Doc edit
+    in the record: raw, tool, each footer-on run, and the Doc edit made before a file edit."""
+    for case_id, rec in RECORDS.items():
+        parts = [("raw", rec["raw"]["observed"], "import", ("edits",))] if "raw" in rec else []
+        parts += [(part.split(" ")[0], seen, "init", ("doc_edits", "file_edits")) for part, seen in tool_parts(rec)]
+        for layer, seen, first, groups in parts:
+            for group in groups:
+                for edit_id, entry in (seen.get(group) or {}).items():
+                    made = entry.get("doc_edit", entry) if group == "file_edits" else entry
+                    if "requests" in made:
+                        yield case_id, layer, edit_id, made, entry.get("before", seen[first])["documents.get"]
+
+
+WORD3 = re.compile(r"[^\W_]{3,}")
+A_FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})[ \t]*([^\n]*)$", re.M)
+FENCED = re.compile(r"^(`{3,}|~{3,})[^\n]*\n(.*?)^\1[ \t]*$", re.M | re.S)
+# Cases whose raw export lacks a word of the file's fenced code, with what is gone.
+CODE_WORDS_GONE = {"CB-309": "a form feed inside `form feed` joins the two words",
+                   "CB-311": "the block is in an HTML comment, which the import drops",
+                   "CB-506": "the code is a line that reads ```python inside a longer fence, rewritten as a fence"}
+# Cases whose raw export shares more words with another case's file than with its own, and that other case: the
+# import dropped or rewrote most of what is the case's own (HTML, an image's address, entities).
+NEARER_TO_ANOTHER = {
+    "CB-114": "CB-017", "CB-311": "CB-401", "CB-316": "CB-001", "CB-348": "CB-001", "CB-350": "CB-001",
+    "CB-380": "CB-001", "CB-505": "CB-001", "CB-532": "CB-013", "EN-001": "EN-003", "HT-001": "HD-001",
+    "HT-003": "CB-016", "HT-007": "CS-001", "HT-008": "CB-016", "HT-009": "CB-016", "HT-010": "LK-001",
+    "HT-011": "CB-016", "HT-012": "CB-401", "HT-527": "CB-016", "HT-528": "TH-561", "HT-531": "TH-006",
+    "IM-001": "CB-017", "IM-004": "IM-003", "IM-572": "LK-574", "LK-005": "LK-001", "TX-003": "CS-001",
+    "TX-008": "CB-401", "TX-534": "CB-029"}
+# An event's `cause` is a fixed text for these kinds, whatever the run held.
+CAUSE_OF_KIND = {
+    "transient_read": "Google's answer: an export read while the Doc settled",
+    "rests_on_unsettled_read": "Google's answer: the last export md2gdoc read in the command was not the export "
+                               "the Doc settled on, so the run is no result"}
+
+
+class Independent(unittest.TestCase):
+    """What is read here from the stored JSON alone. No function of record.py computes any side of a comparison
+    in this class (loading the files and the README's markers aside), so a fault the recorder and its own checks
+    share does not pass here."""
+
+    @unittest.skipUnless(IN_TREE, "the README's block is of the repository's record")
+    def test_a_refusal_is_classed_by_the_range_that_was_sent(self):
+        """Every Doc edit's requests, held against the Doc before it: a deletion that takes in one of a block's
+        two marks, both, a segment's last newline, or none of these. The README's block counts each class as
+        applied and as refused, and the counts are made again here. A refusal whose range holds one mark or a last
+        newline has one of two messages; every other refusal is named in the block with the case, the layer and
+        Google's words. In this record no range with one mark of a block in it was applied."""
+        hand_written, block = readme_parts()
+        flat = block.replace("\n    ", " ")  # a line of the second level, wrapped
+        counts: dict = collections.defaultdict(collections.Counter)
+        by_class: dict = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))
+        for case_id, layer, edit_id, entry, before in every_doc_edit():
+            kind = own_range_class(before, entry["requests"])
+            deletes = any("deleteContentRange" in r for r in entry["requests"])
+            label = f"{case_id} {layer} {edit_id}"
+            what = "refused" if "error" in entry else "applied"
+            counts[(edit_id, kind)][(layer, what)] += 1
+            if deletes:
+                by_class[kind][what][edit_id] += 1
+            if "error" not in entry:
+                self.assertNotEqual(kind, ONE_MARK, label)
+                continue
+            said = re.search(r'returned "(.*?)"\. Details', entry["error"]["message"]).group(1)
+            self.assertEqual(entry["error"]["status"], 400, label)
+            if kind in (BOTH_MARKS, NEITHER):
+                line = re.search(rf"^  - {edit_id} \([^\n]*?\), {layer}, \d+, its range holds [^\n:]*?: "
+                                 rf"`HTTP 400: {re.escape(said)}`: ([^\n]*)\.$", flat, re.M)
+                self.assertIsNotNone(line, f"{label}: refused, and the README's block does not name it with "
+                                           f"Google's words: {said}")
+                self.assertIn(case_id, line.group(1).split(", "), label)
+                self.assertIn(RANGE_NAMES[kind].replace("the range", "its range"), line.group(0), label)
+            else:
+                self.assertIn(said, RANGE_REFUSALS, label)
+        for said in RANGE_REFUSALS:  # the hand-written part gives both messages
+            self.assertIn(said.split(": ", 1)[1], re.sub(r"\s+", " ", hand_written))
+        for kind, name in RANGE_NAMES.items():
+            line = re.search(rf"^  - Where {re.escape(name)}: applied (\d+)(?: \(([^)]*)\))?; refused (\d+)"
+                             rf"(?: \(([^)]*)\))?\.$", flat, re.M)
+            self.assertIsNotNone(line, kind)
+            for what, total, each in (("applied", line.group(1), line.group(2)),
+                                      ("refused", line.group(3), line.group(4))):
+                mine = by_class[kind][what]
+                self.assertEqual(int(total), sum(mine.values()), f"{kind} {what}")
+                self.assertEqual(each or "", ", ".join(f"{e} {n}" for e, n in sorted(mine.items())),
+                                 f"{kind} {what}")
+        for edit_id in sorted({e for e, _ in counts if e.startswith("D")}):
+            classes = [k for k in RANGE_NAMES if (edit_id, k) in counts]
+            if len(classes) < 2:
+                continue
+            for kind in classes:
+                row = re.search(rf"^\| {edit_id} [^\n]*\| {re.escape(RANGE_NAMES[kind])} \| (\d+) / (\d+) / \d+ "
+                                rf"\| (\d+) / (\d+) / \d+ \|", block, re.M)
+                self.assertIsNotNone(row, f"{edit_id} {kind}")
+                c = counts[(edit_id, kind)]
+                self.assertEqual(tuple(int(n) for n in row.groups()),
+                                 (c[("raw", "applied")], c[("raw", "refused")], c[("tool", "applied")],
+                                  c[("tool", "refused")]), f"{edit_id} {kind}")
+
+    def info_strings(self) -> dict:
+        table: dict = collections.defaultdict(lambda: collections.defaultdict(list))
+        for case_id, rec in RECORDS.items():
+            if "raw" not in rec:
+                continue
+            sent = [m.group(2).strip() for m in A_FENCE.finditer(rec["input"]["text"])]
+            got = [m.group(2).strip() for m in A_FENCE.finditer(rec["raw"]["observed"]["import"]["export"]["text"])]
+            if len(sent) == 2 and len(got) == 2 and sent[0] and not sent[1] and not got[1]:
+                table[sent[0]][got[0]].append(case_id)
+        return table
+
+    def test_an_info_string_comes_back_one_way(self):
+        """Of the cases whose file and whose raw export hold one fenced block with an info string: the same info
+        string in the file gives the same one in the export, in every case and in every export of a case that an
+        edit of a word left its fence in. An export put under another case, or one whose info string was taken
+        out, breaks this. The README's table is this one."""
+        table = self.info_strings()
+        for sent, got in table.items():
+            self.assertEqual(len(got), 1, f"the info string {sent!r} came back as {dict(got)}")
+        for sent, got in table.items():
+            (back, ids), = got.items()
+            for case_id in ids:
+                seen = RECORDS[case_id]["raw"]["observed"]
+                others = [seen["edits"][k]["after"]["export"]["text"] for k in ("D01", "D10")
+                          if "after" in seen["edits"].get(k, {})]
+                others += [RECORDS[case_id][s]["observed"]["import"]["export"]["text"] for s in ("raw_create",)
+                           if s in RECORDS[case_id]]
+                for export in others:
+                    first = A_FENCE.search(export)
+                    self.assertEqual(first and first.group(2).strip(), back, case_id)
+        if IN_TREE:
+            rows = re.findall(r"^\| `(.*?)` \| (?:`(.*?)`|none) \| (\d+) \|$", readme_block(), re.M)
+            def shown(text: str) -> str:
+                text = text.encode("ascii", "backslashreplace").decode()
+                return (text if len(text) <= 40 else text[:37] + "...").replace("|", "\\|").replace("`", "'")
+
+            mine = sorted(shown(s) + "\0" + g + "\0" + str(len(i)) for s, t in table.items() for g, i in t.items())
+            self.assertEqual(sorted("\0".join(r) for r in rows), mine)
+
+    def test_a_raw_export_holds_its_own_case_s_words(self):
+        """Every word of the file's fenced code is in the raw export, but for the cases listed with the reason; and
+        the export shares at least as many words with its own case's file as with any other case's, but for the
+        cases listed, each with the case it is nearer to. Words are runs of three letters or digits and more, info
+        strings left out; a word of the file the export lacks counts against. An export put under another case is
+        caught unless the two files hold the same words."""
+        def words(text: str) -> collections.Counter:
+            return collections.Counter(WORD3.findall(re.sub(r"^([ \t>]*(?:`{3,}|~{3,}))[^\n]*$", r"\1", text,
+                                                            flags=re.M)))
+        gone = {}
+        for case_id, rec in RECORDS.items():
+            if "raw" not in rec or rec["feature"] != "code block":
+                continue
+            export = collections.Counter(re.findall(r"[^\W_]{2,}", rec["raw"]["observed"]["import"]["export"]["text"]))
+            code = collections.Counter(w for m in FENCED.finditer(rec["input"]["text"])
+                                       for w in re.findall(r"[^\W_]{2,}", m.group(2)))
+            if code - export:
+                gone[case_id] = sorted(code - export)
+        self.assertEqual(set(gone), set(CODE_WORDS_GONE) & set(RECORDS), gone)
+        files = {case_id: words(rec["input"]["text"]) for case_id, rec in RECORDS.items()}
+        sizes = {case_id: sum(c.values()) for case_id, c in files.items()}
+        nearer = {}
+        for case_id, rec in RECORDS.items():
+            if "raw" not in rec:
+                continue
+            export = words(rec["raw"]["observed"]["import"]["export"]["text"])
+
+            def score(other: str) -> int:
+                shared = sum((export & files[other]).values())
+                return shared - (sizes[other] - shared)
+
+            own = score(case_id)
+            best = max(files, key=lambda i: (score(i), i == case_id))
+            if score(best) > own:
+                nearer[case_id] = best
+        self.assertEqual({k: nearer.get(k) for k in set(nearer) | (set(NEARER_TO_ANOTHER) & set(RECORDS))},
+                         {k: v for k, v in NEARER_TO_ANOTHER.items() if k in RECORDS})
+
+    def test_a_changed_word_changes_one_line_of_the_export(self):
+        """D01 changes one word in the Doc. On each layer the export before it and the export after it have as
+        many lines and differ in one, which holds the new word only after. This ties the import's export (and the
+        export after `init`) to a second stored text made by another read: one of the two changed alone, as a
+        footnote put elsewhere would be, fails here."""
+        seen_cases = 0
+        for case_id, rec in RECORDS.items():
+            for layer, group, first in (("raw", "edits", "import"), ("tool", "doc_edits", "init")):
+                seen = rec.get(layer, {}).get("observed") or {}
+                entry = (seen.get(group) or {}).get("D01")
+                if not entry or "error" in entry or "requests" not in entry or first not in seen:
+                    continue
+                if layer == "raw":
+                    before, after = entry.get("before", seen["import"])["export"]["text"], \
+                        entry["after"]["export"]["text"]
+                else:
+                    before, after = seen["init"]["export_after"]["text"], entry["export_after_edit"]["text"]
+                a, b = before.split("\n"), after.split("\n")
+                label = f"{case_id} {layer}"
+                self.assertEqual(len(a), len(b), label)
+                differ = [(x, y) for x, y in zip(a, b) if x != y]
+                self.assertEqual(len(differ), 1, label)
+                self.assertNotIn(entry["edit"]["text"], differ[0][0], label)
+                self.assertIn(entry["edit"]["text"], differ[0][1], label)
+                seen_cases += 1
+        if IN_TREE:
+            self.assertEqual(seen_cases, 636)
+
+    def test_the_words_an_edit_put_in_are_in_the_export_after_it(self):
+        """Every applied Doc edit that inserted text, on both layers: each word of that text is in the export
+        read after the edit. (A U+000B put in is in that export in about half the cases, so nothing is asked of
+        it.)"""
+        checked = 0
+        for case_id, layer, edit_id, entry, _ in every_doc_edit():
+            if "error" in entry or layer not in ("raw", "tool"):
+                continue
+            after = entry["after"]["export"] if layer == "raw" else entry.get("export_after_edit")
+            if after is None:
+                continue
+            for request in entry["requests"]:
+                for word in WORD3.findall(request.get("insertText", {}).get("text", "")):
+                    self.assertIn(word, after["text"], f"{case_id} {layer} {edit_id}")
+                    checked += 1
+        self.assertTrue(checked or not IN_TREE)
+
+    def test_the_events_are_as_many_as_the_runs_counted(self):
+        """Each run in the status file says how many events it left, written as the run ended. The case files
+        hold that many events of this recorder, in `events` or, for a case recorded again since, in
+        `earlier_events`. An event taken out of a case file with its digest leaves the run's count behind."""
+        if not IN_TREE:
+            self.skipTest("a smoke record's runs were begun over")
+        said = sum(run.get("events", 0) for run in STATUS["runs"])
+        version = STATUS["recorder"]["version"]
+        began = min(run["started"] for run in STATUS["runs"])
+        held = sum(1 for rec in RECORDS.values() for e in rec["events"])
+        held += sum(1 for rec in RECORDS.values() for e in rec["earlier_events"]
+                    if e["recorder"] == version and e["at"] >= began)
+        self.assertEqual(held, said)
+
+    def test_an_event_s_cause_is_the_text_of_its_kind(self):
+        """`cause` is a fixed text for a transient read and for a run that rests on an unsettled read, and for an
+        error met in a command it is the kind of the error the event holds in `sent`. Only a run that differs has
+        a cause decided by comparing two runs (`cause_of()`), which another test computes again."""
+        for case_id, rec in RECORDS.items():
+            for n, event in enumerate(rec["events"], 1):
+                label = f"{case_id} event {n}"
+                if event["kind"] in CAUSE_OF_KIND:
+                    self.assertEqual(event["cause"], CAUSE_OF_KIND[event["kind"]], label)
+                elif event["kind"] == "error_in_command":
+                    self.assertIn(event["cause"], {f"Google's answer: {x['kind']}" for x in event["sent"]}, label)
+                else:
+                    self.assertIn(event["kind"], ("run_differs", "no_two_runs_agree", "reset_differs"), label)
+
+    @unittest.skipUnless(IN_TREE, "the README's block is of the repository's record")
+    def test_the_readme_s_one_off_runs_are_the_events_that_say_md2gdoc_acted(self):
+        """The index's count, and how many are of this recording, counted here from `acted` in the two lists of
+        events of every case file."""
+        now = sum(1 for rec in RECORDS.values() for e in rec["events"] if e.get("acted"))
+        earlier = sum(1 for rec in RECORDS.values() for e in rec["earlier_events"] if e.get("acted"))
+        said = re.search(rf"^{re.escape(report.INDEX)}: (\d+), (\d+) of this recording and (\d+) of the\s+earlier",
+                         readme_block(), re.M)
+        self.assertEqual(tuple(int(n) for n in said.groups()), (now + earlier, now, earlier))
+        self.assertEqual(len(STATUS["summary"]["md2gdoc_acted_on_a_one_off_answer"]), now + earlier)
+
+    @unittest.skipUnless(IN_TREE, "the README's hand-written part is of the repository's record")
+    def test_what_did_not_finish_is_said_by_hand_with_its_reason(self):
+        """The status file alone holds why a section did not finish, and the block is written from it. The
+        hand-written part names each such case in a paragraph that quotes the reason, so the status file's word
+        cannot change alone."""
+        paragraphs = [re.sub(r"\s+", " ", x) for x in readme_parts()[0].split("\n\n")]
+        left = [(case_id, name, part) for case_id, parts in STATUS["cases"].items() for name, part in parts.items()
+                if part["status"] != "finished"]
+        for case_id, name, part in left:
+            self.assertTrue(any(case_id in x and f"`{part['why']}`" in x for x in paragraphs),
+                            f"{case_id} {name}: no paragraph of the README's hand-written part names the case "
+                            f"with the reason `{part['why']}`")
+        self.assertEqual(len(left), int(re.search(r"Sections not finished, so not in the record: (\d+)",
+                                                  readme_block()).group(1)))
+
+
+class HandSteps(unittest.TestCase):
+    """tests/roundtrip/hand.py, the only way a hand edit is run: its table, its guards, and every run of every
+    step taken from its first line to the entry with the record's own answers in place of a Doc and a person. What
+    a person's edit does in a Doc is not tested here or anywhere: no hand edit is recorded yet."""
+
+    def test_the_table(self):
+        self.assertEqual(sorted(hand.STEPS, key=lambda k: int(k[1:])), [f"H{n}" for n in range(1, 31)])
+        self.assertEqual(hand.FIRST, hand.FIRST_TEN_MINUTES)
+        self.assertEqual(hand.FIRST_TEN_MINUTES, ("H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8", "H18", "H19"))
+        for step_id, step in hand.STEPS.items():
+            with self.subTest(step=step_id):
+                self.assertEqual(step["kind"], cases.HAND_STEPS[step_id]["kind"])  # the same thing is asked
+                self.assertEqual(step["api"], cases.HAND_STEPS[step_id]["api"])
+                self.assertEqual(step["case"], cases.HAND_STEPS[step_id].get("case", cases.HAND_CASE))
+                self.assertIn(step["case"], RECORDS)
+                self.assertTrue(step["runs"])
+                told = " ".join(x for run in step["runs"] for x in run["do"]
+                                + [y for stage in run.get("then", []) for y in stage.get("do", [])])
+                # what could not be done as the frozen steps said it
+                for gone in ("--footer", "a second time", "in the note", "person chip and", "a web page"):
+                    self.assertNotIn(gone, told.replace("no person chip and no file chip", ""))
+                for run in step["runs"]:
+                    self.assertEqual(bool(run["what"]), len(step["runs"]) > 1)  # runs are told apart
+                    if "then" in run or "typing" in run or step.get("footer"):
+                        self.assertEqual(step.get("layer"), "tool")
+                        self.assertRaises(SystemExit, hand.layer_of, step, "raw")
+                    for old, _ in [stage["change"] for stage in run.get("then", []) if "change" in stage] + \
+                            ([run["typing"]["change"]] if "typing" in run else []):
+                        self.assertIn(old, cases.BY_ID[step["case"]]["markdown"])
+        for step_id in ("H7", "H13", "H25", "H26"):  # what the edit leaves outside the body stays in no reused Doc
+            self.assertTrue(hand.STEPS[step_id]["own_doc"])
+        self.assertTrue(hand.STEPS["H24"]["footer"])
+        self.assertEqual(len(hand.STEPS["H24"]["runs"]), 4)
+        self.assertEqual(len(hand.STEPS["H18"]["runs"]), 6)  # one key a run
+        self.assertEqual(sum(len(hand.STEPS[k]["runs"]) for k in hand.FIRST_TEN_MINUTES), 16)
+        need = 1 + sum(hand.docs_needed(s, hand.layer_of(s, None)) * len(s["runs"]) for s in hand.STEPS.values())
+        self.assertEqual(need, 13)
+        self.assertLessEqual(need, rt.DOCS_LIMIT - 942)  # 942 were counted when the recording ended
+
+    def test_no_person_reaches_an_entry(self):
+        doc = {"body": {"content": [{"paragraph": {"elements": [{"person": {"personProperties": {"name": "N"}}}]}}]}}
+        self.assertTrue(hand.refused({"after": {"documents.get": doc}}))
+        self.assertTrue(hand.refused({"after": {"export": {"text": "write to someone@corp.invalid"}}}))
+        self.assertTrue(hand.refused({"x": [{"richLinkProperties": {"title": "Budget", "uri": "https://d.test/1"}}]}))
+        self.assertEqual(hand.refused({"x": [{"richLinkProperties": {"uri": "https://example.com/page"}}]}), [])
+        step = hand.STEPS["H12"]
+        entry = {"kind": step["kind"], "before": {"export": {"text": "Para before the block."}},
+                 "after": {"export": {"text": "Para before the block. Zebediah Quux, https://example.com/page"}}}
+        self.assertEqual(hand.new_words(entry, step["runs"][0], cases.BY_ID["PA-001"]), ["quux", "zebediah"])
+        answers = iter(["no"])
+        with patch("builtins.print"):
+            self.assertFalse(hand.checked(entry, step["runs"][0], cases.BY_ID["PA-001"], lambda _: next(answers)))
+            self.assertTrue(hand.checked(entry, step["runs"][0], cases.BY_ID["PA-001"], lambda _: "yes"))
+        self.assertEqual(entry["words_seen_by_the_person"], ["quux", "zebediah"])
+        # the note and an answer typed at the terminal are read the same way, and the Doc's JSON keys are not
+        entry = {"kind": step["kind"], "note": "Asked Wilhelmina", "before": {"export": {"text": "Para."}},
+                 "after": {"export": {"text": "Para."}, "documents.get": {"body": {"paragraphStyle": "x"}}},
+                 "stages": [{"stage": "s", "answer": "Bartholomew saw it", "export_after": {"text": "Para."}}]}
+        self.assertEqual(hand.new_words(entry, step["runs"][0], cases.BY_ID["PA-001"]),
+                         ["asked", "bartholomew", "saw", "wilhelmina"])
+        self.assertTrue(hand.refused({"note": "ask someone@corp.invalid"}))
+
+    def test_every_run_of_every_step_makes_an_entry(self):
+        """With the record's answers for the Doc and the person: each run gets from its first line to an entry
+        that holds its run number, the note, this file's sha256, and on the tool layer the `sync` and each stage
+        after it; and a Doc that did not change stores nothing."""
+        sha = hand.own_sha256()
+        made = 0
+        commit = rt.tool_commit()  # a git command each time it is asked
+        self.enterContext(patch.object(rt, "tool_commit", lambda: commit))
+        for step_id, step in hand.STEPS.items():
+            case, layer = cases.BY_ID[step["case"]], hand.layer_of(step, None)
+            rec = copy.copy(RECORDS[step["case"]])
+            rec["hand"] = {"route": "hand", "edits": []}
+            for n, run in enumerate(step["runs"], 1):
+                asked: list[str] = []
+
+                def ask(prompt: str) -> str:
+                    asked.append(prompt)
+                    return "an answer"
+
+                with self.subTest(step=step_id, run=n), patch("builtins.print"):
+                    bench = hand.DryBench(case, layer, step, rec)
+                    entry = hand.make(step_id, n, layer, bench, rec, "a note", ask, wait=lambda _: None)
+                    self.assertEqual((entry["step"], entry["run"], entry["of_runs"], entry["note"], entry["layer"]),
+                                     (step_id, n, len(step["runs"]), "a note", layer))
+                    self.assertEqual(entry["hand_py_sha256"], sha)
+                    self.assertEqual(entry["recorder"], STATUS["recorder"])
+                    self.assertEqual(entry["do"], run["do"])
+                    self.assertEqual(entry["route"][0], "files.update" if hand.docs_needed(step, layer) == 0
+                                     else "files.create")
+                    self.assertEqual("sync" in entry or "sync_while_typing" in entry, layer == "tool")
+                    self.assertEqual("sync_while_typing" in entry, "typing" in run)
+                    self.assertEqual([x["stage"] for x in entry.get("stages", [])],
+                                     [x["stage"] for x in run.get("then", [])])
+                    for stage, kept in zip(run.get("then", []), entry.get("stages", [])):
+                        self.assertIn("sync", kept)
+                        self.assertEqual(kept.get("answer"), "an answer" if "ask" in stage else None)
+                        self.assertEqual("doc_before_sync" in kept, "do" in stage)
+                    self.assertEqual(len(asked), 1 + ("typing" in run) + sum(("do" in x) + ("ask" in x)
+                                                                             for x in run.get("then", [])))
+                    self.assertEqual(hand.refused(entry), [])
+                    rec["hand"]["edits"].append(entry)
+                    again = hand.make(step_id, n, layer, hand.DryBench(case, layer, step, rec), rec, "", ask,
+                                      wait=lambda _: None)
+                    self.assertEqual(again["again"], 2)
+                    same = hand.DryBench(case, layer, step, rec)
+                    same.after = same.open()
+                    self.assertIsNone(hand.make(step_id, n, layer, same, rec, "", ask, wait=lambda _: None))
+                    made += 1
+        self.assertEqual(made, 46)
+
+    @unittest.skipUnless(os.environ.get("MD2GDOC_ROUNDTRIP_ALL") and IN_TREE, "minutes: a copy of the record, "
+                         "packed again, and every test run on it; with MD2GDOC_ROUNDTRIP_ALL")
+    def test_the_record_with_two_hand_entries_stored_still_passes(self):
+        """What the first real hand edits will do to the record, tried on a copy: two entries stored as `run`
+        stores them (one on the raw layer, one on the tool layer with a Doc of its own), the record packed again,
+        the README's block made from it, every test of this file with the copy as the record, and then a dry
+        run on top of the stored entries."""
+        import shutil
+        import subprocess
+        with tempfile.TemporaryDirectory(prefix="md2gdoc-roundtrip-handsim-") as tmp:
+            copy_dir = Path(tmp) / "record"
+            shutil.copytree(rt.RECORD_DIR, copy_dir)
+            env = {**os.environ, "MD2GDOC_ROUNDTRIP_RECORD": str(copy_dir)}
+            env.pop("MD2GDOC_ROUNDTRIP_ALL")
+            script = (
+                "import sys\n"
+                f"sys.path[:0] = [{str(rt.HERE)!r}, {str(ROOT)!r}]\n"
+                "import hand, record as rt, cases, report\n"
+                f"assert str(rt.RECORD_DIR) == {str(copy_dir)!r} and rt.STATUS_FILE.parent == rt.RECORD_DIR\n"
+                "for step_id, docs in (('H8', 0), ('H20', 1)):\n"
+                "    step = hand.STEPS[step_id]; case = cases.BY_ID[step['case']]; layer = hand.layer_of(step, None)\n"
+                "    rec = rt.load_record(case['id'])\n"
+                "    entry = hand.make(step_id, 1, layer, hand.DryBench(case, layer, step, rec), rec, 'a note',\n"
+                "                      lambda p: '', wait=lambda s: None)\n"
+                "    assert hand.checked(entry, step['runs'][0], case, lambda p: 'yes')\n"
+                "    hand.store_entry(rec, entry, f'hand.py run {step_id} --run 1 --case {case[\"id\"]} "
+                "--layer {layer}', rt.now(), 5, {'calls': {'files.export': 3}, 'tried_again': 0,\n"
+                "                     'docs_created': docs}, count=False)\n"
+                "rt.cmd_repack(None)\n"
+                "status = rt.load_status()\n"
+                "block = ' '.join(report.generated(status, report.records()).split())\n"
+                "assert 'Hand edits: 2.' in block, 'the block does not count the two'\n"
+                "assert 'the hand edits 1' in block, 'the hand Doc is not counted apart'\n"
+                "assert status['summary']['hand_edits'] == 2\n")
+            done = subprocess.run([sys.executable, "-c", script], env=env, capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr[-3000:])
+            done = subprocess.run([sys.executable, "-m", "unittest", "tests.test_roundtrip"], env=env, cwd=ROOT,
+                                  capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr[-6000:])
+            # last, since a dry run stores a third entry and leaves the copy's counts to a later packing
+            done = subprocess.run([sys.executable, str(rt.HERE / "hand.py"), "dry", "--inside", "H8"], env=env,
+                                  capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr[-3000:])
+
+    def test_a_dry_run_stores_and_leaves_the_record_alone(self):
+        """`hand.py dry` in a process of its own: the entry goes through the recorder's own save into a temporary
+        folder and is read back. One step here; every step with MD2GDOC_ROUNDTRIP_ALL, which takes two minutes."""
+        import subprocess
+        steps = [] if os.environ.get("MD2GDOC_ROUNDTRIP_ALL") else ["H8"]
+        before = {f.name: (f.stat().st_mtime_ns, f.stat().st_size) for f in rt.RECORD_DIR.iterdir()}
+        done = subprocess.run([sys.executable, str(rt.HERE / "hand.py"), "dry", *steps], capture_output=True,
+                              text=True)
+        self.assertEqual(done.returncode, 0, done.stderr[-2000:])
+        self.assertIn(f"{46 if not steps else 1} runs of {30 if not steps else 1} steps", done.stdout)
+        self.assertEqual({f.name: (f.stat().st_mtime_ns, f.stat().st_size) for f in rt.RECORD_DIR.iterdir()}, before)
+
+
+def not_in(missing: list[str], text: str) -> list[str]:
+    """The words of a Doc that a text lacks even with its emphasis marks and escapes taken out: `2*3*4` is `234`
+    in a Doc, the 3 in italics, and the export writes the asterisks back; a form feed inside a word is gone from
+    the Doc (CB-309), and so are a tag (`H<sub>2</sub>O`, HT-011) and a character reference (EN-585)."""
+    bare = re.sub(r"[*_~`\\\x0c]|<[^>]+>|&#?\w+;", "", text)
+    return [w for w in missing if w not in bare]
 
 
 class Replay(unittest.TestCase):
@@ -700,12 +1438,12 @@ class Replay(unittest.TestCase):
     def test_each_recorded_command_gives_the_recorded_output_file_and_state(self):
         """The same exit code, output, file and state file, and every recorded call made: so the answers of Google
         the record holds for a command are the ones that lead md2gdoc to what the record says it did."""
-        ran = 0
-        for case_id, rec in RECORDS.items():
-            for label, command, before, state, after, state_after, when in rt.tool_commands(rec):
+        ran, chosen = 0, costly_cases(every_full=True)
+        for case_id in chosen:
+            for label, command, before, state, after, state_after, when in rt.tool_commands(RECORDS[case_id]):
                 with self.subTest(case=case_id, command=label):
                     got = rt.replay_command(self.folder, command, before, state, when)
-                    self.assertIsNone(got["crash"])
+                    self.assertEqual((got["crash"] or {}).get("type"), command.get("crash", {}).get("type"))
                     self.assertEqual(got["exit"], command["exit"])
                     self.assertEqual(got["stdout"], command["stdout"]["text"])
                     self.assertEqual(got["stderr"], command["stderr"]["text"])
@@ -714,7 +1452,7 @@ class Replay(unittest.TestCase):
                         self.assertEqual(got["state"], state_after)
                     self.assertEqual(got["left"], [], "recorded calls the command did not make")
                     ran += 1
-        self.assertGreater(ran, len(RECORDS))
+        self.assertGreater(ran, len([i for i in chosen if "tool" in RECORDS[i]]))
 
     def test_input_that_was_not_recorded_is_refused_by_name(self):
         case_id, rec = self.tool_records()[0]
@@ -768,22 +1506,34 @@ class Edits(unittest.TestCase):
             "range": {"startIndex": 22, "endIndex": 26}, "textStyle": {"bold": True}, "fields": "bold"}}])
 
     def test_a_doc_edit_says_which_needle_it_used_and_the_indexes_it_gave(self):
-        join = {"op": "delete", "where": "alpha = 1\n", "at": "\n", "alts": cases.line_ends("alpha = 1", at=True)}
+        join = {"op": "delete", "where": "alpha = 1", "scope": "break"}
         self.assertEqual(rt.plan_doc_edit(self.DOC, join), (
             [{"deleteContentRange": {"range": {"startIndex": 21, "endIndex": 22}}}],
-            {"place": 0, "needle": "alpha = 1\n", "start": 21, "end": 22, "at": "\n"}))
+            {"place": 0, "needle": "alpha = 1", "start": 21, "end": 22, "scope": "break"}))
         reqs, used = rt.plan_doc_edit(self.RUN, join)
         self.assertEqual(reqs, [{"deleteContentRange": {"range": {"startIndex": 20, "endIndex": 21}}}])
-        self.assertEqual(used, {"place": 1, "needle": "alpha = 1" + VT, "start": 20, "end": 21, "at": VT,
-                                "note": "a code run: the line ends in U+000B"})
-        gone = {"op": "delete", "where": "alpha = 1\n", "alts": cases.line_ends("alpha = 1")}
-        self.assertEqual(rt.plan_doc_edit(self.RUN, gone)[0],
-                         [{"deleteContentRange": {"range": {"startIndex": 11, "endIndex": 21}}}])
+        self.assertEqual(used, {"place": 0, "needle": "alpha = 1", "start": 20, "end": 21, "scope": "break"})
         other = {"op": "insert", "where": MARK, "side": "after", "text": "\nIN",
                  "alts": [{"where": "Para one.\n", "text": "IN", "note": "no block"}]}
         self.assertEqual(rt.plan_doc_edit(self.RUN, other), (
             [{"insertText": {"location": {"index": 11}, "text": "IN"}}],
             {"place": 1, "needle": "Para one.\n", "start": 1, "end": 11, "note": "no block", "index": 11}))
+
+    def test_a_scope_is_the_line_or_the_paragraph_around_the_needle(self):
+        """A line ends at a paragraph break or at U+000B, a paragraph at a paragraph break alone: so one edit
+        finds a code line in a Doc that holds the block as paragraphs and in one that holds it as a code run."""
+        def span(doc: dict, scope: str, where: str = "beta") -> tuple:
+            used = rt.plan_doc_edit(doc, {"op": "delete", "where": where, "scope": scope})[1]
+            return used["start"], used["end"]
+
+        self.assertEqual([span(self.DOC, k) for k in ("line", "line_end", "break", "para", "para_end", "para_break")],
+                         [(22, 31), (30, 30), (30, 31), (22, 31), (30, 30), (30, 31)])
+        self.assertEqual([span(self.RUN, k) for k in ("line", "line_end", "break", "para", "para_end", "para_break")],
+                         [(21, 30), (29, 29), (29, 30), (11, 30), (29, 29), (29, 30)])
+        self.assertEqual([span(self.RUN, k, "alpha") for k in ("line", "line_end", "break", "para", "para_end")],
+                         [(11, 21), (20, 20), (20, 21), (11, 30), (29, 29)])
+        with self.assertRaises(ValueError):
+            rt.plan_doc_edit(self.DOC, {"op": "delete", "where": "beta", "scope": "no such scope"})
 
     def test_a_needle_the_doc_lacks_is_no_edit(self):
         self.assertEqual(rt.plan_doc_edit(self.DOC, {"op": "delete", "where": "gamma"}),
@@ -795,7 +1545,7 @@ class Edits(unittest.TestCase):
         """The raw layer's Doc holds a code line and a newline, the tool layer's a code run, its lines ended by
         U+000B: the edits that take the line's end with them find both."""
         edits = {e["id"]: e for e in cases.BY_ID["CB-001"]["doc_edits"]}
-        for edit_id in ("D05", "D07"):
+        for edit_id in ("D03", "D05", "D07", "D21"):
             for doc in (self.DOC, self.RUN):
                 self.assertIsNotNone(rt.plan_doc_edit(doc, edits[edit_id])[0], edit_id)
 
@@ -881,7 +1631,9 @@ class Edits(unittest.TestCase):
         case = cases.BY_ID["CB-001"]
         d04 = next(e for e in case["doc_edits"] if e["id"] == "D04")
         f04 = next(e for e in case["file_edits"] if e["id"] == "F04")
-        self.assertEqual((d04["text"].count("\n"), f04["text"].count("\n")), (1, 2))
+        self.assertEqual((d04["text"].count("\n"), d04["scope"]), (1, "para_end"))
+        new = rt.apply_file_edit("One.\nTwo.\n\nThree.\n", {**f04, "where": "One."})[0]
+        self.assertEqual(new, "One.\n\nADDEDLINE paragraph.\nTwo.\n\nThree.\n")
         self.assertNotEqual(d04["kind"], f04["kind"])
 
     def test_odd_characters_are_named(self):
@@ -895,27 +1647,159 @@ class Edits(unittest.TestCase):
         export = "## **CB-001**\n\none\n\n## CB-002\n\ntwo\n"
         self.assertEqual(rt.split_combined(export), {"CB-001": "\n\none\n\n", "CB-002": "\n\ntwo\n"})
 
-    def test_every_case_has_a_place_in_the_combined_text(self):
-        text = cases.combined(cases.CASES)
-        for case in cases.CASES:
-            self.assertIn(f"## {case['id']}\n\n{case['markdown']}", text)
-        last = [c for c in cases.CASES if c["open_ended"]]
-        self.assertTrue(all(text.index(f"## {c['id']}\n") > text.index("## CB-031\n") for c in last))
+    def test_every_case_has_a_place_in_a_combined_text_or_a_reason_for_none(self):
+        raw = [c for c in cases.CASES if "raw" in c["layers"]]
+        groups, left_out = cases.combined_groups(cases.CASES, rt.COMBINED_MOST)
+        placed = [c["id"] for _, chosen in groups for c in chosen]
+        self.assertEqual(sorted(placed + list(left_out)), sorted(c["id"] for c in raw))
+        self.assertEqual(len(placed), len(set(placed)))
+        self.assertTrue(all(left_out.values()))
+        for name, chosen in groups:
+            self.assertLessEqual(len(chosen), rt.COMBINED_MOST, name)
+            self.assertEqual(len({c["feature"] for c in chosen}), 1, name)
+            self.assertFalse(any(c["open_ended"] or c["alone"] for c in chosen[:-1]), name)
+            text = cases.combined(chosen)
+            for c in chosen:
+                self.assertIn(f"## {c['id']}\n\n{c['markdown']}", text)
 
     def test_the_samples_name_cases_that_exist(self):
-        for sample in (cases.FOOTER_SAMPLE, cases.CREATE_SAMPLE, cases.FRESH_SAMPLE):
-            self.assertLessEqual(set(sample), set(cases.BY_ID))
-        self.assertEqual(len(cases.FOOTER_SAMPLE), 6)
-        for case_id in cases.FRESH_SAMPLE:
-            self.assertLessEqual(set(cases.FRESH_SCENARIOS), set(rt.scenario_keys(cases.BY_ID[case_id])))
+        by_id = cases.BY_ID
+        for sample in (cases.FOOTER_SAMPLE, cases.CREATE_SAMPLE, cases.FRESH_SAMPLE, cases.FRESH_FOOTER_SAMPLE):
+            self.assertLessEqual(set(sample), set(by_id))
+        self.assertEqual(len(cases.CREATE_SAMPLE), 6)
+        self.assertEqual((len(cases.FRESH_SAMPLE), len(cases.FRESH_FOOTER_SAMPLE)), (6, 6))
+        self.assertTrue(all(by_id[i]["tier"] == "FULL" and by_id[i]["layers"] == ["raw", "tool"]
+                            for i in {*cases.FOOTER_SAMPLE, *cases.FRESH_SAMPLE, *cases.FRESH_FOOTER_SAMPLE}))
+        self.assertLessEqual(set(cases.FRESH_FOOTER_SAMPLE), set(cases.FOOTER_SAMPLE))
+        self.assertTrue(all("raw" in by_id[i]["layers"] for i in cases.CREATE_SAMPLE))
+        for case_id, keys in cases.FRESH_SAMPLE.items():
+            self.assertLessEqual(set(keys), set(rt.scenario_keys(by_id[case_id])), case_id)
+        for case_id, keys in cases.FRESH_FOOTER_SAMPLE.items():
+            self.assertLessEqual(set(keys), set(rt.scenario_keys(by_id[case_id], footer=True)), case_id)
+        self.assertIn(cases.HAND_CASE, by_id)
 
     def test_each_run_s_first_scenario_is_another_one(self):
         """The scenario a run makes on the Doc `init` has just created, with no reset, differs between a case's two
-        runs, so each is compared with a run from a reset Doc; over the cases every kind of scenario takes a turn."""
-        firsts = [rt.first_keys(case) for case in cases.CASES]
-        self.assertTrue(all(a != b for a, b in firsts))
-        kinds = {key.split("/")[0] for pair in firsts for key in pair}
+        runs wherever the case has more than one, so each is compared with a run from a reset Doc; over the cases
+        every kind of scenario takes a turn."""
+        tool = [c for c in cases.CASES if "tool" in c["layers"]]
+        firsts = [(rt.first_keys(c), len(rt.scenario_keys(c))) for c in tool]
+        self.assertTrue(all((a != b) == (n > 1) for (a, b), n in firsts))
+        kinds = {key.split("/")[0] for pair, _ in firsts for key in pair}
         self.assertEqual(kinds, {"sync_again", "doc_edits", "file_edits"})
+
+
+class Cases(unittest.TestCase):
+    """cases.py as data: the tiers, the table of features, the holes it names."""
+
+    def test_each_case_says_its_tier_and_why(self):
+        for case in cases.CASES:
+            with self.subTest(case=case["id"]):
+                self.assertIn(case["tier"], cases.TIERS)
+                self.assertTrue(case["why"] and case["title"] and case["covers"])
+                self.assertEqual(case["feature"], cases.FEATURE_OF[case["id"].split("-")[0]])
+                self.assertTrue(set(case["layers"]) <= {"raw", "tool"} and case["layers"])
+                doc_ids = [e["id"] for e in case["doc_edits"]]
+                file_ids = [e["id"] for e in case["file_edits"]]
+                self.assertEqual(len(set(doc_ids + file_ids)), len(doc_ids + file_ids))
+                if case["tier"] == "IMPORT":
+                    self.assertEqual(doc_ids + file_ids, [])
+                elif case["tier"] == "CORE":
+                    self.assertTrue(set(doc_ids) <= set(cases.CORE_DOC) or set(doc_ids) <= set(cases.CORE_DOC_PROSE))
+                    boxes = {"F23", "F24", "F25", "F26"} if case["unit"] == "task item" else set()
+                    self.assertTrue(set(file_ids) - boxes <= set(cases.CORE_FILE)
+                                    or set(file_ids) - boxes <= set(cases.CORE_FILE_PROSE))
+                    self.assertTrue(doc_ids and file_ids, "a CORE case with no edit is an IMPORT case")
+                if "tool" not in case["layers"]:
+                    self.assertEqual(case["layers"], ["raw"])
+                    self.assertFalse(case["footer"])
+                    if case["tier"] != "IMPORT":  # asked of Google alone, its Doc edits too
+                        self.assertIn(case["id"], ("AL-003", "AL-004", "AL-005"))
+
+    def test_the_counts_are_what_step_1b_asks(self):
+        tiers = collections.Counter(c["tier"] for c in cases.CASES)
+        blocks = [c for c in cases.CASES if c["feature"] == "code block"]
+        self.assertTrue(60 <= tiers["FULL"] <= 80, tiers)
+        self.assertGreaterEqual(len(blocks), 300)
+        self.assertGreaterEqual(len(cases.LANGUAGES), 40)
+        self.assertEqual(len(cases.PUNCTUATION), 32)
+        tool = sum("tool" in c["layers"] for c in cases.CASES)
+        # two Docs a case of the tool layer, two a case of the create sample (its two runs), two a case of the
+        # fresh samples (one scenario plain, one with the footer on); the smoke runs before the recording made 41
+        planned = 2 * tool + 2 * len(cases.CREATE_SAMPLE) + 2 * len(cases.FRESH_SAMPLE)
+        self.assertLessEqual(planned + 41, rt.DOCS_LIMIT - 60,
+                             "the Docs the recording needs, with 60 spare for a third `init`, drift and a case "
+                             "run again")
+
+    def test_every_feature_has_a_full_case_or_says_why_not(self):
+        full = {c["feature"] for c in cases.CASES if c["tier"] == "FULL"}
+        have = {c["feature"] for c in cases.CASES}
+        self.assertEqual(set(cases.FEATURES), have)
+        self.assertEqual(set(cases.FEATURES) - full, {"file group"}, "a feature with no FULL case")
+        self.assertTrue(any("file group" in hole for hole in cases.HOLES))
+
+    def test_every_section_of_the_two_specs_has_a_feature_or_is_a_hole(self):
+        for spec, sections in cases.SPEC.items():
+            named = {s for f in cases.FEATURES.values() for s in f[spec]}
+            self.assertEqual(named - set(sections), set(), f"{spec}: a feature names a section the spec lacks")
+            for section in sections:
+                hole = f"{spec} {section}" in cases.SECTION_HOLES
+                self.assertNotEqual(section in named, hole, f"{spec} {section}: one of a feature or a hole")
+        self.assertEqual({k.split(" ")[0] for k in cases.SECTION_HOLES}, set(cases.SPEC))
+        self.assertTrue(all(cases.SECTION_HOLES.values()) and all(cases.ROW_HOLES.values()))
+
+    def test_every_row_of_the_converter_table_has_a_feature_or_is_a_hole(self):
+        """The Feature cells of the table "Markdown through Google's converter" in docs/features.md, word for
+        word: a row added there fails here until a case stands for it or cases.py names it a hole."""
+        text = (ROOT / "docs" / "features.md").read_text(encoding="utf-8")
+        table = text[text.index("## Markdown through Google's converter"):]
+        table = table[:table.index("\n## ", 5)] if "\n## " in table[5:] else table
+        rows = [line.split(" | ")[0][2:].strip() for line in table.split("\n")
+                if line.startswith("| ") and not line.startswith(("| Feature", "| ---"))]
+        self.assertGreater(len(rows), 40)
+        named = [row for f in cases.FEATURES.values() for row in f["rows"]]
+        self.assertEqual(sorted(named + list(cases.ROW_HOLES)), sorted(rows))
+        for name, feature in cases.FEATURES.items():
+            self.assertTrue(set(feature["fixtures"]) <= {"01", "14"}, name)
+        self.assertEqual({n for n, f in cases.FEATURES.items() if f["fixtures"]}, {"footnote", "alert", "math"})
+
+    def test_the_generated_cases_are_the_same_at_every_reading(self):
+        self.assertEqual(cases.mixed_cases(), cases.mixed_cases())
+        self.assertEqual(len({c["markdown"] for c in cases.CASES if c["id"].startswith("CB-4")}),
+                         len([c for c in cases.CASES if c["id"].startswith("CB-4")]), "two mixed cases are one text")
+        for ch in cases.PUNCTUATION:
+            self.assertEqual(sum(f"U+{ord(ch):04X} " in c["title"] for c in cases.CASES), 1, ch)
+        for name in cases.LANGUAGES:
+            dropped = sum(n in cases.DROPPED for n in ("CB-161", "CB-164")) if name in ("python", "js") else 0
+            self.assertEqual(sum(c["title"] == f"the language `{name}`" for c in cases.CASES), 1 - min(dropped, 1),
+                             name)
+
+    def test_no_case_holds_what_the_leak_check_would_take_for_an_id_or_an_address(self):
+        for case in cases.CASES:
+            self.assertEqual(leaks({"input": case["markdown"], "title": case["title"],
+                                    "edits": [case["doc_edits"], case["file_edits"]]}), [], case["id"])
+
+    def test_each_file_edit_of_a_case_has_a_place_in_its_file_or_says_why_not(self):
+        for case in cases.CASES:
+            for edit in case["file_edits"]:
+                new, why = rt.apply_file_edit(case["markdown"], edit)
+                if new is None:
+                    self.assertIn(edit["id"], ("F07", "F15", "F37"), f"{case['id']} {edit['id']}: {why}")
+        for case_id in cases.DROPPED:
+            self.assertNotIn(case_id, cases.BY_ID)
+
+    def test_the_hand_steps_are_the_seven_the_brief_names(self):
+        self.assertEqual(cases.HAND_FIRST, ("H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8", "H18", "H19"))
+        self.assertEqual(sorted(cases.HAND_STEPS, key=lambda k: int(k[1:])), [f"H{n}" for n in range(1, 31)])
+        for step in cases.HAND_STEPS.values():
+            self.assertIn(step.get("case", cases.HAND_CASE), cases.BY_ID)
+        self.assertEqual([step["kind"] for step in cases.HAND_STEPS.values()][:7], [
+            "autocorrect", "Shift+Enter", "a paste of several lines", "toolbar bold",
+            "the Code block building block", "Enter at the end of a block's last line", "a suggestion"])
+        ids = {e["id"] for e in cases.BY_ID[cases.HAND_CASE]["doc_edits"]}
+        for step in cases.HAND_STEPS.values():
+            self.assertTrue(step["do"] and all(isinstance(line, str) for line in step["do"]))
+            self.assertTrue(step["api"] is None or step["api"] in ids)
 
 
 class Masks(unittest.TestCase):
@@ -1184,6 +2068,17 @@ class Runs(unittest.TestCase):
         self.assertEqual([(t["read"], t["text"], t["is_export_before"]) for t in live.transients],
                          [(1, "old\n", True), (2, "half\n", False)])
 
+    def test_what_is_masked_twice_stays_as_it_is(self):
+        doc = {"body": {"content": [{"paragraph": {"paragraphStyle": {
+            "headingId": "h.abcdef123", "namedStyleType": "HEADING_1"}, "bullet": {"listId": "kix.list1234"}}}]},
+            "revisionId": "ALm37BXabcdefgh", "documentId": "1" * 44}
+        masker = rt.Masker()
+        once = masker.mask(doc)
+        self.assertEqual(once["body"]["content"][0]["paragraph"]["paragraphStyle"],
+                         {"headingId": "HEADING_1", "namedStyleType": "HEADING_1"})
+        self.assertEqual(masker.mask(once), once)
+        self.assertEqual(masker.mask({"again": masker.mask(doc)}), {"again": once})
+
     def test_a_reset_doc_that_differs_in_the_numbering_of_its_ids_alone_is_the_same_doc(self):
         def doc(first: str, second: str) -> dict:
             return {"body": {"content": [{"bullet": {"listId": first}}, {"bullet": {"listId": second}}]},
@@ -1192,6 +2087,210 @@ class Runs(unittest.TestCase):
         after_init, after_reset = doc("LIST_4", "LIST_5"), doc("LIST_1", "LIST_2")
         self.assertEqual(rt.renumbered(after_init), rt.renumbered(after_reset))
         self.assertNotEqual(rt.renumbered(after_init), rt.renumbered(doc("LIST_1", "LIST_1")))
+        # a heading's masked id and the name of its style read alike, and only the id is numbered again
+
+        def heading(masked_id: str, level: int) -> dict:
+            return {"body": {"content": [{"paragraph": {"paragraphStyle": {
+                "headingId": masked_id, "namedStyleType": f"HEADING_{level}"}}}]}}
+
+        self.assertEqual(rt.renumbered(heading("HEADING_2", 2)), rt.renumbered(heading("HEADING_1", 2)))
+        self.assertEqual(rt.renumbered(heading("HEADING_2", 2)), heading("HEADING_1", 2))
+        self.assertNotEqual(rt.renumbered(heading("HEADING_1", 2)), rt.renumbered(heading("HEADING_1", 1)))
+
+
+class Faults(unittest.TestCase):
+    """What the review of the recorder found before the recording, each held here."""
+
+    def test_an_answer_cut_short_is_tried_again(self):
+        import http.client
+        import ssl
+        for e in (http.client.IncompleteRead(b""), http.client.BadStatusLine("x"), http.client.ResponseNotReady(),
+                  http.client.CannotSendRequest(), ConnectionResetError(), TimeoutError(), ssl.SSLError("x"),
+                  BrokenPipeError()):
+            self.assertRegex(rt.passing(e) or "", r"^no answer \(", type(e).__name__)
+        self.assertIsNone(rt.passing(ValueError("x")))
+
+    def test_an_export_that_is_not_utf_8_leaves_the_case_unfinished_and_the_run_going(self):
+        live = Runs.live(self)
+
+        def fails():
+            raise UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte")
+
+        with self.assertRaises(rt.Unfinished) as caught:
+            live.call("files.export", fails)
+        self.assertIn("not UTF-8", str(caught.exception))
+
+    def test_a_token_that_does_not_refresh_stops_every_process_and_is_no_fault(self):
+        live = Runs.live(self)
+        refused = type("RefreshError", (Exception,), {})("invalid_grant")
+        with self.assertRaises(rt.Stop) as caught:
+            live.call("files.export", lambda: (_ for _ in ()).throw(refused))
+        self.assertIn("kept", str(caught.exception))
+        self.assertTrue(issubclass(rt.Stop, rt.Fatal))
+        self.assertNotEqual(rt.STOPPED, rt.RECORDER_FAULT)
+
+    def test_a_process_whose_parent_is_gone_makes_no_further_call_but_trashes_its_doc(self):
+        live, made = Runs.live(self), []
+        with patch.dict(rt.os.environ, {rt.PARENT: "1"}), patch.object(rt.os, "getppid", lambda: 2):
+            with self.assertRaises(rt.Stop):
+                live.call("files.export", lambda: made.append("export"))
+            live.call("files.update (trash)", lambda: made.append("trash"))
+        self.assertEqual(made, ["trash"])
+        with patch.dict(rt.os.environ, {rt.PARENT: "2"}), patch.object(rt.os, "getppid", lambda: 2):
+            live.call("files.export", lambda: made.append("export"))
+        self.assertEqual(made, ["trash", "export"])
+
+    def test_a_file_is_written_whole_or_not_at_all(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "x.json"
+            path.write_text("old")
+            with patch.object(rt.os, "replace", side_effect=OSError("killed here")):
+                with self.assertRaises(OSError):
+                    rt.write_atomic(path, "new")
+            self.assertEqual(path.read_text(), "old")
+            rt.write_atomic(path, "new")
+            self.assertEqual(path.read_text(), "new")
+        source = Path(rt.__file__).read_text(encoding="utf-8")
+        for name in ("record_path(rec[\"id\"])", "STATUS_FILE", "COMBINED_FILE", "store.SHARED_FILE"):
+            self.assertIn(f"write_atomic({name}", source.replace("RECORD_DIR / ", ""), name)
+
+    def test_every_read_of_a_command_is_held_to_the_settled_export_of_its_moment(self):
+        read = lambda text: {"call": "export", "args": {}, "result": rt.T(text)}  # noqa: E731
+        write = {"call": "batch_update", "args": {}, "result": {}}
+        self.assertIsNone(rt.reads_settled([write], "a", "b"))
+        self.assertTrue(rt.reads_settled([read("a"), write, read("b")], "a", "b"))
+        self.assertFalse(rt.reads_settled([read("half"), write, read("b")], "a", "b"), "a first read, not the last")
+        self.assertFalse(rt.reads_settled([read("a"), write, read("half")], "a", "b"))
+        self.assertTrue(rt.reads_settled([read("a"), write, read("anything"), write, read("b")], "a", "b"),
+                        "a read between two writes has no settled export to be held to")
+        self.assertTrue(rt.reads_settled([read("a"), read("a")], "a", "a"))
+        self.assertFalse(rt.reads_settled([read("a"), read("odd")], "a", "a"))
+        refused = {"call": "batch_update", "args": {}, "error": {"status": 400}}
+        self.assertFalse(rt.reads_settled([read("a"), refused, read("b")], "a", "a"), "a refused write wrote nothing")
+
+    def test_a_run_that_sent_other_content_in_as_many_requests_is_a_row_of_the_index(self):
+        def run(text: str) -> dict:
+            return {"sync": {"argv": ["sync"], "exit": 0, "stdout": rt.T("pushed by 1 edits\n"), "stderr": rt.T(""),
+                             "wrote": {"how": "edits", "requests": 1},
+                             "traffic": [{"call": "batch_update", "args": {"requests": [{"insertText": text}]},
+                                          "result": {}}]}}
+
+        self.assertEqual(rt.acted(run("a"), run("a")), [])
+        self.assertEqual(rt.acted(run("b"), run("a")),
+                         ["sent the Doc other content: write 1 of 1, `batch_update`, is not the result's, "
+                          "which made 1"])
+
+    def test_a_doc_that_cannot_be_trashed_does_not_cost_the_section(self):
+        class Run:
+            def __init__(self, fails):
+                self.fails, self.closed = fails, False
+
+            def close(self):
+                if self.fails:
+                    raise OSError("no answer")
+                self.closed = True
+
+        runs = [Run(True), Run(False)]
+        with patch.object(rt.sys, "__stderr__", None):
+            rt.close_runs(None, runs)
+        self.assertTrue(runs[1].closed)
+
+    def test_a_finished_case_is_kept_by_a_run_started_again_and_an_unfinished_one_is_not(self):
+        status = {"cases": {"CB-001": {"raw": {"status": "finished"}, "tool": {"status": "unfinished"}},
+                            "CB-002": {"raw": {"status": "finished"}}}}
+        with patch.object(rt, "load_record", lambda case_id: {"raw": {}}):
+            self.assertTrue(rt._recorded("CB-002", ["raw"], status))
+            self.assertFalse(rt._recorded("CB-001", ["raw", "tool"], status))
+            self.assertFalse(rt._recorded("CB-003", ["raw"], status))
+        with patch.object(rt, "load_record", lambda case_id: None):
+            self.assertFalse(rt._recorded("CB-002", ["raw"], status), "the status file says so, the file is gone")
+
+    def test_processes_are_handed_one_case_each_and_a_fault_stops_them_all(self):
+        """`spread` with made-up processes: one that ends early has its case handed out once more, then is left
+        unfinished and named; a process that ends on a fault of the recorder's stops the rest, at once."""
+        script = {"CB-001": [0], "CB-002": [1, 1], "CB-003": [1, 0], "CB-004": [0]}
+        started, stopped = [], []
+
+        class Proc:
+            def __init__(self, cmd, env=None):
+                self.case = cmd[cmd.index("--only") + 1]
+                started.append(self.case)
+                self.code = script[self.case].pop(0)
+
+            def poll(self):
+                return self.code
+
+            def terminate(self):
+                stopped.append(self.case)
+                self.code = -15
+
+            def wait(self, timeout=None):
+                return self.code
+
+        args = type("args", (), {"jobs": 2, "layer": "both", "route": "update", "fresh": False})()
+        done = []
+        with tempfile.TemporaryDirectory() as tmp, patch.object(rt.subprocess, "Popen", Proc), \
+                patch.object(rt.time, "sleep"), patch.object(rt.sys, "stderr", None):
+            report = rt.spread(list(script), args, False, Path(tmp), on_case=done.append)
+            self.assertEqual(sorted(started), ["CB-001", "CB-002", "CB-002", "CB-003", "CB-003", "CB-004"])
+            self.assertEqual(list(report["faulted"]), ["CB-002"])
+            self.assertEqual(sorted(done), ["CB-001", "CB-002", "CB-003", "CB-004"])
+            self.assertFalse(report["fault"] or report["stopped"])
+            script.update({"CB-001": [rt.RECORDER_FAULT], "CB-002": [None], "CB-003": [0], "CB-004": [0]})
+            started.clear()
+            report = rt.spread(list(script), args, False, Path(tmp))
+            self.assertTrue(report["fault"])
+            self.assertEqual((started, stopped[:1]), (["CB-001", "CB-002"], ["CB-002"]), "no further case is started")
+            self.assertEqual(report["not_started"], ["CB-002", "CB-003", "CB-004"])
+
+    def test_the_markers_are_resolved_with_the_file_s_side_kept(self):
+        text = "A\n<<<<<<< api-edited\nfile side\n=======\nDoc side\n>>>>>>> hand-edited\nB\n=======\n"
+        self.assertEqual(rt.lower_side_dropped(text), "A\nfile side\nB\n=======\n")
+
+    def test_the_file_edits_of_whole_blocks_lines_and_everything(self):
+        text = "P\n\n```python\nalpha = 1\nbeta = 2\n```\n\n- one\n  - two\n"
+        edit = lambda **e: rt.apply_file_edit(text, e)  # noqa: E731
+        self.assertEqual(edit(op="delete_block", where="alpha")[0], "P\n\n\n- one\n  - two\n")
+        self.assertEqual(edit(op="delete_block", where="one")[0], None)
+        self.assertEqual(edit(op="swap_lines", where="alpha")[0],
+                         text.replace("alpha = 1\nbeta = 2", "beta = 2\nalpha = 1"))
+        self.assertEqual(edit(op="swap_lines", where="beta"), (None, "the next line is blank or a fence line"))
+        self.assertEqual(edit(op="indent_line", where="one", by=2)[0], text.replace("- one", "  - one"))
+        self.assertEqual(edit(op="indent_line", where="two", by=-2)[0], text.replace("  - two", "- two"))
+        self.assertIsNone(edit(op="indent_line", where="one", by=-2)[0])
+        self.assertEqual(edit(op="move_para_to_end", where="P")[0], text[3:] + "\nP\n")
+        self.assertEqual(edit(op="replace_all", where="FILE_START", text="")[0], "")
+        self.assertEqual(rt.apply_file_edit("", {"op": "replace_all", "where": "FILE_START", "text": ""})[0], None)
+        both = edit(op="both", where="P", edits=[{"op": "replace", "where": "alpha", "text": "X"},
+                                                  {"op": "insert", "where": "FILE_END", "text": "E\n"}])[0]
+        self.assertEqual(both, text.replace("alpha", "X") + "E\n")
+        self.assertEqual(edit(op="replace", where="- ", text="* ", nth=2)[0], text.replace("  - two", "  * two"))
+
+    def test_the_doc_edits_of_whole_blocks_styles_and_tables(self):
+        doc, run = Edits.DOC, Edits.RUN
+        plan = lambda d, **e: rt.plan_doc_edit(d, e)[0]  # noqa: E731
+        self.assertEqual(plan(doc, op="delete", where="alpha", scope="block"),
+                         [{"deleteContentRange": {"range": {"startIndex": 11, "endIndex": 32}}}])
+        self.assertEqual(plan(run, op="delete", where="alpha", scope="block"),
+                         [{"deleteContentRange": {"range": {"startIndex": 11, "endIndex": 29}}}],
+                         "a code run is its whole paragraph, and the body's last newline stays")
+        self.assertEqual(plan(doc, op="delete", where="DOC_ALL"),
+                         [{"deleteContentRange": {"range": {"startIndex": 1, "endIndex": 32}}}])
+        self.assertEqual(plan(doc, op="style", where="beta", style={"italic": True}, fields="italic"), [
+            {"updateTextStyle": {"range": {"startIndex": 22, "endIndex": 26}, "textStyle": {"italic": True},
+                                 "fields": "italic"}}])
+        self.assertEqual(plan(doc, op="at", where="DOC_END", request="insertPageBreak"),
+                         [{"insertPageBreak": {"location": {"index": 32}}}])
+        self.assertEqual(rt.plan_doc_edit(doc, {"op": "table", "where": "beta", "request": "deleteTableRow"}),
+                         (None, "the needle is in no table of the Doc"))
+        cell = {"startIndex": 3, "endIndex": 9, "content": [paragraph(4, "beta\n")]}
+        table = {"body": {"content": [{"endIndex": 1, "sectionBreak": {}}, {"startIndex": 2, "endIndex": 10, "table": {
+            "tableRows": [{"tableCells": [cell]}]}}, paragraph(10, "\n")]}}
+        self.assertEqual(plan(table, op="table", where="beta", request="insertTableRow", body={"insertBelow": True}), [
+            {"insertTableRow": {"insertBelow": True, "tableCellLocation": {
+                "tableStartLocation": {"index": 2}, "rowIndex": 0, "columnIndex": 0}}}])
+        landed = rt.doc_landing(doc, doc, {"start": 30, "end": 30}, [{"insertPageBreak": {"location": {"index": 32}}}])
+        self.assertIsNone(landed["text_is_the_request_applied"], "a request that makes structure says no text")
 
 
 class Sources(unittest.TestCase):

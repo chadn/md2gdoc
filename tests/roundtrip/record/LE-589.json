@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"LE-589",
+ "feature":"line endings",
+ "title":"$4298ef",
+ "tier":"IMPORT",
+ "covers":"$4298ef",
+ "input":{
+  "text":"Para before\rthe block.\n\nAlpha\u000bbeta here.\n\nPara after the block.\n",
+  "odd":["CR: 1 on line 1","~6fd117"]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"c0ab56094bf6a88b8d3fc8e614efb4e2d853c91cee068b4f1c5508abc41408ab",
+  "runs":[
+   {"started":"2026-12-06T14:36:49Z","finished":"2026-12-06T14:36:58Z"},
+   {"started":"2026-12-06T14:36:58Z","finished":"2026-12-06T14:37:08Z"}
+  ],
+  "digest":"87a4af03a540553570e97e2ea83b0e433ed675f118bff5ab9c174dfa5d86e8e1",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\nAlpha  \nbeta here.\n\nPara after the block.","odd":"~d897e8"},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":17,"paragraph":{"elements":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Alpha\u000bbeta here.\n","textStyle":{}}}],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]}},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{"4298ef":"a lone CR and a vertical tab inside a paragraph, on the raw layer"}
+}

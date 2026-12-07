@@ -1,0 +1,227 @@
+{
+ "format":2,
+ "id":"AL-006",
+ "feature":"alert",
+ "title":"$355ef9",
+ "tier":"IMPORT",
+ "covers":"$355ef9",
+ "input":"$40c1d1",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"15b0404b1c715898e3159a5dc3fc3f67b9e30721c7d1c20e9fc13df1b14c31d7",
+  "runs":[
+   {"started":"2026-12-06T11:31:20Z","finished":"2026-12-06T11:31:30Z"},
+   {"started":"2026-12-06T11:31:30Z","finished":"2026-12-06T11:31:40Z"}
+  ],
+  "digest":"16003757ee9991a355e8d0c73483a602bb59bacbc6adc237645fcc5ef9f41e09",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\n> \\[\\!NOTE\\] First alert.  \n>   \n> \\[\\!WARNING\\] Second alert, right after.\n\nBetween.\n\n> \\[\\!FOO\\] No such alert.  \n>   \n> \\[\\!note\\] Small letters.  \n>   \n> \\[\\!TIP\\] Text on the mark's line.\n\nPara after the block.","odd":["trailing spaces on lines (count): 3 (2), 4 (3), 9 (2), 10 (3), 11 (2), 12 (3)","no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":21,"paragraph":{"elements":[{"startIndex":0,"endIndex":21,"textRun":{"content":"[!NOTE] First alert.\n","textStyle":{}}}],"paragraphStyle":"~7ba581"}},"~aff318",{"startIndex":0,"endIndex":38,"paragraph":{"elements":[{"startIndex":0,"endIndex":38,"textRun":{"content":"[!WARNING] Second alert, right after.\n","textStyle":{}}}],"paragraphStyle":"~7ba581"}},"~f01395","~615059","~f01395",{"startIndex":0,"endIndex":22,"paragraph":{"elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"[!FOO] No such alert.\n","textStyle":{}}}],"paragraphStyle":"~7ba581"}},"~aff318",{"startIndex":0,"endIndex":23,"paragraph":{"elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"[!note] Small letters.\n","textStyle":{}}}],"paragraphStyle":"~7ba581"}},"~aff318","$825635","~f01395","~0211a0"]}},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"63b19105947b80c71e0a5379f0a3872090781dbb436615d840bddb1e96085855",
+  "runs":[
+   {"started":"2026-12-06T11:32:00Z","finished":"2026-12-06T11:32:06Z"},
+   {"started":"2026-12-06T11:32:06Z","finished":"2026-12-06T11:32:13Z"}
+  ],
+  "digest":"931e707e10b139ff622c2c908b88e0765f5e5c0cbc224dca08186f48942203ad",
+  "agreement":"~58ea04",
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":"$c13e7d","route":["files.create"],"$calls":[["create","$ed093b","result","~b65518",1,""],"$55a301","~b564fb"]},
+    "file_after":"$40c1d1",
+    "state":"$e75832",
+    "export_after":"$fbf414",
+    "documents.get":"$6249be",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~07a6e4",
+    "before_equals_init":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$6249be"},1,""],"$55a301","~b564fb"]},
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$40c1d1",
+    "state_after":"$e75832",
+    "export_after":"$fbf414",
+    "documents.get":"$6249be",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{},
+   "file_edits":{}
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"a1843327e909eef6e3412c5abb37eddeabfd7283827abb02c42899368dd552a3",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"$153388",
+    "started":"2026-12-06T11:32:13Z",
+    "finished":"2026-12-06T11:32:27Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":{"text":"created https://docs.google.com/document/d/0_0000000000_0000000000000000000000000000000/edit?usp=drivesdk\n","odd":[]},"stderr":"$c13e7d","route":"~bb03a2","$calls":[["create","$ed093b","result",{"doc_id":"$153388","link":"$fba887","version":"VERSION"},1,"~e9eb3e"],"$55a301",["get_doc","~06e8ff","result",{"documents.get":{"$meta":"$0e8225","body":"$b49dcf"}},1,""],["batch_update",{"doc_id":"DOC","requests":[{"insertText":{"location":{"index":197},"text":"\nhttps://docs.google.com/document/d/0_0000000000_0000000000000000000000000000000/edit?usp=drivesdk"}},{"updateTextStyle":{"range":{"startIndex":198,"endIndex":295},"textStyle":{},"fields":"~86bdf5"}},{"createParagraphBullets":{"range":{"startIndex":198,"endIndex":296},"bulletPreset":"BULLET_DISC_CIRCLE_SQUARE"}},{"insertText":{"location":{"index":197},"text":"\ncase.md"}},{"updateTextStyle":{"range":"$50d42e","textStyle":{},"fields":"~86bdf5"}},{"updateTextStyle":{"range":"$50d42e","textStyle":"~eb57c0","fields":"weightedFontFamily"}},{"createParagraphBullets":{"range":{"startIndex":198,"endIndex":206},"bulletPreset":"BULLET_DISC_CIRCLE_SQUARE"}},{"insertText":{"location":{"index":197},"text":"~74a591"}},{"updateTextStyle":{"range":{"startIndex":198,"endIndex":246},"textStyle":{},"fields":"~86bdf5"}},{"createParagraphBullets":{"range":{"startIndex":198,"endIndex":247},"bulletPreset":"BULLET_DISC_CIRCLE_SQUARE"}},"$2f71f8",{"insertText":{"location":{"index":197},"text":"\nRead-only Footer For Sync"}},{"updateTextStyle":{"range":{"startIndex":198,"endIndex":223},"textStyle":{},"fields":"~86bdf5"}},"$2f71f8"],"revision_id":"REVISION_ID"},"result",{"replies":"~732b7f","writeControl":"~4dc1b2","documentId":"$153388","suggestionResponses":"~732b7f","commentUpdateState":"NO_UPDATES_REQUESTED"},1,""],"$b132cb","~b564fb"]},"file_after":"$ac09a8","state":"$aeca52","export_after":"$2d88f9","documents.get":"$bef8da","_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$bef8da"},1,""],"$b132cb","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$ac09a8","state_after":"$aeca52","export_after":"$2d88f9","documents.get":"$bef8da","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~bb03a2"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"~281919",
+    "started":"2026-12-06T11:32:27Z",
+    "finished":"2026-12-06T11:32:40Z",
+    "observed":"~5f85db"
+   }
+  ],
+  "differ":false,
+  "differences":[],
+  "runs_again":{},
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "071646":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"[!FOO]\u000bNo such alert.\n","textStyle":{}}}],
+    "paragraphStyle":"~7ba581"
+   }
+  },
+  "0e8225":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$153388",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"~3ad509"
+  },
+  "153388":"0_0000000000_0000000000000000000000000000000",
+  "1fe402":{
+   "text":"Para before the block.\n\n> [!NOTE]\n> First alert.\n>\n> [!WARNING]\n> Second alert, right after.\n\nBetween.\n\n> [!FOO]\n> No such alert.\n>\n> [!note]\n> Small letters.\n>\n> [!TIP] Text on the mark's line.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "2b2813":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"[!note]\u000bSmall letters.\n","textStyle":{}}}],
+    "paragraphStyle":"~7ba581"
+   }
+  },
+  "2d88f9":{
+   "text":"Para before the block.\n\n> \\[\\!NOTE\\]  \n> First alert.  \n>   \n> \\[\\!WARNING\\]  \n> Second alert, right after.\n\nBetween.\n\n> \\[\\!FOO\\]  \n> No such alert.  \n>   \n> \\[\\!note\\]  \n> Small letters.  \n>   \n> \\[\\!TIP\\] Text on the mark's line.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* https\\://docs.google.com/document/d/0\\_0000000000\\_0000000000000000000000000000000/edit?usp=drivesdk",
+   "odd":[
+    "trailing spaces on lines (count): 3 (2), 4 (2), 5 (3), 6 (2), 11 (2), 12 (2), 13 (3), 14 (2), 15 (2), 16 (3), 23 (2), 24 (2)",
+    "no newline at the end"
+   ]
+  },
+  "2f71f8":{"insertText":{"location":{"index":197},"text":"\n"}},
+  "355ef9":"two alerts back to back, an alert no one defined, one in small letters, one with text on the mark's line",
+  "40c1d1":{
+   "text":"Para before the block.\n\n> [!NOTE]\n> First alert.\n\n> [!WARNING]\n> Second alert, right after.\n\nBetween.\n\n> [!FOO]\n> No such alert.\n\n> [!note]\n> Small letters.\n\n> [!TIP] Text on the mark's line.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "50d42e":{"startIndex":198,"endIndex":205},
+  "55a301":["export",{"doc_id":"DOC"},"result","$fbf414",1,""],
+  "568b42":{
+   "startIndex":0,
+   "endIndex":21,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":21,"textRun":{"content":"[!NOTE]\u000bFirst alert.\n","textStyle":{}}}],
+    "paragraphStyle":"~7ba581"
+   }
+  },
+  "6249be":{"$meta":"~51ab57","body":"$b49dcf"},
+  "825635":{
+   "startIndex":0,
+   "endIndex":32,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":32,"textRun":{"content":"[!TIP] Text on the mark's line.\n","textStyle":{}}}],
+    "paragraphStyle":"~7ba581"
+   }
+  },
+  "83330e":{
+   "startIndex":0,
+   "endIndex":38,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":38,"textRun":{"content":"[!WARNING]\u000bSecond alert, right after.\n","textStyle":{}}}],
+    "paragraphStyle":"~7ba581"
+   }
+  },
+  "ac09a8":{
+   "text":"Para before the block.\n\n> [!NOTE]\n> First alert.\n\n> [!WARNING]\n> Second alert, right after.\n\nBetween.\n\n> [!FOO]\n> No such alert.\n\n> [!note]\n> Small letters.\n\n> [!TIP] Text on the mark's line.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/0_0000000000_0000000000000000000000000000000/edit?usp=drivesdk\n",
+   "odd":[]
+  },
+  "aeca52":{
+   "doc_id":"$153388",
+   "link":"$fba887",
+   "version":"VERSION",
+   "snapshot":"$1fe402",
+   "local":"$40c1d1",
+   "rules":1
+  },
+  "b132cb":["export",{"doc_id":"DOC"},"result","$2d88f9",1,""],
+  "b49dcf":{
+   "$content":"[~11661e ~73a9d8 ~f01395 $568b42 ~aff318 $83330e ~f01395 ~615059 ~f01395 $071646 ~aff318 $2b2813 ~aff318 $825635 ~f01395 ~0211a0]"
+  },
+  "bef8da":{
+   "$meta":"$0e8225",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395","$568b42","~aff318","$83330e","~f01395","~615059","~f01395","$071646","~aff318","$2b2813","~aff318","$825635","~f01395","~0211a0","~0b5ac0","~8f8c34","~0b5ac0","~460fe6","~9a6ecb",{"startIndex":0,"endIndex":98,"paragraph":{"elements":[{"startIndex":0,"endIndex":98,"textRun":{"content":"https://docs.google.com/document/d/0_0000000000_0000000000000000000000000000000/edit?usp=drivesdk\n","textStyle":{}}}],"paragraphStyle":"~16c851","bullet":"~916774"}}]
+   },
+   "lists":"~87e439"
+  },
+  "c13e7d":{
+   "text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -2,7 +2,7 @@\n \n > [!NOTE]\n > First alert.\n-\n+>\n > [!WARNING]\n > Second alert, right after.\n \n@@ -10,10 +10,10 @@\n \n > [!FOO]\n > No such alert.\n-\n+>\n > [!note]\n > Small letters.\n-\n+>\n > [!TIP] Text on the mark's line.\n \n Para after the block.\n\n",
+   "odd":["trailing spaces on lines (count): 5 (1), 12 (1), 14 (1), 24 (1)"]
+  },
+  "e75832":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$1fe402",
+   "local":"$40c1d1",
+   "rules":1
+  },
+  "ed093b":{
+   "name":"md2gdoc roundtrip tool",
+   "markdown":{
+    "text":"Para before the block.\n\n> [!NOTE]  \n> First alert.\n\n> [!WARNING]  \n> Second alert, right after.\n\nBetween.\n\n> [!FOO]  \n> No such alert.\n\n> [!note]  \n> Small letters.\n\n> [!TIP] Text on the mark's line.\n\nPara after the block.\n",
+    "odd":["trailing spaces on lines (count): 3 (2), 6 (2), 11 (2), 14 (2)"]
+   },
+   "folder":null
+  },
+  "fba887":"https://docs.google.com/document/d/0_0000000000_0000000000000000000000000000000/edit?usp=drivesdk",
+  "fbf414":{
+   "text":"Para before the block.\n\n> \\[\\!NOTE\\]  \n> First alert.  \n>   \n> \\[\\!WARNING\\]  \n> Second alert, right after.\n\nBetween.\n\n> \\[\\!FOO\\]  \n> No such alert.  \n>   \n> \\[\\!note\\]  \n> Small letters.  \n>   \n> \\[\\!TIP\\] Text on the mark's line.\n\nPara after the block.",
+   "odd":[
+    "trailing spaces on lines (count): 3 (2), 4 (2), 5 (3), 6 (2), 11 (2), 12 (2), 13 (3), 14 (2), 15 (2), 16 (3)",
+    "no newline at the end"
+   ]
+  }
+ }
+}

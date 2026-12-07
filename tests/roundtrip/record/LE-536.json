@@ -1,0 +1,394 @@
+{
+ "format":2,
+ "id":"LE-536",
+ "feature":"line endings",
+ "title":"$1b1e2d",
+ "tier":"CORE",
+ "covers":"$1b1e2d",
+ "input":"$02d1e5",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"efe759e11be9e5b949b3550fc54f02d6dab0268adb64e1c4835eedf330c58893",
+  "runs":[
+   {"started":"2026-12-06T13:36:26Z","finished":"2026-12-06T13:37:07Z"},
+   {"started":"2026-12-06T13:37:07Z","finished":"2026-12-06T13:37:48Z"}
+  ],
+  "digest":"6f11fe2977447484ebd6b38407c098f1d5218045d3855f81f9c90334ecd5f28b",
+  "agreement":"~6c186c",
+  "observed":{
+   "route":"files.update",
+   "edits":{
+    "D01":{"edit":"$66f590","before_equals_import":true,"used":"~c5b82b","requests":"~d462b9","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\nCHANGED line with CRLF. Beta line with LF.\n\n- Item with CRLF  \n- Item with LF\n\nPara after the block.","odd":"~e69977"},"documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":43,"paragraph":{"elements":[{"startIndex":0,"endIndex":43,"textRun":{"content":"$0fe0a6","textStyle":{}}}],"paragraphStyle":"~09c686"}},"~f01395","$bf6591","$5ca788","~f01395","~0211a0"]},"lists":"~b02cdd"}},"landed":{"at":2,"before":"$954677","after":["$0fe0a6"],"text_is_the_request_applied":true,"rest_equals_before":true}},
+    "D03":{"edit":"$20abe4","before_equals_import":true,"used":{"place":0,"needle":"Alpha","start":65,"end":65,"scope":"line_end","index":65},"requests":"~a2fcac","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\nAlpha line with CRLF. Beta line with LF.  \nADDEDLINE\n\n- Item with CRLF  \n- Item with LF\n\nPara after the block.","odd":"~d071eb"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 $488c6f ~39e50d ~f01395 $bf6591 $5ca788 ~f01395 ~0211a0]"},"lists":"~b02cdd"}},"landed":{"at":2,"before":"$954677","after":["$fb7530","ADDEDLINE\n"],"text_is_the_request_applied":true,"rest_equals_before":true}},
+    "D05":{"edit":"$0ae29a","before_equals_import":true,"used":{"place":0,"needle":"Alpha","start":25,"end":66,"scope":"line"},"requests":"~b318f5","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n- Item with CRLF  \n- Item with LF\n\nPara after the block.","odd":"~d897e8"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~f01395 $bf6591 $5ca788 ~f01395 ~0211a0]"},"lists":"~b02cdd"}},"landed":{"at":2,"before":"$954677","after":[],"text_is_the_request_applied":true,"rest_equals_before":true}},
+    "D10":{"edit":"$88c8d8","before_equals_import":true,"used":"~c5b82b","requests":"~c60ff5","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n**Alpha** line with CRLF. Beta line with LF.\n\n- Item with CRLF  \n- Item with LF\n\nPara after the block.","odd":"~e69977"},"documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":41,"paragraph":{"elements":["~c0c42a",{"startIndex":5,"endIndex":41,"textRun":{"content":" line with CRLF. Beta line with LF.\n","textStyle":{}}}],"paragraphStyle":"~09c686"}},"~f01395","$bf6591","$5ca788","~f01395","~0211a0"]},"lists":"~b02cdd"}},"landed":{"at":2,"before":"$954677","after":"$954677","text_is_the_request_applied":true,"rest_equals_before":true}}
+   },
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\nAlpha line with CRLF. Beta line with LF.\n\n- Item with CRLF  \n- Item with LF\n\nPara after the block.","odd":"~e69977"},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 $488c6f ~f01395 $bf6591 $5ca788 ~f01395 ~0211a0]"},"lists":"~b02cdd"},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"9d7b88ddbe6f71c31b663d8cf4d778515c65aec9af53e17c20af355ea31d3bbf",
+  "runs":[
+   {"started":"2026-12-06T13:38:07Z","finished":"2026-12-06T13:39:48Z"},
+   {"started":"2026-12-06T13:39:48Z","finished":"2026-12-06T13:41:30Z"}
+  ],
+  "digest":"5edbd12fe306ded89d8d6880449bb108abf88ebb94db1c45e355c7bea2a8c180",
+  "agreement":"~89b5c1",
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":{"text":"","odd":[]},"route":["files.create"],"$calls":[["create","$6b675b","result","~b65518",1,""],"$bf43fc","~b564fb"]},
+    "file_after":"$02d1e5",
+    "state":"$62fa04",
+    "export_after":"$acffd2",
+    "documents.get":"$c0ada2",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~029d84",
+    "before_equals_init":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":["$b01f96","$bf43fc","~b564fb"]},
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$02d1e5",
+    "state_after":"$62fa04",
+    "export_after":"$acffd2",
+    "documents.get":"$c0ada2",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{
+    "D01":{"_start":"~029d84","before_equals_init":true,"edit":"$66f590","used":"~c5b82b","requests":"~d462b9","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$33d076","documents.get_after_edit":"$5dad97","landed":{"at":2,"before":"$62a316","after":["$5f5218"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$97ee77"},"file_after":{"text":"Para before the block.\r\n\r\nCHANGED line with CRLF.\r\nBeta line with LF.\r\n\r\n- Item with CRLF\r\n- Item with LF\r\n\r\nPara after the block.\r\n","odd":"~0eaa0d"},"state_after":"$789ba4","export_after":"$33d076","documents.get":"$30bc47","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$97ee77"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D03":{"_start":"~029d84","before_equals_init":true,"edit":"$20abe4","used":"~32c4ee","requests":"~a48eca","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$379a1f","documents.get_after_edit":"$a0614f","landed":{"at":2,"before":"$62a316","after":["Alpha line with CRLF.\n","$a278ae"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$709bdb"},"file_after":{"text":"Para before the block.\r\n\r\nAlpha line with CRLF.\r\nADDEDLINE\r\nBeta line with LF.\r\n\r\n- Item with CRLF\r\n- Item with LF\r\n\r\nPara after the block.\r\n","odd":"~ec7a22"},"state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$b1b955","local":"$b1b955","rules":1},"export_after":"$379a1f","documents.get":"$4fdec9","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$709bdb"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D05":{"_start":"~029d84","before_equals_init":true,"edit":"$0ae29a","used":"~512ee8","requests":"~db9f10","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$03edba","documents.get_after_edit":"$78a8e9","landed":{"at":2,"before":"$62a316","after":["Beta line with LF.\n"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$e7becb"},"file_after":{"text":"Para before the block.\r\n\r\nBeta line with LF.\r\n\r\n- Item with CRLF\r\n- Item with LF\r\n\r\nPara after the block.\r\n","odd":"~1ed72a"},"state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$c29fe2","local":"$c29fe2","rules":1},"export_after":"$03edba","documents.get":"$70cb21","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$e7becb"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D10":{"_start":"~07a6e4","before_equals_init":true,"edit":"$88c8d8","used":"~c5b82b","requests":"~c60ff5","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$a9a8f8","documents.get_after_edit":"$0608aa","landed":{"at":2,"before":"$62a316","after":"$62a316","text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$e0420b"},"file_after":{"text":"Para before the block.\r\n\r\n**Alpha** line with CRLF.\r\nBeta line with LF.\r\n\r\n- Item with CRLF\r\n- Item with LF\r\n\r\nPara after the block.\r\n","odd":"~0eaa0d"},"state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$a84064","local":"$a84064","rules":1},"export_after":"$a9a8f8","documents.get":"$52cedf","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$e0420b"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true}
+   },
+   "file_edits":{
+    "F01":{"_start":"~029d84","before_equals_init":true,"edit":{"id":"F01","kind":"change a word","target":"text","op":"replace","where":"Alpha","text":"CHANGED"},"file_before_sync":"$b89829","landed":{"at":2,"before":["Alpha line with CRLF.\r\n"],"after":["CHANGED line with CRLF.\r\n"]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"","odd":[]},"route":["files.update"],"$calls":["$b01f96","$bf43fc","~b564fb","$bf43fc","$b01f96","$a115ce",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nCHANGED line with CRLF.  \nBeta line with LF.\n\n- Item with CRLF\n- Item with LF\n\nPara after the block.\n","odd":"~ed0b83"}},"result","VERSION",1,""],"$5b2efe","~b564fb"],"wrote":"~84b4e7"},"file_after":"$b89829","state_after":"$789ba4","export_after":"$33d076","documents.get":"$6f4fe0","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$6f4fe0"},1,""],"$5b2efe","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F03":{"_start":"~029d84","before_equals_init":true,"edit":{"id":"F03","kind":"add a line after a text line","target":"text","op":"insert_line_after","where":"Alpha","text":"ADDEDLINE = 9"},"file_before_sync":"$836312","landed":"~938e93","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,7 +1,7 @@\n Para before the block.\n \n Alpha line with CRLF.\n-ADDEDLINE = 9\n+ADDEDLINE \\= 9\n Beta line with LF.\n \n - Item with CRLF\n\n","odd":"~6ca051"},"route":["files.update"],"$calls":["$b01f96","$bf43fc","~b564fb","$bf43fc","$b01f96","$a115ce",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nAlpha line with CRLF.  \nADDEDLINE = 9  \nBeta line with LF.\n\n- Item with CRLF\n- Item with LF\n\nPara after the block.\n","odd":"~a465bd"}},"result","VERSION",1,""],"$a7363f","~b564fb"],"wrote":"~84b4e7"},"file_after":"$836312","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\nAlpha line with CRLF.\nADDEDLINE \\= 9\nBeta line with LF.\n\n- Item with CRLF\n- Item with LF\n\nPara after the block.\n","odd":[]},"local":{"text":"Para before the block.\n\nAlpha line with CRLF.\nADDEDLINE = 9\nBeta line with LF.\n\n- Item with CRLF\n- Item with LF\n\nPara after the block.\n","odd":[]},"rules":1},"export_after":"$be5dfa","documents.get":"$c70d5c","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$c70d5c"},1,""],"$a7363f","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true}
+   }
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"730c7916e9e274aaa3a72792d50c228b5253900b23bb72499591ea111f2b7497",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"$9cdcf6",
+    "started":"2026-12-06T13:41:30Z",
+    "finished":"2026-12-06T13:41:44Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":{"text":"created https://docs.google.com/document/d/00000000000000000000000000000000000-_0000000/edit?usp=drivesdk\n","odd":[]},"stderr":{"text":"","odd":[]},"route":"~45ccde","$calls":[["create","$6b675b","result",{"doc_id":"$9cdcf6","link":"$4a1d97","version":"VERSION"},1,"~e9eb3e"],"$bf43fc",["get_doc","~06e8ff","result",{"documents.get":{"$meta":"$4f5a22","body":"$4b02a7","lists":"~b02cdd"}},1,""],["get_doc","~2c2141","result",{"documents.get":{"$meta":{"revisionId":"REVISION_ID","suggestionsViewMode":"SUGGESTIONS_INLINE","documentId":"$9cdcf6","commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","dropped_styles_sha256":"~3ad509"},"tabs":"$7fabd1"}},1,""],["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nAlpha line with CRLF.  \nBeta line with LF.\n\n- Item with CRLF\n- Item with LF\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000000000000-_0000000/edit?usp=drivesdk\n","odd":"~ed0b83"}},"result","VERSION",1,""],"$c167f3","~b564fb"]},"file_after":"$88a1eb","state":"$721b38","export_after":"$efe970","documents.get":{"$meta":"$4f5a22","body":{"$content":["~11661e","~73a9d8","~f01395","$3a0784","~f01395","$ad6442","$f62653","~f01395","~0211a0","~f01395","~8f8c34","~f01395","~f241f8","~439629",{"startIndex":0,"endIndex":98,"paragraph":{"elements":"$4ee414","paragraphStyle":"~16c851","bullet":"~2bbcda"}}]},"lists":"~ae5430"},"_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$d73e0e"},1,""],"$c167f3","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$88a1eb","state_after":"$721b38","export_after":"$efe970","documents.get":"$d73e0e","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~45ccde"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"~281919",
+    "started":"2026-12-06T13:41:44Z",
+    "finished":"2026-12-06T13:41:58Z",
+    "observed":"~5f85db"
+   }
+  ],
+  "differ":false,
+  "differences":[],
+  "runs_again":{},
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "02d1e5":{
+   "text":"Para before the block.\n\nAlpha line with CRLF.\r\nBeta line with LF.\n\r\n- Item with CRLF\r\n- Item with LF\n\nPara after the block.\n",
+   "odd":["CR: 3 on lines 3, 5, 6"]
+  },
+  "03edba":{
+   "text":"Para before the block.\n\nBeta line with LF.\n\n- Item with CRLF  \n- Item with LF\n\nPara after the block.",
+   "odd":"~e69977"
+  },
+  "0608aa":{"documents.get":"$52cedf"},
+  "0ae29a":{
+   "id":"D05",
+   "kind":"~c896f2",
+   "target":"text",
+   "op":"delete",
+   "where":"Alpha",
+   "scope":"line",
+   "check":{"absent":"Alpha"}
+  },
+  "0fe0a6":"CHANGED line with CRLF. Beta line with LF.\n",
+  "1b1e2d":"LF and CRLF line ends mixed in one file",
+  "20abe4":{
+   "id":"D03",
+   "kind":"~c78a0a",
+   "target":"text",
+   "op":"insert",
+   "where":"Alpha",
+   "scope":"line_end",
+   "by":"paragraph break",
+   "side":"after",
+   "text":"\nADDEDLINE",
+   "check":{"present":"ADDEDLINE"}
+  },
+  "30bc47":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~73a9d8 ~f01395 $d742e7 ~f01395 $bf6591 $5ca788 ~f01395 ~0211a0]"},
+   "lists":"~b02cdd"
+  },
+  "33d076":{
+   "text":"Para before the block.\n\nCHANGED line with CRLF.  \nBeta line with LF.\n\n- Item with CRLF  \n- Item with LF\n\nPara after the block.",
+   "odd":"~d071eb"
+  },
+  "379a1f":{
+   "text":"Para before the block.\n\nAlpha line with CRLF.  \nADDEDLINE  \nBeta line with LF.\n\n- Item with CRLF  \n- Item with LF\n\nPara after the block.",
+   "odd":"~15a62a"
+  },
+  "3a0784":{
+   "startIndex":0,
+   "endIndex":41,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":41,"textRun":{"content":"$4323d0","textStyle":{}}}],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "4323d0":"Alpha line with CRLF.\u000bBeta line with LF.\n",
+  "488c6f":{
+   "startIndex":0,
+   "endIndex":41,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":41,"textRun":{"content":"$fb7530","textStyle":{}}}],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "4a1d97":"https://docs.google.com/document/d/00000000000000000000000000000000000-_0000000/edit?usp=drivesdk",
+  "4b02a7":{"$content":"[~11661e ~73a9d8 ~f01395 $3a0784 ~f01395 $bf6591 $5ca788 ~f01395 ~0211a0]"},
+  "4ee414":[
+   {
+    "startIndex":0,
+    "endIndex":97,
+    "textRun":{"content":"$4a1d97","textStyle":{"underline":true,"foregroundColor":"~9bba45","link":{"url":"$4a1d97"}}}
+   },
+   "~a9b353"
+  ],
+  "4f5a22":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$9cdcf6",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"~3ad509"
+  },
+  "4fdec9":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":22,"paragraph":{"elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Alpha line with CRLF.\n","textStyle":{}}}],"paragraphStyle":"~09c686"}},{"startIndex":0,"endIndex":29,"paragraph":{"elements":[{"startIndex":0,"endIndex":29,"textRun":{"content":"$a278ae","textStyle":{}}}],"paragraphStyle":"~09c686"}},"~f01395","$bf6591","$5ca788","~f01395","~0211a0"]
+   },
+   "lists":"~b02cdd"
+  },
+  "52cedf":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":41,"paragraph":{"elements":["~c0c42a",{"startIndex":5,"endIndex":41,"textRun":{"content":" line with CRLF.\u000bBeta line with LF.\n","textStyle":{}}}],"paragraphStyle":"~09c686"}},"~f01395","$bf6591","$5ca788","~f01395","~0211a0"]
+   },
+   "lists":"~b02cdd"
+  },
+  "580cb2":[{"startIndex":0,"endIndex":13,"textRun":{"content":"Item with LF\n","textStyle":{}}}],
+  "5b2efe":["export",{"doc_id":"DOC"},"result","$33d076",1,""],
+  "5ca788":{
+   "startIndex":0,
+   "endIndex":13,
+   "paragraph":{"elements":"$580cb2","paragraphStyle":"~16c851","bullet":"~e55afa"}
+  },
+  "5dad97":{"documents.get":"$30bc47"},
+  "5f5218":"CHANGED line with CRLF.\u000bBeta line with LF.\n",
+  "62a316":["$4323d0"],
+  "62fa04":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$b5c9a0",
+   "local":"$b5c9a0",
+   "rules":1
+  },
+  "66f590":{
+   "id":"D01",
+   "kind":"change a word",
+   "target":"text",
+   "op":"replace",
+   "where":"Alpha",
+   "text":"CHANGED",
+   "check":{"present":"CHANGED"}
+  },
+  "6b675b":{
+   "name":"md2gdoc roundtrip tool",
+   "markdown":{
+    "text":"Para before the block.\n\nAlpha line with CRLF.  \nBeta line with LF.\n\n- Item with CRLF\n- Item with LF\n\nPara after the block.\n",
+    "odd":"~ed0b83"
+   },
+   "folder":null
+  },
+  "6f4fe0":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~73a9d8 ~f01395 $d742e7 ~f01395 $ad6442 $f62653 ~f01395 ~0211a0]"},
+   "lists":"~d858e9"
+  },
+  "709bdb":[
+   ["get_doc","~06e8ff","result","$a0614f",1,""],
+   ["export",{"doc_id":"DOC"},"result","$379a1f",1,""],
+   "~b564fb"
+  ],
+  "70cb21":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":19,"paragraph":{"elements":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Beta line with LF.\n","textStyle":{}}}],"paragraphStyle":"~09c686"}},"~f01395","$bf6591","$5ca788","~f01395","~0211a0"]
+   },
+   "lists":"~b02cdd"
+  },
+  "721b38":{
+   "doc_id":"$9cdcf6",
+   "link":"$4a1d97",
+   "version":"VERSION",
+   "snapshot":"$b5c9a0",
+   "local":"$b5c9a0",
+   "rules":1
+  },
+  "789ba4":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$fe6461",
+   "local":"$fe6461",
+   "rules":1
+  },
+  "78a8e9":{"documents.get":"$70cb21"},
+  "7fabd1":[{"tabProperties":"~4ebe8e","documentTab":{"body":"$4b02a7","lists":"~b02cdd"}}],
+  "836312":{
+   "text":"Para before the block.\n\nAlpha line with CRLF.\r\nADDEDLINE = 9\nBeta line with LF.\n\r\n- Item with CRLF\r\n- Item with LF\n\nPara after the block.\n",
+   "odd":["CR: 3 on lines 3, 6, 7"]
+  },
+  "88a1eb":{
+   "text":"Para before the block.\r\n\r\nAlpha line with CRLF.\r\nBeta line with LF.\r\n\r\n- Item with CRLF\r\n- Item with LF\r\n\r\nPara after the block.\r\n\r\nRead-only Footer For Sync\r\n\r\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\r\n* `case.md`\r\n* https://docs.google.com/document/d/00000000000000000000000000000000000-_0000000/edit?usp=drivesdk\r\n",
+   "odd":"~e45d6d"
+  },
+  "88c8d8":{"id":"D10","kind":"a formatting change: bold","target":"text","op":"bold","where":"Alpha"},
+  "954677":["$fb7530"],
+  "97ee77":[["get_doc","~06e8ff","result","$5dad97",1,""],"$5b2efe","~b564fb"],
+  "9cdcf6":"00000000000000000000000000000000000-_0000000",
+  "a0614f":{"documents.get":"$4fdec9"},
+  "a115ce":["get_doc","~2c2141","result",{"documents.get":{"$meta":"~9658de","tabs":"$7fabd1"}},1,""],
+  "a278ae":"ADDEDLINE\u000bBeta line with LF.\n",
+  "a7363f":["export",{"doc_id":"DOC"},"result","$be5dfa",1,""],
+  "a84064":{
+   "text":"Para before the block.\n\n**Alpha** line with CRLF.\nBeta line with LF.\n\n- Item with CRLF\n- Item with LF\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "a9a8f8":{
+   "text":"Para before the block.\n\n**Alpha** line with CRLF.  \nBeta line with LF.\n\n- Item with CRLF  \n- Item with LF\n\nPara after the block.",
+   "odd":"~d071eb"
+  },
+  "acffd2":{
+   "text":"Para before the block.\n\nAlpha line with CRLF.  \nBeta line with LF.\n\n- Item with CRLF  \n- Item with LF\n\nPara after the block.",
+   "odd":"~d071eb"
+  },
+  "ad6442":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$bce64d","paragraphStyle":"~16c851","bullet":"~a3737f"}
+  },
+  "b01f96":["get_doc","~06e8ff","result",{"documents.get":"$c0ada2"},1,""],
+  "b1b955":{
+   "text":"Para before the block.\n\nAlpha line with CRLF.\nADDEDLINE\nBeta line with LF.\n\n- Item with CRLF\n- Item with LF\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "b5c9a0":{
+   "text":"Para before the block.\n\nAlpha line with CRLF.\nBeta line with LF.\n\n- Item with CRLF\n- Item with LF\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "b89829":{
+   "text":"Para before the block.\n\nCHANGED line with CRLF.\r\nBeta line with LF.\n\r\n- Item with CRLF\r\n- Item with LF\n\nPara after the block.\n",
+   "odd":["CR: 3 on lines 3, 5, 6"]
+  },
+  "bce64d":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Item with CRLF\n","textStyle":{}}}],
+  "be5dfa":{
+   "text":"Para before the block.\n\nAlpha line with CRLF.  \nADDEDLINE \\= 9  \nBeta line with LF.\n\n- Item with CRLF  \n- Item with LF\n\nPara after the block.",
+   "odd":"~15a62a"
+  },
+  "bf43fc":["export",{"doc_id":"DOC"},"result","$acffd2",1,""],
+  "bf6591":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$bce64d","paragraphStyle":"~16c851","bullet":"~e55afa"}
+  },
+  "c0ada2":{"$meta":"~51ab57","body":"$4b02a7","lists":"~b02cdd"},
+  "c167f3":["export",{"doc_id":"DOC"},"result","$efe970",1,""],
+  "c29fe2":{
+   "text":"Para before the block.\n\nBeta line with LF.\n\n- Item with CRLF\n- Item with LF\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "c70d5c":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":55,"paragraph":{"elements":[{"startIndex":0,"endIndex":55,"textRun":{"content":"Alpha line with CRLF.\u000bADDEDLINE = 9\u000bBeta line with LF.\n","textStyle":{}}}],"paragraphStyle":"~09c686"}},"~f01395","$ad6442","$f62653","~f01395","~0211a0"]
+   },
+   "lists":"~d858e9"
+  },
+  "d73e0e":{
+   "$meta":"$4f5a22",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395","$3a0784","~f01395","$bf6591","$5ca788","~f01395","~0211a0","~f01395","~8f8c34","~f01395","~ac057c","~0ac961",{"startIndex":0,"endIndex":98,"paragraph":{"elements":"$4ee414","paragraphStyle":"~16c851","bullet":"~a3737f"}}]
+   },
+   "lists":"~59d65e"
+  },
+  "d742e7":{
+   "startIndex":0,
+   "endIndex":43,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":43,"textRun":{"content":"$5f5218","textStyle":{}}}],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "e0420b":[
+   ["get_doc","~06e8ff","result","$0608aa",1,""],
+   ["export",{"doc_id":"DOC"},"result","$a9a8f8",1,""],
+   "~b564fb"
+  ],
+  "e7becb":[
+   ["get_doc","~06e8ff","result","$78a8e9",1,""],
+   ["export",{"doc_id":"DOC"},"result","$03edba",1,""],
+   "~b564fb"
+  ],
+  "efe970":{
+   "text":"Para before the block.\n\nAlpha line with CRLF.  \nBeta line with LF.\n\n- Item with CRLF  \n- Item with LF\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* [https\\://docs.google.com/document/d/00000000000000000000000000000000000-\\_0000000/edit?usp=drivesdk](https://docs.google.com/document/d/00000000000000000000000000000000000-_0000000/edit?usp=drivesdk)",
+   "odd":"~76a70c"
+  },
+  "f62653":{
+   "startIndex":0,
+   "endIndex":13,
+   "paragraph":{"elements":"$580cb2","paragraphStyle":"~16c851","bullet":"~a3737f"}
+  },
+  "fb7530":"Alpha line with CRLF. Beta line with LF.\n",
+  "fe6461":{
+   "text":"Para before the block.\n\nCHANGED line with CRLF.\nBeta line with LF.\n\n- Item with CRLF\n- Item with LF\n\nPara after the block.\n",
+   "odd":[]
+  }
+ }
+}

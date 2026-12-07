@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-183",
+ "feature":"code block",
+ "title":"the language `shell`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```shell\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"644f17dcb867403333ed242d48d6b9fac871bf12d1f1844813658865f744f7fb",
+  "runs":[
+   {"started":"2026-12-06T05:42:24Z","finished":"2026-12-06T05:42:34Z"},
+   {"started":"2026-12-06T05:42:34Z","finished":"2026-12-06T05:42:44Z"}
+  ],
+  "digest":"~2ebf7a",
+  "agreement":"~11c501",
+  "observed":"~a68af5"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-214",
+ "feature":"code block",
+ "title":"an info string with a backslash, an entity and a tag",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```py\\thon &amp; <b>\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"f5333370d43bd25fe68be40d07a7403fe2da1dde0061a9eeca1da6e4c07142a0",
+  "runs":[
+   {"started":"2026-12-06T05:45:28Z","finished":"2026-12-06T05:45:38Z"},
+   {"started":"2026-12-06T05:45:38Z","finished":"2026-12-06T05:45:48Z"}
+  ],
+  "digest":"~b1e954",
+  "agreement":"~11c501",
+  "observed":"~d8a81c"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

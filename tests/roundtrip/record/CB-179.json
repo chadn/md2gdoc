@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-179",
+ "feature":"code block",
+ "title":"the language `kotlin`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```kotlin\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"df064c672cb26b8f3a99b97549fde6579a2b5f14fee3e3b6e75a8f23aad2beda",
+  "runs":[
+   {"started":"2026-12-06T05:42:01Z","finished":"2026-12-06T05:42:11Z"},
+   {"started":"2026-12-06T05:42:11Z","finished":"2026-12-06T05:42:20Z"}
+  ],
+  "digest":"09a08cb328e9a1c446dd5cc380cff1209a30418f41fbe9809c040817254cc4a2",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\n```kotlin\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":"~813299",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

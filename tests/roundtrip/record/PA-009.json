@@ -1,0 +1,272 @@
+{
+ "format":2,
+ "id":"PA-009",
+ "feature":"paragraph",
+ "title":"$eb754c",
+ "tier":"IMPORT",
+ "covers":"$eb754c",
+ "input":"$85da45",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"36333d0bff09ef11dd2ea240ad577902e098e4396444ac995dd3f65097092d5f",
+  "runs":[
+   {"started":"2026-12-06T07:34:21Z","finished":"2026-12-06T07:34:31Z"},
+   {"started":"2026-12-06T07:34:31Z","finished":"2026-12-06T07:34:40Z"}
+  ],
+  "digest":"1af9ddcb5c5f83d132216e984333909b405027c92ccef6152f6ce6b570141d23",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":"$26aa5a",
+    "documents.get":"$365334",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"e290bf5372b2719f6c730a37e3d73a7520bd096e40fb8c0d7fb22cbd7911cde8",
+  "runs":[
+   {"started":"2026-12-06T07:34:58Z","finished":"2026-12-06T07:35:04Z"},
+   {"started":"2026-12-06T07:35:04Z","finished":"2026-12-06T07:35:11Z"}
+  ],
+  "digest":"877ab26c5489dec77ab8d4484480a29450a9def1aaa5ee189e16b737c0879cc3",
+  "agreement":"~58ea04",
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":"$993f78","route":["files.create"],"$calls":[["create","$6a09b9","result","~b65518",1,""],"$a31545","~b564fb"]},
+    "file_after":"$85da45",
+    "state":"$a6ea82",
+    "export_after":"$26aa5a",
+    "documents.get":"$365334",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~07a6e4",
+    "before_equals_init":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":["$c3b543","$a31545","~b564fb"]},
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$85da45",
+    "state_after":"$a6ea82",
+    "export_after":"$26aa5a",
+    "documents.get":"$365334",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{},
+   "file_edits":{}
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"0389aa251d9c896da3f734e9fee98a84200ee3a37d8b207b6945b962cfc0c16f",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"$efff9a",
+    "started":"2026-12-06T07:35:11Z",
+    "finished":"2026-12-06T07:36:01Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":{"text":"created https://docs.google.com/document/d/0000000000000000-00000000-_00000000000000000/edit?usp=drivesdk\n","odd":[]},"stderr":"$993f78","route":"~45ccde","$calls":[["create","$6a09b9","result",{"doc_id":"$efff9a","link":"$5ba21b","version":"VERSION"},1,"~e9eb3e"],"$a31545",["get_doc","~06e8ff","result",{"documents.get":{"$meta":"$6983d3","body":"$5918ed"}},1,""],["get_doc","~2c2141","result",{"documents.get":{"$meta":{"revisionId":"REVISION_ID","suggestionsViewMode":"SUGGESTIONS_INLINE","documentId":"$efff9a","commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","dropped_styles_sha256":"~3ad509"},"tabs":[{"tabProperties":"~4ebe8e","documentTab":{"body":"$5918ed"}}]}},1,""],["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nA paragraph that ends in three spaces.\n\nA paragraph that ends in a hard break.\n\nA paragraph that ends in a backslash.\\\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/0000000000000000-00000000-_00000000000000000/edit?usp=drivesdk\n","odd":[]}},"result","VERSION",1,""],"$6fe89f","~b564fb"]},"file_after":"$cf8596","state":"$7efe22","export_after":"$b74f24","documents.get":"$8e5774","_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$8e5774"},1,""],"$6fe89f","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$cf8596","state_after":"$7efe22","export_after":"$b74f24","documents.get":"$8e5774","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~45ccde"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"~281919",
+    "started":"2026-12-06T07:35:25Z",
+    "finished":"2026-12-06T07:36:01Z",
+    "observed":{"route":"~5f85db","init":{"command":{"argv":"~5f85db","exit":0,"stdout":"~5f85db","stderr":"~5f85db","route":"~4f83de","$calls":[["create","$6a09b9","result","~b65518",1,"~e9eb3e"],"$a31545","$c3b543",["batch_update",{"doc_id":"DOC","requests":[{"insertText":{"location":{"index":166},"text":"~03e6e5"}},{"updateTextStyle":{"range":{"startIndex":167,"endIndex":264},"textStyle":{},"fields":"~86bdf5"}},{"createParagraphBullets":{"range":{"startIndex":167,"endIndex":265},"bulletPreset":"BULLET_DISC_CIRCLE_SQUARE"}},{"insertText":{"location":{"index":166},"text":"\ncase.md"}},{"updateTextStyle":{"range":"$c64222","textStyle":{},"fields":"~86bdf5"}},{"updateTextStyle":{"range":"$c64222","textStyle":"~eb57c0","fields":"weightedFontFamily"}},{"createParagraphBullets":{"range":{"startIndex":167,"endIndex":175},"bulletPreset":"BULLET_DISC_CIRCLE_SQUARE"}},{"insertText":{"location":{"index":166},"text":"~74a591"}},{"updateTextStyle":{"range":{"startIndex":167,"endIndex":215},"textStyle":{},"fields":"~86bdf5"}},{"createParagraphBullets":{"range":{"startIndex":167,"endIndex":216},"bulletPreset":"BULLET_DISC_CIRCLE_SQUARE"}},"$a3e80e",{"insertText":{"location":{"index":166},"text":"\nRead-only Footer For Sync"}},{"updateTextStyle":{"range":{"startIndex":167,"endIndex":192},"textStyle":{},"fields":"~86bdf5"}},"$a3e80e"],"revision_id":"REVISION_ID"},"result","~e6c2ac",1,""],["export",{"doc_id":"DOC"},"result",{"text":"$371094","odd":"~4f17a4"},1,""],"~b564fb"]},"file_after":"~5f85db","state":"~5f85db","export_after":"$50ff04","documents.get":"$4ac2bf","_settle":"~5f85db","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~5f85db","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~5f85db","stderr":{"text":"","odd":[]},"route":[],"traffic":[{"call":"get_doc","args":"~5f85db","result":{"documents.get":"$4ac2bf"},"_tries":1},{"call":"export","args":{"doc_id":"DOC"},"result":"$50ff04","_tries":1},"~5f85db"]},"reports_in_sync":true,"file_changed":false,"file_after":"~5f85db","state_after":"~5f85db","export_after":"$50ff04","documents.get":"$4ac2bf","_settle":"~5f85db","tool_reads_equal_settled":true,"route":"~4f83de"},"doc_edits":{},"file_edits":{}}
+   }
+  ],
+  "differ":true,
+  "differences":[
+   "~7fee9f",
+   "~9ee36e",
+   "~21db84",
+   "~3c457d",
+   "~4e515c",
+   "~d392c5",
+   "~62521c",
+   "~0cfe34",
+   "~f8b90f",
+   "~7147fa",
+   "~d3c1bc",
+   "~138c28",
+   "~607f37",
+   "~ca0b56",
+   "/init/command/traffic[4]/result: 'VERSION' then {'text': 'Para before the block.\\n\\nA paragraph that ends in three spaces.\\n\\nA paragraph that ends in a hard break.\\n\\nA paragraph that ends in a backslash.\\\\\\\\\\n\\nPara after the block.\\n\\nRead-only Footer For Sync\\n\\n* md2gdoc sync last change: 0000-",
+   "~7255d3",
+   "/init/command/traffic[5]/result: {'text': 'Para before the block.\\n\\nA paragraph that ends in three spaces.\\n\\nA paragraph that ends in a hard break.\\n\\nA paragraph that ends in a backslash.\\\\\\\\\\n\\nPara after the block.\\n\\nRead-only Footer For Sync\\n\\n* md2gdoc sync last change: 0000-00-00 00:00am Z",
+   "/init/export_after/text: differs from character 264 (lengths 381 and 321): '[https\\\\://docs.google.com/document/d/DOC' then 'https\\\\://docs.google.com/document/d/DOC/'",
+   "/init/documents.get/body/content[10]/paragraph/paragraphStyle/spaceAbove: only in the first",
+   "/init/documents.get/body/content[10]/paragraph/paragraphStyle/spaceBelow: only in the first",
+   "/init/documents.get/body/content[10]/paragraph/paragraphStyle/indentFirstLine: only in the first",
+   "/init/documents.get/body/content[10]/paragraph/paragraphStyle/indentStart: only in the first",
+   "/init/documents.get/body/content[12]/paragraph/paragraphStyle/spaceAbove: only in the first",
+   "/init/documents.get/body/content[12]/paragraph/paragraphStyle/spaceBelow: only in the first",
+   "/init/documents.get/body/content[12]/paragraph/paragraphStyle/indentFirstLine: only in the first",
+   "/init/documents.get/body/content[12]/paragraph/paragraphStyle/indentStart: only in the first",
+   "/init/documents.get/body/content[13]/paragraph/bullet/textStyle/underline: only in the second",
+   "/init/documents.get/body/content[14]/paragraph/elements: 2 items, then 1",
+   "/init/documents.get/body/content[14]/paragraph/elements[0]/endIndex: 251 then 252",
+   "/init/documents.get/body/content[14]/paragraph/elements[0]/textRun/content: differs from character 7 (lengths 7 and 8): '' then '\\n'",
+   "/init/documents.get/body/content[14]/paragraph/elements[0]/textRun/textStyle/foregroundColor: only in the first",
+   "/init/documents.get/body/content[14]/paragraph/bullet/listId: differs from character 5 (lengths 6 and 6): '1' then '2'",
+   "/init/documents.get/body/content[14]/paragraph/bullet/textStyle/underline: only in the second",
+   "/init/documents.get/body/content[14]/paragraph/bullet/textStyle/weightedFontFamily: only in the second",
+   "/init/documents.get/body/content[15]/paragraph/elements: 2 items, then 1",
+   "/init/documents.get/body/content[15]/paragraph/elements[0]/endIndex: 349 then 350",
+   "/init/documents.get/body/content[15]/paragraph/elements[0]/textRun/content: differs from character 56 (lengths 56 and 57): '' then '\\n'",
+   "/init/documents.get/body/content[15]/paragraph/elements[0]/textRun/textStyle/underline: only in the first",
+   "/init/documents.get/body/content[15]/paragraph/elements[0]/textRun/textStyle/foregroundColor: only in the first",
+   "/init/documents.get/body/content[15]/paragraph/elements[0]/textRun/textStyle/link: only in the first",
+   "/init/documents.get/body/content[15]/paragraph/bullet/listId: differs from character 5 (lengths 6 and 6): '1' then '3'",
+   "/init/documents.get/body/content[15]/paragraph/bullet/textStyle/underline: only in the second",
+   "~1f3329",
+   "~b8cd59",
+   "~7b47da",
+   "~a3c1f2",
+   "~b52bba",
+   "~563bd4",
+   "~93d44b",
+   "~d57cba",
+   "~31f56c",
+   "~215661",
+   "~fc51b3",
+   "~7bde1c",
+   "~028a4d",
+   "~7fc9e0",
+   "~8c5fe0",
+   "~551231",
+   "~580383",
+   "~077a34"
+  ],
+  "runs_again":"~3c0714",
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "26aa5a":{
+   "text":"Para before the block.\n\nA paragraph that ends in three spaces.\n\nA paragraph that ends in a hard break.\n\nA paragraph that ends in a backslash.\\\\\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "365334":{"$meta":"~51ab57","body":"$5918ed"},
+  "371094":"Para before the block.\n\nA paragraph that ends in three spaces.\n\nA paragraph that ends in a hard break.\n\nA paragraph that ends in a backslash.\\\\\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* https\\://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk",
+  "4ac2bf":{
+   "$meta":"~5b6eb5",
+   "body":{
+    "content":["~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db",{"startIndex":167,"endIndex":168,"paragraph":"~493a40"},"~5f85db",{"startIndex":194,"endIndex":195,"paragraph":"~493a40"},{"startIndex":195,"endIndex":244,"paragraph":"~228781"},{"startIndex":244,"endIndex":252,"paragraph":{"elements":[{"startIndex":244,"endIndex":252,"textRun":"~887ac6"}],"paragraphStyle":"~5f85db","bullet":"~106e26"}},{"startIndex":252,"endIndex":350,"paragraph":{"elements":[{"startIndex":252,"endIndex":350,"textRun":"~e0348a"}],"paragraphStyle":"~5f85db","bullet":"~916774"}}]
+   },
+   "lists":"~87e439"
+  },
+  "50ff04":{"text":"$371094","odd":"~5f85db"},
+  "5366c8":{
+   "text":"Para before the block.\n\nA paragraph that ends in three spaces.\n\n\nA paragraph that ends in a hard break.\n\nA paragraph that ends in a backslash.\\\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "5918ed":{"$content":"[~11661e ~73a9d8 ~f01395 $85ab58 ~f01395 $c36f30 ~f01395 $e61438 ~f01395 ~0211a0]"},
+  "5ba21b":"https://docs.google.com/document/d/0000000000000000-00000000-_00000000000000000/edit?usp=drivesdk",
+  "6983d3":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$efff9a",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"~3ad509"
+  },
+  "6a09b9":{"name":"md2gdoc roundtrip tool","markdown":"$5366c8","folder":null},
+  "6fe89f":["export",{"doc_id":"DOC"},"result","$b74f24",1,""],
+  "76b72f":["tab: 1 on line 5","trailing spaces on lines (count): 3 (3), 4 (3), 6 (2)"],
+  "7efe22":{
+   "doc_id":"$efff9a",
+   "link":"$5ba21b",
+   "version":"VERSION",
+   "snapshot":"$acf64a",
+   "local":"$5366c8",
+   "rules":1
+  },
+  "85ab58":{
+   "startIndex":0,
+   "endIndex":39,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":39,"textRun":{"content":"A paragraph that ends in three spaces.\n","textStyle":{}}}],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "85da45":{
+   "text":"Para before the block.\n\nA paragraph that ends in three spaces.   \n   \n\t\nA paragraph that ends in a hard break.  \n\nA paragraph that ends in a backslash.\\\n\nPara after the block.\n",
+   "odd":"$76b72f"
+  },
+  "8e5774":{
+   "$meta":"$6983d3",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395","$85ab58","~f01395","$c36f30","~f01395","$e61438","~f01395","~0211a0","~f01395","~8f8c34","~f01395","~9c6771","~ac2e95",{"startIndex":0,"endIndex":98,"paragraph":{"elements":[{"startIndex":0,"endIndex":97,"textRun":{"content":"$5ba21b","textStyle":{"underline":true,"foregroundColor":"~9bba45","link":{"url":"$5ba21b"}}}},"~a9b353"],"paragraphStyle":"~16c851","bullet":"~e55afa"}}]
+   },
+   "lists":"~8d584a"
+  },
+  "993f78":{
+   "text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,7 +1,6 @@\n Para before the block.\n \n A paragraph that ends in three spaces.\n-\n \n A paragraph that ends in a hard break.\n \n\n",
+   "odd":"~6ee224"
+  },
+  "a31545":["export",{"doc_id":"DOC"},"result","$26aa5a",1,""],
+  "a3e80e":{"insertText":{"location":{"index":166},"text":"\n"}},
+  "a6ea82":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$acf64a",
+   "local":"$5366c8",
+   "rules":1
+  },
+  "acf64a":{
+   "text":"Para before the block.\n\nA paragraph that ends in three spaces.\n\nA paragraph that ends in a hard break.\n\nA paragraph that ends in a backslash.\\\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "b74f24":{
+   "text":"Para before the block.\n\nA paragraph that ends in three spaces.\n\nA paragraph that ends in a hard break.\n\nA paragraph that ends in a backslash.\\\\\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* [https\\://docs.google.com/document/d/0000000000000000-00000000-\\_00000000000000000/edit?usp=drivesdk](https://docs.google.com/document/d/0000000000000000-00000000-_00000000000000000/edit?usp=drivesdk)",
+   "odd":"~4f17a4"
+  },
+  "c36f30":{
+   "startIndex":0,
+   "endIndex":39,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":39,"textRun":{"content":"A paragraph that ends in a hard break.\n","textStyle":{}}}],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "c3b543":["get_doc","~06e8ff","result",{"documents.get":"$365334"},1,""],
+  "c64222":{"startIndex":167,"endIndex":174},
+  "cf8596":{
+   "text":"Para before the block.\n\nA paragraph that ends in three spaces.   \n   \n\t\nA paragraph that ends in a hard break.  \n\nA paragraph that ends in a backslash.\\\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/0000000000000000-00000000-_00000000000000000/edit?usp=drivesdk\n",
+   "odd":"$76b72f"
+  },
+  "e61438":{
+   "startIndex":0,
+   "endIndex":39,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":39,"textRun":{"content":"A paragraph that ends in a backslash.\\\n","textStyle":{}}}],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "eb754c":"trailing spaces at a paragraph's end, lines of spaces between paragraphs, a hard break at a paragraph's end",
+  "efff9a":"0000000000000000-00000000-_00000000000000000"
+ }
+}

@@ -31,6 +31,8 @@ def canonical(obj) -> str:
 
 
 def _shift(node, by: int):
+    if not by:
+        return node
     if isinstance(node, dict):
         return {k: (v + by if k in ("startIndex", "endIndex") and isinstance(v, int) else _shift(v, by))
                 for k, v in node.items()}
@@ -85,36 +87,57 @@ def _to_stored(node):
     return out
 
 
-def _from_stored(node):
-    if isinstance(node, list):
-        return [_from_stored(v) for v in node]
-    if not isinstance(node, dict):
+def _from_stored(node, memo: dict | None = None):
+    """A stored value as the record has it. With `memo`, a dict, a value met again (the same object, as a file's
+    pointers give it when they are followed without copying) is turned once, and the result is that one object
+    wherever the value stands."""
+    if not isinstance(node, (dict, list)):
         return node
-    out = {}
-    for key, value in node.items():
-        if key == META:
-            out.update(value)
-        elif key == CONTENT:
-            at, content = 0, []
-            for el in value:
-                el = _shift(_from_stored(el), at)
-                content.append(el)
-                at = el["endIndex"]
-            out["content"] = content
-        elif key == CALLS:
-            out["traffic"] = [{"call": call, "args": _from_stored(args), kind: _from_stored(answer), "_tries": tries,
-                               **({"_answered_by": by} if by else {})} for call, args, kind, answer, tries, by in value]
-        else:
-            out[key] = _from_stored(value)
+    if memo is not None and id(node) in memo:
+        return memo[id(node)][1]
+    if isinstance(node, list):
+        out = [_from_stored(v, memo) for v in node]
+    else:
+        out = {}
+        for key, value in node.items():
+            if key == META:
+                out.update(value)
+            elif key == CONTENT:
+                at, content = 0, []
+                for el in value:
+                    turned = _from_stored(el, memo)
+                    if memo is None:
+                        el = _shift(turned, at)
+                    else:  # the same element at the same place is one object
+                        place = (id(turned), at)
+                        if place not in memo:
+                            memo[place] = (turned, _shift(turned, at))
+                        el = memo[place][1]
+                    content.append(el)
+                    at = el["endIndex"]
+                out["content"] = content
+            elif key == CALLS:
+                out["traffic"] = [{"call": call, "args": _from_stored(args, memo), kind: _from_stored(answer, memo),
+                                   "_tries": tries, **({"_answered_by": by} if by else {})}
+                                  for call, args, kind, answer, tries, by in value]
+            else:
+                out[key] = _from_stored(value, memo)
+    if memo is not None:
+        memo[id(node)] = (node, out)  # the value is held too, so no other takes its id
     return out
 
 
-def reshaped(node, old: str, new: str):
-    """A value with one document id's mask in place of another's, the form with `\\_` too."""
-    if isinstance(node, dict):
-        return {k: reshaped(v, old, new) for k, v in node.items()}
-    if isinstance(node, list):
-        return [reshaped(v, old, new) for v in node]
+def reshaped(node, old: str, new: str, memo: dict | None = None):
+    """A value with one document id's mask in place of another's, the form with `\\_` too. With `memo`, a value
+    met again as the same object is turned once."""
+    if isinstance(node, (dict, list)):
+        if memo is not None and id(node) in memo:
+            return memo[id(node)][1]
+        out = {k: reshaped(v, old, new, memo) for k, v in node.items()} if isinstance(node, dict) else \
+            [reshaped(v, old, new, memo) for v in node]
+        if memo is not None:
+            memo[id(node)] = (node, out)
+        return out
     if isinstance(node, str) and old != new:
         marks = ("\x00", "\x01")  # in no recorded text; so one mask's zeros are never taken for the other's
         node = node.replace(old.replace("_", "\\_"), marks[0]).replace(old, marks[1])
@@ -141,13 +164,13 @@ def _as_first(first, second):
     return second
 
 
-def _whole(first, second):
-    if second == SAME:
-        return copy.deepcopy(first)
+def _whole(first, second, share: bool = False):
+    if isinstance(second, str) and second == SAME:
+        return first if share else copy.deepcopy(first)
     if isinstance(first, dict) and isinstance(second, dict):
-        return {k: (_whole(first[k], v) if k in first else v) for k, v in second.items()}
+        return {k: (_whole(first[k], v, share) if k in first else v) for k, v in second.items()}
     if isinstance(first, list) and isinstance(second, list) and len(first) == len(second):
-        return [_whole(x, y) for x, y in zip(first, second)]
+        return [_whole(x, y, share) for x, y in zip(first, second)]
     return second
 
 
@@ -165,11 +188,11 @@ def _second_run_by_shape(rec: dict) -> dict:
     return {**rec, "tool_footer": {**rec["tool_footer"], "runs": [first, kept]}}
 
 
-def _second_run_whole(rec: dict) -> dict:
+def _second_run_whole(rec: dict, share: bool = False) -> dict:
     runs = _footer_runs(rec)
     if runs and "observed" in runs[0] and "observed" in runs[1]:
-        as_second = reshaped(runs[0]["observed"], runs[0]["id_shape"], runs[1]["id_shape"])
-        runs[1]["observed"] = _whole(as_second, runs[1]["observed"])
+        as_second = reshaped(runs[0]["observed"], runs[0]["id_shape"], runs[1]["id_shape"], {} if share else None)
+        runs[1]["observed"] = _whole(as_second, runs[1]["observed"], share)
     return rec
 
 
@@ -319,15 +342,17 @@ def _copy(node):
     return node
 
 
-def _from_packed(node, shared: dict | None, own: dict | None = None, done: dict | None = None):
-    """A packed value with every pointer followed, still in the stored form."""
+def _from_packed(node, shared: dict | None, own: dict | None = None, done: dict | None = None,
+                 share: bool = False):
+    """A packed value with every pointer followed, still in the stored form. With `share`, what a pointer names
+    is one object wherever it is pointed at, not a copy for each place."""
     done = {} if done is None else done
 
     def follow(node):
         if isinstance(node, str) and POINTER.fullmatch(node):
             if node not in done:
                 done[node] = follow((own if node[0] == OWN else shared)[node[1:]])
-            return _copy(done[node])
+            return done[node] if share else _copy(done[node])
         if isinstance(node, dict):
             if isinstance(node.get(CONTENT), str) and node[CONTENT].startswith("["):
                 node = {**node, CONTENT: node[CONTENT][1:-1].split(" ")}
@@ -339,10 +364,13 @@ def _from_packed(node, shared: dict | None, own: dict | None = None, done: dict 
     return follow(node)
 
 
-def unpack(packed: dict, shared: dict | None = None) -> dict:
-    """The record a packed file holds, every pointer followed."""
-    body = _from_packed({k: v for k, v in packed.items() if k != "store"}, shared, packed.get("store", {}))
-    return _second_run_whole(_from_stored(body))
+def unpack(packed: dict, shared: dict | None = None, share: bool = False) -> dict:
+    """The record a packed file holds, every pointer followed. With `share`, a value the file keeps once is one
+    object in every place the record has it: many times faster and smaller, and for reading only, since a change
+    made in one place would show in all. The recorder never asks for it; the tests do."""
+    body = _from_packed({k: v for k, v in packed.items() if k != "store"}, shared, packed.get("store", {}),
+                        share=share)
+    return _second_run_whole(_from_stored(body, {} if share else None), share)
 
 
 def lines(node, depth: int, limit: int) -> str:

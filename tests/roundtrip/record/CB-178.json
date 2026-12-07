@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-178",
+ "feature":"code block",
+ "title":"the language `swift`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```swift\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"0c6925c02cb62c4d2a17f721ae161668d6ceeb383e92837df3af5b54ae861ca5",
+  "runs":[
+   {"started":"2026-12-06T05:41:47Z","finished":"2026-12-06T05:41:57Z"},
+   {"started":"2026-12-06T05:41:57Z","finished":"2026-12-06T05:42:07Z"}
+  ],
+  "digest":"3f2b422e505689e01329473abc989b95bb640a06397aecfd5a8b023d415cab7f",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\n```swift\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":"~813299",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

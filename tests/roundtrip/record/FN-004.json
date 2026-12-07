@@ -1,0 +1,207 @@
+{
+ "format":2,
+ "id":"FN-004",
+ "feature":"footnote",
+ "title":"$3d1376",
+ "tier":"IMPORT",
+ "covers":"$3d1376",
+ "input":"$0b8b6b",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"67506e67cb9d08787afeb416f92709bb0ab53d7033f9316f9de392c88500e946",
+  "runs":[
+   {"started":"2026-12-06T11:20:37Z","finished":"2026-12-06T11:20:49Z"},
+   {"started":"2026-12-06T11:20:49Z","finished":"2026-12-06T11:20:59Z"}
+  ],
+  "digest":"24f57f6164bb16c081b81f5439e90fead01368bf1fe7ae04ac5202b7eec5d774",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":"$473d09",
+    "documents.get":"$500675",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"d29e38332575f8f8aa35b5dbd183a86f495ae83e0ae96d5729c05a5654bfe39e",
+  "runs":[
+   {"started":"2026-12-06T11:21:17Z","finished":"2026-12-06T11:21:23Z"},
+   {"started":"2026-12-06T11:21:23Z","finished":"2026-12-06T11:21:29Z"}
+  ],
+  "digest":"0c67f3254739f802e832385c96d816d310e1af157a7d761ccf8a1a85d0c327b6",
+  "agreement":"~58ea04",
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,8 +1,9 @@\n Para before the block.\n \n-A note with no text[^none], one used twice[^two] and again[^two], and an inline one^[written here].\n-\n-[^two]: Used twice.\n-[^unused]: Nothing points here.\n+A note with no text[^none], one used twice[^1] and again[^2], and an inline one^[written here].\n \n Para after the block.\n+\n+[^1]: Used twice.\n+\n+[^2]: Used twice.\n\n","odd":"~b39934"},"route":["files.create"],"$calls":[["create","$ac8ac8","result","~b65518",1,""],"$fcb5ab","~b564fb"]},
+    "file_after":"$0b8b6b",
+    "state":"$ffeab0",
+    "export_after":"$473d09",
+    "documents.get":"$500675",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~07a6e4",
+    "before_equals_init":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$500675"},1,""],"$fcb5ab","~b564fb"]},
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$0b8b6b",
+    "state_after":"$ffeab0",
+    "export_after":"$473d09",
+    "documents.get":"$500675",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{},
+   "file_edits":{}
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"e117224055a83801ceb92d8272aaf56c3e4ebaf60737ea07efd2991cd3957f59",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"$dbf56b",
+    "started":"2026-12-06T11:21:29Z",
+    "finished":"2026-12-06T11:21:43Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":{"text":"created https://docs.google.com/document/d/000000000000000000000000_0000000_000000-0000/edit?usp=drivesdk\n","odd":[]},"stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,8 +1,10 @@\n Para before the block.\n \n-A note with no text[^none], one used twice[^two] and again[^two], and an inline one^[written here].\n-\n-[^two]: Used twice.\n-[^unused]: Nothing points here.\n+A note with no text[^none], one used twice[^1] and again[^2], and an inline one^[written here].\n \n Para after the block.\n+\n+\n+[^1]: Used twice.\n+\n+[^2]: Used twice.\n\n","odd":"~b39934"},"route":"~45ccde","$calls":[["create","$ac8ac8","result",{"doc_id":"$dbf56b","link":"$4730c0","version":"VERSION"},1,"~e9eb3e"],"$fcb5ab",["get_doc","~06e8ff","result",{"documents.get":{"$meta":"$fc9389","body":"$4334f6","footnotes":"$487bac"}},1,""],["get_doc","~2c2141","result",{"documents.get":{"$meta":{"revisionId":"REVISION_ID","suggestionsViewMode":"SUGGESTIONS_INLINE","documentId":"$dbf56b","commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","dropped_styles_sha256":"~3ad509"},"tabs":[{"tabProperties":"~4ebe8e","documentTab":{"body":"$4334f6","footnotes":"$487bac"}}]}},1,""],["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nA note with no text[^none], one used twice[^1] and again[^2], and an inline one^[written here].\n\nPara after the block.\n\n[^1]: Used twice.\n\n[^2]: Used twice.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/000000000000000000000000_0000000_000000-0000/edit?usp=drivesdk\n","odd":[]}},"result","VERSION",1,""],"$ab1db7","~b564fb"]},"file_after":"$421d89","state":"$b2126d","export_after":"$002ea9","documents.get":{"$meta":"$fc9389","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":90,"paragraph":{"elements":["$a7247f",{"startIndex":42,"endIndex":43,"footnoteReference":"~163557"},"$e0c052",{"startIndex":53,"endIndex":54,"footnoteReference":"~606190"},"$38304a"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0","~f01395","~8f8c34","~f01395","~9c6771","~ac2e95","$66a024"]},"footnotes":{"OBJECT_3":{"footnoteId":"OBJECT_3","content":"$a52f3e"},"OBJECT_4":{"footnoteId":"OBJECT_4","content":"$a52f3e"}},"lists":"~8d584a"},"_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$6acf84"},1,""],"$ab1db7","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$421d89","state_after":"$b2126d","export_after":"$002ea9","documents.get":"$6acf84","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~45ccde"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"0000000000000000_00_000000000000000000000000",
+    "started":"2026-12-06T11:21:43Z",
+    "finished":"2026-12-06T11:21:57Z",
+    "observed":"~5f85db"
+   }
+  ],
+  "differ":false,
+  "differences":[],
+  "runs_again":{},
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "002ea9":{
+   "text":"Para before the block.\n\nA note with no text\\[^none\\], one used twice[^1] and again[^2], and an inline one^\\[written here\\].\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* [https\\://docs.google.com/document/d/000000000000000000000000\\_0000000\\_000000-0000/edit?usp=drivesdk](https://docs.google.com/document/d/000000000000000000000000_0000000_000000-0000/edit?usp=drivesdk)\n\n[^1]: Used twice.\n\n[^2]: Used twice.",
+   "odd":"~a933d0"
+  },
+  "0b8b6b":{
+   "text":"Para before the block.\n\nA note with no text[^none], one used twice[^two] and again[^two], and an inline one^[written here].\n\n[^two]: Used twice.\n[^unused]: Nothing points here.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "38304a":{
+   "startIndex":54,
+   "endIndex":90,
+   "textRun":{"content":", and an inline one^[written here].\n","textStyle":{}}
+  },
+  "3d1376":"a footnote with no text, a text no footnote uses, one footnote used twice, an inline footnote",
+  "421d89":{
+   "text":"Para before the block.\n\nA note with no text[^none], one used twice[^two] and again[^two], and an inline one^[written here].\n\n[^two]: Used twice.\n[^unused]: Nothing points here.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/000000000000000000000000_0000000_000000-0000/edit?usp=drivesdk\n",
+   "odd":[]
+  },
+  "4334f6":{"$content":"[~11661e ~73a9d8 ~f01395 $cbe3bb ~f01395 ~0211a0]"},
+  "4730c0":"https://docs.google.com/document/d/000000000000000000000000_0000000_000000-0000/edit?usp=drivesdk",
+  "473d09":{
+   "text":"Para before the block.\n\nA note with no text\\[^none\\], one used twice[^1] and again[^2], and an inline one^\\[written here\\].\n\nPara after the block.\n\n[^1]: Used twice.\n\n[^2]: Used twice.",
+   "odd":["no newline at the end"]
+  },
+  "487bac":{
+   "OBJECT_1":{"footnoteId":"OBJECT_1","content":"$a52f3e"},
+   "OBJECT_2":{"footnoteId":"OBJECT_2","content":"$a52f3e"}
+  },
+  "500675":{"$meta":"~51ab57","body":"$4334f6","footnotes":"$487bac"},
+  "66a024":{
+   "startIndex":0,
+   "endIndex":98,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":97,"textRun":{"content":"$4730c0","textStyle":{"underline":true,"foregroundColor":"~9bba45","link":{"url":"$4730c0"}}}},"~a9b353"],
+    "paragraphStyle":"~16c851",
+    "bullet":"~e55afa"
+   }
+  },
+  "6acf84":{
+   "$meta":"$fc9389",
+   "body":{
+    "$content":"[~11661e ~73a9d8 ~f01395 $cbe3bb ~f01395 ~0211a0 ~f01395 ~8f8c34 ~f01395 ~9c6771 ~ac2e95 $66a024]"
+   },
+   "footnotes":"$487bac",
+   "lists":"~8d584a"
+  },
+  "a52f3e":[
+   {
+    "endIndex":12,
+    "paragraph":{"elements":[{"endIndex":12,"textRun":{"content":"Used twice.\n","textStyle":"~add041"}}],"paragraphStyle":"~53d39c"}
+   }
+  ],
+  "a7247f":{
+   "startIndex":0,
+   "endIndex":42,
+   "textRun":{"content":"A note with no text[^none], one used twice","textStyle":{}}
+  },
+  "ab1db7":["export",{"doc_id":"DOC"},"result","$002ea9",1,""],
+  "ac8ac8":{"name":"md2gdoc roundtrip tool","markdown":"$0b8b6b","folder":null},
+  "b2126d":{
+   "doc_id":"$dbf56b",
+   "link":"$4730c0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para before the block.\n\nA note with no text[^none], one used twice[^1] and again[^2], and an inline one^[written here].\n\nPara after the block.\n\n\n[^1]: Used twice.\n\n[^2]: Used twice.\n",
+    "odd":[]
+   },
+   "local":"$0b8b6b",
+   "rules":1
+  },
+  "cbe3bb":{
+   "startIndex":0,
+   "endIndex":90,
+   "paragraph":{
+    "elements":["$a7247f",{"startIndex":42,"endIndex":43,"footnoteReference":"~8bb5bc"},"$e0c052",{"startIndex":53,"endIndex":54,"footnoteReference":"~679451"},"$38304a"],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "dbf56b":"000000000000000000000000_0000000_000000-0000",
+  "e0c052":{"startIndex":43,"endIndex":53,"textRun":{"content":" and again","textStyle":{}}},
+  "fc9389":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$dbf56b",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"~3ad509"
+  },
+  "fcb5ab":["export",{"doc_id":"DOC"},"result","$473d09",1,""],
+  "ffeab0":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para before the block.\n\nA note with no text[^none], one used twice[^1] and again[^2], and an inline one^[written here].\n\nPara after the block.\n\n[^1]: Used twice.\n\n[^2]: Used twice.\n",
+    "odd":[]
+   },
+   "local":"$0b8b6b",
+   "rules":1
+  }
+ }
+}

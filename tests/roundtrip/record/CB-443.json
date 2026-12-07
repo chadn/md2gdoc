@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-443",
+ "feature":"code block",
+ "title":"mixed 33: a 4-tilde fence, no language, one line, in a nested bullet item, after a paragraph, a blank line after it",
+ "tier":"IMPORT",
+ "covers":"~c02e6d",
+ "input":{
+  "text":"Para before the block.\n- Outer:\n  - Inner:\n\n    ~~~~\n    alpha = 1\n    ~~~~\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"eb8422d3dd51afd13905fad95f921149219648d0be7bc77f2a780aa22d005823",
+  "runs":[
+   {"started":"2026-12-06T07:25:02Z","finished":"2026-12-06T07:25:12Z"},
+   {"started":"2026-12-06T07:25:12Z","finished":"2026-12-06T07:25:21Z"}
+  ],
+  "digest":"2700c4507917afeb0b84f80b0f0e25194dc1de372d017e130550db0043f741d4",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\n- Outer:  \n    \n  - Inner:\n\n```\nalpha = 1\n```\n\nPara after the block.","odd":"~925fd4"},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~52991f ~eb167c ~977513 ~f01395 ~296ef7 ~6379e2 ~0211a0]"},"lists":"~b02cdd"},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

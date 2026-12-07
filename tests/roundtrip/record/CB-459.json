@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-459",
+ "feature":"code block",
+ "title":"mixed 49: a 4-backtick fence, no language, a line of spaces, in a quote, after a bullet list and a blank line, no blank line after it",
+ "tier":"IMPORT",
+ "covers":"~c02e6d",
+ "input":{
+  "text":"- Item one.\n- Item two.\n\n> ````\n> alpha = 1\n>     \n> gamma = 3\n> ````\nPara after the block.\n",
+  "odd":["trailing spaces on lines (count): 6 (5)"]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"feb8cba3510610e59692fc143850271a3c4d695ead5cc24584040238d974be9c",
+  "runs":[
+   {"started":"2026-12-06T07:26:04Z","finished":"2026-12-06T07:26:14Z"},
+   {"started":"2026-12-06T07:26:14Z","finished":"2026-12-06T07:26:23Z"}
+  ],
+  "digest":"e4418711a077b104c7e5d59ca5522a4db89ee95589f968f7f025ffa62983030f",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"- Item one.  \n- Item two.\n\n```\nalpha = 1\n    \ngamma = 3\n```\n\nPara after the block.","odd":"~12e924"},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~1be837 ~ca1903 ~f01395 ~296ef7 ~93c23f ~7f7914 ~6379e2 ~0211a0]"},"lists":"~b02cdd"},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

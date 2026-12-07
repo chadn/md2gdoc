@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-313",
+ "feature":"code block",
+ "title":"a lone CR inside a code line, on the raw layer",
+ "tier":"IMPORT",
+ "covers":"~cee2af",
+ "input":{
+  "text":"Para before the block.\n\n```python\nalpha = 1\nleft\rright = 1\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":["CR: 1 on line 5"]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"912ca58fac6dc6b3f5e1352380a601a978a9085af5bf0ebc3ae7575497fd1a4a",
+  "runs":[
+   {"started":"2026-12-06T06:24:02Z","finished":"2026-12-06T06:24:12Z"},
+   {"started":"2026-12-06T06:24:12Z","finished":"2026-12-06T06:24:22Z"}
+  ],
+  "digest":"1e685e2158a6c8a8a29fe4686473d6e9326ecfc4c00e8cf1341af81485ad3df0",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\n```py\nalpha = 1\nleft\nright = 1\ngamma = 3\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395","~7db0b9",{"startIndex":0,"endIndex":5,"paragraph":{"elements":[{"startIndex":0,"endIndex":5,"textRun":{"content":"left\n","textStyle":"~78e7b1"}}],"paragraphStyle":"~4dad61"}},{"startIndex":0,"endIndex":10,"paragraph":{"elements":[{"startIndex":0,"endIndex":8,"textRun":{"content":"right = ","textStyle":"~78e7b1"}},"~d62c3f"],"paragraphStyle":"~4dad61"}},"~b1a04a","~080409","~0211a0"]}},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

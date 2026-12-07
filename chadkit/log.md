@@ -809,3 +809,18 @@
 - Related: PT-066,PT-064,PT-063,PG-04,PG-03,PG-05,PLR-20261204-04
 - Tags: #qa-gate
 
+### PLR-20261206-01 t_qa [PT-066,PT-064,PT-063,PG-03,PG-04,PLR-20261205-02] QA gate, PT-066 step 1b, the full round-trip record of 557 cases: three passes, 68 then 78 then 84
+
+- Date: 2026-12-06
+- Summary: Three agents by the name qa-gate-reviewer as reviewer and judge on claude-fable-5-2, a fresh one each pass, 247,234 then 215,696 then 148,389 tokens; full tier (gate path none, by size); gate read from the local copy of the shared file; session c3d4f8f9-85c7-43d8-ac75-9aa66b007e54. Scores 68, 78, 84. Double-loop: the right thing, and from pass 2 on the recorded data was judged sound; what failed each time was prose and tests on top of it. Pass 1: the builder read 163 refused deletes of a code line as Google refusing, where the recorder own range took the block opening mark, the same class as the misnamed edits of step 1a, so a test now classes every Doc edit range without the recorder functions; the work file had no step 1b section; the README overstated the tests and 5 of 12 plants went uncaught; the hand steps frozen in the case list could not be run, so tests/roundtrip/hand.py replaces them; the combined run was missing and was admitted from a later run of the same frozen recorder. Pass 2: the README stated a Docs API rule the record contradicts; eight statements the session wrote in the work file went past the record; the default tests replayed 99 of 425 tool cases and a plant hiding the CB-510 silent loss passed, so every cited case is now pinned and the every-case run is required when md2gdoc.py or the record changes. Pass 3: one wrong number in the work file (79 for 103), a docstring rule, a pin list by hand. Still uncaught by any test and named in the README: U+000B removed from an export, an info string one case holds, a word changed in a combined export and its part together. The fixes after pass 3 were read by nobody but the session, which ran both suites after them. hand.py has never run live. Cost: 942 Docs created and trashed of 1,000 allowed. An incident: a dry run of hand.py once overwrote the record status file; it was restored and the record compared equal to the reviewer copy. Not from this diff and still failing in scripts/gate-checks.sh: the shared-workflow copy check and two files of Chad.
+- Related: PT-066,PT-064,PT-063,PG-03,PG-04,PLR-20261205-02
+- Tags: #qa-gate
+
+### PLR-20261207-01 t_feedback [PT-066,PLR-20261206-01] Chad allows about 850 more Docs at step 3 and will do the first hand edits
+
+- Date: 2026-12-07
+- Source: Chad
+- Summary: Asked on 2026-12-06 in a report, answered ok on 2026-12-07: about 850 more Docs may be created and trashed in his Drive at step 3 of the PT-066 plan, to record the tool layer again once md2gdoc sends something else; and he will do the first-ten-minutes hand edits with tests/roundtrip/hand.py, 13 of the 48 Docs left under the first allowance of 1,000.
+- Related: PT-066,PLR-20261206-01
+- Tags: #roundtrip
+

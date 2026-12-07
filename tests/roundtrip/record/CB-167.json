@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-167",
+ "feature":"code block",
+ "title":"the language `java`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```java\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"4bfd25dc056a64246369e8176c59428fb289a8771d3d4a9c83890bddd7b391aa",
+  "runs":[
+   {"started":"2026-12-06T05:40:43Z","finished":"2026-12-06T05:40:56Z"},
+   {"started":"2026-12-06T05:40:56Z","finished":"2026-12-06T05:41:06Z"}
+  ],
+  "digest":"37ef53ea437cd131ced167a85cdec01b47b29fe1e1b699b5d870f98b32c4a6cb",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\n```java\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":"~813299",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

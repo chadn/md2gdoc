@@ -1,0 +1,230 @@
+{
+ "format":2,
+ "id":"FN-005",
+ "feature":"footnote",
+ "title":"$17984e",
+ "tier":"IMPORT",
+ "covers":"$17984e",
+ "input":"$667eb5",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"50f4002bd409fedba8472359882fdf00f4021da29061851bf8918cc661955cac",
+  "runs":[
+   {"started":"2026-12-06T11:21:59Z","finished":"2026-12-06T11:22:09Z"},
+   {"started":"2026-12-06T11:22:09Z","finished":"2026-12-06T11:22:18Z"}
+  ],
+  "digest":"c30265ceac868222d9b0b1620cd30161becaaff39427888690121b66912ce4cd",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":"$851950",
+    "documents.get":"$d88ac2",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"f46479dce6053efce3cbccb687b489c4465133b4f638f21509e39e11428c1a22",
+  "runs":[
+   {"started":"2026-12-06T11:22:36Z","finished":"2026-12-06T11:22:42Z"},
+   {"started":"2026-12-06T11:22:42Z","finished":"2026-12-06T11:22:49Z"}
+  ],
+  "digest":"0f57665dc289fa35815264ff5b30f8e7911532d03101de52ab754a112510b0b3",
+  "agreement":"~58ea04",
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,12 +1,13 @@\n Para before the block.\n \n-- An item with a note[^a]\n+- An item with a note[^1]\n \n | Name | Value |\n | --- | --- |\n-| one[^b] | two |\n-\n-[^a]: The item's note.\n-[^b]: The cell's note.\n+| one[^2] | two |\n \n Para after the block.\n+\n+[^1]: The item's note.\n+\n+[^2]: The cell's note.\n\n","odd":"$582631"},"route":["files.create"],"$calls":[["create","$c59f81","result","~b65518",1,""],"$79ff5f","~b564fb"]},
+    "file_after":"$667eb5",
+    "state":"$42af64",
+    "export_after":"$851950",
+    "documents.get":"$d88ac2",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~07a6e4",
+    "before_equals_init":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":["$9495e3","$79ff5f","~b564fb"]},
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$667eb5",
+    "state_after":"$42af64",
+    "export_after":"$851950",
+    "documents.get":"$d88ac2",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{},
+   "file_edits":{}
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"9c179772936ac241012cf80365f7356bd17cd396583cd013e721ee740016c102",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"~281919",
+    "started":"2026-12-06T11:22:49Z",
+    "finished":"2026-12-06T11:23:03Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":"~b5ee65","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,12 +1,14 @@\n Para before the block.\n \n-- An item with a note[^a]\n+- An item with a note[^1]\n \n | Name | Value |\n | --- | --- |\n-| one[^b] | two |\n-\n-[^a]: The item's note.\n-[^b]: The cell's note.\n+| one[^2] | two |\n \n Para after the block.\n+\n+\n+[^1]: The item's note.\n+\n+[^2]: The cell's note.\n\n","odd":"$582631"},"route":"~45ccde","$calls":[["create","$c59f81","result","~b65518",1,"~e9eb3e"],"$79ff5f","$9495e3",["get_doc","~2c2141","result",{"documents.get":{"$meta":"~9658de","tabs":[{"tabProperties":"~4ebe8e","documentTab":{"body":"$88bbcd","footnotes":"$bf26f7","lists":"~b02cdd"}}]}},1,""],["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n- An item with a note[^1]\n\n| Name | Value |\n| --- | --- |\n| one[^2] | two |\n\nPara after the block.\n\n[^1]: The item's note.\n\n[^2]: The cell's note.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk\n","odd":[]}},"result","VERSION",1,""],"$079a9d","~b564fb"]},"file_after":"$b7820f","state":"$6bbe15","export_after":"$37f738","documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":21,"paragraph":{"elements":["$9a1961",{"startIndex":19,"endIndex":20,"footnoteReference":"~163557"},"~3d7d9c"],"paragraphStyle":"~16c851","bullet":"~a3737f"}},"~f01395",{"startIndex":0,"endIndex":28,"table":{"rows":2,"columns":2,"tableRows":["~0513a0",{"startIndex":15,"endIndex":27,"tableCells":[{"startIndex":16,"endIndex":22,"content":[{"startIndex":17,"endIndex":22,"paragraph":{"elements":["$c8cca5",{"startIndex":20,"endIndex":21,"footnoteReference":"~606190"},"~622e6a"],"paragraphStyle":"~089db1"}}],"tableCellStyle":"~82ca2e"},"$e7024e"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"~b00f76"}},"~f01395","~0211a0","~f01395","~8f8c34","~f01395","~f241f8","~439629","~135275"]},"footnotes":{"OBJECT_3":{"footnoteId":"OBJECT_3","content":"$3a4578"},"OBJECT_4":{"footnoteId":"OBJECT_4","content":"$6a952e"}},"lists":"~ae5430"},"_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$bf9b2b"},1,""],"$079a9d","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$b7820f","state_after":"$6bbe15","export_after":"$37f738","documents.get":"$bf9b2b","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~45ccde"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"~a73499",
+    "started":"2026-12-06T11:23:03Z",
+    "finished":"2026-12-06T11:23:17Z",
+    "observed":{"route":"~5f85db","init":{"command":{"argv":"~5f85db","exit":0,"stdout":"~f8cc68","stderr":"~5f85db","route":"~5f85db","traffic":["~2112e1","~5f85db",{"call":"get_doc","args":"~5f85db","result":{"documents.get":{"$meta":{"body":"~5f85db","footnotes":"~5f85db","lists":"~5f85db","revisionId":"REVISION_ID","suggestionsViewMode":"SUGGESTIONS_INLINE","documentId":"~a73499","commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED","dropped_styles_sha256":"~5f85db"}}},"_tries":1},"~33575e",{"call":"update","args":{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n- An item with a note[^1]\n\n| Name | Value |\n| --- | --- |\n| one[^2] | two |\n\nPara after the block.\n\n[^1]: The item's note.\n\n[^2]: The cell's note.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000000000_00000000000/edit?usp=drivesdk\n","odd":[]}},"result":"VERSION","_tries":1},"$2cd715","~5f85db"]},"file_after":"$5a5d50","state":"~695805","export_after":"$a6b5d4","documents.get":"$431836","_settle":"~5f85db","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~5f85db","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~5f85db","stderr":{"text":"","odd":[]},"route":[],"traffic":[{"call":"get_doc","args":"~5f85db","result":{"documents.get":"$431836"},"_tries":1},"$2cd715","~5f85db"]},"reports_in_sync":true,"file_changed":false,"file_after":"$5a5d50","state_after":"~695805","export_after":"$a6b5d4","documents.get":"$431836","_settle":"~5f85db","tool_reads_equal_settled":true,"route":"~5f85db"},"doc_edits":{},"file_edits":{}}
+   }
+  ],
+  "differ":false,
+  "differences":[],
+  "runs_again":{},
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "079a9d":["export",{"doc_id":"DOC"},"result","$37f738",1,""],
+  "17984e":"a footnote inside a list item and one inside a table",
+  "2cd715":{"call":"export","args":{"doc_id":"DOC"},"result":"$a6b5d4","_tries":1},
+  "37f738":{
+   "text":"Para before the block.\n\n- An item with a note[^1]\n\n| Name | Value |\n| :---- | :---- |\n| one[^2] | two |\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* [https\\://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk](https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk)\n\n[^1]: The item's note.\n\n[^2]: The cell's note.",
+   "odd":"~4f17a4"
+  },
+  "3a4578":[
+   {
+    "endIndex":17,
+    "paragraph":{"elements":[{"endIndex":17,"textRun":{"content":"The item's note.\n","textStyle":"~add041"}}],"paragraphStyle":"~53d39c"}
+   }
+  ],
+  "42af64":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para before the block.\n\n- An item with a note[^1]\n\n| Name | Value |\n| --- | --- |\n| one[^2] | two |\n\nPara after the block.\n\n[^1]: The item's note.\n\n[^2]: The cell's note.\n",
+    "odd":[]
+   },
+   "local":"$667eb5",
+   "rules":1
+  },
+  "431836":{
+   "$meta":{
+    "footnotes":"~5f85db",
+    "lists":"~5f85db",
+    "revisionId":"REVISION_ID",
+    "suggestionsViewMode":"SUGGESTIONS_INLINE",
+    "documentId":"~a73499",
+    "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+    "dropped_styles_sha256":"~5f85db"
+   },
+   "body":{
+    "content":["~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db",{"startIndex":183,"endIndex":281,"paragraph":{"elements":[{"startIndex":183,"endIndex":280,"textRun":"~39c81e"},"~5f85db"],"paragraphStyle":"~5f85db","bullet":"~5f85db"}}]
+   }
+  },
+  "45e7ee":{
+   "startIndex":0,
+   "endIndex":21,
+   "paragraph":{
+    "elements":["$9a1961",{"startIndex":19,"endIndex":20,"footnoteReference":"~8bb5bc"},"~3d7d9c"],
+    "paragraphStyle":"~16c851",
+    "bullet":"~e55afa"
+   }
+  },
+  "4dbe19":{
+   "startIndex":0,
+   "endIndex":28,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["~0513a0",{"startIndex":15,"endIndex":27,"tableCells":[{"startIndex":16,"endIndex":22,"content":[{"startIndex":17,"endIndex":22,"paragraph":{"elements":["$c8cca5",{"startIndex":20,"endIndex":21,"footnoteReference":"~679451"},"~622e6a"],"paragraphStyle":"~089db1"}}],"tableCellStyle":"~82ca2e"},"$e7024e"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"~b00f76"
+   }
+  },
+  "582631":["trailing spaces on lines (count): 6 (1), 9 (1), 17 (1)"],
+  "5a5d50":{
+   "text":"Para before the block.\n\n- An item with a note[^a]\n\n| Name | Value |\n| --- | --- |\n| one[^b] | two |\n\n[^a]: The item's note.\n[^b]: The cell's note.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000000000_00000000000/edit?usp=drivesdk\n",
+   "odd":[]
+  },
+  "667eb5":{
+   "text":"Para before the block.\n\n- An item with a note[^a]\n\n| Name | Value |\n| --- | --- |\n| one[^b] | two |\n\n[^a]: The item's note.\n[^b]: The cell's note.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "6a952e":[
+   {
+    "endIndex":17,
+    "paragraph":{"elements":[{"endIndex":17,"textRun":{"content":"The cell's note.\n","textStyle":"~add041"}}],"paragraphStyle":"~53d39c"}
+   }
+  ],
+  "6bbe15":{
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para before the block.\n\n- An item with a note[^1]\n\n| Name | Value |\n| --- | --- |\n| one[^2] | two |\n\nPara after the block.\n\n\n[^1]: The item's note.\n\n[^2]: The cell's note.\n",
+    "odd":[]
+   },
+   "local":"$667eb5",
+   "rules":1
+  },
+  "79ff5f":["export",{"doc_id":"DOC"},"result","$851950",1,""],
+  "851950":{
+   "text":"Para before the block.\n\n- An item with a note[^1]\n\n| Name | Value |\n| :---- | :---- |\n| one[^2] | two |\n\nPara after the block.\n\n[^1]: The item's note.\n\n[^2]: The cell's note.",
+   "odd":["no newline at the end"]
+  },
+  "88bbcd":{"$content":"[~11661e ~73a9d8 ~f01395 $45e7ee ~f01395 $4dbe19 ~f01395 ~0211a0]"},
+  "9495e3":["get_doc","~06e8ff","result",{"documents.get":"$d88ac2"},1,""],
+  "9a1961":{"startIndex":0,"endIndex":19,"textRun":{"content":"An item with a note","textStyle":{}}},
+  "a6b5d4":{
+   "text":"Para before the block.\n\n- An item with a note[^1]\n\n| Name | Value |\n| :---- | :---- |\n| one[^2] | two |\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* [https\\://docs.google.com/document/d/00000000000000000000000000000000\\_00000000000/edit?usp=drivesdk](https://docs.google.com/document/d/00000000000000000000000000000000_00000000000/edit?usp=drivesdk)\n\n[^1]: The item's note.\n\n[^2]: The cell's note.",
+   "odd":"~5f85db"
+  },
+  "b7820f":{
+   "text":"Para before the block.\n\n- An item with a note[^a]\n\n| Name | Value |\n| --- | --- |\n| one[^b] | two |\n\n[^a]: The item's note.\n[^b]: The cell's note.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk\n",
+   "odd":[]
+  },
+  "bf26f7":{
+   "OBJECT_1":{"footnoteId":"OBJECT_1","content":"$3a4578"},
+   "OBJECT_2":{"footnoteId":"OBJECT_2","content":"$6a952e"}
+  },
+  "bf9b2b":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":"[~11661e ~73a9d8 ~f01395 $45e7ee ~f01395 $4dbe19 ~f01395 ~0211a0 ~f01395 ~8f8c34 ~f01395 ~ac057c ~0ac961 ~e869dd]"
+   },
+   "footnotes":"$bf26f7",
+   "lists":"~59d65e"
+  },
+  "c59f81":{"name":"md2gdoc roundtrip tool","markdown":"$667eb5","folder":null},
+  "c8cca5":{"startIndex":17,"endIndex":20,"textRun":{"content":"one","textStyle":{}}},
+  "d88ac2":{"$meta":"~51ab57","body":"$88bbcd","footnotes":"$bf26f7","lists":"~b02cdd"},
+  "e7024e":{
+   "startIndex":22,
+   "endIndex":27,
+   "content":[
+    {"startIndex":23,"endIndex":27,"paragraph":{"elements":[{"startIndex":23,"endIndex":27,"textRun":"~cc7592"}],"paragraphStyle":"~089db1"}}
+   ],
+   "tableCellStyle":"~82ca2e"
+  }
+ }
+}

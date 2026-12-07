@@ -1,0 +1,32 @@
+{
+ "format":2,
+ "id":"CB-379",
+ "feature":"code block",
+ "title":"a fence inside a footnote's text",
+ "tier":"IMPORT",
+ "covers":"~1dedb5",
+ "input":{
+  "text":"Para before the block.\n\nA line with a note[^1].\n\n[^1]: The note holds a block:\n\n    ```python\n    alpha = 1\n    beta = 2\n    gamma = 3\n    ```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[
+  {
+   "n":1,
+   "at":"2026-12-06T07:06:03Z",
+   "recorder":8,
+   "layer":"tool",
+   "scenario":"plain/init",
+   "run":"A",
+   "kind":"error_in_command",
+   "cause":"Google's answer: HTTP 500",
+   "sent":"~08af4f",
+   "saw":"~c2f146",
+   "did":"~56b606",
+   "acted":[]
+  }
+ ],
+ "earlier_events":[],
+ "hand":"~1f2a5a",
+ "store":{}
+}

@@ -1,0 +1,27 @@
+{
+ "format":2,
+ "id":"EF-590",
+ "feature":"empty file",
+ "title":"blank lines only",
+ "tier":"IMPORT",
+ "covers":"blank lines only",
+ "input":{"text":"\n\n\n","odd":[]},
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"a64440668c841319b8e0319a566f0d22955c109164f09d0fd1bba834b6c856c3",
+  "runs":[
+   {"started":"2026-12-06T14:36:57Z","finished":"2026-12-06T14:37:06Z"},
+   {"started":"2026-12-06T14:37:06Z","finished":"2026-12-06T14:37:16Z"}
+  ],
+  "digest":"~73ef64",
+  "agreement":"~11c501",
+  "observed":"~20c12b"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

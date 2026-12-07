@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-215",
+ "feature":"code block",
+ "title":"an info string with 200 characters",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"783bf86f968752cc9831b3198498dc5a822fdc799a1dbbd0083900bfaa61b5d6",
+  "runs":[
+   {"started":"2026-12-06T05:45:31Z","finished":"2026-12-06T05:45:41Z"},
+   {"started":"2026-12-06T05:45:41Z","finished":"2026-12-06T05:45:50Z"}
+  ],
+  "digest":"~b1e954",
+  "agreement":"~11c501",
+  "observed":"~d8a81c"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-212",
+ "feature":"code block",
+ "title":"an info string with a key and a value",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```lang=python\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"c303ba6d186b4832f93af4fcb91bc86c0d2bf4b7f8c71a0c8dedaf5f62c0cd21",
+  "runs":[
+   {"started":"2026-12-06T05:45:12Z","finished":"2026-12-06T05:45:21Z"},
+   {"started":"2026-12-06T05:45:21Z","finished":"2026-12-06T05:45:31Z"}
+  ],
+  "digest":"~b1e954",
+  "agreement":"~11c501",
+  "observed":"~d8a81c"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

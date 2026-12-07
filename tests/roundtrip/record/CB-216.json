@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-216",
+ "feature":"code block",
+ "title":"an info string with digits only",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```123\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"987e893b1ed6bec753204bdbbc19892c57d416936b6bd2977aad34c67da45d85",
+  "runs":[
+   {"started":"2026-12-06T05:45:48Z","finished":"2026-12-06T05:45:58Z"},
+   {"started":"2026-12-06T05:45:58Z","finished":"2026-12-06T05:46:07Z"}
+  ],
+  "digest":"~b1e954",
+  "agreement":"~11c501",
+  "observed":"~d8a81c"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

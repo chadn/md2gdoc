@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-162",
+ "feature":"code block",
+ "title":"the language `py`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"252b87421cbaaabac16fe2ab28e4cf8639a0a943813eea31bebbfacb5f5b1fb8",
+  "runs":[
+   {"started":"2026-12-06T05:39:46Z","finished":"2026-12-06T05:39:57Z"},
+   {"started":"2026-12-06T05:39:57Z","finished":"2026-12-06T05:40:06Z"}
+  ],
+  "digest":"~e41410",
+  "agreement":"~11c501",
+  "observed":"~28743c"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

@@ -1,0 +1,199 @@
+{
+ "format":2,
+ "id":"HD-010",
+ "feature":"heading",
+ "title":"$e35e36",
+ "tier":"IMPORT",
+ "covers":"$e35e36",
+ "input":"$8dbbcb",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"da2da2a336ca75e1e8a3b3ec824d12c3302e38ca58b6d3375047314f14fe0ddd",
+  "runs":[
+   {"started":"2026-12-06T07:55:57Z","finished":"2026-12-06T07:56:07Z"},
+   {"started":"2026-12-06T07:56:07Z","finished":"2026-12-06T07:56:17Z"}
+  ],
+  "digest":"568e93188bb6a457fbcbbd28f1b8d171f70ede29607bca49fd5cf239facc6cbf",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\n# **A heading of two lines**\n\n# **Short underline**\n\n## **Underline with a space**\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8",{"startIndex":0,"endIndex":23,"paragraph":{"elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"A heading of two lines\n","textStyle":{}}}],"paragraphStyle":"~e3efaf"}},"$2d626f","$600f1e","~0211a0"]}},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"c7bf6b345bf63a29a7c8889b4f0a144daa79588ea2a3062184cc268a8410dd37",
+  "runs":[
+   {"started":"2026-12-06T07:56:35Z","finished":"2026-12-06T07:56:42Z"},
+   {"started":"2026-12-06T07:56:42Z","finished":"2026-12-06T07:56:48Z"}
+  ],
+  "digest":"8547a6ce242d2df250ee8e91b41c63011770b8ddfbf63c747d55fead2649265f",
+  "agreement":"~58ea04",
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,13 +1,9 @@\n Para before the block.\n \n-A heading of\n-two lines\n-=========\n+# **A heading of** **two lines**\n \n-Short underline\n-=\n+# Short underline\n \n-Underline with a space\n----\n+## Underline with a space\n \n Para after the block.\n\n","odd":"$072dda"},"route":["files.create"],"$calls":[["create","$2bb7a5","result","~b65518",1,""],"$8c4269","~b564fb"]},
+    "file_after":"$8dbbcb",
+    "state":"$d7e0cd",
+    "export_after":"$3df1b4",
+    "documents.get":"$d14ba1",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~07a6e4",
+    "before_equals_init":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$d14ba1"},1,""],"$8c4269","~b564fb"]},
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$8dbbcb",
+    "state_after":"$d7e0cd",
+    "export_after":"$3df1b4",
+    "documents.get":"$d14ba1",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{},
+   "file_edits":{}
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"f972382cb4abb94d9286e2d595058d6a16eb3663cd4551f1aca6b1a893f0c98f",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"~e81c80",
+    "started":"2026-12-06T07:56:48Z",
+    "finished":"2026-12-06T07:57:02Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":"~e3538d","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,13 +1,9 @@\n Para before the block.\n \n-A heading of\n-two lines\n-=========\n+# A heading of two lines\n \n-Short underline\n-=\n+# Short underline\n \n-Underline with a space\n----\n+## Underline with a space\n \n Para after the block.\n\n","odd":"$072dda"},"route":"~45ccde","$calls":[["create","$2bb7a5","result","~39b34b",1,"~e9eb3e"],"$8c4269",["get_doc","~06e8ff","result",{"documents.get":{"$meta":"~89f061","body":"$17a310"}},1,""],["get_doc","~2c2141","result",{"documents.get":{"$meta":{"revisionId":"REVISION_ID","suggestionsViewMode":"SUGGESTIONS_INLINE","documentId":"~e81c80","commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","dropped_styles_sha256":"~3ad509"},"tabs":[{"tabProperties":"~4ebe8e","documentTab":{"body":"$17a310"}}]}},1,""],["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n# **A heading of** **two lines**\n\n# Short underline\n\n## Underline with a space\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/000000000000000000000000000000000000000000_0/edit?usp=drivesdk\n","odd":[]}},"result","VERSION",1,""],"$12dd0d","~b564fb"]},"file_after":"$f51418","state":"$d85041","export_after":"$06a82f","documents.get":{"$meta":"~89f061","body":{"$content":["~11661e","~73a9d8",{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$b041b6","paragraphStyle":"~c3f587"}},{"startIndex":0,"endIndex":16,"paragraph":{"elements":"$8fe8cb","paragraphStyle":"~204d0e"}},{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$cfedd1","paragraphStyle":"~c4803b"}},"~0211a0","~f01395","~8f8c34","~f01395","~9c6771","~ac2e95","$f75a37"]},"lists":"~8d584a"},"_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$e91fae"},1,""],"$12dd0d","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$f51418","state_after":"$d85041","export_after":"$06a82f","documents.get":"$e91fae","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~45ccde"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"~281919",
+    "started":"2026-12-06T07:57:02Z",
+    "finished":"2026-12-06T07:57:16Z",
+    "observed":"~5f85db"
+   }
+  ],
+  "differ":false,
+  "differences":[],
+  "runs_again":{},
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "06a82f":{
+   "text":"Para before the block.\n\n# **A heading of two lines**\n\n# **Short underline**\n\n## **Underline with a space**\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* [https\\://docs.google.com/document/d/000000000000000000000000000000000000000000\\_0/edit?usp=drivesdk](https://docs.google.com/document/d/000000000000000000000000000000000000000000_0/edit?usp=drivesdk)",
+   "odd":"~4f17a4"
+  },
+  "072dda":["trailing spaces on lines (count): 6 (1), 11 (1), 15 (1), 19 (1)"],
+  "12dd0d":["export",{"doc_id":"DOC"},"result","$06a82f",1,""],
+  "17a310":{
+   "$content":[
+    "~11661e",
+    "~73a9d8",
+    {"startIndex":0,"endIndex":23,"paragraph":{"elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"A heading of\u000btwo lines\n","textStyle":{}}}],"paragraphStyle":"~e3efaf"}},
+    "$2d626f",
+    "$600f1e",
+    "~0211a0"
+   ]
+  },
+  "2bb7a5":{
+   "name":"md2gdoc roundtrip tool",
+   "markdown":{
+    "text":"Para before the block.\n\nA heading of  \ntwo lines\n=========\n\nShort underline\n=\n\nUnderline with a space\n---\n\nPara after the block.\n",
+    "odd":"~ed0b83"
+   },
+   "folder":null
+  },
+  "2d626f":{"startIndex":0,"endIndex":16,"paragraph":{"elements":"$8fe8cb","paragraphStyle":"~01b534"}},
+  "3df1b4":{
+   "text":"Para before the block.\n\n# **A heading of** **two lines**\n\n# **Short underline**\n\n## **Underline with a space**\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "567ff3":{
+   "text":"Para before the block.\n\nA heading of\ntwo lines\n=========\n\nShort underline\n=\n\nUnderline with a space\n---\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "600f1e":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$cfedd1","paragraphStyle":"~9fafb3"}},
+  "8c4269":["export",{"doc_id":"DOC"},"result","$3df1b4",1,""],
+  "8dbbcb":{
+   "text":"Para before the block.\n\nA heading of\ntwo lines\n=========\n\nShort underline\n=\n\nUnderline with a space\n--- \n\nPara after the block.\n",
+   "odd":"~345236"
+  },
+  "8fe8cb":[{"startIndex":0,"endIndex":16,"textRun":{"content":"Short underline\n","textStyle":{}}}],
+  "b041b6":[
+   {"startIndex":0,"endIndex":12,"textRun":{"content":"A heading of","textStyle":{"bold":true}}},
+   "~01c1f2",
+   {"startIndex":13,"endIndex":22,"textRun":{"content":"two lines","textStyle":{"bold":true}}},
+   "~873ec0"
+  ],
+  "cfedd1":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Underline with a space\n","textStyle":{}}}],
+  "d14ba1":{"$meta":"~51ab57","body":"$17a310"},
+  "d7e0cd":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para before the block.\n\n# **A heading of** **two lines**\n\n# Short underline\n\n## Underline with a space\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "local":"$567ff3",
+   "rules":1
+  },
+  "d85041":{
+   "doc_id":"~e81c80",
+   "link":"~694e46",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para before the block.\n\n# A heading of two lines\n\n# Short underline\n\n## Underline with a space\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "local":"$567ff3",
+   "rules":1
+  },
+  "e35e36":"a setext heading of two lines, one under a short underline, one with a trailing space",
+  "e91fae":{
+   "$meta":"~89f061",
+   "body":{
+    "$content":["~11661e","~73a9d8",{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$b041b6","paragraphStyle":"~e3efaf"}},"$2d626f","$600f1e","~0211a0","~f01395","~8f8c34","~f01395","~9c6771","~ac2e95","$f75a37"]
+   },
+   "lists":"~8d584a"
+  },
+  "f51418":{
+   "text":"Para before the block.\n\nA heading of\ntwo lines\n=========\n\nShort underline\n=\n\nUnderline with a space\n--- \n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/000000000000000000000000000000000000000000_0/edit?usp=drivesdk\n",
+   "odd":"~345236"
+  },
+  "f75a37":{
+   "startIndex":0,
+   "endIndex":98,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":97,"textRun":{"content":"~694e46","textStyle":{"underline":true,"foregroundColor":"~9bba45","link":{"url":"~694e46"}}}},"~a9b353"],
+    "paragraphStyle":"~16c851",
+    "bullet":"~e55afa"
+   }
+  }
+ }
+}

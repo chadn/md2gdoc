@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-425",
+ "feature":"code block",
+ "title":"mixed 15: a 3-tilde fence, the language text, one line, in a bullet item, after a paragraph and a blank line, a blank line after it",
+ "tier":"IMPORT",
+ "covers":"~c02e6d",
+ "input":{
+  "text":"Para before the block.\n\n- Item:\n\n  ~~~text\n  alpha = 1\n  ~~~\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"dbb1457f35df39fda7f556f76ca70e725ed22391055b2541bcedf84ad00fa493",
+  "runs":[
+   {"started":"2026-12-06T07:23:39Z","finished":"2026-12-06T07:23:51Z"},
+   {"started":"2026-12-06T07:23:51Z","finished":"2026-12-06T07:24:01Z"}
+  ],
+  "digest":"c12a81d2b81bbf7fee6ac817b3b33fb02b3e0494aae9db14ab1c3628f2791a94",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\n- Item:\n\n```\nalpha = 1\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~09ba5c ~f01395 ~296ef7 ~6379e2 ~0211a0]"},"lists":"~b02cdd"},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

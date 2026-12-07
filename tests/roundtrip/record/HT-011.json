@@ -1,0 +1,183 @@
+{
+ "format":2,
+ "id":"HT-011",
+ "feature":"html",
+ "title":"$f0fc88",
+ "tier":"IMPORT",
+ "covers":"$f0fc88",
+ "input":"$eddd51",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"701ff9b99a3220f73014a3d043a5e874909a9e820c387b635cf578281c359525",
+  "runs":[
+   {"started":"2026-12-06T10:53:39Z","finished":"2026-12-06T10:53:49Z"},
+   {"started":"2026-12-06T10:53:49Z","finished":"2026-12-06T10:53:59Z"}
+  ],
+  "digest":"55a0d07da8e4fd292bff92fca9e52d3d73500250d2b18c762598ff436db3e949",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":"$550fb3",
+    "documents.get":"$c07608",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"0cd51649aaf8c7b66c69be7943b4f1f849fcd5b07b866ec13e0916ac9d09c591",
+  "runs":[
+   {"started":"2026-12-06T10:54:20Z","finished":"2026-12-06T10:54:26Z"},
+   {"started":"2026-12-06T10:54:26Z","finished":"2026-12-06T10:54:32Z"}
+  ],
+  "digest":"f6da591f93265413f4893bde6e2eab1f338bb8919e4525ea86ba64f2445b646b",
+  "agreement":"~58ea04",
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":"$b5b856","route":["files.create"],"$calls":[["create","$2d15f7","result","~b65518",1,""],"$a9804e","~b564fb"]},
+    "file_after":"$eddd51",
+    "state":"$49a56b",
+    "export_after":"$550fb3",
+    "documents.get":"$c07608",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~07a6e4",
+    "before_equals_init":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":["$666a40","$a9804e","~b564fb"]},
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$eddd51",
+    "state_after":"$49a56b",
+    "export_after":"$550fb3",
+    "documents.get":"$c07608",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{},
+   "file_edits":{}
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"9454b1453ad00f890bd8a2cab59facc17d04dd836e379cc381c3411faa4858b4",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"~281919",
+    "started":"2026-12-06T10:54:32Z",
+    "finished":"2026-12-06T10:54:46Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":"~b5ee65","stderr":"$b5b856","route":"~45ccde","$calls":[["create","$2d15f7","result","~b65518",1,"~e9eb3e"],"$a9804e","$666a40",["get_doc","~2c2141","result",{"documents.get":{"$meta":"~9658de","tabs":[{"tabProperties":"~4ebe8e","documentTab":{"body":"$a1b22e"}}]}},1,""],["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nPress Ctrl, H2O, x2, under, marked, in, out.\n\n## An HTML heading\n\nA centered paragraph.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk\n","odd":[]}},"result","VERSION",1,""],"$b5dbdf","~b564fb"]},"file_after":"$11e4f3","state":"$fb8b23","export_after":"$2632f3","documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395","$ee76e9",{"startIndex":0,"endIndex":16,"paragraph":{"elements":"$b0fe73","paragraphStyle":"~d9d5fd"}},"$dc5e0c","~f01395","~0211a0","~f01395","~8f8c34","~f01395","~9c6771","~ac2e95","~0717c6"]},"lists":"~8d584a"},"_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$a847b1"},1,""],"$b5dbdf","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$11e4f3","state_after":"$fb8b23","export_after":"$2632f3","documents.get":"$a847b1","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~45ccde"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"000000000-00000000000000000000000000-0000000",
+    "started":"2026-12-06T10:54:46Z",
+    "finished":"2026-12-06T10:55:01Z",
+    "observed":"~5f85db"
+   }
+  ],
+  "differ":false,
+  "differences":[],
+  "runs_again":{},
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "11e4f3":{
+   "text":"Para before the block.\n\nPress <kbd>Ctrl</kbd>, H<sub>2</sub>O, x<sup>2</sup>, <u>under</u>, <mark>marked</mark>, <ins>in</ins>, <del>out</del>.\n\n<h2>An HTML heading</h2>\n\n<p align=\"center\">A centered paragraph.</p>\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk\n",
+   "odd":[]
+  },
+  "2632f3":{
+   "text":"Para before the block.\n\nPress Ctrl, H2O, x2, under, marked, in, out.\n\n## **An HTML heading**\n\nA centered paragraph.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* [https\\://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk](https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk)",
+   "odd":"~4f17a4"
+  },
+  "2d15f7":{"name":"md2gdoc roundtrip tool","markdown":"$eddd51","folder":null},
+  "2e2459":{
+   "text":"Para before the block.\n\nPress Ctrl, H2O, x2, under, marked, in, out.\n\n## An HTML heading\n\nA centered paragraph.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "4733c9":[{"startIndex":0,"endIndex":22,"textRun":{"content":"A centered paragraph.\n","textStyle":{}}}],
+  "49a56b":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$2e2459",
+   "local":"$eddd51",
+   "rules":1
+  },
+  "550fb3":{
+   "text":"Para before the block.\n\nPress Ctrl, H2O, x2, under, marked, in, out.\n\n## **An HTML heading**\n\nA centered paragraph.\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "666a40":["get_doc","~06e8ff","result",{"documents.get":"$c07608"},1,""],
+  "a1b22e":{
+   "$content":[
+    "~11661e",
+    "~73a9d8",
+    "~f01395",
+    {"startIndex":0,"endIndex":45,"paragraph":{"elements":[{"startIndex":0,"endIndex":13,"textRun":{"content":"Press Ctrl, H","textStyle":{}}},{"startIndex":13,"endIndex":14,"textRun":{"content":"2","textStyle":{"baselineOffset":"SUBSCRIPT"}}},{"startIndex":14,"endIndex":18,"textRun":{"content":"O, x","textStyle":{}}},{"startIndex":18,"endIndex":19,"textRun":{"content":"2","textStyle":{"baselineOffset":"SUPERSCRIPT"}}},{"startIndex":19,"endIndex":21,"textRun":{"content":", ","textStyle":{}}},{"startIndex":21,"endIndex":26,"textRun":{"content":"under","textStyle":{"underline":true}}},{"startIndex":26,"endIndex":45,"textRun":{"content":", marked, in, out.\n","textStyle":{}}}],"paragraphStyle":"~09c686"}},
+    {"startIndex":0,"endIndex":16,"paragraph":{"elements":[{"startIndex":0,"endIndex":16,"textRun":{"content":"An HTML heading\n","textStyle":{"bold":true,"fontSize":{"magnitude":17,"unit":"PT"}}}}],"paragraphStyle":{"headingId":"HEADING_1","namedStyleType":"HEADING_2","direction":"LEFT_TO_RIGHT","spaceAbove":{"magnitude":18,"unit":"PT"},"spaceBelow":{"magnitude":4,"unit":"PT"}}}},
+    {"startIndex":0,"endIndex":22,"paragraph":{"elements":"$4733c9","paragraphStyle":{"namedStyleType":"NORMAL_TEXT","alignment":"CENTER","direction":"LEFT_TO_RIGHT","spaceAbove":{"magnitude":12,"unit":"PT"},"spaceBelow":{"magnitude":12,"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"},"indentEnd":{"unit":"PT"}}}},
+    "~0211a0"
+   ]
+  },
+  "a847b1":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395","$ee76e9",{"startIndex":0,"endIndex":16,"paragraph":{"elements":"$b0fe73","paragraphStyle":"~dd1504"}},"$dc5e0c","~f01395","~0211a0","~f01395","~8f8c34","~f01395","~9c6771","~ac2e95","~0717c6"]
+   },
+   "lists":"~8d584a"
+  },
+  "a9804e":["export",{"doc_id":"DOC"},"result","$550fb3",1,""],
+  "b0fe73":[{"startIndex":0,"endIndex":16,"textRun":{"content":"An HTML heading\n","textStyle":{}}}],
+  "b5b856":{
+   "text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,9 +1,9 @@\n Para before the block.\n \n-Press <kbd>Ctrl</kbd>, H<sub>2</sub>O, x<sup>2</sup>, <u>under</u>, <mark>marked</mark>, <ins>in</ins>, <del>out</del>.\n+Press Ctrl, H2O, x2, under, marked, in, out.\n \n-<h2>An HTML heading</h2>\n+## An HTML heading\n \n-<p align=\"center\">A centered paragraph.</p>\n+A centered paragraph.\n \n Para after the block.\n\n",
+   "odd":["trailing spaces on lines (count): 6 (1), 9 (1), 12 (1), 15 (1)"]
+  },
+  "b5dbdf":["export",{"doc_id":"DOC"},"result","$2632f3",1,""],
+  "c07608":{"$meta":"~51ab57","body":"$a1b22e"},
+  "dc5e0c":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$4733c9","paragraphStyle":"~09c686"}},
+  "eddd51":{
+   "text":"Para before the block.\n\nPress <kbd>Ctrl</kbd>, H<sub>2</sub>O, x<sup>2</sup>, <u>under</u>, <mark>marked</mark>, <ins>in</ins>, <del>out</del>.\n\n<h2>An HTML heading</h2>\n\n<p align=\"center\">A centered paragraph.</p>\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "ee76e9":{
+   "startIndex":0,
+   "endIndex":45,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":45,"textRun":{"content":"Press Ctrl, H2O, x2, under, marked, in, out.\n","textStyle":{}}}],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "f0fc88":"inline tags kbd, sub, sup, u, mark, ins, del, and a heading and a centered paragraph as HTML",
+  "fb8b23":{
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$2e2459",
+   "local":"$eddd51",
+   "rules":1
+  }
+ }
+}

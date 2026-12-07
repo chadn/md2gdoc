@@ -1,0 +1,27 @@
+{
+ "format":2,
+ "id":"CB-257",
+ "feature":"code block",
+ "title":"code holding U+005C `\\` alone on a line and in three places of a line",
+ "tier":"IMPORT",
+ "covers":"~cee2af",
+ "input":"~5a4844",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"278f47ddaa28ef84ac1535438d7deae0ac10999e065e3e8e56d2bc29d2736b6c",
+  "runs":[
+   {"started":"2026-12-06T05:51:14Z","finished":"2026-12-06T05:51:25Z"},
+   {"started":"2026-12-06T05:51:25Z","finished":"2026-12-06T05:51:35Z"}
+  ],
+  "digest":"69c91e27531c061e71a3072fa9b58bf8fbfe7d03ac8bea7620e5deea90e07a2d",
+  "agreement":"~11c501",
+  "observed":{"route":"files.update","edits":{},"import":"~0d48ac"}
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

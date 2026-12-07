@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-173",
+ "feature":"code block",
+ "title":"the language `go`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```go\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"480c40ed8cc98fff90758c00876cba173b32eb6d9501b20e1a46bb5d9520a004",
+  "runs":[
+   {"started":"2026-12-06T05:41:22Z","finished":"2026-12-06T05:41:31Z"},
+   {"started":"2026-12-06T05:41:31Z","finished":"2026-12-06T05:41:40Z"}
+  ],
+  "digest":"4476006f1604f58125c5c1e8050efabd162df66cd76ea183528bb2411bcfc71a",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\n```go\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":"~813299",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

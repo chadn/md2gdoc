@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-259",
+ "feature":"code block",
+ "title":"code holding U+005E `^` alone on a line and in three places of a line",
+ "tier":"IMPORT",
+ "covers":"~cee2af",
+ "input":{
+  "text":"Para before the block.\n\n```python\nalpha = 1\n^\n^ lead\nmid^dle\ntrail ^\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"04402afa3185b8468269218438bc0f619e1c597fb623a2b8d504ee7343bd75ec",
+  "runs":[
+   {"started":"2026-12-06T05:51:31Z","finished":"2026-12-06T05:51:41Z"},
+   {"started":"2026-12-06T05:51:41Z","finished":"2026-12-06T05:51:50Z"}
+  ],
+  "digest":"3b45840d6661443615d6d215b986a5751299245663dabf33028789d3e7946cc7",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\n```py\nalpha = 1\n^\n^ lead\nmid^dle\ntrail ^\ngamma = 3\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~7db0b9 ~ab273a ~9b9300 ~720d0d ~97f2e7 ~b1a04a ~080409 ~0211a0]"}},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

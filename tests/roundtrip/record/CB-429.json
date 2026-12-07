@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-429",
+ "feature":"code block",
+ "title":"mixed 19: a 4-backtick fence, the language c++, emoji and an accent, after a table, no blank line after it",
+ "tier":"IMPORT",
+ "covers":"~c02e6d",
+ "input":{
+  "text":"| Name | Value |\n| --- | --- |\n| one | two |\n````c++\nalpha = 1\ncaf\u00e9 \ud83d\ude00 = 2\ngamma = 3\n````\nPara after the block.\n",
+  "odd":["U+00E9: 1 on line 6","U+1F600: 1 on line 6"]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"0738301fc82a88fc13bf9d8bc817ba79e49614abfeddb80509cf7ccde31448fd",
+  "runs":[
+   {"started":"2026-12-06T07:24:01Z","finished":"2026-12-06T07:24:11Z"},
+   {"started":"2026-12-06T07:24:11Z","finished":"2026-12-06T07:24:20Z"}
+  ],
+  "digest":"f178076f683c453cddc719e57117bc7927ae567bb92407a4436e78d1d898aef2",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"\n\n| Name | Value |\n| :---- | :---- |\n| one | two |\n\n```c\nalpha = 1\ncaf\u00e9 \ud83d\ude00 = 2\ngamma = 3\n```\n\nPara after the block.","odd":"~582fe2"},
+    "documents.get":"~4946fd",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

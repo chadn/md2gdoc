@@ -1,0 +1,185 @@
+{
+ "format":2,
+ "id":"HT-013",
+ "feature":"html",
+ "title":"$6a6c6f",
+ "tier":"IMPORT",
+ "covers":"$6a6c6f",
+ "input":"$6d79f3",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"fad92fe08b01b4ee8546802bd5c56a6f1fb70cfe1bb324854e4e22a56cb43b98",
+  "runs":[
+   {"started":"2026-12-06T10:55:01Z","finished":"2026-12-06T10:55:11Z"},
+   {"started":"2026-12-06T10:55:11Z","finished":"2026-12-06T10:55:21Z"}
+  ],
+  "digest":"6ebc174a1ef55b8a39cf6e08201166fc501466eb2cf5dc8481503ba5531e92d0",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":"$ce5b11",
+    "documents.get":"$508c03",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"1e2c179666575e03d9db98ebcbf7bd811aab2afce41f91fdaf31f6f9d2f48fcd",
+  "runs":[
+   {"started":"2026-12-06T10:55:40Z","finished":"2026-12-06T10:55:46Z"},
+   {"started":"2026-12-06T10:55:46Z","finished":"2026-12-06T10:55:52Z"}
+  ],
+  "digest":"8060d57952d05feb2f05315a7b33b7aa953a760c9670052f17be0cb48bd7acf3",
+  "agreement":"~58ea04",
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":"$66f248","route":["files.create"],"$calls":[["create","$e30bb1","result","~b65518",1,""],"$5a9cbf","~b564fb"]},
+    "file_after":"$6d79f3",
+    "state":"$06939c",
+    "export_after":"$ce5b11",
+    "documents.get":"$508c03",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~07a6e4",
+    "before_equals_init":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":["$0dbe0b","$5a9cbf","~b564fb"]},
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$6d79f3",
+    "state_after":"$06939c",
+    "export_after":"$ce5b11",
+    "documents.get":"$508c03",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{},
+   "file_edits":{}
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"11db6447cd45ec964c3172b3123cbc70e2daa096cd9bc0d0e826ac742e924f55",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"~281919",
+    "started":"2026-12-06T10:55:52Z",
+    "finished":"2026-12-06T10:56:06Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":"~b5ee65","stderr":"$66f248","route":"~45ccde","$calls":[["create","$e30bb1","result","~b65518",1,"~e9eb3e"],"$5a9cbf","$0dbe0b",["get_doc","~2c2141","result",{"documents.get":{"$meta":"~9658de","tabs":[{"tabProperties":"~4ebe8e","documentTab":{"body":"$ec5a83"}}]}},1,""],["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n]]> Text with a < b and c > d and <notatag and 1 <2> 3 and <3 hearts.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk\n","odd":[]}},"result","VERSION",1,""],"$a40677","~b564fb"]},"file_after":"$6890b8","state":"$14dcb3","export_after":"$b4716e","documents.get":"$961ae1","_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$961ae1"},1,""],"$a40677","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$6890b8","state_after":"$14dcb3","export_after":"$b4716e","documents.get":"$961ae1","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~45ccde"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"~95e735",
+    "started":"2026-12-06T10:56:06Z",
+    "finished":"2026-12-06T10:56:20Z",
+    "observed":{"route":"~5f85db","init":{"command":{"argv":"~5f85db","exit":0,"stdout":"~3fc453","stderr":"~5f85db","route":"~5f85db","traffic":["~678420","~5f85db","~a87cdd","~8d39f8",{"call":"update","args":{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n]]> Text with a < b and c > d and <notatag and 1 <2> 3 and <3 hearts.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/000000000000000000000000000000000000_0000000/edit?usp=drivesdk\n","odd":[]}},"result":"VERSION","_tries":1},"$18f196","~5f85db"]},"file_after":"$0076bd","state":"~f1ffc6","export_after":"$918f22","documents.get":"$613e81","_settle":"~5f85db","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~5f85db","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~5f85db","stderr":{"text":"","odd":[]},"route":[],"traffic":[{"call":"get_doc","args":"~5f85db","result":{"documents.get":"$613e81"},"_tries":1},"$18f196","~5f85db"]},"reports_in_sync":true,"file_changed":false,"file_after":"$0076bd","state_after":"~f1ffc6","export_after":"$918f22","documents.get":"$613e81","_settle":"~5f85db","tool_reads_equal_settled":true,"route":"~5f85db"},"doc_edits":{},"file_edits":{}}
+   }
+  ],
+  "differ":false,
+  "differences":[],
+  "runs_again":{},
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "0076bd":{
+   "text":"Para before the block.\n\n<![CDATA[ some <data> ]]>\n\n<?php echo 1; ?>\n\n<!DOCTYPE html>\n\nText with a < b and c > d and <notatag and 1 <2> 3 and <3 hearts.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/000000000000000000000000000000000000_0000000/edit?usp=drivesdk\n",
+   "odd":[]
+  },
+  "06939c":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$685210",
+   "local":"$6d79f3",
+   "rules":1
+  },
+  "0dbe0b":["get_doc","~06e8ff","result",{"documents.get":"$508c03"},1,""],
+  "14dcb3":{
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$685210",
+   "local":"$6d79f3",
+   "rules":1
+  },
+  "18f196":{"call":"export","args":{"doc_id":"DOC"},"result":"$918f22","_tries":1},
+  "508c03":{"$meta":"~51ab57","body":"$ec5a83"},
+  "5a9cbf":["export",{"doc_id":"DOC"},"result","$ce5b11",1,""],
+  "613e81":{
+   "$meta":"~73e064",
+   "body":{
+    "content":["~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db",{"startIndex":203,"endIndex":301,"paragraph":{"elements":[{"startIndex":203,"endIndex":300,"textRun":"~0e6b17"},"~5f85db"],"paragraphStyle":"~5f85db","bullet":"~5f85db"}}]
+   }
+  },
+  "66f248":{
+   "text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,11 +1,5 @@\n Para before the block.\n \n-<![CDATA[ some <data> ]]>\n-\n-<?php echo 1; ?>\n-\n-<!DOCTYPE html>\n-\n-Text with a < b and c > d and <notatag and 1 <2> 3 and <3 hearts.\n+]]> Text with a < b and c > d and <notatag and 1 <2> 3 and <3 hearts.\n \n Para after the block.\n\n",
+   "odd":"~7dbd8f"
+  },
+  "685210":{
+   "text":"Para before the block.\n\n]]> Text with a < b and c > d and <notatag and 1 <2> 3 and <3 hearts.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "6890b8":{
+   "text":"Para before the block.\n\n<![CDATA[ some <data> ]]>\n\n<?php echo 1; ?>\n\n<!DOCTYPE html>\n\nText with a < b and c > d and <notatag and 1 <2> 3 and <3 hearts.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk\n",
+   "odd":[]
+  },
+  "6a6c6f":"a CDATA section, a processing instruction, a declaration, and text that only looks like a tag",
+  "6d79f3":{
+   "text":"Para before the block.\n\n<![CDATA[ some <data> ]]>\n\n<?php echo 1; ?>\n\n<!DOCTYPE html>\n\nText with a < b and c > d and <notatag and 1 <2> 3 and <3 hearts.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "918f22":{
+   "text":"Para before the block.\n\n\\]\\]\\> Text with a \\< b and c \\> d and \\<notatag and 1 \\<2\\> 3 and \\<3 hearts.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* [https\\://docs.google.com/document/d/000000000000000000000000000000000000\\_0000000/edit?usp=drivesdk](https://docs.google.com/document/d/000000000000000000000000000000000000_0000000/edit?usp=drivesdk)",
+   "odd":"~5f85db"
+  },
+  "961ae1":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":"[~11661e ~73a9d8 ~f01395 $dc662a ~f01395 ~0211a0 ~f01395 ~8f8c34 ~f01395 ~9c6771 ~ac2e95 ~0717c6]"
+   },
+   "lists":"~8d584a"
+  },
+  "a40677":["export",{"doc_id":"DOC"},"result","$b4716e",1,""],
+  "b4716e":{
+   "text":"Para before the block.\n\n\\]\\]\\> Text with a \\< b and c \\> d and \\<notatag and 1 \\<2\\> 3 and \\<3 hearts.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* [https\\://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk](https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk)",
+   "odd":"~a933d0"
+  },
+  "ce5b11":{
+   "text":"Para before the block.\n\n\\]\\]\\> Text with a \\< b and c \\> d and \\<notatag and 1 \\<2\\> 3 and \\<3 hearts.\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "dc662a":{
+   "startIndex":0,
+   "endIndex":70,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":70,"textRun":{"content":"]]> Text with a < b and c > d and <notatag and 1 <2> 3 and <3 hearts.\n","textStyle":{}}}],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "e30bb1":{"name":"md2gdoc roundtrip tool","markdown":"$6d79f3","folder":null},
+  "ec5a83":{"$content":"[~11661e ~73a9d8 ~f01395 $dc662a ~f01395 ~0211a0]"}
+ }
+}

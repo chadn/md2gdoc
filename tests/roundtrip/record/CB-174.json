@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-174",
+ "feature":"code block",
+ "title":"the language `rust`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```rust\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"6cb500c6ad2b3a64726cac6dfd2d91e15c6f69fbf5ea92ebde9c8459f4414fd5",
+  "runs":[
+   {"started":"2026-12-06T05:41:25Z","finished":"2026-12-06T05:41:34Z"},
+   {"started":"2026-12-06T05:41:34Z","finished":"2026-12-06T05:41:44Z"}
+  ],
+  "digest":"f926128ed323b53920eb35865c61437bccca9650ec3f264cc8fbcdca8425ea0c",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\n```rust\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":"~813299",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-206",
+ "feature":"code block",
+ "title":"an info string with a hyphen",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```objective-c\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"25cf3334fadee43d2cae21a9aa80c4d747e0f0d0da8f7f0962c8f87d5215593d",
+  "runs":[
+   {"started":"2026-12-06T05:44:27Z","finished":"2026-12-06T05:44:37Z"},
+   {"started":"2026-12-06T05:44:37Z","finished":"2026-12-06T05:44:47Z"}
+  ],
+  "digest":"~b1e954",
+  "agreement":"~11c501",
+  "observed":"~d8a81c"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

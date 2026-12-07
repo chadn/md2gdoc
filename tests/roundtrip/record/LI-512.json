@@ -1,0 +1,1129 @@
+{
+ "format":2,
+ "id":"LI-512",
+ "feature":"list",
+ "title":"$1671b3",
+ "tier":"FULL",
+ "covers":"$1671b3",
+ "input":"$f4dc51",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"6407418b622950eab9ea48ec8c64ea429df61dc6a91d642d6436a0966b1336a4",
+  "runs":[
+   {"started":"2026-12-06T12:40:23Z","finished":"2026-12-06T12:44:31Z"},
+   {"started":"2026-12-06T12:44:31Z","finished":"2026-12-06T12:48:44Z"}
+  ],
+  "digest":"fa0eb3063648246054c82ab7c248893828dd9686ae1aedac8a204b73ea30bca0",
+  "agreement":"~55c12f",
+  "observed":{
+   "route":"files.update",
+   "edits":{
+    "D01":{"edit":"~172006","before_equals_import":true,"used":"~c5b82b","requests":"~d462b9","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n- CHANGED item one opens here and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here and continues too  \n- Delta item four\n\nPara after the block.","odd":"~da6aa2"},"documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":59,"paragraph":{"elements":[{"startIndex":0,"endIndex":59,"textRun":{"content":"$cca979","textStyle":{}}}],"paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$8dc029","~3fb186","~f01395","~0211a0"]},"lists":"~b02cdd"}},"landed":{"at":2,"before":"$1980d7","after":["$cca979"],"text_is_the_request_applied":true,"rest_equals_before":true}},
+    "D02":{"edit":"~de4c68","before_equals_import":true,"used":"~5b9642","requests":"~fe5f61","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para CHANGED the block.\n\n- Alpha item one opens here and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here and continues too  \n- Delta item four\n\nPara after the block.","odd":"~da6aa2"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~fec70f ~f01395 $3e8256 ~f393cd $8dc029 ~3fb186 ~f01395 ~0211a0]"},"lists":"~b02cdd"}},"landed":"~ada3bf"},
+    "D03":{"edit":"~59ac9c","before_equals_import":true,"used":"~7322c5","requests":"~764b23","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n- Alpha item one opens here and continues on a second line  \n- ADDEDLINE  \n- Beta item two  \n  - Gamma nested item opens here and continues too  \n- Delta item four\n\nPara after the block.","odd":"~caed6d"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 $3e8256 ~4df02d ~f393cd $8dc029 ~3fb186 ~f01395 ~0211a0]"},"lists":"~b02cdd"}},"landed":{"at":2,"before":"$1980d7","after":["$c7a506","ADDEDLINE\n"],"text_is_the_request_applied":true,"rest_equals_before":true}},
+    "D04":{"edit":"~42d761","before_equals_import":true,"used":"~b53587","requests":"~5c7e17","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.  \nADDEDLINE paragraph.\n\n- Alpha item one opens here and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here and continues too  \n- Delta item four\n\nPara after the block.","odd":"~a06d21"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~0adc0a ~f01395 $3e8256 ~f393cd $8dc029 ~3fb186 ~f01395 ~0211a0]"},"lists":"~b02cdd"}},"landed":"~1b149a"},
+    "D05":{"edit":"~d5d592","before_equals_import":true,"used":{"place":0,"needle":"Alpha","start":25,"end":82,"scope":"line"},"requests":"~0fe96c","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n- Beta item two  \n  - Gamma nested item opens here and continues too  \n- Delta item four\n\nPara after the block.","odd":"~8bc3e2"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~f393cd $8dc029 ~3fb186 ~f01395 ~0211a0]"},"lists":"~b02cdd"}},"landed":{"at":2,"before":"$1980d7","after":[],"text_is_the_request_applied":true,"rest_equals_before":true}},
+    "D06":{"edit":"~18da5f","before_equals_import":true,"used":"~a17ef1","requests":"~b80bcb","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n- Alpha  \n-  item one opens here and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here and continues too  \n- Delta item four\n\nPara after the block.","odd":"~caed6d"},"documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395","~3d49fb",{"startIndex":0,"endIndex":52,"paragraph":{"elements":[{"startIndex":0,"endIndex":52,"textRun":"$403b7f"}],"paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$8dc029","~3fb186","~f01395","~0211a0"]},"lists":"~b02cdd"}},"landed":{"at":2,"before":"$1980d7","after":["Alpha\n","$41ab79"],"text_is_the_request_applied":true,"rest_equals_before":true}},
+    "D07":{"edit":"~bc9fc9","before_equals_import":true,"used":{"place":0,"needle":"Alpha","start":81,"end":82,"scope":"break"},"requests":[{"deleteContentRange":{"range":{"startIndex":81,"endIndex":82}}}],"_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n- Alpha item one opens here and continues on a second lineBeta item two  \n  - Gamma nested item opens here and continues too  \n- Delta item four\n\nPara after the block.","odd":"~8bc3e2"},"documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":70,"paragraph":{"elements":[{"startIndex":0,"endIndex":70,"textRun":{"content":"$c8ce5e","textStyle":{}}}],"paragraphStyle":"~16c851","bullet":"~e55afa"}},"$8dc029","~3fb186","~f01395","~0211a0"]},"lists":"~b02cdd"}},"landed":{"at":2,"before":["$c7a506","Beta item two\n"],"after":["$c8ce5e"],"text_is_the_request_applied":true,"rest_equals_before":true}},
+    "D08":{"edit":"~a4a894","before_equals_import":true,"used":"~68fe2f","requests":"~bc01ff","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"STARTLINE here.  \nPara before the block.\n\n- Alpha item one opens here and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here and continues too  \n- Delta item four\n\nPara after the block.","odd":"~a06d21"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~9e0a0f ~73a9d8 ~f01395 $3e8256 ~f393cd $8dc029 ~3fb186 ~f01395 ~0211a0]"},"lists":"~b02cdd"}},"landed":"~a9217c"},
+    "D09":{"edit":"~f95df6","before_equals_import":true,"used":"$ddd80f","requests":"$bcb7bd","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n- Alpha item one opens here and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here and continues too  \n- Delta item four\n\nPara after the block.  \nENDLINE here.","odd":"~220435"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 $3e8256 ~f393cd $8dc029 ~3fb186 ~f01395 ~0211a0 ~0c2690]"},"lists":"~b02cdd"}},"landed":"~b7fdf9"},
+    "D10":{"edit":"~c890b2","before_equals_import":true,"used":"~c5b82b","requests":"~c60ff5","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n- **Alpha** item one opens here and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here and continues too  \n- Delta item four\n\nPara after the block.","odd":"~da6aa2"},"documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":57,"paragraph":{"elements":["~c0c42a","$856681"],"paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$8dc029","~3fb186","~f01395","~0211a0"]},"lists":"~b02cdd"}},"landed":"$9779dc"},
+    "D11":{"edit":"~41705c","before_equals_import":true,"used":"~5b9642","requests":"~c6bfb5","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"Para **before** the block.\n\n- Alpha item one opens here and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here and continues too  \n- Delta item four\n\nPara after the block.","odd":"~da6aa2"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~a102b1 ~f01395 $3e8256 ~f393cd $8dc029 ~3fb186 ~f01395 ~0211a0]"},"lists":"~b02cdd"}},"landed":"~a9ae50"},
+    "D12":{"edit":"~f6648b","before_equals_import":true,"used":"~a17ef1","requests":"~2bca4b","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n- Alpha  \n   item one opens here and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here and continues too  \n- Delta item four\n\nPara after the block.","odd":"~caed6d"},"documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":58,"paragraph":{"elements":[{"startIndex":0,"endIndex":58,"textRun":{"content":"$b8101b","textStyle":{}}}],"paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$8dc029","~3fb186","~f01395","~0211a0"]},"lists":"~b02cdd"}},"landed":{"at":2,"before":"$1980d7","after":["$b8101b"],"text_is_the_request_applied":true,"rest_equals_before":true}},
+    "D13":{"edit":"~868d88","before_equals_import":true,"used":"~0cd988","requests":"~59cb45","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":"$7b067b","documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~5684c2 ~f01395 $3e8256 ~f393cd $8dc029 ~3fb186 ~f01395 ~0211a0]"},"lists":"~b02cdd"}},"landed":"~db149b"},
+    "D16":{"edit":"~f62efc","before_equals_import":true,"used":"$ccfe8f","requests":"$9104f0","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n- Alpha item one opens here and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here and continues too  \n- Delta item four  \n- LASTADDED\n\nPara after the block.","odd":"~caed6d"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 $3e8256 ~f393cd $8dc029 ~3fb186 ~51917b ~f01395 ~0211a0]"},"lists":"~b02cdd"}},"landed":"~3ef048"},
+    "D17":{"edit":"~7c394a","before_equals_import":true,"used":"~a17ef1","requests":"~fefed3","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n- AlphaMIDDLE item one opens here and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here and continues too  \n- Delta item four\n\nPara after the block.","odd":"~da6aa2"},"documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":63,"paragraph":{"elements":[{"startIndex":0,"endIndex":63,"textRun":{"content":"$af3b92","textStyle":{}}}],"paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$8dc029","~3fb186","~f01395","~0211a0"]},"lists":"~b02cdd"}},"landed":{"at":2,"before":"$1980d7","after":["$af3b92"],"text_is_the_request_applied":true,"rest_equals_before":true}},
+    "D18":{"edit":"~78ba09","before_equals_import":true,"used":"~72abf3","requests":"~e80a08","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"\n\n- Alpha item one opens here and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here and continues too  \n- Delta item four\n\nPara after the block.","odd":"~da6aa2"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~f01395 $3e8256 ~f393cd $8dc029 ~3fb186 ~f01395 ~0211a0]"},"lists":"~b02cdd"}},"landed":"~7e1734"},
+    "D19":{"edit":"~b388db","before_equals_import":true,"used":"~0cd988","requests":"~19dd5a","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":"$7b067b","documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~4ba291 ~928eca ~f01395 $3e8256 ~f393cd $8dc029 ~3fb186 ~f01395 ~0211a0]"},"lists":"~b02cdd"}},"landed":"~c399fd"},
+    "D20":{"edit":"~038c7f","before_equals_import":true,"used":"~a18d78","requests":"~cbcf46","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":"$d2d8cd","documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 $3e8256 ~f393cd $8dc029 ~3fb186 ~f01395 ~0211a0]"},"lists":"~b02cdd"}},"landed":"~6e2df8"},
+    "D25":{"edit":"~3e879e","before_equals_import":true,"used":"~c5b82b","requests":"~b2cca8","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n- *Alpha* item one opens here and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here and continues too  \n- Delta item four\n\nPara after the block.","odd":"~da6aa2"},"documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":57,"paragraph":{"elements":["~bfc419","$856681"],"paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$8dc029","~3fb186","~f01395","~0211a0"]},"lists":"~b02cdd"}},"landed":"$9779dc"},
+    "D26":{"edit":"~1dfb7e","before_equals_import":true,"used":"~c5b82b","requests":"~73e70b","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n- ~~Alpha~~ item one opens here and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here and continues too  \n- Delta item four\n\nPara after the block.","odd":"~da6aa2"},"documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":57,"paragraph":{"elements":["~18961a","$856681"],"paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$8dc029","~3fb186","~f01395","~0211a0"]},"lists":"~b02cdd"}},"landed":"$9779dc"},
+    "D27":{"edit":"~a096e5","before_equals_import":true,"used":"~c5b82b","requests":"~526493","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n- [Alpha](https://example.com/linked) item one opens here and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here and continues too  \n- Delta item four\n\nPara after the block.","odd":"~da6aa2"},"documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":57,"paragraph":{"elements":["~872867","$856681"],"paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$8dc029","~3fb186","~f01395","~0211a0"]},"lists":"~b02cdd"}},"landed":"$9779dc"},
+    "D28":{"edit":"~f8a03f","before_equals_import":true,"used":"~c5b82b","requests":"~7ef7de","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n- `Alpha` item one opens here and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here and continues too  \n- Delta item four\n\nPara after the block.","odd":"~da6aa2"},"documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":57,"paragraph":{"elements":["~cde577","$856681"],"paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$8dc029","~3fb186","~f01395","~0211a0"]},"lists":"~b02cdd"}},"landed":"$9779dc"},
+    "D29":{"edit":"~1bb569","before_equals_import":true,"used":"~c5b82b","requests":"~faf884","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":"$d2d8cd","documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":57,"paragraph":{"elements":["~52a018","$856681"],"paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$8dc029","~3fb186","~f01395","~0211a0"]},"lists":"~b02cdd"}},"landed":"$9779dc"},
+    "D35":{"edit":"~2e0c9b","before_equals_import":true,"used":"~c5b82b","requests":"~bab171","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\nAlpha item one opens here and continues on a second line\n\n- Beta item two  \n  - Gamma nested item opens here and continues too  \n- Delta item four\n\nPara after the block.","odd":"~a07e8b"},"documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":57,"paragraph":{"elements":"$bcf7e3","paragraphStyle":"~09c686"}},"~f393cd","$8dc029","~3fb186","~f01395","~0211a0"]},"lists":"~b02cdd"}},"landed":"$9779dc"},
+    "D44":{"edit":"~c291da","before_equals_import":true,"used":"$587677","requests":"$58f66e","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":"~5cc857","landed":{"at":0,"before":["Para before the block.\n","\n","$c7a506","Beta item two\n","$a46f25","Delta item four\n","\n","Para after the block.\n"],"after":["\n"],"text_is_the_request_applied":true,"rest_equals_before":true}}
+   },
+   "import":{
+    "route":["files.update"],
+    "export":"$d2d8cd",
+    "documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 $3e8256 ~f393cd $8dc029 ~3fb186 ~f01395 ~0211a0]"},"lists":"~b02cdd"},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"5da2f344e0d6f1ca3b098666325a0ccdf8ddedf5c5132abdebe8109a94398612",
+  "runs":[
+   {"started":"2026-12-06T12:49:03Z","finished":"2026-12-06T13:01:14Z"},
+   {"started":"2026-12-06T13:01:14Z","finished":"2026-12-06T13:13:24Z"}
+  ],
+  "digest":"4d77533aa6f370e1cf28745d8d59d68d8ce897991c3dbbef8c2314db503ab3bf",
+  "agreement":{
+   "scenarios":47,
+   "agreed_in_two_runs":47,
+   "runs_of_the_others":{},
+   "unstable":[],
+   "first_after_init":{"A":"~8d4eb1","B":{"scenario":"file_edits/F33","agreed_with_the_reset_run":true}}
+  },
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":{"text":"","odd":[]},"route":["files.create"],"$calls":[["create","$422d37","result","~b65518",1,""],"$937839","~b564fb"]},
+    "file_after":"$f4dc51",
+    "state":"$6fbd2a",
+    "export_after":"$08a4ab",
+    "documents.get":"$12db59",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~029d84",
+    "before_equals_init":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":["$1953e7","$937839","~b564fb"]},
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$f4dc51",
+    "state_after":"$6fbd2a",
+    "export_after":"$08a4ab",
+    "documents.get":"$12db59",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{
+    "D01":{"_start":"~029d84","before_equals_init":true,"edit":"~172006","used":"~c5b82b","requests":"~d462b9","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$b8dc99","documents.get_after_edit":"$f67cc3","landed":{"at":2,"before":"$42b131","after":["$8ff5ba"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$a5a544"},"file_after":"$0e7dc8","state_after":"$1f083f","export_after":"$b8dc99","documents.get":"$b0fb13","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$a5a544"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D02":{"_start":"~029d84","before_equals_init":true,"edit":"~de4c68","used":"~5b9642","requests":"~fe5f61","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$f7dcc8","documents.get_after_edit":"$595e9b","landed":"~ada3bf","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$8c6710"},"file_after":"$d2a0ca","state_after":"$485269","export_after":"$f7dcc8","documents.get":"$38d61d","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$8c6710"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D03":{"_start":"~029d84","before_equals_init":true,"edit":"~59ac9c","used":{"place":0,"needle":"Alpha","start":50,"end":50,"scope":"line_end","index":50},"requests":"~004d4a","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$2efb76","documents.get_after_edit":"$c0ffd7","landed":{"at":2,"before":"$42b131","after":["Alpha item one opens here\n","$5870d6"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$fc0ac6"},"file_after":"$d34c49","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$d34c49","local":"$d34c49","rules":1},"export_after":"$2efb76","documents.get":"$d76057","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$fc0ac6"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D04":{"_start":"~029d84","before_equals_init":true,"edit":"~42d761","used":"~b53587","requests":"~5c7e17","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$9f77a3","documents.get_after_edit":"$10e136","landed":"~1b149a","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$95aef0"},"file_after":"$a03424","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$a03424","local":"$a03424","rules":1},"export_after":"$9f77a3","documents.get":"$4b21a9","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$95aef0"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D05":{"_start":"~029d84","before_equals_init":true,"edit":"~d5d592","used":{"place":0,"needle":"Alpha","start":25,"end":51,"scope":"line"},"requests":[{"deleteContentRange":{"range":{"startIndex":25,"endIndex":51}}}],"_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$0fb2f2","documents.get_after_edit":"$95147e","landed":{"at":2,"before":"$42b131","after":["$0b7ad9"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$546f31"},"file_after":"$7fe8a8","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$7fe8a8","local":"$7fe8a8","rules":1},"export_after":"$0fb2f2","documents.get":"$b4cfca","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$546f31"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D06":{"_start":"~029d84","before_equals_init":true,"edit":"~18da5f","used":"~a17ef1","requests":"~b80bcb","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$d48469","documents.get_after_edit":"$15c334","landed":{"at":2,"before":"$42b131","after":["Alpha\n","$4d8124"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$fab403"},"file_after":"$2485f8","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$2485f8","local":"$2485f8","rules":1},"export_after":"$d48469","documents.get":"$f6bc78","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$fab403"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D07":{"_start":"~029d84","before_equals_init":true,"edit":"~bc9fc9","used":{"place":0,"needle":"Alpha","start":50,"end":51,"scope":"break"},"requests":"~d9e512","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$8305a4","documents.get_after_edit":"$8031da","landed":{"at":2,"before":"$42b131","after":["$67afcc"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$2859e8"},"file_after":"$97fc32","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$97fc32","local":"$97fc32","rules":1},"export_after":"$8305a4","documents.get":"$8416d5","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$2859e8"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D08":{"_start":"~029d84","before_equals_init":true,"edit":"~a4a894","used":"~68fe2f","requests":"~bc01ff","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$03075d","documents.get_after_edit":"$7e859b","landed":"~a9217c","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$8966c7"},"file_after":"$8e1c18","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$8e1c18","local":"$8e1c18","rules":1},"export_after":"$03075d","documents.get":"$e53630","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$8966c7"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D09":{"_start":"~029d84","before_equals_init":true,"edit":"~f95df6","used":"$ddd80f","requests":"$bcb7bd","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$b81a1d","documents.get_after_edit":"$62e9ed","landed":"~b7fdf9","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$83aa0e"},"file_after":"$6c12ad","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$6c12ad","local":"$6c12ad","rules":1},"export_after":"$b81a1d","documents.get":"$d2ec54","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$83aa0e"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D10":{"_start":"~029d84","before_equals_init":true,"edit":"~c890b2","used":"~c5b82b","requests":"~c60ff5","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$19e507","documents.get_after_edit":"$0cb381","landed":"$aab238","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$afaf00"},"file_after":"$ecbf54","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$ecbf54","local":"$ecbf54","rules":1},"export_after":"$19e507","documents.get":"$5d8ceb","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$afaf00"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D11":{"_start":"~029d84","before_equals_init":true,"edit":"~41705c","used":"~5b9642","requests":"~c6bfb5","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$ff4263","documents.get_after_edit":"$1ca507","landed":"~a9ae50","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$63fdfc"},"file_after":"$255dff","state_after":"$d447cc","export_after":"$ff4263","documents.get":"$6ce068","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$63fdfc"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D12":{"_start":"~029d84","before_equals_init":true,"edit":"~f6648b","used":"~a17ef1","requests":"~2bca4b","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$c0abc0","documents.get_after_edit":"$93c40b","landed":{"at":2,"before":"$42b131","after":["$f93657"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$0c222b"},"file_after":"$027fd3","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$027fd3","local":"$027fd3","rules":1},"export_after":"$c0abc0","documents.get":"$accb9f","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$0c222b"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D13":{"_start":"~029d84","before_equals_init":true,"edit":"~868d88","used":"~0cd988","requests":"~59cb45","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$da5348","documents.get_after_edit":"$a63876","landed":"~db149b","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$d800d9"},"file_after":"$7d69a5","state_after":"$da6dd0","export_after":"$da5348","documents.get":"$c35566","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$d800d9"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D16":{"_start":"~029d84","before_equals_init":true,"edit":"~f62efc","used":"$ccfe8f","requests":"$9104f0","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$1337e9","documents.get_after_edit":"$bd753c","landed":"~3ef048","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$dfc966"},"file_after":"$316843","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$316843","local":"$316843","rules":1},"export_after":"$1337e9","documents.get":"$525f91","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$dfc966"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D17":{"_start":"~029d84","before_equals_init":true,"edit":"~7c394a","used":"~a17ef1","requests":"~fefed3","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$7ecc10","documents.get_after_edit":"$de5181","landed":{"at":2,"before":"$42b131","after":["$d8afda"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$edd01c"},"file_after":"$7503be","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$7503be","local":"$7503be","rules":1},"export_after":"$7ecc10","documents.get":"$ded891","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$edd01c"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D18":{"_start":"~029d84","before_equals_init":true,"edit":"~78ba09","used":"~72abf3","requests":"~e80a08","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$9e4fec","documents.get_after_edit":"$d340fa","landed":"~7e1734","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$484461"},"file_after":"$b9617f","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$b9617f","local":"$b9617f","rules":1},"export_after":"$9e4fec","documents.get":"$159c34","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$484461"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D19":{"_start":"~07a6e4","before_equals_init":true,"edit":"~b388db","used":"~0cd988","requests":"~19dd5a","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$da5348","documents.get_after_edit":"$5e0ca2","landed":"~c399fd","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$4ff43d"},"file_after":"$7d69a5","state_after":"$da6dd0","export_after":"$da5348","documents.get":"$e293d4","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$4ff43d"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D20":{"_start":"~029d84","before_equals_init":true,"edit":"~038c7f","used":"~a18d78","requests":"~cbcf46","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$08a4ab","documents.get_after_edit":"$72ff68","landed":"~6e2df8","sync":"$d1b902","file_after":"$f4dc51","state_after":"$6fbd2a","export_after":"$08a4ab","documents.get":"$0e4ec3","route":"~7b58c7","sync_second":{"sync":"$d1b902","reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D25":{"_start":"~029d84","before_equals_init":true,"edit":"~3e879e","used":"~c5b82b","requests":"~b2cca8","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$b7ff03","documents.get_after_edit":"$c5bdfc","landed":"$aab238","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$c85594"},"file_after":"$b238ea","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$b238ea","local":"$b238ea","rules":1},"export_after":"$b7ff03","documents.get":"$a4ad1a","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$c85594"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D26":{"_start":"~029d84","before_equals_init":true,"edit":"~1dfb7e","used":"~c5b82b","requests":"~73e70b","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$b1b6a9","documents.get_after_edit":"$be2fb9","landed":"$aab238","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$bb6499"},"file_after":"$b45262","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$b45262","local":"$b45262","rules":1},"export_after":"$b1b6a9","documents.get":"$ef3685","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$bb6499"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D27":{"_start":"~029d84","before_equals_init":true,"edit":"~a096e5","used":"~c5b82b","requests":"~526493","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$7030d7","documents.get_after_edit":"$5adff3","landed":"$aab238","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$4f928e"},"file_after":"$e61e84","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$e61e84","local":"$e61e84","rules":1},"export_after":"$7030d7","documents.get":"$c8a618","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$4f928e"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D28":{"_start":"~029d84","before_equals_init":true,"edit":"~f8a03f","used":"~c5b82b","requests":"~7ef7de","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$b58b97","documents.get_after_edit":"$86cc83","landed":"$aab238","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$0adfae"},"file_after":"$cc0097","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$cc0097","local":"$cc0097","rules":1},"export_after":"$b58b97","documents.get":"$780335","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$0adfae"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D29":{"_start":"~029d84","before_equals_init":true,"edit":"~1bb569","used":"~c5b82b","requests":"~faf884","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$08a4ab","documents.get_after_edit":"$085f09","landed":"$aab238","sync":"$88fc73","file_after":"$f4dc51","state_after":"$6fbd2a","export_after":"$08a4ab","documents.get":"$7f61a6","route":"~7b58c7","sync_second":{"sync":"$88fc73","reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D35":{"_start":"~029d84","before_equals_init":true,"edit":"~2e0c9b","used":"~c5b82b","requests":"~bab171","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$fb90e0","documents.get_after_edit":"$c87a9f","landed":"$aab238","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$9db6da"},"file_after":"$c43d47","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$c43d47","local":"$c43d47","rules":1},"export_after":"$fb90e0","documents.get":"$c9c9ee","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$9db6da"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D44":{"_start":"~029d84","before_equals_init":true,"edit":"~c291da","used":"$587677","requests":"$58f66e","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":{"text":"","odd":[]},"documents.get_after_edit":"~ae76ee","landed":{"at":0,"before":["Para before the block.\n","\n","$ebd4ed","Beta item two\n","$e9244b","Delta item four\n","\n","Para after the block.\n"],"after":["\n"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":"~43906a","file_after":{"text":"\n","odd":[]},"state_after":"~5fd0e6","export_after":{"text":"","odd":[]},"documents.get":"~371ac1","route":"~7b58c7","sync_second":"~abbcef","tool_reads_equal_settled":true}
+   },
+   "file_edits":{
+    "F01":{"_start":"~029d84","before_equals_init":true,"edit":"~566d87","file_before_sync":{"text":"Para before the block.\n\n- CHANGED item one opens here\n  and continues on a second line\n- Beta item two\n  - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"landed":{"at":2,"before":"$44618e","after":["- CHANGED item one opens here\n"]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~e6b947","stderr":{"text":"","odd":[]},"route":["files.update"],"$calls":["$1953e7","$937839","~b564fb","$937839","$1953e7","$72b5bc",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n- CHANGED item one opens here  \n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here  \n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":"~d147a9"}},"result","VERSION",1,""],"$35545e","~b564fb"],"wrote":"~2671bc"},"file_after":"$0e7dc8","state_after":"$1f083f","export_after":"$b8dc99","documents.get":"$f253c5","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$f253c5"},1,""],"$35545e","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F02":{"_start":"~029d84","before_equals_init":true,"edit":"~1445fa","file_before_sync":{"text":"Para CHANGED the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n  - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"landed":"~4ff291","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~e6b947","stderr":{"text":"","odd":[]},"route":["files.update"],"$calls":["$1953e7","$937839","~b564fb","$937839","$1953e7","$72b5bc",["update",{"doc_id":"DOC","markdown":{"text":"Para CHANGED the block.\n\n- Alpha item one opens here  \n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here  \n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":"~d147a9"}},"result","VERSION",1,""],"$dae0a1","~b564fb"],"wrote":"~2671bc"},"file_after":"$d2a0ca","state_after":"$485269","export_after":"$f7dcc8","documents.get":"$b16aff","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$b16aff"},1,""],"$dae0a1","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F03":{"_start":"~029d84","before_equals_init":true,"edit":"~42a46f","file_before_sync":{"text":"Para before the block.\n\n- Alpha item one opens here\nADDEDLINE = 9\n  and continues on a second line\n- Beta item two\n  - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"landed":"~938e93","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~b3ce7f","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,7 +1,7 @@\n Para before the block.\n \n - Alpha item one opens here\n-ADDEDLINE = 9\n+  ADDEDLINE \\= 9\n   and continues on a second line\n - Beta item two\n     - Gamma nested item opens here\n\n","odd":"~d6893e"},"route":["files.update"],"$calls":["$1953e7","$937839","~b564fb","$937839","$1953e7","$72b5bc",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n- Alpha item one opens here  \nADDEDLINE = 9  \n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here  \n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":"~717db6"}},"result","VERSION",1,""],"$bce2ec","~b564fb"],"wrote":"~03c107"},"file_after":"$56554b","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n- Alpha item one opens here\n  ADDEDLINE \\= 9\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"local":"$56554b","rules":1},"export_after":"$6458c6","documents.get":"$a4d1f1","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$a4d1f1"},1,""],"$bce2ec","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F04":{"_start":"~029d84","before_equals_init":true,"edit":"~b1a238","file_before_sync":{"text":"Para before the block.\n\nADDEDLINE paragraph.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n  - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"landed":"~94f921","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~e6b947","stderr":{"text":"","odd":[]},"route":["files.update"],"$calls":["$1953e7","$937839","~b564fb","$937839","$1953e7","$72b5bc",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nADDEDLINE paragraph.\n\n- Alpha item one opens here  \n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here  \n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":"$c9b0d4"}},"result","VERSION",1,""],"$b5420f","~b564fb"],"wrote":"~2671bc"},"file_after":"$2cce0b","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$2cce0b","local":"$2cce0b","rules":1},"export_after":"$e83a33","documents.get":"$9e4ccf","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$9e4ccf"},1,""],"$b5420f","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F05":{"_start":"~029d84","before_equals_init":true,"edit":"~03c7fe","file_before_sync":{"text":"Para before the block.\n\n  and continues on a second line\n- Beta item two\n  - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"landed":{"at":2,"before":"$44618e","after":[]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~e6b947","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,6 +1,7 @@\n Para before the block.\n \n-  and continues on a second line\n+and continues on a second line\n+\n - Beta item two\n     - Gamma nested item opens here\n     and continues too\n\n","odd":"~d6893e"},"route":["files.update"],"$calls":["$1953e7","$937839","~b564fb","$937839","$1953e7","$72b5bc",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here  \n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":"~33f947"}},"result","VERSION",1,""],"$3e08f9","~b564fb"],"wrote":"~2671bc"},"file_after":"$be52ad","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\nand continues on a second line\n\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"local":"$be52ad","rules":1},"export_after":"$03f871","documents.get":"$418d8a","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$418d8a"},1,""],"$3e08f9","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F06":{"_start":"~029d84","before_equals_init":true,"edit":"~968121","file_before_sync":{"text":"Para before the block.\n\n- Alpha\n item one opens here\n  and continues on a second line\n- Beta item two\n  - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"landed":{"at":2,"before":"$44618e","after":["- Alpha\n"," item one opens here\n"]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~e6b947","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,7 +1,7 @@\n Para before the block.\n \n - Alpha\n- item one opens here\n+  item one opens here\n   and continues on a second line\n - Beta item two\n     - Gamma nested item opens here\n\n","odd":"~d6893e"},"route":["files.update"],"$calls":["$1953e7","$937839","~b564fb","$937839","$1953e7","$72b5bc",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n- Alpha  \n item one opens here  \n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here  \n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":"~717db6"}},"result","VERSION",1,""],"$1b817a","~b564fb"],"wrote":"~2671bc"},"file_after":"$46b9f5","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n- Alpha\n  item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"local":"$46b9f5","rules":1},"export_after":"$a76ac2","documents.get":"$aa770d","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$aa770d"},1,""],"$1b817a","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F07":{"_start":"~029d84","before_equals_init":true,"edit":"~567215","file_before_sync":{"text":"Para before the block.\n\n- Alpha item one opens here  and continues on a second line\n- Beta item two\n  - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"landed":{"at":2,"before":"$a3b04d","after":["- Alpha item one opens here  and continues on a second line\n"]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~e6b947","stderr":{"text":"","odd":[]},"route":["files.update"],"$calls":["$1953e7","$937839","~b564fb","$937839","$1953e7","$72b5bc",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n- Alpha item one opens here  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here  \n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":"~33f947"}},"result","VERSION",1,""],"$e3444d","~b564fb"],"wrote":"~2671bc"},"file_after":"$d745e7","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$d745e7","local":"$d745e7","rules":1},"export_after":"$88d7cf","documents.get":"$5acff2","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$5acff2"},1,""],"$e3444d","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F08":{"_start":"~029d84","before_equals_init":true,"edit":"~b16216","file_before_sync":{"text":"STARTLINE here.\n\nPara before the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n  - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"landed":"~0f6605","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~e6b947","stderr":{"text":"","odd":[]},"route":["files.update"],"$calls":["$1953e7","$937839","~b564fb","$937839","$1953e7","$72b5bc",["update",{"doc_id":"DOC","markdown":{"text":"STARTLINE here.\n\nPara before the block.\n\n- Alpha item one opens here  \n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here  \n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":"$c9b0d4"}},"result","VERSION",1,""],"$ce97a6","~b564fb"],"wrote":"~2671bc"},"file_after":"$ac8173","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$ac8173","local":"$ac8173","rules":1},"export_after":"$66c5c1","documents.get":"$3b701b","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$3b701b"},1,""],"$ce97a6","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F09":{"_start":"~029d84","before_equals_init":true,"edit":"~7d07d7","file_before_sync":{"text":"Para before the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n  - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n\nENDLINE here.\n","odd":[]},"landed":"~69fa30","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~e6b947","stderr":{"text":"","odd":[]},"route":["files.update"],"$calls":["$1953e7","$937839","~b564fb","$937839","$1953e7","$72b5bc",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n- Alpha item one opens here  \n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here  \n    and continues too\n- Delta item four\n\nPara after the block.\n\nENDLINE here.\n","odd":"~d147a9"}},"result","VERSION",1,""],"$222446","~b564fb"],"wrote":"~2671bc"},"file_after":"$32c816","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$32c816","local":"$32c816","rules":1},"export_after":"$7fb656","documents.get":"$e4f4fa","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$e4f4fa"},1,""],"$222446","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F10":{"_start":"~029d84","before_equals_init":true,"edit":"~23f99d","file_before_sync":{"text":"Para **before** the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n  - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"landed":"~b0266e","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~e6b947","stderr":{"text":"","odd":[]},"route":["files.update"],"$calls":["$1953e7","$937839","~b564fb","$937839","$1953e7","$72b5bc",["update",{"doc_id":"DOC","markdown":{"text":"Para **before** the block.\n\n- Alpha item one opens here  \n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here  \n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":"~d147a9"}},"result","VERSION",1,""],"$345991","~b564fb"],"wrote":"~2671bc"},"file_after":"$255dff","state_after":"$d447cc","export_after":"$ff4263","documents.get":"$9025f2","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$9025f2"},1,""],"$345991","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F11":{"_start":"~029d84","before_equals_init":true,"edit":"~52a5d2","file_before_sync":{"text":"Para before the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n  - Gamma nested item opens here\n    and continues too\n- Delta item four\nLASTADDED = 9\n\nPara after the block.\n","odd":[]},"landed":"~856215","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~b3ce7f","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -6,6 +6,6 @@\n     - Gamma nested item opens here\n     and continues too\n - Delta item four\n-LASTADDED = 9\n+  LASTADDED \\= 9\n \n Para after the block.\n\n","odd":"~fa1653"},"route":["files.update"],"$calls":["$1953e7","$937839","~b564fb","$937839","$1953e7","$72b5bc",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n- Alpha item one opens here  \n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here  \n    and continues too\n- Delta item four  \nLASTADDED = 9\n\nPara after the block.\n","odd":["trailing spaces on lines (count): 3 (2), 6 (2), 8 (2)"]}},"result","VERSION",1,""],"$0429af","~b564fb"],"wrote":"~03c107"},"file_after":"$7c32cb","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n  LASTADDED \\= 9\n\nPara after the block.\n","odd":[]},"local":"$7c32cb","rules":1},"export_after":"$cc4b1c","documents.get":"$81f599","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$81f599"},1,""],"$0429af","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F12":{"_start":"~029d84","before_equals_init":true,"edit":"~74fb53","file_before_sync":{"text":"\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n  - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"landed":"~29b1ff","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~e6b947","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,4 +1,3 @@\n-\n - Alpha item one opens here\n   and continues on a second line\n - Beta item two\n\n","odd":[]},"route":["files.update"],"$calls":["$1953e7","$937839","~b564fb","$937839","$1953e7","$72b5bc",["update",{"doc_id":"DOC","markdown":{"text":"\n- Alpha item one opens here  \n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here  \n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":"~be50d6"}},"result","VERSION",1,""],"$fa534b","~b564fb"],"wrote":"~2671bc"},"file_after":"$b546c6","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"local":"$b546c6","rules":1},"export_after":"$9ce00f","documents.get":"$e6b3f1","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$e6b3f1"},1,""],"$fa534b","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F13":{"_start":"~029d84","before_equals_init":true,"edit":"~9a6c7d","file_before_sync":{"text":"Para before\n the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n  - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"landed":"~beb725","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~e6b947","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,5 +1,5 @@\n Para before\n- the block.\n+the block.\n \n - Alpha item one opens here\n   and continues on a second line\n\n","odd":"~5d11b6"},"route":["files.update"],"$calls":["$1953e7","$937839","~b564fb","$937839","$1953e7","$72b5bc",["update",{"doc_id":"DOC","markdown":{"text":"Para before  \n the block.\n\n- Alpha item one opens here  \n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here  \n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":"~59f15d"}},"result","VERSION",1,""],"$eedd97","~b564fb"],"wrote":"~2671bc"},"file_after":"$7d69a5","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before\nthe block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"local":"$7d69a5","rules":1},"export_after":"$12c913","documents.get":"$d3e70b","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$d3e70b"},1,""],"$eedd97","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F15":{"_start":"~029d84","before_equals_init":true,"edit":"~27383a","file_before_sync":{"text":"Para before the block.- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n  - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"landed":{"at":0,"before":["Para before the block.\n","\n","- Alpha item one opens here\n"],"after":["Para before the block.- Alpha item one opens here\n"]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~e6b947","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,5 +1,6 @@\n Para before the block.- Alpha item one opens here\n-  and continues on a second line\n+and continues on a second line\n+\n - Beta item two\n     - Gamma nested item opens here\n     and continues too\n\n","odd":[]},"route":["files.update"],"$calls":["$1953e7","$937839","~b564fb","$937839","$1953e7","$72b5bc",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.- Alpha item one opens here  \n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here  \n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":"~1beb92"}},"result","VERSION",1,""],"$47b62c","~b564fb"],"wrote":"~2671bc"},"file_after":"$a0437c","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.- Alpha item one opens here\nand continues on a second line\n\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"local":"$a0437c","rules":1},"export_after":"$3a63b7","documents.get":"$adeb6d","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$adeb6d"},1,""],"$47b62c","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F33":{"_start":"~029d84","before_equals_init":true,"edit":"~a69f87","file_before_sync":{"text":"Para before the block.\n\n1. Alpha item one opens here\n  and continues on a second line\n- Beta item two\n  - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"landed":{"at":2,"before":"$44618e","after":["1. Alpha item one opens here\n"]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~e6b947","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,7 +1,7 @@\n Para before the block.\n \n 1. Alpha item one opens here\n-  and continues on a second line\n+   and continues on a second line\n - Beta item two\n     - Gamma nested item opens here\n     and continues too\n\n","odd":"~d6893e"},"route":["files.update"],"$calls":["$1953e7","$937839","~b564fb","$937839","$1953e7","$72b5bc",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n1. Alpha item one opens here  \n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here  \n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":"~d147a9"}},"result","VERSION",1,""],"$da29af","~b564fb"],"wrote":"~2671bc"},"file_after":"$1f45ec","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n1. Alpha item one opens here\n   and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"local":"$1f45ec","rules":1},"export_after":"$2bffdb","documents.get":"$e3da07","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$e3da07"},1,""],"$da29af","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F34":{"_start":"~029d84","before_equals_init":true,"edit":"~3bd973","file_before_sync":{"text":"Para before the block.\n\n* Alpha item one opens here\n  and continues on a second line\n- Beta item two\n  - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"landed":{"at":2,"before":"$44618e","after":["* Alpha item one opens here\n"]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~e6b947","stderr":{"text":"","odd":[]},"route":["files.update"],"$calls":["$1953e7","$937839","~b564fb","$937839","$1953e7","$72b5bc",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n* Alpha item one opens here  \n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here  \n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":"~d147a9"}},"result","VERSION",1,""],"$feaccd","~b564fb"],"wrote":"~2671bc"},"file_after":"$d65aa6","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$d65aa6","local":"$d65aa6","rules":1},"export_after":"$a4e8f5","documents.get":"$f9b394","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$f9b394"},1,""],"$feaccd","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F35":{"_start":"~029d84","before_equals_init":true,"edit":"~d95878","file_before_sync":{"text":"Para before the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n  - Gamma nested item opens here\n    and continues too\n  - Delta item four\n\nPara after the block.\n","odd":[]},"landed":{"at":7,"before":["- Delta item four\n"],"after":["  - Delta item four\n"]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~e6b947","stderr":{"text":"","odd":[]},"route":["files.update"],"$calls":["$1953e7","$937839","~b564fb","$937839","$1953e7","$72b5bc",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n- Alpha item one opens here  \n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here  \n    and continues too\n    - Delta item four\n\nPara after the block.\n","odd":"~d147a9"}},"result","VERSION",1,""],"$8745e4","~b564fb"],"wrote":"~2671bc"},"file_after":"$ef5212","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$ef5212","local":"$ef5212","rules":1},"export_after":"$4bb935","documents.get":"$c8de59","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$c8de59"},1,""],"$8745e4","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F36":{"_start":"~029d84","before_equals_init":true,"edit":{"id":"F36","kind":"a nested list item moved out by two spaces","target":"list item","op":"indent_line","where":"Gamma nested","by":-2},"file_before_sync":"$b8996f","landed":{"at":5,"before":["$7f2a32"],"after":["- Gamma nested item opens here\n"]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~e6b947","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -4,7 +4,7 @@\n   and continues on a second line\n - Beta item two\n - Gamma nested item opens here\n-    and continues too\n+  and continues too\n - Delta item four\n \n Para after the block.\n\n","odd":"~345236"},"route":["files.update"],"$calls":["$1953e7","$937839","~b564fb","$937839","$1953e7","$72b5bc",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n- Alpha item one opens here  \n  and continues on a second line\n- Beta item two\n- Gamma nested item opens here  \n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":"~d147a9"}},"result","VERSION",1,""],"$0a4a82","~b564fb"],"wrote":"~2671bc"},"file_after":"$b8996f","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n- Gamma nested item opens here\n  and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"local":"$b8996f","rules":1},"export_after":"$f2a6d7","documents.get":"$13515e","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$13515e"},1,""],"$0a4a82","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F37":{"_start":"~029d84","before_equals_init":true,"edit":"~2146d4","file_before_sync":{"text":"Para before the block.\n\n  and continues on a second line\n- Alpha item one opens here\n- Beta item two\n  - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"landed":{"at":2,"before":"$a3b04d","after":["$58a58f","- Alpha item one opens here\n"]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~e6b947","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,6 +1,7 @@\n Para before the block.\n \n-  and continues on a second line\n+and continues on a second line\n+\n - Alpha item one opens here\n - Beta item two\n     - Gamma nested item opens here\n\n","odd":"~d6893e"},"route":["files.update"],"$calls":["$1953e7","$937839","~b564fb","$937839","$1953e7","$72b5bc",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n  and continues on a second line\n- Alpha item one opens here\n- Beta item two\n    - Gamma nested item opens here  \n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":"~bcf9be"}},"result","VERSION",1,""],"$1a1fb8","~b564fb"],"wrote":"~2671bc"},"file_after":"$d6ba18","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\nand continues on a second line\n\n- Alpha item one opens here\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n","odd":[]},"local":"$d6ba18","rules":1},"export_after":"$23f939","documents.get":"$a71ccc","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$a71ccc"},1,""],"$1a1fb8","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F41":{"_start":"~029d84","before_equals_init":true,"edit":"~57b3c8","file_before_sync":{"text":"","odd":[]},"landed":{"at":0,"before":["Para before the block.\n","\n","- Alpha item one opens here\n","$58a58f","- Beta item two\n","$7f2a32","    and continues too\n","- Delta item four\n","\n","Para after the block.\n"],"after":[]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~e6b947","stderr":{"text":"","odd":[]},"route":["files.update"],"$calls":["$1953e7","$937839","~b564fb","$937839","$1953e7","$72b5bc","~db39c1","~8fee47","~b564fb"],"wrote":"~2671bc"},"file_after":{"text":"\n","odd":[]},"state_after":"~5fd0e6","export_after":{"text":"","odd":[]},"documents.get":"~9cad0e","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":"~627596","tool_reads_equal_settled":true}
+   }
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"390a68b2e340b729cc7fa03608cb5333530b4b95164ab6fc45aa655d5eb5bd53",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"$7e02e4",
+    "started":"2026-12-06T13:13:25Z",
+    "finished":"2026-12-06T13:13:40Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":{"text":"created https://docs.google.com/document/d/000000000000000000000000000000-_000000000000/edit?usp=drivesdk\n","odd":[]},"stderr":{"text":"","odd":[]},"route":"~45ccde","$calls":[["create","$422d37","result",{"doc_id":"$7e02e4","link":"$b52388","version":"VERSION"},1,"~e9eb3e"],"$937839",["get_doc","~06e8ff","result",{"documents.get":{"$meta":"$95a880","body":"$7a2217","lists":"~b02cdd"}},1,""],["get_doc","~2c2141","result",{"documents.get":{"$meta":{"revisionId":"REVISION_ID","suggestionsViewMode":"SUGGESTIONS_INLINE","documentId":"$7e02e4","commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","dropped_styles_sha256":"~3ad509"},"tabs":"$f33f15"}},1,""],["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n- Alpha item one opens here  \n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here  \n    and continues too\n- Delta item four\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/000000000000000000000000000000-_000000000000/edit?usp=drivesdk\n","odd":"~d147a9"}},"result","VERSION",1,""],"$2613a2","~b564fb"]},"file_after":"$dabe9d","state":"$8a51be","export_after":"$da5bb0","documents.get":{"$meta":"$95a880","body":{"$content":["~11661e","~73a9d8","~f01395","$7b8bf3","~0bcc8b","$7fe1aa","~15eb46","~f01395","~0211a0","~f01395","~8f8c34","~f01395","~f241f8","~439629",{"startIndex":0,"endIndex":98,"paragraph":{"elements":"$7e770c","paragraphStyle":"~16c851","bullet":"~2bbcda"}}]},"lists":"~ae5430"},"_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$0b1228"},1,""],"$2613a2","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$dabe9d","state_after":"$8a51be","export_after":"$da5bb0","documents.get":"$0b1228","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~45ccde"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"~9879c0",
+    "started":"2026-12-06T13:13:40Z",
+    "finished":"2026-12-06T13:13:54Z",
+    "observed":"~5f85db"
+   }
+  ],
+  "differ":false,
+  "differences":[],
+  "runs_again":{},
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "027fd3":{
+   "text":"Para before the block.\n\n- Alpha\n   item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "03075d":{
+   "text":"STARTLINE here.  \nPara before the block.\n\n- Alpha item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"$b61d4b"
+  },
+  "03f871":{
+   "text":"Para before the block.\n\nand continues on a second line\n\n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~bc0c2f"
+  },
+  "0429af":["export",{"doc_id":"DOC"},"result","$cc4b1c",1,""],
+  "085f09":{"documents.get":"$7f61a6"},
+  "08a4ab":{
+   "text":"Para before the block.\n\n- Alpha item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~dc0222"
+  },
+  "0a4a82":["export",{"doc_id":"DOC"},"result","$f2a6d7",1,""],
+  "0adfae":[
+   ["get_doc","~06e8ff","result","$86cc83",1,""],
+   ["export",{"doc_id":"DOC"},"result","$b58b97",1,""],
+   "~b564fb"
+  ],
+  "0b1228":{
+   "$meta":"$95a880",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395","$7cb314","~f393cd","$a4d54a","~3fb186","~f01395","~0211a0","~f01395","~8f8c34","~f01395","~ac057c","~0ac961",{"startIndex":0,"endIndex":98,"paragraph":{"elements":"$7e770c","paragraphStyle":"~16c851","bullet":"~a3737f"}}]
+   },
+   "lists":"~59d65e"
+  },
+  "0b7ad9":"and continues on a second line\n",
+  "0c222b":[
+   ["get_doc","~06e8ff","result","$93c40b",1,""],
+   ["export",{"doc_id":"DOC"},"result","$c0abc0",1,""],
+   "~b564fb"
+  ],
+  "0cb381":{"documents.get":"$5d8ceb"},
+  "0e4ec3":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~73a9d8 $7cb314 ~f393cd $a4d54a ~3fb186 ~f01395 ~0211a0]"},
+   "lists":"~b02cdd"
+  },
+  "0e7dc8":{
+   "text":"Para before the block.\n\n- CHANGED item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "0fb2f2":{
+   "text":"Para before the block.\n\n- and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~caed6d"
+  },
+  "10e136":{"documents.get":"$4b21a9"},
+  "12c913":{
+   "text":"Para before  \nthe block.\n\n- Alpha item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"$b61d4b"
+  },
+  "12db59":{"$meta":"~51ab57","body":"$7a2217","lists":"~b02cdd"},
+  "1337e9":{
+   "text":"Para before the block.\n\n- Alpha item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four  \n- LASTADDED\n\nPara after the block.",
+   "odd":"~ceb783"
+  },
+  "13515e":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395","$7b8bf3","~0bcc8b",{"startIndex":0,"endIndex":47,"paragraph":{"elements":"$ab128c","paragraphStyle":"~16c851","bullet":"~a3737f"}},"~15eb46","~f01395","~0211a0"]
+   },
+   "lists":"~d858e9"
+  },
+  "159c34":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~f01395 $7cb314 ~f393cd $a4d54a ~3fb186 ~f01395 ~0211a0]"},
+   "lists":"~b02cdd"
+  },
+  "15c334":{"documents.get":"$f6bc78"},
+  "1671b3":"list items wrapped over two lines, the continuation indented, one nested",
+  "16d9d3":["export",{"doc_id":"DOC"},"result","$da5348",1,""],
+  "1953e7":["get_doc","~06e8ff","result",{"documents.get":"$12db59"},1,""],
+  "1980d7":["$c7a506"],
+  "19e507":{
+   "text":"Para before the block.\n\n- **Alpha** item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~dc0222"
+  },
+  "1a1fb8":["export",{"doc_id":"DOC"},"result","$23f939",1,""],
+  "1a8b3a":[{"startIndex":0,"endIndex":26,"textRun":{"content":"Alpha item one opens here\n","textStyle":{}}}],
+  "1ad1c0":[{"startIndex":0,"endIndex":57,"textRun":{"content":"$ebd4ed","textStyle":{}}}],
+  "1b817a":["export",{"doc_id":"DOC"},"result","$a76ac2",1,""],
+  "1ca507":{"documents.get":"$6ce068"},
+  "1f083f":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$0e7dc8",
+   "local":"$0e7dc8",
+   "rules":1
+  },
+  "1f45ec":{
+   "text":"Para before the block.\n\n1. Alpha item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "222446":["export",{"doc_id":"DOC"},"result","$7fb656",1,""],
+  "23f939":{
+   "text":"Para before the block.\n\nand continues on a second line\n\n- Alpha item one opens here  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~ed4a5f"
+  },
+  "2485f8":{
+   "text":"Para before the block.\n\n- Alpha\n-  item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "255dff":{
+   "text":"Para **before** the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "2613a2":["export",{"doc_id":"DOC"},"result","$da5bb0",1,""],
+  "2859e8":[
+   ["get_doc","~06e8ff","result","$8031da",1,""],
+   ["export",{"doc_id":"DOC"},"result","$8305a4",1,""],
+   "~b564fb"
+  ],
+  "2bffdb":{
+   "text":"Para before the block.\n\n1. Alpha item one opens here  \n   and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~dc0222"
+  },
+  "2cce0b":{
+   "text":"Para before the block.\n\nADDEDLINE paragraph.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "2efb76":{
+   "text":"Para before the block.\n\n- Alpha item one opens here  \n- ADDEDLINE  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~ceb783"
+  },
+  "316843":{
+   "text":"Para before the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n- LASTADDED\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "32c816":{
+   "text":"Para before the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n\nENDLINE here.\n",
+   "odd":[]
+  },
+  "345991":["export",{"doc_id":"DOC"},"result","$ff4263",1,""],
+  "35545e":["export",{"doc_id":"DOC"},"result","$b8dc99",1,""],
+  "38d61d":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~fec70f ~f01395 $7cb314 ~f393cd $a4d54a ~3fb186 ~f01395 ~0211a0]"},
+   "lists":"~b02cdd"
+  },
+  "3a63b7":{
+   "text":"Para before the block.- Alpha item one opens here  \nand continues on a second line\n\n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~a06d21"
+  },
+  "3b701b":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":"[~11661e ~9e0a0f ~f01395 ~73a9d8 ~f01395 $7b8bf3 ~0bcc8b $7fe1aa ~15eb46 ~f01395 ~0211a0]"
+   },
+   "lists":"~d858e9"
+  },
+  "3e08f9":["export",{"doc_id":"DOC"},"result","$03f871",1,""],
+  "3e8256":{
+   "startIndex":0,
+   "endIndex":57,
+   "paragraph":{"elements":"$bcf7e3","paragraphStyle":"~16c851","bullet":"~e55afa"}
+  },
+  "403b7f":{"content":"$41ab79","textStyle":{}},
+  "418d8a":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~73a9d8 ~f01395 $a90372 ~f01395 ~0bcc8b $7fe1aa ~15eb46 ~f01395 ~0211a0]"},
+   "lists":"~d858e9"
+  },
+  "41ab79":" item one opens here and continues on a second line\n",
+  "422d37":{
+   "name":"md2gdoc roundtrip tool",
+   "markdown":{
+    "text":"Para before the block.\n\n- Alpha item one opens here  \n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here  \n    and continues too\n- Delta item four\n\nPara after the block.\n",
+    "odd":"~d147a9"
+   },
+   "folder":null
+  },
+  "42b131":["$ebd4ed"],
+  "44618e":["- Alpha item one opens here\n"],
+  "46b9f5":{
+   "text":"Para before the block.\n\n- Alpha\n item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "47b62c":["export",{"doc_id":"DOC"},"result","$3a63b7",1,""],
+  "484461":[
+   ["get_doc","~06e8ff","result","$d340fa",1,""],
+   ["export",{"doc_id":"DOC"},"result","$9e4fec",1,""],
+   "~b564fb"
+  ],
+  "485269":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$d2a0ca",
+   "local":"$d2a0ca",
+   "rules":1
+  },
+  "4b21a9":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~73a9d8 ~0adc0a ~f01395 $7cb314 ~f393cd $a4d54a ~3fb186 ~f01395 ~0211a0]"},
+   "lists":"~b02cdd"
+  },
+  "4bb935":{
+   "text":"Para before the block.\n\n- Alpha item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n  - Delta item four\n\nPara after the block.",
+   "odd":"~dc0222"
+  },
+  "4d8124":" item one opens here\u000band continues on a second line\n",
+  "4f928e":[
+   ["get_doc","~06e8ff","result","$5adff3",1,""],
+   ["export",{"doc_id":"DOC"},"result","$7030d7",1,""],
+   "~b564fb"
+  ],
+  "4ff43d":[["get_doc","~06e8ff","result","$5e0ca2",1,""],"$16d9d3","~b564fb"],
+  "525f91":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~73a9d8 ~f01395 $7cb314 ~f393cd $a4d54a ~3fb186 ~51917b ~f01395 ~0211a0]"},
+   "lists":"~b02cdd"
+  },
+  "546f31":[
+   ["get_doc","~06e8ff","result","$95147e",1,""],
+   ["export",{"doc_id":"DOC"},"result","$0fb2f2",1,""],
+   "~b564fb"
+  ],
+  "56554b":{
+   "text":"Para before the block.\n\n- Alpha item one opens here\nADDEDLINE = 9\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "5870d6":"ADDEDLINE\u000band continues on a second line\n",
+  "587677":{"place":0,"needle":"DOC_ALL","start":1,"end":181},
+  "58a58f":"  and continues on a second line\n",
+  "58f66e":[{"deleteContentRange":{"range":{"startIndex":1,"endIndex":181}}}],
+  "595e9b":{"documents.get":"$38d61d"},
+  "5acff2":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":58,"paragraph":{"elements":[{"startIndex":0,"endIndex":58,"textRun":{"content":"Alpha item one opens here  and continues on a second line\n","textStyle":{}}}],"paragraphStyle":"~16c851","bullet":"~a3737f"}},"~0bcc8b","$7fe1aa","~15eb46","~f01395","~0211a0"]
+   },
+   "lists":"~d858e9"
+  },
+  "5adff3":{"documents.get":"$c8a618"},
+  "5d8ceb":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":57,"paragraph":{"elements":["~c0c42a","$74a091"],"paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$a4d54a","~3fb186","~f01395","~0211a0"]
+   },
+   "lists":"~b02cdd"
+  },
+  "5e0ca2":{"documents.get":"$e293d4"},
+  "62e9ed":{"documents.get":"$d2ec54"},
+  "63fdfc":[["get_doc","~06e8ff","result","$1ca507",1,""],"$345991","~b564fb"],
+  "6458c6":{
+   "text":"Para before the block.\n\n- Alpha item one opens here  \n  ADDEDLINE \\= 9  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~ceb783"
+  },
+  "66c5c1":{
+   "text":"STARTLINE here.\n\nPara before the block.\n\n- Alpha item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"$782dd5"
+  },
+  "67afcc":"Alpha item one opens hereand continues on a second line\n",
+  "6c12ad":{
+   "text":"Para before the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\nENDLINE here.\n",
+   "odd":[]
+  },
+  "6ce068":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~a102b1 ~f01395 $7cb314 ~f393cd $a4d54a ~3fb186 ~f01395 ~0211a0]"},
+   "lists":"~b02cdd"
+  },
+  "6fbd2a":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$95fbdc",
+   "local":"$95fbdc",
+   "rules":1
+  },
+  "7030d7":{
+   "text":"Para before the block.\n\n- [Alpha](https://example.com/linked) item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~dc0222"
+  },
+  "72b5bc":["get_doc","~2c2141","result",{"documents.get":{"$meta":"~9658de","tabs":"$f33f15"}},1,""],
+  "72ff68":{"documents.get":"$0e4ec3"},
+  "74a091":{"startIndex":5,"endIndex":57,"textRun":"$c62319"},
+  "7503be":{
+   "text":"Para before the block.\n\n- AlphaMIDDLE item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "780335":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":57,"paragraph":{"elements":["~cde577","$74a091"],"paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$a4d54a","~3fb186","~f01395","~0211a0"]
+   },
+   "lists":"~b02cdd"
+  },
+  "782dd5":["~4539a4","no newline at the end"],
+  "7a2217":{"$content":"[~11661e ~73a9d8 ~f01395 $7cb314 ~f393cd $a4d54a ~3fb186 ~f01395 ~0211a0]"},
+  "7b067b":{
+   "text":"Para before  \n the block.\n\n- Alpha item one opens here and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~a06d21"
+  },
+  "7b8bf3":{
+   "startIndex":0,
+   "endIndex":57,
+   "paragraph":{"elements":"$1ad1c0","paragraphStyle":"~16c851","bullet":"~a3737f"}
+  },
+  "7c32cb":{
+   "text":"Para before the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\nLASTADDED = 9\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "7cb314":{
+   "startIndex":0,
+   "endIndex":57,
+   "paragraph":{"elements":"$1ad1c0","paragraphStyle":"~16c851","bullet":"~e55afa"}
+  },
+  "7d69a5":{
+   "text":"Para before\n the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "7e02e4":"000000000000000000000000000000-_000000000000",
+  "7e770c":[
+   {
+    "startIndex":0,
+    "endIndex":97,
+    "textRun":{"content":"$b52388","textStyle":{"underline":true,"foregroundColor":"~9bba45","link":{"url":"$b52388"}}}
+   },
+   "~a9b353"
+  ],
+  "7e859b":{"documents.get":"$e53630"},
+  "7ecc10":{
+   "text":"Para before the block.\n\n- AlphaMIDDLE item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~dc0222"
+  },
+  "7f2a32":"  - Gamma nested item opens here\n",
+  "7f61a6":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":57,"paragraph":{"elements":["~52a018","$74a091"],"paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$a4d54a","~3fb186","~f01395","~0211a0"]
+   },
+   "lists":"~b02cdd"
+  },
+  "7fb656":{
+   "text":"Para before the block.\n\n- Alpha item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.\n\nENDLINE here.",
+   "odd":"~dc0222"
+  },
+  "7fe1aa":{
+   "startIndex":0,
+   "endIndex":47,
+   "paragraph":{"elements":"$ab128c","paragraphStyle":"~503e13","bullet":"~e6cc70"}
+  },
+  "7fe8a8":{
+   "text":"Para before the block.\n\n- and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "8031da":{"documents.get":"$8416d5"},
+  "81f599":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395","$7b8bf3","~0bcc8b","$7fe1aa",{"startIndex":0,"endIndex":30,"paragraph":{"elements":[{"startIndex":0,"endIndex":30,"textRun":{"content":"Delta item four\u000bLASTADDED = 9\n","textStyle":{}}}],"paragraphStyle":"~16c851","bullet":"~a3737f"}},"~f01395","~0211a0"]
+   },
+   "lists":"~d858e9"
+  },
+  "8305a4":{
+   "text":"Para before the block.\n\n- Alpha item one opens hereand continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~caed6d"
+  },
+  "83aa0e":[
+   ["get_doc","~06e8ff","result","$62e9ed",1,""],
+   ["export",{"doc_id":"DOC"},"result","$b81a1d",1,""],
+   "~b564fb"
+  ],
+  "8416d5":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":56,"paragraph":{"elements":[{"startIndex":0,"endIndex":56,"textRun":{"content":"$67afcc","textStyle":{}}}],"paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$a4d54a","~3fb186","~f01395","~0211a0"]
+   },
+   "lists":"~b02cdd"
+  },
+  "856681":{"startIndex":5,"endIndex":57,"textRun":"$403b7f"},
+  "86cc83":{"documents.get":"$780335"},
+  "8745e4":["export",{"doc_id":"DOC"},"result","$4bb935",1,""],
+  "88d7cf":{
+   "text":"Para before the block.\n\n- Alpha item one opens here  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~caed6d"
+  },
+  "88fc73":{
+   "argv":["sync","case.md"],
+   "exit":0,
+   "stdout":"~13f269",
+   "stderr":{"text":"","odd":[]},
+   "route":[],
+   "$calls":[["get_doc","~06e8ff","result","$085f09",1,""],"$937839","~b564fb"]
+  },
+  "8966c7":[
+   ["get_doc","~06e8ff","result","$7e859b",1,""],
+   ["export",{"doc_id":"DOC"},"result","$03075d",1,""],
+   "~b564fb"
+  ],
+  "8a51be":{
+   "doc_id":"$7e02e4",
+   "link":"$b52388",
+   "version":"VERSION",
+   "snapshot":"$95fbdc",
+   "local":"$95fbdc",
+   "rules":1
+  },
+  "8c6710":[["get_doc","~06e8ff","result","$595e9b",1,""],"$dae0a1","~b564fb"],
+  "8dc029":{
+   "startIndex":0,
+   "endIndex":47,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":47,"textRun":{"content":"$a46f25","textStyle":{}}}],
+    "paragraphStyle":"~503e13",
+    "bullet":"~3bbc18"
+   }
+  },
+  "8e1c18":{
+   "text":"STARTLINE here.\nPara before the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "8ff5ba":"CHANGED item one opens here\u000band continues on a second line\n",
+  "9025f2":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~a102b1 ~f01395 $7b8bf3 ~0bcc8b $7fe1aa ~15eb46 ~f01395 ~0211a0]"},
+   "lists":"~d858e9"
+  },
+  "9104f0":[{"insertText":{"location":{"index":158},"text":"\nLASTADDED"}}],
+  "937839":["export",{"doc_id":"DOC"},"result","$08a4ab",1,""],
+  "93c40b":{"documents.get":"$accb9f"},
+  "95147e":{"documents.get":"$b4cfca"},
+  "95a880":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$7e02e4",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"~3ad509"
+  },
+  "95aef0":[
+   ["get_doc","~06e8ff","result","$10e136",1,""],
+   ["export",{"doc_id":"DOC"},"result","$9f77a3",1,""],
+   "~b564fb"
+  ],
+  "95fbdc":{
+   "text":"Para before the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "9779dc":{
+   "at":2,
+   "before":"$1980d7",
+   "after":"$1980d7",
+   "text_is_the_request_applied":true,
+   "rest_equals_before":true
+  },
+  "97fc32":{
+   "text":"Para before the block.\n\n- Alpha item one opens hereand continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "9ce00f":{
+   "text":"- Alpha item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~2b90da"
+  },
+  "9db6da":[
+   ["get_doc","~06e8ff","result","$c87a9f",1,""],
+   ["export",{"doc_id":"DOC"},"result","$fb90e0",1,""],
+   "~b564fb"
+  ],
+  "9e4ccf":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":"[~11661e ~73a9d8 ~f01395 ~0adc0a ~f01395 $7b8bf3 ~0bcc8b $7fe1aa ~15eb46 ~f01395 ~0211a0]"
+   },
+   "lists":"~d858e9"
+  },
+  "9e4fec":{
+   "text":"\n\n- Alpha item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~dc0222"
+  },
+  "9f77a3":{
+   "text":"Para before the block.  \nADDEDLINE paragraph.\n\n- Alpha item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"$b61d4b"
+  },
+  "a03424":{
+   "text":"Para before the block.\nADDEDLINE paragraph.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "a0437c":{
+   "text":"Para before the block.- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "a3b04d":["- Alpha item one opens here\n","$58a58f"],
+  "a46f25":"Gamma nested item opens here and continues too\n",
+  "a4ad1a":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":57,"paragraph":{"elements":["~bfc419","$74a091"],"paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$a4d54a","~3fb186","~f01395","~0211a0"]
+   },
+   "lists":"~b02cdd"
+  },
+  "a4d1f1":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":71,"paragraph":{"elements":[{"startIndex":0,"endIndex":71,"textRun":{"content":"Alpha item one opens here\u000bADDEDLINE = 9\u000band continues on a second line\n","textStyle":{}}}],"paragraphStyle":"~16c851","bullet":"~a3737f"}},"~0bcc8b","$7fe1aa","~15eb46","~f01395","~0211a0"]
+   },
+   "lists":"~d858e9"
+  },
+  "a4d54a":{
+   "startIndex":0,
+   "endIndex":47,
+   "paragraph":{"elements":"$ab128c","paragraphStyle":"~503e13","bullet":"~3bbc18"}
+  },
+  "a4e8f5":{
+   "text":"Para before the block.\n\n* Alpha item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~dc0222"
+  },
+  "a5a544":[["get_doc","~06e8ff","result","$f67cc3",1,""],"$35545e","~b564fb"],
+  "a63876":{"documents.get":"$c35566"},
+  "a71ccc":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395","$a90372","~f01395",{"startIndex":0,"endIndex":26,"paragraph":{"elements":"$1a8b3a","paragraphStyle":"~16c851","bullet":"~a3737f"}},"~0bcc8b","$7fe1aa","~15eb46","~f01395","~0211a0"]
+   },
+   "lists":"~d858e9"
+  },
+  "a76ac2":{
+   "text":"Para before the block.\n\n- Alpha  \n  item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~ceb783"
+  },
+  "a90372":{"startIndex":0,"endIndex":31,"paragraph":{"elements":"$aefbd6","paragraphStyle":"~09c686"}},
+  "aa770d":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":57,"paragraph":{"elements":[{"startIndex":0,"endIndex":57,"textRun":{"content":"Alpha\u000bitem one opens here\u000band continues on a second line\n","textStyle":{}}}],"paragraphStyle":"~16c851","bullet":"~a3737f"}},"~0bcc8b","$7fe1aa","~15eb46","~f01395","~0211a0"]
+   },
+   "lists":"~d858e9"
+  },
+  "aab238":{
+   "at":2,
+   "before":"$42b131",
+   "after":"$42b131",
+   "text_is_the_request_applied":true,
+   "rest_equals_before":true
+  },
+  "ab128c":[{"startIndex":0,"endIndex":47,"textRun":{"content":"$e9244b","textStyle":{}}}],
+  "ac8173":{
+   "text":"STARTLINE here.\n\nPara before the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "accb9f":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":58,"paragraph":{"elements":[{"startIndex":0,"endIndex":58,"textRun":{"content":"$f93657","textStyle":{}}}],"paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$a4d54a","~3fb186","~f01395","~0211a0"]
+   },
+   "lists":"~b02cdd"
+  },
+  "adeb6d":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e",{"startIndex":0,"endIndex":81,"paragraph":{"elements":[{"startIndex":0,"endIndex":81,"textRun":{"content":"Para before the block.- Alpha item one opens here\u000band continues on a second line\n","textStyle":{}}}],"paragraphStyle":"~09c686"}},"~f01395","~0bcc8b","$7fe1aa","~15eb46","~f01395","~0211a0"]
+   },
+   "lists":"~d858e9"
+  },
+  "aefbd6":[{"startIndex":0,"endIndex":31,"textRun":{"content":"$0b7ad9","textStyle":{}}}],
+  "af3b92":"AlphaMIDDLE item one opens here and continues on a second line\n",
+  "afaf00":[
+   ["get_doc","~06e8ff","result","$0cb381",1,""],
+   ["export",{"doc_id":"DOC"},"result","$19e507",1,""],
+   "~b564fb"
+  ],
+  "b0fb13":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":59,"paragraph":{"elements":"$e7d984","paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$a4d54a","~3fb186","~f01395","~0211a0"]
+   },
+   "lists":"~b02cdd"
+  },
+  "b16aff":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~fec70f ~f01395 $7b8bf3 ~0bcc8b $7fe1aa ~15eb46 ~f01395 ~0211a0]"},
+   "lists":"~d858e9"
+  },
+  "b1b6a9":{
+   "text":"Para before the block.\n\n- ~~Alpha~~ item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~dc0222"
+  },
+  "b238ea":{
+   "text":"Para before the block.\n\n- *Alpha* item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "b45262":{
+   "text":"Para before the block.\n\n- ~~Alpha~~ item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "b4cfca":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":31,"paragraph":{"elements":"$aefbd6","paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$a4d54a","~3fb186","~f01395","~0211a0"]
+   },
+   "lists":"~b02cdd"
+  },
+  "b52388":"https://docs.google.com/document/d/000000000000000000000000000000-_000000000000/edit?usp=drivesdk",
+  "b5420f":["export",{"doc_id":"DOC"},"result","$e83a33",1,""],
+  "b546c6":{
+   "text":"\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "b58b97":{
+   "text":"Para before the block.\n\n- `Alpha` item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~dc0222"
+  },
+  "b61d4b":[
+   "trailing spaces on lines (count): 1 (2), 4 (2), 5 (2), 6 (2), 7 (2), 8 (2)",
+   "no newline at the end"
+  ],
+  "b7ff03":{
+   "text":"Para before the block.\n\n- *Alpha* item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~dc0222"
+  },
+  "b8101b":"Alpha\u000b item one opens here and continues on a second line\n",
+  "b81a1d":{
+   "text":"Para before the block.\n\n- Alpha item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.  \nENDLINE here.",
+   "odd":[
+    "trailing spaces on lines (count): 3 (2), 4 (2), 5 (2), 6 (2), 7 (2), 10 (2)",
+    "no newline at the end"
+   ]
+  },
+  "b8996f":{
+   "text":"Para before the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n- Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "b8dc99":{
+   "text":"Para before the block.\n\n- CHANGED item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~dc0222"
+  },
+  "b9617f":{
+   "text":"\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "bb5059":{
+   "$content":[
+    "~11661e",
+    "~73a9d8",
+    "~f01395",
+    "$7b8bf3",
+    "~dca16c",
+    {"startIndex":0,"endIndex":47,"paragraph":{"elements":"$ab128c","paragraphStyle":"~503e13","bullet":"~cceb5f"}},
+    "~eeefa8",
+    "~f01395",
+    "~0211a0"
+   ]
+  },
+  "bb6499":[
+   ["get_doc","~06e8ff","result","$be2fb9",1,""],
+   ["export",{"doc_id":"DOC"},"result","$b1b6a9",1,""],
+   "~b564fb"
+  ],
+  "bcb7bd":[{"insertText":{"location":{"index":181},"text":"\nENDLINE here."}}],
+  "bce2ec":["export",{"doc_id":"DOC"},"result","$6458c6",1,""],
+  "bcf7e3":[{"startIndex":0,"endIndex":57,"textRun":{"content":"$c7a506","textStyle":{}}}],
+  "bd753c":{"documents.get":"$525f91"},
+  "be2fb9":{"documents.get":"$ef3685"},
+  "be52ad":{
+   "text":"Para before the block.\n\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "c0abc0":{
+   "text":"Para before the block.\n\n- Alpha  \n   item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~ceb783"
+  },
+  "c0ffd7":{"documents.get":"$d76057"},
+  "c35566":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~5684c2 ~f01395 $7cb314 ~f393cd $a4d54a ~3fb186 ~f01395 ~0211a0]"},
+   "lists":"~b02cdd"
+  },
+  "c43d47":{
+   "text":"Para before the block.\n\nAlpha item one opens here\nand continues on a second line\n\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "c5bdfc":{"documents.get":"$a4ad1a"},
+  "c62319":{"content":"$4d8124","textStyle":{}},
+  "c7a506":"Alpha item one opens here and continues on a second line\n",
+  "c85594":[
+   ["get_doc","~06e8ff","result","$c5bdfc",1,""],
+   ["export",{"doc_id":"DOC"},"result","$b7ff03",1,""],
+   "~b564fb"
+  ],
+  "c87a9f":{"documents.get":"$c9c9ee"},
+  "c8a618":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":57,"paragraph":{"elements":["~872867","$74a091"],"paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$a4d54a","~3fb186","~f01395","~0211a0"]
+   },
+   "lists":"~b02cdd"
+  },
+  "c8ce5e":"Alpha item one opens here and continues on a second lineBeta item two\n",
+  "c8de59":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~73a9d8 ~f01395 $7b8bf3 ~0bcc8b $7fe1aa ~41dcfe ~f01395 ~0211a0]"},
+   "lists":"~d858e9"
+  },
+  "c9b0d4":["~45a276"],
+  "c9c9ee":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":57,"paragraph":{"elements":"$1ad1c0","paragraphStyle":"~09c686"}},"~f393cd","$a4d54a","~3fb186","~f01395","~0211a0"]
+   },
+   "lists":"~b02cdd"
+  },
+  "cc0097":{
+   "text":"Para before the block.\n\n- `Alpha` item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "cc4b1c":{
+   "text":"Para before the block.\n\n- Alpha item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four  \n  LASTADDED \\= 9\n\nPara after the block.",
+   "odd":"~ceb783"
+  },
+  "cca979":"CHANGED item one opens here and continues on a second line\n",
+  "ccfe8f":{"place":0,"needle":"Delta","start":158,"end":158,"scope":"line_end","index":158},
+  "ce97a6":["export",{"doc_id":"DOC"},"result","$66c5c1",1,""],
+  "d1b902":{
+   "argv":["sync","case.md"],
+   "exit":0,
+   "stdout":"~13f269",
+   "stderr":{"text":"","odd":[]},
+   "route":[],
+   "$calls":[["get_doc","~06e8ff","result","$72ff68",1,""],"$937839","~b564fb"]
+  },
+  "d2a0ca":{
+   "text":"Para CHANGED the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "d2d8cd":{
+   "text":"Para before the block.\n\n- Alpha item one opens here and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~da6aa2"
+  },
+  "d2ec54":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~73a9d8 ~f01395 $7cb314 ~f393cd $a4d54a ~3fb186 ~f01395 ~0211a0 ~0c2690]"},
+   "lists":"~b02cdd"
+  },
+  "d340fa":{"documents.get":"$159c34"},
+  "d34c49":{
+   "text":"Para before the block.\n\n- Alpha item one opens here\n- ADDEDLINE\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "d3e70b":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~1de895 ~f01395 $7b8bf3 ~0bcc8b $7fe1aa ~15eb46 ~f01395 ~0211a0]"},
+   "lists":"~d858e9"
+  },
+  "d447cc":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$255dff",
+   "local":"$255dff",
+   "rules":1
+  },
+  "d48469":{
+   "text":"Para before the block.\n\n- Alpha  \n-  item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~ceb783"
+  },
+  "d65aa6":{
+   "text":"Para before the block.\n\n* Alpha item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "d6ba18":{
+   "text":"Para before the block.\n\n  and continues on a second line\n- Alpha item one opens here\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "d745e7":{
+   "text":"Para before the block.\n\n- Alpha item one opens here  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "d76057":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":26,"paragraph":{"elements":"$1a8b3a","paragraphStyle":"~16c851","bullet":"~e55afa"}},{"startIndex":0,"endIndex":41,"paragraph":{"elements":[{"startIndex":0,"endIndex":41,"textRun":{"content":"$5870d6","textStyle":{}}}],"paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$a4d54a","~3fb186","~f01395","~0211a0"]
+   },
+   "lists":"~b02cdd"
+  },
+  "d800d9":[["get_doc","~06e8ff","result","$a63876",1,""],"$16d9d3","~b564fb"],
+  "d8afda":"AlphaMIDDLE item one opens here\u000band continues on a second line\n",
+  "da29af":["export",{"doc_id":"DOC"},"result","$2bffdb",1,""],
+  "da5348":{
+   "text":"Para before  \n the block.\n\n- Alpha item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"$b61d4b"
+  },
+  "da5bb0":{
+   "text":"Para before the block.\n\n- Alpha item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* [https\\://docs.google.com/document/d/000000000000000000000000000000-\\_000000000000/edit?usp=drivesdk](https://docs.google.com/document/d/000000000000000000000000000000-_000000000000/edit?usp=drivesdk)",
+   "odd":"~72c159"
+  },
+  "da6dd0":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$7d69a5",
+   "local":"$7d69a5",
+   "rules":1
+  },
+  "dabe9d":{
+   "text":"Para before the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n  - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/000000000000000000000000000000-_000000000000/edit?usp=drivesdk\n",
+   "odd":[]
+  },
+  "dae0a1":["export",{"doc_id":"DOC"},"result","$f7dcc8",1,""],
+  "ddd80f":{"place":0,"needle":"DOC_END","start":181,"end":181,"index":181},
+  "de5181":{"documents.get":"$ded891"},
+  "ded891":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":63,"paragraph":{"elements":[{"startIndex":0,"endIndex":63,"textRun":{"content":"$d8afda","textStyle":{}}}],"paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$a4d54a","~3fb186","~f01395","~0211a0"]
+   },
+   "lists":"~b02cdd"
+  },
+  "dfc966":[
+   ["get_doc","~06e8ff","result","$bd753c",1,""],
+   ["export",{"doc_id":"DOC"},"result","$1337e9",1,""],
+   "~b564fb"
+  ],
+  "e293d4":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~4ba291 ~928eca ~f01395 $7cb314 ~f393cd $a4d54a ~3fb186 ~f01395 ~0211a0]"},
+   "lists":"~b02cdd"
+  },
+  "e3444d":["export",{"doc_id":"DOC"},"result","$88d7cf",1,""],
+  "e3da07":{
+   "$meta":"~51ab57",
+   "body":"$bb5059",
+   "lists":{
+    "LIST_2":"~be5150",
+    "LIST_3":{"listProperties":{"nestingLevels":["~c7a63c","~b9357f","~420ef9","~47a81c","~92e150","~b492c3","~c00683","~125914","~7bd2ad"]}}
+   }
+  },
+  "e4f4fa":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":"[~11661e ~73a9d8 ~f01395 $7b8bf3 ~0bcc8b $7fe1aa ~15eb46 ~f01395 ~0211a0 ~f01395 ~0c2690]"
+   },
+   "lists":"~d858e9"
+  },
+  "e53630":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~9e0a0f ~73a9d8 ~f01395 $7cb314 ~f393cd $a4d54a ~3fb186 ~f01395 ~0211a0]"},
+   "lists":"~b02cdd"
+  },
+  "e61e84":{
+   "text":"Para before the block.\n\n- [Alpha](https://example.com/linked) item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "e6b3f1":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e $7b8bf3 ~0bcc8b $7fe1aa ~15eb46 ~f01395 ~0211a0]"},
+   "lists":"~d858e9"
+  },
+  "e7d984":[{"startIndex":0,"endIndex":59,"textRun":{"content":"$8ff5ba","textStyle":{}}}],
+  "e83a33":{
+   "text":"Para before the block.\n\nADDEDLINE paragraph.\n\n- Alpha item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"$782dd5"
+  },
+  "e9244b":"Gamma nested item opens here\u000band continues too\n",
+  "ebd4ed":"Alpha item one opens here\u000band continues on a second line\n",
+  "ecbf54":{
+   "text":"Para before the block.\n\n- **Alpha** item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "edd01c":[
+   ["get_doc","~06e8ff","result","$de5181",1,""],
+   ["export",{"doc_id":"DOC"},"result","$7ecc10",1,""],
+   "~b564fb"
+  ],
+  "eedd97":["export",{"doc_id":"DOC"},"result","$12c913",1,""],
+  "ef3685":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":57,"paragraph":{"elements":["~18961a","$74a091"],"paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$a4d54a","~3fb186","~f01395","~0211a0"]
+   },
+   "lists":"~b02cdd"
+  },
+  "ef5212":{
+   "text":"Para before the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n    - Gamma nested item opens here\n    and continues too\n    - Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "f253c5":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":59,"paragraph":{"elements":"$e7d984","paragraphStyle":"~16c851","bullet":"~a3737f"}},"~0bcc8b","$7fe1aa","~15eb46","~f01395","~0211a0"]
+   },
+   "lists":"~d858e9"
+  },
+  "f2a6d7":{
+   "text":"Para before the block.\n\n- Alpha item one opens here  \n  and continues on a second line  \n- Beta item two  \n- Gamma nested item opens here  \n  and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~dc0222"
+  },
+  "f33f15":[{"tabProperties":"~4ebe8e","documentTab":{"body":"$7a2217","lists":"~b02cdd"}}],
+  "f4dc51":{
+   "text":"Para before the block.\n\n- Alpha item one opens here\n  and continues on a second line\n- Beta item two\n  - Gamma nested item opens here\n    and continues too\n- Delta item four\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "f67cc3":{"documents.get":"$b0fb13"},
+  "f6bc78":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395","~3d49fb",{"startIndex":0,"endIndex":52,"paragraph":{"elements":[{"startIndex":0,"endIndex":52,"textRun":"$c62319"}],"paragraphStyle":"~16c851","bullet":"~e55afa"}},"~f393cd","$a4d54a","~3fb186","~f01395","~0211a0"]
+   },
+   "lists":"~b02cdd"
+  },
+  "f7dcc8":{
+   "text":"Para CHANGED the block.\n\n- Alpha item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~dc0222"
+  },
+  "f93657":"Alpha\u000b item one opens here\u000band continues on a second line\n",
+  "f9b394":{
+   "$meta":"~51ab57",
+   "body":"$bb5059",
+   "lists":{
+    "LIST_3":{"listProperties":{"nestingLevels":["~c7a63c","~b9357f","~9e5d41","~66f5af","~585bee","~21870f","~3fc609","~60163d","~35bba1"]}},
+    "LIST_2":"~cd40af"
+   }
+  },
+  "fa534b":["export",{"doc_id":"DOC"},"result","$9ce00f",1,""],
+  "fab403":[
+   ["get_doc","~06e8ff","result","$15c334",1,""],
+   ["export",{"doc_id":"DOC"},"result","$d48469",1,""],
+   "~b564fb"
+  ],
+  "fb90e0":{
+   "text":"Para before the block.\n\nAlpha item one opens here  \nand continues on a second line\n\n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~005dd9"
+  },
+  "fc0ac6":[
+   ["get_doc","~06e8ff","result","$c0ffd7",1,""],
+   ["export",{"doc_id":"DOC"},"result","$2efb76",1,""],
+   "~b564fb"
+  ],
+  "feaccd":["export",{"doc_id":"DOC"},"result","$a4e8f5",1,""],
+  "ff4263":{
+   "text":"Para **before** the block.\n\n- Alpha item one opens here  \n  and continues on a second line  \n- Beta item two  \n  - Gamma nested item opens here  \n    and continues too  \n- Delta item four\n\nPara after the block.",
+   "odd":"~dc0222"
+  }
+ }
+}

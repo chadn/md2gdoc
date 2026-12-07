@@ -1,0 +1,363 @@
+{
+ "format":2,
+ "id":"TX-566",
+ "feature":"text",
+ "title":"$c76873",
+ "tier":"CORE",
+ "covers":"$c76873",
+ "input":"$4b0a80",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"bd5bd26d3818792ef1ad38beb4025f8cf2a96ba6f0921cdeb3e205a9f4cbb6a7",
+  "runs":[
+   {"started":"2026-12-06T14:10:23Z","finished":"2026-12-06T14:11:12Z"},
+   {"started":"2026-12-06T14:11:12Z","finished":"2026-12-06T14:11:56Z"}
+  ],
+  "digest":"aba73d38a67a64ea85ffdc48ac01e42b611ab5d25516269516b9424ddbb026a7",
+  "agreement":"~6c186c",
+  "observed":{
+   "route":"files.update",
+   "edits":{
+    "D01":{"edit":"~98457c","before_equals_import":true,"used":"~7d9240","requests":"~bf3018","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\nA line with CHANGED  mark and \ufffc object in it.\n\n```py\nalpha = 1\nmark  and \ufffc here\ngamma = 3\n```\n\nPara after the block.","odd":"$c577f3"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 $6491c3 ~f01395 ~7db0b9 $86aa7f ~b1a04a ~080409 ~0211a0]"}}},"landed":"$70bedf"},
+    "D03":{"edit":"~ef6dd2","before_equals_import":true,"used":"~8349e7","requests":"~afefd7","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\nA line with alpha  mark and \ufffc object in it.  \nADDEDLINE\n\n```py\nalpha = 1\nmark  and \ufffc here\ngamma = 3\n```\n\nPara after the block.","odd":["U+FFFC: 2 on lines 3, 8","~e0526f","no newline at the end"]},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 $9807ad ~39e50d ~f01395 ~7db0b9 $86aa7f ~b1a04a ~080409 ~0211a0]"}}},"landed":"$ed2504"},
+    "D05":{"edit":"$d0796b","before_equals_import":true,"used":"~6beaa1","requests":"~f51fa4","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n```py\nalpha = 1\nmark  and \ufffc here\ngamma = 3\n```\n\nPara after the block.","odd":["U+FFFC: 1 on line 5","no newline at the end"]},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~f01395 ~7db0b9 $86aa7f ~b1a04a ~080409 ~0211a0]"}}},"landed":"$63ff8c"},
+    "D10":{"edit":"~79e3f6","before_equals_import":true,"used":"~7d9240","requests":"~882a29","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\nA line with **alpha**  mark and \ufffc object in it.\n\n```py\nalpha = 1\nmark  and \ufffc here\ngamma = 3\n```\n\nPara after the block.","odd":"$c577f3"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 $29c21e ~f01395 ~7db0b9 $86aa7f ~b1a04a ~080409 ~0211a0]"}}},"landed":"$579fa1"}
+   },
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\nA line with alpha  mark and \ufffc object in it.\n\n```py\nalpha = 1\nmark  and \ufffc here\ngamma = 3\n```\n\nPara after the block.","odd":"$c577f3"},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 $9807ad ~f01395 ~7db0b9 $86aa7f ~b1a04a ~080409 ~0211a0]"}},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"a3b037c68a3244191f768dbf64f1ed28b6d41da0f62346e5b10013fe5900cb6b",
+  "runs":[
+   {"started":"2026-12-06T14:12:16Z","finished":"2026-12-06T14:14:03Z"},
+   {"started":"2026-12-06T14:14:03Z","finished":"2026-12-06T14:15:46Z"}
+  ],
+  "digest":"12126518b2dd09041c999e8dbad5a5ad9b5029bcd89ef578c701b1a1d682dd32",
+  "agreement":"~0a5e36",
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":"$c5654b","route":["files.create"],"$calls":[["create","$989e64","result","~b65518",1,""],"$3dfd4d","~b564fb"]},
+    "file_after":"$4b0a80",
+    "state":"$3c096b",
+    "export_after":"$f37293",
+    "documents.get":"$d6a6ed",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~029d84",
+    "before_equals_init":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":["$da2b07","$3dfd4d","~b564fb"]},
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$4b0a80",
+    "state_after":"$3c096b",
+    "export_after":"$f37293",
+    "documents.get":"$d6a6ed",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{
+    "D01":{"_start":"~029d84","before_equals_init":true,"edit":"~98457c","used":"~7d9240","requests":"~bf3018","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$7ee7cd","documents.get_after_edit":"$9a2db8","landed":"$70bedf","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$41ed5a"},"file_after":"$517f1a","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$5a9169","local":"$517f1a","rules":1},"export_after":"$7ee7cd","documents.get":"$370e2e","route":"~7b58c7","sync_second":"$9fb421","tool_reads_equal_settled":true},
+    "D03":{"_start":"~029d84","before_equals_init":true,"edit":"~ef6dd2","used":"~8349e7","requests":"~afefd7","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$b857f7","documents.get_after_edit":"$8f3b52","landed":"$ed2504","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$6eef95"},"file_after":"$446a3a","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\nA line with alpha  mark and \ufffc object in it.\nADDEDLINE\n\n```python\nalpha = 1\nmark  and \ufffc here\ngamma = 3\n```\n\nPara after the block.\n","odd":["U+FFFC: 2 on lines 3, 8"]},"local":"$446a3a","rules":1},"export_after":"$b857f7","documents.get":"$06ff5b","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$6eef95"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D05":{"_start":"~029d84","before_equals_init":true,"edit":"$d0796b","used":"~6beaa1","requests":"~f51fa4","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$0aa3ee","documents.get_after_edit":"$67d566","landed":"$63ff8c","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$67ddbc"},"file_after":"$b50a50","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n```python\nalpha = 1\nmark  and \ufffc here\ngamma = 3\n```\n\nPara after the block.\n","odd":["U+FFFC: 1 on line 5"]},"local":"$b50a50","rules":1},"export_after":"$0aa3ee","documents.get":"$ee917b","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$67ddbc"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D10":{"_start":"~029d84","before_equals_init":true,"edit":"~79e3f6","used":"~7d9240","requests":"~882a29","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$e24872","documents.get_after_edit":"$721182","landed":"$579fa1","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$222698"},"file_after":"$b4438d","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\nA line with **alpha**  mark and \ufffc object in it.\n\n```python\nalpha = 1\nmark  and \ufffc here\ngamma = 3\n```\n\nPara after the block.\n","odd":["U+FFFC: 2 on lines 3, 7"]},"local":"$b4438d","rules":1},"export_after":"$e24872","documents.get":"$2422d1","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$222698"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true}
+   },
+   "file_edits":{
+    "F01":{"_start":"~029d84","before_equals_init":true,"edit":"~269519","file_before_sync":"$d4e381","landed":{"at":2,"before":["A line with alpha \ue907 mark and \ufffc object in it.\n"],"after":["A line with CHANGED \ue907 mark and \ufffc object in it.\n"]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~482ee3","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,6 +1,6 @@\n Para before the block.\n \n-A line with CHANGED \ue907 mark and \ufffc object in it.\n+A line with CHANGED  mark and \ufffc object in it.\n \n ```python\n alpha = 1\n\n","odd":["U+E907: 1 on line 7","U+FFFC: 2 on lines 7, 8","~b68757"]},"route":["Docs API edit"],"$calls":["$da2b07","$3dfd4d","~b564fb","$3dfd4d","$da2b07",["batch_update",{"doc_id":"DOC","requests":[{"deleteContentRange":{"range":{"startIndex":37,"endIndex":43}}},{"insertText":{"location":{"index":37},"text":"CHANGED \ue907"}},"~7f5414"],"revision_id":"REVISION_ID"},"result","~41eaed",1,""],"$b41b84","~b564fb"],"wrote":{"how":"edits","requests":3}},"file_after":"$d4e381","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$5a9169","local":"$d4e381","rules":1},"export_after":"$7ee7cd","documents.get":"$370e2e","_settle":"~49fbbc","route":"~7b58c7","sync_second":"$9fb421","tool_reads_equal_settled":true},
+    "F03":{"_start":"~07a6e4","before_equals_init":true,"edit":"~bed1f6","file_before_sync":"$fa54fc","landed":"~938e93","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~b3ce7f","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,11 +1,11 @@\n Para before the block.\n \n-A line with alpha \ue907 mark and \ufffc object in it.\n-ADDEDLINE = 9\n+A line with alpha  mark and \ufffc object in it.\n+ADDEDLINE \\= 9\n \n ```python\n alpha = 1\n-mark \ue907 and \ufffc here\n+mark  and \ufffc here\n gamma = 3\n ```\n \n\n","odd":["U+E907: 2 on lines 7, 14","U+FFFC: 4 on lines 7, 9, 14, 15","trailing spaces on lines (count): 6 (1), 11 (1), 18 (1)"]},"route":["files.update"],"$calls":["$da2b07","$3dfd4d","~b564fb","$3dfd4d","$da2b07",["get_doc","~2c2141","result",{"documents.get":{"$meta":"~9658de","tabs":[{"tabProperties":"~4ebe8e","documentTab":{"body":"$b9e4fa"}}]}},1,""],["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nA line with alpha \ue907 mark and \ufffc object in it.  \nADDEDLINE = 9\n\n`alpha = 1`  \n`mark \ue907 and \ufffc here`  \n`gamma = 3`\n\nPara after the block.\n","odd":["U+E907: 2 on lines 3, 7","U+FFFC: 2 on lines 3, 7","~0c2b48"]}},"result","VERSION",1,""],"$078d3d","~b564fb"],"wrote":"~03c107"},"file_after":"$fa54fc","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\nA line with alpha  mark and \ufffc object in it.\nADDEDLINE \\= 9\n\n```python\nalpha = 1\nmark  and \ufffc here\ngamma = 3\n```\n\nPara after the block.\n","odd":["U+FFFC: 2 on lines 3, 8"]},"local":"$fa54fc","rules":1},"export_after":"$285526","documents.get":"$8c8b71","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$8c8b71"},1,""],"$078d3d","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true}
+   }
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"bf1710e2f166cc1d0118baef8fc6705b74af0038c2ffae63d968604da4979ed2",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"$b92c1f",
+    "started":"2026-12-06T14:15:46Z",
+    "finished":"2026-12-06T14:15:58Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":{"text":"created https://docs.google.com/document/d/0000000000000000000_000000000000000000000-00/edit?usp=drivesdk\n","odd":[]},"stderr":"$c5654b","route":"~bb03a2","$calls":[["create","$989e64","result",{"doc_id":"$b92c1f","link":"$c96b5e","version":"VERSION"},1,"~e9eb3e"],"$3dfd4d",["get_doc","~06e8ff","result",{"documents.get":{"$meta":"$08de58","body":"$b9e4fa"}},1,""],["batch_update",{"doc_id":"DOC","requests":[{"insertText":{"location":{"index":129},"text":"\nhttps://docs.google.com/document/d/0000000000000000000_000000000000000000000-00/edit?usp=drivesdk"}},"~40a37a","~d1f6a3","~ad2b61","~932ffd","~f03fde","~84b5d7","~c72898","~840e0a","~6f3ad9","~b50023","~915111","~649976","~b50023"],"revision_id":"REVISION_ID"},"result",{"replies":"~732b7f","writeControl":"~4dc1b2","documentId":"$b92c1f","suggestionResponses":"~732b7f","commentUpdateState":"NO_UPDATES_REQUESTED"},1,""],"$a4c8d8","~b564fb"]},"file_after":"$cea632","state":"$c42c3b","export_after":"$626bec","documents.get":"$026e28","_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$026e28"},1,""],"$a4c8d8","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$cea632","state_after":"$c42c3b","export_after":"$626bec","documents.get":"$026e28","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~bb03a2"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"0_00000-00-000000000000000000000000000000000",
+    "started":"2026-12-06T14:15:58Z",
+    "finished":"2026-12-06T14:16:11Z",
+    "observed":"~5f85db"
+   }
+  ],
+  "differ":false,
+  "differences":[],
+  "runs_again":{},
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "026e28":{
+   "$meta":"$08de58",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395","$9807ad","~f01395","$dbb800","~f01395","~0211a0","~0b5ac0","~8f8c34","~0b5ac0","~460fe6","~9a6ecb",{"startIndex":0,"endIndex":98,"paragraph":{"elements":[{"startIndex":0,"endIndex":98,"textRun":{"content":"https://docs.google.com/document/d/0000000000000000000_000000000000000000000-00/edit?usp=drivesdk\n","textStyle":{}}}],"paragraphStyle":"~16c851","bullet":"~916774"}}]
+   },
+   "lists":"~87e439"
+  },
+  "06ff5b":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~73a9d8 ~f01395 $9807ad ~39e50d ~f01395 $dbb800 ~f01395 ~0211a0]"}
+  },
+  "078d3d":["export",{"doc_id":"DOC"},"result","$285526",1,""],
+  "08de58":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$b92c1f",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"~3ad509"
+  },
+  "0aa3ee":{
+   "text":"Para before the block.\n\n`alpha = 1`  \n`mark  and \ufffc here`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":["U+FFFC: 1 on line 4","~cb2cca","no newline at the end"]
+  },
+  "160524":["U+FFFC: 2 on lines 3, 7","U+E907: 1 on line 7"],
+  "222698":[
+   ["get_doc","~06e8ff","result","$721182",1,""],
+   ["export",{"doc_id":"DOC"},"result","$e24872",1,""],
+   "~b564fb"
+  ],
+  "2422d1":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~73a9d8 ~f01395 $29c21e ~f01395 $dbb800 ~f01395 ~0211a0]"}
+  },
+  "285526":{
+   "text":"Para before the block.\n\nA line with alpha  mark and \ufffc object in it.  \nADDEDLINE \\= 9\n\n`alpha = 1`  \n`mark  and \ufffc here`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"$5911e6"
+  },
+  "29c21e":{
+   "startIndex":0,
+   "endIndex":44,
+   "paragraph":{
+    "elements":["~0a76b2","~b81554",{"startIndex":17,"endIndex":44,"textRun":{"content":"  mark and \ufffc object in it.\n","textStyle":{}}}],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "370e2e":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~73a9d8 ~f01395 $6491c3 ~f01395 $dbb800 ~f01395 ~0211a0]"}
+  },
+  "3c096b":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$c35f5e",
+   "local":"$4b0a80",
+   "rules":1
+  },
+  "3dfd4d":["export",{"doc_id":"DOC"},"result","$f37293",1,""],
+  "41ed5a":[["get_doc","~06e8ff","result","$9a2db8",1,""],"$b41b84","~b564fb"],
+  "446a3a":{
+   "text":"Para before the block.\n\nA line with alpha  mark and \ufffc object in it.\nADDEDLINE\n\n```python\nalpha = 1\nmark \ue907 and \ufffc here\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":["U+FFFC: 2 on lines 3, 8","U+E907: 1 on line 8"]
+  },
+  "4b0a80":{
+   "text":"Para before the block.\n\nA line with alpha \ue907 mark and \ufffc object in it.\n\n```python\nalpha = 1\nmark \ue907 and \ufffc here\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$d7e168"
+  },
+  "517f1a":{
+   "text":"Para before the block.\n\nA line with CHANGED  mark and \ufffc object in it.\n\n```python\nalpha = 1\nmark \ue907 and \ufffc here\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$160524"
+  },
+  "560875":"A line with alpha  mark and \ufffc object in it.\n",
+  "579fa1":{
+   "at":2,
+   "before":"$c089b5",
+   "after":"$c089b5",
+   "text_is_the_request_applied":true,
+   "rest_equals_before":true
+  },
+  "5911e6":["U+FFFC: 2 on lines 3, 7","~0c2b48","no newline at the end"],
+  "5a9169":{
+   "text":"Para before the block.\n\nA line with CHANGED  mark and \ufffc object in it.\n\n```python\nalpha = 1\nmark  and \ufffc here\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":["U+FFFC: 2 on lines 3, 7"]
+  },
+  "626bec":{
+   "text":"Para before the block.\n\nA line with alpha  mark and \ufffc object in it.\n\n`alpha = 1`  \n`mark  and \ufffc here`  \n`gamma = 3`\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* https\\://docs.google.com/document/d/0000000000000000000\\_000000000000000000000-00/edit?usp=drivesdk",
+   "odd":["U+FFFC: 2 on lines 3, 6","~8d1938","no newline at the end"]
+  },
+  "63ff8c":{"at":2,"before":"$c089b5","after":[],"text_is_the_request_applied":true,"rest_equals_before":true},
+  "6491c3":{
+   "startIndex":0,
+   "endIndex":46,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":46,"textRun":{"content":"$7b63eb","textStyle":{}}}],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "67d566":{"documents.get":"$ee917b"},
+  "67ddbc":[
+   ["get_doc","~06e8ff","result","$67d566",1,""],
+   ["export",{"doc_id":"DOC"},"result","$0aa3ee",1,""],
+   "~b564fb"
+  ],
+  "6eef95":[
+   ["get_doc","~06e8ff","result","$8f3b52",1,""],
+   ["export",{"doc_id":"DOC"},"result","$b857f7",1,""],
+   "~b564fb"
+  ],
+  "70bedf":{
+   "at":2,
+   "before":"$c089b5",
+   "after":["$7b63eb"],
+   "text_is_the_request_applied":true,
+   "rest_equals_before":true
+  },
+  "721182":{"documents.get":"$2422d1"},
+  "7b63eb":"A line with CHANGED  mark and \ufffc object in it.\n",
+  "7ee7cd":{
+   "text":"Para before the block.\n\nA line with CHANGED  mark and \ufffc object in it.\n\n`alpha = 1`  \n`mark  and \ufffc here`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"$8f54e4"
+  },
+  "86aa7f":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":17,"textRun":{"content":"mark  and \ufffc here\n","textStyle":"~78e7b1"}}],
+    "paragraphStyle":"~4dad61"
+   }
+  },
+  "8c8b71":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":58,"paragraph":{"elements":[{"startIndex":0,"endIndex":58,"textRun":{"content":"A line with alpha  mark and \ufffc object in it.\u000bADDEDLINE = 9\n","textStyle":{}}}],"paragraphStyle":"~09c686"}},"~f01395","$dbb800","~f01395","~0211a0"]
+   }
+  },
+  "8f3b52":{"documents.get":"$06ff5b"},
+  "8f54e4":["U+FFFC: 2 on lines 3, 6","~98064f","no newline at the end"],
+  "9807ad":{
+   "startIndex":0,
+   "endIndex":44,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":44,"textRun":{"content":"$560875","textStyle":{}}}],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "989e64":{
+   "name":"md2gdoc roundtrip tool",
+   "markdown":{
+    "text":"Para before the block.\n\nA line with alpha \ue907 mark and \ufffc object in it.\n\n`alpha = 1`  \n`mark \ue907 and \ufffc here`  \n`gamma = 3`\n\nPara after the block.\n",
+    "odd":["U+E907: 2 on lines 3, 6","U+FFFC: 2 on lines 3, 6","~98064f"]
+   },
+   "folder":null
+  },
+  "9a2db8":{"documents.get":"$370e2e"},
+  "9fb421":{
+   "sync":{
+    "argv":["sync","case.md"],
+    "exit":0,
+    "stdout":"~13f269",
+    "stderr":{"text":"","odd":[]},
+    "route":[],
+    "$calls":"$41ed5a"
+   },
+   "reports_in_sync":true,
+   "after_equals_before":"~612ec4"
+  },
+  "a4c8d8":["export",{"doc_id":"DOC"},"result","$626bec",1,""],
+  "b41b84":["export",{"doc_id":"DOC"},"result","$7ee7cd",1,""],
+  "b4438d":{
+   "text":"Para before the block.\n\nA line with **alpha**  mark and \ufffc object in it.\n\n```python\nalpha = 1\nmark \ue907 and \ufffc here\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$160524"
+  },
+  "b50a50":{
+   "text":"Para before the block.\n\n```python\nalpha = 1\nmark \ue907 and \ufffc here\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":["U+E907: 1 on line 5","U+FFFC: 1 on line 5"]
+  },
+  "b857f7":{
+   "text":"Para before the block.\n\nA line with alpha  mark and \ufffc object in it.  \nADDEDLINE\n\n`alpha = 1`  \n`mark  and \ufffc here`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"$5911e6"
+  },
+  "b92c1f":"0000000000000000000_000000000000000000000-00",
+  "b9e4fa":{"$content":"[~11661e ~73a9d8 ~f01395 $9807ad ~f01395 $dbb800 ~f01395 ~0211a0]"},
+  "c089b5":["$560875"],
+  "c35f5e":{
+   "text":"Para before the block.\n\nA line with alpha  mark and \ufffc object in it.\n\n```python\nalpha = 1\nmark  and \ufffc here\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":["U+FFFC: 2 on lines 3, 7"]
+  },
+  "c42c3b":{
+   "doc_id":"$b92c1f",
+   "link":"$c96b5e",
+   "version":"VERSION",
+   "snapshot":"$c35f5e",
+   "local":"$4b0a80",
+   "rules":1
+  },
+  "c5654b":{
+   "text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,10 +1,10 @@\n Para before the block.\n \n-A line with alpha \ue907 mark and \ufffc object in it.\n+A line with alpha  mark and \ufffc object in it.\n \n ```python\n alpha = 1\n-mark \ue907 and \ufffc here\n+mark  and \ufffc here\n gamma = 3\n ```\n \n\n",
+   "odd":["U+E907: 2 on lines 7, 12","U+FFFC: 4 on lines 7, 8, 12, 13","~46bbe3"]
+  },
+  "c577f3":["U+FFFC: 2 on lines 3, 7","no newline at the end"],
+  "c76873":"U+E907 and U+FFFC in a paragraph and in a code line",
+  "c96b5e":"https://docs.google.com/document/d/0000000000000000000_000000000000000000000-00/edit?usp=drivesdk",
+  "cea632":{
+   "text":"Para before the block.\n\nA line with alpha \ue907 mark and \ufffc object in it.\n\n```python\nalpha = 1\nmark \ue907 and \ufffc here\ngamma = 3\n```\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/0000000000000000000_000000000000000000000-00/edit?usp=drivesdk\n",
+   "odd":"$d7e168"
+  },
+  "d0796b":{"id":"D05","kind":"~c896f2","target":"text","op":"delete","where":"alpha","scope":"line"},
+  "d4e381":{
+   "text":"Para before the block.\n\nA line with CHANGED \ue907 mark and \ufffc object in it.\n\n```python\nalpha = 1\nmark \ue907 and \ufffc here\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$d7e168"
+  },
+  "d6a6ed":{"$meta":"~51ab57","body":"$b9e4fa"},
+  "d7e168":["U+E907: 2 on lines 3, 7","U+FFFC: 2 on lines 3, 7"],
+  "da2b07":["get_doc","~06e8ff","result",{"documents.get":"$d6a6ed"},1,""],
+  "dbb800":{
+   "startIndex":0,
+   "endIndex":37,
+   "paragraph":{
+    "elements":["~1c9c00","~c285c0",{"startIndex":10,"endIndex":26,"textRun":{"content":"mark  and \ufffc here","textStyle":"~45f38d"}},"~82dc3f","~bc1f6c","~0805d7"],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "e24872":{
+   "text":"Para before the block.\n\nA line with **alpha**  mark and \ufffc object in it.\n\n`alpha = 1`  \n`mark  and \ufffc here`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"$8f54e4"
+  },
+  "ed2504":{
+   "at":2,
+   "before":"$c089b5",
+   "after":["$560875","ADDEDLINE\n"],
+   "text_is_the_request_applied":true,
+   "rest_equals_before":true
+  },
+  "ee917b":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~f01395 $dbb800 ~f01395 ~0211a0]"}},
+  "f37293":{
+   "text":"Para before the block.\n\nA line with alpha  mark and \ufffc object in it.\n\n`alpha = 1`  \n`mark  and \ufffc here`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"$8f54e4"
+  },
+  "fa54fc":{
+   "text":"Para before the block.\n\nA line with alpha \ue907 mark and \ufffc object in it.\nADDEDLINE = 9\n\n```python\nalpha = 1\nmark \ue907 and \ufffc here\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":["U+E907: 2 on lines 3, 8","U+FFFC: 2 on lines 3, 8"]
+  }
+ }
+}

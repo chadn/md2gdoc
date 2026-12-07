@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-181",
+ "feature":"code block",
+ "title":"the language `bash`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```bash\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"fee8ffd1840ae56dece1294cd36abaa73bcd43fc5bd96c4ffa8a7e2ad9461542",
+  "runs":[
+   {"started":"2026-12-06T05:42:07Z","finished":"2026-12-06T05:42:17Z"},
+   {"started":"2026-12-06T05:42:17Z","finished":"2026-12-06T05:42:26Z"}
+  ],
+  "digest":"~2ebf7a",
+  "agreement":"~11c501",
+  "observed":"~a68af5"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

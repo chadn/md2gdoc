@@ -1,0 +1,308 @@
+{
+ "format":2,
+ "id":"PA-526",
+ "feature":"paragraph",
+ "title":"$fca6f3",
+ "tier":"CORE",
+ "covers":"$fca6f3",
+ "input":"$22b8ba",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"8fe4fdaa8c173d4946adffe648b2c4e079ca23cb82af6c391e5adaeb6de65978",
+  "runs":[
+   {"started":"2026-12-06T13:27:19Z","finished":"2026-12-06T13:28:02Z"},
+   {"started":"2026-12-06T13:28:02Z","finished":"2026-12-06T13:28:42Z"}
+  ],
+  "digest":"e6fb37207db09ab7cfd729ac6c67cec348d8942877348a19fa647dd2a153b0d4",
+  "agreement":"~6c186c",
+  "observed":{
+   "route":"files.update",
+   "edits":{
+    "D01":{"edit":"~182d77","before_equals_import":true,"used":"~9c6231","requests":"~0b6fc6","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":"$f6ee0d","documents.get":"$db7e9b"},"landed":"$868388"},
+    "D03":{"edit":"~d84c97","before_equals_import":true,"used":"$05faec","requests":"$dfe161","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":"$e6a7cd","documents.get":"$868665"},"landed":"$e619f7"},
+    "D05":{"edit":"~8b6170","before_equals_import":true,"used":"$fe750b","requests":"$911fad","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":"~2bdb3e","landed":"$a3b9cc"},
+    "D10":{"edit":"~1c5c04","before_equals_import":true,"used":"~9c6231","requests":"~59ef64","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":"$7f77f1","documents.get":"$2a044f"},"landed":"$48d259"}
+   },
+   "import":{
+    "route":["files.update"],
+    "export":"$12ae6a",
+    "documents.get":"$1af121",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"55deb66f3a6b99aaa7a7bb72b02c406681c5d8e6957d4d71b89d5347f9eb06cb",
+  "runs":[
+   {"started":"2026-12-06T13:29:00Z","finished":"2026-12-06T13:30:39Z"},
+   {"started":"2026-12-06T13:30:39Z","finished":"2026-12-06T13:32:21Z"}
+  ],
+  "digest":"e662f2d87ce221b26f934d5fa06c1bc1eaa485984a2a8e3d9dbc20bc873cddd3",
+  "agreement":"~8ecce7",
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":"$33a016","route":["files.create"],"$calls":[["create","$3aa176","result","~b65518",1,""],"$105a8f","~b564fb"]},
+    "file_after":"$22b8ba",
+    "state":"$71b1eb",
+    "export_after":"$12ae6a",
+    "documents.get":"$1af121",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~029d84",
+    "before_equals_init":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":["$67bd0b","$105a8f","~b564fb"]},
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$22b8ba",
+    "state_after":"$71b1eb",
+    "export_after":"$12ae6a",
+    "documents.get":"$1af121",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{
+    "D01":{"_start":"~07a6e4","before_equals_init":true,"edit":"~182d77","used":"~9c6231","requests":"~0b6fc6","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$f6ee0d","documents.get_after_edit":"$fa8e43","landed":"$868388","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$0430d5"},"file_after":"$0f9d16","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$0f9d16","local":"$0f9d16","rules":1},"export_after":"$f6ee0d","documents.get":"$db7e9b","route":"~7b58c7","sync_second":"$30ec91","tool_reads_equal_settled":true},
+    "D03":{"_start":"~029d84","before_equals_init":true,"edit":"~d84c97","used":"$05faec","requests":"$dfe161","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$e6a7cd","documents.get_after_edit":"$d70cba","landed":"$e619f7","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$1aa1e7"},"file_after":"$99cd02","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$99cd02","local":"$99cd02","rules":1},"export_after":"$e6a7cd","documents.get":"$868665","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$1aa1e7"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D05":{"_start":"~029d84","before_equals_init":true,"edit":"~8b6170","used":"$fe750b","requests":"$911fad","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"~9cdaab","documents.get_after_edit":"~942f6f","landed":"$a3b9cc","sync":"~1646ee","file_after":"~f47503","state_after":"~7ad32d","export_after":"~9cdaab","documents.get":"~4c8f70","route":"~7b58c7","sync_second":"~fb1b01","tool_reads_equal_settled":true},
+    "D10":{"_start":"~029d84","before_equals_init":true,"edit":"~1c5c04","used":"~9c6231","requests":"~59ef64","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$7f77f1","documents.get_after_edit":"$4b58b9","landed":"$48d259","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$05b4ed"},"file_after":"$00e5c3","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$00e5c3","local":"$00e5c3","rules":1},"export_after":"$7f77f1","documents.get":"$2a044f","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$05b4ed"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true}
+   },
+   "file_edits":{
+    "F01":{"_start":"~029d84","before_equals_init":true,"edit":"~4a09c2","file_before_sync":"$d3d779","landed":{"at":2,"before":["It happened in the alpha year\n"],"after":["It happened in the CHANGED year\n"]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~b3ce7f","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,8 +1,5 @@\n Para before the block.\n \n-It happened in the CHANGED year\n-2019. A good year\n-***Important*** third line\n-fourth line.\n+It happened in the CHANGED year 2019. A good year ***Important*** third line fourth line.\n \n Para after the block.\n\n","odd":"~b39934"},"route":["files.update"],"$calls":["$67bd0b","$105a8f","~b564fb","$105a8f","$67bd0b","$542f8e",["update",{"doc_id":"DOC","markdown":"$d3d779"},"result","VERSION",1,""],"$8d6bea","~b564fb"],"wrote":"~03c107"},"file_after":"$d3d779","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$0f9d16","local":"$d3d779","rules":1},"export_after":"$f6ee0d","documents.get":"$db7e9b","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":"$30ec91","tool_reads_equal_settled":true},
+    "F03":{"_start":"~029d84","before_equals_init":true,"edit":"~993435","file_before_sync":"$b56a2d","landed":"~938e93","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~b3ce7f","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,9 +1,6 @@\n Para before the block.\n \n It happened in the alpha year\n-ADDEDLINE = 9\n-2019. A good year\n-***Important*** third line\n-fourth line.\n+ADDEDLINE \\= 9 2019. A good year ***Important*** third line fourth line.\n \n Para after the block.\n\n","odd":"~8a0755"},"route":["files.update"],"$calls":["$67bd0b","$105a8f","~b564fb","$105a8f","$67bd0b","$542f8e",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nIt happened in the alpha year  \nADDEDLINE = 9\n2019. A good year\n***Important*** third line\nfourth line.\n\nPara after the block.\n","odd":"~ed0b83"}},"result","VERSION",1,""],"$66e42b","~b564fb"],"wrote":"~03c107"},"file_after":"$b56a2d","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\nIt happened in the alpha year\nADDEDLINE \\= 9 2019. A good year ***Important*** third line fourth line.\n\nPara after the block.\n","odd":[]},"local":"$b56a2d","rules":1},"export_after":"$a4d872","documents.get":"$77c2e9","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$77c2e9"},1,""],"$66e42b","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true}
+   }
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"df625a51b46cbf03464d9743bdfd9f09952d906c512699d9b0ad42ac0d4ddcbd",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"~281919",
+    "started":"2026-12-06T13:32:21Z",
+    "finished":"2026-12-06T13:32:34Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":"~b5ee65","stderr":"$33a016","route":"~bb03a2","$calls":[["create","$3aa176","result","~b65518",1,"~e9eb3e"],"$105a8f","$67bd0b",["batch_update",{"doc_id":"DOC","requests":[{"insertText":{"location":{"index":129},"text":"~03e6e5"}},"~40a37a","~d1f6a3","~ad2b61","~932ffd","~f03fde","~84b5d7","~c72898","~840e0a","~6f3ad9","~b50023","~915111","~649976","~b50023"],"revision_id":"REVISION_ID"},"result","~e6c2ac",1,""],"$347b51","~b564fb"]},"file_after":"$8374ad","state":"$9653af","export_after":"$bbc0fc","documents.get":"$612d76","_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$612d76"},1,""],"$347b51","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$8374ad","state_after":"$9653af","export_after":"$bbc0fc","documents.get":"$612d76","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~bb03a2"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"~281919",
+    "started":"2026-12-06T13:32:34Z",
+    "finished":"2026-12-06T13:32:47Z",
+    "observed":"~5f85db"
+   }
+  ],
+  "differ":false,
+  "differences":[],
+  "runs_again":{},
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "00e5c3":{
+   "text":"Para before the block.\n\nIt happened in the **alpha** year 2019. A good year ***Important*** third line fourth line.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "0393e3":{"content":"Important","textStyle":{"bold":true,"italic":true}},
+  "0430d5":[["get_doc","~06e8ff","result","$fa8e43",1,""],"$8d6bea","~b564fb"],
+  "05b4ed":[
+   ["get_doc","~06e8ff","result","$4b58b9",1,""],
+   ["export",{"doc_id":"DOC"},"result","$7f77f1",1,""],
+   "~b564fb"
+  ],
+  "05faec":{"place":0,"needle":"alpha","start":106,"end":106,"scope":"line_end","index":106},
+  "0f9d16":{
+   "text":"Para before the block.\n\nIt happened in the CHANGED year 2019. A good year ***Important*** third line fourth line.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "105a8f":["export",{"doc_id":"DOC"},"result","$12ae6a",1,""],
+  "12ae6a":{
+   "text":"Para before the block.\n\nIt happened in the alpha year 2019\\. A good year ***Important*** third line fourth line.\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "1aa1e7":[
+   ["get_doc","~06e8ff","result","$d70cba",1,""],
+   ["export",{"doc_id":"DOC"},"result","$e6a7cd",1,""],
+   "~b564fb"
+  ],
+  "1af121":{"$meta":"~51ab57","body":"$cf2ae1"},
+  "1ba01e":{"startIndex":57,"endIndex":82,"textRun":"$bd5421"},
+  "22b8ba":{
+   "text":"Para before the block.\n\nIt happened in the alpha year\n2019. A good year\n***Important*** third line\nfourth line.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "2a044f":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":82,"paragraph":{"elements":[{"startIndex":0,"endIndex":19,"textRun":{"content":"It happened in the ","textStyle":{}}},{"startIndex":19,"endIndex":24,"textRun":"~0fb960"},{"startIndex":24,"endIndex":48,"textRun":{"content":" year 2019. A good year ","textStyle":{}}},"$e3a965","$1ba01e"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "30ec91":{
+   "sync":{
+    "argv":["sync","case.md"],
+    "exit":0,
+    "stdout":"~13f269",
+    "stderr":{"text":"","odd":[]},
+    "route":[],
+    "$calls":"$0430d5"
+   },
+   "reports_in_sync":true,
+   "after_equals_before":"~612ec4"
+  },
+  "33a016":{
+   "text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,8 +1,5 @@\n Para before the block.\n \n-It happened in the alpha year\n-2019. A good year\n-***Important*** third line\n-fourth line.\n+It happened in the alpha year 2019. A good year ***Important*** third line fourth line.\n \n Para after the block.\n\n",
+   "odd":"~b39934"
+  },
+  "347b51":["export",{"doc_id":"DOC"},"result","$bbc0fc",1,""],
+  "3aa176":{"name":"md2gdoc roundtrip tool","markdown":"$22b8ba","folder":null},
+  "48d259":{
+   "at":2,
+   "before":"$cd7346",
+   "after":"$cd7346",
+   "text_is_the_request_applied":true,
+   "rest_equals_before":true
+  },
+  "4b58b9":{"documents.get":"$2a044f"},
+  "542f8e":[
+   "get_doc",
+   "~2c2141",
+   "result",
+   {
+    "documents.get":{"$meta":"~9658de","tabs":[{"tabProperties":"~4ebe8e","documentTab":{"body":"$cf2ae1"}}]}
+   },
+   1,
+   ""
+  ],
+  "612d76":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":"[~11661e ~73a9d8 ~f01395 $c3ce37 ~f01395 ~0211a0 ~0b5ac0 ~8f8c34 ~0b5ac0 ~460fe6 ~9a6ecb ~10167d]"
+   },
+   "lists":"~87e439"
+  },
+  "66e42b":["export",{"doc_id":"DOC"},"result","$a4d872",1,""],
+  "67bd0b":["get_doc","~06e8ff","result",{"documents.get":"$1af121"},1,""],
+  "71b1eb":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$b5f050",
+   "local":"$22b8ba",
+   "rules":1
+  },
+  "77c2e9":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":96,"paragraph":{"elements":[{"startIndex":0,"endIndex":62,"textRun":{"content":"It happened in the alpha year\u000bADDEDLINE = 9 2019. A good year ","textStyle":{}}},{"startIndex":62,"endIndex":71,"textRun":"$0393e3"},{"startIndex":71,"endIndex":96,"textRun":"$bd5421"}],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "7f77f1":{
+   "text":"Para before the block.\n\nIt happened in the **alpha** year 2019\\. A good year ***Important*** third line fourth line.\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "8374ad":{
+   "text":"Para before the block.\n\nIt happened in the alpha year\n2019. A good year\n***Important*** third line\nfourth line.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk\n",
+   "odd":[]
+  },
+  "868388":{
+   "at":2,
+   "before":"$cd7346",
+   "after":["It happened in the CHANGED year 2019. A good year Important third line fourth line.\n"],
+   "text_is_the_request_applied":true,
+   "rest_equals_before":true
+  },
+  "868665":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 $c3ce37 ~39e50d ~f01395 ~0211a0]"}},
+  "8d6bea":["export",{"doc_id":"DOC"},"result","$f6ee0d",1,""],
+  "911fad":[{"deleteContentRange":{"range":{"startIndex":25,"endIndex":107}}}],
+  "9653af":{
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$b5f050",
+   "local":"$22b8ba",
+   "rules":1
+  },
+  "99cd02":{
+   "text":"Para before the block.\n\nIt happened in the alpha year 2019. A good year ***Important*** third line fourth line.\nADDEDLINE\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "9a79f6":"It happened in the alpha year 2019. A good year Important third line fourth line.\n",
+  "a3b9cc":{"at":2,"before":"$cd7346","after":[],"text_is_the_request_applied":true,"rest_equals_before":true},
+  "a4d872":{
+   "text":"Para before the block.\n\nIt happened in the alpha year  \nADDEDLINE \\= 9 2019\\. A good year ***Important*** third line fourth line.\n\nPara after the block.",
+   "odd":"~d897e8"
+  },
+  "b56a2d":{
+   "text":"Para before the block.\n\nIt happened in the alpha year\nADDEDLINE = 9\n2019. A good year\n***Important*** third line\nfourth line.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "b5f050":{
+   "text":"Para before the block.\n\nIt happened in the alpha year 2019. A good year ***Important*** third line fourth line.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "bbc0fc":{
+   "text":"Para before the block.\n\nIt happened in the alpha year 2019\\. A good year ***Important*** third line fourth line.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* https\\://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk",
+   "odd":"~a933d0"
+  },
+  "bd5421":{"content":" third line fourth line.\n","textStyle":{}},
+  "c3ce37":{
+   "startIndex":0,
+   "endIndex":82,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":48,"textRun":{"content":"It happened in the alpha year 2019. A good year ","textStyle":{}}},"$e3a965","$1ba01e"],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "cd7346":["$9a79f6"],
+  "cf2ae1":{"$content":"[~11661e ~73a9d8 ~f01395 $c3ce37 ~f01395 ~0211a0]"},
+  "d3d779":{
+   "text":"Para before the block.\n\nIt happened in the CHANGED year\n2019. A good year\n***Important*** third line\nfourth line.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "d70cba":{"documents.get":"$868665"},
+  "db7e9b":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":84,"paragraph":{"elements":[{"startIndex":0,"endIndex":50,"textRun":{"content":"It happened in the CHANGED year 2019. A good year ","textStyle":{}}},{"startIndex":50,"endIndex":59,"textRun":"$0393e3"},{"startIndex":59,"endIndex":84,"textRun":"$bd5421"}],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "dfe161":[{"insertText":{"location":{"index":106},"text":"\nADDEDLINE"}}],
+  "e3a965":{"startIndex":48,"endIndex":57,"textRun":"$0393e3"},
+  "e619f7":{
+   "at":2,
+   "before":"$cd7346",
+   "after":["$9a79f6","ADDEDLINE\n"],
+   "text_is_the_request_applied":true,
+   "rest_equals_before":true
+  },
+  "e6a7cd":{
+   "text":"Para before the block.\n\nIt happened in the alpha year 2019\\. A good year ***Important*** third line fourth line.  \nADDEDLINE\n\nPara after the block.",
+   "odd":"~d897e8"
+  },
+  "f6ee0d":{
+   "text":"Para before the block.\n\nIt happened in the CHANGED year 2019\\. A good year ***Important*** third line fourth line.\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "fa8e43":{"documents.get":"$db7e9b"},
+  "fca6f3":"soft-wrapped lines whose second line opens with a number and a period, and with three asterisks",
+  "fe750b":{"place":0,"needle":"alpha","start":25,"end":107,"scope":"line"}
+ }
+}

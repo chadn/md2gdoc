@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-450",
+ "feature":"code block",
+ "title":"mixed 40: a 4-backtick fence, indented 3, no language, a fence line of the other kind, in a bullet item, after a bullet list, no blank line after it",
+ "tier":"IMPORT",
+ "covers":"~c02e6d",
+ "input":{
+  "text":"- Item one.\n- Item two.\n- Item:\n\n     ````\n     alpha = 1\n     ~~~\n     inner = 2\n     ~~~\n     gamma = 3\n     ````\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"d6cac010d9c84e59741fca86cfb68705c83d8d03940171992bf14cc5a9b6a4fa",
+  "runs":[
+   {"started":"2026-12-06T07:25:28Z","finished":"2026-12-06T07:25:38Z"},
+   {"started":"2026-12-06T07:25:38Z","finished":"2026-12-06T07:25:48Z"}
+  ],
+  "digest":"3c163fa17b125f314883747c165f266e883f807d911a57c25a41b52f090a2e3e",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"- Item one.  \n    \n- Item two.  \n    \n- Item:\n\n```\nalpha = 1\n~~~\ninner = 2\n~~~\ngamma = 3\n```\n\nPara after the block.","odd":"~43782e"},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~53c4b2 ~eb167c ~cdb255 ~eb167c ~09ba5c ~f01395 ~296ef7 ~99b9b5 ~6e722f ~99b9b5 ~7f7914 ~6379e2 ~0211a0]"},"lists":"~b02cdd"},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

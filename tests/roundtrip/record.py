@@ -30,12 +30,14 @@ import contextlib
 import copy
 import datetime
 import hashlib
+import http.client
 import io
 import json
 import os
 import random
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -65,8 +67,11 @@ FORMAT = 2
 # footer-on part by the real clock; recorder 3 ran it by CLOCK. Recorder 4 says where each edit landed, what md2gdoc
 # did in a run that differs, keeps a scenario's other scenarios when one stays unstable, and has the edits renamed.
 # Recorder 5 is recorder 4 with F07 held to a next line that is code, D18 to a whole paragraph, and D91 named for
-# its paragraph break; recorder 4's one recording was set aside for those three.
-RECORDER = 5
+# its paragraph break; recorder 4's one recording was set aside for those three. Recorder 6, for step 1b: the cases
+# have a tier, a run that rests on a read that was not the settled one is no result, `sync` again and `init` say
+# whether theirs did, the status file is written when a run dies, a case can be recorded again alone, every Doc
+# created is counted in a ledger with a limit, and `hand` stores an edit a person made.
+RECORDER = 8
 # With the footer on, md2gdoc writes the time into the file and the Doc, and its edit path then rewrites only the
 # digits of it that changed since: what it sends depends on the minute. So the footer-on part runs by this clock:
 # `init` at the first time, every later command one minute after. Both are as long as a real time and are left as
@@ -74,7 +79,7 @@ RECORDER = 5
 CLOCK = {"init": "0000-00-00 00:00am ZZZ", "later": "0000-00-00 00:01am ZZZ"}
 ACCOUNT = "a personal Google account (not Workspace)"
 RAW_NAME, TOOL_NAME, CREATE_NAME = "md2gdoc roundtrip raw {}", "md2gdoc roundtrip tool", "md2gdoc roundtrip create"
-COMBINED_NAME = "md2gdoc roundtrip combined"
+COMBINED_NAME, HAND_NAME = "md2gdoc roundtrip combined", "md2gdoc roundtrip hand"
 BETWEEN = "md2gdoc roundtrip between two runs\n"
 FILE_NAME = "case.md"
 ROUTES = {"update": "files.update", "create": "files.create"}
@@ -89,8 +94,16 @@ MAX_READS = 12  # reads of the export before a case is given up as unfinished
 TRIES = 7  # tries of one of the recorder's own calls that Google answers with 429 or 5xx, or does not answer
 WAITS = (5, 10, 20, 40, 60, 60)  # seconds before each further try
 RECORDER_FAULT = 5  # the exit code of a recorder process that ended on a fault of the recorder's own
+STOPPED = 6  # the exit code of one that was told to stop: a signal, its parent gone, the token refused, the limit
+PARENT = "MD2GDOC_ROUNDTRIP_PARENT"  # set for a process of `--jobs`: the process id of the one that started it
 EXTRA_RUNS = 3  # more runs of a scenario whose two runs did not agree, before it is given up as unstable
-DOCS_PER_CASE = 3  # Docs a full recording may create for each case, on average; `budget` counts against it
+DOCS_PER_CASE = 3  # Docs a full recording may create for each case, on average; a test counts against it
+# Every Doc any recorder command creates is counted in a ledger beside the reused Docs' ids, outside the repository,
+# under this name; at the limit no further Doc is created and the command ends (PLR-20261205-01: about 1,000 Docs
+# created and trashed for step 1b, smoke runs and samples included).
+LEDGER, DOCS_LIMIT = "docs-step-1b.json", 990
+COMBINED_MOST = 40  # cases in one text of the combined run
+UNSETTLED = "tool_reads_equal_settled"
 
 
 class Unfinished(BaseException):
@@ -105,6 +118,18 @@ class RecorderFault(BaseException):
 
 class Fatal(BaseException):
     """The recorder cannot go on: the token, or an error that is not Google's answer to a request."""
+
+
+class Stop(Fatal):
+    """Every recorder process stops, cleanly, and what is finished is kept: the token did not refresh, the Docs
+    limit is reached, the process that started this one is gone, or a signal said so (exit code STOPPED)."""
+
+
+def write_atomic(path: Path, text: str) -> None:
+    """A file written whole or not at all: to a name beside it, then renamed over it."""
+    fresh = path.with_name(f"{path.name}.{os.getpid()}.part")
+    fresh.write_text(text, encoding="utf-8", newline="\n")
+    os.replace(fresh, path)
 
 
 class UnrecordedInput(BaseException):
@@ -158,7 +183,18 @@ _ID_KEYS = {"documentId": "DOC", "revisionId": "REVISION_ID", "requiredRevisionI
             "anchorId": "OBJECT", "suggestedInsertionId": "OBJECT"}
 _ID_MAPS = {"lists": "LIST", "inlineObjects": "OBJECT", "positionedObjects": "OBJECT", "footnotes": "OBJECT",
             "headers": "OBJECT", "footers": "OBJECT", "namedRanges": "OBJECT", "commentAnchors": "OBJECT"}
-_PEOPLE = {"displayName": "NAME", "emailAddress": "EMAIL", "email": "EMAIL", "photoLink": "LINK", "me": False}
+_ID_LISTS = {"suggestedInsertionIds": "OBJECT", "suggestedDeletionIds": "OBJECT"}
+# an image's address at Google, which is another one at every read
+_PEOPLE = {"displayName": "NAME", "emailAddress": "EMAIL", "email": "EMAIL", "photoLink": "LINK", "me": False,
+           "contentUri": "CONTENT_URI"}
+# an image's bytes as the export writes them, `<data:image/png;base64,...>`: kept as their length and digest, so a
+# change in them shows, the record stays small and no run of base64 reads as an id
+_DATA_URI = re.compile(r"(data:[\w/.+-]+;base64,)([A-Za-z0-9+/=]{16,})")
+
+
+def mask_data(text: str) -> str:
+    return _DATA_URI.sub(lambda m: f"{m.group(1)}masked.{len(m.group(2))}.bytes."
+                                   f"{hashlib.sha256(m.group(2).encode('ascii')).hexdigest()[:16]}", text)
 
 
 def id_shape(doc_id: str) -> str:
@@ -179,6 +215,9 @@ def mask_time(text: str) -> str:
     return _FOOTER_TIME.sub(lambda m: re.sub(r"\d", "0", m.group(1)) + "am" + re.sub(r"\S", "Z", m.group(3)), text)
 
 
+_A_MASK = re.compile(r"(?:HEADING|LIST|OBJECT)_\d+|REVISION_ID|[0_-]+")
+
+
 class Masker:
     """Masks what differs from run to run or names the account: document ids, revision ids, heading, list and object
     ids, names and emails, the footer's time, this machine's paths. One per scenario, so the nth list is LIST_n.
@@ -196,6 +235,9 @@ class Masker:
     def _learn(self, value: str, kind: str) -> None:
         if not isinstance(value, str) or len(value) < 6 or value in self.ids:
             return  # an id too short to be told from text is left as it is
+        if _A_MASK.fullmatch(value):
+            return  # a mask already: what is masked twice stays as it is (recorder 8: before it `HEADING_2`, a
+            # heading's masked id, was learnt as an id and the style name `HEADING_2` rewritten with it)
         if kind == "DOC":
             self.ids[value] = doc_token(value, self.shape)
         elif kind == "REVISION_ID":
@@ -209,9 +251,12 @@ class Masker:
             for key, value in node.items():
                 if key in _ID_KEYS:
                     self._learn(value, _ID_KEYS[key])
-                if key in _ID_MAPS and isinstance(value, dict):
+                if isinstance(value, dict) and (key in _ID_MAPS or key.startswith("suggested")):
+                    for k in value:  # a suggestion's changes are kept by its id
+                        self._learn(k, _ID_MAPS.get(key, "OBJECT"))
+                if key in _ID_LISTS and isinstance(value, list):
                     for k in value:
-                        self._learn(k, _ID_MAPS[key])
+                        self._learn(k, _ID_LISTS[key])
                 self._walk_learn(value)
         elif isinstance(node, list):
             for value in node:
@@ -227,7 +272,7 @@ class Masker:
         for raw, token in self.paths:
             if raw in s:
                 s = s.replace(raw, token)
-        return mask_time(s)
+        return mask_time(mask_data(s) if "base64," in s else s)
 
     def _walk_mask(self, node):
         if isinstance(node, dict):
@@ -315,7 +360,10 @@ def differences(a, b, path: str = "") -> list[str]:
     return [f"{path}: {a!a} then {b!a}"[:300]]
 
 
-_NUMBERED = re.compile(r"\b(HEADING|LIST|OBJECT)_\d+\b")
+# A masked id: a word and a number. Not the name of a style, which reads the same: `HEADING_2` after
+# `"namedStyleType": ` is Google's own word for a heading of the second level (recorder 7: before it a Doc with a
+# heading whose masked id had another number than after `init` read as another Doc after every reset).
+_NUMBERED = re.compile(r'(?<!"namedStyleType": ")(?<!"namedStyleType":")\b(HEADING|LIST|OBJECT)_\d+\b')
 
 
 def renumbered(doc: dict) -> dict:
@@ -399,6 +447,9 @@ def doc_landing(before: dict, after: dict, used: dict, requests: list[dict]) -> 
     last = unit_of(max(used["start"], used["end"] - 1))
     out = landing(units, paragraphs(now_text), (first, last))
     out["text_is_the_request_applied"] = requests_applied(text, starts, ends, requests) == now_text
+    if any(name not in TEXT_REQUESTS for req in requests for name in req):
+        # a table, a break, an image or a footnote: the request says what to make, not which text it comes to
+        out["text_is_the_request_applied"] = None
     # the rest of the Doc: every element of the body outside the paragraphs above, styles and lists included,
     # indexes counted from the element's own start, against the Doc before; what else Google changed is named
     lo = sum(len(u) for u in units[:out["at"]])
@@ -438,7 +489,8 @@ ACTS = {"refused": "push refused, exit code 3", "conflict": "a conflict, exit co
         "file": "the file took a line from an export without the code's backticks",
         "snapshot": "an export without the code's backticks was stored as the snapshot",
         "warned": "warned that the Doc holds a different text",
-        "pulled": "pulled, nothing to push, where the scenario's result pushes"}
+        "pulled": "pulled, nothing to push, where the scenario's result pushes",
+        "unsettled": "the last export it read in the command was not the export the Doc settled on"}
 
 
 def _acts(value: dict) -> list[str]:
@@ -468,17 +520,64 @@ def _acts(value: dict) -> list[str]:
     return out
 
 
+def _command(run: dict) -> dict:
+    return run.get("sync") or run.get("command") or {}
+
+
+def _apart(a: str, b: str) -> str:
+    """The first line at which two texts differ, as each has it."""
+    x, y = a.split("\n"), b.split("\n")
+    n = next((i for i, (p, q) in enumerate(zip(x, y)) if p != q), min(len(x), len(y)))
+    here = ascii(x[n][:70]) if n < len(x) else "no such line"
+    there = ascii(y[n][:70]) if n < len(y) else "no such line"
+    return f"line {n + 1} is {here} where the result has {there}"
+
+
+def rests_on_unsettled(value) -> bool:
+    """A run in which the last export md2gdoc read in its command was not the export the Doc settled on."""
+    return isinstance(value, dict) and value.get(UNSETTLED) is False
+
+
 def acted(value: dict, result: dict | None = None) -> list[str]:
     """What md2gdoc did in one run of a scenario that the scenario's result does not show it doing, read from the
     run itself and, with `result`, set against the result two runs agreed on: for the index of the runs in which
-    md2gdoc acted on a wrong or one-off answer. With no result to set it against, all the run shows."""
-    out = _acts(value)
+    md2gdoc acted on a wrong or one-off answer. First what differs in what the command left, whatever the reason:
+    its exit code, how it ended, the file, the state file's two texts, how it says it wrote the Doc. Then the
+    ways of acting this function knows by name (`ACTS`). With no result to set it against, only those."""
+    out: list[str] = []
     if result is not None:
-        usual = _acts(result)
-        out = [a for a in out if a not in usual]
-
+        a, b = _command(value), _command(result)
+        if a.get("exit") != b.get("exit"):
+            out.append(f"exit code {a.get('exit')} where the result has {b.get('exit')}")
+        if ("crash" in a) != ("crash" in b):
+            out.append("md2gdoc raised an exception" if "crash" in a else "ended as a command ends where the result "
+                                                                           "has an exception")
+        mine, its = (r.get("file_after", {}).get("text") for r in (value, result))
+        if mine is not None and its is not None and mine != its:
+            out.append("the file it left differs: " + _apart(mine, its))
+        mine, its = (r.get("state_after") or r.get("state") or {} for r in (value, result))
+        for key in ("snapshot", "local"):
+            x, y = (st.get(key, {}).get("text") if isinstance(st.get(key), dict) else None for st in (mine, its))
+            if x != y:
+                out.append(f"the state file's `{key}` differs: " + (_apart(x, y) if x is not None and y is not None
+                                                                    else "one of the two has none"))
+        if a.get("wrote") != b.get("wrote"):
+            out.append(f"wrote the Doc by {a.get('wrote') or 'nothing'} where the result has "
+                       f"{b.get('wrote') or 'nothing'}")
+        mine, its = ([(c["call"], digest(c["args"])) for c in x.get("traffic", []) if c["call"] in _CALL_ROUTES]
+                     for x in (a, b))
+        if mine != its:  # also where it says the same of how it wrote: the same number of requests, other ones
+            n = next((k for k, (p, q) in enumerate(zip(mine, its)) if p != q), min(len(mine), len(its)))
+            out.append(f"sent the Doc other content: write {n + 1} of {len(mine)}"
+                       + (f", `{mine[n][0]}`," if n < len(mine) else "") + f" is not the result's, which made "
+                       f"{len(its)}")
+    if rests_on_unsettled(value) and not rests_on_unsettled(result):
+        out.append(ACTS["unsettled"])
+    usual = _acts(result) if result is not None else []
+    out += [x for x in _acts(value) if x not in usual]
+    if result is not None:
         def stdout(run: dict) -> str:
-            return (run.get("sync") or run.get("command") or {}).get("stdout", {}).get("text", "")
+            return _command(run).get("stdout", {}).get("text", "")
 
         if "nothing to push" in stdout(value) and "nothing to push" not in stdout(result):
             out.append(ACTS["pulled"])
@@ -516,7 +615,8 @@ def places(differs: list[str]) -> list[str]:
     return [d.split(": ")[0] for d in differs]
 
 
-_EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[A-Za-z]{2,}")
+# an address at example.com, .org or .net is a case's own text: RFC 2606 keeps those names for examples
+_EMAIL = re.compile(r"[\w.+-]+@(?!example\.(?:com|org|net)\b)[\w-]+\.[A-Za-z]{2,}")
 _LONG = re.compile(r"[A-Za-z0-9_-]{25,}")  # a document id is 44 characters, a revision id longer
 # a link whose id is not the mask (its underscores escaped or not), the word that stands for it where two Docs'
 # runs are compared, or the mask cut short where a difference quotes 40 characters
@@ -616,6 +716,10 @@ def plan_doc_edit(doc: dict, edit: dict) -> tuple[list[dict] | None, dict | str]
         where = place["where"]
         if where == "DOC_START":
             lo = hi = starts[0] if starts else 1
+        elif where == "DOC_ALL":  # everything but the newline that ends the body, which no request may delete
+            lo, hi = (starts[0], ends[-1] - 1) if starts else (1, 1)
+            if hi <= lo:
+                return None, "the Doc's body is empty"
         elif where in ("DOC_END", "DOC_LAST"):
             lo = hi = ends[-1] - 1 if ends else 1  # before the newline that ends the body, which nothing may follow
             label = text.find(md2gdoc.FOOTER_LABEL) if where == "DOC_END" else -1
@@ -628,8 +732,6 @@ def plan_doc_edit(doc: dict, edit: dict) -> tuple[list[dict] | None, dict | str]
             i = _find(text, where, place.get("nth", 1))
             if i < 0:
                 continue
-            if edit.get("whole") and i > 0 and text[i - 1] != "\n":
-                continue  # the edit is of a whole paragraph, and here the needle is the end of a longer one
             j = i + len(where)
             if place.get("at") is not None:
                 k = where.find(place["at"])
@@ -637,7 +739,39 @@ def plan_doc_edit(doc: dict, edit: dict) -> tuple[list[dict] | None, dict | str]
                     return None, "`at` is not in the needle"
                 i, j = i + k, i + k + len(place["at"])
             lo, hi = starts[i], ends[j - 1]
+            scope = edit.get("scope")
+            if scope == "block":  # the whole code block: from the mark that opens it to the end of the paragraph
+                mark = cases_mod.MARK  # that closes it; a code run, which holds no mark, is its whole paragraph
+                a, b = text.rfind(mark, 0, i), text.find(mark, j)
+                if a >= 0 and b >= 0:
+                    b = text.find("\n", b)
+                    b = len(text) - 1 if b < 0 else b
+                    lo, hi = starts[a], ends[b]
+                    scope = None
+                else:
+                    scope = "para"
+                if hi >= ends[-1]:  # the body's last newline stays
+                    hi = ends[-1] - 1
+            if scope:  # the line or the paragraph that holds the needle, its end, or the break that ends it
+                breaks = "\n" if scope.startswith("para") else "\n" + cases_mod.VT
+                a, b = i, max(i, j - 1)
+                while a > 0 and text[a - 1] not in breaks:
+                    a -= 1
+                while b < len(text) - 1 and text[b] not in breaks:
+                    b += 1  # the body's last character is a paragraph break, so `b` stops on a break
+                if scope in ("line", "para"):
+                    lo, hi = starts[a], ends[b]
+                elif scope in ("line_end", "para_end"):
+                    lo = hi = starts[b]
+                elif scope in ("break", "para_break"):
+                    lo, hi = starts[b], ends[b]
+                else:
+                    raise ValueError(f"no scope {scope!r}")
+                if scope == "para" and edit.get("scope") == "block" and hi >= ends[-1]:
+                    hi = ends[-1] - 1
         used = {"place": n, "needle": where, "start": lo, "end": hi}
+        if edit.get("scope"):
+            used["scope"] = edit["scope"]
         if place.get("at") is not None:
             used["at"] = place["at"]
         if note:
@@ -660,12 +794,57 @@ def plan_doc_edit(doc: dict, edit: dict) -> tuple[list[dict] | None, dict | str]
                 {"insertText": {"location": {"index": lo}, "text": place["text"]}}], used
     if op == "bold":
         return [{"updateTextStyle": {"range": rng, "textStyle": {"bold": True}, "fields": "bold"}}], used
+    if op == "style":  # a text style on the needle
+        return [{"updateTextStyle": {"range": rng, "textStyle": edit["style"], "fields": edit["fields"]}}], used
+    if op == "para_style":  # a paragraph style on the paragraph that holds the needle
+        return [{"updateParagraphStyle": {"range": rng, "paragraphStyle": edit["style"],
+                                          "fields": edit["fields"]}}], used
+    if op == "bullets":
+        return [{"createParagraphBullets": {"range": rng, "bulletPreset": edit["preset"]}}], used
+    if op == "no_bullets":
+        return [{"deleteParagraphBullets": {"range": rng}}], used
+    if op == "at":  # a request that takes one place: a table, a break, an image, a footnote
+        index = lo if place.get("side", "after") == "before" else hi
+        used["index"] = index
+        return [{edit["request"]: {**edit.get("body", {}), "location": {"index": index}}}], used
+    if op == "table":  # a request on the table cell that holds the needle
+        cell = table_cell(doc, lo)
+        if cell is None:
+            return None, "the needle is in no table of the Doc"
+        used["cell"] = cell
+        return [{edit["request"]: {**edit.get("body", {}), "tableCellLocation": {
+            "tableStartLocation": {"index": cell["table"]}, "rowIndex": cell["row"],
+            "columnIndex": cell["column"]}}}], used
     raise ValueError(f"no Doc edit op {op!r}")
+
+
+def table_cell(doc: dict, index: int) -> dict | None:
+    """The table of the body and the cell in it that hold a Doc index: the table's start index, the row, the
+    column."""
+    for el in doc["body"]["content"]:
+        if "table" in el and el["startIndex"] <= index < el["endIndex"]:
+            for r, row in enumerate(el["table"].get("tableRows", [])):
+                for c, cell in enumerate(row.get("tableCells", [])):
+                    if cell["startIndex"] <= index < cell["endIndex"]:
+                        return {"table": el["startIndex"], "row": r, "column": c}
+    return None
+
+
+TEXT_REQUESTS = ("insertText", "deleteContentRange", "updateTextStyle", "updateParagraphStyle",
+                 "createParagraphBullets", "deleteParagraphBullets")
 
 
 def apply_file_edit(text: str, edit: dict) -> tuple[str | None, str]:
     """The file's text after one file edit, or None and why the edit has no place in this file."""
     where, op = edit["where"], edit["op"]
+    if op == "both":  # two edits in one: each made on what the one before it left
+        for part in edit["edits"]:
+            text, why = apply_file_edit(text, part)
+            if text is None:
+                return None, why
+        return text, ""
+    if op == "replace_all":
+        return (edit["text"], "") if text != edit["text"] else (None, "the file is already that text")
     if where == "FILE_START":
         return edit["text"] + text, ""
     if where == "FILE_LAST":
@@ -694,6 +873,8 @@ def apply_file_edit(text: str, edit: dict) -> tuple[str | None, str]:
         return text[:i] + text[j:], ""
     if op == "insert_line_after":
         return text[:line_end] + "\n" + prefix + edit["text"] + text[line_end:], ""
+    if op == "insert_para_after_line":  # a blank line, then the text, each with the needle line's quote mark
+        return text[:line_end] + "\n" + prefix.rstrip(" \t") + "\n" + prefix + edit["text"] + text[line_end:], ""
     if op == "delete_line":
         return text[:line_start] + text[min(line_end + 1, len(text)):], ""
     if op == "split_line":
@@ -702,6 +883,41 @@ def apply_file_edit(text: str, edit: dict) -> tuple[str | None, str]:
             return None, "`at` is not in the needle"
         at = i + k + len(edit["at"])
         return text[:at] + "\n" + prefix + text[at:], ""
+    if op == "delete_block":  # the fenced block that holds the needle, its two fence lines included
+        lines = text.split("\n")
+        at = text.count("\n", 0, i)
+        fence = re.compile(r"[ \t>]*(`{3,}|~{3,})")
+        top = next((k for k in range(at, -1, -1) if fence.match(lines[k])), None)
+        if top is None or top == at:
+            return None, "no fence line opens a block above the needle's line"
+        ticks = fence.match(lines[top]).group(1)
+        end = next((k for k in range(at + 1, len(lines))
+                    if re.fullmatch(r"[ \t>]*" + re.escape(ticks[0]) + "{" + str(len(ticks)) + r",}[ \t]*", lines[k])),
+                   None)
+        if end is None:
+            return None, "no fence line closes the block under the needle's line"
+        return "\n".join(lines[:top] + lines[end + 1:]), ""
+    if op == "swap_lines":  # the needle's line and the next line, which holds text and is no fence line
+        if line_end >= len(text):
+            return None, "the needle's line is the file's last"
+        next_end = text.find("\n", line_end + 1)
+        next_end = len(text) if next_end < 0 else next_end
+        other = text[line_end + 1:next_end]
+        if not other.strip(" \t>") or other.lstrip(" \t>").startswith(("```", "~~~")):
+            return None, "the next line is blank or a fence line"
+        return text[:line_start] + other + "\n" + text[line_start:line_end] + text[next_end:], ""
+    if op == "move_para_to_end":  # the needle's line, cut with the blank line after it, put at the content's end
+        cut = text[:line_start] + text[min(line_end + 1, len(text)):].lstrip("\n")
+        if cut == text or not cut.strip():
+            return None, "the needle's line is all the file holds"
+        return apply_file_edit(cut, {"op": "insert", "where": "FILE_END", "text": "\n" + text[line_start:line_end]
+                                     + "\n"})
+    if op == "indent_line":  # `by` spaces more before the needle's line, or, below zero, as many fewer
+        by = edit["by"]
+        if by < 0 and not text[line_start:line_end].startswith(" " * -by):
+            return None, "the needle's line has no such indent to take away"
+        line = " " * by + text[line_start:line_end] if by > 0 else text[line_start - by:line_end]
+        return text[:line_start] + line + text[line_end:], ""
     if op == "join_lines":
         if line_end >= len(text):
             return None, "the needle's line is the file's last"
@@ -709,19 +925,24 @@ def apply_file_edit(text: str, edit: dict) -> tuple[str | None, str]:
         after = rest[len(prefix) if rest.startswith(prefix) else 0:]
         if "next" in edit and not after.startswith(edit["next"]):
             return None, "the line the edit names is not the next line"
-        if edit.get("next_line") == "code" and (not after.split("\n")[0].strip()
-                                                or after.lstrip().startswith(("```", "~~~"))):
-            return None, "the next line is blank or a fence line, not a code line"
+        if edit.get("next_line") == "text" and (not after.split("\n")[0].strip(" \t>")
+                                                or after.lstrip(" \t>").startswith(("```", "~~~"))):
+            return None, "the next line is blank or a fence line"
         if prefix and rest.startswith(prefix):
             rest = rest[len(prefix):]
         return text[:line_end] + rest, ""
-    if op == "join_next":  # every line break between the needle's line and the next character that is not one
+    if op == "join_next":  # to the next line that holds text: a line of nothing but quote marks and spaces is blank
         k = line_end
-        while k < len(text) and text[k] == "\n":
-            k += 1
-        if k >= len(text):
+        while k < len(text):
+            end = text.find("\n", k + 1)
+            end = len(text) if end < 0 else end
+            if text[k + 1:end].strip(" \t>"):
+                break
+            k = end
+        if k >= len(text) - 1:
             return None, "no text follows the needle's line"
-        return text[:line_end] + text[k:], ""
+        rest = text[k + 1:]
+        return text[:line_end] + rest[len(prefix) if prefix and rest.startswith(prefix) else 0:], ""
     raise ValueError(f"no file edit op {op!r}")
 
 
@@ -731,13 +952,14 @@ def record_path(case_id: str) -> Path:
     return RECORD_DIR / f"{case_id}.json"
 
 
-def load_record(case_id: str) -> dict | None:
-    """A case's record, every pointer followed; None when the case has no file of this format."""
+def load_record(case_id: str, share: bool = False) -> dict | None:
+    """A case's record, every pointer followed; None when the case has no file of this format. `share` is for a
+    reader that changes nothing (`store.unpack`)."""
     path = record_path(case_id)
     if not path.exists():
         return None
     packed = json.loads(path.read_text(encoding="utf-8"))
-    return store.unpack(packed, store.shared(RECORD_DIR)) if packed.get("format") == FORMAT else None
+    return store.unpack(packed, store.shared(RECORD_DIR), share) if packed.get("format") == FORMAT else None
 
 
 def recorder_stamp() -> dict:
@@ -747,9 +969,9 @@ def recorder_stamp() -> dict:
 
 def section_input(case: dict, section: str) -> dict:
     """What a section of a case's record was made from, as cases.py has it."""
-    out: dict = {"section": section, "markdown": case["markdown"]}
+    out: dict = {"section": section, "markdown": case["markdown"], "tier": case["tier"]}
     if section == "raw":
-        out["doc_edits"] = case["doc_edits"]
+        out["doc_edits"] = raw_edits(case)
     elif section == "tool":
         out["doc_edits"], out["file_edits"] = case["doc_edits"], case["file_edits"]
     elif section == "tool_footer":
@@ -757,15 +979,15 @@ def section_input(case: dict, section: str) -> dict:
         out["doc_edits"], out["file_edits"] = (edits_of(case, "doc_edits", True),
                                                edits_of(case, "file_edits", True)) if sample else ([], [])
     elif section == "tool_fresh":
-        out["scenarios"] = list(cases_mod.FRESH_SCENARIOS)
-        out["footer_scenarios"] = list(cases_mod.FRESH_FOOTER_SCENARIOS) \
-            if case["id"] in cases_mod.FRESH_FOOTER_SAMPLE else []
+        out["scenarios"] = list(cases_mod.FRESH_SAMPLE.get(case["id"], ()))
+        out["footer_scenarios"] = list(cases_mod.FRESH_FOOTER_SAMPLE.get(case["id"], ()))
     return out
 
 
 def new_record(case: dict) -> dict:
     return {"format": FORMAT, "id": case["id"], "feature": case["feature"], "title": case["title"],
-            "covers": cases_mod.COVERS[case["id"]], "input": T(case["markdown"]), "account": ACCOUNT, "events": [],
+            "tier": case["tier"], "covers": case["covers"], "input": T(case["markdown"]), "account": ACCOUNT,
+            "events": [],
             "earlier_events": [],
             "hand": {"route": "hand", "edits": [],
                      "note": "edits a person makes in the Docs editor; none recorded yet"}}
@@ -777,7 +999,7 @@ def save_record(rec: dict) -> None:
         raise Unfinished(f"a mask missed an id, so nothing is written: {'; '.join(found[:5])}")
     RECORD_DIR.mkdir(parents=True, exist_ok=True)
     text = store.dump_record(rec, store.shared(RECORD_DIR))
-    record_path(rec["id"]).write_text(text, encoding="utf-8", newline="\n")
+    write_atomic(record_path(rec["id"]), text)
 
 
 def write_case(case: dict, sections: dict | None = None, events: list | None = None) -> None:
@@ -1009,6 +1231,15 @@ def tool_commands(rec: dict):
             start = entry.get("file_before_sync", init["file_after"])["text"]
             yield (f"{label}/{name}", command, start, init["state"], entry["file_after"]["text"],
                    entry.get("state_after"), later)
+            file, state = entry["file_after"]["text"], entry.get("state_after")
+            for more in ("resolved", "sync_second"):  # each from the file and the state the one before it left
+                if more in entry and state is not None:
+                    step = entry[more]
+                    given = step.get("file_before_sync", {"text": file})["text"]
+                    file = step.get("file_after", {"text": given})["text"]
+                    yield (f"{label}/{name}/{more}", step["sync"], given, state, file,
+                           step.get("state_after", state), later)
+                    state = step.get("state_after", state)
 
     if "tool" in rec:
         yield from part("tool", rec["tool"]["observed"])
@@ -1047,6 +1278,39 @@ def last_export(traffic: list[dict]) -> str | None:
         elif c["call"] in _CALL_ROUTES and "error" not in c:
             text = None
     return text
+
+
+def reads_settled(traffic: list[dict], before: str | None, after: str | None) -> bool | None:
+    """Whether every export a command read was the settled one of its moment: before the command's first write,
+    the export that had settled before the command (`before`); after its last write, the export that settled
+    after it (`after`). A read between two writes of the command has no settled export to be held to, and is not
+    judged; nor is one on a side whose settled export is not known (None). None when no read was judged."""
+    writes = [n for n, c in enumerate(traffic) if c["call"] in _CALL_ROUTES and "error" not in c]
+    first, last = (writes[0], writes[-1]) if writes else (len(traffic), -1)
+    seen = None
+    for n, c in enumerate(traffic):
+        if c["call"] != "export" or "result" not in c:
+            continue
+        want = before if n < first else after if n > last else None
+        if want is not None:
+            seen = (seen is not False) and c["result"]["text"] == want
+    return seen
+
+
+def lower_side_dropped(text: str) -> str:
+    """A file with conflict markers resolved by hand the simplest way: of each marked block the upper side, the
+    file's, is kept, and the three marker lines and the lower side, the Doc's, go."""
+    out, state = [], "text"
+    for line in text.split("\n"):
+        if line == f"<<<<<<< {md2gdoc.OURS}":
+            state = "upper"
+        elif line == "=======" and state == "upper":
+            state = "lower"
+        elif line == f">>>>>>> {md2gdoc.THEIRS}" and state == "lower":
+            state = "text"
+        elif state != "lower":
+            out.append(line)
+    return "\n".join(out)
 
 
 _WORD = re.compile(r"[A-Za-z0-9]{2,}")
@@ -1110,6 +1374,27 @@ def one_recorder() -> None:
     _ONE.append(f)  # held until the process ends
 
 
+def docs_counted() -> dict:
+    path = pool_dir() / LEDGER
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"created": 0, "by_record_folder": {}}
+
+
+def count_doc() -> None:
+    """Count one Doc about to be created, in the ledger every recorder process shares; at DOCS_LIMIT none is
+    created and the recorder ends. Counted before the call, so a Doc whose answer was lost is counted too."""
+    with _locked(pool_dir() / "ledger.lock"):
+        ledger = docs_counted()
+        if ledger["created"] >= DOCS_LIMIT:
+            raise Stop(f"{ledger['created']} Docs created so far for step 1b, the limit is {DOCS_LIMIT} "
+                        f"({pool_dir() / LEDGER}): no further Doc is created")
+        ledger["created"] += 1
+        folder = "the repository's record" if RECORD_DIR == HERE / "record" else "another folder (a smoke run)"
+        ledger["by_record_folder"][folder] = ledger["by_record_folder"].get(folder, 0) + 1
+        fresh = (pool_dir() / LEDGER).with_name(f"{LEDGER}.{os.getpid()}")
+        fresh.write_text(json.dumps(ledger, indent=1) + "\n", encoding="utf-8")
+        os.replace(fresh, pool_dir() / LEDGER)
+
+
 _AGAIN = (429, 500, 502, 503, 504)
 
 
@@ -1120,9 +1405,18 @@ def passing(e: Exception) -> str | None:
     if type(e).__name__ == "HttpError":
         limited = status == 403 and ("ateLimit" in str(e) or "quota" in str(e).lower())
         return f"HTTP {status}" if status in _AGAIN or limited else None
-    if isinstance(e, (OSError, TimeoutError)) or "httplib2" in type(e).__module__ or "Transport" in type(e).__name__:
+    # OSError takes in the socket's and the TLS layer's errors and a timeout; http.client's are those of an answer
+    # cut short or a connection in the wrong state (IncompleteRead, BadStatusLine, ResponseNotReady ...)
+    if isinstance(e, (OSError, TimeoutError, http.client.HTTPException)) or "httplib2" in type(e).__module__ \
+            or "Transport" in type(e).__name__:
         return f"no answer ({type(e).__name__})"
     return None
+
+
+def parent_gone() -> bool:
+    """A process of `--jobs` whose parent has ended: it makes no further call, so it cannot write to a reused Doc
+    under a recorder started after it."""
+    return os.environ.get(PARENT) not in (None, str(os.getppid()))
 
 
 class Live:
@@ -1131,7 +1425,10 @@ class Live:
     makes is never tried again here (`again=False`): md2gdoc gets Google's answer as its own Drive would give it."""
 
     def __init__(self):
-        self.d = md2gdoc.connect(None, login=False)  # no browser: a token that does not refresh stops the run
+        try:
+            self.d = md2gdoc.connect(None, login=False)  # no browser: a token that does not refresh stops the run
+        except SystemExit as e:
+            raise Stop(f"{e}: the cases finished so far are kept, and `run` goes on from them") from None
         self.calls: collections.Counter = collections.Counter()
         self.retries = 0
         self.created = 0
@@ -1163,6 +1460,8 @@ class Live:
         is raised as it is: for the tool it is something to observe. With `again=False` every exception is."""
         failed: list[str] = []
         self.last_tries = {"n": 0, "failed": failed}
+        if parent_gone() and "trash" not in name:
+            raise Stop("the recorder process that started this one has ended; no further call is made")
         for attempt in range(TRIES):
             if write:
                 self._pace()
@@ -1173,7 +1472,10 @@ class Live:
             except Exception as e:
                 status = getattr(getattr(e, "resp", None), "status", None)
                 if type(e).__name__ == "RefreshError":
-                    raise Fatal(f"the token did not refresh ({e}); log in by hand, then run again") from None
+                    raise Stop(f"the token did not refresh ({e}); log in by hand, then run again: the cases "
+                               "finished so far are kept, and `run` goes on from them") from None
+                if isinstance(e, UnicodeDecodeError):  # Drive.export decodes strictly
+                    raise Unfinished(f"{name}: Google's answer is not UTF-8 ({e.reason} at byte {e.start})") from None
                 kind = passing(e)
                 if kind is None and type(e).__name__ != "HttpError":
                     raise Fatal(f"{name}: {type(e).__name__}: {e}") from e
@@ -1199,6 +1501,7 @@ class Live:
         return self.call("files.update", lambda: self.d.update(doc_id, markdown))
 
     def create(self, name: str, markdown: str) -> dict:
+        count_doc()
         made = self.call("files.create", lambda: self.d.create(name, markdown, None))
         self.created += 1
         self.made.append(made["doc_id"])
@@ -1246,7 +1549,7 @@ class Live:
                         raise
             doc_id = self.create(name, "md2gdoc roundtrip: a test Doc, overwritten by tests/roundtrip/record.py\n")
             pool[name] = doc_id["doc_id"]
-            path.write_text(json.dumps(pool, indent=1) + "\n", encoding="utf-8")
+            write_atomic(path, json.dumps(pool, indent=1) + "\n")
             return pool[name]
 
     def settle(self, doc_id: str, what: str, present: str | None = None, absent: str | None = None,
@@ -1334,8 +1637,17 @@ def make_doc_edit(live: Live, doc_id: str, doc: dict, edit: dict, masker: Masker
 
 def landed_in_doc(entry: dict, before: dict, after: dict) -> dict:
     """`landed` of a Doc edit that was sent: where it landed, between the two masked `documents.get`. A refused
-    edit sent nothing that was applied."""
-    return doc_landing(before, after, entry["used"], [] if "error" in entry else entry["requests"])
+    edit is held against no request: of it `landed` says only whether the Doc's text is as it was."""
+    if "error" not in entry:
+        return doc_landing(before, after, entry["used"], entry["requests"])
+    out = doc_landing(before, after, entry["used"], [])
+    out["refused_and_the_text_is_as_before"] = out.pop("text_is_the_request_applied")
+    return out
+
+
+def raw_edits(case: dict) -> list[dict]:
+    """The Doc edits the raw layer makes: all but those that are about the md2gdoc command that follows."""
+    return [e for e in case["doc_edits"] if "command" not in e]
 
 
 def edits_of(case: dict, side: str, footer: bool = False) -> list[dict]:
@@ -1351,31 +1663,43 @@ def _did(command: dict | None) -> dict | str:
 
 
 def agreed(values: list) -> int | None:
-    """The first of the values that another one equals, by its place; None when no two agree."""
-    seen = [digest(v) for v in values]
-    return next((i for i, d in enumerate(seen) if seen.count(d) > 1), None)
+    """The first of the values that another one equals, by its place; None when no two agree. A run that rests on
+    a read that was not the settled one is never one of the two."""
+    seen = [None if rests_on_unsettled(v) else digest(v) for v in values]
+    return next((i for i, d in enumerate(seen) if d is not None and seen.count(d) > 1), None)
+
+
+NOT_SETTLED = ("Google's answer: the last export md2gdoc read in the command was not the export the Doc settled on, "
+               "so the run is no result")
 
 
 def settle_runs(values: list[tuple[str, dict]], again, events: Events, scenario: str) -> tuple[dict | None, int]:
     """The value two runs of a scenario agree on, running it again (`again()` gives (run's name, value)) up to
-    EXTRA_RUNS times while no two do; every run that gave something else becomes an event. Returns the value, or
-    None when no two runs agreed, and how many runs it took."""
+    EXTRA_RUNS times while no two do; every run that gave something else becomes an event. A run in which the
+    last export md2gdoc read was not the settled one counts for nothing, whatever it agrees with: it is an event,
+    and the scenario is run again. Returns the value, or None when no two runs agreed, and how many runs it took."""
     while agreed([v for _, v in values]) is None and len(values) < 2 + EXTRA_RUNS:
         values.append(again())
     at = agreed([v for _, v in values])
+    result = values[at][1] if at is not None else None
     for n, (run, value) in enumerate(values):
-        if at is not None and digest(value) == digest(values[at][1]):
+        fluke = rests_on_unsettled(value)
+        if result is not None and not fluke and digest(value) == digest(result):
             continue
-        base = values[at][1] if at is not None else values[0][1]
-        differs = differences(base, value) if n or at is not None else []
-        cause = cause_of(base, value) if at is not None else \
-            "not known: no two runs of the scenario agree, so there is no result to compare a run with"
-        events.add("run_differs" if at is not None else "no_two_runs_agree", scenario, run, cause,
+        base = result if result is not None else values[0][1]
+        differs = differences(base, value) if n or result is not None else []
+        if fluke:
+            kind, cause = "rests_on_unsettled_read", NOT_SETTLED
+        elif result is not None:
+            kind, cause = "run_differs", cause_of(result, value)
+        else:
+            kind = "no_two_runs_agree"
+            cause = "not known: no two runs of the scenario agree, so there is no result to compare a run with"
+        events.add(kind, scenario, run, cause,
                    sent=value.get("edit", {}).get("kind", scenario), places=places(differs)[:40],
-                   saw=value, did=_did(value.get("sync") or value.get("command")),
-                   acted=acted(value, values[at][1] if at is not None else None),
+                   saw=value, did=_did(_command(value) or None), acted=acted(value, result),
                    start=value.get("_start", {}).get("how"))
-    return (values[at][1] if at is not None else None), len(values)
+    return result, len(values)
 
 
 # ---- the raw layer
@@ -1390,6 +1714,7 @@ class RawRun:
         self.first: dict | None = None
         self.first_text: str | None = None
         self.unused: tuple | None = None  # a fresh import no edit has touched yet
+        self.refused: dict | None = None  # Google's refusal of the import itself
 
     def _import(self, scenario: str) -> tuple[dict, dict, Masker]:
         """A fresh import: (what the record keeps of it, the `documents.get` as Google gave it, its masker). The
@@ -1424,12 +1749,24 @@ class RawRun:
         self.live.settle(self.doc_id, "the text between two runs", present=BETWEEN.strip())
         self.live.transients.clear()
         self.first = self.first_text = None
-        state, doc, masker = self._import("import")
+        self.refused = None
+        try:
+            state, doc, masker = self._import("import")
+        except Exception as e:  # Google's answer to the bytes themselves, a 400: what there is to record of them
+            if not _is_http(e):
+                raise
+            masker = Masker()
+            masker.learn_doc(self.doc_id)
+            self.refused = {"error": _http(e, masker), "_tries": dict(self.live.last_tries)}
+            return {"route": [], **self.refused}
         self.first, self.first_text, self.unused = state, self.live.last_export[self.doc_id], (state, doc, masker)
         return {"route": [ROUTES["update"]], **state}
 
     def edit(self, edit: dict) -> dict:
         scenario = f"edits/{edit['id']}"
+        if self.refused is not None:
+            return {"edit": edit, "before_equals_import": True, "route": [],
+                    "not_applicable": "Google refused the import, so there is no Doc to edit"}
         state, doc, masker = self.unused or self._import(scenario)
         self.unused = None
         entry: dict = {"edit": edit, "before_equals_import": digest(state) == digest(self.first)}
@@ -1456,7 +1793,7 @@ def raw_case(live: Live, case: dict, slot: int, events: Events, once: bool = Fal
     for name in ("A",) if once else ("A", "B"):
         t0, run = now(), RawRun(live, case, slot, name, events)
         results["import"].append((name, run.start()))
-        for edit in case["doc_edits"]:
+        for edit in raw_edits(case):
             results[f"edits/{edit['id']}"].append((name, run.edit(edit)))
         runs.append(run)
         times.append({"started": t0, "finished": now()})
@@ -1481,6 +1818,8 @@ def raw_case(live: Live, case: dict, slot: int, events: Events, once: bool = Fal
             observed["import"] = value
         else:
             observed["edits"][key.split("/")[1]] = value
+    if how["runs_of_the_others"]:
+        times[-1]["finished"] = now()  # the runs made again were made on the last run's Doc
     how["times"] = times
     return observed, how  # a scenario that stayed unstable is left out of `observed` and named in `how`
 
@@ -1560,6 +1899,10 @@ class Proxy:
         if self.on:
             return self._do("create", args, in_place, "files.update (for init's files.create)", shape=shape,
                             _answered_by=IN_PLACE_OF_CREATE)
+        try:
+            count_doc()  # at the limit it raises Stop, which is no Exception and so passes through here
+        except Exception as e:
+            raise RecorderFault(f"counting a Doc: {type(e).__name__}: {e}") from e
         made = self._do("create", args, lambda: d.create(name, markdown, folder), "files.create", shape=shape)
         self.live.created += 1
         self.live.made.append(made["doc_id"])
@@ -1687,6 +2030,9 @@ class ToolRun:
         text, how = live.settle(self.doc_id, "init", present=md2gdoc.FOOTER_LABEL if ok else None)
         doc = live.get_doc(self.doc_id)
         init.update({"export_after": T(masker.text(text)), "documents.get": slim_doc(doc, masker), "_settle": how})
+        read = reads_settled(command["traffic"], None, init["export_after"]["text"])
+        if read is not None:
+            init[UNSETTLED] = read
         self.events.reads(f"{part}/init", self.name, masker)
         self.base[part] = {"file": self.md.read_bytes(), "state": md2gdoc.state_path(self.md).read_bytes(),
                            "export": text, "doc": doc, "slim": init["documents.get"], "writes": proxy.writes,
@@ -1708,12 +2054,21 @@ class ToolRun:
         except Unfinished:
             self.events.reads(scenario, self.name, masker)
             raise Unfinished(f"{scenario}: after a reset the export is not the one read after init") from None
-        for n in range(4):  # a read that still shows the Doc before the reset is read again
+        want = renumbered(base["slim"])
+        for n in range(1, 5):  # a read that still shows the Doc before the reset is read again
             doc = live.get_doc(self.doc_id)
             slim = slim_doc(doc, self.masker(part))
-            if digest(slim) == digest(base["slim"]):
+            if digest(renumbered(slim)) == digest(want):
                 break
-            time.sleep(GAP)
+            self.events.add("transient_read", scenario, self.name,
+                            "Google's answer: a `documents.get` read after a reset that was not the Doc after `init`",
+                            sent=f"documents.get, read {n} of at most 4 after the reset",
+                            saw={"differs_from_the_doc_after_init_at":
+                                 places(differences(want, renumbered(slim)))[:20]},
+                            did="nothing: the recorder read again" if n < 4 else
+                                "nothing: the scenario starts from this Doc, and holds it as `before`")
+            if n < 4:
+                time.sleep(GAP)
         self.md.write_bytes(base["file"])
         md2gdoc.state_path(self.md).write_bytes(base["state"])
         self.events.reads(scenario, self.name, masker)
@@ -1746,20 +2101,34 @@ class ToolRun:
             out.update({"command": sync, "reports_in_sync": sync["stdout"]["text"].startswith("in sync"),
                         "file_changed": self.md.read_bytes() != before, "file_after": self.file(masker),
                         "state_after": stored_state(self.md, masker)})
+            text, how = live.settle(self.doc_id, "sync")
+            out.update({"export_after": T(masker.text(text)),
+                        "documents.get": slim_doc(live.get_doc(self.doc_id), masker), "_settle": how})
+            read = reads_settled(sync["traffic"], masker.text(base["export"]), out["export_after"]["text"])
+            if read is not None:
+                out[UNSETTLED] = read
+            out["route"] = base["init"]["command"]["route"] + sync["route"]
         else:
             edit = next(e for e in edits_of(self.case, side, part == "footer") if e["id"] == edit_id)
             out["edit"] = edit
             done = True
-            if side == "doc_edits":
-                made, text = make_doc_edit(live, self.doc_id, doc, edit, masker)
-                out.update(made)
+            settled = masker.text(base["export"])  # the export that had settled before the command
+            mine: list[str] = []
+            doc_edit = edit if side == "doc_edits" else edit.get("with_doc")
+            if doc_edit:  # a Doc edit; for a file edit that names one (`with_doc`), made before the file's
+                made, text = make_doc_edit(live, self.doc_id, doc, doc_edit, masker)
+                at = out if side == "doc_edits" else out.setdefault("doc_edit", {"edit": doc_edit})
+                at.update(made)
                 done = text is not None
                 if done:
-                    out["export_after_edit"] = T(masker.text(text))
-                    out["documents.get_after_edit"] = {"documents.get": slim_doc(live.get_doc(self.doc_id), masker)}
-                    out["landed"] = landed_in_doc(out, slim,
-                                                  out["documents.get_after_edit"]["documents.get"])
-            else:
+                    at["export_after_edit"] = T(masker.text(text))
+                    at["documents.get_after_edit"] = {"documents.get": slim_doc(live.get_doc(self.doc_id), masker)}
+                    at["landed"] = landed_in_doc(at, slim, at["documents.get_after_edit"]["documents.get"])
+                    settled = at["export_after_edit"]["text"]
+                    mine = [API_REFUSED if "error" in at else API_EDIT]
+                elif side != "doc_edits":
+                    out["not_applicable"] = "the Doc edit made first has no place: " + made["not_applicable"]
+            if done and side == "file_edits":
                 was = self.md.read_bytes().decode("utf-8", errors="surrogateescape")
                 new, why = apply_file_edit(was, edit)
                 done = new is not None
@@ -1770,17 +2139,26 @@ class ToolRun:
                 else:
                     out["not_applicable"] = why
             if done:
-                out["sync"] = self.command(["sync", FILE_NAME], proxy)
+                out["sync"] = self.command([edit.get("command", "sync"), FILE_NAME], proxy)
                 out["file_after"] = self.file(masker)
                 out["state_after"] = stored_state(self.md, masker)
                 text, how = live.settle(self.doc_id, "sync")
                 out.update({"export_after": T(masker.text(text)),
                             "documents.get": slim_doc(live.get_doc(self.doc_id), masker), "_settle": how})
-                read = last_export(out["sync"]["traffic"])
-                if read is not None:
-                    out["tool_last_read_equals_settled"] = read == out["export_after"]["text"]
-                mine = [] if side != "doc_edits" else [API_REFUSED if "error" in out else API_EDIT]
+                read = reads_settled(out["sync"]["traffic"], settled, out["export_after"]["text"])
                 out["route"] = base["init"]["command"]["route"] + mine + out["sync"]["route"]
+                last = out
+                if edit.get("resolve") and f"<<<<<<< {md2gdoc.OURS}" in out["file_after"]["text"]:
+                    # the markers taken out as a person would, the file's side kept; then `sync`
+                    marked = self.md.read_bytes().decode("utf-8", errors="surrogateescape")
+                    self.md.write_bytes(lower_side_dropped(marked).encode("utf-8", errors="surrogateescape"))
+                    out["resolved"], last = self.sync_more(proxy, masker, out, "the markers resolved")
+                    read = self._both(read, out["resolved"].pop("_reads"))
+                # a second `sync` with nothing changed in between: in sync or not, and what it left
+                out["sync_second"], _ = self.sync_more(proxy, masker, last, "a second sync")
+                read = self._both(read, out["sync_second"].pop("_reads"))
+                if read is not None:
+                    out[UNSETTLED] = read
         self.events.reads(key, self.name, masker)
         if proxy.passing:
             command = out.get("sync") or out.get("command")
@@ -1789,6 +2167,40 @@ class ToolRun:
             raise Interrupted(f"{key} met {proxy.passing[0]['kind']}")
         print(f"    tool {self.case['id']} {self.name} {part} {key}", flush=True)
         return out
+
+    @staticmethod
+    def _both(a: bool | None, b: bool | None) -> bool | None:
+        return b if a is None else a if b is None else a and b
+
+    def sync_more(self, proxy: Proxy, masker: Masker, before: dict, what: str) -> tuple[dict, dict]:
+        """One more `sync` in a scenario, after the one `before` holds: the command, whether it says in sync, the
+        file it was given where that is not the file the sync before left, and the file, the state and the export
+        after it, each only where it is not what the sync before left. Returns that, and the three whole."""
+        live = self.live
+        out: dict = {}
+        given = self.file(masker)
+        if given != before["file_after"]:
+            out["file_before_sync"] = given
+        out["sync"] = sync = self.command(["sync", FILE_NAME], proxy)
+        out["reports_in_sync"] = sync["stdout"]["text"].startswith("in sync")
+        file, state = self.file(masker), stored_state(self.md, masker)
+        if sync["route"]:  # it wrote the Doc
+            text, out["_settle"] = live.settle(self.doc_id, what)
+        else:
+            text = live.export(self.doc_id)
+        text = masker.text(text)
+        same = {"file": file == given, "state": state == before["state_after"],
+                "export": text == before["export_after"]["text"]}
+        out["after_equals_before"] = same
+        if not same["file"]:
+            out["file_after"] = file
+        if not same["state"]:
+            out["state_after"] = state
+        if not same["export"]:
+            out["export_after"] = T(text)
+            out["documents.get"] = slim_doc(live.get_doc(self.doc_id), masker)
+        out["_reads"] = reads_settled(sync["traffic"], before["export_after"]["text"], text)
+        return out, {"file_after": file, "state_after": state, "export_after": T(text)}
 
     def attempt(self, part: str, key: str, fresh: bool = False) -> dict:
         """A scenario, run again from a reset while md2gdoc meets an answer that may not come again."""
@@ -1813,7 +2225,7 @@ def first_keys(case: dict) -> tuple[str, str]:
     run and on a reset Doc in the other."""
     keys = scenario_keys(case)
     at = list(cases_mod.BY_ID).index(case["id"]) % len(keys)
-    return keys[at], keys[(at + len(keys) // 2) % len(keys)]
+    return keys[at], keys[(at + max(1, len(keys) // 2)) % len(keys)]
 
 
 def _observed(route: str, init: dict, values: dict) -> dict:
@@ -1853,25 +2265,30 @@ def tool_inits(live: Live, case: dict, events: Events, runs: list[ToolRun]) -> d
             raise Unfinished(f"init: {e}") from None
 
     made = [one("A"), one("B")]
-    if digest(made[0][1]) != digest(made[1][1]):
+    if agreed([init for _, init in made]) is None:
         made.append(one("C"))
     at = agreed([init for _, init in made])
-    for n, (run, init) in enumerate(made):
-        if at is None or digest(init) != digest(made[at][1]):
-            base = made[at][1] if at is not None else made[0][1]
-            differs = differences(base, init)
-            events.add("run_differs" if at is not None else "no_two_runs_agree", "init", run.name,
-                       cause_of(base, init) if at is not None else "not known: no two runs of `init` agree",
-                       sent="init --no-footer", places=places(differs)[:40], saw=init, did=_did(init["command"]),
-                       acted=acted(init, made[at][1] if at is not None else None), start="a newly created Doc")
-    if at is None:
-        raise Unfinished("init: no two of three runs agree")
-    good = [run for run, init in made if digest(init) == digest(made[at][1])][:2]
-    for run, _ in made:
-        if run not in good:
-            run.close()
+    result = made[at][1] if at is not None else None
+    for run, init in made:
+        fluke = rests_on_unsettled(init)
+        if result is not None and not fluke and digest(init) == digest(result):
+            continue
+        base = result if result is not None else made[0][1]
+        if fluke:
+            kind, cause = "rests_on_unsettled_read", NOT_SETTLED
+        elif result is not None:
+            kind, cause = "run_differs", cause_of(result, init)
+        else:
+            kind, cause = "no_two_runs_agree", "not known: no two runs of `init` agree"
+        events.add(kind, "init", run.name, cause, sent="init --no-footer",
+                   places=places(differences(base, init))[:40], saw=init, did=_did(init["command"]),
+                   acted=acted(init, result), start="a newly created Doc")
+    if result is None:
+        raise Unfinished("init: no two of three runs agree on a read that was the settled one")
+    good = [run for run, init in made if not rests_on_unsettled(init) and digest(init) == digest(result)][:2]
+    close_runs(live, [run for run, _ in made if run not in good])
     runs[:] = good
-    return made[at][1]
+    return result
 
 
 def tool_case(live: Live, case: dict, events: Events, footer_events: Events, once: bool = False,
@@ -1914,15 +2331,29 @@ def tool_case(live: Live, case: dict, events: Events, footer_events: Events, onc
             if value is None:
                 how["unstable"].append(key)
             values[key] = value
-        how["first_after_init"] = {run.name: {"scenario": first, "agreed_with_the_reset_run": first
-                                              not in how["runs_of_the_others"]}
+        if how["runs_of_the_others"]:
+            how["times"][-1]["finished"] = now()  # the runs made again were made on the last run's Doc
+        # None: the case has one scenario, both runs made it right after `init`, and no run started from a reset
+        how["first_after_init"] = {run.name: {"scenario": first, "agreed_with_the_reset_run": None
+                                              if firsts[0] == firsts[1] else first not in how["runs_of_the_others"]}
                                    for run, first in zip(runs, firsts)}
         plain = _observed(PLAIN_ROUTE, init, values)
         on_plain(plain, how)
-        return {"tool": (plain, how), "tool_footer": tool_footer(live, case, runs, footer_events)}
+        footer = tool_footer(live, case, runs, footer_events) if "tool_footer" in case_sections(case) else None
+        return {"tool": (plain, how), "tool_footer": footer}
     finally:
-        for run in runs:
+        close_runs(live, runs)
+
+
+def close_runs(live: Live, runs: list) -> None:
+    """Trash each run's Doc. A Doc that could not be trashed stays in `live.made`, which the parent sweeps: it
+    never costs the section that was just finished."""
+    for run in runs:
+        try:
             run.close()
+        except Exception as e:
+            print(f"    a Doc was not trashed here ({type(e).__name__}); the run's end trashes it", file=sys.__stderr__,
+                  flush=True)
 
 
 def tool_footer(live: Live, case: dict, runs: list[ToolRun], events: Events) -> dict:
@@ -1936,37 +2367,50 @@ def tool_footer(live: Live, case: dict, runs: list[ToolRun], events: Events) -> 
     shapes = [id_shape(run.doc_id) for run in runs]
     for run in runs:
         run.events = events
-    inits, results, times = [], {key: [] for key in keys}, []
+    inits, results, times = [], {key: {} for key in keys}, []
     for run in runs:
         t0 = now()
         for n in range(1 + EXTRA_RUNS):
             try:
-                inits.append(run.init("footer"))
-                break
+                init = run.init("footer")
             except Interrupted:
                 continue
+            if rests_on_unsettled(init):
+                events.add("rests_on_unsettled_read", f"{run.name}: init", run.name if not n else f"{run.name}, again",
+                           NOT_SETTLED, sent="init, the footer on", places=[], saw=init, did=_did(init["command"]),
+                           acted=acted(init), start=IN_PLACE_OF_CREATE)
+                continue
+            inits.append(init)
+            break
         else:
-            raise Unfinished("init with the footer on met an error of Google's in every run")
+            raise Unfinished("init with the footer on met an error of Google's, or rested on a read that was not the "
+                             "settled one, in every run")
         if not inits[-1].get("init_failed"):
             for key in keys:
-                results[key].append([(run.name, run.attempt("footer", key, fresh=key == "sync_again"))])
+                results[key][run.name] = [(run.name, run.attempt("footer", key, fresh=key == "sync_again"))]
         times.append({"started": t0, "finished": now()})
     again: dict = {}
     unsettled: list[str] = []
     if len(runs) == 2:
-        for key, (a, b) in ((k, v) for k, v in results.items() if len(v) == 2):
-            if digest(neutral(a[0][1], shapes[0])) == digest(neutral(b[0][1], shapes[1])):
+        for key, (a, b) in ((k, list(v.values())) for k, v in results.items() if len(v) == 2):
+            if digest(neutral(a[0][1], shapes[0])) == digest(neutral(b[0][1], shapes[1])) \
+                    and not rests_on_unsettled(a[0][1]) and not rests_on_unsettled(b[0][1]):
                 continue
             for run, values in zip(runs, (a, b)):
                 values.append((f"{run.name}, again", run.attempt("footer", key)))
                 value, n = settle_runs(values, lambda: (f"{run.name}, again", run.attempt("footer", key)), events,
                                        f"{run.name}: {key}")
                 again[f"{run.name}: {key}"] = n
-                if value is None:  # kept as the run's first gave it, and said
+                if value is None:  # no result: left out of the run's `observed`, and said
                     unsettled.append(f"{run.name}: {key}")
-                values[:] = [(run.name, value if value is not None else values[0][1])]
+                values[:] = [(run.name, value)]
+        if again:
+            for t in times:
+                t["finished"] = now()  # with the runs made again on its Doc
     for n, run in enumerate(runs):
-        values = {key: v[n][0][1] for key, v in results.items() if len(v) > n}
+        # by the run's name: a run whose `init` failed has no scenario, and takes none of the other run's
+        values = {key: v[run.name][0][1] for key, v in results.items()
+                  if run.name in v and v[run.name][0][1] is not None}
         out["runs"].append({"run": run.name, "id_shape": shapes[n], **times[n],
                             "observed": _observed(FOOTER_ROUTE, inits[n], values)})
     if len(runs) == 2:
@@ -1978,15 +2422,15 @@ def tool_footer(live: Live, case: dict, runs: list[ToolRun], events: Events) -> 
 
 
 def tool_fresh(live: Live, case: dict, events: Events) -> dict:
-    """The scenarios of FRESH_SCENARIOS, each on a Doc of its own that `init` has just created, compared with what
-    the record holds for the same scenario from a reset Doc; and, for a case of FRESH_FOOTER_SAMPLE, the scenarios
-    of FRESH_FOOTER_SCENARIOS with the footer on, where this `init` creates the Doc itself, compared with each of
-    the two footer-on runs, the id's mask taken out of both."""
+    """The case's scenarios of FRESH_SAMPLE, each on a Doc of its own that `init` has just created, compared with
+    what the record holds for the same scenario from a reset Doc; and its scenarios of FRESH_FOOTER_SAMPLE with
+    the footer on, where this `init` creates the Doc itself, compared with each of the two footer-on runs, the
+    id's mask taken out of both."""
     rec = load_record(case["id"]) or {}
     out: dict = {"route": "md2gdoc: init (files.create) for every scenario, then sync", "observed": {}}
-    todo = [("plain", key) for key in cases_mod.FRESH_SCENARIOS if key in scenario_keys(case)]
-    if case["id"] in cases_mod.FRESH_FOOTER_SAMPLE:
-        todo += [("footer", key) for key in cases_mod.FRESH_FOOTER_SCENARIOS if key in scenario_keys(case)]
+    todo = [("plain", key) for key in cases_mod.FRESH_SAMPLE.get(case["id"], ()) if key in scenario_keys(case)]
+    todo += [("footer", key) for key in cases_mod.FRESH_FOOTER_SAMPLE.get(case["id"], ())
+             if key in scenario_keys(case, footer=True)]
     for part, key in todo:
         run = ToolRun(live, case, "fresh", events)
         try:
@@ -2044,14 +2488,60 @@ def _but_create(init: dict) -> dict:
 
 # ---- the commands
 
+def case_sections(case: dict) -> list[str]:
+    """The sections a case's layers give it in a full recording, the samples aside. The footer-on part is run on
+    the Docs the tool layer made, so it costs no Doc; a case says with `footer` whether it has it."""
+    out = ["raw"] if "raw" in case["layers"] else []
+    if "tool" in case["layers"]:
+        out += ["tool", "tool_footer"] if case["footer"] else ["tool"]
+    return out
+
+
 def sections_of(case: dict, layer: str, route: str, fresh: bool) -> list[str]:
     """The sections a run asked for this way writes for a case."""
     if fresh:
         return ["tool_fresh"] if "tool" in case["layers"] else []
     if route == "create":
         return ["raw_create"] if "raw" in case["layers"] and layer in ("raw", "both") else []
-    out = ["raw"] if layer in ("raw", "both") and "raw" in case["layers"] else []
-    return out + (["tool", "tool_footer"] if layer in ("tool", "both") and "tool" in case["layers"] else [])
+    return [s for s in case_sections(case) if layer == "both" or s.startswith(layer)]
+
+
+# What a section's new run sets aside with it: a result compared with the section when it was made.
+WITH_IT = {"raw": ["raw"], "raw_create": ["raw_create"], "tool": ["tool", "tool_footer", "tool_fresh"],
+           "tool_fresh": ["tool_fresh"]}
+AGAIN_NOTE = "its section was run again by the same state of the recorder, and this is an event of the run before"
+
+
+def set_aside(case: dict, section: str) -> None:
+    """Before a section is run again: what the record holds of it is removed, and its events become earlier events,
+    so that the file never holds a result beside the events of another run of it. The other cases are not touched."""
+    old = load_record(case["id"])
+    names = WITH_IT[section]
+    if not old or not (any(n in old for n in names) or any(e["layer"] in names for e in old["events"])):
+        return
+    moved = [e for e in old["events"] if e["layer"] in names]
+    kept = [e for e in old["events"] if e["layer"] not in names]
+    earlier = old.get("earlier_events", []) + [
+        {**{k: v for k, v in e.items() if k != "n"}, "recorded_by": recorder_stamp(), "set_aside": AGAIN_NOTE}
+        for e in moved]
+    rec = new_record(case)
+    rec["events"] = [{**e, "n": n} for n, e in enumerate(kept, 1)]
+    rec["earlier_events"] = [{"n": n, **{k: v for k, v in e.items() if k != "n"}} for n, e in enumerate(earlier, 1)]
+    hand = old.get("hand", rec.pop("hand"))
+    rec.pop("hand", None)
+    for name in LAYERS:
+        if name in old and name not in names:
+            rec[name] = old[name]
+    rec["hand"] = hand
+    save_record(rec)
+
+
+def scrub(text: str) -> str:
+    """A message of Google's or of Python's for the status file: nothing in it that reads as an id or an address."""
+    text = _LONG.sub(lambda m: "ID" if _looks_like_id(m.group(0)) else m.group(0), str(text))
+    for raw, token in ((str(Path.home()), "HOME"),):
+        text = text.replace(raw, token)
+    return _EMAIL.sub("EMAIL", text)[:600]
 
 
 def _body(observed: dict, how: dict) -> dict:
@@ -2079,8 +2569,10 @@ def work(ids: list[str], layer: str, route: str, slot: int, drift: bool, fresh: 
     def so_far() -> dict:
         report.update({"calls": dict(live.calls), "retries": live.retries, "created": live.created,
                        "left": list(live.made)})
-        if report_to is not None:
-            report_to.write_text(json.dumps(report), encoding="utf-8")
+        if report_to is not None:  # by a rename, so the parent never reads half of it
+            fresh = report_to.with_name(report_to.name + ".part")
+            fresh.write_text(json.dumps(report), encoding="utf-8")
+            os.replace(fresh, report_to)
         return report
 
     live.on_create = so_far
@@ -2100,17 +2592,30 @@ def work(ids: list[str], layer: str, route: str, slot: int, drift: bool, fresh: 
             body.get("agreement", {}).get("unstable", []) + body.get("no_two_runs_agreed", [])
         status = "unstable" if unstable else "finished"
         report["cases"][label] = {"status": status, **({"unstable": unstable} if unstable else {})}
-        report["events"] += len(events.items)
+        count = len(events.items)
+        report["events"] += count
         write_case(case, {section: body} if body is not None else None, events.items)
         events.items = []
         so_far()
-        print(f"{label}: {status} in {round(time.time() - t0)}s, {len(events.items)} events", flush=True)
+        print(f"{label}: {status} in {round(time.time() - t0)}s, {count} events", flush=True)
 
+    so_far()
+    try:
+        _work(ids, layer, route, slot, drift, fresh, live, report, done, so_far)
+    finally:
+        so_far()  # whatever ended the process, what it created and wrote is said
+    return report
+
+
+def _work(ids: list[str], layer: str, route: str, slot: int, drift: bool, fresh: bool, live: Live, report: dict,
+          done, so_far) -> None:
     for case_id in ids:
         case = cases_mod.BY_ID[case_id]
         wanted = sections_of(case, layer, route, fresh)
         for section in [s for s in wanted if s != "tool_footer"]:
             t0, events, more = time.time(), Events(live, section), Events(live, "tool_footer")
+            if not drift:
+                set_aside(case, section)
             try:
                 if section == "raw":
                     observed, how = raw_case(live, case, slot, events, once=drift)
@@ -2141,64 +2646,121 @@ def work(ids: list[str], layer: str, route: str, slot: int, drift: bool, fresh: 
             except (Unfinished, Exception) as e:
                 if not isinstance(e, Unfinished) and not _is_http(e):
                     raise
-                for name in [section] + (["tool_footer"] if section == "tool" else []):
+                for name in [section] + (["tool_footer"] if section == "tool" and "tool_footer" in wanted else []):
                     if f"{case_id} {name}" not in (report["drift"] if drift else report["cases"]):
-                        report["cases"][f"{case_id} {name}"] = {"status": "unfinished", "why": str(e)}
+                        report["cases"][f"{case_id} {name}"] = {"status": "unfinished", "why": scrub(e)}
                 if not drift:
                     write_case(case, None, events.items + more.items)
                     report["events"] += len(events.items) + len(more.items)
-                print(f"{case_id} {section}: unfinished: {e}", flush=True)
-    return so_far()
+                so_far()
+                print(f"{case_id} {section}: unfinished: {scrub(e)}", flush=True)
 
 
-def spread(ids: list[str], args, drift: bool) -> dict:
-    """Run `work` here, or over `--jobs` processes of this script, each with its own reused Doc; one report."""
+def join_reports(scratch: Path) -> dict:
+    """One report from those the recorder processes have written so far, each whole as far as it goes."""
+    report: dict = {"cases": {}, "drift": {}, "calls": collections.Counter(), "retries": 0, "created": 0,
+                    "events": 0, "left": []}
+    for path in sorted(scratch.glob("*.json")):
+        try:
+            r = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        report["cases"].update(r.get("cases", {}))
+        report["drift"].update(r.get("drift", {}))
+        report["calls"].update(r.get("calls", {}))
+        report["left"] += r.get("left", [])
+        for key in ("retries", "created", "events"):
+            report[key] += r.get(key, 0)
+    report["calls"] = dict(sorted(report["calls"].items()))
+    return report
+
+
+def stop_all(procs: list) -> None:
+    """End recorder processes: asked first, so each trashes the Docs it made, then killed."""
+    for proc in procs:
+        if proc.poll() is None:
+            proc.terminate()
+    until = time.time() + 60
+    for proc in procs:
+        try:
+            proc.wait(timeout=max(1, until - time.time()))
+        except subprocess.TimeoutExpired:
+            proc.kill()
+
+
+def spread(ids: list[str], args, drift: bool, scratch: Path, on_case=lambda case_id: None) -> dict:
+    """Run the cases over `--jobs` recorder processes, one case to a process, each process on the reused Doc of
+    its slot; one report, joined from the files under `scratch` each process keeps as it goes. `on_case` is called
+    as each case's process ends. A process that ends on a fault of the recorder's own, or that was told to stop,
+    ends every other at once. One that ends early for another reason has its case handed out once more; a case
+    whose process ends early twice is left unfinished and named in `faulted`, and the run goes on."""
     started = time.time()
     fresh = bool(getattr(args, "fresh", False))
-    if args.slot is not None:  # a child: do the work, hand the report to the parent
-        return work(ids, args.layer, args.route, args.slot, drift, fresh, Path(args.report))
-    jobs = max(1, min(args.jobs, len(ids)))
-    if jobs == 1:
-        reports = [work(ids, args.layer, args.route, 0, drift, fresh)]
-    else:
-        scratch = Path(tempfile.mkdtemp(prefix="md2gdoc-roundtrip-report-"))
-        procs = []
-        for slot in range(jobs):
-            cmd = [sys.executable, str(Path(__file__).resolve()), "drift" if drift else "run", "--only",
-                   *ids[slot::jobs], "--layer", args.layer, "--route", args.route, "--slot", str(slot),
-                   "--report", str(scratch / f"{slot}.json")] + (["--fresh"] if fresh else [])
-            procs.append(subprocess.Popen(cmd))
-        ended = [p.wait() for p in procs]
-        reports = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(scratch.glob("*.json"))]
-        shutil.rmtree(scratch, ignore_errors=True)
-        dead = [slot for slot, code in enumerate(ended) if code != 0]
-        if RECORDER_FAULT in ended:
-            print("a recorder process ended on a fault of the recorder's own: nothing more is run; fix it and "
-                  "record again", file=sys.stderr)
-        elif dead:
-            # a process that ended early for another reason: its cases not yet reported are run here, once
-            have = {label for r in reports for label in (r["drift"] if drift else r["cases"])}
-            rest = [i for slot in dead for i in ids[slot::jobs]
-                    if any(f"{i} {x}" not in have for x in sections_of(cases_mod.BY_ID[i], args.layer, args.route,
-                                                                      fresh))]
-            print(f"{len(dead)} recorder processes ended early; their cases not yet written are run again here: "
-                  f"{', '.join(rest) or 'none'}", file=sys.stderr)
-            if rest:
-                reports.append(work(rest, args.layer, args.route, dead[0], drift, fresh))
-    report: dict = {"cases": {}, "drift": {}, "calls": collections.Counter(), "retries": 0, "created": 0,
-                    "events": 0, "fault": jobs > 1 and RECORDER_FAULT in ended}
-    left: list[str] = []
-    for r in reports:
-        report["cases"].update(r["cases"])
-        report["drift"].update(r["drift"])
-        report["calls"].update(r["calls"])
-        left += r.get("left", [])
-        for key in ("retries", "created", "events"):
-            report[key] += r[key]
-    report["swept"] = Live().sweep(left) if left else 0  # only the Docs this run's own processes left
-    report["calls"] = dict(sorted(report["calls"].items()))
-    report["seconds"] = round(time.time() - started)
+    queue, free = list(ids), list(range(max(1, min(args.jobs, len(ids)))))
+    tries: collections.Counter = collections.Counter()
+    running: dict[int, tuple] = {}
+    faulted: dict[str, str] = {}
+    ended = None  # RECORDER_FAULT or STOPPED, once a process ends with it
+    env = {**os.environ, PARENT: str(os.getpid())}
+    try:
+        while (queue and ended is None) or running:
+            while queue and free and ended is None:
+                case_id, slot = queue.pop(0), free.pop(0)
+                cmd = [sys.executable, str(Path(__file__).resolve()), "drift" if drift else "run", "--only", case_id,
+                       "--layer", args.layer, "--route", args.route, "--slot", str(slot),
+                       "--report", str(scratch / f"{case_id}.{tries[case_id]}.json")] + (["--fresh"] if fresh else [])
+                running[slot] = (subprocess.Popen(cmd, env=env), case_id)
+            time.sleep(0.5)
+            for slot, (proc, case_id) in list(running.items()):
+                code = proc.poll()
+                if code is None:
+                    continue
+                del running[slot]
+                free.append(slot)
+                if code in (RECORDER_FAULT, STOPPED):
+                    if ended is None:
+                        ended = code
+                        print("a recorder process ended " + ("on a fault of the recorder's own" if code ==
+                              RECORDER_FAULT else "because it was told to stop (the token, the limit or a signal)")
+                              + f" at {case_id}: every other is stopped now, and no further case is started",
+                              file=sys.stderr, flush=True)
+                        stop_all([p for p, _ in running.values()])
+                elif code != 0 and ended is not None:
+                    queue.insert(0, case_id)  # ended by the stop, not by itself: not started, as far as it got
+                    continue
+                elif code != 0:
+                    tries[case_id] += 1
+                    if tries[case_id] < 2:
+                        print(f"the recorder process of {case_id} ended early (exit {code}); the case is handed out "
+                              "once more", file=sys.stderr, flush=True)
+                        queue.append(case_id)
+                        continue
+                    faulted[case_id] = f"its recorder process ended early twice, the second time with exit {code}"
+                    print(f"{case_id}: {faulted[case_id]}; left unfinished, the run goes on", file=sys.stderr,
+                          flush=True)
+                on_case(case_id)
+    finally:
+        stop_all([p for p, _ in running.values()])
+    report = join_reports(scratch)
+    report.update({"fault": ended == RECORDER_FAULT, "stopped": ended == STOPPED, "faulted": faulted,
+                   "not_started": queue, "seconds": round(time.time() - started)})
     return report
+
+
+def check_state() -> None:
+    """A recording is one state of record.py, cases.py and store.py from `begin` on: a command that writes to the
+    record, or compares with it, ends here when the three files are not the ones `begin` saw."""
+    began = load_status().get("recorder")
+    if began != recorder_stamp():
+        raise SystemExit("record.py: " + ("no recording was begun in this folder" if began is None else
+                                          "record.py, cases.py or store.py changed since `begin`")
+                         + ": run `begin` first; a change to the recorder means every case is recorded again")
+
+
+def scope_ids() -> list[str]:
+    """The cases this folder's recording is of: all of cases.py, or those `begin --scope` named (a smoke run)."""
+    scope = load_status().get("scope")
+    return [c["id"] for c in cases_mod.CASES if scope is None or c["id"] in scope]
 
 
 def load_status() -> dict:
@@ -2223,13 +2785,16 @@ def summary(status: dict | None = None, records: dict | None = None) -> dict:
     out: dict = {"cases": 0, "sections": collections.Counter(), "events": collections.Counter(),
                  "events_by_cause": collections.Counter(), "edit_outcomes": {}, "more_than_two_runs": {},
                  "first_after_init": {"compared": 0, "agreed_with_the_reset_run": 0, "differed": [],
-                                      "not_applicable_so_nothing_compared": 0},
+                                      "not_applicable_so_nothing_compared": 0, "one_scenario_so_no_reset_run": 0},
                  "fresh_sample": {"compared": 0, "equal_to_the_reset_result": 0, "differed": []},
                  "fresh_sample_footer_on": {"compared": 0, "equal_to_the_reset_result": 0, "differed": []},
                  "footer_runs": {"cases": 0, "the_two_runs_differ": []},
                  "earlier_events": {"events": 0, "by_recorder": collections.Counter(),
                                     "by_cause": collections.Counter()},
                  "md2gdoc_acted_on_a_one_off_answer": [], "no_two_runs_agreed": [],
+                 "tiers": collections.Counter(), "hand_edits": 0, "imports_google_refused": [],
+                 "inits_that_failed": [], "results_that_rest_on_an_unsettled_read": [],
+                 "edits_where_google_changed_more_than_it_was_sent": [],
                  "create_sample": {"compared": 0, "same_export_and_doc_as_files_update": [], "differ": []}}
     states: set = set()
     outcomes: dict = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))
@@ -2247,17 +2812,39 @@ def summary(status: dict | None = None, records: dict | None = None) -> dict:
             out["earlier_events"]["by_cause"][event["cause"].split(":")[0]] += 1
         for name in ("events", "earlier_events"):
             for event in rec.get(name, []):
-                if event.get("acted") and event["kind"] in ("run_differs", "no_two_runs_agree"):
+                if event.get("acted") and event["kind"] in ("run_differs", "no_two_runs_agree",
+                                                            "rests_on_unsettled_read"):
                     did = event["did"] if isinstance(event["did"], dict) else {}
                     exits = did["exit"] if "exit" in did else sorted(
                         {v["exit"] for v in did.values() if isinstance(v, dict) and "exit" in v}, key=str)
                     out["md2gdoc_acted_on_a_one_off_answer"].append({
                         "case": case_id, "in": name, "n": event["n"], "recorder": event["recorder"],
                         "layer": event["layer"], "scenario": event["scenario"], "run": event["run"],
-                        "exit": exits, "cause": event["cause"].split(":")[0], "md2gdoc": event["acted"]})
+                        "kind": event["kind"], "exit": exits, "cause": event["cause"].split(":")[0],
+                        "md2gdoc": event["acted"]})
+        out["tiers"][rec.get("tier", "none")] += 1
+        out["hand_edits"] += len(rec.get("hand", {}).get("edits", []))
+        if "error" in (rec.get("raw", {}).get("observed", {}).get("import") or {}):
+            out["imports_google_refused"].append(case_id)
+        if rec.get("tool", {}).get("observed", {}).get("init_failed"):
+            out["inits_that_failed"].append(case_id)
+        for part, seen in ([("tool", rec["tool"]["observed"])] if "tool" in rec else []) + [
+                (f"tool_footer {r['run']}", r["observed"]) for r in rec.get("tool_footer", {}).get("runs", [])]:
+            entries = [("init", seen["init"]), ("sync_again", seen.get("sync_again") or {})]
+            entries += [(f"{g}/{k}", v) for g in ("doc_edits", "file_edits") for k, v in seen.get(g, {}).items()]
+            for key, entry in entries:
+                if rests_on_unsettled(entry):
+                    out["results_that_rest_on_an_unsettled_read"].append(f"{case_id} {part} {key}")
+                landed = entry.get("landed", {})
+                if landed.get("text_is_the_request_applied") is False or landed.get("rest_equals_before") is False:
+                    out["edits_where_google_changed_more_than_it_was_sent"].append(f"{case_id} {part} {key}")
+        for edit_id, entry in rec.get("raw", {}).get("observed", {}).get("edits", {}).items():
+            landed = entry.get("landed", {})
+            if landed.get("text_is_the_request_applied") is False or landed.get("rest_equals_before") is False:
+                out["edits_where_google_changed_more_than_it_was_sent"].append(f"{case_id} raw edits/{edit_id}")
         if "raw" in rec and "raw_create" in rec:
             a, b = rec["raw"]["observed"].get("import"), rec["raw_create"]["observed"]["import"]
-            same = a is not None and a["export"] == b["export"] and \
+            same = a is not None and a.get("export") == b.get("export") and "export" in b and \
                 digest(renumbered(a["documents.get"])) == digest(renumbered(b["documents.get"]))
             out["create_sample"]["compared"] += 1
             out["create_sample"]["same_export_and_doc_as_files_update" if same else "differ"].append(case_id)
@@ -2273,7 +2860,10 @@ def summary(status: dict | None = None, records: dict | None = None) -> dict:
                 out["more_than_two_runs"][f"{case_id} {section} {key}"] = n
             for run, first in body.get("agreement", {}).get("first_after_init", {}).items():
                 side, _, edit_id = first["scenario"].partition("/")
-                if edit_id and "not_applicable" in body["observed"][side][edit_id]:
+                if first["agreed_with_the_reset_run"] is None:
+                    out["first_after_init"]["one_scenario_so_no_reset_run"] += 1
+                    continue
+                if edit_id and "not_applicable" in body["observed"][side].get(edit_id, {}):
                     out["first_after_init"]["not_applicable_so_nothing_compared"] += 1
                     continue
                 out["first_after_init"]["compared"] += 1
@@ -2305,7 +2895,7 @@ def summary(status: dict | None = None, records: dict | None = None) -> dict:
                             edit_outcome(entry)] += 1
     out["edit_outcomes"] = {section: {kind: dict(sorted(c.items())) for kind, c in sorted(kinds.items())}
                             for section, kinds in sorted(outcomes.items())}
-    for key in ("sections", "events", "events_by_cause"):
+    for key in ("sections", "events", "events_by_cause", "tiers"):
         out[key] = dict(sorted(out[key].items()))
     for key in ("by_recorder", "by_cause"):
         out["earlier_events"][key] = dict(sorted(out["earlier_events"][key].items()))
@@ -2322,81 +2912,177 @@ def _docs(run: dict) -> int:
     return run.get("docs_created", 0)
 
 
-def save_status(status: dict) -> None:
+def save_status(status: dict, count: bool = True) -> None:
+    """Write the status file. With `count` false the summary, which reads every case file, is left as it was: a
+    run does that as each case ends, and counts at its end; `record.py status` counts at any time."""
     status["cases"] = dict(sorted(status["cases"].items()))
     runs = status["runs"]
     fresh = sum(_docs(r) for r in runs if r.get("fresh"))
     smoke = sum(_docs(r) for r in runs if r.get("beside_the_recording"))
     created = sum(_docs(r) for r in runs) - fresh - smoke
     earlier = sum(r["docs_created"] for r in status.get("earlier_recordings", []))
-    cases = len(cases_mod.CASES)
+    cases = len(status["scope"]) if status.get("scope") else len(cases_mod.CASES)
+    ledger = docs_counted() if (pool_dir() / LEDGER).exists() else (status.get("docs") or {}).get("ledger_of_step_1b")
     status["docs"] = {
-        "limit_per_case": DOCS_PER_CASE, "cases": cases,
+        "limit_per_case": DOCS_PER_CASE, "cases": cases, "ledger_of_step_1b": ledger, "ledger_limit": DOCS_LIMIT,
         "this_recording": {"created": created, "per_case": round(created / cases, 2),
                            "by_the_fresh_samples_beside_it": fresh},
         "smoke_runs_before_it": smoke, "earlier_recordings": earlier,
         "all_the_status_file_counts": created + fresh + smoke + earlier}
-    status["summary"] = summary(status)
+    if count or "summary" not in status:
+        status["summary"] = summary(status)
     RECORD_DIR.mkdir(parents=True, exist_ok=True)
-    STATUS_FILE.write_text(store.lines(status, 0, 4) + "\n", encoding="utf-8", newline="\n")
+    write_atomic(STATUS_FILE, store.lines(status, 0, 4) + "\n")
+
+
+def _recorded(case_id: str, sections: list[str], status: dict) -> bool:
+    """Whether every one of these sections of a case was finished by this recording: the status file says so and
+    the case's file holds each that the run wrote."""
+    said = status["cases"].get(case_id, {})
+    if not sections or any(said.get(x, {}).get("status") not in ("finished", "unstable") for x in sections):
+        return False
+    rec = load_record(case_id) or {}
+    return all(x in rec or said[x]["status"] == "unstable" for x in sections)
 
 
 def cmd_run(args) -> int:
     fresh = bool(args.fresh)
-    default = cases_mod.FRESH_SAMPLE if fresh else cases_mod.CREATE_SAMPLE if args.route == "create" else \
-        [c["id"] for c in cases_mod.CASES]
-    ids = args.only or list(default)
+    if args.slot is not None:  # a process of `--jobs`: do the work, the parent reads the report file
+        work(args.only, args.layer, args.route, args.slot, False, fresh, Path(args.report))
+        return 0
+    check_state()
+    default = [i for i in scope_ids() if i in ({*cases_mod.FRESH_SAMPLE, *cases_mod.FRESH_FOOTER_SAMPLE} if fresh
+                                               else cases_mod.CREATE_SAMPLE if args.route == "create"
+                                               else cases_mod.BY_ID)]
+    ids = args.only or default
     unknown = [i for i in ids if i not in cases_mod.BY_ID]
     if unknown:
         raise SystemExit(f"record.py: no such case: {', '.join(unknown)}")
-    started = now()
-    report = spread(ids, args, drift=False)
-    if args.slot is not None:
-        return 0
-    for case_id in ids:  # a case whose recorder process ended before it reported
-        for section in sections_of(cases_mod.BY_ID[case_id], args.layer, args.route, fresh):
-            report["cases"].setdefault(f"{case_id} {section}", {"status": "unfinished",
-                                                                "why": ENDED_FIRST})
     status = load_status()
-    for label, result in sorted(report["cases"].items()):
-        case_id, section = label.split(" ")
-        status["cases"].setdefault(case_id, {})[section] = result
-    for case_id in ids:  # the events as this run left them: a later change to them fails a test
-        rec = load_record(case_id)
-        if rec is not None:
-            status.setdefault("events_sha256", {})[case_id] = events_digest(rec)
-    by = collections.defaultdict(list)
-    for label, result in sorted(report["cases"].items()):
-        by[result["status"]].append(label)
-    status["runs"].append({
-        "command": "run " + " ".join(f"--{k} {v}" for k, v in (("layer", args.layer), ("route", args.route),
-                                                              ("jobs", args.jobs))) + (" --fresh" if fresh else ""),
-        "recorder": RECORDER, "cases": len(ids), "started": started, "seconds": report["seconds"],
-        "calls": report["calls"], "tried_again": report["retries"], "docs_created": report["created"],
-        "docs_trashed_after_a_process_ended_early": report["swept"], "events": report["events"],
-        "fresh": fresh, "a_recorder_fault_ended_it": bool(report.get("fault")),
-        "finished": len(by["finished"]), "unstable": by["unstable"], "unfinished": by["unfinished"]})
-    save_status(status)
+    for run in status["runs"]:  # a run that ended with no word: killed, or the machine went down
+        if run.pop("in_progress", None):
+            run["died"] = "the run ended without saying why: killed, or the machine stopped"
+    if not args.again:  # a case this recording has finished is not made again: so a run that died is run again
+        have = [i for i in ids if _recorded(i, sections_of(cases_mod.BY_ID[i], args.layer, args.route, fresh),
+                                            status)]
+        ids = [i for i in ids if i not in have]
+        if have:
+            print(f"{len(have)} cases are finished and kept (`--again` records them again); {len(ids)} to record",
+                  flush=True)
+    started, t0 = now(), time.time()
+    entry = {"command": "run " + " ".join(f"--{k} {v}" for k, v in (("layer", args.layer), ("route", args.route),
+                                                                    ("jobs", args.jobs)))
+             + (" --fresh" if fresh else "") + (" --again" if args.again else "")
+             + (" --only " + " ".join(args.only) if args.only and len(args.only) <= 12 else
+                f" --only ({len(args.only)} cases)" if args.only else ""),
+             "recorder": RECORDER, "cases": len(ids), "started": started, "fresh": fresh, "in_progress": True}
+    status["runs"].append(entry)
+    save_status(status, count=False)
+    scratch = Path(tempfile.mkdtemp(prefix="md2gdoc-roundtrip-report-"))
+
+    def into_status(case_ids: list[str], report: dict, last: bool = False, died: str | None = None) -> dict:
+        """What the run has done so far, into the status file: these cases' sections and the digest of their
+        events, and the run's own entry. Written as each case ends, so a run that is killed keeps its cases."""
+        status = load_status()
+        for case_id in case_ids:
+            for section in sections_of(cases_mod.BY_ID[case_id], args.layer, args.route, fresh):
+                why = report.get("faulted", {}).get(case_id, ENDED_FIRST)
+                result = report["cases"].get(f"{case_id} {section}", {"status": "unfinished", "why": why})
+                status["cases"].setdefault(case_id, {})[section] = result
+                for name in WITH_IT.get(section, [])[1:]:  # set aside with it, and not made again by this run
+                    if f"{case_id} {name}" not in report["cases"]:
+                        status["cases"][case_id].pop(name, None)
+            rec = load_record(case_id)
+            if rec is not None:  # the events as this run left them: a later change to them fails a test
+                status.setdefault("events_sha256", {})[case_id] = events_digest(rec)
+        mine = next(r for r in status["runs"] if r.get("started") == started and r["command"] == entry["command"])
+        by = collections.defaultdict(list)
+        for label, result in sorted(report["cases"].items()):
+            by[result["status"]].append(label)
+        mine.update({"seconds": round(time.time() - t0), "calls": report["calls"], "tried_again": report["retries"],
+                     "docs_created": report["created"], "events": report["events"],
+                     "finished": len(by["finished"]), "unstable": by["unstable"], "unfinished": by["unfinished"]})
+        if last:
+            mine.pop("in_progress", None)
+            mine.update({"docs_trashed_after_a_process_ended_early": report.get("swept", 0),
+                         "a_recorder_fault_ended_it": bool(report.get("fault")),
+                         "stopped": bool(report.get("stopped")), "faulted": report.get("faulted", {}),
+                         "not_started": report.get("not_started", []), **({"died": died} if died else {})})
+        save_status(status, count=last)
+        return by
+
+    report, died = None, None
+    try:
+        report = spread(ids, args, drift=False, scratch=scratch,
+                        on_case=lambda case_id: into_status([case_id], join_reports(scratch)))
+    except BaseException as e:  # the status file is written whatever ended the run
+        died = f"{type(e).__name__}: {scrub(e)}"
+        raise
+    finally:
+        if report is None:
+            report = {**join_reports(scratch), "fault": False, "seconds": round(time.time() - t0)}
+        try:
+            report["swept"] = Live().sweep(report["left"]) if report["left"] else 0  # only this run's own Docs
+        except BaseException as e:
+            report["swept"], died = 0, (died or "") + f"; the Docs left were not trashed: {type(e).__name__}"
+        # at a death only the cases that reported are written: one cut off mid-way stays as it was, to be run again
+        said = {label.split(" ")[0] for label in report["cases"]}
+        by = into_status([i for i in ids if died is None and not report.get("stopped") or i in said], report,
+                         last=True, died=died)
+        shutil.rmtree(scratch, ignore_errors=True)
     for name in ("finished", "unstable", "unfinished"):
         print(f"{name}: {len(by[name])}" + (f" ({', '.join(by[name])})" if by[name] and name != "finished" else ""))
+    for case_id, why in report.get("faulted", {}).items():
+        print(f"a fault at {case_id}: {why}")
     print(f"{sum(report['calls'].values())} calls to Google in {report['seconds']}s, {report['retries']} tried "
           f"again; {report['created']} Docs created, {report['swept']} left by a process that ended early "
-          f"trashed; {report['events']} events")
+          f"trashed; {report['events']} events; {docs_counted()['created']} Docs in the ledger of step 1b")
     if report.get("fault"):
         return RECORDER_FAULT
+    if report.get("stopped"):
+        return STOPPED
     return 0 if not by["unstable"] and not by["unfinished"] else 4
+
+
+def cmd_token(args) -> int:
+    """Ask Google for a new access token with the stored refresh token, and write nothing: whether a run started
+    now can refresh. The OAuth app is in Testing status, where a refresh token lasts seven days from the login."""
+    from google.auth.transport.requests import Request
+    from google.oauth2.credentials import Credentials
+
+    token = md2gdoc.profile_dir(None) / md2gdoc.TOKEN_FILE
+    if not token.exists():
+        raise SystemExit(f"record.py: no token file {token.name}: log in with md2gdoc first")
+    creds = Credentials.from_authorized_user_file(token)
+    try:
+        creds.refresh(Request())
+    except Exception as e:
+        raise SystemExit(f"record.py: the token did not refresh ({type(e).__name__}: {scrub(e)}); log in by hand "
+                         "with md2gdoc before a recording is begun") from None
+    age = round((time.time() - token.stat().st_mtime) / 3600, 1)
+    print(f"the token refreshed; the token file was last written {age} hours ago (at a login or a refresh: the "
+          "file does not say which, so it does not say when the seven days end)")
+    return 0
 
 
 def cmd_drift(args) -> int:
     if args.slot is not None:
-        spread(args.only, args, drift=True)
+        work(args.only, args.layer, args.route, args.slot, True, False, Path(args.report))
         return 0
+    check_state()
     seed = args.seed if args.seed is not None else int(time.time())
-    have = recorded_ids()
+    # the sample is of the cases that have a section of the layer asked for
+    have = [i for i in recorded_ids() if i in cases_mod.BY_ID
+            and sections_of(cases_mod.BY_ID[i], args.layer, args.route, False)]
     ids = args.only or sorted(random.Random(seed).sample(have, min(args.sample, len(have))))
     print(f"drift: seed {seed}; cases {', '.join(ids)}; the record's results are not changed", flush=True)
     started = now()
-    report = spread(ids, args, drift=True)
+    scratch = Path(tempfile.mkdtemp(prefix="md2gdoc-roundtrip-report-"))
+    try:
+        report = spread(ids, args, drift=True, scratch=scratch)
+        report["swept"] = Live().sweep(report["left"]) if report["left"] else 0
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
     moved = 0
     for label, where in sorted(report["drift"].items()):
         moved += len(where)
@@ -2411,7 +3097,8 @@ def cmd_drift(args) -> int:
           f"{sum(report['calls'].values())} calls to Google in {report['seconds']}s; {report['created']} Docs created")
     status = load_status()
     status["runs"].append({
-        "command": f"drift --layer {args.layer} --route {args.route} --jobs {args.jobs} --seed {seed}",
+        "command": f"drift --layer {args.layer} --route {args.route} --jobs {args.jobs} --seed {seed} "
+                   f"--sample {len(ids)}",
         "recorder": RECORDER, "cases": len(ids), "started": started, "seconds": report["seconds"],
         "calls": report["calls"], "tried_again": report["retries"], "docs_created": report["created"],
         "docs_trashed_after_a_process_ended_early": report["swept"], "sections_compared": len(report["drift"]),
@@ -2431,51 +3118,67 @@ def split_combined(export: str) -> dict[str, str]:
 
 
 def cmd_combined(args) -> int:
-    chosen = [c for c in cases_mod.CASES if "raw" in c["layers"]]
-    text = cases_mod.combined(chosen)
+    """Every raw-layer case again, in texts of up to COMBINED_MOST cases (`cases.combined_groups`), each case
+    under a heading of its own: whether its part of the export is the export it gave alone."""
+    check_state()
+    scope = set(scope_ids())
+    groups, left_out = cases_mod.combined_groups([c for c in cases_mod.CASES if c["id"] in scope], COMBINED_MOST)
     live = Live()
     doc_id = live.pool_doc(COMBINED_NAME)
-    exports, times, started, t0 = [], [], now(), time.time()
-    for _ in range(2):
-        t = now()
-        live.update(doc_id, BETWEEN)
-        between, _how = live.settle(doc_id, "the text between two runs", present=BETWEEN.strip())
-        live.update(doc_id, text)
-        exports.append(live.settle(doc_id, "the import", differs_from=between)[0])
-        times.append({"started": t, "finished": now()})
+    started, t0 = now(), time.time()
     out: dict = {"format": FORMAT, "route": "files.update", "account": ACCOUNT, "md2gdoc": tool_commit(),
-                 "recorder": recorder_stamp(), "input_sha256": digest(T(text)),
-                 "runs": times, "digests": [digest(T(e)) for e in exports], "input": T(text),
-                 "transient_reads": [{"after": t["after"], "read": t["read"], "of": t["of"],
-                                      "is_export_before": t["is_export_before"]} for t in live.transients]}
-    other: list[str] = ["no result: the two runs of the combined text differ"]
-    if exports[0] != exports[1]:
-        out["unstable"] = differences(exports[0], exports[1], "export")
-        print(f"combined: unstable, the two exports differ: {out['unstable'][0]}")
-    else:
-        parts = split_combined(exports[0])
-        out["export"] = T(exports[0])
-        out["cases"] = {}
-        for c in chosen:
-            rec = load_record(c["id"])
-            alone = rec["raw"]["observed"]["import"]["export"]["text"] if rec and "raw" in rec else None
-            part = parts.get(c["id"])
-            entry: dict = {"heading_found": part is not None, "alone_recorded": alone is not None}
-            if part is not None:
-                entry["part"] = T(part)
-            if part is not None and alone is not None:
-                # the blank lines between a heading and a case are the combining's, so they are not compared
-                entry["equals_alone"] = part.strip("\n") == alone.strip("\n")
-            out["cases"][c["id"]] = entry
-        same = [i for i, e in out["cases"].items() if e.get("equals_alone")]
-        other = [i for i, e in out["cases"].items() if not e.get("equals_alone")]
-        print(f"combined: {len(same)} cases as alone; {len(other)} differ or were not found: {', '.join(other)}")
+                 "recorder": recorder_stamp(), "cases_in_one_text_at_most": COMBINED_MOST,
+                 "left_out": left_out, "groups": []}
+    same, other, unstable = [], [], []
+    for name, chosen in groups:
+        text = cases_mod.combined(chosen)
+        exports, times = [], []
+        for _ in range(2):
+            t = now()
+            live.update(doc_id, BETWEEN)
+            between, _how = live.settle(doc_id, "the text between two runs", present=BETWEEN.strip())
+            live.update(doc_id, text)
+            # an image comes back as its bytes, which no record keeps (`mask_data`)
+            exports.append(mask_data(live.settle(doc_id, "the import", differs_from=between)[0]))
+            times.append({"started": t, "finished": now()})
+        group: dict = {"group": name, "input_sha256": digest(T(text)), "runs": times,
+                       "digests": [digest(T(e)) for e in exports], "input": T(text),
+                       "transient_reads": [{"after": t["after"], "read": t["read"], "of": t["of"],
+                                            "is_export_before": t["is_export_before"]} for t in live.transients]}
+        live.transients.clear()
+        if exports[0] != exports[1]:
+            group["unstable"] = differences(exports[0], exports[1], "export")
+            unstable.append(name)
+            print(f"combined {name}: unstable, the two exports differ: {group['unstable'][0]}", flush=True)
+        else:
+            parts = split_combined(exports[0])
+            group["export"] = T(exports[0])
+            group["cases"] = {}
+            for c in chosen:
+                rec = load_record(c["id"])
+                alone = (rec["raw"]["observed"].get("import") or {}).get("export", {}).get("text") \
+                    if rec and "raw" in rec else None
+                part = parts.get(c["id"])
+                entry: dict = {"heading_found": part is not None, "alone_recorded": alone is not None}
+                if part is not None:
+                    entry["part"] = T(part)
+                if part is not None and alone is not None:
+                    # the blank lines between a heading and a case are the combining's, so they are not compared
+                    entry["equals_alone"] = part.strip("\n") == alone.strip("\n")
+                group["cases"][c["id"]] = entry
+                (same if entry.get("equals_alone") else other).append(c["id"])
+            print(f"combined {name}: {len(chosen)} cases", flush=True)
+        out["groups"].append(group)
+    print(f"combined: {len(same)} cases as alone; {len(other)} differ or were not found: {', '.join(other)}; "
+          f"groups whose two runs differ: {', '.join(unstable) or 'none'}; left out: {len(left_out)}")
     RECORD_DIR.mkdir(parents=True, exist_ok=True)
-    COMBINED_FILE.write_text(json.dumps(out, indent=1, ensure_ascii=True) + "\n", encoding="utf-8", newline="\n")
+    write_atomic(COMBINED_FILE, store.lines(out, 0, 5) + "\n")
     status = load_status()
-    status["runs"].append({"command": "combined", "recorder": RECORDER, "cases": len(chosen), "started": started,
+    status["runs"].append({"command": "combined", "recorder": RECORDER, "cases": len(same) + len(other),
+                           "groups": len(groups), "started": started,
                            "seconds": round(time.time() - t0), "calls": dict(live.calls),
-                           "tried_again": live.retries, "docs_created": live.created, "differ": other})
+                           "tried_again": live.retries, "docs_created": live.created, "differ": other,
+                           "unstable_groups": unstable, "left_out": sorted(left_out)})
     save_status(status)
     print(f"{sum(live.calls.values())} calls to Google")
     return 0
@@ -2552,6 +3255,13 @@ def cmd_begin(args) -> int:
         path.unlink(missing_ok=True)
     status = load_status()
     status["events_sha256"] = {}
+    status["recorder"] = recorder_stamp()  # the state every later command of this recording must be
+    status.pop("scope", None)
+    if args.scope:
+        unknown = [i for i in args.scope if i not in cases_mod.BY_ID]
+        if unknown:
+            raise SystemExit(f"record.py: no such case: {', '.join(unknown)}")
+        status["scope"] = sorted(args.scope)
     for case_id, rec in records.items():
         earlier = list(rec.get("earlier_events", []))
         for event in rec.get("events", []):
@@ -2589,113 +3299,6 @@ def cmd_events(args) -> int:
                 print(f"{case_id} {name} #{event['n']} {event['at']} recorder {event['recorder']} {event['layer']} "
                       f"{event['scenario']} run {event['run']}: {event['kind']}; exit {exits}; {event['cause'][:90]}"
                       + (f"; md2gdoc: {'; '.join(event['acted'])}" if event.get("acted") else ""))
-    return 0
-
-
-START = "<!-- generated by the recorder's `readme` command from the status file: start -->"
-END = "<!-- generated: end -->"
-
-
-def generated(status: dict) -> str:
-    """The README's block of numbers, every one read from the status file."""
-    s, d, runs = status["summary"], status["docs"], status["runs"]
-    out = [START, ""]
-    states = s["recorder_states"]
-    if len(states) == 1:
-        out.append(f"- One recorder state made every section: recorder {states[0]['version']}, `record.py` "
-                   f"{states[0]['record_py_sha256'][:12]}, `cases.py` {states[0]['cases_py_sha256'][:12]}, `store.py` "
-                   f"{states[0]['store_py_sha256'][:12]} (the first characters of each SHA-256).")
-    else:
-        out.append(f"- {len(states)} recorder states made the sections; a test fails on more than one.")
-    out.append(f"- {s['cases']} cases. Sections: " + ", ".join(f"{k} {v}" for k, v in s["sections"].items()) + ".")
-    out.append("- Scenarios no two runs agreed on, left out of the results: "
-               + (", ".join(s["no_two_runs_agreed"]) or "none") + ".")
-    out.append("- Scenarios that took more than two runs: "
-               + (", ".join(f"{k} ({n})" for k, n in s["more_than_two_runs"].items()) or "none") + ".")
-    calls = sum(sum(r.get("calls", {}).values()) for r in runs)
-    minutes = round(sum(r.get("seconds") or 0 for r in runs) / 60)
-    again = sum(r.get("tried_again") or 0 for r in runs)
-    out.append(f"- {calls} calls to Google in {minutes} minutes of recorder runs; {again} of the recorder's own "
-               "calls tried again.")
-    t = d["this_recording"]
-    out.append(f"- Docs created by this recording: {t['created']}, {t['per_case']} a case, the limit "
-               f"{d['limit_per_case']}; beside it {t['by_the_fresh_samples_beside_it']} by the fresh samples and "
-               f"{d['smoke_runs_before_it']} by the smoke runs before it; {d['earlier_recordings']} by the earlier "
-               f"recordings; {d['all_the_status_file_counts']} in all.")
-    out.append("- Events of this recording: " + (", ".join(f"{k} {v}" for k, v in s["events"].items()) or "none")
-               + ". By cause: " + (", ".join(f"{k} {v}" for k, v in s["events_by_cause"].items()) or "none") + ".")
-    e = s["earlier_events"]
-    out.append(f"- Events of earlier recordings, kept: {e['events']}. "
-               + ", ".join(f"{k} {v}" for k, v in e["by_recorder"].items()) + ". By cause: "
-               + ", ".join(f"{k} {v}" for k, v in e["by_cause"].items()) + ".")
-    f, x, g = s["first_after_init"], s["fresh_sample"], s["fresh_sample_footer_on"]
-    out.append(f"- A reset Doc against a new one. First after `init`: {f['compared']} compared, "
-               f"{f['agreed_with_the_reset_run']} agreed at once"
-               + (f", differed: {', '.join(f['differed'])}" if f["differed"] else "")
-               + f"; {f['not_applicable_so_nothing_compared']} were edits with no place. Fresh sample: "
-               f"{x['equal_to_the_reset_result']} of {x['compared']} equal"
-               + (f", differed: {', '.join(x['differed'])}" if x["differed"] else "")
-               + f". Fresh sample with the footer on: {g['equal_to_the_reset_result']} of {g['compared']} equal"
-               + (f", differed: {', '.join(g['differed'])}" if g["differed"] else "") + ".")
-    out.append(f"- Footer on, the two Docs of a case: {s['footer_runs']['cases']} cases, differing once the id's mask "
-               "is out: " + (", ".join(s["footer_runs"]["the_two_runs_differ"]) or "none") + ".")
-    c = s["create_sample"]
-    out.append(f"- `files.create` against `files.update`, the import alone: {c['compared']} cases compared; same "
-               f"export and Doc: {', '.join(c['same_export_and_doc_as_files_update']) or 'none'}; differ: "
-               f"{', '.join(c['differ']) or 'none'}.")
-    for r in runs:
-        if r["command"].startswith("drift"):
-            moved = sum(len(v) for v in r["places_moved"].values())
-            out.append(f"- `{r['command']}`: {r['sections_compared']} sections of {r['cases']} cases compared, "
-                       f"{moved} places moved" + (f" ({', '.join(r['places_moved'])})" if moved else "")
-                       + (f"; not compared: {', '.join(r['not_compared'])}" if r["not_compared"] else "") + ".")
-        if r["command"] == "combined":
-            out.append(f"- The combined run: {r['cases']} cases in one text; differing from the export alone: "
-                       f"{', '.join(r.get('differ', [])) or 'none'}.")
-    z = s["size"]
-    out.append(f"- {z['bytes']} bytes in {z['files']} files, {z['bytes_per_case']} a case.")
-    out += ["", "Runs in which md2gdoc acted on a wrong or one-off answer (`in` says which list of the case's file "
-            "holds the event):", "",
-            "| Case | Event | Recorder | Layer, scenario, run | Exit | Cause | What md2gdoc did |",
-            "| --- | --- | --- | --- | --- | --- | --- |"]
-    for a in s["md2gdoc_acted_on_a_one_off_answer"]:
-        out.append(f"| {a['case']} | `{a['in']}` {a['n']} | {a['recorder']} | {a['layer']}, {a['scenario']}, "
-                   f"{a['run']} | {a['exit']} | {a['cause']} | {'; '.join(a['md2gdoc'])} |")
-    out += ["", "Each edit by layer, as applied / refused by Google / not applicable:", "",
-            "| Edit | raw | tool | tool, footer on |", "| --- | --- | --- | --- |"]
-    rows: dict = {}
-    for layer in ("raw", "tool", "tool_footer"):
-        for name, count in s["edit_outcomes"].get(layer, {}).items():
-            rows.setdefault(name, {})[layer] = count
-
-    def cell(count: dict | None) -> str:
-        return "-" if count is None else \
-            f"{count.get('applied', 0)} / {count.get('refused by Google', 0)} / {count.get('not applicable', 0)}"
-
-    for name in sorted(rows, key=lambda n: (n[0], int(re.search(r"\d+", n).group()))):
-        r = rows[name]
-        out.append(f"| {name} | {cell(r.get('raw'))} | {cell(r.get('tool'))} | {cell(r.get('tool_footer'))} |")
-    wrapped = [line if line.startswith(("|", "<!--")) or len(line) <= 120 else
-               textwrap.fill(line, 118, subsequent_indent="  " if line.startswith("- ") else "",
-                             break_long_words=False, break_on_hyphens=False) for line in out]
-    return "\n".join(wrapped + ["", END])
-
-
-README = HERE / "README.md"
-
-
-def readme_with(text: str, block: str) -> str:
-    a, b = text.index(START), text.index(END) + len(END)
-    return text[:a] + block + text[b:]
-
-
-def cmd_readme(args) -> int:
-    text = README.read_text(encoding="utf-8")
-    new = readme_with(text, generated(load_status()))
-    if args.check:
-        return 0 if new == text else 1
-    README.write_text(new, encoding="utf-8", newline="\n")
-    print("the README's generated block is " + ("as it was" if new == text else "written again"))
     return 0
 
 
@@ -2769,13 +3372,119 @@ def cmd_repack(args) -> int:
     it. No call to Google, and no value of the record changes: only where a file keeps it."""
     records = [rec for rec in (load_record(case_id) for case_id in recorded_ids()) if rec is not None]
     shared = store.build_shared(records)
-    (RECORD_DIR / store.SHARED_FILE).write_text(store.dump_shared(shared), encoding="utf-8", newline="\n")
+    write_atomic(RECORD_DIR / store.SHARED_FILE, store.dump_shared(shared))
     for rec in records:
         save_record(rec)
     save_status(load_status())
     size = load_status()["summary"]["size"]
     print(f"{len(records)} case files, {len(shared)} shared values; {size['bytes']} bytes in {size['files']} files, "
           f"{size['bytes_per_case']} a case")
+    return 0
+
+
+def hand_entry(step_id: str, step: dict, layer: str, before: dict, after: dict, rec: dict) -> dict:
+    """What the record keeps of an edit a person made in the Docs editor: the Doc and its export before and after,
+    the paragraphs whose text changed, the elements that changed in anything, and how the result compares with the
+    Docs API edit the step names, where it names one and the record holds it. `hand_only` says the result is not
+    one the record has from the API: it differs from that edit's, or no API edit does what the step does."""
+    a, b = before["documents.get"], after["documents.get"]
+    old, new = _elements(a), _elements(b)
+    lead = 0
+    while lead < min(len(old), len(new)) and old[lead][1] == new[lead][1]:
+        lead += 1
+    tail = 0
+    while tail < min(len(old), len(new)) - lead and old[-1 - tail][1] == new[-1 - tail][1]:
+        tail += 1
+    entry: dict = {"step": step_id, "kind": step["kind"], "do": step["do"], "at": now(), "layer": layer,
+                   "route": ["files.update" if layer == "raw" else "files.create", "hand edit"],
+                   "recorder": recorder_stamp(), "md2gdoc": tool_commit(), "before": before, "after": after,
+                   "landed": landing(paragraphs(doc_text(a)[0]), paragraphs(doc_text(b)[0])),
+                   "elements_changed": {"before": [_element_text(el) for el, _ in old[lead:len(old) - tail]],
+                                        "after": [_element_text(el) for el, _ in new[lead:len(new) - tail]]},
+                   "export_changed": before["export"] != after["export"]}
+    api = step.get("api")
+    entry["compared_with"] = None
+    if api:
+        seen = rec.get(layer, {}).get("observed", {})
+        was = seen.get("edits" if layer == "raw" else "doc_edits", {}).get(api)
+        theirs = None if was is None else was.get("after", {}).get("export") if layer == "raw" else \
+            was.get("export_after_edit")
+        if theirs is not None:
+            entry["compared_with"] = f"{layer} {api} ({was['edit']['kind']})"
+            entry["equals_the_api_edit_s_export"] = theirs == after["export"]
+    entry["hand_only"] = not entry.get("equals_the_api_edit_s_export", False)
+    return entry
+
+
+def cmd_hand(args) -> int:
+    """One edit made by a person in the Docs editor (`cases.HAND_STEPS`): the case goes to a Doc, the command says
+    what to do and waits, then reads the Doc again and stores both under `hand` in the case's file. On the tool
+    layer the Doc is the one `init --no-footer` creates, and `sync` runs after the edit. Nothing here makes the
+    edit: with no change in the Doc, nothing is stored."""
+    check_state()
+    case, step = cases_mod.BY_ID.get(args.case), cases_mod.HAND_STEPS.get(args.step)
+    if case is None or step is None:
+        raise SystemExit(f"record.py: no such case or step; the steps: {', '.join(cases_mod.HAND_STEPS)}")
+    rec = load_record(case["id"])
+    if rec is None:
+        raise SystemExit(f"record.py: {case['id']} is not recorded; a hand edit is stored in a recorded case's file")
+    live, started, t0 = Live(), now(), time.time()
+    events = Events(live, "hand")
+    run = None
+    try:
+        if args.layer == "raw":
+            doc_id = live.pool_doc(HAND_NAME)
+            live.update(doc_id, BETWEEN)
+            between, _ = live.settle(doc_id, "the text between two runs", present=BETWEEN.strip())
+            live.update(doc_id, case["markdown"])
+            text, _ = live.settle(doc_id, "the import", differs_from=between)
+            masker = Masker()
+            masker.learn_doc(doc_id)
+        else:
+            run = ToolRun(live, case, "hand", events)
+            init = run.init("plain")
+            if init.get("init_failed"):
+                raise SystemExit("record.py: `init` failed for this case, so there is no Doc to edit")
+            doc_id, masker, text = run.doc_id, run.masker("plain"), run.base["plain"]["export"]
+        before = {"export": T(masker.text(text)), "documents.get": slim_doc(live.get_doc(doc_id), masker)}
+        print(f"\n{case['id']}, step {args.step}: {step['kind']}\n\nOpen https://docs.google.com/document/d/"
+              f"{doc_id}/edit and do exactly this:\n")
+        for n, line in enumerate(step["do"], 1):
+            print(textwrap.fill(f"{n}. {line}", 100, subsequent_indent="   "))
+        input("\nPress Enter here when it is done (Ctrl-C stores nothing). ")
+        text, _ = live.settle(doc_id, "the hand edit")
+        after = {"export": T(masker.text(text)), "documents.get": slim_doc(live.get_doc(doc_id), masker)}
+        if digest(renumbered(before["documents.get"])) == digest(renumbered(after["documents.get"])) \
+                and before["export"] == after["export"]:
+            print("The Doc is as it was before: nothing is stored. Was the edit made in this Doc?")
+            return 4
+        entry = hand_entry(args.step, step, args.layer, before, after, rec)
+        if run is not None:
+            proxy = Proxy(live, masker, on=doc_id)
+            entry["sync"] = run.command(["sync", FILE_NAME], proxy)
+            entry["file_after"], entry["state_after"] = run.file(masker), stored_state(run.md, masker)
+            text, _ = live.settle(doc_id, "sync")
+            entry["export_after"] = T(masker.text(text))
+            entry["documents.get_after_sync"] = slim_doc(live.get_doc(doc_id), masker)
+            read = reads_settled(entry["sync"]["traffic"], None, entry["export_after"]["text"])
+            if read is not None:
+                entry[UNSETTLED] = read
+    finally:
+        if run is not None:
+            run.close()
+    live.transients.clear()
+    rec["hand"]["edits"].append(entry)
+    rec["hand"]["note"] = "edits a person made in the Docs editor, each run once and dated; no test runs them again"
+    save_record(rec)
+    status = load_status()
+    status["runs"].append({"command": f"hand {case['id']} {args.step} --layer {args.layer}", "recorder": RECORDER,
+                           "cases": 1, "started": started, "seconds": round(time.time() - t0),
+                           "calls": dict(live.calls), "tried_again": live.retries, "docs_created": live.created,
+                           "hand": True})
+    save_status(status)
+    print(f"stored under `hand` in {record_path(case['id']).name}: text changed in {len(entry['landed']['before'])} "
+          f"paragraphs, to {len(entry['landed']['after'])}; compared with {entry['compared_with'] or 'no API edit'}; "
+          f"hand-only: {entry['hand_only']}")
     return 0
 
 
@@ -2848,8 +3557,10 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--slot", type=int, help=argparse.SUPPRESS)
         p.add_argument("--report", help=argparse.SUPPRESS)
         if name == "run":
+            p.add_argument("--again", action="store_true",
+                           help="record again the cases this recording has finished")
             p.add_argument("--fresh", action="store_true",
-                           help="the tool layer's FRESH_SCENARIOS for the cases of FRESH_SAMPLE, each on a Doc of "
+                           help="the scenarios FRESH_SAMPLE and FRESH_FOOTER_SAMPLE name, each on a Doc of "
                                 "its own, newly created, compared with the recorded result from a reset Doc")
         if name == "drift":
             p.add_argument("--sample", type=int, default=5, metavar="N", help="how many recorded cases")
@@ -2865,10 +3576,8 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("begin", help="begin a recording: remove every section, keep every event as an earlier one, "
                                      "set the status file's runs aside; offline")
     p.add_argument("--why", required=True, help="why the recording before this one is set aside")
+    p.add_argument("--scope", nargs="+", metavar="ID", help="record these cases only: a smoke run, in another folder")
     p.set_defaults(fn=cmd_begin)
-    p = sub.add_parser("readme", help="write the status file's numbers into the README's generated block; offline")
-    p.add_argument("--check", action="store_true", help="write nothing; exit 1 when the block is stale")
-    p.set_defaults(fn=cmd_readme)
     sub.add_parser("coverage", help="which lines of push_form, normalize, _fold_code_runs, replay and plan_edits "
                                     "the recorded commands reach, offline").set_defaults(fn=cmd_coverage)
     p = sub.add_parser("status", help="count the record again into the status file, offline")
@@ -2878,16 +3587,36 @@ def main(argv: list[str] | None = None) -> int:
     p.set_defaults(fn=cmd_status)
     sub.add_parser("repack", help="keep once, in record/_shared.json, each value two or more case files hold; "
                                   "offline, and no value changes").set_defaults(fn=cmd_repack)
+    p = sub.add_parser("hand", help="store an edit a person makes in the Docs editor: says what to do, waits, "
+                                    "reads the Doc before and after")
+    p.add_argument("case")
+    p.add_argument("step", help="a key of cases.HAND_STEPS")
+    p.add_argument("--layer", choices=("raw", "tool"), default="raw",
+                   help="raw: the case's bytes in a reused Doc; tool: the Doc `init` creates, and `sync` after the "
+                        "edit")
+    p.set_defaults(fn=cmd_hand)
     p = sub.add_parser("show", help="a case's record, or a part of it, every pointer followed")
     p.add_argument("case")
     p.add_argument("path", nargs="?", help="such as tool/observed/doc_edits/D01")
     p.set_defaults(fn=cmd_show)
+    sub.add_parser("token", help="ask Google for a new access token and write nothing: can a run started now "
+                                 "refresh").set_defaults(fn=cmd_token)
     args = parser.parse_args(argv)
-    live = args.command in ("run", "drift", "combined") and getattr(args, "slot", None) is None
+    live = args.command in ("run", "drift", "combined", "hand") and getattr(args, "slot", None) is None
+
+    def stop(signum, frame):  # SIGTERM or SIGHUP: an exception, so every `finally` runs and what is done is kept
+        raise Stop(f"signal {signal.Signals(signum).name}")
+
+    if args.command in ("run", "drift", "combined", "hand"):
+        for sig in (signal.SIGTERM, signal.SIGHUP):
+            signal.signal(sig, stop)
     try:
         if live:
             one_recorder()
         return args.fn(args)
+    except Stop as e:
+        print(f"record.py: stopped: {e}", file=sys.stderr)
+        return STOPPED
     except Fatal as e:
         raise SystemExit(f"record.py: {e}") from None
     except RecorderFault as e:

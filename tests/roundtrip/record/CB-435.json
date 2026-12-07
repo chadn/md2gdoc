@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-435",
+ "feature":"code block",
+ "title":"mixed 25: a 3-tilde fence, indented 2, the language text, a backslash and a bar, in a quote, after nothing, no blank line after it",
+ "tier":"IMPORT",
+ "covers":"~c02e6d",
+ "input":{
+  "text":">   ~~~text\n>   alpha = 1\n>   a \\ b | c\n>   gamma = 3\n>   ~~~\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"1a359432ee0c89abc47b9975841d50b1cbc391833cfc43aff2df5faa39227bc0",
+  "runs":[
+   {"started":"2026-12-06T07:24:28Z","finished":"2026-12-06T07:24:39Z"},
+   {"started":"2026-12-06T07:24:39Z","finished":"2026-12-06T07:24:48Z"}
+  ],
+  "digest":"~75cd35",
+  "agreement":"~11c501",
+  "observed":"~bbdd5b"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

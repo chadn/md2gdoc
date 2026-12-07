@@ -1,0 +1,27 @@
+{
+ "format":2,
+ "id":"EF-591",
+ "feature":"empty file",
+ "title":"spaces and a tab only",
+ "tier":"IMPORT",
+ "covers":"spaces and a tab only",
+ "input":{"text":"   \n\t\n","odd":["tab: 1 on line 2","trailing spaces on lines (count): 1 (3)"]},
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"9fcb10258844cf78454cbf6e917304641befe78cf35079e542f7a7f0f892c5cb",
+  "runs":[
+   {"started":"2026-12-06T14:37:09Z","finished":"2026-12-06T14:37:19Z"},
+   {"started":"2026-12-06T14:37:19Z","finished":"2026-12-06T14:37:28Z"}
+  ],
+  "digest":"~73ef64",
+  "agreement":"~11c501",
+  "observed":"~20c12b"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

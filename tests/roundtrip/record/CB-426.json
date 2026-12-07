@@ -1,0 +1,37 @@
+{
+ "format":2,
+ "id":"CB-426",
+ "feature":"code block",
+ "title":"mixed 16: a 3-backtick fence, indented 3, the language c++, a blank line inside, in a quote, after a paragraph, no blank line after it",
+ "tier":"IMPORT",
+ "covers":"~c02e6d",
+ "input":{
+  "text":"Para before the block.\n>    ```c++\n>    alpha = 1\n>    \n>    gamma = 3\n>    ```\nPara after the block.\n",
+  "odd":"~28d677"
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"2482b8964b6d6256d394f2523583f9722feb6e99bb4fd269c7c4afa5a5a05c6d",
+  "runs":["~51d21d",{"started":"2026-12-06T07:23:53Z","finished":"2026-12-06T07:24:02Z"}],
+  "digest":"fd588ca83e654e9f9be7d72aba9380d9a3b82b8626b7ba88e10ce7c52a05de07",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\n```c\nalpha = 1\n\ngamma = 3\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~7db0b9 ~a21b12 ~b1a04a ~080409 ~0211a0]"}},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}
