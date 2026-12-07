@@ -1,0 +1,499 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = [
+#   "markdown-it-py==4.3.0",
+#   "mistune==3.4.0",
+# ]
+# ///
+"""The design measured on the round-trip record: run it, and it prints and writes results.txt beside it.
+
+    uv run tests/roundtrip/design/sim.py
+
+Part 1 carries every applied Doc edit of the raw layer whose export changed into the case's file, by carry.py, and
+has judge.py, which reads with another library and shares no code with the carry, say whether each carried file is
+wrong; and it looks at how each stop is written into the file. Part 2 plants faults in the carry, by plants.py,
+and counts what the check and the judge let through. Part 3 puts two recorded edits of one case together: as two
+syncs one after the other, and as two changes found in one sync. Part 4 replays the scenarios where both sides
+changed through the carry and the merge. Part 5 asks the rules that need no carry what they would have done with
+the recorded commands of release 0.1.0, by stage1.py. The run ends by holding every number the decision record
+states against the numbers printed here, and fails when one is not found, a plant passes or changes nothing, or a
+carry is wrong. No call to Google. Of md2gdoc.py two functions are used: the merge the design keeps as it is, in
+part 4, and release 0.1.0's footer split, which part 5 measures.
+"""
+
+from __future__ import annotations
+
+import collections
+import difflib
+import json
+import multiprocessing
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent), str(HERE.parents[2])]
+
+import carry  # noqa: E402
+import judge  # noqa: E402
+import plants  # noqa: E402
+import stage1  # noqa: E402
+import store  # noqa: E402
+from reader import units  # noqa: E402
+
+ORDINARY = {"D01": "word changed", "D02": "word changed", "D17": "word changed", "D03": "line added",
+            "D16": "line added", "D04": "paragraph added", "D08": "paragraph added", "D09": "paragraph added",
+            "D05": "line deleted", "D18": "paragraph deleted", "D06": "split", "D19": "split", "D07": "join",
+            "D20": "join"}
+CLASSES = ("clean", "unchanged", "conflict", "by design", "WRONG")
+RECORD = HERE.parents[2] / "chadkit" / "decisions" / "PD-005-one-reader-paired-texts.md"
+BOTH = {"F61": "D01", "F62": "D01", "F65": "D01", "F63": "D03", "F64": "D05", "F66": "D09"}
+# Numbers the decision record states that no script here computes, each with where it comes from.
+GIVEN = {"0.6": "the share of words for a near pair, carry.py's NEAR", "850": "the Docs allowed for step 3",
+         "10,000": "the paragraph count warned at init, a guess",
+         "84": "the Docs of the write-side pilot, counted in the decision record's own table"}
+
+
+def load():
+    folder = HERE.parent / "record"
+    shared = store.shared(folder)
+    return {p.stem: store.unpack(json.loads(p.read_text()), shared) for p in sorted(folder.glob("[A-Z]*.json"))}
+
+
+def text(x):
+    return x["text"] if isinstance(x, dict) and "text" in x else x
+
+
+def edits(record):
+    """Every applied Doc edit of the raw layer with a changed export: case, edit, file, last export, new export."""
+    for cid, c in record.items():
+        o = c.get("raw", {}).get("observed", {})
+        if "export" not in o.get("import", {}):
+            continue
+        for eid, e in o.get("edits", {}).items():
+            if "after" in e and "error" not in e and "not_applicable" not in e:
+                last, new = text(o["import"]["export"]), text(e["after"]["export"])
+                if last != new:
+                    yield cid, c, eid, e, text(c["input"]), last, new
+
+
+def one(file_text, last, new):
+    """One carry: its class, the cause when it stopped, the carried text, the way of writing, and what was done
+    or, when it stopped, the conflict."""
+    try:
+        carried, way, state = carry.carry_checked(file_text, last, new)
+    except carry.Conflict as x:
+        return ("by design" if x.design else "conflict"), x.cause, None, None, x
+    wrong = judge.wrong(file_text, last, new, carried)
+    if wrong:
+        return "WRONG", wrong[0], carried, way, state
+    return ("unchanged" if carried == file_text else "clean"), None, carried, way, state
+
+
+def table(title, rows, out):
+    out.append("")
+    out.append(title)
+    width = max(len(k) for k in rows)
+    out.append("  %s  %6s %9s %8s %9s %6s  %s" % (" " * width, *CLASSES, "all"))
+    for k in rows:
+        r = rows[k]
+        out.append("  %s  %6d %9d %8d %9d %6d  %d" % (k.ljust(width), *(r[c] for c in CLASSES), sum(r.values())))
+
+
+TARGET = re.compile(r"\]\(<?([^)\s>]+)")
+
+
+def unmarked(marked: str):
+    """A marked file with every conflict taken out again, the file's side kept: this file's own reading of the
+    markers, not the carry's."""
+    out, side = [], 0
+    for line in marked.split("\n"):
+        if line == "<<<<<<< " + carry.OURS:
+            side = 1
+        elif side and line == "=======":
+            side = 2
+        elif side and line.startswith(">>>>>>> " + carry.THEIRS):
+            side = 0
+        elif side < 2:
+            out.append(line)
+    return out
+
+
+def doc_sides(marked: str) -> str:
+    out, side = [], 0
+    for line in marked.split("\n"):
+        if line == "<<<<<<< " + carry.OURS:
+            side = 1
+        elif side and line == "=======":
+            side = 2
+        elif side and line.startswith(">>>>>>> " + carry.THEIRS):
+            side = 0
+        elif side == 2:
+            out.append(line)
+    return "\n".join(out)
+
+
+def job_carry(row):
+    """Part 1 for one edit: what the tables count."""
+    cid, eid, file_text, last, new = row
+    got, cause, carried, way, state = one(file_text, last, new)
+    n = collections.Counter()
+    if way:
+        for step, fi, before, after, kept in state[3]:
+            if before > 1 and kept:
+                n["changed units that were wrapped over lines"] += 1
+                n["of those, the wrap kept"] += before == after
+    elif state.stops:
+        x = state
+        N, _ = units(new)
+        n["edits with a stopped stretch of units"] += 1
+        n["stopped stretches, each written as one conflict"] += x.stretches[0]
+        n["edits of more than one stretch"] += x.stretches[1] > 1
+        n["conflict blocks written"] += x.marked.count("<<<<<<< " + carry.OURS)
+        a, b = unmarked(x.marked.replace("\r\n", "\n")), x.partial.replace("\r\n", "\n").split("\n")
+        n["outside its markers the marked file is the carried file, line for line"] += \
+            [y for y in a if y.strip()] == [y for y in b if y.strip()]
+        googles = {"http://" + t for t in TARGET.findall(file_text) if "://" not in t}
+        exported = "\n".join("\n".join(N[k]["src"]) for _, step, i, j, _, _ in x.stops
+                             for k in ([i] if step == "insert" else [j] if j is not None else []))
+        n["stopped edits whose Doc unit, as exported, holds the file's relative target in Google's spelling"] += \
+            bool(set(TARGET.findall(exported)) & googles)
+        n["of those, still so between the markers"] += bool(set(TARGET.findall(doc_sides(x.marked))) & googles)
+        n["edits stopped that carried another stretch"] += x.partial != file_text
+    else:
+        n["edits stopped whole (the Doc's body emptied)"] += 1
+    try:  # what the check is for: the first way of writing, with the check left out
+        (first, want), st = carry.carry(file_text, last, new, carry.MODES[0])
+        if not st[6] and carry.check(file_text, first, want, st) is not None:
+            n["first way of writing stopped by the check"] += 1
+            n["of those, the judge calls the stopped file wrong"] += \
+                bool(judge.wrong(file_text, last, new, carry.restore(file_text, first)))
+    except carry.Conflict:
+        pass
+    return cid, eid, got, cause, way, n
+
+
+def part_carry(record, rows, pool, out):
+    by_edit, by_feature, by_kind = (collections.defaultdict(collections.Counter) for _ in range(3))
+    total, ordinary = collections.Counter(), collections.Counter()
+    causes = collections.defaultdict(list)
+    ways, counts = collections.Counter(), collections.Counter()
+    names = {eid: e["edit"]["kind"] for _, _, eid, e, _, _, _ in edits(record)}
+    same = collections.defaultdict(list)
+    for cid, eid, got, cause, way, n in pool.map(job_carry, rows, chunksize=16):
+        counts.update(n)
+        if cause:
+            causes["%s: %s" % (got, cause)].append(cid + " " + eid)
+        if got == "unchanged":
+            same[eid].append(cid)
+        if way:
+            ways[way] += 1
+        total[got] += 1
+        by_edit[eid][got] += 1
+        by_feature[record[cid]["feature"]][got] += 1
+        if eid in ORDINARY:
+            ordinary[got] += 1
+            by_kind[ORDINARY[eid]][got] += 1
+    out.append("PART 1 - EVERY APPLIED DOC EDIT OF THE RAW LAYER WITH A CHANGED EXPORT, CARRIED INTO THE FILE")
+    out.append("  unchanged: the carry passed and the file is byte for byte what it was")
+    out.append("  conflict, by design: a stretch of the edit's units was stopped; by design when a rule stops it")
+    table("All edits", {"all": total}, out)
+    table("Ordinary edits (D01-D09, D16-D20)", dict(by_kind, **{"all ordinary": ordinary}), out)
+    n = sum(ordinary.values())
+    out.append("  conflicts on ordinary edits: %d of %d, %.1f%%; by design %d; WRONG %d" % (
+        ordinary["conflict"], n, 100 * ordinary["conflict"] / n, ordinary["by design"], ordinary["WRONG"]))
+    table("By edit", {"%s %s" % (k, names[k][:58]): by_edit[k] for k in sorted(by_edit)}, out)
+    table("By feature", {k: by_feature[k] for k in sorted(by_feature)}, out)
+    out.append("")
+    out.append("Every conflict and stop by cause: count, of ordinary edits, cause, the first three cases")
+    for cause, cases in sorted(causes.items(), key=lambda kv: (kv[0].split(":")[0], -len(kv[1]))):
+        out.append("  %4d %4d  %s | %s" % (len(cases), sum(c.split()[1] in ORDINARY for c in cases), cause,
+                                           ", ".join(cases[:3])))
+    out.append("")
+    out.append("Unchanged, by edit: " + "; ".join("%s %d (%s)" % (k, len(v), ", ".join(v[:3]))
+                                                  for k, v in sorted(same.items())))
+    out.append("How the carries that passed were written: " + ", ".join("%s %d" % kv for kv in ways.items()))
+    out.append("  words: the changed tokens alone; marks: with the marks around them; unit: the unit's text whole")
+    out += ["%s: %d" % kv for kv in sorted(counts.items(), key=lambda kv: kv[0].startswith(("of", "and")))
+            if not kv[0].startswith(("of", "and"))]
+    for head, tail in (("changed units that were wrapped over lines", "of those, the wrap kept"),
+                       ("first way of writing stopped by the check",
+                        "of those, the judge calls the stopped file wrong"),
+                       ("stopped edits whose Doc unit, as exported, holds the file's relative target in Google's "
+                        "spelling", "of those, still so between the markers")):
+        out.append("%s: %d; %s: %d" % (head, counts[head], tail, counts[tail]))
+    return total, ordinary
+
+
+def merge(base, a, b):
+    """Two changes of one text put into one, by lines; nothing where they touch the same or adjacent lines."""
+    B, A, C = base.split("\n"), a.split("\n"), b.split("\n")
+    ops = []
+    for side in (A, C):
+        ops.append([o for o in difflib.SequenceMatcher(None, B, side, autojunk=False).get_opcodes()
+                    if o[0] != "equal"])
+    if any(not (x[2] < y[1] or y[2] < x[1]) for x in ops[0] for y in ops[1]):
+        return None
+    out = list(B)
+    for i1, i2, new in sorted([(o[1], o[2], A[o[3]:o[4]]) for o in ops[0]] +
+                              [(o[1], o[2], C[o[3]:o[4]]) for o in ops[1]], reverse=True):
+        out[i1:i2] = new
+    return "\n".join(out)
+
+
+def job_two(item):
+    """Part 3 for one case: every ordered pair of its ordinary edits, and every stopped edit beside a clean one."""
+    cid, es = item
+    n, lost = collections.Counter(), []
+    alone = {k: one(*v) for k, v in es.items()}
+    for a in es:
+        for b in es:
+            if a == b or b not in ORDINARY or alone[b][0] != "clean":
+                continue
+            both = merge(es[a][1], es[a][2], es[b][2])
+            if a in ORDINARY and alone[a][0] == "clean":
+                if both is None:
+                    n["two syncs: the edits touch the same or adjacent lines, no export can be put together"] += 1
+                else:  # the file after A, the export after A, then the export with B too
+                    got = one(alone[a][2], es[a][2], both)
+                    n["two syncs: chains"] += 1
+                    n["two syncs: the second sync " + got[0]] += 1
+                    if got[0] != "clean":
+                        lost.append("%s %s then %s" % (cid, a, b))
+                    if a < b:
+                        once = one(es[a][0], es[a][1], both)
+                        n["one sync, two changes: pairs"] += 1
+                        n["one sync, two changes: " + once[0]] += 1
+                        n["one sync, two changes: the file is the file two syncs give"] += once[2] == got[2]
+            elif alone[a][0] in ("conflict", "by design") and both is not None:
+                once = one(es[a][0], es[a][1], both)
+                n["one sync, a stopped change and a clean one: pairs"] += 1
+                if once[2] is not None:
+                    n["one sync, a stopped change and a clean one: carried whole, and not judged wrong"] += \
+                        once[0] != "WRONG"
+                    lost += ["%s %s with %s" % (cid, a, b)] if once[0] == "WRONG" else []
+                elif once[4].stretches[1] < 2 or once[4].stretches[0] == once[4].stretches[1]:
+                    n["one sync, a stopped change and a clean one: side by side, one stretch, stopped together"] += 1
+                    lost += ["%s %s with %s" % (cid, a, b)] if once[4].partial != es[a][0] else []
+                else:
+                    n["one sync, a stopped change and a clean one: apart"] += 1
+                    if once[4].partial == alone[b][2]:
+                        n["one sync, a stopped change and a clean one: apart, and the clean one is carried"] += 1
+                    else:
+                        lost.append("%s %s with %s" % (cid, a, b))
+    return n, lost
+
+
+def part_two(record, pool, out):
+    by_case = collections.defaultdict(dict)
+    for cid, c, eid, e, file_text, last, new in edits(record):
+        by_case[cid][eid] = (file_text, last, new)
+    n, lost = collections.Counter(), []
+    for counts, cases in pool.map(job_two, list(by_case.items()), chunksize=4):
+        n.update(counts)
+        lost += cases
+    out += ["", "PART 3 - TWO RECORDED EDITS OF ONE CASE TOGETHER (the second export is put together by lines)",
+            "  two syncs: the file and the last export are what the first sync left; both edits ordinary and clean",
+            "  one sync: both changes are in the new export at once"]
+    out += ["  %s: %d" % kv for kv in sorted(n.items())]
+    out.append("  not as said: %d%s" % (len(lost), (": " + ", ".join(lost[:6])) if lost else ""))
+    return len(lost)
+
+
+def part_both(record, out):
+    """The scenarios where the file and the Doc both changed, replayed with no network: the file is the tool
+    layer's file as edited, the Doc's change is the raw layer's edit, carried onto the file as it was and merged."""
+    import md2gdoc
+    n, notes = collections.Counter(), []
+    for cid, c in record.items():
+        mine = c.get("tool", {}).get("observed", {}).get("file_edits", {})
+        raw = c.get("raw", {}).get("observed", {})
+        for k in sorted(mine):
+            if k not in BOTH or mine[k]["edit"]["with_doc"]["id"] != BOTH[k]:
+                continue
+            e = raw.get("edits", {}).get(BOTH[k])
+            if not e or "after" not in e or "error" in e:
+                n[k + ": the Doc edit was refused by Google or is not in the raw layer"] += 1
+                continue
+            local, edited = text(c["input"]), text(mine[k]["file_before_sync"])
+            got = one(local, text(raw["import"]["export"]), text(e["after"]["export"]))
+            if got[2] is None:
+                n[k + ": the carry stopped"] += 1
+                continue
+            merged, conflicts = md2gdoc.merge3(local, edited, got[2])
+            n[k + (": merged, no conflict" if not conflicts else ": a conflict, both versions kept")] += 1
+            if k == "F65" and conflicts:
+                notes.append(cid)
+    out += ["", "PART 4 - BOTH SIDES CHANGED: THE DOC'S EDIT CARRIED ONTO THE FILE AS IT WAS, THEN merge3()",
+            "  F61 other places; F62 the same place, other words; F63 a line added in the same place;",
+            "  F64 the file changes a line the Doc deletes; F65 the same change on both; F66 both add a last line"]
+    out += ["  %s: %d" % kv for kv in sorted(n.items())]
+    out.append("  F65 with a conflict: %s" % ", ".join(notes))
+
+
+def part_side(record, out):
+    """What a conflict would put between the markers for a unit whose relative target Google rewrote: the record
+    holds no stop on such a unit, so the unit of a carried edit is written as a stop would write it."""
+    case = record["LK-573"]
+    o = case["raw"]["observed"]
+    last, new = text(o["import"]["export"]), text(o["edits"]["D01"]["after"]["export"])
+    F, S, N = (units(t)[0] for t in (text(case["input"]), last, new))
+    pairs, _ = carry.pair(F, S)
+    out += ["", "THE DOC'S SIDE OF A CONFLICT, MADE UP: LK-573 raw D01's unit written as a stop would write it"]
+    for step, i, j in carry.align(S, N):
+        if step == "change" and i in pairs:
+            out.append("      the file's unit:      %s" % " / ".join(F[pairs[i]]["src"]))
+            out.append("      the Doc's, exported:  %s" % " / ".join(N[j]["src"]))
+            out.append("      between the markers:  %s" % " / ".join(carry.doc_side(F[pairs[i]], S[i], N[j])))
+
+
+def made_rows(record):
+    """Two made-up edits for the plants that no recorded edit can show: a word added in the Doc that needs an
+    escape in the file, and a unit moved in the Doc, which the file holds with a `[-]`."""
+    para = record["PA-001"]
+    last = text(para["raw"]["observed"]["import"]["export"])
+    rows = [("made", "a word that needs an escape", text(para["input"]), last,
+             last.replace("before", "\\*before\\*", 1))]
+    case = record["TL-001"]
+    hand = next(h for h in case["hand"]["edits"] if "before" in h and "after" in h)
+    lines = text(hand["before"]["export"]).split("\n")
+    items = [k for k, x in enumerate(lines) if x.lstrip().startswith("- [")]
+    moved = list(lines)
+    moved.insert(items[-1], moved.pop(items[0]))
+    mine = [re.sub(r"\[[ xX]\]", "[-]", x, count=1) if "Alpha" in x else x for x in text(case["input"]).split("\n")]
+    return rows + [("made", "a unit moved", "\n".join(mine), "\n".join(lines), "\n".join(moved))]
+
+
+def part_tasks(record, out):
+    """Made-up task-list edits, named as made up: the Doc's side is the recorded hand edit of a tick and an untick,
+    or that export with one line moved or added; the file's side is the case's file with a box made `[-]`."""
+    case = record.get("TL-001", {})
+    hand = case.get("hand", {}).get("edits") or []
+    hand = next((h for h in (hand if isinstance(hand, list) else [hand]) if "before" in h and "after" in h), None)
+    out += ["", "MADE-UP TASK-LIST EDITS (synthetic; the Doc's side from the one recorded hand edit)"]
+    if not hand:
+        out.append("  no hand edit in the record")
+        return
+    last, ticked, file_text = text(hand["before"]["export"]), text(hand["after"]["export"]), text(case["input"])
+    lines = last.split("\n")
+    items = [k for k, x in enumerate(lines) if x.lstrip().startswith("- [")]
+    moved = list(lines)
+    moved.insert(items[-1], moved.pop(items[0]))
+    added = lines[:items[-1] + 1] + ["- [ ] Delta task four"] + lines[items[-1] + 1:]
+    added[items[-1]] = added[items[-1]].rstrip() + "  "
+    resolved = [re.sub(r"\[[ xX]\]", "[-]", x, count=1) if "Alpha" in x else x for x in file_text.split("\n")]
+    other = [re.sub(r"\[[ xX]\]", "[-]", x, count=1) if "Gamma" in x else x for x in file_text.split("\n")]
+    for name, f, n in (("a tick in the Doc on a box the file holds as [-]", "\n".join(resolved), ticked),
+                       ("a tick and an untick in the Doc, another box of the file being [-]", "\n".join(other),
+                        ticked),
+                       ("a task line added at the list's end in the Doc, the file holding a [-]", "\n".join(other),
+                        "\n".join(added)),
+                       ("a task line moved down in the Doc, the file holding it as [-]", "\n".join(resolved),
+                        "\n".join(moved))):
+        got = one(f, last, n)
+        shown = [x for x in (got[2] or "").split("\n") if x.lstrip().startswith("- [")]
+        out.append("  %s: %s%s" % (name, got[0], (" (" + got[1] + ")") if got[1] else ""))
+        out.append("      file before: %s" % " / ".join(x for x in f.split("\n") if x.lstrip().startswith("- [")))
+        out.append("      file after:  %s" % " / ".join(shown))
+
+
+def part_pairs(record, out):
+    """How the file's units pair with the import's export: where the words differ, the stand-in reader or Google's
+    converter reads the file another way."""
+    n = collections.Counter()
+    cases = collections.defaultdict(set)
+    for cid, c in record.items():
+        o = c.get("raw", {}).get("observed", {})
+        if "export" not in o.get("import", {}):
+            continue
+        F, _ = units(text(c["input"]))
+        S, _ = units(text(o["import"]["export"]))
+        pairs, moved = carry.pair(F, S)
+        n["imports"] += 1
+        n["units of the files"] += len(F)
+        for j, i in pairs.items():
+            how = "moved" if j in moved else "same words" if carry.loose(F[i]) == carry.loose(S[j]) else "near words"
+            n["paired, " + how] += 1
+            n["units not paired by the same words"] += how != "same words"
+            if how != "same words":
+                cases[how].add(cid)
+        for i, u in enumerate(F):
+            if i not in pairs.values():
+                how = "front matter" if u.get("opaque") else "no words" if not u["text"].strip() else "words"
+                n["file unit unpaired, " + how] += 1
+                n["units not paired by the same words"] += 1
+                cases["file unit unpaired, " + how].add(cid)
+        for j in range(len(S)):
+            if j not in pairs:
+                n["export unit unpaired"] += 1
+                cases["export unit unpaired"].add(cid)
+    out.append("")
+    out.append("PAIRING THE FILE WITH ITS IMPORT'S EXPORT")
+    out += ["  %s: %d" % kv for kv in n.items()]
+    for how, ids in sorted(cases.items()):
+        feats = collections.Counter(i[:2] for i in ids)
+        out.append("  %s, %d cases, by case prefix: %s" % (how, len(ids), " ".join("%s %d" % kv for kv in sorted(
+            feats.items()))))
+
+
+NUMBER = re.compile(r"(?<![\w.,-])\d[\d,]*(?:\.\d+)?%?(?![\w-])")
+NOT_COUNTS = re.compile(r"\A---\n.*?\n---\n|`[^`\n]*`|https?://\S+|\]\([^)]*\)|\b[A-Z]{1,3}-?\d[\w-]*|U\+[0-9A-F]+"
+                        r"|\b\d+\.\d+\.\d+\b|\b\d{4}-\d\d-\d\d\b|\nRelated:[^\n]*", re.S)
+
+
+def numbers(body: str):
+    return {x.rstrip(".,").replace(",", "") for x in NUMBER.findall(body)}
+
+
+def record_says(total, ordinary, out):
+    """The decision record's numbers held against the numbers printed here. Its two rows of measured properties
+    must be the rows computed. Every other number it states, of two digits or more or a share, must be a number
+    this run printed, or one of GIVEN; ids, dates, addresses and code are no counts."""
+    out += ["", "THE DECISION RECORD'S NUMBERS AGAINST THESE"]
+    bad = 0
+    body = RECORD.read_text() if RECORD.exists() else ""
+    for label, counts in (("All edits", total), ("Ordinary edits", ordinary)):
+        mine = [counts[c] for c in CLASSES] + [sum(counts.values())]
+        m = re.search(r"(?m)^\| %s[^|]*\|(.*)\|\s*$" % label, body)
+        said = [int(x.strip().replace(",", "")) for x in m.group(1).split("|")] if m else None
+        out.append("  %s: the record %s, computed %s%s" % (label, said, mine, "" if said == mine else "  DIFFERENT"))
+        bad += said != mine
+    printed = numbers("\n".join(out)) | {x.replace(",", "") for x in GIVEN}
+    stated = sorted(x for x in numbers(NOT_COUNTS.sub(" ", body)) if len(x.rstrip("%")) > 1)
+    missing = [x for x in stated if x not in printed]
+    out.append("  numbers the record states: %d; not printed by this run and not given: %d%s" % (
+        len(stated), len(missing), (": " + ", ".join(missing)) if missing else ""))
+    out += ["  given, computed by no script: %s (%s)" % kv for kv in GIVEN.items()]
+    return bad + len(missing)
+
+
+def main():
+    record = load()
+    out = []
+    rows = [(cid, eid, f, s, n) for cid, _, eid, _, f, s, n in edits(record)]
+    with multiprocessing.Pool() as pool:
+        total, ordinary = part_carry(record, rows, pool, out)
+        part_pairs(record, out)
+        planted, passed = plants.report(plants.run(rows + made_rows(record)))
+        out += ["", "PART 2 (every edit of part 1, and two made-up ones: a word that needs an escape, a unit moved)"]
+        out += planted[1:]
+        lost = part_two(record, pool, out)
+    part_both(record, out)
+    part_side(record, out)
+    part_tasks(record, out)
+    import md2gdoc
+    out += ["", "PART 5 - THE RULES THAT NEED NO CARRY, ON THE RECORDED COMMANDS OF RELEASE 0.1.0", ""]
+    for lines in (stage1.rule_read(record), stage1.rule_sides(record),
+                  stage1.rule_footer(record, md2gdoc.split_footer), stage1.rule_markers(record)):
+        out += lines
+    differ = record_says(total, ordinary, out)
+    (HERE / "results.txt").write_text("\n".join(out) + "\n")
+    print("\n".join(out))
+    if differ or passed or total["WRONG"] or lost:
+        sys.exit("FAILED: %d numbers of the record differ or are not printed, %d plants passed both or changed "
+                 "nothing, %d carries WRONG, %d pairs of edits not as said" % (differ, passed, total["WRONG"], lost))
+
+
+if __name__ == "__main__":
+    main()

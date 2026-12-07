@@ -211,7 +211,35 @@
   "runs_again":{},
   "no_two_runs_agreed":[]
  },
- "hand":"~1f2a5a",
+ "hand":{
+  "route":"hand",
+  "edits":[
+   {
+    "step":"H8",
+    "kind":"tick and untick a checkbox",
+    "do":["Click the checkbox of `Alpha task one`, so that it is ticked.","Click the checkbox of `Beta task two`, so that it is open."],
+    "at":"2026-12-07T17:05:27Z",
+    "layer":"raw",
+    "route":["files.update","hand edit"],
+    "recorder":"~eba8cb",
+    "md2gdoc":{"commit":"7d7c1637070638af19527ad69b1ebb5a0ccbb4c5","md2gdoc_py_differs_from_commit":false},
+    "before":{"export":"$367c6b","documents.get":"~b5d75f"},
+    "after":{"export":{"text":"Para before the block.\n\n- [x] Alpha task one  \n- [ ] Beta task two  \n- [ ] Gamma task three\n\nPara after the block.","odd":"~8bc3e2"},"documents.get":"~b5d75f"},
+    "landed":{"at":7,"before":[],"after":[]},
+    "elements_changed":{"before":[],"after":[]},
+    "export_changed":true,
+    "compared_with":null,
+    "hand_only":true,
+    "run":1,
+    "of_runs":1,
+    "what":"",
+    "note":"",
+    "hand_py_sha256":"2cb8e9710a46a8d90a8ab54e1586cc03aac851bca935808bc8fb74ce07d9da95",
+    "case":"TL-001"
+   }
+  ],
+  "note":"edits a person made in the Docs editor by tests/roundtrip/hand.py, each run once and dated; no test runs them again"
+ },
  "store":{
   "0044eb":"Para before the block.\n\n- [ ] CHANGED task one\n- [x] Beta task two\n- [ ] Gamma task three\n\nPara after the block.\n",
   "012d3c":{"documents.get":"$49dac3"},

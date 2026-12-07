@@ -824,3 +824,34 @@
 - Related: PT-066,PLR-20261206-01
 - Tags: #roundtrip
 
+### PLR-20261207-02 t_feedback [PD-005,PT-066,PT-063,PG-01] Chad: a YAML config file listing every option, and ticks support both ways with no whole replace by default
+
+- Date: 2026-12-07
+- Source: Chad
+- Summary: Chad, 2026-12-07, answering the Decide on how a box ticked in the file reaches the Doc: "i want to support a and b, with default to never be whole replace if another option is present", a being a whole replace of the Doc for that change and b the literal text [x] in the Doc. And: "Do we have a config file? if not, i want to create one as yaml file that list all options with default value, and non-default values commented out (so its trivial to change values from default to non-default by just editing comment)". There is none today: options are flags, two keys of the state file (footer, edits_only) and the profile folder. Session reading, not his words: the general rule is that where an option avoids a whole replace it is the default; the config file and both tick options go into the design PD-005 and the build of step 3, no task of their own.
+- Related: PT-066,PT-063,PG-01
+- Tags: #design
+
+### PLR-20261207-03 t_feedback [PT-066,PLR-20261207-02] Chad: the config file is one file for all synced files
+
+- Date: 2026-12-07
+- Source: Chad
+- Summary: Chad, 2026-12-07, to the question where the YAML config file lives: "Yes, one file for all your synced files (in ~/.config/md2gdoc/), with per-file settings staying in each FILE.gdoc.json." The alternative, a config file beside each markdown file, was not taken.
+- Related: PT-066,PLR-20261207-02
+- Tags: #design
+
+### PLR-20261207-04 t_qa [PLR-20261207-02,PT-066,PT-064,PT-063,PD-005,PG-01,PG-04,PLR-20261206-01] QA gate, PT-066 step 2, the design PD-005 and its simulation: seven passes, 58 and 55, 61, 66, 70, 74, 79
+
+- Date: 2026-12-07
+- Summary: Seven agents by the name qa-gate-reviewer as reviewer and judge on claude-fable-5-2, a fresh one each pass, the first two side by side: 145,773 and 123,901, then 212,954, 175,014, 182,370, 172,749 and 103,982 tokens; full tier (gate path chadkit/decisions/); gate read from the local copy of the shared file; session c3d4f8f9-85c7-43d8-ac75-9aa66b007e54. Scores 58 and 55, 61, 66, 70, 74, 79; the last says nothing blocks committing the record as proposed. Double-loop: every pass judged the mechanism right (each side compared only with its own last text) and broke the rules around it. Passes 1 to 3 each broke rules written in prose with a simulation of the attacker own: a join in the Doc deleting what only the file holds, a moved line coming back in Google form, a swallowed edit between write and read, two equal reads both wrong, relative link targets Google rewrites, 7.9 percent of ordinary Doc edits ending in a conflict. So the method changed, against the plan words "before any code": the author measures the design with a simulation kept in the tree over every recorded raw Doc edit, with a judge and planted faults; md2gdoc.py stays untouched. Pass 4: the judge shared the carry reader and compared bags, 4 of 13 plants passed. Pass 5: wrong was 2 not 0 (Google heading bold written into the file), the judge blind to quote depth, list type and info strings, and the write side rules with no measurement, so step 3 now opens with a write-side pilot recording. Pass 6: two changes in one sync overwrote the file info string on ten cases. Pass 7: wording faults only. Left named in the record: three form plants the judge misses on some edits; a resolved box mark lost on one half of a split in three two-change pairs; two stops that misfire; everything of the write side. The wording fixes after pass 7, the language rows by a documenter and the work file section were read by nobody but the session, which ran the simulation and the gate script after them. Chad decided on the way: ticks both ways by an option with no whole replace by default, one YAML config file (PLR-20261207-02, -03); and he stopped the hand edits after one, the procedure having cost him time. Not from this diff and still failing in scripts/gate-checks.sh: the shared-workflow copy check and two files of Chad.
+- Related: PT-066,PT-064,PT-063,PD-005,PG-01,PG-04,PLR-20261206-01
+- Tags: #qa-gate,#design
+
+### PLR-20261207-05 t_feedback [PD-005,PT-063,PT-066,PT-062] Chad: release 0.2.0 is Release A and Release B of PD-005 together
+
+- Date: 2026-12-07
+- Source: Chad
+- Summary: Asked on 2026-12-07 what release 0.2.0 is now that PD-005 builds in two parts, Chad answered "1b": 0.2.0 is both together, so it carries no whole replace (PT-063) and waits on the write-side pilot, the new reader and the re-recording of the tool layer. The option not taken: 0.2.0 as Release A alone with Release B as 0.3.0. Release A is still built and reviewed first, as PD-005 orders; it is not tagged on its own.
+- Related: PT-066,PT-062,PT-063,PD-005
+- Tags: #design
+

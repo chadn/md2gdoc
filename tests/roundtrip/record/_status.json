@@ -786,17 +786,29 @@
    "sections_compared":32,
    "places_moved":{},
    "not_compared":[]
+  },
+  {
+   "command":"hand.py run H8 --run 1 --case TL-001 --layer raw",
+   "recorder":8,
+   "cases":1,
+   "started":"2026-12-07T17:04:36Z",
+   "seconds":51,
+   "calls":{"files.create":1,"files.update":2,"files.export":7,"documents.get":2},
+   "tried_again":0,
+   "docs_created":1,
+   "hand":true,
+   "hand_py_sha256":"2cb8e9710a46a8d90a8ab54e1586cc03aac851bca935808bc8fb74ce07d9da95"
   }
  ],
  "docs":{
   "limit_per_case":3,
   "cases":557,
-  "ledger_of_step_1b":{"created":942,"by_record_folder":{"another folder (a smoke run)":47,"the repository's record":895}},
+  "ledger_of_step_1b":{"created":943,"by_record_folder":{"another folder (a smoke run)":47,"the repository's record":896}},
   "ledger_limit":990,
-  "this_recording":{"created":881,"per_case":1.58,"by_the_fresh_samples_beside_it":12},
+  "this_recording":{"created":882,"per_case":1.58,"by_the_fresh_samples_beside_it":12},
   "smoke_runs_before_it":0,
   "earlier_recordings":327,
-  "all_the_status_file_counts":1220
+  "all_the_status_file_counts":1221
  },
  "summary":{
   "cases":557,
@@ -2569,7 +2581,7 @@
   ],
   "no_two_runs_agreed":[],
   "tiers":{"CORE":257,"FULL":79,"IMPORT":221},
-  "hand_edits":0,
+  "hand_edits":1,
   "imports_google_refused":[],
   "inits_that_failed":[],
   "results_that_rest_on_an_unsettled_read":[],
@@ -2593,7 +2605,7 @@
     "version":8
    }
   ],
-  "size":{"files":560,"bytes":24045243,"bytes_per_case":43169}
+  "size":{"files":560,"bytes":24046431,"bytes_per_case":43171}
  },
  "events_sha256":{
   "CB-001":"0fc76ac9397670294757273d0f61f41506d66df45faccc3e57848a86529210ed",

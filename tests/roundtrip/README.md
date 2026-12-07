@@ -240,10 +240,12 @@ while `sync` runs, H30 characters by the keyboard and the picker. H2, H3, H4 and
 `Para after the block.`, so a second run of them fits a case that holds those in another kind of code: `--case
 CB-018` (a fence inside a list item, a native block) or `--case CB-007` (a four-space indented block).
 
-None is recorded yet: `hand` is empty in every case file. `dry` takes every run from its first line to a stored
+One is recorded, H8 on TL-001: `hand` is empty in every other case file.
+`dry` takes every run from its first line to a stored
 entry with the record's own answers in place of a Doc and a person, in a temporary folder; that shows the command
-runs, and nothing about what a hand edit does. The path that talks to Google and to a person has never run: the
-first live run of [hand.py](hand.py) is its first test.
+runs, and nothing about what a hand edit does. The path that talks to Google and to a person has run once, for H8
+on 2026-12-07: the entry was stored, and the packing after it prints nothing for some minutes and was stopped by
+hand, then finished with the `repack` command of [record.py](record.py). No other step has run live.
 
 ## Running the recorder
 
@@ -468,7 +470,7 @@ an HTTP 500 from it, which may be the 2; that is not verified.
   1c6304e8ac83 for [cases.py](cases.py), 54256cb9bb0a for [store.py](store.py); a test holds the three files in the
   tree to those.
 - 557 cases. By tier: CORE 257, FULL 79, IMPORT 221. Sections: raw 551, raw_create 6, tool 425, tool_footer 425,
-  tool_fresh 6. Hand edits: 0.
+  tool_fresh 6. Hand edits: 1.
 - Stored results that rest on a read that was not the settled one: none. The recorder runs such a scenario again; a
   test fails on one.
 - Sections not finished, so not in the record: 7: CB-379 raw (files.update: no answer after 7 tries), CB-379 tool
@@ -486,12 +488,12 @@ an HTTP 500 from it, which may be the 2; that is not verified.
   answer after 7 tries). The reason is the recorder's last word on it; what Google answered on each try is not in the
   record. Imports that finished with Google's refusal stored: none. Cases whose `init` ended with an error and is
   stored so: none.
-- 323266 calls to Google in 861 minutes of recorder runs; 63 of the recorder's own calls tried again.
-- Docs the runs listed in the status file say they created: 893: `run` 865, the fresh samples 12, `drift` 16. The
-  status file's `this_recording.created` is 881, the runs that are no fresh sample (a hand edit's Doc is among them
-  once one is stored), 1.58 a case of 557, the limit 3; 327 by the earlier recordings. The count kept for all of step
-  1b, outside the record, which also holds the smoke runs: 942 of 990; another folder (a smoke run): 47; the
-  repository's record: 895.
+- 323278 calls to Google in 861 minutes of recorder runs; 63 of the recorder's own calls tried again.
+- Docs the runs listed in the status file say they created: 894: `run` 865, the fresh samples 12, `drift` 16, the hand
+  edits 1. The status file's `this_recording.created` is 882, the runs that are no fresh sample (a hand edit's Doc is
+  among them once one is stored), 1.58 a case of 557, the limit 3; 327 by the earlier recordings. The count kept for
+  all of step 1b, outside the record, which also holds the smoke runs: 943 of 990; another folder (a smoke run): 47;
+  the repository's record: 896.
 - Events of this recording: error_in_command 5, rests_on_unsettled_read 14, run_differs 1, transient_read 19. By
   cause: Google's answer 39.
 - Events of earlier recordings, kept: 237. recorder 1 13, recorder 2 36, recorder 3 90, recorder 4 34, recorder 5 62,
@@ -571,7 +573,7 @@ an HTTP 500 from it, which may be the 2; that is not verified.
 - F66, an edit on both sides before one `sync`: exit 0: 22.
 - D70 `pull` alone after an edit: exit 0: 18.
 - F70 `push` alone after an edit: exit 0: 18.
-- 24045243 bytes in 560 files, 43169 a case.
+- 24046431 bytes in 560 files, 43171 a case.
 
 The recorded cases by feature and tier:
 
