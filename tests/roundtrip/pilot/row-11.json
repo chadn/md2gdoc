@@ -1,0 +1,229 @@
+{
+ "format":1,
+ "row":11,
+ "title":"text that needs an escape",
+ "pd005":{
+  "sent":"Text put in the Doc that needs an escape in the file: `*a*`, `_b_`, `[x]`, a backtick",
+  "on":"PA-001, EN-002",
+  "read":"Export",
+  "decides":"How the export escapes it, and that the carry writes it escaped"
+ },
+ "added":null,
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "PA-001 text that needs an escape":{
+   "case":"PA-001",
+   "input":{
+    "text":"Para before the block.\n\nAlpha line one\nbeta line two\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "input_from":"cases.py, PA-001",
+   "planned":[{"step":"inside a line","what":"$bb4b89","kind":"batch"},"$f7ac08"],
+   "runs":[
+    {"run":"A","_at":"2026-12-07T21:55:37Z","route":"files.create","before":"$e762d7","steps":"$dc0f8e"},
+    {"run":"B","_at":"2026-12-07T21:55:54Z","route":"files.create","before":"$e762d7","steps":"$dc0f8e"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "EN-002 text that needs an escape":{
+   "case":"EN-002",
+   "input":{
+    "text":"Para before the block.\n\nA line with alpha \\*star\\* \\_under\\_ \\# \\[x\\] \\\\ \\` end.\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "input_from":"cases.py, EN-002",
+   "planned":[{"step":"inside a line","what":"$80d7e5","kind":"batch"},"$f7ac08"],
+   "runs":[
+    {"run":"A","_at":"2026-12-07T21:56:09Z","route":"files.create","before":"$ac9c58","steps":"$6e9edb"},
+    {"run":"B","_at":"2026-12-07T21:56:23Z","route":"files.create","before":"$ac9c58","steps":"$6e9edb"}
+   ],
+   "agree":true,
+   "differences":[]
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "0211a0":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "0fa760":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":9,"textRun":{"content":"+ QQplus\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "1899ae":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":9,"textRun":{"content":"- QQdash\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "281919":"00000000000000000000000000000000000000000000",
+  "331260":"the requiredRevisionId of the documents.get before",
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5b9e6a":{"is_the_one_read_before_the_step":false,"is_the_one_in_the_reply":true},
+  "6d0b30":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":9,"textRun":{"content":"1. QQone\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "6e9edb":[
+   {
+    "step":"inside a line",
+    "what":"$80d7e5",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":72},"text":" QQ *a* _b_ [x] `c` QQ"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\nA line with alpha \\*star\\* \\_under\\_ \\# \\[x\\] \\\\ \\` end. QQ \\*a\\* \\_b\\_ \\[x\\] \\`c\\` QQ\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $706c4c $f01395 $0211a0]"}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {
+    "step":"at the start of a line",
+    "what":"$78b1d5",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":117},"text":"$e6581d"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\nA line with alpha \\*star\\* \\_under\\_ \\# \\[x\\] \\\\ \\` end. QQ \\*a\\* \\_b\\_ \\[x\\] \\`c\\` QQ\n\nPara after the block.  \n\\[x\\] QQbox  \n\\# QQhash  \n\\- QQdash  \n1\\. QQone  \n\\+ QQplus","odd":"$782dd5"},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $706c4c $f01395 $0211a0 $8ed682 $76b6cf $1899ae $6d0b30 $0fa760]"}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "706c4c":{
+   "startIndex":0,
+   "endIndex":70,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":70,"textRun":{"content":"A line with alpha *star* _under_ # [x] \\ ` end. QQ *a* _b_ [x] `c` QQ\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "73a9d8":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "76b6cf":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":9,"textRun":{"content":"# QQhash\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "782dd5":["trailing spaces on lines (count): 5 (2), 6 (2), 7 (2), 8 (2), 9 (2)","no newline at the end"],
+  "78b1d5":"five paragraphs of text put in at the end of the Doc: `[x] QQbox`, `# QQhash`, `- QQdash`, `1. QQone`, `+ QQplus`",
+  "80d7e5":"` QQ *a* _b_ [x] `c` QQ` put in as text right after `end.`",
+  "8ed682":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":10,"textRun":{"content":"[x] QQbox\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "a73eb5":{
+   "startIndex":0,
+   "endIndex":51,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":51,"textRun":{"content":"Alpha line one beta line two QQ *a* _b_ [x] `c` QQ\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "ac9c58":{
+   "export":{
+    "text":"Para before the block.\n\nA line with alpha \\*star\\* \\_under\\_ \\# \\[x\\] \\\\ \\` end.\n\nPara after the block.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":48,"paragraph":{"elements":[{"startIndex":0,"endIndex":48,"textRun":{"content":"A line with alpha *star* _under_ # [x] \\ ` end.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "bb4b89":"` QQ *a* _b_ [x] `c` QQ` put in as text right after `beta line two`",
+  "dc0f8e":[
+   {
+    "step":"inside a line",
+    "what":"$bb4b89",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":53},"text":" QQ *a* _b_ [x] `c` QQ"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\nAlpha line one beta line two QQ \\*a\\* \\_b\\_ \\[x\\] \\`c\\` QQ\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $a73eb5 $f01395 $0211a0]"}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {
+    "step":"at the start of a line",
+    "what":"$78b1d5",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":98},"text":"$e6581d"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\nAlpha line one beta line two QQ \\*a\\* \\_b\\_ \\[x\\] \\`c\\` QQ\n\nPara after the block.  \n\\[x\\] QQbox  \n\\# QQhash  \n\\- QQdash  \n1\\. QQone  \n\\+ QQplus","odd":"$782dd5"},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $a73eb5 $f01395 $0211a0 $8ed682 $76b6cf $1899ae $6d0b30 $0fa760]"}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "df36cd":{
+   "replies":[{}],
+   "writeControl":{"requiredRevisionId":"REVISION_ID"},
+   "documentId":"$281919",
+   "suggestionResponses":[{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "e6581d":"\n[x] QQbox\n# QQhash\n- QQdash\n1. QQone\n+ QQplus",
+  "e762d7":{
+   "export":{
+    "text":"Para before the block.\n\nAlpha line one beta line two\n\nPara after the block.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":29,"paragraph":{"elements":[{"startIndex":0,"endIndex":29,"textRun":{"content":"Alpha line one beta line two\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f7ac08":{"step":"at the start of a line","what":"$78b1d5","kind":"batch"}
+ }
+}

@@ -4,7 +4,7 @@ PART 1 - EVERY APPLIED DOC EDIT OF THE RAW LAYER WITH A CHANGED EXPORT, CARRIED 
 
 All edits
         clean unchanged conflict by design  WRONG  all
-  all    2229        54       40       145      0  2468
+  all    2230        54       39       145      0  2468
 
 Ordinary edits (D01-D09, D16-D20)
                       clean unchanged conflict by design  WRONG  all
@@ -50,7 +50,7 @@ By edit
   D31 the heading's paragraph made NORMAL_TEXT                         1         0        2         0      0  3
   D32 the prose paragraph made TITLE                                  22         0        0         0      0  22
   D34 the prose paragraph made a bullet                               22         0        0         0      0  22
-  D35 the bullet taken off a task item                                 8         0        1         0      0  9
+  D35 the bullet taken off a task item                                 9         0        0         0      0  9
   D36 a table row inserted below the cell's                            2         0        0         0      0  2
   D37 the cell's table row deleted                                     2         0        0         0      0  2
   D38 a table column inserted right of the cell's                      0         0        2         0      0  2
@@ -82,7 +82,7 @@ By feature
   image                     26         2        0         3      0  31
   line endings               4         0        0         0      0  4
   link                      83         2        4         4      0  93
-  list                     186         2        3         7      0  198
+  list                     187         2        2         7      0  198
   math                      32         2        0         3      0  37
   paragraph                 83         2        0         4      0  89
   strikethrough             33         2        0         3      0  38
@@ -109,105 +109,111 @@ Every conflict and stop by cause: count, of ordinary edits, cause, the first thr
      1    1  conflict: the carried file reads as 2 units where the change asks for 3 | CB-027 D09
      1    0  conflict: the carried file reads as 3 units where the change asks for 4 | CB-031 D23
      1    1  conflict: the Doc changed what kind of block the unit is | HT-001 D20
-     1    0  conflict: the carried file reads as 3 units where the change asks for 5 | LI-002 D35
      1    1  conflict: the carried file reads as 4 units where the change asks for 6 | LI-538 D05
      1    1  conflict: a changed unit does not read as the change asks: kind | TH-001 D20
 
 Unchanged, by edit: D06 2 (TB-001, TB-558); D12 6 (FM-001, HD-001, HD-002); D20 2 (AL-001, BQ-001); D42 22 (AL-001, BQ-001, CB-001); D43 22 (AL-001, BQ-001, CB-001)
-How the carries that passed were written: words 2244, unit 36, marks 3
+How the carries that passed were written: words 2245, unit 36, marks 3
   words: the changed tokens alone; marks: with the marks around them; unit: the unit's text whole
 changed units that were wrapped over lines: 76
-edits with a stopped stretch of units: 110
-stopped stretches, each written as one conflict: 133
+edits with a stopped stretch of units: 109
+stopped stretches, each written as one conflict: 132
 edits of more than one stretch: 23
-conflict blocks written: 133
-outside its markers the marked file is the carried file, line for line: 110
+conflict blocks written: 132
+outside its markers the marked file is the carried file, line for line: 109
 stopped edits whose Doc unit, as exported, holds the file's relative target in Google's spelling: 0
 edits stopped that carried another stretch: 0
 edits stopped whole (the Doc's body emptied): 75
-first way of writing stopped by the check: 42
+first way of writing stopped by the check: 41
 changed units that were wrapped over lines: 76; of those, the wrap kept: 73
-first way of writing stopped by the check: 42; of those, the judge calls the stopped file wrong: 42
+first way of writing stopped by the check: 41; of those, the judge calls the stopped file wrong: 41
 stopped edits whose Doc unit, as exported, holds the file's relative target in Google's spelling: 0; of those, still so between the markers: 0
 
 PAIRING THE FILE WITH ITS IMPORT'S EXPORT
   imports: 551
-  units of the files: 13516
+  units of the files: 13518
   paired, same words: 13448
-  units not paired by the same words: 68
+  units not paired by the same words: 70
   paired, near words: 24
   file unit unpaired, words: 16
-  export unit unpaired: 26
-  file unit unpaired, no words: 23
+  export unit unpaired: 27
+  file unit unpaired, no words: 25
   file unit unpaired, front matter: 2
   paired, moved: 3
-  export unit unpaired, 14 cases, by case prefix: CB 3 FM 2 FN 3 HT 4 TL 1 TX 1
+  export unit unpaired, 15 cases, by case prefix: CB 4 FM 2 FN 3 HT 4 TL 1 TX 1
   file unit unpaired, front matter, 2 cases, by case prefix: FM 2
-  file unit unpaired, no words, 15 cases, by case prefix: CB 2 HT 11 PA 1 TL 1
+  file unit unpaired, no words, 16 cases, by case prefix: CB 2 HT 11 LI 1 PA 1 TL 1
   file unit unpaired, words, 13 cases, by case prefix: CB 3 FN 3 HT 5 TX 2
   moved, 3 cases, by case prefix: FN 2 TX 1
   near words, 22 cases, by case prefix: CB 1 EM 1 EN 2 FN 3 HT 7 ST 2 TB 2 TX 4
 
-PART 2 (every edit of part 1, and two made-up ones: a word that needs an escape, a unit moved)
+PART 2 (every edit of part 1; two made-up ones, a word that needs an escape and a unit moved; and the 131 carries of part 6)
 PLANTS - FAULTS PUT INTO THE CARRY: CHANGED / STOPPED BY THE CHECK / JUDGED WRONG / PASSED BOTH
-                                                                   changed stopped  wrong passed
-  P01 a file-only part dropped (the first comment, title or tag)       136     134      2      0
-  P02 the change carried into the wrong one of repeated units           18       0     18      0
-  P03 code: a changed line written without the file's indent           182     155     27      0
-  P04 code: a changed line loses its own leading spaces                 75       0     75      0
-  P05 the Doc's target and styles written over the file's                7       0      6      0  and 1 allowed: EN-004 D03: the file's line holds `<b a=b a>`, an open bold tag as Google and the second reader read it, so the bold the plant writes is the bold the word already has
-  P06 a wrong target on changed words in a link                         53       2     51      0
-  P07 a changed wrapped unit unwrapped                                  67      24      0     43  allowed: the same reading, and only the changed unit's own lines differ: the design's third way of writing gives exactly this, one line per hard break; the price is counted as wraps lost
-  P08 a deletion swallowed                                             245       0    245      0
-  P09 an added unit swallowed                                          101       1    100      0
-  P10 new words put two tokens early in the unit                       272     235     37      0
-  P11 a change of kind swallowed (tick, level, bullet)                  87      10     77      0
-  P12 a style change swallowed                                         350       0    350      0
-  P13 the unit after the deleted one deleted in its place              243      33    210      0
-  P14 an added or moved unit always placed at the top of the file       96       3     93      0
-  P15 a changed word written twice                                     327     314     13      0
-  P16 every CR of the file dropped                                      13       0     13      0
-  P17 the final newline added or dropped                              2285       0   2285      0
-  X01 two or more new words written in rotated order                   223       0    223      0
-  X02 a changed linked word takes another target the file holds          5       0      5      0
-  X03 a changed paragraph put one quote deeper                         952       3    949      0
-  X04 a changed bullet item made an ordered item                       112      13     99      0
-  X05 a changed list item nested one deeper                            141     137      4      0
-  X07 a split cut one word late                                         10       0     10      0
-  X08 a join by a hard break written as a space                         36       0     36      0
-  X09 a style change put on the next word                              338       6    332      0
-  X13 new punctuation dropped                                          223       0    223      0
-  X14 new words written in lower case                                  604       0    604      0
-  X16 an added unit placed one unit late                                70       2     68      0
-  X19 code: a new line put one line late                               193       1    192      0
-  X20 one space doubled between two words somewhere in the file       2340    1725    615      0
-  X21 a changed code block takes another info string                   539     539      0      0
-  Y01 a changed heading written one level deeper                        23       0     23      0
-  Y02 new text written with no escape                                    1       1      0      0
-  Y03 a join written second unit first                                  45      11     34      0
-  Y04 a deleted unit takes the line after it too                         8       2      0      6  allowed: the line taken is an empty quote line `>` left between blocks: the same reading, no unit's line touched
-  Y05 a moved unit written from the Doc's lines, not the file's          1       1      0      0
-  Y06 an added task item written ticked                                 48       1     47      0
-  Y07 after the check: every bullet marker `-` rewritten `*`           398       0    323     75  NOT SEEN: a fault of form made after the check is not seen where the same run of lines holds a changed word, or where the Doc's own change is one of form (a split, a style, a level)
-  Y08 after the check: the first fence's info string changed           827       0    827      0
-  Y09 after the check: two boxes swap their states                      33       0     33      0
-  Y10 units paired at any share of words                                11      10      1      0
-  Y11 after the check: the first bold of the file removed              257       0    257      0
-  Y12 after the check: an ordered item's number set to 1                98       0     82     16  NOT SEEN: a fault of form made after the check is not seen where the same run of lines holds a changed word, or where the Doc's own change is one of form (a split, a style, a level)
-  Y13 the rules that stop are all skipped                               70      46     24      0
-  Y14 after the check: a setext heading rewritten ATX                   24       0     21      3  NOT SEEN: a fault of form made after the check is not seen where the same run of lines holds a changed word, or where the Doc's own change is one of form (a split, a style, a level)
-  plants: 45; passed both, not allowed: 0
-  passed both in a blind spot the table names, which is no proof and no pass: 94
+  the last two columns: the plant's first way of writing with the check left out, where its file is
+  not the true carry's first way's: judged wrong by the judge alone, or passed by it
+                                                                                   changed stopped  wrong passed  alone: passed
+  P01 a file-only part dropped (the first comment, title or tag)                       136     134      2      0      93     30
+  P02 the change carried into the wrong one of repeated units                           18       0     18      0      18      0
+  P03 code: a changed line written without the file's indent                           185     158     27      0     181      4
+  P04 code: a changed line loses its own leading spaces                                 75      71      4      0      75      0
+  P05 the Doc's target and styles written over the file's                                7       0      6      0       4      1  and 1 allowed: EN-004 D03: the file's line holds `<b a=b a>`, an open bold tag as Google and the second reader read it, so the bold the plant writes is the bold the word already has
+  P06 a wrong target on changed words in a link                                         55       2     53      0      34      0
+  P07 a changed wrapped unit unwrapped                                                  71      24      0     47      26     47  allowed: the same reading, and only the changed unit's own lines differ: the design's third way of writing gives exactly this, one line per hard break; the price is counted as wraps lost
+  P08 a deletion swallowed                                                             253       0    253      0     255      0
+  P09 an added unit swallowed                                                          118       1    117      0     118      0
+  P10 new words put two tokens early in the unit                                       289     288      1      0     290      1
+  P11 a change of kind swallowed (tick, level, bullet)                                 106      12     94      0      96      7
+  P12 a style change swallowed                                                         361       0    361      0     361      0
+  P13 the unit after the deleted one deleted in its place                              250      34    216      0     252      0
+  P14 an added or moved unit always placed at the top of the file                      113       7    106      0     108      0
+  P15 a changed word written twice                                                    1179    1165     14      0    1209      0
+  P16 every CR of the file dropped                                                      13       0     13      0       0      0
+  P17 the final newline added or dropped                                              2412       0   2412      0       0      0
+  X01 two or more new words written in rotated order                                   247     247      0      0     234     13
+  X02 a changed linked word takes another target the file holds                          5       0      5      0       2      0
+  X03 a changed paragraph put one quote deeper                                         981       3    978      0     975      0
+  X04 a changed bullet item made an ordered item                                       165      19    146      0     165      0
+  X05 a changed list item nested one deeper                                            194     175     19      0     194      0
+  X07 a split cut one word late                                                         13      11      2      0      15      0
+  Y15 a split inside a word cut at the word's end, as the pilot's chains found it        3       3      0      0       3      0
+  Y16 the tool's literal tick read as a person's words                                   4       4      0      0       0      0
+  Y17 a split whose first half keeps the space it was cut at                            10       0     10      0      12      0
+  Y18 a split inside a word cut one character late                                       3       3      0      0       3      0
+  X08 a join by a hard break written as a space                                         38       0     38      0      38      0
+  X09 a style change put on the next word                                              347       6    341      0     343      0
+  X13 new punctuation dropped                                                          240     240      0      0     240      0
+  X14 new words written in lower case                                                  646     631     15      0     642      0
+  X16 an added unit placed one unit late                                                83       2     81      0      83      0
+  X19 code: a new line put one line late                                               194     189      5      0     194      0
+  X20 one space doubled between two words somewhere in the file                       2471    1850    621      0    2397      0
+  X21 a changed code block takes another info string                                   551     551      0      0     541      0
+  Y01 a changed heading written one level deeper                                        25       0     25      0      25      0
+  Y02 new text written with no escape                                                   21       7      0     14       7     14  allowed: the same reading: `[x]` that opens no link, a person's words in a paragraph or behind a box, is text with or without its backslashes
+  Y03 a join written second unit first                                                  47      47      0      0      47      0
+  Y04 a deleted unit takes the line after it too                                        10       4      0      6       4      6  allowed: the line taken is an empty quote line `>` left between blocks: the same reading, no unit's line touched
+  Y05 a moved unit written from the Doc's lines, not the file's                          1       1      0      0       1      0
+  Y06 an added task item written ticked                                                 57       2     55      0      56      0
+  Y07 after the check: every bullet marker `-` rewritten `*`                           475       0    377     98       0      0  NOT SEEN: a fault of form made after the check is not seen where the same run of lines holds a changed word, or where the Doc's own change is one of form (a split, a style, a level)
+  Y08 after the check: the first fence's info string changed                           842       0    842      0       0      0
+  Y09 after the check: two boxes swap their states                                      77       0     77      0       0      0
+  Y10 units paired at any share of words                                                13      12      1      0       3      9
+  Y11 after the check: the first bold of the file removed                              257       0    257      0       0      0
+  Y12 after the check: an ordered item's number set to 1                                99       0     82     17       0      0  NOT SEEN: a fault of form made after the check is not seen where the same run of lines holds a changed word, or where the Doc's own change is one of form (a split, a style, a level)
+  Y13 the rules that stop are all skipped                                               74      48     26      0      37      2
+  Y14 after the check: a setext heading rewritten ATX                                   24       0     21      3       0      0  NOT SEEN: a fault of form made after the check is not seen where the same run of lines holds a changed word, or where the Doc's own change is one of form (a split, a style, a level)
+  plants: 49; passed both, not allowed: 0
+  with the check left out, the judge alone: 9344 files judged wrong, 67 passed, which is how much of the proof rests on the check and not on the judge
+  passed both in a blind spot the table names, which is no proof and no pass: 118
   plants that changed nothing: 0
 
 PART 3 - TWO RECORDED EDITS OF ONE CASE TOGETHER (the second export is put together by lines)
   two syncs: the file and the last export are what the first sync left; both edits ordinary and clean
   one sync: both changes are in the new export at once
-  one sync, a stopped change and a clean one: apart: 172
-  one sync, a stopped change and a clean one: apart, and the clean one is carried: 172
+  one sync, a stopped change and a clean one: apart: 171
+  one sync, a stopped change and a clean one: apart, and the clean one is carried: 171
   one sync, a stopped change and a clean one: carried whole, and not judged wrong: 8
-  one sync, a stopped change and a clean one: pairs: 514
-  one sync, a stopped change and a clean one: side by side, one stretch, stopped together: 334
+  one sync, a stopped change and a clean one: pairs: 508
+  one sync, a stopped change and a clean one: side by side, one stretch, stopped together: 329
   one sync, two changes: by design: 1
   one sync, two changes: clean: 2868
   one sync, two changes: conflict: 52
@@ -251,6 +257,7 @@ MADE-UP TASK-LIST EDITS (synthetic; the Doc's side from the one recorded hand ed
       file after:  - [x] Beta task two / - [ ] Gamma task three / - [-] Alpha task one
 
 PART 5 - THE RULES THAT NEED NO CARRY, ON THE RECORDED COMMANDS OF RELEASE 0.1.0
+  (md2gdoc.py is read from the tag v0.1.0 for parts 4 and 5, never from the working tree)
 
 settled pairs of an export and its documents.get: 12349 accepted, 0 rejected
 one-off reads, each against the Docs of its own layer and scenario: 115 rejected
@@ -275,11 +282,161 @@ footer not found: 0:
 with body under it: CB-001 D40, CB-001 D41, CB-001 D81, CB-015 init, CB-015 sync_again, CB-018 D81, CB-018 F63, CB-275 init
 files whose first sync after init is refused for marker lines that are their own text: 2: CB-511, TX-565
 
+PART 6 - THE WRITE-SIDE PILOT'S EXPORTS, WHICH ARE REAL, AS THE DOC'S SIDE (tests/roundtrip/pilot/)
+  measurements: 52, each on two Docs; Docs created: 104; run A of each is read here
+  the revision id a batchUpdate's reply gives, against the documents.get read after it, both runs:
+    applied batches: batch: 234
+    applied batches: overtaken: 4
+    batches sent with a stale requiredRevisionId and refused with HTTP 400: 4
+    of those, the next documents.get holds the reply's revision id: batch: 234
+    of those, the next documents.get holds the reply's revision id: overtaken: 0
+    of those, the revision id is the one read before: 24
+    waits with nothing written: 24
+
+Row 7, real chains of edits on one unit: D17, D03, D06 (the split falls inside a word), D01
+  one sync after each edit: clean 38
+  carries: 38; not clean: 0
+  one sync that meets the first two, three or four edits together: clean 36, conflict 2
+  carries: 38; not clean: 2: TB-001 chain D06: conflict (a changed unit does not read as the change asks: tokens); TB-001 chain D01: conflict (a changed unit does not read as the change asks: tokens)
+
+Every other write of the pilot, read as an edit made in the Doc and carried into the case's file,
+one sync after each write (a chain ends at its first carry that is not clean):
+  row   clean unchanged conflict by design  WRONG  not run
+  1         8         0        0         0      0  0
+  2         8         0        0         0      0  0
+  3        12         0        0         0      0  0
+  4         0         0        0         2      0  2
+  5         0         0        0         2      0  0
+  6        15         0        0         0      0  0
+  8         6         0        0         0      0  0
+  9         6         0        0         0      0  0
+  10        3         0        1         0      0  1
+  11        4         0        0         0      0  0
+  12        8         0        0         0      0  0
+  13        1         0        0         0      0  0
+  14        4         0        0         0      0  0
+  not clean, each one:
+    row 4 PA-001 footnote createFootnote: by design (a footnote made in the Doc)
+    row 4 FN-001 footnote createFootnote: by design (a footnote made in the Doc)
+    row 5 PA-001 image insertInlineImage: by design (an image added in the Doc)
+    row 5 IM-001 image insertInlineImage: by design (an image added in the Doc)
+    row 10 FN-001 paragraph moved move: conflict (units deleted and units added side by side: which became which is not sure)
+
+The literal form of a tick on its way back: the file, the Doc's last export and its new one.
+`\[x\]` behind a box is the tool's literal only where the file holds that line in that state; each case
+states the outcome it must have, and the run fails on another.
+  pairing of the file with the export that holds a literal tick, units not paired by the same words: 0 of 5 (TL-001), 0 of 5 (one-word items)
+  the file's tick is in the Doc as the literal form; that text is deleted in the Doc (row 1, untick): clean
+      the Doc before:  - [ ] \[x\] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      the Doc after:   - [ ] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      file before:     - [x] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      file after:      - [ ] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+  the same on a list of one-word items (row 1): clean
+      the Doc before:  - [ ] \[x\] Alpha / - [x] Beta / - [ ] Gamma
+      the Doc after:   - [ ] Alpha / - [x] Beta / - [ ] Gamma
+      file before:     - [x] Alpha / - [x] Beta / - [ ] Gamma
+      file after:      - [ ] Alpha / - [x] Beta / - [ ] Gamma
+  the literal form in the Doc; the Doc then holds a real tick and no text (row 6, tick by a whole replace): unchanged
+      the Doc before:  - [ ] \[x\] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      the Doc after:   - [x] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      file before:     - [x] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      file after:      - [x] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+  the literal form in the Doc; a word of that item changed in the Doc (made up from row 1's export): clean
+      the Doc before:  - [ ] \[x\] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      the Doc after:   - [ ] \[x\] Alpha CHANGED one / - [x] Beta task two / - [ ] Gamma task three
+      file before:     - [x] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      file after:      - [x] Alpha CHANGED one / - [x] Beta task two / - [ ] Gamma task three
+  the literal form in the Doc; a word of the item after it changed (made up from row 1's export): clean
+      the Doc before:  - [ ] \[x\] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      the Doc after:   - [ ] \[x\] Alpha task one / - [x] Beta CHANGED two / - [ ] Gamma task three
+      file before:     - [x] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      file after:      - [x] Alpha task one / - [x] Beta CHANGED two / - [ ] Gamma task three
+  the literal form in the Doc; a person ticks the real box and the text stays (made up from row 1's export; hole W1): unchanged
+      the Doc before:  - [ ] \[x\] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      the Doc after:   - [x] \[x\] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      file before:     - [x] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      file after:      - [x] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      the tool's text to take out of the Doc: - [x] \[x\] Alpha task one
+  a real tick and the tool's text both in the Doc; a person unticks the box (made up; hole W1): clean
+      the Doc before:  - [x] \[x\] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      the Doc after:   - [ ] \[x\] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      file before:     - [x] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      file after:      - [ ] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      the tool's text to take out of the Doc: - [ ] \[x\] Alpha task one
+  `[-] ` as text in the Doc for the file's `[-]`; that text is deleted in the Doc (row 6's two exports, turned): clean
+      the Doc before:  - [ ] Alpha task one / - [x] Beta task two / - [ ] \[-\] Gamma task three
+      the Doc after:   - [ ] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      file before:     - [ ] Alpha task one / - [x] Beta task two / - [-] Gamma task three
+      file after:      - [ ] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+  `[-] ` as text in the Doc for the file's `[-]`; a word of the item before it changed (made up from row 6's export): clean
+      the Doc before:  - [ ] Alpha task one / - [x] Beta task two / - [ ] \[-\] Gamma task three
+      the Doc after:   - [ ] Alpha task one / - [x] Beta CHANGED two / - [ ] \[-\] Gamma task three
+      file before:     - [ ] Alpha task one / - [x] Beta task two / - [-] Gamma task three
+      file after:      - [ ] Alpha task one / - [x] Beta CHANGED two / - [-] Gamma task three
+  a person's own words: the Doc gains `[x] ` in an open box's item and the file's box is open, so it is text (row 1, tick): clean
+      the Doc before:  - [ ] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      the Doc after:   - [ ] \[x\] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      file before:     - [ ] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      file after:      - [ ] \[x\] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+  a person's own words: the Doc gains `[-] ` the same way (row 6, resolve): clean
+      the Doc before:  - [ ] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      the Doc after:   - [ ] Alpha task one / - [x] Beta task two / - [ ] \[-\] Gamma task three
+      file before:     - [ ] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      file after:      - [ ] Alpha task one / - [x] Beta task two / - [ ] \[-\] Gamma task three
+  a person's own words: the file itself holds `[x] ` as text in an open box; the Doc deletes it (the attack's case B2, row 1's exports): clean
+      the Doc before:  - [ ] \[x\] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      the Doc after:   - [ ] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      file before:     - [ ] [x] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      file after:      - [ ] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+  a person's own words: the same file; a word of that item changed in the Doc (made up): clean
+      the Doc before:  - [ ] \[x\] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      the Doc after:   - [ ] \[x\] Alpha CHANGED one / - [x] Beta task two / - [ ] Gamma task three
+      file before:     - [ ] [x] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      file after:      - [ ] [x] Alpha CHANGED one / - [x] Beta task two / - [ ] Gamma task three
+
+A literal code block on its way back (made up from row 9's export: an empty line put before the literal's lines, as two newlines give; the file holds the block as a fence)
+  a word changed beside it: clean
+  a word changed inside it: conflict (the Doc's changed unit has no unit of the file paired with it)
+      | Para before the block.
+      | 
+      | <<<<<<< api-edited
+      | ```python
+      | qq = 1
+      | qq_two = 2
+      | ```
+      | =======
+      | \`\`\`python  
+      | qq = 9  
+      | qq\_two = 2  
+      | \`\`\`
+      | >>>>>>> hand-edited: the Doc's changed unit has no unit of the file paired with it
+      | 
+      | Alpha line one
+      | beta line two
+      | 
+      | Para after the block.
+      | 
+  its lines deleted in the Doc: conflict (the Doc's deleted unit has no unit of the file paired with it)
+      | Para before the block.
+      | 
+      | <<<<<<< api-edited
+      | ```python
+      | qq = 1
+      | qq_two = 2
+      | ```
+      | =======
+      | >>>>>>> hand-edited: the Doc's deleted unit has no unit of the file paired with it
+      | 
+      | Alpha line one
+      | beta line two
+      | 
+      | Para after the block.
+      | 
+
 THE DECISION RECORD'S NUMBERS AGAINST THESE
-  All edits: the record [2229, 54, 40, 145, 0, 2468], computed [2229, 54, 40, 145, 0, 2468]
+  All edits: the record [2230, 54, 39, 145, 0, 2468], computed [2230, 54, 39, 145, 0, 2468]
   Ordinary edits: the record [1505, 4, 26, 15, 0, 1550], computed [1505, 4, 26, 15, 0, 1550]
-  numbers the record states: 56; not printed by this run and not given: 0
+  numbers the record states: 65; not printed by this run and not given: 0
   given, computed by no script: 0.6 (the share of words for a near pair, carry.py's NEAR)
   given, computed by no script: 850 (the Docs allowed for step 3)
   given, computed by no script: 10,000 (the paragraph count warned at init, a guess)
-  given, computed by no script: 84 (the Docs of the write-side pilot, counted in the decision record's own table)

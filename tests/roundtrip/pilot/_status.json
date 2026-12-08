@@ -1,0 +1,24 @@
+{
+ "format": 1,
+ "docs_created": 104,
+ "docs_limit": 120,
+ "docs_by_row": {
+  "1": 8,
+  "2": 8,
+  "3": 16,
+  "4": 4,
+  "5": 4,
+  "6": 8,
+  "7": 20,
+  "8": 4,
+  "9": 4,
+  "10": 8,
+  "11": 4,
+  "12": 8,
+  "13": 4,
+  "14": 4
+ },
+ "docs_not_trashed_by_this_script": 0,
+ "docs_left_by_name_at_the_end": [],
+ "ended": "2026-12-07T22:04:43Z"
+}

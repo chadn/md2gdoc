@@ -21,6 +21,9 @@ import re
 from reader import BREAK, file_only, units
 
 LEAD = re.compile(r"^([ \t>]*)((?:[-*+]|\d+[.)])[ \t]+)?(\[[ xX-]\][ \t]+)?(#{1,6}[ \t]+)?")
+SPELLED = re.compile(r"(\[)[ xX-](\][ \t]+)\\\[[xX-]\\\][ \t]*")  # a box and a state as text behind it: a literal tick
+STATES = {"x": "ticked", "-": "resolved"}
+LETTER = {"ticked": "x", "resolved": "-", "open": " "}
 PIECE = re.compile(r"[ \t]*\\?\n[ \t>]*|[ \t]+|[^\W_]+|[\W_]")
 UNDERLINE = re.compile(r"[ >\t]*(=+|-+)[ \t]*")
 NEAR = 0.6  # the share of words two units must have in common to be paired when their texts differ
@@ -245,6 +248,81 @@ def kind_after(f, s, n):
     return n["kind"][:3] + tuple(f["kind"][k] + n["kind"][k] - s["kind"][k] for k in (3, 4))
 
 
+def marks(lead) -> str:
+    """The marker, box and hashes of a line's opening."""
+    return "".join(lead.group(k) or "" for k in (2, 3, 4))
+
+
+def _spelled(u, state):
+    """A unit of an export that shows a box's state as text, read as the tool's literal: a box in `state`, the
+    text no word of it, and its first line the line the file would hold."""
+    tk, n, k = u["tokens"], 0, 0
+    while k < len(tk) and n < 3:
+        n += len(tk[k][0])
+        k += 1
+    while k < len(tk) and tk[k][0] == " ":
+        k += 1
+    first = SPELLED.sub(lambda m: m.group(1) + LETTER[state] + m.group(2), u["src"][0], count=1)
+    v = dict(u, kind=u["kind"][:2] + (state,) + u["kind"][3:], tokens=tk[k:], src=[first] + u["src"][1:],
+             stale=u["kind"][2] == "ticked" or STATES[u["said"]] != state)
+    v["text"] = "".join(x[0] for x in v["tokens"])
+    v["key"] = (v["kind"], tuple(v["tokens"]), v.get("info"))
+    return v
+
+
+def resolve(F, S, N):
+    """Whose words `\\[x\\]` and `\\[-\\]` behind a box are. Nothing in the Doc tells the tool's literal form
+    from a person's own text, so the Doc is not read alone: in the last export it is the tool's literal only
+    where the file holds a task line with the same words in that state, and holds no unit with the text itself.
+    The new export's unit that such a unit became is then read by what changed since: the box and the text are two
+    signs of one state, and the sign that changed wins; where neither changed the state is the same. Anywhere else
+    the characters are words, a person's, and are carried as words."""
+    held, plain = collections.defaultdict(set), {loose(u) for u in F}
+    for u in F:
+        if u["kind"][0] == "item" and u["kind"][2]:
+            held[loose(u)].add(u["kind"][2])
+    lit = {}
+    for i, u in enumerate(S):
+        if u.get("said") and loose(u) not in plain:
+            state = "ticked" if u["kind"][2] == "ticked" else STATES[u["said"]]
+            if state in held.get(loose(_spelled(u, state)), ()):
+                lit[i] = state
+    if not lit:
+        return S, N
+    to = {}
+    for tag, i1, i2, j1, j2 in matcher([u["key"] for u in S], [u["key"] for u in N]).get_opcodes():
+        if tag == "equal":
+            to.update({i1 + k: j1 + k for k in range(i2 - i1)})
+    to.update({i: j for step, i, j in align(S, N) if step == "change"})
+    free = [j for j in range(len(N)) if j not in to.values()]
+    for i in lit:  # a unit written again elsewhere, the same in every word
+        j = next((j for j in free if N[j]["key"] == S[i]["key"]), None) if i not in to else None
+        if j is not None:
+            to[i] = j
+            free.remove(j)
+    S, N = list(S), list(N)
+    for i, state in lit.items():
+        s, n = S[i], N[to[i]] if i in to else None
+        S[i] = _spelled(s, state)
+        if n is None or not n.get("said") or n["kind"][:1] != ("item",):
+            continue
+        if n["kind"][2] != s["kind"][2]:  # the box was ticked or unticked: the box says the state
+            state = n["kind"][2]
+        elif n["said"] != s["said"]:  # the text was changed: the text says it
+            state = STATES[n["said"]]
+        N[to[i]] = _spelled(n, state)
+    return S, N
+
+
+def stale(file_text: str, last: str, new: str):
+    """The task lines of the new export, as exported, whose text for a state is the tool's and no longer says
+    what the box is, or says it beside a real tick: the tool takes that text out of the Doc, the one write it
+    makes with no change in the file."""
+    S, N = resolve(units(file_text)[0], units(last)[0], units(new)[0])
+    plain = units(new)[0]
+    return [plain[j]["src"][0] for j, u in enumerate(N) if u.get("stale")]
+
+
 def lead_after(f, s, n):
     """The opening of the unit's first line: the file's own, or the Doc's new one where the Doc changed the unit's
     kind. The Doc's new quote marks and indent are taken only where the file's were the Doc's before."""
@@ -252,7 +330,7 @@ def lead_after(f, s, n):
     if s["kind"] == n["kind"]:
         return fl.group(0)
     pre = nl.group(1) if sl.group(1) == fl.group(1) or s["kind"][0] != n["kind"][0] else fl.group(1)
-    return pre + "".join(nl.group(k) or "" for k in (2, 3, 4))
+    return pre + marks(nl)
 
 
 def code_parts(u):
@@ -305,11 +383,15 @@ def change_code(f, s, n):
 
 
 ESCAPE = re.compile(r"([\\`*_\[\]<>~&])")
+# What opens a block at the start of a line, where ESCAPE has not met it: a heading, a list item, a rule or an
+# underline. The export writes each behind a backslash (the pilot's row 11), and so does the carry.
+OPENS = re.compile(r"(?:#{1,6}|[-+]|\d{1,9}(?=[.)]))(?=[.)]?(?:[ \t]|$))|(?:[-=][ \t]*)+$")
 MARKS = (("strong", "**"), ("em", "*"), ("s", "~~"))
 
 
-def written(tokens, ambient, pre: str, row: bool = False) -> str:
-    """Markdown for a run of tokens, inside text that already has the styles and target `ambient`."""
+def written(tokens, ambient, pre: str, row: bool = False, first: bool = False) -> str:
+    """Markdown for a run of tokens, inside text that already has the styles and target `ambient`. `first` says
+    the run opens its unit's text, so its first line too is held against what opens a block."""
     have, link = ambient
     out, k = [], 0
     while k < len(tokens):
@@ -347,7 +429,13 @@ def written(tokens, ambient, pre: str, row: bool = False) -> str:
             body = "[" + body + "](" + target + ")"
         out.append(body)
         k = end
-    return "".join(out)
+    lines = "".join(out).split("\n")
+    for k, line in enumerate(lines):
+        m = OPENS.match(line, len(pre) if k else 0) if (k or first) and not row else None
+        if m:  # `1.` takes the backslash before its dot, as the export writes it
+            at = m.end() if line[m.start()].isdigit() else m.start()
+            lines[k] = line[:at] + "\\" + line[at:]
+    return "\n".join(lines)
 
 
 def body_of(u):
@@ -377,7 +465,7 @@ def change_unit(f, s, n, mode: str):
     if mode == "unit":
         if row:
             raise Conflict("the change cannot be written in the file's lines")
-        lines = (lead + written(tokens, (frozenset(), None), pre)).split("\n")
+        lines = (lead + written(tokens, (frozenset(), None), pre, first=True)).split("\n")
     else:
         text, fm = source_map(f, start)
         ft, wide = f["tokens"], mode == "marks"
@@ -416,34 +504,40 @@ def _edge(where, a: int, b: int, end: int, wide: bool, text: str, start: int) ->
 
 
 def split_unit(f, s, a, b):
-    """The file's unit cut in two where the Doc cut its own."""
+    """The file's unit cut in two where the Doc cut its own: after as many of the unit's characters as the Doc's
+    first half holds, which may be inside a word. Each half must then hold, word for word, the words of the Doc's
+    half: a cut that does not give them is no cut."""
     to_f = {}
     for i, j, k in matcher(texts(s["tokens"]), texts(f["tokens"])).get_matching_blocks():
         to_f.update({i + d: j + d for d in range(k)})
-    count, at = len(bare(a["tokens"])), None
+    count, at, inside = len(chars([a])), None, 0
     for i, t in enumerate(s["tokens"]):
         if t[0] in (" ", BREAK):
             continue
-        if count == 0:
-            at = to_f.get(i)
+        if count < len(t[0]):
+            at, inside = to_f.get(i), count
             break
-        count -= 1
+        count -= len(t[0])
     text, fm = source_map(f, body_start(f))
-    if at is None or fm[at] is None or f["kind"][0] in ("code", "row", "html"):
+    if at is None or fm[at] is None or f["kind"][0] in ("code", "row", "html") or \
+            (inside and fm[at][1] - fm[at][0] != len(f["tokens"][at][0])):
         raise Conflict("the place of the change is not found in the file's lines")
-    cut = fm[at][0]
+    cut = fm[at][0] + inside
     pre, nl = LEAD.match(f["src"][0]).group(1), LEAD.match(b["src"][0])
-    lead = (nl.group(1) if LEAD.match(s["src"][0]).group(1) == pre else pre) + \
-        "".join(nl.group(k) or "" for k in (2, 3, 4))
+    lead = (nl.group(1) if LEAD.match(s["src"][0]).group(1) == pre else pre) + marks(nl)
     if s["kind"] == b["kind"]:
         lead = LEAD.match(f["src"][0]).group(0)
     one = text[:cut].rstrip(" \t\\").rstrip("\n").rstrip().split("\n")
     two = (lead + text[cut:]).split("\n")
-    first = [t for t in f["tokens"][:at]]
+    word = f["tokens"][at]
+    first = f["tokens"][:at] + ([(word[0][:inside],) + word[1:]] if inside else [])
+    second = ([(word[0][inside:],) + word[1:]] if inside else [word]) + f["tokens"][at + 1:]
     while first and first[-1][0] in (" ", BREAK):
         first.pop()
+    if bare(first) != bare(a["tokens"]) or bare(second) != bare(b["tokens"]):
+        raise Conflict("the place of the change is not found in the file's lines")
     return [(one, {"kind": kind_after(f, s, a), "tokens": first}),
-            (two, {"kind": kind_after(f, s, b), "tokens": f["tokens"][at:]})]
+            (two, {"kind": kind_after(f, s, b), "tokens": second})]
 
 
 def join_units(f1, f2, s1, s2, n):
@@ -472,10 +566,11 @@ def new_unit(n, beside):
     bold over a heading, stays out of the file; behind the export's own opening, or the marker of the file's
     item beside it. A code block and a table row are the export's own lines."""
     lines = [x.rstrip() if n["kind"][0] == "item" else x for x in n["src"]]
-    if n["kind"][0] in ("para", "heading", "item"):
+    if n["kind"][0] in ("para", "heading", "item") and n["tokens"]:
         lead = LEAD.match(lines[0])
         try:
-            lines = (lead.group(0) + written(n["tokens"], (frozenset(), None), lead.group(1))).split("\n")
+            lines = (lead.group(1) + marks(lead) + written(n["tokens"], (frozenset(), None), lead.group(1),
+                                                           first=True)).split("\n")
         except Conflict:
             pass
     if beside is not None and n["kind"][0] == beside["kind"][0] == "item" and n["kind"][1:] == beside["kind"][1:]:
@@ -492,6 +587,7 @@ def carry(file_text: str, last: str, new: str, mode: str, only=None, why=None):
     F, flines = units(file_text)
     S, _ = units(last)
     N, _ = units(new)
+    S, N = resolve(F, S, N)
     if chars(S) and not chars(N):
         raise Conflict("the Doc's body is empty", design=True)
     pairs, moved = pair(F, S)
@@ -536,13 +632,18 @@ def carry(file_text: str, last: str, new: str, mode: str, only=None, why=None):
     if only is not None:
         only = {k for k in only if k not in halves or set(halves[k]) <= set(only)}
 
+    def held(want, fi, i, j):
+        """Where the file's unit had the words of the Doc's old unit, what is written must have the words of the
+        Doc's new unit: said from the Doc's export, whatever the carry worked out for itself."""
+        return dict(want, words=loose(N[j])) if loose(F[fi]) == loose(S[i]) else want
+
     def do(at, step, i, j):
         if at not in halves:  # a unit that only moved gained nothing
             stop_by_rule(F, S, N, pairs, front, step, i, j)
         if step == "change":
             fi = of(i, "changed")
             lines, want = change_unit(F[fi], S[i], N[j], mode)
-            put[fi] = [(lines, want)]
+            put[fi] = [(lines, held(want, fi, i, j))]
             if S[i].get("info") != N[j].get("info"):
                 info.add(fi)
             if S[i]["kind"][2] != N[j]["kind"][2]:
@@ -560,12 +661,16 @@ def carry(file_text: str, last: str, new: str, mode: str, only=None, why=None):
                 two = split_unit(F[fi], S[i], N[j], N[j + 1]) if mode != "unit" else None
             except Conflict:
                 two = None
-            put[fi] = two or [_whole(F[fi], S[i], N[j + k]) for k in (0, 1)]
+            two = two or [_whole(F[fi], S[i], N[j + k]) for k in (0, 1)]
+            put[fi] = [(lines, held(want, fi, i, j + k)) for k, (lines, want) in enumerate(two)]
         elif step == "join":
             f1, f2 = of(i, "joined", True), of(i + 1, "joined", True)
             if f2 != f1 + 1:
                 raise Conflict("the Doc joined two units that are apart in the file")
-            put[f1], put[f2] = [join_units(F[f1], F[f2], S[i], S[i + 1], N[j])], []
+            lines, want = join_units(F[f1], F[f2], S[i], S[i + 1], N[j])
+            if loose(F[f2]) == loose(S[i + 1]):
+                want = held(want, f1, i, j)
+            put[f1], put[f2] = [(lines, want)], []
             skip.add(f2)
         else:
             k = j_anchor = None
@@ -613,9 +718,10 @@ def _whole(f, s, n):
     if {f["kind"][0], n["kind"][0]} & {"code", "row", "html", "rule", "front"}:
         raise Conflict("the Doc changed what kind of block the unit is")
     pre = LEAD.match(f["src"][0]).group(1)
-    lead = pre + "".join(LEAD.match(n["src"][0]).group(k) or "" for k in (2, 3, 4))
+    lead = pre + marks(LEAD.match(n["src"][0]))
     kind = n["kind"] if s["kind"][0] != n["kind"][0] else n["kind"][:3] + f["kind"][3:]
-    return (lead + written(n["tokens"], (frozenset(), None), pre)).split("\n"), {"kind": kind, "tokens": n["tokens"]}
+    return (lead + written(n["tokens"], (frozenset(), None), pre, first=True)).split("\n"), \
+        {"kind": kind, "tokens": n["tokens"]}
 
 
 def _images(us) -> int:
@@ -628,12 +734,14 @@ def _tight(a, b) -> bool:
 
 def _write(F, flines, put, after, skip, front):
     """The file's lines again, each unit as it was or as changed, and the list of what each unit must now be.
-    Lines that are in no unit stay where they are. A new block has an empty line on each side, except a list item
-    or a table row beside one of its own kind; a deleted block takes one of its two empty lines with it."""
+    Lines that are in no unit stay where they are. A new block, and a unit that became another type of block, has
+    an empty line on each side, except a list item or a table row beside one of its own kind; a deleted block
+    takes one of its two empty lines with it."""
     out, want, pos = [], [], 0
     origin = []  # for each unit written, the file's unit it is, where it is one
     last = None  # the kind of the unit written last
     first = 1 if front else 0
+    kinds = {tuple(u["src"]): u["kind"] for u in F}
 
     def add(lines, kind, expected):
         nonlocal last
@@ -664,7 +772,10 @@ def _write(F, flines, put, after, skip, front):
             for k, (lines, expected) in enumerate(put[fi]):
                 if k:
                     add(lines, expected["kind"], expected)
-                else:
+                else:  # a unit that became another type of block is set off by an empty line, as a new one is
+                    if expected["kind"][0] != u["kind"][0] and out and out[-1] != "" and \
+                            not _tight(last, expected["kind"]) and (last is not None or out[-1].strip()):
+                        out.append("")
                     out.extend(lines)
                     want.append(expected)
                     origin.append(fi)
@@ -672,9 +783,10 @@ def _write(F, flines, put, after, skip, front):
         else:
             if pos < len(flines) and flines[pos] == "" and (not out or out[-1] == ""):
                 pos += 1
-        for lines, n in after.get(fi, []):
-            add(lines, n["kind"] if isinstance(n, dict) else None, n)
-        if after.get(fi) and pos < len(flines) and flines[pos] != "":
+        for lines, n in after.get(fi, []):  # a moved unit is the file's own lines, and of the kind it was
+            add(lines, n["kind"] if isinstance(n, dict) else kinds.get(tuple(n)), n)
+        turned = bool(put.get(fi)) and put[fi][-1][1]["kind"][0] != u["kind"][0]
+        if (after.get(fi) or turned) and pos < len(flines) and flines[pos] != "":
             nxt = F[fi + 1]["kind"] if fi + 1 < len(F) and F[fi + 1]["map"][0] == pos else None
             if not _tight(last, nxt):
                 out.append("")
@@ -693,7 +805,9 @@ def same_reading(a, b) -> bool:
 def check(file_text: str, carried: str, want, state):
     """The check on the carried file, read again. It names what failed, or returns nothing.
     1. The file's units are, one for one and in order, what they were or what the change asks for: a unit the Doc
-       did not change has the lines it had, a changed or new unit has the reading the change asks for.
+       did not change has the lines it had, a changed or new unit has the reading the change asks for; and a
+       unit that had the words of the Doc's old unit has the words of the Doc's new one, which is asked of the
+       Doc's export and not of what the carry worked out.
     2. No file-only part is lost, except with a unit the Doc deleted whole, whose words are gone from the Doc
        and in whose stretch the Doc added no unit; an info string the Doc changed; or the `-` of a resolved box
        whose state the Doc changed."""
@@ -712,6 +826,8 @@ def check(file_text: str, carried: str, want, state):
         elif not same_reading(u, w):
             return "a changed unit does not read as the change asks: " + \
                 ("kind" if u["kind"] != w["kind"] else "tokens")
+        elif w.get("words") not in (None, loose(u)):
+            return "a changed unit does not hold the words of the Doc's unit"
     had = collections.Counter(p[:2] for p in file_only(file_text, F, file_text.replace("\r\n", "\n").split("\n")))
     has = collections.Counter(p[:2] for p in file_only(carried, after, lines))
     for fi in gone:
@@ -780,7 +896,8 @@ def doc_side(f, s, n):
     lead = LEAD.match(n["src"][0])
     try:
         tokens = [(x, styles, mine.get(target, target)) for x, styles, target in n["tokens"]]
-        return (lead.group(0) + written(tokens, (frozenset(), None), lead.group(1))).split("\n")
+        return (lead.group(1) + marks(lead) + written(tokens, (frozenset(), None), lead.group(1),
+                                                      first=True)).split("\n")
     except Conflict:
         return list(n["src"])
 

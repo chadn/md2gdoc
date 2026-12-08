@@ -5,8 +5,10 @@ mark where a block opens (paragraph, heading and level, list item and its box, t
 words, each with its styles, its link target and the kind of the block it stands in: the block's tag, how many
 quotes and how many lists it is inside, the type of its list, a code block's info string. A code block's lines are
 entries byte for byte. Nothing is shared with carry.py or reader.py. Two facts about the texts are said here in
-this file's own code, since without them the two readers would not be asked the same question: `[-]` is a box, and
-in code a U+000B from the Doc is a line break. One fact about Google is said as a fact about the Doc's side only:
+this file's own code, since without them the two readers would not be asked the same question: `[-]` is a box; in
+code a U+000B from the Doc is a line break; and a box's state written as text behind a box of an export, `\\[x\\]`
+or `\\[-\\]`, is the tool's literal tick only where the file holds that line in that state (`tool_ticks`), and a
+person's words anywhere else. One fact about Google is said as a fact about the Doc's side only:
 an export shows every heading in bold, so bold in a heading of an export says nothing. The file's side is read as
 it is: bold the carry writes into a heading is bold the file gained, and the Doc's change must account for it.
 
@@ -48,6 +50,8 @@ LEAD = re.compile(r">+|[-*+]|#{1,6}|\d+[.)]|\|")
 LINE = re.compile(r"(?<=\n)|(?<=\r)(?!\n)")
 FRONT = re.compile(r"\A---[ \t]*\n(?:.*\n)*?(?:---|\.\.\.)[ \t]*(?:\n|\Z)")
 RESOLVED = re.compile(r"(?m)^([ \t>]*(?:[-*+]|\d+[.)])[ \t]+)\[-\]")
+SPELLED = re.compile(r"^([ \t>]*(?:[-*+]|\d+[.)])[ \t]+\[)([ xX-])(\][ \t]+)"  # a task line: its box, then
+                     r"(\\?\[([xX-])\\?\](?=[ \t]|$)[ \t]*)?(.*)$")  # a state as text behind it, if any
 ONLY = (r"<!--.*?-->", r"</?[a-zA-Z][^>\n]*>", r"\]\([^)\s]*[ \t]+[\"'][^\n]*?[\"']\)",
         r"(?m)^[ \t>]*(?:[-*+]|\d+[.)])[ \t]+\[-\]")
 
@@ -276,6 +280,7 @@ ATTRS = (("styles", lambda x: frozenset(x[1]), did_styles),
 def wrong(file_text: str, last: str, new: str, carried: str):
     """The reasons the carried file is wrong; none when it is right."""
     out = []
+    last, new = tool_ticks(file_text, last, new)
     f, s, n, c = reading(file_text), reading(last, True), reading(new, True), reading(carried)
     words = [[x[0] for x in t] for t in (f, s, n, c)]
     doc, mine = changes(words[1], words[2]), changes(words[0], words[3])
@@ -319,8 +324,90 @@ def wrong(file_text: str, last: str, new: str, carried: str):
     for mark, name in ((r"\[\^", "a footnote mark"), (r"!\[", "an image")):
         if len(re.findall(mark, carried)) > len(re.findall(mark, file_text)):
             out.append("gained: the carried file holds %s the file did not, which no carry can write" % name)
-    return out + only_kept(file_text, carried, n) + bytes_kept(file_text, carried) + \
+    said = [len(RESOLVED.findall(t)) for t in (last, new)]  # only a literal the tool wrote reads so in an export
+    asked += abs(said[0] - said[1])  # a `[-]` the Doc shows as text, put in or taken out, is a change of form here
+    out += boxes_kept(last, new, carried)
+    return out + only_kept(file_text, carried, n, max(said[0] - said[1], 0)) + bytes_kept(file_text, carried) + \
         frames_kept(file_text, carried) + spaces_kept(file_text, carried, new) + form_kept(file_text, carried, asked)
+
+
+def _state(m) -> str:
+    return "ticked" if m.group(2) in "xX" else "resolved" if m.group(2) == "-" else "open"
+
+
+def tool_ticks(file_text: str, last: str, new: str):
+    """The two exports with the tool's literal ticks written as the boxes they stand for. `\\[x\\]` or `\\[-\\]`
+    behind a box of the last export is the tool's only where the file holds a task line with the same letters and
+    digits in that state, and no task line that holds such text itself; else it is a person's words and stays.
+    The line it became in the new export, the line at its place or the same line elsewhere, is read by what
+    changed: the box if the box changed, else the text if the text changed, else the state it had."""
+    alnum = re.compile(r"[^\W_]+")
+    mine, own = collections.defaultdict(set), set()
+    for line in file_text.replace("\r", "").split("\n"):
+        m = SPELLED.match(line)
+        if m:
+            mine[tuple(alnum.findall(m.group(6)))].add(_state(m))
+            own |= {tuple(alnum.findall(m.group(6)))} if m.group(4) else set()
+    a, b = last.split("\n"), new.split("\n")
+    to, lit, bare = {}, {}, [[x.rstrip() for x in t] for t in (a, b)]
+    ops = difflib.SequenceMatcher(None, bare[0], bare[1], autojunk=False).get_opcodes()
+    for tag, i1, i2, j1, j2 in ops:
+        if tag == "equal":
+            to.update({i1 + k: j1 + k for k in range(i2 - i1)})
+    for i, line in enumerate(bare[0]):  # the same line written again elsewhere
+        if i not in to and bare[0].count(line) == 1 and bare[1].count(line) == 1 and SPELLED.match(line):
+            to[i] = bare[1].index(line)
+    for tag, i1, i2, j1, j2 in ops:  # else the line at its place
+        if tag == "replace" and i2 - i1 == j2 - j1:
+            to.update({i1 + k: j1 + k for k in range(i2 - i1) if i1 + k not in to and j1 + k not in to.values()})
+    for i, line in enumerate(a):
+        m = SPELLED.match(line)
+        if m and m.group(4) and "\\" in m.group(4):
+            words = tuple(alnum.findall(m.group(6)))
+            state = "ticked" if m.group(2) in "xX" else {"x": "ticked", "-": "resolved"}[m.group(5).lower()]
+            if state in mine.get(words, ()) and words not in own:
+                lit[i] = (m, state)
+    for i, (m, state) in lit.items():
+        a[i] = "%s%s%s%s" % (m.group(1), {"ticked": "x", "resolved": "-", "open": " "}[state], m.group(3), m.group(6))
+        n = SPELLED.match(b[to[i]]) if i in to else None
+        if n and n.group(4):
+            if _state(n) != _state(m):
+                state = _state(n)
+            elif n.group(5).lower() != m.group(5).lower():
+                state = {"x": "ticked", "-": "resolved"}[n.group(5).lower()]
+            b[to[i]] = "%s%s%s%s" % (n.group(1), {"ticked": "x", "resolved": "-", "open": " "}[state], n.group(3),
+                                     n.group(6))
+    return "\n".join(a), "\n".join(b)
+
+
+def box_states(text: str):
+    """Each task line's letters and digits with its state, said from the line alone. Lines with the same words
+    are left out."""
+    out, seen = {}, collections.Counter()
+    for line in text.replace("\r", "").split("\n"):
+        m = SPELLED.match(line)
+        if m:
+            words = tuple(re.findall(r"[^\W_]+", (m.group(4) or "") + m.group(6)))
+            seen[words] += 1
+            out[words] = _state(m)
+    return {k: v for k, v in out.items() if seen[k] == 1}
+
+
+def boxes_kept(last: str, new: str, carried: str):
+    """A task line of the carried file has the state the Doc's new export gives the line with the same words:
+    ticked where it is ticked there and not where it is not. `[-]`, which an export holds only for a literal the
+    tool wrote, is held where the Doc shows it, and gone where the Doc showed it and shows the box open now."""
+    was, now, mine = box_states(last), box_states(new), box_states(carried)
+    for words, state in now.items():
+        if words not in mine:
+            continue
+        if (state == "ticked") != (mine[words] == "ticked"):
+            return ["boxes: a task line is ticked in the file and not in the Doc, or the other way round"]
+        if state == "resolved" and mine[words] != "resolved":
+            return ["boxes: the Doc shows `[-]` as text on a line the file does not hold as `[-]`"]
+        if state == "open" and mine[words] == "resolved" and was.get(words) == "resolved":
+            return ["boxes: the Doc took a `[-]` it showed as text away and the file still holds it"]
+    return []
 
 
 def form_kept(file_text: str, carried: str, asked: int):
@@ -359,6 +446,15 @@ def spaces_kept(file_text: str, carried: str, new: str):
     line holds no gap wider than one space between two words but one the file held or the Doc's new export
     holds between the same two."""
     a, b = ([x.rstrip("\r\n") for x in LINE.split(t.removeprefix(MARK)) if x] for t in (file_text, carried))
+    theirs = {x.lstrip(" \t>") for x in new.split("\n")}
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        ends = {x[len(x.rstrip(" \t")):] for x in a[i1:i2]}  # how the file's lines written over ended
+        for k in range(j1, j2) if tag != "equal" else ():  # a written line ends in no space of the carry's own
+            x = b[k]
+            if x != x.rstrip(" \t") and x[len(x.rstrip(" \t")):] not in ends and \
+                    x.lstrip(" \t>") not in theirs and not (
+                    x.endswith("  ") and not x.endswith("   ") and k + 1 < len(b) and b[k + 1].strip()):
+                return ["spaces: a written line ends in a space that is no hard break and that nobody wrote"]
     wide = re.compile(r"(?=(\S+)([ \t]{2,}|\t)(\S+))")
     known = set(wide.findall(file_text)) | set(wide.findall(new))
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
@@ -426,9 +522,10 @@ def infos(text: str):
     return out
 
 
-def only_kept(file_text: str, carried: str, doc):
+def only_kept(file_text: str, carried: str, doc, freed: int = 0):
     """No file-only part (a comment, a tag, a title, a resolved box, an info string) is gone from the file while
-    the words of the line it stood on are still in the Doc, in order."""
+    the words of the line it stood on are still in the Doc, in order. `freed` is how many `[-]` the Doc showed as
+    text behind an open box and shows no more: so many may go."""
     doc_words = [x[0] for x in plain(doc)]
     doc_words += [w for x in doc if x[1] == ("code line",) for w in WORD.findall(x[0])]
     out = set()
@@ -447,6 +544,9 @@ def only_kept(file_text: str, carried: str, doc):
                 later = [k for k in fences if k > at]
                 line = "\n".join(lines[at + 1:later[0] if later else len(lines)])
             words = WORD.findall(re.sub(r"<[^>]*>|\[-\]|^[ \t>]*(?:[-*+]|\d+[.)])", "", line))
+            if "[-]" in part and freed > 0:
+                freed -= 1
+                continue
             if "[-]" in part:  # the `-` is its box's state: gone rightly unless the Doc still shows the box open
                 doc_words, words = [x[0] for x in doc if x[0] == "<box>" or x[0] not in MARKS], ["<box>"] + words
             n = len(words)

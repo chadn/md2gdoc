@@ -23,6 +23,11 @@ HERE = Path(__file__).resolve().parent
 NL = "\n"
 SOURCE = (HERE / "carry.py").read_text()
 
+# split_unit's own refusal of a cut that does not give the Doc's words, taken out: a plant in the cut must be met
+# by the check and the judge, not by the function it is planted in.
+GUARD = ('    if bare(first) != bare(a["tokens"]) or bare(second) != bare(b["tokens"]):' + NL
+         + '        raise Conflict("the place of the change is not found in the file\'s lines")' + NL, "")
+
 PLANTS = {
     "P01 a file-only part dropped (the first comment, title or tag)": [
         ('    return "\\n".join(out), want', '    return DROP("\\n".join(out)), want'),
@@ -125,7 +130,18 @@ PLANTS = {
          + "        lead = '    ' + lead" + NL
          + "        want['kind'] = want['kind'][:4] + (want['kind'][4] + 1,)" + NL + "    under = []")],
     "X07 a split cut one word late": [
-        ('    count, at = len(bare(a["tokens"])), None', '    count, at = len(bare(a["tokens"])) + 1, None')],
+        ("            at, inside = to_f.get(i), count", "            at, inside = to_f.get(i + 2), 0"),
+        GUARD],
+    "Y15 a split inside a word cut at the word's end, as the pilot's chains found it": [
+        ("            at, inside = to_f.get(i), count", "            at, inside = to_f.get(i + 2 if count else i), 0"),
+        GUARD],
+    "Y16 the tool's literal tick read as a person's words": [
+        ("    S, N = resolve(F, S, N)" + NL + "    if chars(S)", "    if chars(S)")],
+    "Y17 a split whose first half keeps the space it was cut at": [
+        ('    one = text[:cut].rstrip(" \\t\\\\").rstrip("\\n").rstrip().split("\\n")',
+         '    one = text[:cut].split("\\n")')],
+    "Y18 a split inside a word cut one character late": [
+        ("    cut = fm[at][0] + inside" + NL, "    cut = fm[at][0] + inside + (1 if inside else 0)" + NL), GUARD],
     "X08 a join by a hard break written as a space": [
         ('    between = (between, frozenset(), None)',
          '    between = (" " if between == BREAK else between, frozenset(), None)')],
@@ -272,6 +288,8 @@ PLANTS = {
 ALLOWED = {
     "P07": "the same reading, and only the changed unit's own lines differ: the design's third way of writing "
            "gives exactly this, one line per hard break; the price is counted as wraps lost",
+    "Y02": "the same reading: `[x]` that opens no link, a person's words in a paragraph or behind a box, is text with "
+           "or without its backslashes",
     "Y04": "the line taken is an empty quote line `>` left between blocks: the same reading, no unit's line touched",
 }
 
@@ -300,7 +318,18 @@ def planted(name):
     return module
 
 
-def outcome(module, judge, file_text, last, new):
+def outcome(module, judge, file_text, last, new, unchecked=False):
+    """With `unchecked`, the planted carry's first way of writing with its check left out: what the judge alone
+    makes of the fault."""
+    if unchecked:
+        try:
+            (text, want), state = module.carry(file_text, last, new, module.MODES[0])
+            if state[6]:
+                return "conflict", None, None
+            carried = module.restore(file_text, text)
+        except Exception:  # a stop, or a plant that breaks the carry outright
+            return "conflict", None, None
+        return ("WRONG" if judge.wrong(file_text, last, new, carried) else "clean"), carried, None
     try:
         carried, way, _ = module.carry_checked(file_text, last, new)
     except module.Conflict as x:
@@ -316,7 +345,8 @@ def job(args):
     import carry
     import judge
     module = planted(name) if name else carry
-    return name, [(cid, eid) + outcome(module, judge, f, s, n) for cid, eid, f, s, n in rows]
+    return name, [(cid, eid) + outcome(module, judge, f, s, n) + outcome(module, judge, f, s, n, True)[:2]
+                  for cid, eid, f, s, n in rows]
 
 
 def run(rows):
@@ -329,7 +359,9 @@ def run(rows):
     for name, got in results.items():
         n, passed = collections.Counter(), []
         for mine, true in zip(got, base):
-            if mine[2:4] == true[2:4]:
+            if mine[5] != "conflict" and mine[6] != true[6]:  # the check left out: the judge alone
+                n["alone wrong" if mine[5] == "WRONG" else "alone passed"] += 1
+            if mine[2:5] == true[2:5]:  # the same outcome, the same file, written the same way
                 continue
             n["changed"] += 1
             if mine[2] in ("conflict", "by design") or (mine[2] == "clean" and mine[4] != true[4]):
@@ -341,15 +373,19 @@ def run(rows):
             else:
                 n["passed"] += 1
                 passed.append(mine[0] + " " + mine[1])
-        table.append((name, n["changed"], n["stopped"], n["wrong"], n["passed"], passed[:4], n["allowed"]))
+        table.append((name, n["changed"], n["stopped"], n["wrong"], n["passed"], passed[:4], n["allowed"],
+                      n["alone wrong"], n["alone passed"]))
     return table
 
 
 def report(table):
     out = ["", "PLANTS - FAULTS PUT INTO THE CARRY: CHANGED / STOPPED BY THE CHECK / JUDGED WRONG / PASSED BOTH"]
     width = max(len(row[0]) for row in table)
-    out.append("  %s  %7s %7s %6s %6s" % (" " * width, "changed", "stopped", "wrong", "passed"))
-    for name, changed, stopped, wrong, passed, cases, allowed in table:
+    out.append("  the last two columns: the plant's first way of writing with the check left out, where its file is")
+    out.append("  not the true carry's first way's: judged wrong by the judge alone, or passed by it")
+    out.append("  %s  %7s %7s %6s %6s  %6s %6s" % (" " * width, "changed", "stopped", "wrong", "passed", "alone:",
+                                                  "passed"))
+    for name, changed, stopped, wrong, passed, cases, allowed, alone, missed in table:
         note = ""
         if allowed:
             note = "  and %d allowed: %s" % (allowed, "; ".join(
@@ -359,11 +395,15 @@ def report(table):
             blind = BLIND.get(name.split()[0])
             note += "  allowed: " + why if why else "  NOT SEEN: " + blind if blind else \
                 "  NOT ALLOWED: " + ", ".join(cases)
-        out.append("  %s  %7d %7d %6d %6d%s" % (name.ljust(width), changed, stopped, wrong, passed, note))
+        out.append("  %s  %7d %7d %6d %6d  %6d %6d%s" % (name.ljust(width), changed, stopped, wrong, passed, alone,
+                                                        missed, note))
     bad = sum(row[4] for row in table if row[0].split()[0] not in list(ALLOWED) + list(BLIND))
     unseen = sum(row[4] for row in table if row[0].split()[0] in BLIND)
     dead = [row[0].split()[0] for row in table if not row[1]]
     out.append("  plants: %d; passed both, not allowed: %d" % (len(table), bad))
+    rest = [row for row in table if row[0].split()[0] not in ALLOWED]
+    out.append("  with the check left out, the judge alone: %d files judged wrong, %d passed, which is how much of "
+               "the proof rests on the check and not on the judge" % (sum(r[7] for r in rest), sum(r[8] for r in rest)))
     out.append("  passed both in a blind spot the table names, which is no proof and no pass: %d" % unseen)
     out.append("  plants that changed nothing: %d%s" % (len(dead), (": " + ", ".join(dead)) if dead else ""))
     return out, bad + len(dead)

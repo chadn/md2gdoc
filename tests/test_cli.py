@@ -26,6 +26,9 @@ from md2gdoc import (  # noqa: E402
     write_doc, __version__, version_string,
 )
 
+import md2gdoc  # noqa: E402
+
+md2gdoc.READ_GAP = 0  # no wait between the two exports of a settled read (PD-005, R1)
 FIXTURES = ROOT / "tests" / "fixtures"
 
 
@@ -353,7 +356,7 @@ class Commands(_WithDoc):
         self.assertEqual(state["doc_id"], "doc-1")
         self.assertEqual(state["snapshot"], normalize(self.md.read_text(encoding="utf-8")))
         self.assertEqual(self.drive.docs["doc-1"], push_form(self.md.read_text(encoding="utf-8")))
-        self.assertEqual(self.drive.calls, ["create", "export"])
+        self.assertEqual(self.drive.calls, ["create", "export", "get_doc", "export"])  # a settled read (R1)
 
     def test_init_dry_run_touches_nothing(self):
         code, out, _ = self.run_cmd("init", str(self.md), "--dry-run")
@@ -375,7 +378,8 @@ class Commands(_WithDoc):
         self.assertEqual(code, EXIT_OK)
         self.assertIn(f"attached {new} to https://docs.google.com/document/d/{doc_id}/edit", out)
         self.assertEqual(err, "")
-        self.assertEqual(self.drive.calls, ["export", "get_doc", "lookup"])
+        # the export first, for its error on a Doc the app may not open; then the settled read (R1)
+        self.assertEqual(self.drive.calls, ["export", "export", "get_doc", "export", "lookup"])
         state = json.loads(state_path(new).read_text(encoding="utf-8"))
         self.assertEqual((state["doc_id"], state["version"]), (doc_id, 2))
         self.assertEqual(new.read_text(encoding="utf-8"), state["snapshot"])
@@ -428,8 +432,9 @@ class Commands(_WithDoc):
 
     def test_push_is_skipped_when_nothing_changed(self):
         self.run_cmd("init", str(self.md))
+        self.drive.calls.clear()
         code, out, _ = self.run_cmd("push", str(self.md))
-        self.assertEqual((code, self.drive.calls[2:]), (EXIT_OK, []))
+        self.assertEqual((code, self.drive.calls), (EXIT_OK, []))
         self.assertIn("nothing to push", out)
 
     def test_push_is_skipped_again_after_the_converter_changed_the_text(self):
@@ -511,7 +516,7 @@ class Commands(_WithDoc):
         self.drive.suggest_in_ui(doc_id, "Call the vendor", "Call the vendor SUGGESTED")
         new = Path(self.tmp.name) / "hand.md"
         code, out, err = self.run_cmd("init", str(new), "--doc", doc_id)
-        self.assertEqual((code, out, self.drive.calls), (EXIT_MOVED, "", ["export", "get_doc"]))
+        self.assertEqual((code, out, self.drive.calls), (EXIT_MOVED, "", ["export", "export", "get_doc"]))
         self.assertIn("init refused: the Doc holds 1 pending suggestion", err)
         self.assertFalse(new.exists())
         self.assertFalse(state_path(new).exists())
@@ -523,7 +528,7 @@ class Commands(_WithDoc):
         for argv in (("pull",), ("pull", "--dry-run"), ("pull", "--force"), ("sync",), ("sync", "--dry-run")):
             self.drive.calls.clear()
             code, out, err = self.run_cmd(*argv, str(self.md))
-            self.assertEqual((code, out, self.drive.calls), (EXIT_MOVED, "", ["get_doc"]), argv)
+            self.assertEqual((code, out, self.drive.calls), (EXIT_MOVED, "", ["export", "get_doc"]), argv)
             self.assertEqual(err, f"{argv[0]} refused: the Doc holds 1 pending suggestion, which its export cannot "
                                   "tell from its text; accept or reject it in the Doc, then run again\n", argv)
         self.assertEqual(self.md.read_text(encoding="utf-8"), before)
@@ -633,7 +638,7 @@ class Sync(_WithDoc):
 
     def test_in_sync_touches_nothing(self):
         code, out, _ = self.run_cmd("sync", str(self.md))
-        self.assertEqual((code, self.drive.calls), (EXIT_OK, ["get_doc", "export"]))
+        self.assertEqual((code, self.drive.calls), (EXIT_OK, ["export", "get_doc", "export"]))  # a settled read
         self.assertIn("in sync", out)
 
     def test_both_sides_edits_are_merged_written_and_pushed(self):
@@ -642,7 +647,7 @@ class Sync(_WithDoc):
         self.drive.edit_in_ui("doc-1", "- [ ] T-002", "- [x] T-002")
         self.drive.edit_in_ui("doc-1", "## Notes", "- [ ] T-004 typed in the Doc\n\n## Notes")
         code, out, err = self.run_cmd("sync", str(self.md), "--dry-run")
-        self.assertEqual((code, self.drive.calls), (EXIT_OK, ["get_doc", "export", "get_doc"]))  # reads, no write
+        self.assertEqual((code, self.drive.calls), (EXIT_OK, ["export", "get_doc", "export"]))  # reads, no write
         self.assertIn("+- [x] T-002", out)
         self.assertIn("+- [x] T-001", out)
         code, out, err = self.run_cmd("sync", str(self.md))
@@ -651,10 +656,11 @@ class Sync(_WithDoc):
         for line in ("- [x] T-001", "- [x] T-002", "- [x] T-003 Reworded locally", "- [ ] T-004 typed in the Doc"):
             self.assertIn(line, text)
         self.assertEqual(self.drive.docs["doc-1"], push_form(text))
-        # each run reads the Doc for suggestions first; then the guard export, the edit path's read, the tick that
-        # sends it to the whole replace, the comments read, the replace and the re-pull
-        self.assertEqual(self.drive.calls, ["get_doc", "export", "get_doc", "get_doc", "export", "export", "get_doc",
-                                            "get_doc", "update", "export"])  # the dry run's three reads first
+        # each run takes a settled read first (R1), which the edits are planned against; then the tick that sends it
+        # to the whole replace, the guard export before one, the comments read, the replace and the settled read
+        # after it
+        self.assertEqual(self.drive.calls, ["export", "get_doc", "export", "export", "get_doc", "export", "export",
+                                            "get_doc", "update", "export", "get_doc", "export"])  # the dry run first
         state = json.loads(state_path(self.md).read_text(encoding="utf-8"))
         self.assertEqual((state["version"], state["local"], state["snapshot"]), (8, text, text))
         code, out, _ = self.run_cmd("sync", str(self.md))
@@ -663,7 +669,7 @@ class Sync(_WithDoc):
     def test_a_doc_only_change_is_pulled_and_nothing_pushed(self):
         self.drive.edit_in_ui("doc-1", "- [ ] T-002", "- [x] T-002")
         code, out, _ = self.run_cmd("sync", str(self.md))
-        self.assertEqual((code, self.drive.calls), (EXIT_OK, ["get_doc", "export"]))
+        self.assertEqual((code, self.drive.calls), (EXIT_OK, ["export", "get_doc", "export"]))
         self.assertIn("pulled, nothing to push", out)
         self.assertIn("- [x] T-002", self.md.read_text(encoding="utf-8"))
         self.assertEqual(json.loads(state_path(self.md).read_text(encoding="utf-8"))["version"], 6)
@@ -686,7 +692,7 @@ class Sync(_WithDoc):
         code, _, err = self.run_cmd("sync", str(self.md))
         self.assertEqual(code, EXIT_CONFLICT)
         self.assertIn("holds conflict markers", err)
-        self.assertEqual(self.drive.calls, ["get_doc", "export", "get_doc", "export"])
+        self.assertEqual(self.drive.calls, ["export", "get_doc", "export", "export", "get_doc", "export"])
 
     # A resolved conflict stays resolved (PT-070, PD-004): the sync that writes the markers keeps the Doc's text of
     # that moment in the state file, `pending`, and the next sync reads the file against it.
@@ -765,7 +771,7 @@ class Sync(_WithDoc):
         code, out, err = self.run_cmd("sync", str(self.md))
         self.assertEqual((code, err), (EXIT_OK, ""))
         self.assertIn("in sync", out)
-        self.assertEqual(self.drive.calls, ["get_doc", "export"])  # nothing written on either side
+        self.assertEqual(self.drive.calls, ["export", "get_doc", "export"])  # nothing written on either side
         state = self.state()
         self.assertNotIn("pending", state)  # the in-sync return ends it too
         self.assertEqual((state["local"], state["version"]), (self.text(), self.drive.versions["doc-1"]))
@@ -1176,7 +1182,7 @@ class FileSide(_WithDoc):
         self.assertEqual((code, err), (EXIT_OK, ""))
         self.assertIn("pulled, nothing to push", out)
         self.assertEqual(self.md.read_text(encoding="utf-8"), self.text.replace("[ ] T-003", "[x] T-003"))
-        self.assertEqual(self.drive.calls, ["get_doc", "export"])
+        self.assertEqual(self.drive.calls, ["export", "get_doc", "export"])
         code, out, _ = self.run_cmd("sync", str(self.md))
         self.assertIn("in sync", out)
 
@@ -1273,7 +1279,7 @@ class Footer(_WithDoc):
         self.drive.edit_in_ui("doc-1", "- [ ] T-002", "- [x] T-002")
         self.drive.calls.clear()
         code, out, _ = self.run_cmd("sync", str(self.md))
-        self.assertEqual((code, self.drive.calls), (EXIT_OK, ["get_doc", "export"]))  # the Doc is not written
+        self.assertEqual((code, self.drive.calls), (EXIT_OK, ["export", "get_doc", "export"]))  # the Doc is not written
         after = self.lines(self.md.read_text(encoding="utf-8"))
         self.assertEqual((after[1], after[2]), (before[1], before[2]))
         self.assertEqual(self.lines(self.drive.docs["doc-1"]), before)
@@ -1341,30 +1347,31 @@ class Footer(_WithDoc):
         bold = text.replace(FOOTER_LABEL, "**" + FOOTER_LABEL + "**")  # the label bolded in the Doc
         self.assertEqual(split_footer(bold), (body, footer))
 
-    def test_a_footer_of_three_paragraphs_from_before_pt_047_is_read_and_rewritten_as_the_list(self):
+    def test_three_bare_footer_lines_as_before_pt_047_are_the_files_own_text(self):
+        # PD-005, R8: the footer is the label and three bullet items; three bare lines are body since release A,
+        # where 0.1.0 read them as a footer of before PT-047 and wrote them again as the list
         self.run_cmd("init", str(self.md))
         body, footer = split_footer(self.md.read_text(encoding="utf-8"))
-        self.md.write_text(body + "\n" + "\n\n".join(footer) + "\n", encoding="utf-8")
-        self.assertEqual(split_footer(self.md.read_text(encoding="utf-8")), (body, footer))
-        self.drive.edit_in_ui("doc-1", "- [ ] T-002", "- [x] T-002")
+        bare = body + "\n" + "\n\n".join(footer) + "\n"
+        self.md.write_text(bare, encoding="utf-8")
+        self.assertEqual(split_footer(bare), (bare, None))
+        self.assertEqual(split_footer(bare, "doc-1"), (bare, None))  # with the Doc's own link too
         code, out, err = self.run_cmd("sync", str(self.md))
-        self.assertEqual((code, err), (EXIT_OK, ""))
+        self.assertEqual(code, EXIT_OK)
         text = self.md.read_text(encoding="utf-8")
+        self.assertEqual(split_footer(text)[0], bare)  # the three lines stay, as text; the footer is under them
         self.assertEqual(text, with_footer(split_footer(text)[0], split_footer(text)[1]))
-        self.assertEqual(text.count(FOOTER_MARK), 1)
+        self.assertEqual(text.count(FOOTER_MARK), 2)
 
-    def test_a_doc_with_the_footer_of_three_paragraphs_takes_one_whole_replace_then_edits(self):
+    def test_a_doc_that_holds_three_bare_footer_lines_has_changed(self):
+        # as a Doc synced before PT-047: its three bare lines are body (R8), so the Doc reads as changed
         self.run_cmd("init", str(self.md))
         body, footer = split_footer(self.drive.docs["doc-1"])
-        self.drive.docs["doc-1"] = body + "\n" + "\n\n".join(footer) + "\n"  # as a Doc synced before PT-047
+        self.drive.docs["doc-1"] = body + "\n" + "\n\n".join(footer) + "\n"
         self.md.write_text(self.md.read_text(encoding="utf-8").replace("Call the", "Phone the"), encoding="utf-8")
         code, out, err = self.run_cmd("push", str(self.md))
-        self.assertEqual((code, err), (EXIT_OK, ""))
-        self.assertIn("whole replace", out)  # `list` on Google (PT-047/live.out.txt, C); the fake says `inline`
-        self.assertIn(FOOTER_LABEL + "\n\n* " + FOOTER_MARK, self.drive.docs["doc-1"])
-        self.md.write_text(self.md.read_text(encoding="utf-8").replace("Phone the", "Ring the"), encoding="utf-8")
-        code, out, err = self.run_cmd("push", str(self.md))
-        self.assertIn("edits", out)
+        self.assertEqual((code, out), (EXIT_MOVED, ""))
+        self.assertIn("push refused: the Doc changed since the last sync", err)
 
     def test_a_line_appended_after_the_footer_is_body_and_the_footer_moves_back_to_the_end(self):
         self.run_cmd("init", str(self.md))
@@ -1415,7 +1422,7 @@ class Footer(_WithDoc):
         self.assertIsNone(self.lines(self.drive.docs[doc_id]))
         self.drive.calls.clear()
         code, out, _ = self.run_cmd("sync", str(new))
-        self.assertEqual((code, self.drive.calls), (EXIT_OK, ["get_doc", "export"]))
+        self.assertEqual((code, self.drive.calls), (EXIT_OK, ["export", "get_doc", "export"]))  # a settled read
         self.assertIn("in sync", out)
         new.write_text(new.read_text(encoding="utf-8").replace("- [ ] T-001", "- [x] T-001"), encoding="utf-8")
         self.run_cmd("sync", str(new))
@@ -2199,10 +2206,11 @@ class Forms(unittest.TestCase):
         self.assertEqual(replay(doc, doc.replace("lazy one", "lazy one, edited"), file),
                          "- item\n  lazy one, edited\nlazy two\n\nP\n")
 
-    def test_split_footer_takes_the_last_three_paragraphs_when_marked(self):
+    def test_split_footer_takes_the_label_and_its_three_items_and_no_three_bare_paragraphs(self):
         footer = [FOOTER_MARK + "2026-10-30 09:00am PDT", "`notes/a.md`", "https://docs.google.com/document/d/x/edit"]
         text = "# T\n\nbody\n\n" + "\n\n".join(footer) + "\n"
-        self.assertEqual(split_footer(text), ("# T\n\nbody\n", footer))
+        self.assertEqual(split_footer(text), (text, None))  # bare, as before PT-047: body (PD-005, R8)
+        self.assertEqual(split_footer(with_footer("# T\n\nbody\n", footer)), ("# T\n\nbody\n", footer))
         self.assertEqual(split_footer("# T\n\nbody\n"), ("# T\n\nbody\n", None))
         self.assertEqual(split_footer(FOOTER_MARK + "x\n\na\n"), (FOOTER_MARK + "x\n\na\n", None))
         self.assertEqual(split_footer("a\nb\nc\n"), ("a\nb\nc\n", None))
@@ -2921,7 +2929,9 @@ class Writes(_WithDoc):
         code, out, err = self.run_cmd("push", str(self.md))
         self.assertEqual((code, err), (EXIT_OK, ""))
         self.assertIn("pushed https://docs.google.com/document/d/doc-1/edit by 8 edits", out)
-        self.assertEqual(self.drive.calls, ["get_doc", "export", "get_doc", "batch_update", "export"])  # count first
+        # the settled read, whose `documents.get` counts the suggestions and takes the plan; the settled read after
+        self.assertEqual(self.drive.calls, ["export", "get_doc", "export", "batch_update", "export", "get_doc",
+                                            "export"])
         self.assertIn("- [ ] T-002 Phone the vendor (due 2026-10-24)\n", self.drive.docs["doc-1"])
         self.assertIn("## Notes\n\nA new paragraph.\n\nPlain paragraph", self.drive.docs["doc-1"])
         self.assertEqual(self.drive.comments["doc-1"][0]["anchored"], "vendor")  # untouched: still anchored
@@ -2960,8 +2970,8 @@ class Writes(_WithDoc):
                           result["undeleted"]), (EXIT_OK, "replace", "tick", 1, ["Done item"], 1))  # Ann's orphan
         self.assertIn("by a whole replace (tick), 1 comments carried, 1 not placed", result["message"])
         self.assertIn("could not be carried", result["message"])
-        self.assertEqual(self.drive.calls, ["get_doc", "export", "export", "get_doc", "get_doc", "update", "get_doc",
-                                            "insert_comment", "delete_comment", "export"])
+        self.assertEqual(self.drive.calls, ["export", "get_doc", "export", "export", "get_doc", "update", "get_doc",
+                                            "insert_comment", "delete_comment", "export", "get_doc", "export"])
         self.assertEqual([(c["anchored"], c["author"]) for c in self.drive.comments["doc-1"]],
                          [(None, "Ann"), (None, "token user"), ("vendor", "token user")])
 
@@ -2985,7 +2995,10 @@ class Writes(_WithDoc):
         code, out, err = self.run_cmd("push", str(self.md), "--json")
         result = json.loads(out)
         self.assertEqual((code, result["write"], result["why"]), (EXIT_OK, "replace", "docs_api"))
-        self.assertEqual(self.drive.calls, ["get_doc", "export", "get_doc", "update", "export"])
+        # each `documents.get` is refused; two exports that agree are then the settled read, the guard export
+        # stands before the replace
+        self.assertEqual(self.drive.calls, ["export", "get_doc", "export", "get_doc", "export", "update", "export",
+                                            "get_doc", "export"])
         self.assertEqual(result["suggestions"], None)  # unchecked, and the warning says what that costs a push
         self.assertTrue(result["warnings"][0].endswith("; a whole replace drops any"), result["warnings"])
 

@@ -6,11 +6,13 @@ against ReplayDrive, which answers only for the input that was recorded.
 
 tests/roundtrip/README.md, Not covered, names the fields no offline check can prove: only `record.py drift` can."""
 
+import argparse
 import collections
 import copy
 import datetime
 import json
 import os
+import pickle
 import random
 import re
 import sys
@@ -29,6 +31,8 @@ import hand  # noqa: E402
 import record as rt  # noqa: E402
 import report  # noqa: E402
 import store  # noqa: E402
+
+md2gdoc.READ_GAP = 0  # no wait between the two exports of a settled read (PD-005, R1)
 
 # Read for reading only: a value a file keeps once is one object wherever the record has it (`store.unpack`), so
 # no test changes a record in place.
@@ -1374,6 +1378,8 @@ class HandSteps(unittest.TestCase):
                 f"sys.path[:0] = [{str(rt.HERE)!r}, {str(ROOT)!r}]\n"
                 "import hand, record as rt, cases, report\n"
                 f"assert str(rt.RECORD_DIR) == {str(copy_dir)!r} and rt.STATUS_FILE.parent == rt.RECORD_DIR\n"
+                "held = rt.load_status()['summary']['hand_edits']  # the hand edits the record holds already\n"
+                "made = sum(r.get('docs_created') or 0 for r in rt.load_status()['runs'] if r.get('hand'))\n"
                 "for step_id, docs in (('H8', 0), ('H20', 1)):\n"
                 "    step = hand.STEPS[step_id]; case = cases.BY_ID[step['case']]; layer = hand.layer_of(step, None)\n"
                 "    rec = rt.load_record(case['id'])\n"
@@ -1386,9 +1392,9 @@ class HandSteps(unittest.TestCase):
                 "rt.cmd_repack(None)\n"
                 "status = rt.load_status()\n"
                 "block = ' '.join(report.generated(status, report.records()).split())\n"
-                "assert 'Hand edits: 2.' in block, 'the block does not count the two'\n"
-                "assert 'the hand edits 1' in block, 'the hand Doc is not counted apart'\n"
-                "assert status['summary']['hand_edits'] == 2\n")
+                "assert f'Hand edits: {held + 2}.' in block, 'the block does not count the two'\n"
+                "assert f'the hand edits {made + 1}' in block, 'the hand Doc is not counted apart'\n"
+                "assert status['summary']['hand_edits'] == held + 2\n")
             done = subprocess.run([sys.executable, "-c", script], env=env, capture_output=True, text=True)
             self.assertEqual(done.returncode, 0, done.stderr[-3000:])
             done = subprocess.run([sys.executable, "-m", "unittest", "tests.test_roundtrip"], env=env, cwd=ROOT,
@@ -1420,6 +1426,236 @@ def not_in(missing: list[str], text: str) -> list[str]:
     return [w for w in missing if w not in bare]
 
 
+READS = ("export", "get_doc", "version")  # the calls that read the Doc; every other call writes it
+
+
+def clone(value):
+    """A deep copy of a value of the record, JSON's kinds alone: the same as copy.deepcopy, in about a quarter of its
+    time, which the replay of every recorded command spent most of."""
+    return pickle.loads(pickle.dumps(value, pickle.HIGHEST_PROTOCOL))
+
+
+class NewWrite(BaseException):
+    """SettledDrive, told that a command may go past what the record holds, met a write the record has no answer
+    to. A BaseException, as UnrecordedInput is, so that nothing inside md2gdoc swallows it."""
+
+
+class SettledDrive(rt.ReplayDrive):
+    """ReplayDrive for an md2gdoc that takes settled reads (PD-005, R1): release 0.1.0 read the export once where
+    this one reads `documents.get` and the export twice, so the calls are no longer the recorded ones, one for one.
+    A write is still answered only in the recorded order and only for the recorded input, byte for byte. A read is
+    answered from the record too, by one assumption, and here is all of it:
+
+    Between two writes of a command the Doc is in one state, and the reads the record holds of that state, the
+    `stretch`, are reads of it in any order and any number. So a read is answered by the first read of its kind
+    and input the stretch still holds; when the stretch holds none, by the last one of its kind and input already
+    given from it, again; and nothing else. A recorded read the command no longer makes is passed over at the next
+    write, or left at the end, and is listed in `unmade`: it is never a write.
+
+    Two reads the record holds outside the command's own calls are reads of a state of the command as well, and
+    are given in:
+    - `after`, of the state after the command's last write: 0.1.0 read no `documents.get` there, and the recorder
+      read one right after the command (the entry's `documents.get`). Where the recorder stored none, because the
+      export came out as before the command, the last `documents.get` the command itself was given stands in, and
+      `stood_in` counts it: that one is an assumption about the Doc, not a recorded read.
+    - `before`, of the state before the command's first write, for a recorded command that made no call at all.
+
+    `no_comments` answers a read of the Doc's comments that the stretch does not hold with the body of the last
+    `documents.get` given and no comment: the recorder put no comment on any Doc, and no comments read of the
+    record holds one (tests/test_release_a.py checks that). It is for a command a rule changes on purpose, where
+    the new command replaces a Doc release 0.1.0 left alone; `stood_in` counts it too.
+
+    `inject` puts a text in place of the answer to the nth export the command reads, counted from 0: a one-off read.
+    With `open_end`, a write the record does not hold ends the command with NewWrite and is kept in `new_write`,
+    for a command a rule changes on purpose; without it such a write is UnrecordedInput, as in ReplayDrive."""
+
+    def __init__(self, traffic: list[dict], doc_id: str | None = None, after: dict | None = None,
+                 before: dict | None = None, inject: dict | None = None, open_end: bool = False,
+                 no_comments: bool = False):
+        super().__init__([], doc_id)
+        self.left = clone(list(traffic))  # as ReplayDrive keeps it, by a faster copy than its deepcopy
+        self.after, self.before, self.inject, self.open_end = after or {}, before or {}, inject or {}, open_end
+        self.no_comments = no_comments
+        self.given: list[dict] = []  # the reads of this stretch already answered
+        self.unmade: list[dict] = []
+        self.calls: list[str] = []
+        self.wrote = self.exports = self.stood_in = self.repeated = 0
+        self.last_doc: dict | None = None
+        self.new_write: tuple[str, dict] | None = None
+
+    def _next(self, call: str, args: dict):
+        self.calls.append(call)
+        if call not in READS:
+            return self._write(call, args)
+        if call == "export":
+            self.exports += 1
+            if self.exports - 1 in self.inject:
+                return rt.T(self.inject[self.exports - 1])
+        args = self.masker.mask(args)
+        if self.doc_id is not None and args["doc_id"] != self.doc_id:
+            raise rt.UnrecordedInput(f"{call} was called for the Doc {args['doc_id']!a}, not the case's")
+        args["doc_id"] = "DOC"
+        stretch = next((n for n, c in enumerate(self.left) if c["call"] not in READS), len(self.left))
+        same = lambda c: c["call"] == call and rt.canonical(c["args"]) == rt.canonical(args)
+        want = next((c for c in self.left[:stretch] if same(c)), None)
+        if want is not None:
+            self.left.remove(want)
+            self.given.append(want)
+        else:
+            want = next((c for c in reversed(self.given) if same(c)), None)
+            self.repeated += want is not None
+        if want is None:
+            held = self.after if self.wrote and stretch == len(self.left) else self.before if not self.wrote else {}
+            if call in held and not args.get("comments"):
+                want = {"call": call, "args": args, "result": clone(held[call])}
+            elif call == "get_doc" and self.last_doc is not None and (
+                    self.no_comments if args["comments"] else self.wrote and stretch == len(self.left)):
+                want = {"call": call, "args": args, "result": self.last_doc}
+                if args["comments"]:  # the form a comments read comes in, of the same body, no comment in it
+                    tab = {"documentTab": {"body": self.last_doc["documents.get"]["body"]}}
+                    want["result"] = {"documents.get": {"tabs": [tab]}}
+                self.stood_in += 1
+            else:
+                raise rt.UnrecordedInput(f"{call} was called with {args!a}: the round-trip record holds no read of "
+                                         f"this kind of the state the Doc is in at this place of the command")
+            self.given.append(want)
+        if "error" in want:
+            raise rt.ReplayHttpError(want["error"]["status"], want["error"]["message"])
+        if call == "get_doc" and not args["comments"]:
+            self.last_doc = want["result"]
+        return clone(want["result"])
+
+    def _write(self, call: str, args: dict):
+        while self.left and self.left[0]["call"] in READS:
+            self.unmade.append(self.left.pop(0))
+        self.given = []
+        try:
+            answer = super()._next(call, args)
+        except rt.UnrecordedInput:
+            if not self.open_end:
+                raise
+            self.new_write = (call, self.masker.mask(args))
+            raise NewWrite(call) from None
+        finally:
+            self.wrote += 1
+        return answer
+
+
+def held_after(rec: dict) -> dict:
+    """For each command `rt.tool_commands` gives of a case, by its label: the reads the record holds of the Doc
+    after it, which the recorder took right after the command; and the scenario's entry."""
+    out: dict = {}
+
+    def reads(node: dict) -> dict:
+        doc = node.get("documents.get")
+        return {"get_doc": {"documents.get": doc.get("documents.get", doc)}} if doc else {}
+
+    def part(label: str, seen: dict) -> None:
+        out[f"{label}/init"] = reads(seen["init"])
+        entries = [("sync_again", seen.get("sync_again"))]
+        for key in ("doc_edits", "file_edits"):
+            entries += [(f"{key}/{edit_id}", entry) for edit_id, entry in seen.get(key, {}).items()]
+        for name, entry in entries:
+            if entry:
+                out[f"{label}/{name}"] = reads(entry)
+                for more in ("resolved", "sync_second"):
+                    if more in entry:
+                        out[f"{label}/{name}/{more}"] = reads(entry[more])
+
+    if "tool" in rec:
+        part("tool", rec["tool"]["observed"])
+    for n, run in enumerate(rec.get("tool_footer", {}).get("runs", []), 1):
+        part(f"tool_footer/run {n}", run["observed"])
+    return out
+
+
+def replay_settled(folder: Path, command: dict, file_before: str, state_before: dict | None,
+                   when: str | None = None, **how) -> tuple[dict, SettledDrive | None]:
+    """`rt.replay_command`, the recorder's own, with SettledDrive standing where its ReplayDrive stands; `how` is
+    SettledDrive's. Returns what the command gave and the fake. A command ended by NewWrite gives exit None and the
+    crash's type."""
+    made: list[SettledDrive] = []
+
+    def fake(traffic, doc_id=None):
+        made.append(SettledDrive(traffic, doc_id, **how))
+        return made[-1]
+
+    # argparse asks gettext for each help text as md2gdoc builds its parser, and gettext looks on disk for a catalog
+    # each time: half of a replay's time. The texts are argparse's own, and no command here prints one.
+    with patch.object(rt, "ReplayDrive", fake), patch.object(argparse, "_", lambda message: message):
+        try:
+            got = rt.replay_command(folder, command, file_before, state_before, when)
+        except NewWrite:
+            md = folder / rt.FILE_NAME
+            masker = rt.Masker()
+            got = {"exit": None, "stdout": None, "stderr": None, "crash": {"type": "NewWrite"},
+                   "file": masker.text(md.read_bytes().decode("utf-8", errors="surrogateescape")),
+                   "state": rt.stored_state(md, masker), "left": made[-1].left}
+    return got, made[-1]
+
+
+def scenario_of(rec: dict, label: str) -> dict:
+    """The record's entry of the scenario a command's label names: `init`, `sync_again` or an edit."""
+    parts = label.split("/")
+    seen = rec["tool"]["observed"] if parts[0] == "tool" else \
+        rec["tool_footer"]["runs"][int(parts[1].split()[1]) - 1]["observed"]
+    rest = parts[1:] if parts[0] == "tool" else parts[2:]
+    return seen[rest[0]] if rest[0] in ("init", "sync_again") else seen[rest[0]][rest[1]]
+
+
+R8_FILES = ("CB-510", "FT-003", "FT-564")  # the files release 0.1.0 read a footer in and the footer's rule does not
+R8_EDITS = ("D80", "F80")  # text typed on the line of the footer's label, in the Doc and in the file
+
+
+def changed_on_purpose(rec: dict) -> dict:
+    """The recorded commands a rule of release A (PD-005) changes on purpose, as {label: the rule}, told from the
+    record alone and not from what md2gdoc does now. Every other command must give the recorded result, byte for
+    byte; these are asserted one by one in tests/test_release_a.py.
+
+    - "markers" (R7's marker rule): release 0.1.0 refused the command for conflict markers though the state held
+      no conflict, so the marker lines are the file's own text.
+    - "footer" (R8): any command of the three files of R8_FILES, whose own text 0.1.0 took for a footer at `init`
+      and removed, and the edits of R8_EDITS with the syncs after them, where 0.1.0 read a footer that holds this
+      Doc's address as body because of a word typed after its label.
+    - "cure" (cause 2's cure): the first sync after an edit of the file alone, the Doc as `init` left it, where
+      0.1.0 read the Doc's text with the edited file's fences and so not as the last sync had read it, and then
+      either called a conflict or wrote the file anew.
+    - "unchanged" (the same cure, `md2gdoc.doc_form`): a command whose state holds other fences' languages in
+      `local` than in `snapshot`, where the Doc's export reads as the snapshot with the snapshot's own languages
+      and not with those of `local`, which 0.1.0 read it with: an unchanged Doc that 0.1.0 read as changed.
+    - "held" (a change no Doc holds, `md2gdoc.doc_holds`): an edit of the file alone that changed nothing but a
+      closed fence's language or spelling, for which 0.1.0 wrote the Doc."""
+    out: dict = {}
+    for label, command, before, state, file_after, _, _ in rt.tool_commands(rec):
+        parts = label.split("/")
+        edit = next((p for p in parts if re.fullmatch(r"[DF]\d+", p)), None)
+        exports = [c["result"]["text"] for c in command["traffic"] if c["call"] == "export" and "result" in c]
+        if rec["id"] in R8_FILES or edit in R8_EDITS:
+            out[label] = "footer"
+        elif state and "pending" not in state and "holds conflict markers" in command["stderr"]["text"]:
+            out[label] = "markers"
+        elif state and exports and "file_edits" in parts and parts[-1] == edit:
+            entry = scenario_of(rec, label)
+            init = scenario_of(rec, label.split("/file_edits/")[0] + "/init")
+            body = lambda text: md2gdoc.split_footer(md2gdoc.normalize(text), state["doc_id"])[0]
+            if "doc_edit" not in entry and exports[0] == init["export_after"]["text"] \
+                    and md2gdoc.normalize(exports[0], before) != md2gdoc.normalize(exports[0], state["local"]["text"]) \
+                    and (command["exit"] == 2 or body(file_after) != body(before)):
+                out[label] = "cure"
+        if label not in out and state and "file_edits" in parts and parts[-1] == edit \
+                and "doc_edit" not in scenario_of(rec, label) \
+                and any(c["call"] in ("update", "batch_update") for c in command["traffic"]):
+            body = md2gdoc.split_footer(md2gdoc.normalize(before), state["doc_id"])[0]
+            if body != state["local"]["text"] and md2gdoc.doc_holds(body) == md2gdoc.doc_holds(state["local"]["text"]):
+                out[label] = "held"
+        if label not in out and state and exports and "pending" not in state:
+            snapshot, local = state["snapshot"]["text"], state["local"]["text"]
+            read = lambda src: md2gdoc.split_footer(md2gdoc.normalize(exports[0], src), state["doc_id"])[0]
+            if read(snapshot) == snapshot != read(local):
+                out[label] = "unchanged"
+    return out
+
+
 class Replay(unittest.TestCase):
     """Each recorded md2gdoc command run again offline. The fake stands where the real Drive stood."""
 
@@ -1436,21 +1672,27 @@ class Replay(unittest.TestCase):
         return found
 
     def test_each_recorded_command_gives_the_recorded_output_file_and_state(self):
-        """The same exit code, output, file and state file, and every recorded call made: so the answers of Google
-        the record holds for a command are the ones that lead md2gdoc to what the record says it did."""
+        """The same exit code, output, file and state file, and every recorded write made: so the answers of Google
+        the record holds for a command are the ones that lead md2gdoc to what the record says it did. The commands
+        a rule of release A changes on purpose are left to tests/test_release_a.py, which names each."""
         ran, chosen = 0, costly_cases(every_full=True)
         for case_id in chosen:
-            for label, command, before, state, after, state_after, when in rt.tool_commands(RECORDS[case_id]):
+            after = held_after(RECORDS[case_id])
+            changed = changed_on_purpose(RECORDS[case_id])
+            for label, command, before, state, file_after, state_after, when in rt.tool_commands(RECORDS[case_id]):
+                if label in changed:
+                    continue
                 with self.subTest(case=case_id, command=label):
-                    got = rt.replay_command(self.folder, command, before, state, when)
+                    got, fake = replay_settled(self.folder, command, before, state, when, after=after[label])
                     self.assertEqual((got["crash"] or {}).get("type"), command.get("crash", {}).get("type"))
                     self.assertEqual(got["exit"], command["exit"])
                     self.assertEqual(got["stdout"], command["stdout"]["text"])
                     self.assertEqual(got["stderr"], command["stderr"]["text"])
-                    self.assertEqual(got["file"], after)
+                    self.assertEqual(got["file"], file_after)
                     if state_after is not None:
                         self.assertEqual(got["state"], state_after)
-                    self.assertEqual(got["left"], [], "recorded calls the command did not make")
+                    self.assertEqual([c["call"] for c in got["left"] if c["call"] not in READS], [],
+                                     "recorded writes the command did not make")
                     ran += 1
         self.assertGreater(ran, len([i for i in chosen if "tool" in RECORDS[i]]))
 

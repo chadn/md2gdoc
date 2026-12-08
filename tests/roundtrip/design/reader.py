@@ -1,5 +1,11 @@
 """A stand-in for the design's one reader of markdown: markdown-it-py, CommonMark with tables and strikethrough.
 
+Four readings are the design's own rules and not the library's: `[-]` is a box, resolved; bold in a heading is not
+in the reading; the inline tags Google reads as styles are styles; an HTML block is its text. A box whose item
+opens with `\\[x\\]` or `\\[-\\]`, as the export gives a literal tick (the pilot's rows 1 and 6), is read as it
+stands, those characters words of the item, and marked `said`: nothing in a text tells the tool's literal from a
+person's own words, so carry.py decides it from the file and the Doc's last export together.
+
 It reads a text into units. A unit is one leaf block: a paragraph, a heading, a list item's first paragraph, a table
 row, a code block, a thematic break, an HTML block, or the front matter. A unit has its kind, its tokens (the reading)
 and the lines of the text it was read from. A token is (text, styles, link target). Space and break tokens carry
@@ -17,6 +23,7 @@ from markdown_it import MarkdownIt
 MD = MarkdownIt("commonmark").enable("table").enable("strikethrough")
 WORD = re.compile(r"[^\W_]+|\s+|[\W_]")
 BOX = re.compile(r"^\[([ xX-])\](?:[ \t]+|$)")
+SPELLED = re.compile(r"^\\\[([xX-])\\\](?:[ \t]+|$)")  # a box's state as text behind the box: a literal tick
 FRONT = re.compile(r"\A---[ \t]*\n(?:.*\n)*?(?:---|\.\.\.)[ \t]*(?:\n|\Z)")
 NONE = frozenset()
 TAGS = {"b": "strong", "strong": "strong", "i": "em", "em": "em", "s": "s", "del": "s", "code": "code"}
@@ -94,8 +101,12 @@ def units(text: str):
         if ty in ("bullet_list_open", "ordered_list_open", "blockquote_open"):
             stack.append(ty[:-5])
         elif ty == "list_item_open":
+            lists = [s for s in stack if s.endswith("_list")]
             stack.append("li")
             first = True
+            if toks[i + 1].type == "list_item_close":  # an item with no text is a unit too: no unit is left unread
+                out.append({"kind": ("item", lists[-1][:-5] if lists else "", "", quote, depth + 1),
+                            "map": list(t.map), "tokens": [], "only": []})
         elif ty in ("bullet_list_close", "ordered_list_close", "blockquote_close", "list_item_close"):
             stack.pop()
         elif ty == "tr_open":
@@ -117,9 +128,11 @@ def units(text: str):
                 kind = ("heading", t.tag, "", quote, depth)
             elif depth and first:
                 lists = [s for s in stack if s.endswith("_list")]
-                box, m = "", BOX.match(node.content)
+                box, m, said = "", BOX.match(node.content), None
                 if m:
                     box = {"x": "ticked", "X": "ticked", " ": "open", "-": "resolved"}[m.group(1)]
+                    lit = SPELLED.match(node.content[m.end():])
+                    said = lit.group(1).lower() if lit else None  # words here: the carry says whose they are
                     n = k = 0
                     while k < len(tk) and n < 3:
                         n += len(tk[k][0])
@@ -132,6 +145,8 @@ def units(text: str):
                 kind = ("para", "", "", quote, depth)
             first = False
             out.append({"kind": kind, "map": list(t.map), "tokens": tk, "only": only})
+            if ty == "paragraph_open" and depth and kind[0] == "item" and kind[2] and said:
+                out[-1]["said"] = said
             i += 2
         elif ty in ("fence", "code_block"):
             first = False

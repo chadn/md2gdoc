@@ -467,8 +467,22 @@ def _sync_regions(a: list[str], b: list[str], c: list[str]) -> list[tuple[int, i
     return regions
 
 
-def has_markers(text: str) -> bool:
-    return any(_MARKER.match(line) for line in text.split("\n"))
+def marker_lines(text: str) -> int:
+    return sum(1 for line in text.split("\n") if _MARKER.match(line))
+
+
+def markers_left(text: str, state: dict) -> bool:
+    """Whether the file holds marker lines nobody answered (PD-005, R7): more of them than the file a sync that
+    marked a conflict read, which `pending` holds as `markers`, none when it holds no such key. Marker lines a file
+    always held are its text (CB-511, TX-565). With no `pending` the count is held against the stored `local`, the
+    file of the last sync: so a file marked by a release that wrote no `pending` is still refused, and so is a
+    marker line typed into the file since, as before."""
+    waits = pending(state)
+    if waits:
+        held = waits["markers"] if type(waits.get("markers")) is int else 0
+    else:
+        held = marker_lines(state["local"])
+    return marker_lines(text) > held
 
 
 # The two forms (PT-034). The file's form, `local` in the state file, is the normalized file: it keeps what Google's
@@ -616,44 +630,123 @@ _LIST_START = re.compile(r"^ {0,3}(?:[-*+]|\d{1,9}[.)])[ \t]")
 _BULLET = re.compile(r"^[-*+][ \t]+")
 
 
-def split_footer(text: str) -> tuple[str, list[str] | None]:
-    """The text without its footer, and the footer's three lines, or None when the text holds no footer. The footer
-    is the last line starting with the mark whose next two non-blank lines are a path (a code span, or bare since a
-    Doc may lose the span, then a file name with its dot or a folder's slash) and a link, wherever it sits, each line
-    a bullet item and the label the non-blank line before them (bold, italic or a heading too), or all three bare
-    as before PT-047; lines appended after it (a task line `chadkit task add` wrote) stay body, so the next write
+_FOOTER_LABEL_LINE = re.compile(r"^([*_]{0,3})" + re.escape(FOOTER_LABEL) + r"[*_]{0,3}[ \t]*$")
+_FOOTER_ITEM = re.compile(r"^ {0,3}[-*+][ \t]+(?=\S)")
+_ANY_ITEM = re.compile(r"^[ \t]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]+|$)")
+_RULE_LINE = re.compile(r"^ {0,3}([-*_])[ \t]*(?:\1[ \t]*){2,}$")
+_FENCE_OPEN = re.compile(r"^( *(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?)(?:(`{3,})[^`]*|(~{3,}).*)$")
+
+
+def _code_lines(lines: list[str]) -> set[int]:
+    """The indexes of the lines the footer's rule reads as code or as an HTML comment, as a reader of markdown
+    would, nearer than `_fenced_lines`, which the merge keeps for reading more as fenced: a backtick fence's info
+    string holds no backtick, so a line that is one code span is no fence; a fence opens at the margin or in a list
+    item, on the marker's line too, and one in a list item ends with the item, at the first line indented less; it
+    closes on a line of its own character, no shorter, at most three spaces further in; one never closed runs to
+    the end, as does a comment never closed."""
+    inside: set[int] = set()
+    fence: tuple[str, int, bool] | None = None  # its characters, its opening line's indent, whether in a list item
+    item = 0  # the indent of the text of the list item the line is in, 0 outside one
+    comment = False
+    for i, line in enumerate(lines):
+        if not i:
+            line = line.removeprefix("\ufeff")
+        indent = len(line) - len(line.lstrip(" "))
+        if comment:
+            inside.add(i)
+            comment = "-->" not in line
+            continue
+        if fence is not None:
+            if fence[2] and line.strip() and indent < fence[1]:
+                fence = None  # the list item that held the fence ended
+            else:
+                inside.add(i)
+                rest = line.strip(" \t")
+                if indent <= fence[1] + 3 and rest and set(rest) == {fence[0][0]} and len(rest) >= len(fence[0]):
+                    fence = None
+                continue
+        m = _FENCE_OPEN.match(line)
+        marker = _ANY_ITEM.match(line)
+        if line.strip() and indent < item and not marker:
+            item = 0
+        if marker and indent <= max(item, 3):
+            item = marker.end()
+        if m and (indent <= 3 or len(m.group(1)) > indent or (item and indent >= item)):
+            held = len(m.group(1)) > indent or bool(item and indent >= item)
+            fence = (m.group(2) or m.group(3), len(m.group(1)), held)
+            inside.add(i)
+        elif _COMMENT_OPEN.match(line):
+            inside.add(i)
+            comment = "-->" not in line
+    return inside
+
+
+def _footer_at(lines: list[str], own: str | None) -> tuple[int, int, list[str]] | None:
+    """Where the tool's footer stands (PD-005, R8), as (the label's line, the line after its third item, the three
+    items' texts), or None. The footer is the label on a line of its own and three bullet items under it, the first
+    opening with the mark. It is the tool's in two cases only. Its link is this Doc's own (`own`, the Doc's id):
+    then wherever it stands, whatever follows it and whatever else the label's line holds, the last such. Or it is
+    a paragraph and a list at the margin, outside code and outside an HTML comment (`_code_lines`), the third item
+    holding a link, and nothing follows it but list items, the first of them right under its list (a task line a
+    tool appended), and the lines of an image's data the export ends with: again the last such. Any other text of
+    that shape is the file's own: three bare lines as before PT-047, a heading for a label, a copy with another
+    Doc's link in the middle of the file, one inside a fenced block (CB-510, FT-003, FT-564)."""
+    kept = [i for i, line in enumerate(lines) if line.strip()]
+    found = None
+    if own:
+        link = re.compile(r"/d/" + re.escape(own) + r"(?![\w-])")
+        for n, k in enumerate(kept):
+            three = [i for i in kept[n + 1:n + 4] if i <= k + 7]
+            marks = [_BULLET.match(lines[i]) for i in three]
+            if FOOTER_LABEL in lines[k] and len(three) == 3 and all(marks):
+                texts = [lines[i][m.end():].rstrip() for i, m in zip(three, marks)]
+                if texts[0].startswith(FOOTER_MARK.rstrip()) and link.search(texts[2].replace("\\", "")):
+                    found = (k, three[2] + 1, texts)
+        if found:
+            return found
+    code = _code_lines(lines)
+    for n, k in enumerate(kept):
+        three = kept[n + 1:n + 4]
+        if (len(three) < 3 or not _FOOTER_LABEL_LINE.match(lines[k]) or (k and lines[k - 1].strip())
+                or not code.isdisjoint([k, *three])):
+            continue
+        marks = [None if _RULE_LINE.match(lines[i]) else _FOOTER_ITEM.match(lines[i]) for i in three]
+        if not all(marks):
+            continue
+        texts = [lines[i][m.end():].rstrip() for i, m in zip(three, marks)]
+        rest = [i for i in kept[n + 4:] if not _DEFINITION.match(lines[i])]  # no paragraph: an image's data
+        under = not rest or (rest[0] == three[2] + 1 and all(
+            _ANY_ITEM.match(lines[i]) and not _RULE_LINE.match(lines[i]) and i not in code for i in rest))
+        if texts[0].startswith(FOOTER_MARK.rstrip()) and "http" in texts[2] and under:
+            found = (k, three[2] + 1, texts)
+    return found
+
+
+def split_footer(text: str, own: str | None = None) -> tuple[str, list[str] | None]:
+    """The text without its footer, and the footer's three lines, or None when the text holds no footer. Which
+    lines are the footer is `_footer_at`'s rule, `own` the id of the Doc the text is synced with, where there is
+    one; lines appended after the footer (a task line `chadkit task add` wrote) stay body, so the next write
     moves the footer back to the end.
     The blank before the footer was the footer's own: when a list item is appended right after a list, it goes with
     the footer, since a blank there makes the Doc's list loose (PT-036/syncs.out.txt); elsewhere it stays, a
     paragraph followed by a list or a paragraph wanting one."""
     lines = text.rstrip("\n").split("\n")
-    kept = [i for i, line in enumerate(lines) if line.strip()]
-    for n in range(len(kept) - 3, -1, -1):
-        three = [lines[i] for i in kept[n:n + 3]]
-        bullets = [_BULLET.match(line) for line in three]
-        label = n > 0 and re.sub(r"[#*_\s]", "", lines[kept[n - 1]]) == re.sub(r"\s", "", FOOTER_LABEL)
-        if all(bullets) and label:
-            first, path, link = (line[m.end():].rstrip() for line, m in zip(three, bullets))
-            start = kept[n - 1]
-        elif not any(bullets):
-            (first, path, link), start = three, kept[n]
-        else:
-            continue
-        span = path.startswith("`") and path.endswith("`")
-        if first.startswith(FOOTER_MARK) and (span or "." in path or "/" in path) and link.startswith("http"):
-            before, after = lines[:start], lines[kept[n + 2] + 1:]
-            if after and after[0].strip() and before and before[-1] == "":
-                last = next((line for line in reversed(before) if line.strip()), "")
-                if _LIST_START.match(last) and _LIST_START.match(after[0]):
-                    while before[-1] == "":
-                        before.pop()
-            body = before + after
-            while body and body[-1] == "":
-                body.pop()
-            while len(body) > 1 and body[-1] == "" and body[-2] == "":
-                body.pop()
-            return "\n".join(body) + "\n", [first, path, link]
-    return text, None
+    at = _footer_at(lines, own)
+    if at is None:
+        return text, None
+    start, end, footer = at
+    before, after = lines[:start], lines[end:]
+    if after and after[0].strip() and before and before[-1] == "":
+        last = next((line for line in reversed(before) if line.strip()), "")
+        if _LIST_START.match(last) and _LIST_START.match(after[0]):
+            while before[-1] == "":
+                before.pop()
+    body = before + after
+    while body and body[-1] == "":
+        body.pop()
+    while len(body) > 1 and body[-1] == "" and body[-2] == "":
+        body.pop()
+    return "\n".join(body) + "\n", footer
 
 
 def with_footer(body: str, footer: list[str] | None) -> str:
@@ -742,6 +835,11 @@ class Fallback(Exception):
 
 class Refused(Exception):
     """The edits cannot write this diff and the file allows nothing else (`edits_only`); the argument is the
+    Fallback's word."""
+
+
+class Moved(Exception):
+    """The Doc's export is no longer the settled read's, right before a whole replace; the argument is the
     Fallback's word."""
 
 
@@ -1426,15 +1524,21 @@ def pending_suggestions(doc: dict) -> set[str]:
 
 
 def write_doc(d, doc_id: str, old_text: str, text: str, file_text: str | None = None,
-              edits_only: bool = False) -> dict:
+              edits_only: bool = False, doc: dict | None = None, export: str | None = None) -> dict:
     """Push `text`, the Doc's form with the change carried onto it, over a Doc whose normalized export is `old_text`: by
     edits when `plan_edits` can, else by the whole replace with the comments carried over. The replace sends
     `file_text`, the file's form through `doc_view()` as `init` sends it, when given: the Doc's form may carry the
     converter's own reshaping, a loose list's blank after every item, which sent back would keep the Doc in that shape
     for good (PT-037). With `edits_only` the replace is never made: Refused, nothing written (PT-052). Returns what
-    `--json` and the prose report."""
+    `--json` and the prose report.
+
+    `doc` is the `documents.get` of the settled read that gave `old_text` (PD-005, R1): the edits are planned
+    against it and carry its revision, so Google refuses them when the Doc moved since. Without it the Doc is read
+    here. `files.update` has no such guard, so with `export`, that read's export as Google gave it, one more export
+    is read before a whole replace and must equal it: else Moved, nothing written."""
     try:
-        doc = d.get_doc(doc_id)
+        if doc is None:
+            doc = d.get_doc(doc_id)
         reqs = plan_edits(doc, old_text, normalize(text))
     except Fallback as e:
         why = e.args[0]
@@ -1447,6 +1551,8 @@ def write_doc(d, doc_id: str, old_text: str, text: str, file_text: str | None = 
         return {"write": "edits", "requests": len(reqs)}
     if edits_only:
         raise Refused(why)
+    if export is not None and d.export(doc_id) != export:
+        raise Moved(why)
     comments = anchored_comments(d.get_doc(doc_id, comments=True)) if why != "docs_api" else []
     d.update(doc_id, push_form(doc_view(file_text) if file_text is not None else text))
     return {"write": "replace", "why": why, **carry_comments(d, doc_id, comments)}
@@ -1459,6 +1565,9 @@ STATE_SUFFIX = ".gdoc.json"
 SCOPES = ("drive.file", "drive")  # the short names; a scope URL is SCOPE_URL + name
 SCOPE_URL = "https://www.googleapis.com/auth/"
 CLIENT_FILE, TOKEN_FILE = "client_secret.json", "token.json"
+# The settled read (PD-005, R1; `read_doc`), here because HELP names them:
+READ_GAP = 2.0  # seconds between the two exports of one try
+READ_TRIES = 5  # so at most five `documents.get` and ten exports
 
 HELP = f"""\
 Two-way sync between one or more markdown files and one native Google Doc. Either side may add, edit, or tick a
@@ -1490,12 +1599,15 @@ commands:
                  lines are edited in place through the Docs API, so comments and formatting elsewhere stay;
                  a diff that ticks a box, changes a `-` list's nesting, or changes, adds or removes a table,
                  code, a quote, an image or a rule replaces the whole Doc, and the comments are written
-                 again at their text, by you, naming each author
+                 again at their text, by you, naming each author; a closed fence at the margin is sent as
+                 code lines alone, so its language and its spelling (backticks or tildes, how many) are never
+                 a reason to write the Doc: changed alone, nothing is pushed, and FILE keeps them
   sync FILE      merge both sides' changes since the last sync, write FILE, push the Doc; a line changed
                  differently on both sides is written to FILE between <<<<<<< api-edited (FILE's version) and
                  >>>>>>> hand-edited (the Doc's), nothing is pushed, and the exit code is 2; remove the
                  markers, keeping the lines you want, and the next sync sends what FILE holds there to
-                 the Doc; refused while the Doc holds a pending suggestion, like pull
+                 the Doc; marker lines FILE held before that sync, or at the last sync, are its own text and
+                 are synced as text; refused while the Doc holds a pending suggestion, like pull
   status FILE    which side changed since the last sync
   auto FILE WHEN install or replace FILE's schedule: an unattended run at WHEN, one of `daily 3am`, `every day
                  at 3:30pm`, `daily 15:30`, `weekdays 9am`, `weekends 10am`, `mon,thu 6pm`, `hourly`, `every 2
@@ -1548,7 +1660,13 @@ commands:
                  zone), FILE's path from the repository root in backticks, and the Doc's link, refreshed by
                  whichever command writes that side and never read as a change (each file of a file group
                  has its own, refreshed when that file is written); remembered in the state file, so one
-                 --no-footer is enough
+                 --no-footer is enough. The label and three `*`, `-` or `+` items are read as the footer in two
+                 cases only: the link is this Doc's own, wherever they stand; or they are a paragraph and a
+                 list at the margin, outside code, with nothing under them but list items put right under
+                 the list, as a tool appends a task line. Lines under the footer are FILE's text, and the next
+                 write puts the footer back at the end. Any other text of that shape is FILE's own: a copy
+                 with another Doc's link above other text, one in a fenced block, a heading for the label,
+                 three bare lines
   --edits-only   on push, sync: from now on write this file's Doc by edits alone, so every heading keeps its link
                  (#heading=...) and the Doc its outline, which a whole replace renews; a push whose changes
                  need the whole replace is then refused, exit 3, the Doc untouched (sync has written FILE by
@@ -1569,6 +1687,18 @@ commands:
   --account NAME on any command: the profile to use (default: $MD2GDOC_ACCOUNT, else `default`)
   --scope NAME   on any command but auto: `drive.file` (default) or `drive`; chosen at a profile's first login,
                  then remembered in its token
+
+reading the Doc:
+  Every command that reads the Doc takes a settled read: the markdown export, `documents.get`, and the export
+  again, {READ_GAP:g} seconds after the first. The two exports must agree byte for byte and show the code
+  `documents.get` holds: at least one backtick when it holds a run in the code font outside a code block, a fenced
+  block for each code block. Else all three are read again, {READ_TRIES} times at most. When none settles and every
+  export read agrees with every other, they are taken as the Doc's text with a warning; otherwise exit 1. Nothing is
+  written then, unless the read is the one after a write to the Doc: the Doc is written, the state file is not, and the
+  next sync reads both sides as changed and merges them. A push by edits carries the revision of that
+  `documents.get`, so Google refuses it when the Doc changed since; before a whole replace one more export is read
+  and must be the settled one, else exit 3. So a command that reaches Google waits {READ_GAP:g} seconds or more,
+  and one that writes the Doc, `push`, `sync` or `init`, {2 * READ_GAP:g} or more.
 
 setup (once per profile; the full walkthrough is docs/setup.md at github.com/chadn/md2gdoc):
   1. a Google Cloud project with the Drive API and the Google Docs API enabled and an OAuth consent screen, scope
@@ -1602,10 +1732,12 @@ files:
 
 exit codes:
   0  done            1  usage, setup, state file or Google error; auto FILE WHEN on Linux and Windows, where
-     nothing is installed, and auto --off and --list there; an install or a removal launchd refused
+     nothing is installed, and auto --off and --list there; an install or a removal launchd refused; a read
+     of the Doc that did not settle (reading the Doc, above)
   2  conflict: both sides changed one line (sync; auto --run, which then writes neither FILE nor the Doc), or
      FILE, or a file
-     of its group, still holds conflict markers (sync, push)
+     of its group, still holds conflict markers (sync, push): more marker lines than it held before the sync
+     that marked the conflict
   3  refused: push when the Doc changed since the last sync, pull when FILE did (sync, or pull --force);
      sync when the Doc changed between its export and its push (run it again); pull, push, sync and
      init --doc while the Doc holds a pending suggestion (accept or reject it in the Doc); pull, sync and
@@ -1849,7 +1981,7 @@ def read_group(md: Path, state: dict, missing_ok: bool = False) -> str:
     for n, (path, text) in enumerate(zip(paths, texts)):
         if why := _unjoinable(text):
             raise SystemExit(f"md2gdoc: {path} {why}; a file group cannot hold it")
-        body, footer = split_footer(text)
+        body, footer = split_footer(text, state.get("doc_id"))
         footers.append(footer)
         if n:
             pieces.append(f"{FILE_MARK}`{state['files'][n - 1]}`")
@@ -1895,7 +2027,7 @@ def write_group(md: Path, text: str, state: dict) -> bool:
     if not names:
         write_md(md, text)
         return True
-    body, footer = split_footer(text)
+    body, footer = split_footer(text, state.get("doc_id"))
     try:
         parts = split_group(body, names)
     except Marks as e:
@@ -1904,7 +2036,7 @@ def write_group(md: Path, text: str, state: dict) -> bool:
     wrote = False
     for path, part in zip(group_paths(md, state), parts):
         if path.is_file():
-            had, had_footer = split_footer(read_md(path))
+            had, had_footer = split_footer(read_md(path), state.get("doc_id"))
             if normalize(had).strip("\n") == normalize(part).strip("\n") and (had_footer is None) == (footer is None):
                 continue
         write_md(path, with_footer(part, footer and [footer[0], f"`{repo_path(path)}`", footer[2]]))
@@ -2167,13 +2299,17 @@ def cmd_init(args, drive) -> int:
     want = footer_wanted(args, state)
     body, _ = split_footer(normalize(text))
     state.update(d.create(name, push_form(doc_view(body)), args.folder))
+    left = (f"the Doc was created, {state['link']}, and no state file written; trash that Doc in Drive and run init "
+            f"again")
     footer = footer_for(want, md=md, link=state["link"], fresh=True)
     if footer is not None:  # the file gets its footer, and the Doc, which the create could not name, gets it by edits
+        _, export, doc = read_doc(args, out, d, state["doc_id"], None, left)
         raw, _ = split_footer(text)
         write_group(md, with_footer(raw if raw.endswith("\n") else raw + "\n", footer), state)
-        doc_full = normalize(d.export(state["doc_id"]), body)
-        write_doc(d, state["doc_id"], doc_full, with_footer(doc_full, footer))
-    return _record(args, out, md, body, doc_view(body), state, d, "created")
+        doc_full = normalize(export, body)
+        # no export guard before a whole replace here: the Doc is seconds old and holds what this command sent
+        write_doc(d, state["doc_id"], doc_full, with_footer(doc_full, footer), doc=doc)
+    return _record(args, out, md, body, doc_view(body), state, d, "created", left=left)
 
 
 def _attach(args, out: dict, md: Path, drive, names: list[str]) -> int:
@@ -2191,14 +2327,16 @@ def _attach(args, out: dict, md: Path, drive, names: list[str]) -> int:
         return _finish(args, out, EXIT_OK, "attached", written=False, lines=[
             f"would write {', '.join(str(path) for path in paths)} from Doc {args.doc} and write {state_path(md)}"])
     d = drive(args.account, args.scope)
-    new = normalize(d.export(args.doc))  # first, for its error on a Doc the app may not open (setup.md, PT-022)
-    if (code := suggestions_held(args, out, d, args.doc, "init")) is not None:
+    d.export(args.doc)  # first, for its error on a Doc the app may not open (setup.md, PT-022)
+    code, export, _ = read_doc(args, out, d, args.doc, "init")
+    if code is not None:
         return code
+    new = normalize(export)
     state = d.lookup(args.doc)
     if names:
         state["files"] = names
     want = footer_wanted(args, state)
-    body, doc_footer = split_footer(new)
+    body, doc_footer = split_footer(new, args.doc)
     if (code := marks_held(args, out, md, state, body, names, "init")) is not None:
         return code
     footer = footer_for(want, doc_footer, md=md, link=state["link"], fresh=doc_footer is None)
@@ -2210,36 +2348,157 @@ def _attach(args, out: dict, md: Path, drive, names: list[str]) -> int:
                    lines=[f"attached {md} to {state['link']}"])
 
 
+# The settled read (PD-005, R1). One export is not the Doc: 115 recorded reads were not the export the Doc settled
+# on, most often the code without its backticks (CB-001 tool_footer D05, read 3 of 6), and a command that acted on
+# one wrote a wrong line to the file, refused its own push or stored the read as the snapshot. So a command reads
+# the export, `documents.get`, then the export again READ_GAP seconds after the first, and acts only on two exports
+# that agree byte for byte and show the code that `documents.get` holds.
+
+CODE_MARK = ""  # opens and closes a code block in `documents.get`
+_BACKTICK = re.compile(r"(?<!\\)`")
+_EXPORT_FENCED = re.compile(r"^```+.*?^```+[ \t]*$", re.M | re.S)
+
+
+def code_held(doc: dict) -> tuple[int, int]:
+    """What a `documents.get` holds that its export must show: how many runs in the code font stand outside a code
+    block, and how many marks U+E907, two to a code block. A table's cells are read too."""
+    mono = marks = 0
+
+    def walk(content: list) -> None:
+        nonlocal mono, marks
+        inside = False
+        for el in content:
+            if "paragraph" in el:
+                for e in el["paragraph"].get("elements", []):
+                    run = e.get("textRun")
+                    if not run:
+                        continue
+                    font = run.get("textStyle", {}).get("weightedFontFamily", {}).get("fontFamily")
+                    for part in re.split("(" + CODE_MARK + ")", run.get("content", "")):
+                        if part == CODE_MARK:
+                            marks += 1
+                            inside = not inside
+                        elif part.strip() and not inside and font == _MONO["fontFamily"]:
+                            mono += 1
+            elif "table" in el:
+                for row in el["table"].get("tableRows", []):
+                    for cell in row.get("tableCells", []):
+                        walk(cell.get("content", []))
+
+    walk(doc.get("body", {}).get("content", []))
+    return mono, marks
+
+
+def shows_code(export: str, doc: dict) -> bool:
+    """The two counts an export must pass against the `documents.get` read between it and the next: a run in the
+    code font outside a code block needs an unescaped backtick outside the export's fences, and the export holds no
+    fewer fenced blocks at the margin, each an opening and a closing fence line, than the Doc holds code blocks,
+    pairs of marks. Not fence lines against pairs: two code blocks, one exported whole and one as bare lines, give
+    two fence lines and lack a block."""
+    mono, marks = code_held(doc)
+    spans = len(_BACKTICK.findall(_EXPORT_FENCED.sub("", export)))
+    return not ((mono and not spans) or len(_EXPORT_FENCED.findall(export)) < marks // 2)
+
+
 UNCHECKED = "the Doc was not checked for pending suggestions, which its export cannot tell from its text: {}"
 NO_DOCS_API = "the Docs API is not enabled in the Cloud project (docs/setup.md)"
 NO_RIGHT = "this profile's access to the Doc shows none (Google refused the view that would, as for a viewer)"
+UNSETTLED = ("md2gdoc: the Doc's export did not settle: {} reads of it, two around each `documents.get` and "
+             "{:g} seconds apart, never gave two that agree and show the code the Doc holds; {}")
+TAKEN = ("the Doc's export shows less code than `documents.get` holds, the same in all {} reads of it; taken as the "
+         "Doc's text")
 
 
-def suggestions_held(args, out: dict, d, doc_id: str, verb: str) -> int | None:
-    """Before `pull`, `sync` or `init --doc` writes the Doc's export, and before `push` writes the Doc: how many
-    suggestions are pending in it, through the Docs API, since the export cannot tell one from the text and a whole
-    replace would drop them. With any, the exit code the command returns, after
-    the refusal is printed; else None, with `out["suggestions"]` the count, or null and a warning when the Doc
-    cannot be read that way: the Docs API not enabled, or a profile that may only view the Doc, to which Google
-    refuses the view that shows suggestions (403, per the SuggestionsViewMode reference; not measured)."""
-    try:
-        held = len(pending_suggestions(d.get_doc(doc_id)))
-    except Exception as e:
-        if docs_api_off(e):
-            reason = NO_DOCS_API
-        elif getattr(getattr(e, "resp", None), "status", None) == 403:
-            reason = NO_RIGHT
-        else:
-            raise
-        dropped = "; a whole replace drops any" if verb == "push" else ""
-        out["suggestions"], out["warnings"] = None, [*out.get("warnings", []), UNCHECKED.format(reason) + dropped]
-        return None
-    out["suggestions"] = held
-    if not held:
-        return None
-    return _finish(args, out, EXIT_MOVED, "refused_suggestions", errors=[
-        f"{verb} refused: the Doc holds {held} pending suggestion{'s' if held > 1 else ''}, which its export "
-        f"cannot tell from its text; accept or reject {'them' if held > 1 else 'it'} in the Doc, then run again"])
+def read_doc(args, out: dict, d, doc_id: str, verb: str | None, then: str = "nothing was written; run it again"
+             ) -> tuple[int | None, str, dict | None]:
+    """The settled read every command takes of the Doc (PD-005, R1): the export, `documents.get`, and the export
+    again, READ_GAP seconds after the first: so an edit that lands between them moves an export, and the read is
+    taken again. The read is settled when the two exports agree byte for byte and pass `shows_code`
+    against that `documents.get`; else all three are read again, READ_TRIES times at most. When no try settles and
+    every export read agrees with every other, they are taken as the Doc's with a warning; otherwise the command
+    ends, exit 1, with `then` saying what it left. Returns (None, the export, the `documents.get`).
+
+    With `verb`, the command `pull`, `sync`, `push` or `init`, each `documents.get` is first looked at for pending
+    suggestions, since the export cannot tell one from the text and a whole replace would drop them: with any, the
+    first value is the exit code the command returns, after the refusal is printed. `out["suggestions"]` is the
+    count. Where the Doc cannot be read that way, the Docs API not enabled, or a profile that may only view the
+    Doc, to which Google refuses the view that shows suggestions (403, per the SuggestionsViewMode reference; not
+    measured), the count is null with a warning, the third value is None, and two exports that agree are the
+    settled read, with nothing to count against."""
+    exports: list[str] = []
+    said = False
+    for _ in range(READ_TRIES):
+        first, doc = d.export(doc_id), None
+        try:
+            doc = d.get_doc(doc_id)
+        except Exception as e:
+            if docs_api_off(e):
+                reason = NO_DOCS_API
+            elif getattr(getattr(e, "resp", None), "status", None) == 403:
+                reason = NO_RIGHT
+            else:
+                raise
+            if verb and not said:
+                dropped = "; a whole replace drops any" if verb == "push" else ""
+                out["suggestions"] = None
+                out["warnings"] = [*out.get("warnings", []), UNCHECKED.format(reason) + dropped]
+                said = True
+        if verb and doc is not None:
+            held = len(pending_suggestions(doc))
+            out["suggestions"] = held
+            if held:
+                return _finish(args, out, EXIT_MOVED, "refused_suggestions", errors=[
+                    f"{verb} refused: the Doc holds {held} pending suggestion{'s' if held > 1 else ''}, which its "
+                    f"export cannot tell from its text; accept or reject {'them' if held > 1 else 'it'} in the Doc, "
+                    f"then run again"]), "", doc
+        if READ_GAP > 0:
+            time.sleep(READ_GAP)
+        second = d.export(doc_id)
+        exports += [first, second]
+        if first == second and (doc is None or shows_code(first, doc)):
+            return None, first, doc
+    if len(set(exports)) > 1:
+        raise SystemExit(UNSETTLED.format(len(exports), READ_GAP, then))
+    out["warnings"] = [*out.get("warnings", []), TAKEN.format(len(exports))]
+    return None, exports[0], doc
+
+
+def doc_form(export: str, state: dict) -> str:
+    """The Doc's text as the state compares it, footer and all, from a settled read's export: read with the fences
+    of the file of the last sync, the stored `local`, and never with the file as it is now, whose edit of a fence
+    would make an unchanged Doc read as changed (PD-005, cause 2). First with the fences of the snapshot itself:
+    when the Doc reads as its snapshot so, it is unchanged but for what no Doc holds, and that reading is taken,
+    so that a state whose `local` and `snapshot` give its fences other languages cannot make an unchanged Doc read
+    as changed either: release 0.1.0's sync after an edit of the Doc leaves such a state (CB-006 tool D25), and
+    its next sync then wrote the file anew without a fence's language."""
+    as_was = normalize(export, state["snapshot"])
+    if split_footer(as_was, state["doc_id"])[0] == state["snapshot"]:
+        return as_was
+    return normalize(export, state["local"])
+
+
+def doc_holds(text: str) -> tuple:
+    """A file's text (as `doc_view` gives it) with what no Doc holds of it taken out: its lines as `push_form` reads
+    them, each closed fenced block at the margin one item of its code lines alone, its language and its spelling,
+    backticks or tildes and how many, gone, since a push sends the block as code lines alone. Two texts equal so
+    are read into the same blocks and lines, which is all `push_form` sends of them, so they give the same Doc, and a
+    file's change between them is never a reason to write it. A fence never closed, or one in a list item, is sent as
+    text, and its language with it. The blocks are kept apart from the text's lines, not marked by a fence line put
+    back: two texts whose blocks differ never compare equal, as a four-backtick fence holding a ``` line, rewritten
+    in three backticks, did when each fence became a bare ``` line."""
+    lines = text.split("\n")
+    out: list = []
+    i = 0
+    while i < len(lines):
+        fence = _FENCE.match(lines[i])
+        close = _find_close(lines, i + 1, fence.group(1)) if fence else None
+        if close is not None:
+            out.append(tuple(lines[i + 1:close]))
+            i = close + 1
+            continue
+        out.append(lines[i])
+        i += 1
+    return tuple(out)
 
 
 def cmd_pull(args, drive) -> int:
@@ -2247,19 +2506,25 @@ def cmd_pull(args, drive) -> int:
     state = load_state(md)
     out = _out(args, md, state)
     text = read_group(md, state, missing_ok=True)
-    local, file_footer = split_footer(normalize(text))
+    local, file_footer = split_footer(normalize(text), state["doc_id"])
     want = footer_wanted(args, state, md)
     out.update(doc_id=state["doc_id"], link=state["link"])
     if local != state["local"] and not args.force and not args.dry_run:
         return _finish(args, out, EXIT_MOVED, "refused_file_changed", errors=[
             f"pull refused: {who(md, state)} changed since the last sync; sync, or pull --force to overwrite it"])
     d = drive(args.account, args.scope)
-    if (code := suggestions_held(args, out, d, state["doc_id"], "pull")) is not None:
+    code, export, _ = read_doc(args, out, d, state["doc_id"], "pull")
+    if code is not None:
         return code
-    theirs, doc_footer = split_footer(normalize(d.export(state["doc_id"]), text))
+    # The Doc's text as the snapshot was read (`doc_form`): so only a change made in the Doc reads as one, and a fence
+    # the file alone changed does not (PD-005, cause 2).
+    theirs, doc_footer = split_footer(doc_form(export, state), state["doc_id"])
     if (code := marks_held(args, out, md, state, theirs, _marks_at_sync(state), "pull")) is not None:
         return code
-    # The Doc's changes carried onto the file's form; with --force, the Doc's text as it is
+    # The Doc's changes carried onto the file's form; with --force, the Doc's text as it is, read with the file's
+    # fences as they are now, so what no Doc holds, a fence's language, stays the file's, as release 0.1.0 kept it
+    if args.force:
+        theirs, doc_footer = split_footer(normalize(export, text), state["doc_id"])
     new = theirs if args.force else replay(state["snapshot"], theirs, state["local"])
     if (code := split_held(args, out, md, state, new, "pull")) is not None:
         return code
@@ -2283,34 +2548,51 @@ def cmd_push(args, drive) -> int:
     out = _out(args, md, state)
     text = read_group(md, state)
     out.update(doc_id=state["doc_id"], link=state["link"])
-    if has_markers(text):
+    if markers_left(text, state):
         return _finish(args, out, EXIT_CONFLICT, "markers", errors=[
             f"push refused: {who(md, state)} holds conflict markers from the last sync; resolve them first"])
-    local, _ = split_footer(normalize(text))
+    local, _ = split_footer(normalize(text), state["doc_id"])
     want = footer_wanted(args, state, md)
     edits_only(args, state, md)  # remembered from this command on, whatever it goes on to write
     if local == state["local"]:
         return _finish(args, out, EXIT_OK, "nothing_to_push", pushed=False,
                        lines=[f"nothing to push: {who(md, state)} matches the last sync"])
     d = drive(args.account, args.scope)
-    if (code := suggestions_held(args, out, d, state["doc_id"], "push")) is not None:
+    code, export, doc = read_doc(args, out, d, state["doc_id"], "push")
+    if code is not None:
         return code  # a push with a change would replace the whole Doc and drop the suggestion (PT-029)
-    # The guard exports and compares every time: a matching Drive version is not proof (design.md, item 2).
-    doc_full = normalize(d.export(state["doc_id"]), text)
-    theirs, doc_footer = split_footer(doc_full)
+    # The guard exports and compares every time: a matching Drive version is not proof (design.md, item 2). The
+    # Doc's form is read as the snapshot was (`doc_form`), never with the file as it is now, whose edit of a fence
+    # would make the unchanged Doc read as changed (PD-005, cause 2).
+    doc_full = doc_form(export, state)
+    theirs, doc_footer = split_footer(doc_full, state["doc_id"])
     if theirs != state["snapshot"]:
         return _finish(args, out, EXIT_MOVED, "refused_doc_changed", pushed=False, errors=[
             "push refused: the Doc changed since the last sync; pull or sync first"])
     new_doc = replay(doc_view(state["local"]), doc_view(local), theirs)
+    # The write is planned against the Doc read with the file's fences as they are now, which the text to push holds:
+    # read with the last sync's, a fence whose language the file changed would differ on a line the Doc cannot hold,
+    # and force the whole replace. And when that reading, and not the other, is already the text to push, the file
+    # changed only in what no Doc holds: nothing is written, and the state takes the file (as sync does).
+    doc_now = normalize(export, text)
+    shown = split_footer(doc_now, state["doc_id"])[0]
+    if new_doc != theirs and (new_doc == shown or doc_holds(doc_view(local)) == doc_holds(doc_view(state["local"]))):
+        if not args.dry_run:
+            state.update(version=d.version(state["doc_id"]), snapshot=shown, local=local)
+            state.pop(PENDING, None)
+            save_state(md, state)
+        return _finish(args, out, EXIT_OK, "nothing_to_push", pushed=False, lines=[
+            f"nothing to push: the Doc already holds {who(md, state)}'s text; what changed is what a Doc cannot hold, "
+            f"a fence's language or spelling"])
     footer = footer_for(want, md=md, link=state["link"], fresh=True)
     if args.dry_run:
         changes = diff(state["local"], local, f"{md} (last sync)", f"{md} (local)")
-        how = would_write(d, state["doc_id"], doc_full, with_footer(new_doc, footer))
+        how = would_write(d, state["doc_id"], doc_now, with_footer(new_doc, footer), doc)
         if how["write"] == "replace" and edits_only(args, state, md):
             return _refused(args, out, md, "push", how["why"], diff=changes)
         return _finish(args, out, EXIT_OK, "pushed", pushed=False, diff=changes, **how, lines=[changes])
-    return _write(args, out, md, with_footer(new_doc, footer), with_footer(local, footer), local, state, d, doc_full,
-                  "pushed")
+    return _write(args, out, md, with_footer(new_doc, footer), with_footer(local, footer), local, state, d, doc_now,
+                  "pushed", doc, export)
 
 
 def cmd_status(args, drive) -> int:
@@ -2318,10 +2600,11 @@ def cmd_status(args, drive) -> int:
     state = load_state(md)
     out = _out(args, md, state)
     text = read_group(md, state, missing_ok=True)
-    local = split_footer(normalize(text))[0]
+    local = split_footer(normalize(text), state["doc_id"])[0]
     out.update(doc_id=state["doc_id"], link=state["link"], local_changed=local != state["local"])
     lines = [f"{who(md, state)}: {'changed' if out['local_changed'] else 'unchanged'} since the last sync"]
-    marked = sum(line == f"<<<<<<< {OURS}" for line in text.split("\n"))
+    # marker lines the file always held are its text and are not counted (`markers_left`)
+    marked = sum(line == f"<<<<<<< {OURS}" for line in text.split("\n")) if markers_left(text, state) else 0
     waits = pending(state)
     if marked or waits:  # a conflict the last sync marked, in the file still or answered there (PD-004)
         left = bool(waits) and not marked and _divider_left(local, waits)
@@ -2335,7 +2618,8 @@ def cmd_status(args, drive) -> int:
     if args.dry_run:
         return _finish(args, out, EXIT_OK, "status", lines=lines)
     d = drive(args.account, args.scope)
-    doc_text = split_footer(normalize(d.export(state["doc_id"])))[0]
+    _, export, _ = read_doc(args, out, d, state["doc_id"], None, "nothing is written by status; run it again")
+    doc_text = split_footer(doc_form(export, state), state["doc_id"])[0]  # as sync reads it
     version = d.version(state["doc_id"])
     out.update(doc_changed=doc_text != state["snapshot"], version=version, version_at_sync=state["version"])
     lines.append(f"Doc {state['link']}: {'changed' if out['doc_changed'] else 'unchanged'}"
@@ -2349,20 +2633,24 @@ def cmd_sync(args, drive) -> int:
     out = _out(args, md, state)
     text = read_group(md, state)
     out.update(doc_id=state["doc_id"], link=state["link"])
-    if has_markers(text):
+    if markers_left(text, state):
         return _finish(args, out, EXIT_CONFLICT, "markers", errors=[
             f"sync refused: {who(md, state)} holds conflict markers from the last sync; resolve them first"])
-    local, file_footer = split_footer(normalize(text))
+    local, file_footer = split_footer(normalize(text), state["doc_id"])
     if (waits := pending(state)) and _divider_left(local, waits):
         return _finish(args, out, EXIT_CONFLICT, "markers", errors=[
             f"sync refused: {who(md, state)} holds a `=======` line the last sync's markers left; remove it first"])
     want = footer_wanted(args, state, md)
     edits_only(args, state, md)  # remembered from this command on, whatever it goes on to write
     d = drive(args.account, args.scope)
-    if (code := suggestions_held(args, out, d, state["doc_id"], "sync")) is not None:
+    code, export, doc = read_doc(args, out, d, state["doc_id"], "sync")
+    if code is not None:
         return code
-    doc_full = normalize(d.export(state["doc_id"]), text)
-    theirs, doc_footer = split_footer(doc_full)
+    # The Doc's form is read as the snapshot was (`doc_form`), never with the file as it is now: a fence deleted or
+    # broken in the file would change how the unchanged Doc reads, and an edit of the file alone would end in a
+    # conflict (PD-005, cause 2; CB-001 tool F22).
+    doc_full = doc_form(export, state)
+    theirs, doc_footer = split_footer(doc_full, state["doc_id"])
     # After a sync that marked a conflict (PD-004): the file was written from the Doc's text of that sync, so that
     # text is the base, once the Doc's changes that merged then are put back where the file was restored to what it
     # was before them. The state keeps the old base until a sync completes.
@@ -2411,6 +2699,8 @@ def cmd_sync(args, drive) -> int:
             write_group(md, with_footer(merged, footer), state)
             state[PENDING] = {"local": carried, "snapshot": theirs, "base": _base_id(state),
                               "steps": _steps(steps, base, local, carried)}
+            if marker_lines(text):  # marker lines the file held before this sync wrote its own: text (`markers_left`)
+                state[PENDING]["markers"] = marker_lines(text)
             save_state(md, state)  # `local`, `snapshot` and `version` as they were: the base moves when a sync ends
         return _finish(args, out, EXIT_CONFLICT, "conflict", conflicts=conflicts, written=not args.dry_run,
                        pushed=False, diff_file=changes, lines=[changes] if args.dry_run else [], errors=[
@@ -2422,12 +2712,22 @@ def cmd_sync(args, drive) -> int:
     # The Doc is written for a change it would show, and takes or loses its footer then; never for the footer alone,
     # since a Doc-only change, a comment-only edit or an attached Doc would then write the Doc, by the whole replace
     # where a line forces it, with the comments that costs.
-    doc_text = with_footer(new_doc, footer) if new_doc != theirs else doc_full
+    # Nor for a change of the file the Doc cannot hold, a fence's language (CB-001 tool F27). After a change of the
+    # file, the Doc is read again with the merged file's fences, as the text to write holds them: when that reading
+    # is the text to write, nothing is written and it is the snapshot to keep; else the write is planned against it,
+    # since against the reading with the last sync's fences a fence whose language the file changed would differ on
+    # a line the Doc cannot hold, and force the whole replace.
+    doc_now, shown = doc_full, theirs
+    if file_changed:
+        doc_now = normalize(export, merged)
+        shown = split_footer(doc_now, state["doc_id"])[0]
+    quiet = file_changed and doc_holds(doc_view(merged)) == doc_holds(doc_view(carried))
+    doc_text = with_footer(new_doc, footer) if new_doc != shown and not quiet else doc_now
     if args.dry_run:
         diff_file = diff(with_footer(held, file_footer), with_footer(merged, footer), f"{md} (local)",
                          f"{md} (merged)")
-        diff_doc = diff(doc_full, doc_text, f"{md} (Doc)", f"{md} (merged)")
-        how = would_write(d, state["doc_id"], doc_full, doc_text) if doc_text != doc_full else {}
+        diff_doc = diff(doc_now, doc_text, f"{md} (Doc)", f"{md} (merged)")
+        how = would_write(d, state["doc_id"], doc_now, doc_text, doc) if doc_text != doc_now else {}
         if how.get("write") == "replace" and edits_only(args, state, md):
             return _refused(args, out, md, "sync", how["why"], written=False, diff_file=diff_file, diff_doc=diff_doc)
         return _finish(args, out, EXIT_OK, "synced", written=False, pushed=False, diff_file=diff_file,
@@ -2435,17 +2735,14 @@ def cmd_sync(args, drive) -> int:
                                                  diff_doc or "the Doc would not change"])
     file_text = with_footer(merged, footer)
     out["written"] = file_text != text and write_group(md, file_text, state)
-    if doc_text == doc_full:
-        state.update(version=version, snapshot=theirs, local=merged)
+    if doc_text == doc_now:
+        state.update(version=version, snapshot=shown, local=merged)
         state.pop(PENDING, None)
         save_state(md, state)
         return _finish(args, out, EXIT_OK, "synced", pushed=False, version=version,
                        lines=[f"synced {state['link']}: pulled, nothing to push"])
-    # The push guard is a fresh export, as in push: the version is no proof of anything (design.md, item 2).
-    if normalize(d.export(state["doc_id"]), text) != doc_full:
-        return _finish(args, out, EXIT_MOVED, "refused_doc_changed", pushed=False, errors=[
-            "push refused: the Doc changed while syncing; run sync again"])
-    return _write(args, out, md, doc_text, file_text, merged, state, d, doc_full, "synced")
+    # The push guard is `write_doc`'s: the settled read's revision on edits, one more export before a whole replace.
+    return _write(args, out, md, doc_text, file_text, merged, state, d, doc_now, "synced", doc, export)
 
 
 def _steps(steps: list, base: str, local: str, carried: str) -> list:
@@ -2466,10 +2763,12 @@ def _steps(steps: list, base: str, local: str, carried: str) -> list:
     return steps if twice or put_back(local, kept, answered) != answered else steps + [[local, kept]]
 
 
-def would_write(d, doc_id: str, old_text: str, text: str) -> dict:
-    """What `write_doc` would do, for a dry run: the same plan, nothing sent."""
+def would_write(d, doc_id: str, old_text: str, text: str, doc: dict | None = None) -> dict:
+    """What `write_doc` would do, for a dry run: the same plan, nothing sent; `doc` as there."""
     try:
-        return {"write": "edits", "requests": len(plan_edits(d.get_doc(doc_id), old_text, normalize(text)))}
+        if doc is None:
+            doc = d.get_doc(doc_id)
+        return {"write": "edits", "requests": len(plan_edits(doc, old_text, normalize(text)))}
     except Fallback as e:
         return {"write": "replace", "why": e.args[0]}
     except Exception as e:
@@ -2487,15 +2786,20 @@ def _refused(args, out: dict, md: Path, verb: str, why: str, **fields) -> int:
 
 
 def _write(args, out: dict, md: Path, doc_text: str, file_text: str, body: str, state: dict, d: Drive,
-           old_doc: str, verb: str) -> int:
+           old_doc: str, verb: str, doc: dict | None = None, export: str | None = None) -> int:
     """The write of push and sync: edits when the diff allows, else the whole replace with the comments carried,
     then the record; `old_doc` is the Doc's normalized export the guard just compared, footer and all, `doc_text`
     what the Doc is to hold in its own form, `file_text` the same in the file's form, which the whole replace sends,
-    and `body` the file's form the state keeps as `local`."""
+    and `body` the file's form the state keeps as `local`; `doc` and `export` are the settled read's, for
+    `write_doc`'s two guards."""
     try:
-        wrote = write_doc(d, state["doc_id"], old_doc, doc_text, file_text, edits_only(args, state, md))
+        wrote = write_doc(d, state["doc_id"], old_doc, doc_text, file_text, edits_only(args, state, md), doc, export)
     except Refused as e:
         return _refused(args, out, md, verb[:-2], e.args[0])
+    except Moved:
+        return _finish(args, out, EXIT_MOVED, "refused_doc_changed", pushed=False, errors=[
+            "push refused: the Doc changed while syncing; run sync again" if verb == "synced" else
+            "push refused: the Doc changed while writing; run it again"])
     except Exception as e:
         if "revision" not in str(e).lower():
             raise
@@ -2509,15 +2813,19 @@ def _write(args, out: dict, md: Path, doc_text: str, file_text: str, body: str, 
     errors = [f"{len(wrote['unplaced'])} comments could not be carried; they stay in the Doc's comment list "
               f"without an anchor: {'; '.join(repr(t) for t in wrote['unplaced'])}"] if wrote.get("unplaced") else []
     sent = doc_view(file_text) if wrote["write"] == "replace" else doc_text
-    return _record(args, out, md, body, split_footer(sent)[0], state, d, verb, how, errors, **wrote)
+    return _record(args, out, md, body, split_footer(sent, state["doc_id"])[0], state, d, verb, how, errors, **wrote)
 
 
 def _record(args, out: dict, md: Path, body: str, sent: str, state: dict, d: Drive, verb: str, how: str = "",
-            errors: list[str] = (), **fields) -> int:
-    """After a create or a write: export once more and store what the Doc now holds as the snapshot, beside the
-    file's form `body` as `local`; the footer is in neither. `sent` is the text the Doc was given, so what the
-    converter changed shows against it."""
-    snapshot, _ = split_footer(normalize(d.export(state["doc_id"]), body))
+            errors: list[str] = (), left: str | None = None, **fields) -> int:
+    """After a create or a write: read the Doc once more, a settled read as every other, and store what it now holds
+    as the snapshot, beside the file's form `body` as `local`; the footer is in neither. `sent` is the text the
+    Doc was given, so what the converter changed shows against it. `left` says what the command leaves behind when
+    that read does not settle: the state file is then not written."""
+    _, export, _ = read_doc(args, out, d, state["doc_id"], None, left or (
+        f"the Doc was written and {state_path(md).name} was not, so the next sync reads both sides as changed and "
+        f"merges them; run sync"))
+    snapshot, _ = split_footer(normalize(export, body), state["doc_id"])
     state.update(version=d.version(state["doc_id"]), snapshot=snapshot, local=body)
     state.pop(PENDING, None)  # a new base: what a conflict left to resolve was resolved against the old one
     save_state(md, state)

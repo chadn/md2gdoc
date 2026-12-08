@@ -938,7 +938,7 @@ class Unattended(_Auto):
         self.assertEqual((self.md.read_bytes(), state_path(self.md).read_bytes(), self.drive.docs["doc-1"],
                           self.drive.versions["doc-1"]), kept)
         self.assertNotIn(b"<<<<<<<", self.md.read_bytes())
-        self.assertEqual(self.drive.calls, ["get_doc", "export"])  # the reads of any sync, and no write
+        self.assertEqual(self.drive.calls, ["export", "get_doc", "export"])  # the reads of any sync, and no write
         (line,) = self.logged()
         self.assertEqual((line["exit"], line["reason"], line["file"]), (2, "conflict", str(self.md)))
         self.assertEqual(line["message"], err.rstrip("\n"))

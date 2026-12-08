@@ -16,10 +16,14 @@ wrong; and it looks at how each stop is written into the file. Part 2 plants fau
 and counts what the check and the judge let through. Part 3 puts two recorded edits of one case together: as two
 syncs one after the other, and as two changes found in one sync. Part 4 replays the scenarios where both sides
 changed through the carry and the merge. Part 5 asks the rules that need no carry what they would have done with
-the recorded commands of release 0.1.0, by stage1.py. The run ends by holding every number the decision record
+the recorded commands of release 0.1.0, by stage1.py. Part 6 puts the exports of the write-side pilot recording,
+which are real, through the carry: its chains of edits on one unit, every other write read as an edit made in the
+Doc, and the literal form of a tick on its way back; those carries are rows for the plants too. The run ends by
+holding every number the decision record
 states against the numbers printed here, and fails when one is not found, a plant passes or changes nothing, or a
-carry is wrong. No call to Google. Of md2gdoc.py two functions are used: the merge the design keeps as it is, in
-part 4, and release 0.1.0's footer split, which part 5 measures.
+carry is wrong. No call to Google. Of md2gdoc.py two functions are used, both read from the tag v0.1.0 by `git show` and
+never from the working tree: the merge the design keeps as it is, in part 4, and release 0.1.0's footer split, which
+part 5 measures.
 """
 
 from __future__ import annotations
@@ -29,7 +33,9 @@ import difflib
 import json
 import multiprocessing
 import re
+import subprocess
 import sys
+import types
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -51,8 +57,23 @@ RECORD = HERE.parents[2] / "chadkit" / "decisions" / "PD-005-one-reader-paired-t
 BOTH = {"F61": "D01", "F62": "D01", "F65": "D01", "F63": "D03", "F64": "D05", "F66": "D09"}
 # Numbers the decision record states that no script here computes, each with where it comes from.
 GIVEN = {"0.6": "the share of words for a near pair, carry.py's NEAR", "850": "the Docs allowed for step 3",
-         "10,000": "the paragraph count warned at init, a guess",
-         "84": "the Docs of the write-side pilot, counted in the decision record's own table"}
+         "10,000": "the paragraph count warned at init, a guess"}
+
+
+RELEASE = "v0.1.0"
+
+
+def release():
+    """md2gdoc.py as release 0.1.0 has it, read from the tag and never from the working tree: part 4 uses its
+    merge, which the design keeps as it is, and part 5 measures its footer split against the design's rule. A
+    proof of the design must not move when the product is built toward the design."""
+    if "md2gdoc_release" not in sys.modules:
+        source = subprocess.run(["git", "-C", str(HERE.parents[2]), "show", RELEASE + ":md2gdoc.py"],
+                                capture_output=True, text=True, check=True).stdout
+        module = types.ModuleType("md2gdoc_release")
+        sys.modules["md2gdoc_release"] = module
+        exec(compile(source, RELEASE + ":md2gdoc.py", "exec"), module.__dict__)
+    return sys.modules["md2gdoc_release"]
 
 
 def load():
@@ -304,7 +325,7 @@ def part_two(record, pool, out):
 def part_both(record, out):
     """The scenarios where the file and the Doc both changed, replayed with no network: the file is the tool
     layer's file as edited, the Doc's change is the raw layer's edit, carried onto the file as it was and merged."""
-    import md2gdoc
+    md2gdoc = release()
     n, notes = collections.Counter(), []
     for cid, c in record.items():
         mine = c.get("tool", {}).get("observed", {}).get("file_edits", {})
@@ -437,6 +458,184 @@ def part_pairs(record, out):
             feats.items()))))
 
 
+PILOT = HERE.parent / "pilot"
+
+
+def pilot_rows():
+    """The write-side pilot recording, run A of each measurement: {row: {name: (file, [(step, export after)])}}, the
+    first export being the one before any step. Read here with store.py alone; the recorder is not run."""
+    out = {}
+    for p in sorted(PILOT.glob("row-[0-9][0-9].json")):
+        rec = store.unpack(json.loads(p.read_text()), share=True)
+        out[rec["row"]] = {
+            name: (text(m["input"]), [(None, text(m["runs"][0]["before"]["export"]))] +
+                   [(x["step"], text(x["after"]["export"])) for x in m["runs"][0]["steps"] if "after" in x])
+            for name, m in rec["measurements"].items()}
+    return out
+
+
+def chain(name, file_text, exports, n, rows, bad):
+    """One sync after each step whose export moved, the file and the last export being what the sync before left;
+    a chain ends at its first carry that is not clean."""
+    for k in range(1, len(exports)):
+        if exports[k][1] == exports[k - 1][1]:
+            continue
+        if file_text is None:
+            n["not run: the chain ended at a step before"] += 1
+            continue
+        rows.append((name, exports[k][0], file_text, exports[k - 1][1], exports[k][1]))
+        got = one(*rows[-1][2:])
+        n[got[0]] += 1
+        if got[0] not in ("clean", "unchanged"):
+            bad.append("%s %s: %s (%s)" % (name, exports[k][0], got[0], got[1]))
+        file_text = got[2] if got[0] in ("clean", "unchanged") else None
+
+
+def boxes(t) -> str:
+    return " / ".join(x.rstrip() for x in (t or "").split("\n") if x.lstrip().startswith("- ["))
+
+
+def part_pilot(out):
+    """Part 6: the pilot's exports, which are real, as the Doc's side. Returns the carries as rows for the plants,
+    and how many were judged wrong."""
+    pilot = pilot_rows()
+    status = json.loads((PILOT / "_status.json").read_text())
+    out += ["", "PART 6 - THE WRITE-SIDE PILOT'S EXPORTS, WHICH ARE REAL, AS THE DOC'S SIDE (tests/roundtrip/pilot/)",
+            "  measurements: %d, each on two Docs; Docs created: %d; run A of each is read here" % (
+                sum(len(v) for v in pilot.values()), status["docs_created"])]
+    ids = collections.Counter()
+    for p in sorted(PILOT.glob("row-[0-9][0-9].json")):
+        for m in store.unpack(json.loads(p.read_text()), share=True)["measurements"].values():
+            for x in (x for run in m["runs"] for x in run["steps"] if "error" in x):
+                ids["batches sent with a stale requiredRevisionId and refused with HTTP %d" % x["error"]["status"]] += 1
+            for x in (x for run in m["runs"] for x in run["steps"] if "revision_id" in x.get("after", {})):
+                rev = x["after"]["revision_id"]
+                if x["kind"] == "later":
+                    ids["waits with nothing written"] += 1
+                    ids["of those, the revision id is the one read before"] += \
+                        rev["is_the_one_read_before_the_step"] is True
+                elif rev["is_the_one_in_the_reply"] is not None:
+                    ids["applied batches: %s" % x["kind"]] += 1
+                    ids["of those, the next documents.get holds the reply's revision id: %s" % x["kind"]] += \
+                        rev["is_the_one_in_the_reply"] is True
+    out += ["  the revision id a batchUpdate's reply gives, against the documents.get read after it, both runs:"]
+    out += ["    %s: %d" % kv for kv in sorted(ids.items())]
+    rows, wrong = [], 0
+    n, once, bad, late = collections.Counter(), collections.Counter(), [], []
+    for name, (file_text, exports) in pilot[7].items():
+        chain(name, file_text, exports, n, rows, bad)
+        for k in range(1, len(exports)):
+            if exports[k][1] != exports[0][1]:
+                got = one(file_text, exports[0][1], exports[k][1])
+                once[got[0]] += 1
+                late += ["%s %s: %s (%s)" % (name, exports[k][0], got[0], got[1])] * (got[0] != "clean")
+    out += ["", "Row 7, real chains of edits on one unit: D17, D03, D06 (the split falls inside a word), D01",
+            "  one sync after each edit: " + ", ".join("%s %d" % kv for kv in sorted(n.items())),
+            "  carries: %d; not clean: %d%s" % (sum(n[c] for c in CLASSES), len(bad),
+                                                ": " + "; ".join(bad) if bad else ""),
+            "  one sync that meets the first two, three or four edits together: " +
+            ", ".join("%s %d" % kv for kv in sorted(once.items())),
+            "  carries: %d; not clean: %d%s" % (sum(once.values()), len(late), ": " + "; ".join(late) if late else "")]
+    wrong += n["WRONG"] + once["WRONG"]
+    out += ["", "Every other write of the pilot, read as an edit made in the Doc and carried into the case's file,",
+            "one sync after each write (a chain ends at its first carry that is not clean):",
+            "  %-4s %6s %9s %8s %9s %6s  %s" % ("row", *CLASSES, "not run")]
+    every = []
+    for row in sorted(pilot):
+        if row == 7:
+            continue
+        n, bad = collections.Counter(), []
+        for name, (file_text, exports) in pilot[row].items():
+            chain(name, file_text, exports, n, rows, bad)
+        out.append("  %-4d %6d %9d %8d %9d %6d  %d" % (row, *(n[c] for c in CLASSES), n[
+            "not run: the chain ended at a step before"]))
+        every += ["row %d %s" % (row, x) for x in bad]
+        wrong += n["WRONG"]
+    out += ["  not clean, each one:"] + ["    " + x for x in every]
+
+    def after(name, row, step=None):
+        return next(e for s, e in pilot[row][name][1] if s == step)
+
+    def made(t, old, new):
+        assert old in t, old
+        return t.replace(old, new, 1)
+
+    tl = pilot[1]["TL-001 literal tick"][0]
+    word = pilot[1]["one-word literal tick"][0]
+    ticked, resolved = made(tl, "- [ ] Alpha", "- [x] Alpha"), made(tl, "- [ ] Gamma", "- [-] Gamma")
+    e0, e1 = after("TL-001 literal tick", 1), after("TL-001 literal tick", 1, "tick")
+    real = after("TL-001 whole replace", 6, "tick")
+    l1, l2 = after("TL-001 literal form", 6, "resolve"), after("TL-001 literal form", 6, "move a ticked line")
+    w0, w1 = after("one-word literal tick", 1), after("one-word literal tick", 1, "tick")
+    both = made(e1, "- [ ] \\[x\\] Alpha", "- [x] \\[x\\] Alpha")
+    own = made(tl, "- [ ] Alpha", "- [ ] [x] Alpha")
+    T = "- [x] Beta task two / - [ ] Gamma task three"
+    cases = (  # the file, the Doc's last export, its new one; then the class and the file's task lines expected
+        ("the file's tick is in the Doc as the literal form; that text is deleted in the Doc (row 1, untick)",
+         ticked, e1, e0, "clean", "- [ ] Alpha task one / " + T),
+        ("the same on a list of one-word items (row 1)", made(word, "- [ ] Alpha", "- [x] Alpha"), w1, w0,
+         "clean", "- [ ] Alpha / - [x] Beta / - [ ] Gamma"),
+        ("the literal form in the Doc; the Doc then holds a real tick and no text (row 6, tick by a whole replace)",
+         ticked, e1, real, "unchanged", "- [x] Alpha task one / " + T),
+        ("the literal form in the Doc; a word of that item changed in the Doc (made up from row 1's export)",
+         ticked, e1, made(e1, "Alpha task one", "Alpha CHANGED one"), "clean", "- [x] Alpha CHANGED one / " + T),
+        ("the literal form in the Doc; a word of the item after it changed (made up from row 1's export)",
+         ticked, e1, made(e1, "Beta task two", "Beta CHANGED two"), "clean",
+         "- [x] Alpha task one / - [x] Beta CHANGED two / - [ ] Gamma task three"),
+        ("the literal form in the Doc; a person ticks the real box and the text stays (made up from row 1's "
+         "export; hole W1)", ticked, e1, both, "unchanged", "- [x] Alpha task one / " + T),
+        ("a real tick and the tool's text both in the Doc; a person unticks the box (made up; hole W1)",
+         ticked, both, e1, "clean", "- [ ] Alpha task one / " + T),
+        ("`[-] ` as text in the Doc for the file's `[-]`; that text is deleted in the Doc (row 6's two exports, "
+         "turned)", resolved, l1, e0, "clean", "- [ ] Alpha task one / - [x] Beta task two / - [ ] Gamma task three"),
+        ("`[-] ` as text in the Doc for the file's `[-]`; a word of the item before it changed (made up from row "
+         "6's export)", resolved, l1, made(l1, "Beta task two", "Beta CHANGED two"), "clean",
+         "- [ ] Alpha task one / - [x] Beta CHANGED two / - [-] Gamma task three"),
+        ("a person's own words: the Doc gains `[x] ` in an open box's item and the file's box is open, so it is "
+         "text (row 1, tick)", tl, e0, e1, "clean", "- [ ] \\[x\\] Alpha task one / " + T),
+        ("a person's own words: the Doc gains `[-] ` the same way (row 6, resolve)", tl, e0, l1, "clean",
+         "- [ ] Alpha task one / - [x] Beta task two / - [ ] \\[-\\] Gamma task three"),
+        ("a person's own words: the file itself holds `[x] ` as text in an open box; the Doc deletes it (the "
+         "attack's case B2, row 1's exports)", own, e1, e0, "clean", "- [ ] Alpha task one / " + T),
+        ("a person's own words: the same file; a word of that item changed in the Doc (made up)", own, e1,
+         made(e1, "Alpha task one", "Alpha CHANGED one"), "clean", "- [ ] [x] Alpha CHANGED one / " + T),
+    )
+    out += ["", "The literal form of a tick on its way back: the file, the Doc's last export and its new one.",
+            "`\\[x\\]` behind a box is the tool's literal only where the file holds that line in that state; each case",
+            "states the outcome it must have, and the run fails on another.",
+            "  pairing of the file with the export that holds a literal tick, units not paired by the same words: "
+            "%d of %d (TL-001), %d of %d (one-word items)" % tuple(
+                x for f, e in ((ticked, e1), (made(word, "- [ ] Alpha", "- [x] Alpha"), w1))
+                for F, S in [(units(f)[0], carry.resolve(units(f)[0], units(e)[0], [])[0])]
+                for x in (len(F) - sum(carry.loose(F[i]) == carry.loose(S[j]) for j, i in carry.pair(F, S)[0].items()),
+                          len(F)))]
+    for name, f, last, new, cls, lines in cases:
+        rows.append(("tick", name[:60], f, last, new))
+        got = one(f, last, new)
+        ok = got[0] == cls and boxes(got[2]) == lines
+        wrong += not ok
+        out += ["  %s: %s%s%s" % (name, got[0], (" (" + got[1] + ")") if got[1] else "",
+                                 "" if ok else "  NOT AS EXPECTED: %s, %s" % (cls, lines)),
+                "      the Doc before:  %s" % boxes(last), "      the Doc after:   %s" % boxes(new),
+                "      file before:     %s" % boxes(f), "      file after:      %s" % boxes(got[2])]
+        text = carry.stale(f, last, new)
+        out += ["      the tool's text to take out of the Doc: %s" % " / ".join(x.rstrip() for x in text)] * bool(text)
+    para, block = pilot[9]["PA-001 literal blocks"][0], "```python\nqq = 1\nqq_two = 2\n```\n\n"
+    mine = made(para, "Alpha line one", block + "Alpha line one")
+    own = made(after("PA-001 literal blocks", 9, "a code block"), "block.  \n", "block.\n\n")
+    out += ["", "A literal code block on its way back (made up from row 9's export: an empty line put before the "
+            "literal's lines, as two newlines give; the file holds the block as a fence)"]
+    for name, new in (("a word changed beside it", made(own, "Alpha line one", "Alpha CHANGED one")),
+                      ("a word changed inside it", made(own, "qq \\= 1", "qq \\= 9")),
+                      ("its lines deleted in the Doc", own[:own.index("\\`")] + own[own.index("Alpha line"):])):
+        got = one(mine, own, new)
+        wrong += got[0] == "WRONG"
+        out.append("  %s: %s%s" % (name, got[0], (" (" + got[1] + ")") if got[1] else ""))
+        if got[4] is not None and got[2] is None:
+            out += ["      | " + x for x in got[4].marked.split("\n")]
+    return rows, wrong
+
+
 NUMBER = re.compile(r"(?<![\w.,-])\d[\d,]*(?:\.\d+)?%?(?![\w-])")
 NOT_COUNTS = re.compile(r"\A---\n.*?\n---\n|`[^`\n]*`|https?://\S+|\]\([^)]*\)|\b[A-Z]{1,3}-?\d[\w-]*|U\+[0-9A-F]+"
                         r"|\b\d+\.\d+\.\d+\b|\b\d{4}-\d\d-\d\d\b|\nRelated:[^\n]*", re.S)
@@ -475,24 +674,30 @@ def main():
     with multiprocessing.Pool() as pool:
         total, ordinary = part_carry(record, rows, pool, out)
         part_pairs(record, out)
-        planted, passed = plants.report(plants.run(rows + made_rows(record)))
-        out += ["", "PART 2 (every edit of part 1, and two made-up ones: a word that needs an escape, a unit moved)"]
+        tail = []
+        real, wrong = part_pilot(tail)
+        planted, passed = plants.report(plants.run(rows + made_rows(record) + real))
+        out += ["", "PART 2 (every edit of part 1; two made-up ones, a word that needs an escape and a unit moved; "
+                "and the %d carries of part 6)" % len(real)]
         out += planted[1:]
         lost = part_two(record, pool, out)
     part_both(record, out)
     part_side(record, out)
     part_tasks(record, out)
-    import md2gdoc
-    out += ["", "PART 5 - THE RULES THAT NEED NO CARRY, ON THE RECORDED COMMANDS OF RELEASE 0.1.0", ""]
+    md2gdoc = release()
+    out += ["", "PART 5 - THE RULES THAT NEED NO CARRY, ON THE RECORDED COMMANDS OF RELEASE 0.1.0",
+            "  (md2gdoc.py is read from the tag %s for parts 4 and 5, never from the working tree)" % RELEASE, ""]
     for lines in (stage1.rule_read(record), stage1.rule_sides(record),
                   stage1.rule_footer(record, md2gdoc.split_footer), stage1.rule_markers(record)):
         out += lines
+    out += tail
     differ = record_says(total, ordinary, out)
     (HERE / "results.txt").write_text("\n".join(out) + "\n")
     print("\n".join(out))
-    if differ or passed or total["WRONG"] or lost:
+    if differ or passed or total["WRONG"] or lost or wrong:
         sys.exit("FAILED: %d numbers of the record differ or are not printed, %d plants passed both or changed "
-                 "nothing, %d carries WRONG, %d pairs of edits not as said" % (differ, passed, total["WRONG"], lost))
+                 "nothing, %d carries WRONG, %d pairs of edits not as said, %d carries of the pilot's exports WRONG"
+                 % (differ, passed, total["WRONG"], lost, wrong))
 
 
 if __name__ == "__main__":

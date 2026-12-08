@@ -55,8 +55,9 @@ the repository root in backticks (the path as given when no repository holds it)
 `md2gdoc sync` finds every synced file. Whichever command
 writes a side for a change refreshes that side's footer (a renamed file's path line too), so after a change made only
 in the Doc the file's time is the newer; the footer never counts as a change, and a line a tool appends after it is
-kept and the footer moves back to the end. A Doc whose footer is still the three paragraphs md2gdoc wrote before
-the list takes one whole replace at its next push for a change, its comments written again by you.
+kept and the footer moves back to the end. The three bare paragraphs md2gdoc wrote as the footer before the list are
+no longer read as a footer: in a file or Doc that still holds them they are text, like any other line, and a write
+that adds the list footer leaves them where they stand; to remove them, delete them from the file and sync.
 `--no-footer` on `init`, `pull`, `push` or `sync` turns it off for that file, which the state file remembers.
 
 Several files can share one Doc as a file group: `init FILE MORE...` puts `FILE`'s text first and each other file's
@@ -139,9 +140,9 @@ holds a pending suggestion, since the export cannot tell one from the text and a
 reject it in the Doc first. Without the Docs API the Doc goes unchecked, with a warning, and a push replaces it over any
 ([docs/setup.md](docs/setup.md), step 2).
 
-Exit codes: 0 done; 1 usage, setup, state file or Google error; 2 conflict; 3 refused, the other side changed since the
-last sync, a suggestion is pending in the Doc, a file group's file marks changed in the Doc, or an edits-only file's
-changes need the whole replace.
+Exit codes: 0 done; 1 usage, setup, state file or Google error, or a read of the Doc that did not settle; 2
+conflict; 3 refused, the other side changed since the last sync, a suggestion is pending in the Doc, a file group's
+file marks changed in the Doc, or an edits-only file's changes need the whole replace.
 
 Files:
 

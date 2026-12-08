@@ -167,7 +167,11 @@ how far the current state has got; where the two differ, the end state wins and 
   that leading whitespace kept; a whitespace-only line in the run, first lines included, is a blank code line, and a
   trailing blank line is dropped (the push form adds one to a one-line block, so a lone span is never a run). The
   fence's info string and style are not in the Doc: the n-th run takes the info string of the n-th fenced block in the
-  local file when the counts match, else none; a tilde fence comes back as a backtick fence.
+  text given when the counts match, else none; a tilde fence comes back as a backtick fence. The text given is,
+  for the Doc a command compares with the snapshot, the snapshot itself, and the file of the last sync, `local`,
+  where that reading is not the snapshot (`doc_form()`), never the file as it is now, whose edit of a fence would
+  make an unchanged Doc read as changed; for the Doc a write is planned against, the text to write, the file in
+  `push` and the merge's result in `sync`; for `pull --force`, the file as it is now.
 - Push form (applied to the file just before a push, never written back; fixture 05 `.in.md` is the reference):
   a fenced or tilde-fenced block at the left margin (one indented under a list item is sent as it is and loses
   its shape, the `idea` row in [features.md](features.md)) becomes a code run, one line per code line, each
@@ -217,7 +221,9 @@ how far the current state has got; where the two differ, the end state wins and 
   the file's own form, as `pull` writes it since PT-034.
 - True conflict (same line changed differently on both sides): keep both lines, marked
   `<<<<<<< api-edited` ... `=======` ... `>>>>>>> hand-edited`, written to the file, exit code 2, no push; a file
-  that still holds a marker line is refused with exit 2 until it is resolved. The unattended run, `auto FILE --run`,
+  is refused with exit 2 while it holds more marker lines than the file that sync read, which `pending` keeps as
+  `markers`, or, with no `pending`, than the file of the last sync (`markers_left()`): marker lines a file always
+  held are its text. The unattended run, `auto FILE --run`,
   writes no markers: the file and the Doc stay as they are, exit code 2, and the conflict is in its log line.
   A resolved conflict stays resolved (PD-004): the file a conflict sync writes already holds the Doc's changes
   that did not conflict, so the next sync does not merge it from the old base again. The conflict sync keeps the
@@ -230,18 +236,32 @@ how far the current state has got; where the two differ, the end state wins and 
   is merged with it, a conflict again where the two meet. The state file keeps the old base until a sync
   completes; that sync, a pull or a push drops the key. What `put_back()` gives up is in
   [chadkit/work/PT-070.md](../chadkit/work/PT-070.md), Limits.
-- Push guard: before `files.update`, export and compare normalized text to the snapshot; abort (exit 3) if the content
-  moved. The Drive `version` is stored and shown but never trusted alone, since a match is not proof ("What is not
+- Settled read ([PD-005](../chadkit/decisions/PD-005-one-reader-paired-texts.md), R1): every read of the Doc a
+  command acts on is `files.export`, then `documents.get`, then the export again `READ_GAP`, 2, seconds after the
+  first (`read_doc()`); the two exports must agree byte for byte and show the code that `documents.get` holds
+  (`shows_code()`): at least one backtick when `documents.get` holds a run in the code font outside a code block, and
+  a fenced block for each code block. Else all three are read again, `READ_TRIES`, 5, times at most; when none
+  settles and every export agrees with every other, they are taken with a warning, else exit 1. So a command that
+  reaches Google waits 2 seconds
+  or more, and one that writes the Doc, `push`, `sync` or `init`, 4 or more.
+- Push guard: the settled read, normalized, is compared to the snapshot; exit 3 if the content moved. The edit
+  path is planned against that read's `documents.get` and carries its revision; before `files.update` one more
+  export is read and must equal the settled one, else exit 3 and nothing written (`write_doc()`). The Drive
+  `version` is stored and shown but never trusted alone, since a match is not proof ("What is not
   proven", item 2; PT-007 may let it skip the export once PT-018 reads the UI case). `pull` has the mirror guard on
-  the file, lifted by `--force`. Before reading the export, `pull`, `push`, `sync` and `init --doc` count the Doc's
-  pending suggestions through the Docs API and stop while there are any (exit 3), since the export cannot tell a
+  the file, lifted by `--force`. In each `documents.get` of the settled read, `pull`, `push`, `sync` and `init --doc`
+  count the Doc's pending suggestions and stop while there are any (exit 3), since the export cannot tell a
   suggestion from the text and a whole replace would drop them (PT-028, PT-029); without the Docs API, or for a
   profile Google shows no suggestions to, they warn and go on, a push then replacing the Doc over any. Skip the push
-  when the file's normalized text is what the last sync sent, so no empty revisions. Do not use `revisionId` as the
+  when the file's normalized text is what the last sync sent, so no empty revisions, and when it differs only in
+  what no Doc holds, a closed fence's language or spelling at the margin (`doc_holds()`, `nothing_to_push`); a
+  fence's spelling changed together with a word still replaces the whole Doc, a known gap pinned in
+  [tests/test_release_a.py](../tests/test_release_a.py). Do not use `revisionId` as the
   guard (see [similar.md](similar.md)); the edit path sends it as the batch's write control, read seconds before,
   so a Doc that moved in between is refused.
-- After a successful push, pull once more and store the new `version` and snapshot. In `sync` the guard is a
-  second export right before the push, compared to the one the merge read: a Doc that changed meanwhile refuses the
+- After a successful push, take one more settled read and store the new `version` and snapshot; when that read does
+  not settle, the state file is not written and the next sync reads both sides as changed and merges them. In
+  `sync` the guard is the push guard's: a Doc that changed since the settled read refuses the
   push with exit 3, and the merge already written to the file waits for the next run. The `version` is not
   consulted, since a UI edit moves it late (item 2). The converter's own difference between the two stored texts
   (the blank line before a list, [features.md](features.md)) never reads as a conflict, since the two forms are
@@ -260,15 +280,18 @@ how far the current state has got; where the two differ, the end state wins and 
   written after: the file's at every write of the file, with a new time when a body changed; the Doc's only when
   the Doc is written for a change it would show, never for the footer alone, since a Doc-only change, a comment-only
   edit or an attached Doc would then write the Doc, by the whole replace where a line forces it, with the comments
-  that costs. A footer is recognized as the last line starting with the mark whose next two non-blank lines are a
-  path (a code span, or bare since a Doc may lose the span, then a name with its dot or a folder's slash, spaces
-  allowed) and a link, the three as bullet items under the label or, as written before PT-047, three bare paragraphs,
-  wherever it sits: a line a tool appends after it (`chadkit task add` appends to the file) is
+  that costs. A footer is recognized by one rule (PD-005, R8; `split_footer()`, `_footer_at()`): the label on a line
+  of its own and three `*`, `-` or `+` items under it, the first opening with the mark, in two cases only. Its link
+  is this Doc's own: then wherever it stands, the last such. Or it is a paragraph and a list at the margin, outside
+  code and outside an HTML comment (`_code_lines()`), the third item holding a link, with nothing under it but list
+  items right under its list: again the last such. Any other text of that shape is body: three bare paragraphs as
+  written before PT-047, a heading for the label, a copy with another Doc's link in the middle of the file, one in
+  a fenced block. A line a tool appends after the footer (`chadkit task add` appends to the file) is
   body, and the footer moves back to the end at the next write; a footer line edited past recognition is body too,
   and a fresh footer follows it. `init` writes the file as it was with the footer appended, and gives the Doc its
   footer by edits after the create; the attach writes the file's only, and the Doc gets one with its first push for
-  a change. A Doc whose footer is the three paragraphs from before PT-047 takes one whole replace (`list`) at its
-  first push for a change, since the edit path does not turn a paragraph into an item. `--no-footer` on a writing
+  a change. The three paragraphs from before PT-047 were converted by one whole replace (`list`) until release A
+  (PD-005); they are now text on both sides. `--no-footer` on a writing
   command sets `footer: false` in the state file at once; the file loses its
   footer at its next write, the Doc at its next write for a change.
 
@@ -394,7 +417,7 @@ d. The *docx carrier*: send a `.docx` through `files.update` instead of markdown
 - `revisionId` is the wrong change signal: two projects found this independently. gdoc-sync rejects it because
   Google issues new ids without content changes and uses a text fingerprint instead; gdoc uses the Drive `version`
   integer and still records false conflicts when someone only touches formatting in the UI. The push guard
-  therefore reads `version`, and on a mismatch exports and compares normalized text to the snapshot; only a real
+  therefore compares a settled read with the snapshot every time; `version` is only shown; only a real
   content change aborts the push. `revisionId` is not stored at all; the edit path reads it and sends it back
   within one command (PT-009).
 - None of the three does checkboxes, so there is nothing to fork. Build, borrowing three pieces:

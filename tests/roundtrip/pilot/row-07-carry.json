@@ -1,0 +1,1065 @@
+{
+ "format": 1,
+ "row": 7,
+ "note": "Computed, not observed: the exports of row 7's chains run through the design's simulation (tests/roundtrip/design/sim.py, its function `one`: carry.py's carry and check, then judge.py). `stepwise` is one sync after each edit, the file and the last export being what the sync before left; it ends at the first step that is not carried. `at_once` is one sync that meets the first k edits together.",
+ "chains": {
+  "CB-001 chain": [
+   {
+    "step": "D17",
+    "export_before_sha256": "0ea92aa88ff9f1a5698a574edcbaca98cddb6766769248956f123f0ae9e1336d",
+    "export_after_sha256": "a5dc127eca90d8e91327079af1158720da7b8ec844a2ae83c239bedcdbe2b1a8",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n```python\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n```python\nalphaMIDDLE = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n```python\nalphaMIDDLE = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   },
+   {
+    "step": "D06",
+    "export_before_sha256": "a5dc127eca90d8e91327079af1158720da7b8ec844a2ae83c239bedcdbe2b1a8",
+    "export_after_sha256": "14f686e2f6343827b5a66ac66a97e8481aaa76bdb6d12451c493af472842dcd8",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n```python\nalphaMIDDLE = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n```python\nalpha\nMIDDLE = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n```python\nalpha\nMIDDLE = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   },
+   {
+    "step": "D01",
+    "export_before_sha256": "14f686e2f6343827b5a66ac66a97e8481aaa76bdb6d12451c493af472842dcd8",
+    "export_after_sha256": "3156b0b52d5d977d526248598223d45ede1a53c9c937e65d257c229ebce6b32f",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n```python\nalpha\nMIDDLE = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n```python\nCHANGED\nMIDDLE = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n```python\nCHANGED\nMIDDLE = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   }
+  ],
+  "CB-018 chain": [
+   {
+    "step": "D17",
+    "export_before_sha256": "a1ccc9ca889c83bd32929cfa589207c9a0c274b454d4597312022cbe6ca78ea4",
+    "export_after_sha256": "4d11e3e67f13189a46d2726ec440835a863588d64e818092a3b259d4a4da62aa",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n- Item one holds a block:\n\n  ```python\n  alpha = 1\n  beta = 2\n  gamma = 3\n  ```\n\n- Item two.\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n- Item one holds a block:\n\n  ```python\n  alphaMIDDLE = 1\n  beta = 2\n  gamma = 3\n  ```\n\n- Item two.\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n- Item one holds a block:\n\n  ```python\n  alphaMIDDLE = 1\n  beta = 2\n  gamma = 3\n  ```\n\n- Item two.\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   },
+   {
+    "step": "D06",
+    "export_before_sha256": "4d11e3e67f13189a46d2726ec440835a863588d64e818092a3b259d4a4da62aa",
+    "export_after_sha256": "948d6db9cf41862a9f918645fa67b41c77142bebebaf4b28dcce9e811893e377",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n- Item one holds a block:\n\n  ```python\n  alphaMIDDLE = 1\n  beta = 2\n  gamma = 3\n  ```\n\n- Item two.\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n- Item one holds a block:\n\n  ```python\n  alpha\n  MIDDLE = 1\n  beta = 2\n  gamma = 3\n  ```\n\n- Item two.\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n- Item one holds a block:\n\n  ```python\n  alpha\n  MIDDLE = 1\n  beta = 2\n  gamma = 3\n  ```\n\n- Item two.\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   },
+   {
+    "step": "D01",
+    "export_before_sha256": "948d6db9cf41862a9f918645fa67b41c77142bebebaf4b28dcce9e811893e377",
+    "export_after_sha256": "3a8ee109c5d26ad41155b503a6fdfcaadb5598059f1bbd0ecfa4c9d6bc5b2a19",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n- Item one holds a block:\n\n  ```python\n  alpha\n  MIDDLE = 1\n  beta = 2\n  gamma = 3\n  ```\n\n- Item two.\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n- Item one holds a block:\n\n  ```python\n  CHANGED\n  MIDDLE = 1\n  beta = 2\n  gamma = 3\n  ```\n\n- Item two.\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n- Item one holds a block:\n\n  ```python\n  CHANGED\n  MIDDLE = 1\n  beta = 2\n  gamma = 3\n  ```\n\n- Item two.\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   }
+  ],
+  "CB-501 chain": [
+   {
+    "step": "D17",
+    "export_before_sha256": "bf0e9017b67d7d0cc007ee59ab67919dce643b3167557630cbd68290e11c2519",
+    "export_after_sha256": "221ae1dc9ac62339a4e9f3bd362a83ea607dcb74bc1e9b605a4cce3bf5527971",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n```python\nalpha = 1\nbeta = 2\n```\n\nMiddle para one.\n\n```js\ngamma = 3\ndelta = 4\n```\n\nMiddle para two.\n\n```text\nepsilon = 5\nzeta = 6\n```\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n```python\nalphaMIDDLE = 1\nbeta = 2\n```\n\nMiddle para one.\n\n```js\ngamma = 3\ndelta = 4\n```\n\nMiddle para two.\n\n```text\nepsilon = 5\nzeta = 6\n```\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n```python\nalphaMIDDLE = 1\nbeta = 2\n```\n\nMiddle para one.\n\n```js\ngamma = 3\ndelta = 4\n```\n\nMiddle para two.\n\n```text\nepsilon = 5\nzeta = 6\n```\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   },
+   {
+    "step": "D03",
+    "export_before_sha256": "221ae1dc9ac62339a4e9f3bd362a83ea607dcb74bc1e9b605a4cce3bf5527971",
+    "export_after_sha256": "4045e0ca42838511df3ee92e6997272007c01e98b569cb8c8171cfb580de8664",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n```python\nalphaMIDDLE = 1\nbeta = 2\n```\n\nMiddle para one.\n\n```js\ngamma = 3\ndelta = 4\n```\n\nMiddle para two.\n\n```text\nepsilon = 5\nzeta = 6\n```\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n```python\nalphaMIDDLE = 1\nADDEDLINE\nbeta = 2\n```\n\nMiddle para one.\n\n```js\ngamma = 3\ndelta = 4\n```\n\nMiddle para two.\n\n```text\nepsilon = 5\nzeta = 6\n```\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n```python\nalphaMIDDLE = 1\nADDEDLINE\nbeta = 2\n```\n\nMiddle para one.\n\n```js\ngamma = 3\ndelta = 4\n```\n\nMiddle para two.\n\n```text\nepsilon = 5\nzeta = 6\n```\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   },
+   {
+    "step": "D06",
+    "export_before_sha256": "4045e0ca42838511df3ee92e6997272007c01e98b569cb8c8171cfb580de8664",
+    "export_after_sha256": "e545113c29993bc333f5b293a304b148a844151af6939a6f5cef130924c34d49",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n```python\nalphaMIDDLE = 1\nADDEDLINE\nbeta = 2\n```\n\nMiddle para one.\n\n```js\ngamma = 3\ndelta = 4\n```\n\nMiddle para two.\n\n```text\nepsilon = 5\nzeta = 6\n```\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n```python\nalpha\nMIDDLE = 1\nADDEDLINE\nbeta = 2\n```\n\nMiddle para one.\n\n```js\ngamma = 3\ndelta = 4\n```\n\nMiddle para two.\n\n```text\nepsilon = 5\nzeta = 6\n```\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n```python\nalpha\nMIDDLE = 1\nADDEDLINE\nbeta = 2\n```\n\nMiddle para one.\n\n```js\ngamma = 3\ndelta = 4\n```\n\nMiddle para two.\n\n```text\nepsilon = 5\nzeta = 6\n```\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   },
+   {
+    "step": "D01",
+    "export_before_sha256": "e545113c29993bc333f5b293a304b148a844151af6939a6f5cef130924c34d49",
+    "export_after_sha256": "741d9a2a2d0862a9a06eacd98d3f562a58cdcdd92ef3d88f0c22806aad11eba2",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n```python\nalpha\nMIDDLE = 1\nADDEDLINE\nbeta = 2\n```\n\nMiddle para one.\n\n```js\ngamma = 3\ndelta = 4\n```\n\nMiddle para two.\n\n```text\nepsilon = 5\nzeta = 6\n```\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n```python\nCHANGED\nMIDDLE = 1\nADDEDLINE\nbeta = 2\n```\n\nMiddle para one.\n\n```js\ngamma = 3\ndelta = 4\n```\n\nMiddle para two.\n\n```text\nepsilon = 5\nzeta = 6\n```\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n```python\nCHANGED\nMIDDLE = 1\nADDEDLINE\nbeta = 2\n```\n\nMiddle para one.\n\n```js\ngamma = 3\ndelta = 4\n```\n\nMiddle para two.\n\n```text\nepsilon = 5\nzeta = 6\n```\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   }
+  ],
+  "HD-001 chain": [
+   {
+    "step": "D17",
+    "export_before_sha256": "e9726398e091a7a393e7b0474ced23432eb7c2a4db6bf8da56ab0a9ec166fe42",
+    "export_after_sha256": "c602ddcd944408eb40d07d81ac9e72babd3bccea0cc3b7db518224d2aaed32e2",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n## Alpha heading here\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n## AlphaMIDDLE heading here\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n## AlphaMIDDLE heading here\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   },
+   {
+    "step": "D03",
+    "export_before_sha256": "c602ddcd944408eb40d07d81ac9e72babd3bccea0cc3b7db518224d2aaed32e2",
+    "export_after_sha256": "5958418158385ee106c882ac2dace3aad456b9d256b49a6e30dfe691dec59016",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n## AlphaMIDDLE heading here\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n## AlphaMIDDLE heading here\n\n## ADDEDLINE\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n## AlphaMIDDLE heading here\n\n## ADDEDLINE\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   },
+   {
+    "step": "D06",
+    "export_before_sha256": "5958418158385ee106c882ac2dace3aad456b9d256b49a6e30dfe691dec59016",
+    "export_after_sha256": "361c9940766ac8605d59427c9423ef66886b719c3e3359f413eee81d9fe08fb6",
+    "stepwise": {
+     "class": "WRONG",
+     "cause": "words and blocks: the file's change is not the Doc's change",
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n## AlphaMIDDLE heading here\n\n## ADDEDLINE\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n## AlphaMIDDLE\n\n## heading here\n\n## ADDEDLINE\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n## Alpha\n\n## MIDDLE heading here\n\n## ADDEDLINE\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   },
+   {
+    "step": "D01",
+    "export_before_sha256": "361c9940766ac8605d59427c9423ef66886b719c3e3359f413eee81d9fe08fb6",
+    "export_after_sha256": "496ad427d48c3058111db8c7c91d10ed4474139f3e37dff682da2ec6e7f489b8",
+    "stepwise": {
+     "class": "not run: the chain ended at a step before"
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n## CHANGED\n\n## MIDDLE heading here\n\n## ADDEDLINE\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   }
+  ],
+  "LI-001 chain": [
+   {
+    "step": "D17",
+    "export_before_sha256": "0552f408533878a6478da224d8d3cf75845258a9daf17e5d14ed633e5ccf2071",
+    "export_after_sha256": "340b4b736c95a830737381ed7c866ed849e74aa97b579e41ac3b97c6718661f0",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n- Alpha item one\n- Beta item two\n- Gamma item three\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n- AlphaMIDDLE item one\n- Beta item two\n- Gamma item three\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n- AlphaMIDDLE item one\n- Beta item two\n- Gamma item three\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   },
+   {
+    "step": "D03",
+    "export_before_sha256": "340b4b736c95a830737381ed7c866ed849e74aa97b579e41ac3b97c6718661f0",
+    "export_after_sha256": "4efdfae843fdfb5fc53371aee2f5f5920c24bd58acab933b66ab4a63029f3c89",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n- AlphaMIDDLE item one\n- Beta item two\n- Gamma item three\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n- AlphaMIDDLE item one\n- ADDEDLINE\n- Beta item two\n- Gamma item three\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n- AlphaMIDDLE item one\n- ADDEDLINE\n- Beta item two\n- Gamma item three\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   },
+   {
+    "step": "D06",
+    "export_before_sha256": "4efdfae843fdfb5fc53371aee2f5f5920c24bd58acab933b66ab4a63029f3c89",
+    "export_after_sha256": "a51c31987cab90cb7732a6aa744bd022310163cfd9007368eee9e585b4b3506f",
+    "stepwise": {
+     "class": "WRONG",
+     "cause": "words and blocks: the file's change is not the Doc's change",
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n- AlphaMIDDLE item one\n- ADDEDLINE\n- Beta item two\n- Gamma item three\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n- AlphaMIDDLE\n- item one\n- ADDEDLINE\n- Beta item two\n- Gamma item three\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n- Alpha\n\n- MIDDLE item one\n- ADDEDLINE\n- Beta item two\n- Gamma item three\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   },
+   {
+    "step": "D01",
+    "export_before_sha256": "a51c31987cab90cb7732a6aa744bd022310163cfd9007368eee9e585b4b3506f",
+    "export_after_sha256": "6bb8b0cac35dcd52cb38b534f1becd607db39ec9d83ebbc28eb2413cf7ba845c",
+    "stepwise": {
+     "class": "not run: the chain ended at a step before"
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n- CHANGED\n\n- MIDDLE item one\n- ADDEDLINE\n- Beta item two\n- Gamma item three\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   }
+  ],
+  "TB-001 chain": [
+   {
+    "step": "D17",
+    "export_before_sha256": "16776402e2124cf35b0c784ccb9084470d83e8124eaf820d800d90c596060c26",
+    "export_after_sha256": "f9b523aaebc4bf9a6140c1cd562ace92ba88c173acea84aeff64baf69609dfad",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n| Name | Value |\n| --- | --- |\n| alpha cell | one |\n| gamma cell | three |\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n| Name | Value |\n| --- | --- |\n| alphaMIDDLE cell | one |\n| gamma cell | three |\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n| Name | Value |\n| --- | --- |\n| alphaMIDDLE cell | one |\n| gamma cell | three |\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   },
+   {
+    "step": "D03",
+    "export_before_sha256": "f9b523aaebc4bf9a6140c1cd562ace92ba88c173acea84aeff64baf69609dfad",
+    "export_after_sha256": "31d2bff70b60c7b86c2585f02784f54095f5711f8963ba4a60a684571c250fa2",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n| Name | Value |\n| --- | --- |\n| alphaMIDDLE cell | one |\n| gamma cell | three |\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n| Name | Value |\n| --- | --- |\n| alphaMIDDLE cell ADDEDLINE | one |\n| gamma cell | three |\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n| Name | Value |\n| --- | --- |\n| alphaMIDDLE cell ADDEDLINE | one |\n| gamma cell | three |\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   },
+   {
+    "step": "D06",
+    "export_before_sha256": "31d2bff70b60c7b86c2585f02784f54095f5711f8963ba4a60a684571c250fa2",
+    "export_after_sha256": "d4e4379b41b2ae91d9db8e31655b0b3be39d7a5348d9c0bf8447a291b9311116",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n| Name | Value |\n| --- | --- |\n| alphaMIDDLE cell ADDEDLINE | one |\n| gamma cell | three |\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n| Name | Value |\n| --- | --- |\n| alpha MIDDLE cell ADDEDLINE | one |\n| gamma cell | three |\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "conflict",
+     "cause": "a changed unit does not read as the change asks: tokens",
+     "way": null,
+     "file_after": null
+    }
+   },
+   {
+    "step": "D01",
+    "export_before_sha256": "d4e4379b41b2ae91d9db8e31655b0b3be39d7a5348d9c0bf8447a291b9311116",
+    "export_after_sha256": "de027868073c3f4031aa750909584580ea0b019c96c881050797b49142be85dc",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n| Name | Value |\n| --- | --- |\n| alpha MIDDLE cell ADDEDLINE | one |\n| gamma cell | three |\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n| Name | Value |\n| --- | --- |\n| CHANGED MIDDLE cell ADDEDLINE | one |\n| gamma cell | three |\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "conflict",
+     "cause": "a changed unit does not read as the change asks: tokens",
+     "way": null,
+     "file_after": null
+    }
+   }
+  ],
+  "TL-001 chain": [
+   {
+    "step": "D17",
+    "export_before_sha256": "c683b3b9cf4c86c63f92445d5021e4565de3cec6caac6fe3c5e8f2a20f203451",
+    "export_after_sha256": "7603cebebc47aa7644b4f4341f420f80c5b1bb6797f23b23529a7be2e9ddc1fe",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n- [ ] Alpha task one\n- [x] Beta task two\n- [ ] Gamma task three\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n- [ ] AlphaMIDDLE task one\n- [x] Beta task two\n- [ ] Gamma task three\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n- [ ] AlphaMIDDLE task one\n- [x] Beta task two\n- [ ] Gamma task three\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   },
+   {
+    "step": "D03",
+    "export_before_sha256": "7603cebebc47aa7644b4f4341f420f80c5b1bb6797f23b23529a7be2e9ddc1fe",
+    "export_after_sha256": "4f204101ecc5ba7ca409cf0ad9a4207cf9dd592cd1c3d009a35f86a057e6ce2d",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n- [ ] AlphaMIDDLE task one\n- [x] Beta task two\n- [ ] Gamma task three\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n- [ ] AlphaMIDDLE task one\n- [ ] ADDEDLINE\n- [x] Beta task two\n- [ ] Gamma task three\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n- [ ] AlphaMIDDLE task one\n- [ ] ADDEDLINE\n- [x] Beta task two\n- [ ] Gamma task three\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   },
+   {
+    "step": "D06",
+    "export_before_sha256": "4f204101ecc5ba7ca409cf0ad9a4207cf9dd592cd1c3d009a35f86a057e6ce2d",
+    "export_after_sha256": "1a9730fafec435d00eda68b5caf9bbb4698b963a206fc643e7d54c39bb652ef8",
+    "stepwise": {
+     "class": "WRONG",
+     "cause": "words and blocks: the file's change is not the Doc's change",
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\n- [ ] AlphaMIDDLE task one\n- [ ] ADDEDLINE\n- [x] Beta task two\n- [ ] Gamma task three\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\n- [ ] AlphaMIDDLE\n- [ ] task one\n- [ ] ADDEDLINE\n- [x] Beta task two\n- [ ] Gamma task three\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n- [ ] Alpha\n\n- [ ] MIDDLE task one\n- [ ] ADDEDLINE\n- [x] Beta task two\n- [ ] Gamma task three\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   },
+   {
+    "step": "D01",
+    "export_before_sha256": "1a9730fafec435d00eda68b5caf9bbb4698b963a206fc643e7d54c39bb652ef8",
+    "export_after_sha256": "8951862ce735a4b4c19503bdf363f403491435f7cf28e60834a3a9bf53cd6826",
+    "stepwise": {
+     "class": "not run: the chain ended at a step before"
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\n- [ ] CHANGED\n\n- [ ] MIDDLE task one\n- [ ] ADDEDLINE\n- [x] Beta task two\n- [ ] Gamma task three\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   }
+  ],
+  "PA-001 chain": [
+   {
+    "step": "D17",
+    "export_before_sha256": "40a8a62e66d08c8fcee72002fd90540c56c14e3c25751037e297e442e9aa47b1",
+    "export_after_sha256": "e57aaf8400f6699d776df659960c155db4bff85f6002b376c1c81ddc043832bf",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\nAlpha line one\nbeta line two\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\nAlphaMIDDLE line one\nbeta line two\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\nAlphaMIDDLE line one\nbeta line two\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   },
+   {
+    "step": "D03",
+    "export_before_sha256": "e57aaf8400f6699d776df659960c155db4bff85f6002b376c1c81ddc043832bf",
+    "export_after_sha256": "3c4244d8d3eb34acafc217492747a56e2afb780b5c97b7c3c690eee5181ba26c",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\nAlphaMIDDLE line one\nbeta line two\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\nAlphaMIDDLE line one\nbeta line two  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 4 (2)"
+      ]
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\nAlphaMIDDLE line one\nbeta line two  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 4 (2)"
+      ]
+     }
+    }
+   },
+   {
+    "step": "D06",
+    "export_before_sha256": "3c4244d8d3eb34acafc217492747a56e2afb780b5c97b7c3c690eee5181ba26c",
+    "export_after_sha256": "98b34972a394fb50d070803d8555f16918638e8569969adc968d720cebdb7081",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\nAlphaMIDDLE line one\nbeta line two  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 4 (2)"
+      ]
+     },
+     "file_after": {
+      "text": "Para before the block.\n\nAlpha  \nMIDDLE line one\nbeta line two  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 3 (2), 5 (2)"
+      ]
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "unit",
+     "file_after": {
+      "text": "Para before the block.\n\nAlpha  \nMIDDLE line one beta line two  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 3 (2), 4 (2)"
+      ]
+     }
+    }
+   },
+   {
+    "step": "D01",
+    "export_before_sha256": "98b34972a394fb50d070803d8555f16918638e8569969adc968d720cebdb7081",
+    "export_after_sha256": "e52e3985a8ca8f84b871fe0c95a14831282f6ccc0424dda6b82ab0673191020f",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\nAlpha  \nMIDDLE line one\nbeta line two  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 3 (2), 5 (2)"
+      ]
+     },
+     "file_after": {
+      "text": "Para before the block.\n\nCHANGED  \nMIDDLE line one\nbeta line two  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 3 (2), 5 (2)"
+      ]
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "unit",
+     "file_after": {
+      "text": "Para before the block.\n\nCHANGED  \nMIDDLE line one beta line two  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 3 (2), 4 (2)"
+      ]
+     }
+    }
+   }
+  ],
+  "LK-001 chain": [
+   {
+    "step": "D17",
+    "export_before_sha256": "0e8d1efd0da2c98fd827d9b35efdca299270c84581b4d31f192156d42608b7f3",
+    "export_after_sha256": "a9f4589ad25526b76d7192d05998ea5a392a34ab5ccb0256fcd081dea5c13188",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\nA line with [alpha link](https://example.com/page-one) in it.\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\nA line with [alphaMIDDLE link](https://example.com/page-one) in it.\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\nA line with [alphaMIDDLE link](https://example.com/page-one) in it.\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   },
+   {
+    "step": "D03",
+    "export_before_sha256": "a9f4589ad25526b76d7192d05998ea5a392a34ab5ccb0256fcd081dea5c13188",
+    "export_after_sha256": "acf27af7c2fa187e94373ecbc4f4b830d3dd787a839d41dd6043462bd9b2940e",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\nA line with [alphaMIDDLE link](https://example.com/page-one) in it.\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\nA line with [alphaMIDDLE link](https://example.com/page-one) in it.  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 3 (2)"
+      ]
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\nA line with [alphaMIDDLE link](https://example.com/page-one) in it.  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 3 (2)"
+      ]
+     }
+    }
+   },
+   {
+    "step": "D06",
+    "export_before_sha256": "acf27af7c2fa187e94373ecbc4f4b830d3dd787a839d41dd6043462bd9b2940e",
+    "export_after_sha256": "78c1c43eab2f26a3e8d8ab8c85c0ffc5e81afdc462340dfab157a398106e79ad",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\nA line with [alphaMIDDLE link](https://example.com/page-one) in it.  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 3 (2)"
+      ]
+     },
+     "file_after": {
+      "text": "Para before the block.\n\nA line with [alpha  \nMIDDLE link](https://example.com/page-one) in it.  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 3 (2), 4 (2)"
+      ]
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "unit",
+     "file_after": {
+      "text": "Para before the block.\n\nA line with [alpha](https://example.com/page-one)  \n[MIDDLE link](https://example.com/page-one) in it.  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 3 (2), 4 (2)"
+      ]
+     }
+    }
+   },
+   {
+    "step": "D01",
+    "export_before_sha256": "78c1c43eab2f26a3e8d8ab8c85c0ffc5e81afdc462340dfab157a398106e79ad",
+    "export_after_sha256": "86f98e453c09e84174bba87b97d4a29aece96af5e1f97637e3ad997c88e1fd66",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "unit",
+     "file_before": {
+      "text": "Para before the block.\n\nA line with [alpha  \nMIDDLE link](https://example.com/page-one) in it.  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 3 (2), 4 (2)"
+      ]
+     },
+     "file_after": {
+      "text": "Para before the block.\n\nA line with CHANGED  \n[MIDDLE link](https://example.com/page-one) in it.  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 3 (2), 4 (2)"
+      ]
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "unit",
+     "file_after": {
+      "text": "Para before the block.\n\nA line with CHANGED  \n[MIDDLE link](https://example.com/page-one) in it.  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 3 (2), 4 (2)"
+      ]
+     }
+    }
+   }
+  ],
+  "EN-002 chain": [
+   {
+    "step": "D17",
+    "export_before_sha256": "2e1783801443e724b8067d88e2cb1383f7f08e71542214de390a8ccb4a074fd4",
+    "export_after_sha256": "dc0f6826ffc73be0436f5b6cdae6954aec0e3a5af015e62496ebab9ebcb8b153",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\nA line with alpha \\*star\\* \\_under\\_ \\# \\[x\\] \\\\ \\` end.\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\nA line with alphaMIDDLE \\*star\\* \\_under\\_ \\# \\[x\\] \\\\ \\` end.\n\nPara after the block.\n",
+      "odd": []
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\nA line with alphaMIDDLE \\*star\\* \\_under\\_ \\# \\[x\\] \\\\ \\` end.\n\nPara after the block.\n",
+      "odd": []
+     }
+    }
+   },
+   {
+    "step": "D03",
+    "export_before_sha256": "dc0f6826ffc73be0436f5b6cdae6954aec0e3a5af015e62496ebab9ebcb8b153",
+    "export_after_sha256": "4b226f3ecd53166a756650f16ae8e3a03d57d1d6c963565aee9008ca445ee38e",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\nA line with alphaMIDDLE \\*star\\* \\_under\\_ \\# \\[x\\] \\\\ \\` end.\n\nPara after the block.\n",
+      "odd": []
+     },
+     "file_after": {
+      "text": "Para before the block.\n\nA line with alphaMIDDLE \\*star\\* \\_under\\_ \\# \\[x\\] \\\\ \\` end.  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 3 (2)"
+      ]
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_after": {
+      "text": "Para before the block.\n\nA line with alphaMIDDLE \\*star\\* \\_under\\_ \\# \\[x\\] \\\\ \\` end.  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 3 (2)"
+      ]
+     }
+    }
+   },
+   {
+    "step": "D06",
+    "export_before_sha256": "4b226f3ecd53166a756650f16ae8e3a03d57d1d6c963565aee9008ca445ee38e",
+    "export_after_sha256": "5c4463cf6d0bfe44e5ead6b4908177fb5b9a0a8f556eba0a7aebb995290d6c16",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\nA line with alphaMIDDLE \\*star\\* \\_under\\_ \\# \\[x\\] \\\\ \\` end.  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 3 (2)"
+      ]
+     },
+     "file_after": {
+      "text": "Para before the block.\n\nA line with alpha  \nMIDDLE \\*star\\* \\_under\\_ \\# \\[x\\] \\\\ \\` end.  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 3 (2), 4 (2)"
+      ]
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "unit",
+     "file_after": {
+      "text": "Para before the block.\n\nA line with alpha  \nMIDDLE \\*star\\* \\_under\\_ # \\[x\\] \\\\ \\` end.  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 3 (2), 4 (2)"
+      ]
+     }
+    }
+   },
+   {
+    "step": "D01",
+    "export_before_sha256": "5c4463cf6d0bfe44e5ead6b4908177fb5b9a0a8f556eba0a7aebb995290d6c16",
+    "export_after_sha256": "f155f9e70d2fa213ec0605c86e7b45bfe3a3041d5de161519ed2f85c6a60a64f",
+    "stepwise": {
+     "class": "clean",
+     "cause": null,
+     "way": "words",
+     "file_before": {
+      "text": "Para before the block.\n\nA line with alpha  \nMIDDLE \\*star\\* \\_under\\_ \\# \\[x\\] \\\\ \\` end.  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 3 (2), 4 (2)"
+      ]
+     },
+     "file_after": {
+      "text": "Para before the block.\n\nA line with CHANGED  \nMIDDLE \\*star\\* \\_under\\_ \\# \\[x\\] \\\\ \\` end.  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 3 (2), 4 (2)"
+      ]
+     }
+    },
+    "at_once": {
+     "class": "clean",
+     "cause": null,
+     "way": "unit",
+     "file_after": {
+      "text": "Para before the block.\n\nA line with CHANGED  \nMIDDLE \\*star\\* \\_under\\_ # \\[x\\] \\\\ \\` end.  \nADDEDLINE\n\nPara after the block.\n",
+      "odd": [
+       "trailing spaces on lines (count): 3 (2), 4 (2)"
+      ]
+     }
+    }
+   }
+  ]
+ }
+}

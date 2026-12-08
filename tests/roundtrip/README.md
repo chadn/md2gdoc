@@ -324,6 +324,16 @@ From each `documents.get` the title and the styles are dropped (`dropped_styles_
 when the input is the recorded input byte for byte. The tests run the recorded commands again this way. Two kinds
 of check follow, and they are not worth the same.
 
+The tool layer is release 0.1.0's: md2gdoc as recorded. Release A of
+[PD-005](../../chadkit/decisions/PD-005-one-reader-paired-texts.md) reads the Doc more often than 0.1.0 did, so the
+replays run against `SettledDrive` in [tests/test_roundtrip.py](../test_roundtrip.py), a `ReplayDrive` that answers
+writes as above and answers each read from the reads the record holds of the same state of the Doc; its docstring
+says all it assumes. Of the 14,341 recorded commands, release A changes 247 on purpose, told from the record by
+`changed_on_purpose()` and asserted one by one in [tests/test_release_a.py](../test_release_a.py): 130 by the
+footer's rule (`footer`), 84 by reading the Doc with the fences of the last sync (`cure`), 18 by the marker rule
+(`markers`), 12 second syncs that are now in sync (`unchanged`) and 3 syncs of a fence's language alone that no
+longer write the Doc (`held`). Every other command gives the recorded result byte for byte.
+
 Computed again by the recorder's own functions from other stored data. A byte changed in one place fails these even
 when every digest was changed with it, but a fault in a function fails nothing, since the function made both sides:
 
@@ -331,8 +341,10 @@ when every digest was changed with it, but a fault in a function fails nothing, 
   `resolved` and `sync_second` too, each from the file and the state the one before it left. By default this is done
   for every FULL case, for every case with a tool layer that this file names outside the block or that the section on
   step 1b of the task's work file names, read as the tests run (`pinned()`: 16 cases beyond the FULL ones), and for a
-  seeded sample of 6 of the other cases that have a tool layer: 101 of the 425. A case with a tool layer that is none
-  of these is checked only with `MD2GDOC_ROUNDTRIP_ALL=1`, so a changed command there passes the default run. Run the
+  seeded sample of 6 of the other cases that have a tool layer: 101 of the 425. Every other case with a tool layer
+  is replayed by `Same` in [tests/test_release_a.py](../test_release_a.py), with the same fake and the same checks,
+  so the default run replays every recorded command once; `SettledRead` puts a one-off read in place of an export for
+  one in three of each kind by default, and for all with `MD2GDOC_ROUNDTRIP_ALL=1`. Run the
   tests with `MD2GDOC_ROUNDTRIP_ALL=1` whenever [md2gdoc.py](../../md2gdoc.py) or the record changes; the gate's
   script runs the default alone.
 - An edit's `requests` and `used`, from the Doc before it; `file_before_sync`, from the file after `init`;
@@ -400,6 +412,10 @@ The twelve of the second review, run again on the tests as they are now:
 | CB-032, raw D15: the refusal made an edit with no place | caught | the requests made again from the Doc |
 | A case outside the default replay, tool F01: stdout said a whole replace | not caught | with `MD2GDOC_ROUNDTRIP_ALL=1`, the replay |
 
+Both tables were run before release A. The three rows caught only with `MD2GDOC_ROUNDTRIP_ALL=1` are of a command
+outside the default replay of [tests/test_roundtrip.py](../test_roundtrip.py); the default run now replays such a
+command through `Same`, and these faults were not planted again to see it fail.
+
 Still not caught by any offline test, and caught only by `drift` or a new recording, since nothing else stored
 says what they should be:
 
@@ -417,17 +433,17 @@ says what they should be:
 - A word changed, in a case whose part of the combined run differs from its export alone (HT-010), in the combined
   export and in the stored part together, with the digests and the status file counted again: the part is cut again
   from that same export, and nothing else stored holds it.
-- A command's result changed in a case the default run does not replay (caught with `MD2GDOC_ROUNDTRIP_ALL=1`).
 - An event changed in its text, with the status file's digest; an event taken out together with the count in the
   run that left it; `_settle`, `_tries`, `_start`; `tool_fresh` where it says a scenario equals the recorded one;
   the Docs a run says it created, changed together with the sums.
 - Weak by construction: `not_in`, the check that a Doc's words are in the export, looks for a word anywhere in the
   text, and is one way (the Doc's words in the export, not the export's in the Doc).
 
-The default run of every test of the repository took 49 to 54 seconds in four runs on the machine that made this
-recording: it replays the commands of 101 cases, packs again 6 FULL cases and 24 others, and runs one hand step dry.
-`MD2GDOC_ROUNDTRIP_ALL=1` does all three for every case and step, and stores two hand entries in a copy of the record,
-packs it again and runs every test on the copy; it took about nine minutes there.
+The default run of every test of the repository takes about 72 seconds: it replays every recorded command once,
+packs again 6 FULL cases and 24 others, runs one hand step dry and puts one in three of the one-off reads in place of
+an export. `MD2GDOC_ROUNDTRIP_ALL=1` packs again and runs dry every case and step, replays every case in both test
+files and puts in every one-off read, and stores two hand entries in a copy of the record, packs it again and runs
+every test on the copy; it takes about ten minutes.
 
 ## This recording
 

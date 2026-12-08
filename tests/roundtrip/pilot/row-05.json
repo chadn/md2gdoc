@@ -1,0 +1,180 @@
+{
+ "format":1,
+ "row":5,
+ "title":"an image by a request",
+ "pd005":{"sent":"`insertInlineImage`","on":"PA-001, IM-001","read":"Export","decides":"The image default"},
+ "added":null,
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "PA-001 image":{
+   "case":"PA-001",
+   "input":{
+    "text":"Para before the block.\n\nAlpha line one\nbeta line two\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "input_from":"cases.py, PA-001",
+   "planned":"$73a325",
+   "runs":[
+    {"run":"A","_at":"2026-12-07T21:52:01Z","route":"files.create","before":"$e762d7","steps":"$6bb4fa"},
+    {"run":"B","_at":"2026-12-07T21:52:13Z","route":"files.create","before":"$e762d7","steps":"$6bb4fa"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "IM-001 image":{
+   "case":"IM-001",
+   "input":{
+    "text":"Para before the block.\n\n![alpha image](https://github.githubassets.com/favicons/favicon.png)\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "input_from":"cases.py, IM-001",
+   "planned":"$73a325",
+   "runs":[
+    {"run":"A","_at":"2026-12-07T21:52:25Z","route":"files.create","before":"$64be88","steps":"$96862c"},
+    {"run":"B","_at":"2026-12-07T21:52:37Z","route":"files.create","before":"$64be88","steps":"$96862c"}
+   ],
+   "agree":true,
+   "differences":[]
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "0211a0":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "197f05":{"height":{"magnitude":24,"unit":"PT"},"width":{"magnitude":24,"unit":"PT"}},
+  "281919":"00000000000000000000000000000000000000000000",
+  "291909":{"inlineObjectId":"OBJECT_1","textStyle":{}},
+  "331260":"the requiredRevisionId of the documents.get before",
+  "3f5340":{
+   "color":{"color":{"rgbColor":{}}},
+   "width":{"unit":"PT"},
+   "dashStyle":"SOLID",
+   "propertyState":"NOT_RENDERED"
+  },
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5b9e6a":{"is_the_one_read_before_the_step":false,"is_the_one_in_the_reply":true},
+  "618157":{
+   "embeddedObject":{
+    "imageProperties":{"contentUri":"CONTENT_URI","sourceUri":"$eaa77f","cropProperties":{}},
+    "embeddedObjectBorder":"$3f5340",
+    "size":"$197f05",
+    "marginTop":{"magnitude":9,"unit":"PT"},
+    "marginBottom":{"magnitude":9,"unit":"PT"},
+    "marginRight":{"magnitude":9,"unit":"PT"},
+    "marginLeft":{"magnitude":9,"unit":"PT"}
+   }
+  },
+  "62a772":{
+   "startIndex":0,
+   "endIndex":2,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":1,"inlineObjectElement":"$291909"},{"startIndex":1,"endIndex":2,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "64be88":{
+   "export":{
+    "text":"Para before the block.\n\n![alpha image][image1]\n\nPara after the block.\n\n[image1]: <data:image/png;base64,masked.868.bytes.71f38a2e3713ea2a>",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $73a9d8 $f01395 $62a772 $f01395 $0211a0]"},
+    "inlineObjects":{"OBJECT_1":"$efc50e"}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "6bb4fa":[
+   {
+    "step":"insertInlineImage",
+    "what":"$c766f1",
+    "kind":"batch",
+    "requests":[{"insertInlineImage":{"uri":"$eaa77f","location":{"index":76}}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":{"replies":[{"insertInlineImage":{"objectId":"OBJECT_1"}}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{}],"commentUpdateState":"NO_UPDATES_REQUESTED"},
+    "after":{"export":{"text":"Para before the block.\n\nAlpha line one beta line two\n\nPara after the block.![][image1]\n\n[image1]: <data:image/png;base64,masked.868.bytes.71f38a2e3713ea2a>","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395","$6eb429","$f01395",{"startIndex":0,"endIndex":23,"paragraph":{"elements":["$9146e7",{"startIndex":21,"endIndex":22,"inlineObjectElement":"$291909"},"$873ec0"],"paragraphStyle":"$09c686"}}]},"inlineObjects":{"OBJECT_1":{"objectId":"OBJECT_1","inlineObjectProperties":"$618157"}}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "6eb429":{
+   "startIndex":0,
+   "endIndex":29,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":29,"textRun":{"content":"Alpha line one beta line two\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "73a325":[{"step":"insertInlineImage","what":"$c766f1","kind":"batch"}],
+  "73a9d8":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "873ec0":{"startIndex":22,"endIndex":23,"textRun":{"content":"\n","textStyle":{}}},
+  "9146e7":{"startIndex":0,"endIndex":21,"textRun":{"content":"Para after the block.","textStyle":{}}},
+  "96862c":[
+   {
+    "step":"insertInlineImage",
+    "what":"$c766f1",
+    "kind":"batch",
+    "requests":[{"insertInlineImage":{"uri":"$eaa77f","location":{"index":49}}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":{"replies":[{"insertInlineImage":{"objectId":"OBJECT_2"}}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{}],"commentUpdateState":"NO_UPDATES_REQUESTED"},
+    "after":{"export":{"text":"Para before the block.\n\n![alpha image][image1]\n\nPara after the block.![][image2]\n\n[image1]: <data:image/png;base64,masked.868.bytes.71f38a2e3713ea2a>\n\n[image2]: <data:image/png;base64,masked.868.bytes.71f38a2e3713ea2a>","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395","$62a772","$f01395",{"startIndex":0,"endIndex":23,"paragraph":{"elements":["$9146e7",{"startIndex":21,"endIndex":22,"inlineObjectElement":{"inlineObjectId":"OBJECT_2","textStyle":{}}},"$873ec0"],"paragraphStyle":"$09c686"}}]},"inlineObjects":{"OBJECT_1":"$efc50e","OBJECT_2":{"objectId":"OBJECT_2","inlineObjectProperties":"$618157"}}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "c766f1":"`insertInlineImage` of `https://github.githubassets.com/favicons/favicon.png` at the end of `Para after the block.`",
+  "e762d7":{
+   "export":{
+    "text":"Para before the block.\n\nAlpha line one beta line two\n\nPara after the block.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $6eb429 $f01395 $0211a0]"}},
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "eaa77f":"https://github.githubassets.com/favicons/favicon.png",
+  "efc50e":{
+   "objectId":"OBJECT_1",
+   "inlineObjectProperties":{
+    "embeddedObject":{"imageProperties":{"contentUri":"CONTENT_URI","cropProperties":{}},"description":"alpha image","embeddedObjectBorder":"$3f5340","size":"$197f05","marginTop":{"magnitude":9,"unit":"PT"},"marginBottom":{"magnitude":9,"unit":"PT"},"marginRight":{"magnitude":9,"unit":"PT"},"marginLeft":{"magnitude":9,"unit":"PT"}}
+   }
+  },
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  }
+ }
+}
