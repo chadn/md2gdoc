@@ -138,7 +138,8 @@ how far the current state has got; where the two differ, the end state wins and 
   It is committed to git, so a clone syncs the same Doc; only the credentials and token stay out (decided 2026-10-21).
   Both texts are stored as the normalizer left them, so the file also holds `rules`, the rules number, raised
   with every change to what the normalizer gives; a state file with a lower number has both normalized again
-  when it is read, the lines the file holds today left as they are, and one with a higher number is refused
+  when it is read, the lines the file holds today left as they are, and one with a higher number
+  than this md2gdoc knows is refused
   (PT-057). The raw texts are not kept, so a line an old rule stripped of what today's keeps still shows as a
   change in the Doc once, a conflict if the file edits it first (one such line in the fixtures,
   [chadkit/work/PT-057.md](../chadkit/work/PT-057.md)).

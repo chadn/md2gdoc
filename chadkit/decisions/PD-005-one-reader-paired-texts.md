@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-07
 ---
 
@@ -96,22 +96,23 @@ Every applied Doc edit of the raw layer whose export changed, carried into the c
   step 3 looks at. Every other write of the pilot, read as an edit made in the Doc: 80 carries, 75 clean, 4 stopped
   by the footnote and image rules, 1 a conflict (a paragraph with a footnote moved and hard-broken onto the next).
   They brought four more rules into R3 and R5, the escape of a line that would open a block among them (pilot 11).
-- **49 planted faults**, each run over all 2,468 edits and the 131 carries of part 6: every edit a plant changes is
+- **49 planted faults**, each run over all 2,468 edits and the 132 carries of part 6: every edit a plant changes is
   stopped by the check or judged wrong. None passes both, but for the allowances the table names, each a file with the
   same reading, and for the blind spot of the next point; a plant that changes nothing fails the run. Some plants bite
   only on made-up edits or on the pilot's: a word that needs an escape, a unit moved, the split inside a word, the
   tool's literal read as words. **The judge is also run alone**, on each plant's first way of writing with the check
-  left out, since the check now stops faults only the judge used to catch: it judges 9,344 such files wrong and lets
+  left out, since the check now stops faults only the judge used to catch: it judges 9,353 such files wrong and lets
   67 pass, by plant in the results file, which is how much of the proof rests on the check and not on the judge. On
   the pilot's task lists the judge let two plants pass, a change of kind swallowed and two boxes swapped, so it now
   holds each task line's state against the Doc's line with the same words; a split that left a space at its cut passed
-  both, so it holds a written line's end. One fault is not planted: an added unit that loses its styles, since no
-  added unit of the record has any.
+  both, so it holds a written line's end. It called wrong a right carry, a box ticked as the text `[x] ` went, since
+  it read the tick as the letter `x` (part 6); a tick is now a letter no text holds. One fault is not planted: an
+  added unit that loses its styles, since no added unit of the record has any.
 - **A unit the Doc did not touch keeps its bytes**, and the judge holds it: a line changed in form alone, a
   marker, a number, an underline, an info string, is wrong unless the Doc made a change of form to answer for it.
   **It has a blind spot**: such a fault made after the check is not seen where the same run of lines holds a
   changed word, or where the Doc's own change is one of form. Three plants show it: bullet markers rewritten
-  pass on 98 of 475 edits, numbers reset on 17 of 99, an underline made a `#` on 3 of 24. Planted before
+  pass on 97 of 476 edits, numbers reset on 17 of 99, an underline made a `#` on 3 of 24. Planted before
   the check, the carry's own check stops most of them, and a few still pass both on units the carry itself wrote
   (LI-545 D01, LI-020 D03, HD-002 D01); after the check stands `restore()` alone, which the port must keep as
   small. Step 3 closes the blind spot or keeps it named.
@@ -130,7 +131,7 @@ Every applied Doc edit of the raw layer whose export changed, carried into the c
   the last review found an info string overwritten there: units deleted and units added side by side stop
   their stretch, since which became which is not sure (48 of the 52; of the others, three fail the check and one
   stops on the footnote rule). That stop and the one counted as stopped by rule misfire: the Doc made no footnote
-  and no image there, an added unit already held it (D09 with D20 on FN-001 and IM-001). In 2,838 the
+  and no image there, an added unit already held it (D09 with D20 on FN-001 and IM-001). In 2,859 the
   file is byte for byte the file two syncs give; the other clean ones differ in form where an item or a heading
   is split beside another change: an empty line between the halves, a setext underline kept on the second
   half. In three the `-` of a resolved box stays on one half only (TL-513 raw D06 with D02, D04 and D08), where two
@@ -140,8 +141,9 @@ Every applied Doc edit of the raw layer whose export changed, carried into the c
   Doc edits refused by Google; F65 9 merged and 1 conflict (LK-001: Google dropped the link on the new word).
 - Of 76 changed units wrapped over lines, 73 kept their wrap.
 
-Step 3 puts the tool's reader in place of the stand-in and runs the same simulation: wrong stays 0, no plant
-passes beyond what is named above, ordinary conflicts stay at or under 2%, the list of rules that stop does not grow.
+Step 3 holds the tool's carry to the simulation's outcomes by a stored table, the simulation itself still on
+markdown-it-py ([tests/test_release_b.py](../../tests/test_release_b.py)): wrong stays 0, no plant passes beyond what
+is named above, ordinary conflicts stay at or under 2%, the list of rules that stop does not grow.
 
 ### R1 - A settled read
 
@@ -174,8 +176,9 @@ replace one more export is read and must equal the settled read, else exit 3.
 ### R2 - Each side is compared only with its own last text
 
 The state file holds two texts and nothing computed: `local`, the file's body as the command read or wrote it, and
-`snapshot`, the Doc's body as a settled read gave it. The rules number becomes 2. The file is read and written
-byte for byte.
+`snapshot`, the Doc's body as a settled read gave it. The rules number becomes 2. The file is to be read and written
+byte for byte; `read_md()` reads it with universal newlines today, so a lone CR and mixed line ends are not kept, a
+known difference the writer's part closes.
 
 - The file changed if and only if its body differs from `local`; the Doc if and only if its settled read differs
   from `snapshot`. The two sides are never compared with each other.
@@ -184,10 +187,12 @@ byte for byte.
   the read is stored: it did after all 234 plain batches of the pilot, and after its 24 waits the id had not
   moved; with an edit put between the write and the read it was another id, and that read held a unit the command
   did not write (pilot row 8). Then the state stays, the command says so, and the next sync merges: the file's
-  change meets its own writing coming back, which R7's same-reading rule passes. No byte of another unit is held
+  change meets its own writing coming back, which R7's same-reading rule passes (not built in part 1 of
+  release B: there it is a conflict). No byte of another unit is held
   against the read before: a written list item changes the two spaces that end its neighbour (pilot row 6). Not
   measured: a person as the other writer (hole W7).
-- Before a command writes the file it reads it again; other bytes than at its start are exit 3.
+- Before a command writes the file it reads it again; other bytes than at its start are exit 3 (as built in part 1
+  of release B the texts are compared decoded, so a change of line ends alone passes; R2's known difference).
 
 Measured: of 5,095 second syncs that read an export, 5,085 read the settled export after the first sync byte for
 byte; in the other 10 the scenario writes the Doc between the two.
@@ -203,8 +208,10 @@ resolved box, front matter.
 Four readings are rules: `- [-]` is a box in the state *resolved*, which Google shows open; **bold in a heading is
 never in the reading**, since Google shows every heading in bold; the tags `<b>`, `<i>`, `<s>`, `<code>` and their
 long names read as styles; an HTML block's reading is its text without tags. An item with no text is a unit. A box
-whose item opens with `\[x\]` or `\[-\]` is read as it stands, and whose words those are is R6's rule: no text tells
-the tool's literal form from a person's own words.
+whose item opens with `\[x\]` or `\[-\]` is read as it stands; whose words those are is R6's rule. A fence closes only
+on a fence line of its own character at least as long: code holding shorter fence lines is one unit, which Google
+exports under a longer fence (CB-015, CB-104, CB-275, CB-399 raw) and no recorded edit of it is carried wrong
+(CB-015). 0.1.0's `_fold_code_runs()`, which the build review found misreads it, stays on the frozen paths.
 
 **The reader need not be right, only the same on every text.** A construct it misreads is a unit whose file words
 and Doc words differ, and R4 and R5 then pair it loosely or stop. The stand-in is markdown-it-py; all but 70 of
@@ -257,7 +264,8 @@ longer one, where the Doc's change reads as other steps (8 of the 508 pairs belo
 - **Where no file unit is paired**: after the file unit paired with the nearest paired Doc unit before the
   stretch, around the file's unpaired units that stand there.
 - **What the person does next** is what he does with any conflict: keeps a side or writes the unit, removes the
-  markers, syncs; the file's unit then goes to the Doc. `pull --force` takes the Doc's form whole instead.
+  markers, syncs; the file's unit then goes to the Doc. `pull --force` carries as `pull` does and takes the Doc's
+  side of a stretch that stops or that both sides changed; lines the Doc did not change keep the file's form.
 - **A footnote's or an image's stop shows the Doc's side for reading only.** The export gives a new footnote as
   `[^1]` with an empty `[^1]:` line (PA-001 raw D41) and an image as `![][image1]` with a `data:` address line
   (PA-001 raw D40). The stop writes the Doc's side between the markers with the footnote mark escaped and without
@@ -272,7 +280,8 @@ paragraph typed above it, since the export gives that as a heading over the fron
 D08); a unit that gains an image; a unit that gains an unescaped footnote mark (a `[^` a person types is escaped by
 the export and
 is text); in an HTML block anything but words on one line. **One stop is whole**: a body emptied of words is exit
-3, nothing written, naming `pull --force` to take it and `--replace` to send the file.
+3, nothing written, naming `pull --force` to take it and `--replace` to send the file (`--replace` comes with
+the writer; part 1 of release B names `pull --force` alone).
 
 Measured: the 109 stopped edits give 132 conflicts, each file outside its markers line for line the carried
 file. Of 508 pairs of a stopped edit and a clean one in one sync, 171 stand apart and in all 171 the clean one is
@@ -283,71 +292,93 @@ quietly.
 ### R6 - A file change is written inside the Doc's element, by requests the pilot or the record measured
 
 `init` and a run given `--replace` send the file as written. Every other push writes only the units the file changed
-since `local`, placed in the Doc through the pairing of R4 and planned against the `documents.get` of R1, each index
-reckoned with the requests before it in its batch. **The general rule (PLR-20261207-02): wherever a change has a way
-to be written without a whole replace, that way is the default and the whole replace is the option.** Three ways, in
-this order: **requests** where a measurement shows they give the real thing; the **literal form** where no request
-does and the form is measured; the **whole replace**, announced, where neither is, and there `edits_only` is exit 3.
-Nothing below is from the request reference alone: each row names the measurement that shows the requests applied and
-what the export then gave, and **a change with no measurement behind its requests is a hole whose default is the next
-measured way**, never a request not yet tried. `raw` is the round-trip record's raw layer; "pilot 3" is row 3 of
-[the pilot recording](../../tests/roundtrip/pilot/README.md).
+since `local`, placed in the Doc through the pairing of R4 and planned against the `documents.get` of R1. **The
+general rule (PLR-20261207-02): wherever a change has a way to be written without a whole replace, that way is the
+default and the whole replace is the option.** Three ways, in this order: **requests** where a measurement shows they
+give the real thing; the **literal form** where no request does and the form is measured; the **whole replace** where
+neither is ("Every whole replace", below). Each row names the measurement that shows its requests applied and what the
+export then gave, never the request reference alone; **a change with none is a hole whose default is the next measured
+way**. "pilot 3" is row 3 of [the pilot recording](../../tests/roundtrip/pilot/README.md).
 
 | Change in the file | Written by | The export then, and where measured | Default; option |
 | --- | --- | --- | --- |
 | Words in a paragraph, heading, item or cell | `deleteContentRange` and `insertText` at one index, the smallest range | The words; a real tick on the item stays (PA-001, TB-001 raw D01; pilot 12) | requests |
-| A style or a link on words | `updateTextStyle` with its `fields` | `**`, `*`, `~~`, a link, a code span for Roboto Mono (PA-001 raw D10, D25 to D28) | requests |
+| A style or a link put on words | `updateTextStyle` with its `fields` | `**`, `*`, `~~`, a link, a code span for Roboto Mono (PA-001 raw D10, D25 to D28) | requests |
+| A style or a link taken off words | No measured way: every recorded style edit sets one (PA-001 raw D10, D25 to D29) | - | whole replace; hole W11 |
 | A code block the Doc holds: a line's words, a line added, a line deleted | Text between the two marks U+E907; a new line by a newline at a line's end; a line deleted with its break when it is not the first. A block that loses its first line is written line by line, each line taking the next one's words, and its last line deleted | Inside the fence, a line at the last line's end too (CB-001 raw D01, D03, D14; CB-013 raw D05; pilot 3). The first line with the opening mark is refused (CB-001 raw D05) | requests |
-| A unit deleted | `deleteContentRange` over its paragraphs with their breaks; a code block with both its marks | Gone; the empty paragraphs that stood beside it stay in the Doc and the export shows one empty line (PA-001, LI-001 raw D05; CB-001 raw D23; IM-001 raw D93; pilot 10). A footnote goes with its paragraph | requests |
+| A unit deleted | `deleteContentRange` over its paragraphs with their breaks; a code block with both its marks. A code block followed directly by a heading or a code block: no measured delete | Gone; the empty paragraphs that stood beside it stay in the Doc and the export shows one empty line (PA-001, LI-001 raw D05; CB-001 raw D23; IM-001 raw D93; pilot 10). A footnote goes with its paragraph. Refused with HTTP 400 where a code block follows (CB-024, CB-391 raw D23; [the record's README](../../tests/roundtrip/README.md)); not tried where a heading shares the closing mark's paragraph (CB-351) | requests; whole replace for that code block, hole W2 |
 | A new paragraph after a paragraph or a list item | `insertText` of two newlines and the text at the end of the paragraph before; one newline after a list item, then `updateParagraphStyle` to `NORMAL_TEXT` and `deleteParagraphBullets` | A block of its own (pilot 3, PA-001 and LI-001). One newline after a paragraph is a hard-broken line of it, which is how a hard break in a paragraph is written (PA-001 raw D03) | requests |
-| A new paragraph, item or box after a heading or after a code block; first in the Doc | No measured way: after a heading one newline joins the new paragraph to the paragraph after it and two leave an empty heading (pilot 3, HD-001) | - | whole replace; hole W2 |
+| A new paragraph, item or box after a heading, a code block, a table, a quote, a rule or an image; first in the Doc | No measured way: after a heading one newline joins the new paragraph to the paragraph after it and two leave an empty heading (pilot 3, HD-001); after the others nothing was written | - | whole replace; hole W2 |
 | A new list item; a new open box | `insertText` of a newline and the text at the end of the item before, or the text and a newline at the start of the item after | An item of that list, in a task list an open box; a real tick beside it stays (LI-001 raw D03; pilot 3, pilot 12) | requests |
 | A new heading after a paragraph or a heading; a paragraph made a heading; a heading's level | The paragraph as above, one newline after a heading, then `updateParagraphStyle` | `## **text**` (PA-001 raw D30; pilot 3, HD-001) | requests |
 | A heading made a paragraph | `updateParagraphStyle` is measured, and the plain paragraph then joins a paragraph beside it by a hard break, no empty paragraph standing there (HD-001 raw D31; pilot 3) | - | whole replace; hole W2 |
-| A paragraph made an item or a box; an item made a paragraph | `createParagraphBullets`, with `BULLET_CHECKBOX` for a box; `deleteParagraphBullets` | `* text`, `- [ ] text`, `text` (PA-001 raw D34; pilot 14; TL-001 raw D35) | requests |
-| One item of a bullet list made a box; an item nested or brought out; a new numbered item | No measured way: `createParagraphBullets` over one item made boxes of the whole list (pilot 14), and no measurement changes an item's depth | - | whole replace; holes W3, W4 |
-| A unit moved | Written again at the new place by this table's row for a new unit of its kind, and deleted at the old, one batch | At the new place with its words (pilot 10, LI-001). The pilot wrote the moved paragraph after one newline and it came back hard-broken onto the next (PA-001, FN-001): the two newlines are pilot 3's, not tried in a move. A ticked item loses its real tick (pilot 6, pilot 10); a footnote is made again, as below | requests |
+| A paragraph made an item or a box; an item made a paragraph; a new or moved list that joins no list beside it | `createParagraphBullets` with `BULLET_DISC_CIRCLE_SQUARE`, or `BULLET_CHECKBOX` for a box; `deleteParagraphBullets` | `* text`, `- [ ] text`, `text` (PA-001 raw D34; pilot 14; TL-001 raw D35) | requests |
+| One item of a bullet list made a box; an item nested or brought out; a new item at another depth than the item before it; a new numbered item or list | No measured way: `createParagraphBullets` over one item made boxes of the whole list (pilot 14), and no measurement changes an item's depth | - | whole replace; holes W3, W4 |
+| A unit moved | Written again at the new place by this table's row for a new unit of its kind, and deleted at the old, one batch: so a code block, rule or quote takes the literal form, and by default a moved code block turns from a real block into escaped text; a code block whose delete row above has no measured way is the whole replace. A table the whole replace, an image `insertInlineImage`, a paragraph's footnote `createFootnote` and its text, a list each item | At the new place with its words (pilot 10, LI-001). The pilot wrote the moved paragraph after one newline and it came back hard-broken onto the next (PA-001, FN-001): the two newlines are pilot 3's, not tried in a move. A ticked item: "A task list, the whole outcome" | the new unit's; `new_block` for a code block, rule or quote |
 | A box ticked | No request ticks a box (shown under "A task list, the whole outcome"). The literal form: `[x] ` by `insertText` at the item's start | `- [ ] \[x\] text`, the same at a second read (pilot 1) | literal; whole replace (`- [x] text`, pilot 6) |
-| A box unticked | The tool's literal: its four characters deleted. A real tick: `deleteParagraphBullets` then `createParagraphBullets` with `BULLET_CHECKBOX` over the item, one batch. An item that shows both: both | `- [ ] text`, byte for byte the export before the tick (pilot 1); an open box at its place in 3 lists of 3, in two of them alone in a list id of its own, which the export does not show (pilot 12). Both on one item: not measured, hole W1 | requests; whole replace |
+| A box unticked | The tool's literal: its four characters deleted. A real tick: `deleteParagraphBullets` then `createParagraphBullets` with `BULLET_CHECKBOX` over the item's text, its newline left out, one batch. An item that shows both: both. A nested item: whole replace, hole W3 | `- [ ] text`, byte for byte the export before the tick (pilot 1); an open box at its place in 3 lists of 3, all flat, in two of them alone in a list id of its own, which the export does not show (pilot 12). Both on one item: not measured, hole W1 | requests; whole replace |
 | `[ ]` made `[-]`; `[-]` made `[x]` or `[ ]` | The literal form, `[-] ` at the item's start; from a real tick, after the untick. Where the item shows the tool's literal already, its one letter is changed, or its four characters deleted for `[ ]`: never a second literal before the first | `- [ ] \[-\] text` (pilot 6); the letter changed is a change of words (pilot 12) | literal; whole replace, which shows an open box and no sign |
 | A table: a cell's words; a row deleted | The cell as words above; `deleteTableRow` | The words; the row gone (TB-001 raw D01, D37) | requests |
 | A table: a row, a column or a table added; a column deleted | `insertTableRow`, `insertTableColumn` and `insertTable` give empty cells (TB-001 raw D36, D38, D39); filling them in the same batch, and deleting a column, are not measured | - | whole replace; hole W5 |
-| A new code block, rule or quote; a paragraph made a quote or a code block | No request makes one (the request list, read 2026-12-07). The literal form: its source lines as paragraphs, or the marks put in as words | Escaped text, never the block: ``\`\`\`python``, `qq \= 1`, `\---`, `\> text` (pilot 9) | literal; whole replace |
-| A new footnote | `createFootnote`, then `insertText` into the segment its reply names, a second batch | `[^1]` and `[^1]:  text`, numbered by its place; the first batch alone leaves `[^1]:` empty (pilot 4, pilot 10) | requests; whole replace |
+| A new code block, rule or quote; a paragraph made a quote or a code block | No request makes one (the request list, read 2026-12-07). The literal form, after one newline behind a plain paragraph: its source lines as paragraphs, or the marks put in as words, never a mark U+E907. Elsewhere, after two newlines, or for a block W6 names, no measured literal | Escaped text, never the block, joined to the paragraph before by hard breaks: ``\`\`\`python``, `qq \= 1`, `\---`, `\> text` (pilot 9); plain lines joined by hard breaks, six in pilot 11 | literal; whole replace, hole W6, where no literal is measured |
+| A new footnote | `createFootnote`, then `insertText` at index 1 of the segment its reply's `footnoteId` names, a second batch | `[^1]` and `[^1]:  text`, numbered by its place; the first batch alone leaves `[^1]:` empty (pilot 4, pilot 10) | requests; whole replace |
 | A footnote's words changed; a footnote deleted; a hard break in an item or a cell | No measured way: only a new footnote's text was written, a footnote went only with its whole paragraph (pilot 10), and a newline in an item is a new item (pilot 3) | - | whole replace; hole W8 |
-| An image | A public address of at most 2 kB: `insertInlineImage`. Any other: no measured way (hole W8) | `![][image1]` and a `data:` address line: the alt text is not written, the request having no field for it (pilot 5) | requests for a public address; whole replace otherwise, which keeps the alt text |
-| The footer | Its three items are words and a link, the first two rows of this table | As those rows | requests |
+| An image | An address that opens `https://`: `insertInlineImage`; Google downloads it, and the tool makes no call to decide whether it can. Its answer to an address it cannot download is not measured (hole W8); a refusal is taken as pilot 8's, nothing of the batch in the Doc, and the push becomes the whole replace, whose import writes such an image as its line of text (IM-003, IM-571 raw). Any other address: no measured way | `![][image1]` and a `data:` address line: the alt text is not written, the request having no field for it (pilot 5) | requests for `https://`; whole replace otherwise, which keeps the alt text |
+| The footer | Changed: its words and link by the first two rows. Created on a Doc with none, and removed: no measured way. No item was made right after a paragraph with no empty paragraph between (PA-001 raw D34 and pilot 14 had one), and a range to the body's end must leave its last newline, measured for a code block alone (CB-030 raw D23) | As those rows | requests when changed; whole replace, hole W2, when created or removed |
 
-**A new block and the empty paragraph.** In a Doc as imported an empty paragraph stands between two paragraphs,
-before and after a list and before a code block; none stands beside a heading or after a code block's closing mark
-(pilot 3, the `documents.get` before each insert). The export joins two plain paragraphs with none between them
-by a hard break (pilot 3, 9, 10, 11), so the writer's one duty beyond the text is: **a plain paragraph it writes has
-an empty paragraph between it and a plain paragraph beside it.** Two newlines at a paragraph's end give exactly the
-import's shape (pilot 3, PA-001). After a list the new paragraph is a block of its own with no empty paragraph before
-it, where the import has one: the export is the same and the Doc is not (pilot 3, LI-001).
+**The batch**: one a push, and one more for each new footnote's text. Its requests run from the Doc's last place to
+its first, so each index is the `documents.get`'s own, but a request on text an earlier one put in comes right after
+it, before any request at an earlier place, reckoned with that text, and a change of words is a delete, then an insert
+at its start, as in every batch of more than one request the pilot sent (pilot 6, 10, 12, 13; FN-001 of pilot 10:
+`insertText` at `81`, `createFootnote` at `107` inside its text, the delete at `25`) and every D01 of the record. A
+batch refused for another reason than a stale revision, an image's aside, is exit 3 naming the request; the state
+stays.
+
+**Styles of new words.** Inserted words may take the styles of the words they replace or of the character before
+them, and its link (EM-001, ST-001, CS-003, LK-003 raw D01; EN-004, CB-114 raw D03; a link not taken in LK-001 raw
+D01, FT-563 raw D09). So each style or link the file's words have is set by `updateTextStyle`, and where the character
+before or the words replaced hold a style or link the new words must not have, the change is the whole replace (W11):
+an insert after a plain space still took bold from the words it replaced (EM-001 raw D01). So is a tool's `[x] ` put
+before a first word with a style or a link, which only a style taken off would keep from it.
+
+**A new block and the empty paragraph.** An import puts one empty paragraph between two blocks, none beside a
+heading, after a code block's closing mark (a heading there shares the mark's paragraph, CB-351) or between a tight
+list's items, and one first in a Doc that opens with a code block or a table (every raw import where a block is one
+paragraph, as HT-005's, HT-531's and CB-369's are not: CB-001, CB-341, TB-001, BQ-001, LI-008, CB-024, CB-411).
+After a list item the writer puts none, where the import has one: the export is the same, the Doc is not (pilot 3).
+
+**Every whole replace**: a run given `--replace`; take-over's one (R9); an option set to `replace`; a hole's default;
+an image Google refuses; `write_doc()` of [md2gdoc.py](../../md2gdoc.py) on a `Fallback` or with the Docs API off, for
+rules 1 and, until the writer is built, for rules 2 through `push_b()`. Nothing else replaces the Doc. Each but the
+first is announced with its reason before it is sent (under `auto --run` by its `auto.log` line, which today comes
+after it) and under `edits_only` is exit 3, nothing written, take-over's aside (R9). Before each, R1's one more export
+must equal the settled read, which `init`'s footer write skips today; each carries the comments over as `write_doc()`
+does. With the Docs API off `read_doc()` warns and takes two agreeing exports as the settled read; on a state of rules
+2 that is exit 1 naming the API.
 
 **The literal form on its way back.** Nothing in the Doc tells the tool's literal from a person's own words (pilot 1),
 so the Doc is not read alone. **`\[x\]` or `\[-\]` behind a box of the snapshot is the tool's literal only where
 `local` holds a task line with the same words in that state, and no line with that text itself; anywhere else it is
-words, and is carried as words.** So `[x] ` typed by a person into an open box's item comes into the file as text, `-
-[ ] \[x\] text`, and ticks nothing; and a file that holds such text of its own keeps it as text (the attack's case,
-part 6). Where it is the tool's, the box and the text are **two signs of one state, and the sign that changed since
+words, and is carried as words.** A file that holds such text of its own keeps it as text (the attack's case, part 6).
+Where it is the tool's, the box and the text are **two signs of one state, and the sign that changed since
 the snapshot wins**: the text deleted unticks the file's box, or opens a `[-]`; the box ticked beside the text changes
 nothing; a real tick unticked beside the text unticks the file's box. Whenever the two signs then disagree or both say
 ticked, the tool takes its text out of the Doc in that sync, the one write R6 makes with no change in the file. Part 6
-runs 13 such cases, 5 on the pilot's exports as they are and 8 with one word or one box changed by hand, each with the
-outcome it must have, and the run fails on another; the two with a real tick beside the text rest on an export nobody
-has seen (hole W1). The writer reckons an item's indexes behind the tool's four characters where the item shows them.
-**A literal block is not read back as its block.** Its export is a paragraph of escaped text which pairs with nothing,
-so it is quiet under R2, an edit beside it is carried, and an edit inside it or its deletion in the Doc is a conflict
-on that stretch, the file's block above and the Doc's text below (made-up runs from pilot 9's export, part 6). A
-person will resent that conflict. Reading the escaped lines back as the block is the cure, and the pilot holds one
-block of two lines for it: no blank line, indent or tab inside one (hole W6). A change of that block in the file
-writes its stretch of paragraphs again. **The closing check.** A push writes what differs between the file's units and
-`local`'s, a box's state as much as words: an item ticked in `local` and open in the file is an untick even where its
-words changed too, since changed words leave a real tick standing (pilot 12). After every write the settled read is
-read by the rule above and its reading must equal the file's on every written unit, kind, state, words and styles;
-else exit 3, the state stays, and the command names the unit. No writer exists, so this check has no run behind it.
+runs 14 such cases, 7 on the pilot's exports as they are and 7 with one word or one box changed by hand, each with the
+outcome it must have, and the run fails on another; three rest on an export nobody has seen (hole W1): a real tick
+beside the text, made and unticked, and a box ticked with the text deleted. The writer reckons an item's indexes
+behind the tool's four characters where the item shows them.
+**A literal block is not read back as its block.** Its export is escaped text. Made up from pilot 9's export with an
+empty line before it, as two newlines would give (part 6), it pairs with nothing, so it is quiet under R2, an edit
+beside it is carried, and an edit inside it or its deletion in the Doc is a conflict on that stretch, the file's block
+above and the Doc's text below, which a person will resent; the shape one newline gives is not run (W6). A change of
+that block in the file writes its stretch of paragraphs again. **The closing check.** A push writes what differs
+between the file's units and `local`'s, a box's state as much as words: an item ticked in `local` and open in the file
+is an untick even where its words changed too, since changed words leave a real tick standing (pilot 12). After every
+write the settled read is read by the rule above and its reading must equal the file's on every written unit, kind,
+state, words and styles, a literal tick read as the state it stands for, a literal block, written after one newline
+behind a plain paragraph, as that paragraph's with the block's lines joined by hard breaks (pilot 9). Else exit 3, the
+state stays, and the command names the unit. No writer exists, so this check has no run behind it.
 
 **A task list, the whole outcome.** `init` sends the file as written, so a box ticked at `init` is a real tick; a
 tick made in the file later is the literal form under the default, and the Doc then shows both kinds while the
@@ -371,8 +402,7 @@ in front of the item's words, behind an open box.
 | `[x] ` typed into an open box's item in the Doc | Text, as typed: it ticks nothing | The same | `- [ ] \[x\] text` | part 6, made up from pilot 1 |
 
 A tick or an untick made in the Doc comes back through the export either way (TL-001 raw, hand step H8), and R5
-carries it. With `edits_only`, an option's whole replace is exit 3. **The default is the maintainer's**
-(PLR-20261207-02); this record gives the table and does not turn it.
+carries it.
 
 **Holes of the write side.** The tool layer is recorded again once md2gdoc sends by these rules, and that recording
 holds at least, each on two Docs:
@@ -380,15 +410,16 @@ holds at least, each on two Docs:
 | # | Not measured | The re-recording holds |
 | --- | --- | --- |
 | W1 | What a box exports as when a person ticks it: one made by `createParagraphBullets`, and one that shows the tool's `[x] `; an untick of an item with a real tick and that text. Not tried for a real tick by requests: a ticked item split in its middle, `replaceNamedRangeContent` | A hand step on each, the one short hand step asked of the maintainer; the two requests |
-| W2 | A new paragraph, item or box after a heading, after a code block's closing mark, first in the Doc; a heading made plain beside a paragraph | Each with the empty paragraph written by the same batch, and the export read; until then the whole replace |
-| W3 | An item nested or brought out; one item of a bullet list made a box. Candidate: `deleteParagraphBullets` then `createParagraphBullets` over the one item, the pair that unticks (pilot 12); pilot 14 sent the second alone | The pair tried; until then the whole replace |
+| W2 | Each change R6's table gives hole W2 | Each with the empty paragraphs the import has there written by the same batch, and the export read; until then the whole replace |
+| W3 | An item nested or brought out; a new item at another depth than the item before it; an untick of a nested item; one item of a bullet list made a box. Candidate: `deleteParagraphBullets` then `createParagraphBullets` over the one item, the pair that unticks (pilot 12); pilot 14 sent the second alone | The pair tried; until then the whole replace |
 | W4 | A new item in a numbered list, and the numbers after it | LI cases with numbers |
 | W5 | A new row, column or table with its cells filled in one batch; a column deleted; a cell's style | TB-001 and a table of three columns; until then the whole replace |
-| W6 | A literal block of more than two plain lines: a blank line, an indent, a tab, a long line; written after two newlines | Each, then a word changed in it, to decide whether it is read back as its block |
+| W6 | A literal block holding a blank line or a line that opens with a space or a tab; one written after two newlines or behind anything but a plain paragraph; the one-newline shape read back | Each, then a word changed in it, to decide whether it is read back as its block; until then the whole replace |
 | W7 | A hand edit between the tool's read and its write, and after its write; `targetRevisionId` in place of `requiredRevisionId` | Row 8 again with a person as the other writer, and both ids |
-| W8 | A footnote's words changed, a footnote deleted without its paragraph, a refused second batch that leaves one empty; an image's alt text and the literal form of an image line; a hard break in an item or a cell | Each; until then the whole replace, and an empty footnote read back is R5's stop |
+| W8 | A footnote's words changed, a footnote deleted without its paragraph, a refused second batch that leaves one empty; an image's alt text and the literal form of an image line; `insertInlineImage` of an address Google cannot download; a hard break in an item or a cell | Each; until then the whole replace, and an empty footnote read back is R5's stop |
 | W9 | The unticked item's own list id: what later edits and a numbered list make of it | Edits after an untick, and an ordered task list |
 | W10 | A tick made in the file and a word changed in the same item in the Doc, one sync: R7 merges by lines, so it is a conflict a person will resent, and no rule here avoids it | F62 again on a task line; a merge by units is the rule it would take |
+| W11 | A style taken off words, inserted or not: `updateTextStyle` with `bold`, `italic` or `strikethrough` false, the font and the link cleared | Each after an insert beside the style, on EM-001, CS-001, LK-001; until then the whole replace |
 
 ### R7 - The merge
 
@@ -417,9 +448,11 @@ Before any call to Google, exit 3 naming the line: U+0000 and a control characte
 and CR (TX-008, CB-309 raw). Warned at `init`: U+E907, a lone CR in code, a file of more than 10,000 paragraphs.
 
 **Take-over.** Release B keeps every path of release A in the file, frozen, for a state file of rules 1: those
-are 0.1.0's paths with A's fixes. Such a file is synced by those paths until a run ends in sync on both sides; that
-run then makes one
-announced whole replace from the file as written and the state becomes rules 2. So a changed Doc is pulled by the
+are 0.1.0's paths with A's fixes. Such a file is synced by those paths until a `sync` ends in sync on both sides; that
+sync then makes one announced whole replace from the file as written and the state becomes rules 2. As built,
+`take_over()` makes the state rules 2 without a word or a replace, and is off (`TAKE_OVER`): on a Doc release A wrote,
+code as code runs, the carry stops or conflicts where release A carries; it goes on with the writer. So a
+changed Doc is pulled by the
 frozen paths first, by the release the user has. A file under `edits_only` is never replaced without being asked:
 it stays on the frozen paths until a run given `--replace`. The frozen paths go in the release after B, and
 there a state file still of rules 1 is exit 3 at every command, naming the two ways on: a run given `--replace`,
@@ -452,7 +485,7 @@ the others a page or section break, which the replace removes.
 | `footer` | `true`, `false` | `true` | `--no-footer`, the state key |
 | `edits_only` | `false`, `true` | `false` | `--edits-only`, the state key |
 | `tick` | `literal`, `replace` | `literal` | new, for a tick and for `[-]`; an untick is by requests under `literal`; today a whole replace |
-| `new_block` | `literal`, `replace` | `literal` | new, for a new code block, rule or quote; today a code run or a whole replace |
+| `new_block` | `literal`, `replace` | `literal` | new, for a new or moved code block, rule or quote; today a code run or a whole replace |
 | `footnote`, `image` | `requests`, `replace` | `requests` | new; today a whole replace; `replace` keeps an image's alt text |
 | `read_gap` | seconds, 2 or more | `2` | new, R1 |
 
@@ -472,7 +505,7 @@ path cannot push to a Doc in that form.
    maintainer allowed for step 3. R6 and the task-list outcome are written from it.
 3. **Release B**: the reader, R2, R4, R5 and R7 ported from the simulation and proven by it; then the writer of
    R6, the config file and take-over, beside the frozen paths of 0.1.0; then the tool layer recorded again, with
-   R6's holes W1 to W10 in it. Release 0.2.0 is A and B together (PLR-20261207-05).
+   R6's holes W1 to W11 in it. Release 0.2.0 is A and B together (PLR-20261207-05).
 
 | Fault of 0.1.0 | Release A | Release B |
 | --- | --- | --- |
@@ -481,7 +514,7 @@ path cannot push to a Doc in that form.
 | Footer taken from body; markers refused for good | better | same as A |
 | Second sync not quiet after exit 0, 129; whole replace after a Doc edit, 104 | same, but 12 recorded second syncs after a Doc edit are now in sync (`unchanged`), and 3 first syncs after a file edit, of a fence's language alone (F27), no longer write the Doc (`held`), in [tests/test_release_a.py](../../tests/test_release_a.py) | better, by R2 |
 | A Doc edit written into the file | same | 0 wrong of 2,468; 39 conflicts and 145 stops where 0.1.0 wrote a line |
-| A push replaces the whole Doc | same | better where R6 names a measured way; the whole replace stays for holes W3 and W4 |
+| A push replaces the whole Doc | same | better where R6 names a measured way; the whole replace stays for R6's holes |
 | A tick made in the file | same | by default an open box with `[x] ` as text, and no whole replace; the table under R6 |
 
 ### What proves each rule
@@ -492,7 +525,7 @@ path cannot push to a Doc in that form.
 | R2 | An unwritten Doc reads the same at the second sync. The reply's revision id against the next read, on the pilot's batches | A person as the other writer (W7); the rule in code |
 | R3 | The pairing table | The whole simulation with the tool's reader |
 | R4, R5 | The measured properties; the plants; two edits together; the pilot's real chains and its other writes, part 6 | A person's own Enter, hand steps H1 to H8; a table cell with two changes in one sync |
-| R6 | Each row of its table by the measurement it names; the tick's literal form on its way back, part 6 | No writer exists: every row as md2gdoc sends it, and holes W1 to W10, in the re-recording of the tool layer |
+| R6 | Each row of its table by the measurement it names; the tick's literal form on its way back, part 6 | No writer exists: every row as md2gdoc sends it, and holes W1 to W11, in the re-recording of the tool layer |
 | R7 | Part 4, on 10 cases a scenario: the carry and `merge3()` as they are. Its two additions have no code in the simulation | The same live, on every full case; the two additions |
 | R8 | The second clause on every file | The first clause: the record masks ids. The footer write by the id's shape |
 | R9 | Nothing: take-over asks 0.1.0's own functions, which proves nothing | A take-over live on a copy of a 0.1.0 Doc with comments |

@@ -599,6 +599,8 @@ def part_pilot(out):
          "attack's case B2, row 1's exports)", own, e1, e0, "clean", "- [ ] Alpha task one / " + T),
         ("a person's own words: the same file; a word of that item changed in the Doc (made up)", own, e1,
          made(e1, "Alpha task one", "Alpha CHANGED one"), "clean", "- [ ] [x] Alpha CHANGED one / " + T),
+        ("a person's own words: the same file; a person ticks the real box and deletes that text in the Doc (made "
+         "up; hole W1)", own, e1, made(e0, "- [ ] Alpha", "- [x] Alpha"), "clean", "- [x] Alpha task one / " + T),
     )
     out += ["", "The literal form of a tick on its way back: the file, the Doc's last export and its new one.",
             "`\\[x\\]` behind a box is the tool's literal only where the file holds that line in that state; each case",

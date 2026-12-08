@@ -414,9 +414,12 @@ def form_kept(file_text: str, carried: str, asked: int):
     """A line written over a line with the same letters and digits in it is a change of form alone: a marker, a
     number, a style, a level. The file may hold no more of those than `asked`, the changes the Doc made that are
     no change of letters and digits, or than the runs of changed lines in which a unit gained a line or lost the
-    line right above, since such a unit may be spelled again. So a unit the Doc did not touch keeps its bytes."""
+    line right above, since such a unit may be spelled again. So a unit the Doc did not touch keeps its bytes. A
+    box's tick counts as a letter no text holds, U+0298: as `x` it would make a box ticked as the text `[x] ` goes
+    read as the same letters."""
     def letters(lines):
-        return re.findall(r"[^\W_]+", "\n".join(re.sub(r"^[ \t>]*\d+[.)]", "", x) for x in lines))
+        return re.findall(r"[^\W_]+", "\n".join(re.sub(r"^[ \t>]*\d+[.)]", "", re.sub(
+            r"^([ \t>]*(?:[-*+]|\d+[.)])[ \t]+\[)[xX](?=\][ \t]|\]$)", "\\1\u0298", x)) for x in lines))
 
     a, b = ([x.rstrip("\r\n") for x in LINE.split(t.removeprefix(MARK)) if x] for t in (file_text, carried))
     count = spelled = 0

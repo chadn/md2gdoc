@@ -147,7 +147,7 @@ PAIRING THE FILE WITH ITS IMPORT'S EXPORT
   moved, 3 cases, by case prefix: FN 2 TX 1
   near words, 22 cases, by case prefix: CB 1 EM 1 EN 2 FN 3 HT 7 ST 2 TB 2 TX 4
 
-PART 2 (every edit of part 1; two made-up ones, a word that needs an escape and a unit moved; and the 131 carries of part 6)
+PART 2 (every edit of part 1; two made-up ones, a word that needs an escape and a unit moved; and the 132 carries of part 6)
 PLANTS - FAULTS PUT INTO THE CARRY: CHANGED / STOPPED BY THE CHECK / JUDGED WRONG / PASSED BOTH
   the last two columns: the plant's first way of writing with the check left out, where its file is
   not the true carry's first way's: judged wrong by the judge alone, or passed by it
@@ -162,18 +162,18 @@ PLANTS - FAULTS PUT INTO THE CARRY: CHANGED / STOPPED BY THE CHECK / JUDGED WRON
   P08 a deletion swallowed                                                             253       0    253      0     255      0
   P09 an added unit swallowed                                                          118       1    117      0     118      0
   P10 new words put two tokens early in the unit                                       289     288      1      0     290      1
-  P11 a change of kind swallowed (tick, level, bullet)                                 106      12     94      0      96      7
+  P11 a change of kind swallowed (tick, level, bullet)                                 107      12     95      0      97      7
   P12 a style change swallowed                                                         361       0    361      0     361      0
-  P13 the unit after the deleted one deleted in its place                              250      34    216      0     252      0
-  P14 an added or moved unit always placed at the top of the file                      113       7    106      0     108      0
+  P13 the unit after the deleted one deleted in its place                              250      36    214      0     252      0
+  P14 an added or moved unit always placed at the top of the file                      113       2    111      0     113      0
   P15 a changed word written twice                                                    1179    1165     14      0    1209      0
   P16 every CR of the file dropped                                                      13       0     13      0       0      0
-  P17 the final newline added or dropped                                              2412       0   2412      0       0      0
+  P17 the final newline added or dropped                                              2413       0   2413      0       0      0
   X01 two or more new words written in rotated order                                   247     247      0      0     234     13
   X02 a changed linked word takes another target the file holds                          5       0      5      0       2      0
   X03 a changed paragraph put one quote deeper                                         981       3    978      0     975      0
-  X04 a changed bullet item made an ordered item                                       165      19    146      0     165      0
-  X05 a changed list item nested one deeper                                            194     175     19      0     194      0
+  X04 a changed bullet item made an ordered item                                       166      39    127      0     166      0
+  X05 a changed list item nested one deeper                                            195     176     19      0     195      0
   X07 a split cut one word late                                                         13      11      2      0      15      0
   Y15 a split inside a word cut at the word's end, as the pilot's chains found it        3       3      0      0       3      0
   Y16 the tool's literal tick read as a person's words                                   4       4      0      0       0      0
@@ -183,9 +183,9 @@ PLANTS - FAULTS PUT INTO THE CARRY: CHANGED / STOPPED BY THE CHECK / JUDGED WRON
   X09 a style change put on the next word                                              347       6    341      0     343      0
   X13 new punctuation dropped                                                          240     240      0      0     240      0
   X14 new words written in lower case                                                  646     631     15      0     642      0
-  X16 an added unit placed one unit late                                                83       2     81      0      83      0
+  X16 an added unit placed one unit late                                                83       6     77      0      83      0
   X19 code: a new line put one line late                                               194     189      5      0     194      0
-  X20 one space doubled between two words somewhere in the file                       2471    1850    621      0    2397      0
+  X20 one space doubled between two words somewhere in the file                       2472    1851    621      0    2398      0
   X21 a changed code block takes another info string                                   551     551      0      0     541      0
   Y01 a changed heading written one level deeper                                        25       0     25      0      25      0
   Y02 new text written with no escape                                                   21       7      0     14       7     14  allowed: the same reading: `[x]` that opens no link, a person's words in a paragraph or behind a box, is text with or without its backslashes
@@ -193,17 +193,17 @@ PLANTS - FAULTS PUT INTO THE CARRY: CHANGED / STOPPED BY THE CHECK / JUDGED WRON
   Y04 a deleted unit takes the line after it too                                        10       4      0      6       4      6  allowed: the line taken is an empty quote line `>` left between blocks: the same reading, no unit's line touched
   Y05 a moved unit written from the Doc's lines, not the file's                          1       1      0      0       1      0
   Y06 an added task item written ticked                                                 57       2     55      0      56      0
-  Y07 after the check: every bullet marker `-` rewritten `*`                           475       0    377     98       0      0  NOT SEEN: a fault of form made after the check is not seen where the same run of lines holds a changed word, or where the Doc's own change is one of form (a split, a style, a level)
+  Y07 after the check: every bullet marker `-` rewritten `*`                           476       0    379     97       0      0  NOT SEEN: a fault of form made after the check is not seen where the same run of lines holds a changed word, or where the Doc's own change is one of form (a split, a style, a level)
   Y08 after the check: the first fence's info string changed                           842       0    842      0       0      0
-  Y09 after the check: two boxes swap their states                                      77       0     77      0       0      0
+  Y09 after the check: two boxes swap their states                                      78       0     78      0       0      0
   Y10 units paired at any share of words                                                13      12      1      0       3      9
   Y11 after the check: the first bold of the file removed                              257       0    257      0       0      0
   Y12 after the check: an ordered item's number set to 1                                99       0     82     17       0      0  NOT SEEN: a fault of form made after the check is not seen where the same run of lines holds a changed word, or where the Doc's own change is one of form (a split, a style, a level)
   Y13 the rules that stop are all skipped                                               74      48     26      0      37      2
   Y14 after the check: a setext heading rewritten ATX                                   24       0     21      3       0      0  NOT SEEN: a fault of form made after the check is not seen where the same run of lines holds a changed word, or where the Doc's own change is one of form (a split, a style, a level)
   plants: 49; passed both, not allowed: 0
-  with the check left out, the judge alone: 9344 files judged wrong, 67 passed, which is how much of the proof rests on the check and not on the judge
-  passed both in a blind spot the table names, which is no proof and no pass: 118
+  with the check left out, the judge alone: 9353 files judged wrong, 67 passed, which is how much of the proof rests on the check and not on the judge
+  passed both in a blind spot the table names, which is no proof and no pass: 117
   plants that changed nothing: 0
 
 PART 3 - TWO RECORDED EDITS OF ONE CASE TOGETHER (the second export is put together by lines)
@@ -218,7 +218,7 @@ PART 3 - TWO RECORDED EDITS OF ONE CASE TOGETHER (the second export is put toget
   one sync, two changes: clean: 2868
   one sync, two changes: conflict: 52
   one sync, two changes: pairs: 2921
-  one sync, two changes: the file is the file two syncs give: 2838
+  one sync, two changes: the file is the file two syncs give: 2859
   two syncs: chains: 5842
   two syncs: the edits touch the same or adjacent lines, no export can be put together: 5074
   two syncs: the second sync clean: 5842
@@ -393,6 +393,11 @@ states the outcome it must have, and the run fails on another.
       the Doc after:   - [ ] \[x\] Alpha CHANGED one / - [x] Beta task two / - [ ] Gamma task three
       file before:     - [ ] [x] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
       file after:      - [ ] [x] Alpha CHANGED one / - [x] Beta task two / - [ ] Gamma task three
+  a person's own words: the same file; a person ticks the real box and deletes that text in the Doc (made up; hole W1): clean
+      the Doc before:  - [ ] \[x\] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      the Doc after:   - [x] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      file before:     - [ ] [x] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
+      file after:      - [x] Alpha task one / - [x] Beta task two / - [ ] Gamma task three
 
 A literal code block on its way back (made up from row 9's export: an empty line put before the literal's lines, as two newlines give; the file holds the block as a fence)
   a word changed beside it: clean
@@ -436,7 +441,7 @@ A literal code block on its way back (made up from row 9's export: an empty line
 THE DECISION RECORD'S NUMBERS AGAINST THESE
   All edits: the record [2230, 54, 39, 145, 0, 2468], computed [2230, 54, 39, 145, 0, 2468]
   Ordinary edits: the record [1505, 4, 26, 15, 0, 1550], computed [1505, 4, 26, 15, 0, 1550]
-  numbers the record states: 65; not printed by this run and not given: 0
+  numbers the record states: 64; not printed by this run and not given: 0
   given, computed by no script: 0.6 (the share of words for a near pair, carry.py's NEAR)
   given, computed by no script: 850 (the Docs allowed for step 3)
   given, computed by no script: 10,000 (the paragraph count warned at init, a guess)

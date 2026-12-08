@@ -1132,11 +1132,12 @@ class OldState(_WithDoc):
         self.assertIn("was not checked for pending suggestions", err)
 
     def test_a_state_file_of_newer_rules_is_refused(self):
-        state_path(self.md).write_text(json.dumps({**self.state(), "rules": RULES + 1}), encoding="utf-8")
+        newer = md2gdoc.RULES_B + 1  # rules 2 is release B's own (PD-005, R2), so the next number is newer
+        state_path(self.md).write_text(json.dumps({**self.state(), "rules": newer}), encoding="utf-8")
         for command in ("status", "sync", "push", "pull"):
             with self.assertRaises(SystemExit) as e:
                 self.run_cmd(command, str(self.md))
-            self.assertIn("written by a newer md2gdoc (rules %d; this one has %d)" % (RULES + 1, RULES),
+            self.assertIn("written by a newer md2gdoc (rules %d; this one has %d)" % (newer, md2gdoc.RULES_B),
                           str(e.exception))
         self.assertEqual(self.drive.calls, [])
 

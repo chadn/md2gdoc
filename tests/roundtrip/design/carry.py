@@ -330,6 +330,8 @@ def lead_after(f, s, n):
     if s["kind"] == n["kind"]:
         return fl.group(0)
     pre = nl.group(1) if sl.group(1) == fl.group(1) or s["kind"][0] != n["kind"][0] else fl.group(1)
+    if f["kind"][:2] == n["kind"][:2] == ("item", "bullet") and fl.group(2) and nl.group(2):  # a bullet item's
+        return pre + fl.group(2) + marks(nl)[len(nl.group(2)):]  # level or box changed: the file's bullet stays
     return pre + marks(nl)
 
 
@@ -577,6 +579,10 @@ def new_unit(n, beside):
         fl, nl = LEAD.match(beside["src"][0]), LEAD.match(lines[0])
         if fl.group(2) and nl.group(2) and n["kind"][1] == "bullet":
             lines[0] = fl.group(1) + fl.group(2) + lines[0][nl.end(2):]
+        elif fl.group(2) and nl.group(2):  # an ordered item keeps its number and takes the file's `.` or `)`
+            mark = fl.group(2).rstrip()
+            lines[0] = fl.group(1) + re.match(r"\d+", nl.group(2)).group(0) + mark[-1] + fl.group(2)[len(mark):] + \
+                lines[0][nl.end(2):]
     return lines
 
 
@@ -679,6 +685,9 @@ def carry(file_text: str, last: str, new: str, mode: str, only=None, why=None):
                     j_anchor = pairs[k]
                     break
             beside = F[j_anchor] if j_anchor is not None else None
+            if beside is None or beside["kind"] != N[i]["kind"]:  # the nearest of its kind before it, else after it
+                beside = next((F[pairs[k]] for k in [*range(j, -1, -1), *range(j + 1, len(S))]
+                               if k in pairs and F[pairs[k]]["kind"] == N[i]["kind"]), beside)
             if i in moves:  # the file's own lines go to the new place, so what only the file holds goes along
                 after[j_anchor if j_anchor is not None else -1].append(
                     (list(F[moves[i]]["src"]), list(F[moves[i]]["src"])))
@@ -729,7 +738,10 @@ def _images(us) -> int:
 
 
 def _tight(a, b) -> bool:
-    return a is not None and b is not None and a[0] in TIGHT and a[0] == b[0]
+    """Two units side by side with no empty line between them: list items or table rows, but not items of two lists
+    of different types at one level, which are two lists."""
+    return a is not None and b is not None and a[0] in TIGHT and a[0] == b[0] and \
+        not (a[0] == "item" and a[1] != b[1] and a[3:] == b[3:])
 
 
 def _write(F, flines, put, after, skip, front):
@@ -758,7 +770,7 @@ def _write(F, flines, put, after, skip, front):
             last = last if not flines[pos:u["map"][0]] else None
         if fi == first:
             for lines, n in after.get(-1, []):
-                add(lines, n["kind"], n)
+                add(lines, n["kind"] if isinstance(n, dict) else kinds.get(tuple(n)), n)
             if after.get(-1) and not _tight(last, u["kind"]):
                 out.append("")
                 last = None
@@ -783,16 +795,23 @@ def _write(F, flines, put, after, skip, front):
         else:
             if pos < len(flines) and flines[pos] == "" and (not out or out[-1] == ""):
                 pos += 1
+        added = [n["kind"] if isinstance(n, dict) else kinds.get(tuple(n)) for _, n in after.get(fi, [])]
+        if added and fi + 1 < len(F) and not _tight(last, added[0]) and _tight(added[-1], F[fi + 1]["kind"]) and \
+                not any(x.strip() for x in flines[pos:F[fi + 1]["map"][0]]):  # units set before a list item or
+            gap = flines[pos:F[fi + 1]["map"][0]]  # a row of their kind go with it: the empty lines go first, and
+            out.extend(gap)  # where there are none, none is added
+            pos, last = F[fi + 1]["map"][0], None if gap else added[0]
+        before = last
         for lines, n in after.get(fi, []):  # a moved unit is the file's own lines, and of the kind it was
             add(lines, n["kind"] if isinstance(n, dict) else kinds.get(tuple(n)), n)
         turned = bool(put.get(fi)) and put[fi][-1][1]["kind"][0] != u["kind"][0]
         if (after.get(fi) or turned) and pos < len(flines) and flines[pos] != "":
             nxt = F[fi + 1]["kind"] if fi + 1 < len(F) and F[fi + 1]["map"][0] == pos else None
-            if not _tight(last, nxt):
-                out.append("")
+            if not _tight(last, nxt) and not (nxt and added and _tight(before, added[-1])):  # units that end on
+                out.append("")  # the list before them leave it touching the next block where the file had it so
     if not F:
         for lines, n in after.get(-1, []):
-            add(lines, n["kind"], n)
+            add(lines, n["kind"] if isinstance(n, dict) else kinds.get(tuple(n)), n)
     out.extend(flines[pos:])
     return "\n".join(out), want, origin
 
@@ -819,10 +838,14 @@ def check(file_text: str, carried: str, want, state):
     after, lines = units(carried)
     if len(after) != len(want):
         return "the carried file reads as %d units where the change asks for %d" % (len(after), len(want))
-    for u, w in zip(after, want):
+    kinds, doc = {tuple(u["src"]): u["kind"] for u in F}, {fi: S[i]["kind"] for i, fi in pairs.items()}
+    for u, w, fi in zip(after, want, state[7][3]):
         if isinstance(w, list):
             if u["src"] != w:
                 return "a unit the Doc did not change reads differently"
+            # its own kind or the Doc's, and not a level its neighbour's new indent gave it
+            if u["kind"] not in ((F[fi]["kind"], doc.get(fi)) if fi is not None else (kinds.get(tuple(w), u["kind"]),)):
+                return "a unit the Doc did not change reads as another kind"
         elif not same_reading(u, w):
             return "a changed unit does not read as the change asks: " + \
                 ("kind" if u["kind"] != w["kind"] else "tokens")
