@@ -1,0 +1,1375 @@
+"""A model of a Google Doc for the writer's tests (PT-066 step 3, release B part 2; PD-005, R6), with no network.
+
+`Doc` holds a Doc as its body: paragraphs and tables, each paragraph a list of atoms, one per index of the Docs API
+(one UTF-16 code unit, or one element that is no text), each with its text style; and a paragraph's own style, its
+bullet, its tick. It is made from a `documents.get` (`Doc.of`), applies a `documents.batchUpdate` request list
+(`apply`), and gives a `documents.get` again (`get`) and the markdown export (`export`), for exactly the request
+kinds the writer of R6 sends.
+
+Its truth is the evidence. `Proof` holds it against every recorded Doc of the round-trip record's raw layer and of
+the write-side pilot: the export the model gives of each recorded `documents.get` against the export recorded with
+it, and for every recorded request list on a Doc whose `documents.get` is recorded before it, the model's Doc after
+against the recorded one, its `documents.get` and its export. A Doc holds two things its `documents.get` does not
+show: which boxes are ticked, and each code block's info string. Both are read from the export recorded beside the
+`documents.get` (`Doc.of(get, export)`); after requests the model keeps them itself, and the proof holds what it
+kept against the export recorded after.
+
+`Doc.parse` makes the Doc Google's import makes of a file, for the fuzz's generated files: `Proof` holds it to the
+`documents.get` of every recorded import (382 of the 540 with no image the same, 117 it makes no Doc of, 41 named
+that differ) and, for each block kind the fuzz generates, to every recorded import of a file in the generator's
+forms, none of which differs. The fuzz and the record proof of tests/test_writer.py start from the recorded
+`documents.get` wherever the record has one, and from parse only for those kinds.
+
+What the model does not do, and so what no test built on it shows: Google's import in a whole replace, which a test
+either ends at or takes as parse's; a footnote's segment; an insert inside a surrogate pair; and every request kind
+`KINDS` does not name. The counts it is proven for are in `Proof`'s constants, and every recorded case the model does
+not give is listed by kind there, so that a change of the model shows. `Proof` also holds md2gdoc.SHAPES, the request
+shapes the writer may send, to the record: each with a recorded case the model gives as Google did, none otherwise;
+an insert's shape names the classes of character it carries beyond plain words (md2gdoc.INSERT_PUNCTUATION, derived
+from the record here again), so its content is proven as well as its context.
+No test here compares the model with itself: each holds it to a recorded `documents.get` or export.
+"""
+
+from __future__ import annotations
+
+import collections
+import copy
+import functools
+import json
+import os
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [p for p in (str(ROOT), str(ROOT / "tests"), str(ROOT / "tests" / "roundtrip")) if p not in sys.path]
+
+CODE_MARK = ""
+OBJ = "￼"  # an atom that is no text: an image, a rule, a footnote mark, a page break
+MONO = "Roboto Mono"
+KINDS = ("insertText", "deleteContentRange", "updateTextStyle", "updateParagraphStyle", "createParagraphBullets",
+         "deleteParagraphBullets")
+PRESET_GLYPH = {"BULLET_DISC_CIRCLE_SQUARE": "●", "BULLET_CHECKBOX": None}
+
+
+def units16(text: str) -> list[str]:
+    """A text as its UTF-16 code units, each a one-character string: one Docs API index each."""
+    b = text.encode("utf-16-le", "surrogatepass")
+    return [chr(int.from_bytes(b[k:k + 2], "little")) for k in range(0, len(b), 2)]
+
+
+def text16(units: list[str]) -> str:
+    return "".join(units).encode("utf-16-le", "surrogatepass").decode("utf-16-le", "replace")
+
+
+def style_key(ts: dict) -> str:
+    return json.dumps(ts or {}, sort_keys=True)
+
+
+@functools.lru_cache(maxsize=None)
+def _style(key: str) -> dict:
+    """A style key read back, once a key: the dict is shared, so a reader never changes it."""
+    return json.loads(key)
+
+
+class Para:
+    """One paragraph: `atoms` [(unit, text style as a JSON key, an object or None)], its last atom its newline;
+    `style` its paragraphStyle; `bullet` (list id, nesting level) or None; `ticked`."""
+
+    __slots__ = ("atoms", "style", "bullet", "ticked", "info")
+
+    def __init__(self, atoms, style, bullet=None, ticked=False, info=None):
+        self.atoms, self.style, self.bullet, self.ticked, self.info = atoms, style, bullet, ticked, info
+
+    def copy(self):
+        return Para(list(self.atoms), dict(self.style), self.bullet, self.ticked, self.info)
+
+    @property
+    def text(self) -> str:
+        return text16([a[0] for a in self.atoms])
+
+    @property
+    def named(self) -> str:
+        return self.style.get("namedStyleType", "NORMAL_TEXT")
+
+    def __len__(self):
+        return len(self.atoms)
+
+
+class Table:
+    __slots__ = ("rows", "props")
+
+    def __init__(self, rows, props):
+        self.rows, self.props = rows, props  # rows: [[[Para, ...] a cell, ...] a row, ...]
+
+    def copy(self):
+        return Table([[[p.copy() for p in cell] for cell in row] for row in self.rows], self.props)
+
+    def __len__(self):
+        return 2 + sum(1 + sum(1 + sum(len(p) for p in cell) for cell in row) for row in self.rows)
+
+
+class Refused(Exception):
+    """What Google answers with HTTP 400: nothing of the batch is in the Doc."""
+
+
+class Unknown(Exception):
+    """A request the model does not know: no test on the model may rest on it."""
+
+
+class Doc:
+    def __init__(self, body, lists, extra):
+        self.body, self.lists, self.extra = body, lists, extra  # extra: what `get` gives back as it was
+        self.images: dict = {}
+        self.revision = 1
+
+    # ---- from a documents.get
+
+    @classmethod
+    def of(cls, get: dict, export: str | None = None) -> "Doc":
+        def para(el):
+            p = el["paragraph"]
+            atoms = []
+            for e in p["elements"]:
+                if "textRun" in e:
+                    k = style_key(e["textRun"].get("textStyle"))
+                    atoms += [(u, k, None) for u in units16(e["textRun"]["content"])]
+                else:
+                    name = next(n for n in e if n not in ("startIndex", "endIndex"))
+                    body = {n: v for n, v in e[name].items() if n != "textStyle"}
+                    atoms.append((OBJ, style_key(e[name].get("textStyle")), (name, json.dumps(body, sort_keys=True))))
+            b = p.get("bullet")
+            return Para(atoms, dict(p["paragraphStyle"]),
+                        (b["listId"], b.get("nestingLevel", 0), style_key(b.get("textStyle"))) if b else None)
+
+        def content(items):
+            out = []
+            for el in items:
+                if "paragraph" in el:
+                    out.append(para(el))
+                elif "table" in el:
+                    t = el["table"]
+                    out.append(Table([[content(c["content"]) for c in r["tableCells"]] for r in t["tableRows"]],
+                                     {k: v for k, v in t.items() if k != "tableRows"}))
+                elif "sectionBreak" in el:
+                    continue
+                else:
+                    raise Unknown(f"an element {sorted(el)}")
+            return out
+
+        doc = cls(content(get["body"]["content"]), copy.deepcopy(get.get("lists", {})),
+                  {k: copy.deepcopy(v) for k, v in get.items() if k not in ("body", "lists")})
+        if export is not None:
+            doc.read_signs(export)
+        return doc
+
+    def read_signs(self, export: str) -> None:
+        """What the export shows and the `documents.get` does not: each box's tick, each code block's info."""
+        ticks = [m.group(1) == "x" for m in re.finditer(r"(?m)^[ \t]*[-*] \[([ x])\] ", export)]
+        boxes = [p for p in self.paras() if self.kind_of(p) == "box"]
+        for p, t in zip(boxes, ticks):
+            p.ticked = t
+        infos = iter([m.group(2) for m in re.finditer(r"(?m)^(`{3,})(.*)$", export)][0::2])
+        inside = False
+        for p in self.paras():
+            for a in p.atoms:
+                if a[0] == CODE_MARK:
+                    if not inside:
+                        p.info = next(infos, "")
+                    inside = not inside
+
+    @classmethod
+    def parse(cls, text: str, exact: bool = True) -> "Doc | None":
+        """The Doc Google's import makes of the file `text`, as `Proof.test_parse_is_google_s_import` holds it to
+        the record; None where the text holds what this does not make (HTML, an image, a footnote, a
+        quote of a list or a code block, an indented code block) or, with `exact`, where the Doc made does not export
+        as `text`, which a fake Drive whose Doc is given as its export needs."""
+        import md2gdoc
+        us, lines = md2gdoc.units(text, front_matter=False)  # front matter is markdown to Google (FM-001 raw)
+        body, lists, prev = [], {}, None
+        plain = lambda: style_key({})
+
+        def family(u):
+            """What keeps items one list: the bullet's character, or a number's delimiter."""
+            m = re.match(r"^\s*(?:([-*+])|\d+([.)]))", u["src"][0])
+            return (m.group(1) or m.group(2)) if m else None
+
+        def atoms_of(tokens, white, bold=False):
+            """A unit's tokens as Google's import styles them: a space between two words of one style or link takes
+            it (EM-001, ST-001, TX-523 raw), a relative target is given `http://` (LK-009, LK-573 raw), bold in a
+            heading only where the file's heading is bold whole (HD-005, HD-579 raw: the export shows every heading
+            bold, so only the file can say), and a table's first row bold (CB-346 raw). `white` gives each space
+            token's run as the file has it: one holding a tab or a non-breaking space is kept (TX-002, TX-005, EN-001
+            raw), and so is a run of spaces (HT-004 raw: `word <!-- a comment inside --> and` is "word  and"); a soft
+            break with the spaces around it is one space (PA-001, PA-004 raw), and so is any other run, which no case
+            shows."""
+            out = []
+            tokens = list(tokens)
+            for n, (t, styles, link) in enumerate(tokens):
+                if t == " ":
+                    run = next(white, " ")
+                    t = run if "\n" not in run and ("\t" in run or "\xa0" in run or set(run) == {" "}) else " "
+                    before = next((x for x in reversed(tokens[:n]) if x[0] != " "), None)
+                    after = next((x for x in tokens[n + 1:] if x[0] != " "), None)
+                    if before is not None and after is not None:
+                        styles = frozenset(before[1]) & frozenset(after[1])
+                        link = before[2] if before[2] == after[2] else None
+                ts = {}
+                if "strong" in styles or bold:
+                    ts["bold"] = True
+                if "em" in styles:
+                    ts["italic"] = True
+                if "s" in styles:
+                    ts["strikethrough"] = True
+                if "code" in styles:
+                    ts["weightedFontFamily"] = {"fontFamily": MONO, "weight": 400}
+                if link:
+                    ts["link"] = {"url": link if re.match(r"(?i)^[a-z][a-z0-9+.-]*:", link) else "http://" + link}
+                out += [(u, style_key(ts), None) for u in units16("\x0b" if t == "\n" else t)
+                        if u != CODE_MARK]  # Google's import drops the code mark from text (TX-566 raw)
+            return out
+
+        k = 0
+        while k < len(us):
+            u = us[k]
+            kind = u["kind"]
+            if kind[0] in ("html", "front") or any("image" in t[1] for t in u["tokens"]):
+                return None
+            # Google's import: one empty paragraph between two blocks, none beside a heading, after a code block's
+            # closing mark or between a tight list's items; one first in a Doc that opens with a code block or a
+            # table (PD-005, R6, "A new block and the empty paragraph"; held against every recorded import by
+            # `Proof.test_parse_is_google_s_import`)
+            if prev is None:
+                if kind[0] in ("code", "row"):
+                    body.append(Para([("\n", plain(), None)], {"namedStyleType": "NORMAL_TEXT"}))
+            elif kind[0] == "item" and prev[0] == "item":  # items side by side; a blank line between two of one
+                if u["map"][0] > prev[1] and family(u) == prev[2]:  # list is an empty indented paragraph (LI-008)
+                    body.append(Para([("\n", plain(), None)], {"namedStyleType": "NORMAL_TEXT", "indentStart": {
+                        "magnitude": 36 * prev[3], "unit": "PT"}}))
+            elif not (kind[0] == "heading" or prev[0] in ("heading", "code")):
+                body.append(Para([("\n", plain(), None)], {"namedStyleType": "NORMAL_TEXT"}))
+            if kind[0] == "para":
+                if kind[4]:
+                    return None
+                style = {"namedStyleType": "NORMAL_TEXT"}
+                if kind[3] == 1:
+                    style["indentEnd"] = {"magnitude": 30, "unit": "PT"}
+                elif kind[3]:
+                    return None
+                body.append(Para(atoms_of(u["tokens"], iter(u["white"])) + [("\n", plain(), None)], style))
+            elif kind[0] == "heading":
+                level = int(kind[1][1:])
+                # the heading's words read as a paragraph's, so that the bold the file gives them is kept
+                inner = md2gdoc.units(re.sub(r"^#+[ \t]+|[ \t]+#+[ \t]*$", "", u["src"][0].strip()) + "\n")[0] \
+                    if u["src"][0].lstrip().startswith("#") else []
+                use = inner[0] if len(inner) == 1 and inner[0]["kind"][0] == "para" and \
+                    [t[0] for t in inner[0]["tokens"]] == [t[0] for t in u["tokens"]] else u
+                atoms = atoms_of(use["tokens"], iter(use["white"])) + [("\n", plain(), None)]
+                style = {"namedStyleType": f"HEADING_{level}", "headingId": "h.model"}
+                if prev is not None and prev[0] == "code":  # it shares the closing mark's paragraph (CB-351 raw)
+                    body[-1] = Para(body[-1].atoms[:1] + atoms, style)
+                else:
+                    body.append(Para(atoms, style))
+            elif kind[0] == "item":
+                if kind[3]:
+                    return None
+                src = u["src"][0].lstrip()
+                marker = (re.match(r"^([-*+]|\d+[.)])", src) or re.match(r"^\S*", src)).group(0)
+                if prev is None or prev[0] != "item" or kind[4] == 1 and family(u) != prev[2]:  # LI-011 raw
+                    lid = f"parsed.{len(lists) + 1}"
+                    lists[lid] = {"listProperties": {"nestingLevels": []}}
+                levels = lists[lid]["listProperties"]["nestingLevels"]
+                while len(levels) < kind[4]:
+                    levels.append(None)
+                if kind[2]:
+                    glyph = {"glyphType": "GLYPH_TYPE_UNSPECIFIED"}
+                elif kind[1] == "ordered":
+                    glyph = {"glyphType": "DECIMAL", "glyphFormat": "%0" + marker[-1],
+                             "startNumber": int(marker[:-1] or 1)}
+                else:
+                    glyph = {"glyphSymbol": marker if marker in ("-", "+") else "\u25cf"}
+                if levels[kind[4] - 1] is None:
+                    levels[kind[4] - 1] = glyph
+                elif levels[kind[4] - 1] != glyph and not (kind[1] == "ordered"
+                                                           and levels[kind[4] - 1].get("glyphType") == "DECIMAL"):
+                    return None
+                p = Para(atoms_of(u["tokens"], iter(u.get("white", ()))) + [("\n", plain(), None)],
+                         {"namedStyleType": "NORMAL_TEXT", "indentFirstLine": {"magnitude": 18, "unit": "PT"},
+                          "indentStart": {"magnitude": 36, "unit": "PT"}}, (lid, kind[4] - 1, plain()),
+                         kind[2] == "ticked")
+                body.append(p)
+            elif kind[0] == "code":
+                if kind[3] or kind[4] or not u.get("fenced"):
+                    return None
+                code_lines = [t[0] for t in u["tokens"]] or [""]
+                mono = style_key({"weightedFontFamily": {"fontFamily": MONO, "weight": 400}})
+                for n, line in enumerate(code_lines):
+                    atoms = ([(CODE_MARK, plain(), None)] if n == 0 else []) + \
+                        [(c, mono, None) for c in units16(line)] + [("\n", mono, None)]
+                    body.append(Para(atoms, {"namedStyleType": "NORMAL_TEXT"}, info=u.get("info") if n == 0 else None))
+                body.append(Para([(CODE_MARK, plain(), None), ("\n", plain(), None)],
+                                 {"namedStyleType": "NORMAL_TEXT"}))
+            elif kind[0] == "row":
+                rows = []
+                while k < len(us) and us[k]["kind"][0] == "row" and \
+                        (not rows or us[k]["map"][0] == us[k - 1]["map"][1]):
+                    cells, cur, white = [], [], iter(us[k]["white"])
+                    for t in us[k]["tokens"]:
+                        if t[0] == "|" and "cell" in t[1]:
+                            cells.append([Para(atoms_of(cur, white, bold=not rows) + [("\n", plain(), None)],
+                                               {"namedStyleType": "NORMAL_TEXT"})])
+                            cur = []
+                        else:
+                            cur.append(t)
+                    rows.append(cells)
+                    k += 1
+                if len({len(r) for r in rows}) != 1:
+                    return None
+                body.append(Table(rows, {"rows": len(rows), "columns": len(rows[0])}))
+                prev = ("row", us[k - 1]["map"][1], None, 0)
+                continue
+            elif kind[0] == "rule":
+                body.append(Para([(OBJ, plain(), ("horizontalRule", "{}")), ("\n", plain(), None)],
+                                 {"namedStyleType": "NORMAL_TEXT"}))
+            else:
+                return None
+            prev = (kind[0], u["map"][1], family(u) if kind[0] == "item" and kind[4] == 1 else
+                    prev[2] if prev is not None and kind[0] == "item" else None, kind[4])
+            k += 1
+        if not body or isinstance(body[-1], Table):  # a Doc ends with a paragraph, after a table too (TB-558 raw)
+            body.append(Para([("\n", plain(), None)], {"namedStyleType": "NORMAL_TEXT"}))
+        for lid, lst in lists.items():
+            lst["listProperties"]["nestingLevels"] = [g or {"glyphSymbol": "\u25cf"} for g in
+                                                      lst["listProperties"]["nestingLevels"]] + \
+                [{"glyphSymbol": "\u25cf"}] * (9 - len(lst["listProperties"]["nestingLevels"]))
+        doc = cls(body, lists, {"documentId": "doc-1"})
+        return doc if not exact or doc.export() == text.rstrip("\n") else None
+
+    # ---- walking
+
+    def paras(self, items=None):
+        for el in self.body if items is None else items:
+            if isinstance(el, Para):
+                yield el
+            else:
+                for row in el.rows:
+                    for cell in row:
+                        yield from self.paras(cell)
+
+    def kind_of(self, p: Para) -> str:
+        if p.bullet is None:
+            return "para"
+        level = self.lists.get(p.bullet[0], {}).get("listProperties", {}).get("nestingLevels", [{}])
+        glyph = level[min(p.bullet[1], len(level) - 1)] if level else {}
+        if glyph.get("glyphSymbol"):
+            return "bullet"
+        return "box" if glyph.get("glyphType", "GLYPH_TYPE_UNSPECIFIED") == "GLYPH_TYPE_UNSPECIFIED" else "ordered"
+
+    def located(self):
+        """Every paragraph with its start index and the list that holds it and its place there."""
+        out = []
+
+        def walk(items, at):
+            for k, el in enumerate(items):
+                if isinstance(el, Para):
+                    out.append((at, el, items, k))
+                    at += len(el)
+                else:
+                    at += 1
+                    for row in el.rows:
+                        at += 1
+                        for cell in row:
+                            at += 1
+                            at = walk(cell, at)
+                    at += 1
+            return at
+
+        end = walk(self.body, 1)
+        return out, end
+
+    # ---- documents.get
+
+    def get(self) -> dict:
+        def para(p, at):
+            elements, k = [], 0
+            while k < len(p.atoms):
+                u, s, obj = p.atoms[k]
+                if obj is not None:
+                    name, body = obj
+                    elements.append({"startIndex": at + k, "endIndex": at + k + 1,
+                                     name: {**json.loads(body), "textStyle": json.loads(s)}})
+                    k += 1
+                    continue
+                j = k
+                while j < len(p.atoms) and p.atoms[j][1] == s and p.atoms[j][2] is None:
+                    j += 1
+                elements.append({"startIndex": at + k, "endIndex": at + j,
+                                 "textRun": {"content": text16([a[0] for a in p.atoms[k:j]]),
+                                             "textStyle": json.loads(s)}})
+                k = j
+            el = {"startIndex": at, "endIndex": at + len(p), "paragraph": {
+                "elements": elements, "paragraphStyle": dict(p.style)}}
+            if p.bullet is not None:
+                b = {"listId": p.bullet[0], "textStyle": json.loads(p.bullet[2])}
+                if p.bullet[1]:
+                    b["nestingLevel"] = p.bullet[1]
+                el["paragraph"]["bullet"] = b
+            return el
+
+        def content(items, at):
+            out = []
+            for el in items:
+                if isinstance(el, Para):
+                    out.append(para(el, at))
+                    at += len(el)
+                else:
+                    start, rows = at, []
+                    at += 1
+                    for row in el.rows:
+                        rs, cells = at, []
+                        at += 1
+                        for cell in row:
+                            cs = at
+                            at += 1
+                            inner, at = content(cell, at)
+                            cells.append({"startIndex": cs, "endIndex": at, "content": inner})
+                        rows.append({"startIndex": rs, "endIndex": at, "tableCells": cells})
+                    at += 1
+                    out.append({"startIndex": start, "endIndex": at, "table": {**el.props, "tableRows": rows}})
+            return out, at
+
+        body, _ = content(self.body, 1)
+        out = {**copy.deepcopy(self.extra), "body": {"content": [{"endIndex": 1, "sectionBreak": {}}] + body}}
+        if self.lists:
+            out["lists"] = copy.deepcopy(self.lists)
+        out["revisionId"] = f"rev-{self.revision}"
+        return out
+
+    # ---- requests
+
+    def apply(self, requests: list) -> None:
+        """A batch, all or nothing: a request Google refuses, or one the model does not know, leaves the Doc as it
+        was."""
+        saved = ([el.copy() for el in self.body], copy.deepcopy(self.lists))
+        self._held = None  # the style of the text a delete took out, which an insert at its place takes
+        try:
+            for r in requests:
+                (name, body), = r.items()
+                if name not in KINDS:
+                    raise Unknown(name)
+                getattr(self, "_" + name)(body)
+        except BaseException:
+            self.body, self.lists = saved
+            raise
+        self.revision += 1
+
+    def _at(self, index: int):
+        """The paragraph that holds an index, and the index's place in it."""
+        located, _ = self.located()
+        for at, p, items, k in located:
+            if at <= index < at + len(p):
+                return at, p, items, k
+        raise Refused(f"index {index} is in no paragraph")
+
+    def _cut(self, index: int) -> bool:
+        """Whether an index falls between the two code units of a surrogate pair."""
+        located, _ = self.located()
+        for at, p, _, _ in located:
+            if at < index < at + len(p):
+                return "\ud800" <= p.atoms[index - at - 1][0] <= "\udbff" and \
+                    "\udc00" <= p.atoms[index - at][0] <= "\udfff"
+        return False
+
+    def _insertText(self, body):
+        if "segmentId" in body["location"]:
+            raise Unknown("a footnote's segment")  # pilot 4 and 10: what Google does there is not modelled
+        index, text = body["location"]["index"], body["text"]
+        if self._cut(index):
+            raise Unknown("an insert inside a surrogate pair")  # not documented, not recorded
+        at, p, items, k = self._at(index)
+        off = index - at
+        if off == 0 and p.atoms and p.atoms[0][0] == CODE_MARK and not self._held:
+            raise Refused("insert before a code block's mark")
+        if self._held is not None and self._held[0] == index and not p.named.startswith("HEADING_"):
+            held = json.loads(self._held[1])  # the deleted words' style, but a link (EM-001 against LK-001 raw D01)
+            if "link" in held:
+                held = json.loads(p.atoms[off - 1][1]) if off > 0 else {}
+            style = style_key(held)
+        elif off > 0 and p.atoms[off - 1][0] == CODE_MARK and off < len(p.atoms):
+            style = p.atoms[off][1]  # after a code block's mark: the code's own style (CB-001 raw D14)
+        elif off > 0:
+            style = p.atoms[off - 1][1]
+        else:
+            style = p.atoms[0][1] if p.atoms[0][0] != "\n" else p.atoms[-1][1]
+        if off > 0 and p.atoms[off - 1][2] is not None:
+            style = style_key({})
+        style = _inherited(style, p.atoms[off][1] if off < len(p.atoms) and p.atoms[off][0] != "\n" else None)
+        if p.named.startswith("HEADING_") and off == 0:  # first in a heading: no style of the words after it
+            style = style_key({})  # (HD-005 raw D01, where they were bold; after a bold word it is bold, D03)
+        self._held = None
+        new = [(u, style, None) for u in units16(text)]
+        atoms = p.atoms[:off] + new + p.atoms[off:]
+        # Each newline ends a paragraph; every paragraph it makes takes this one's style and bullet
+        parts, cur = [], []
+        for a in atoms:
+            cur.append(a)
+            if a[0] == "\n":
+                parts.append(cur)
+                cur = []
+        paras = [Para(part, dict(p.style), p.bullet, p.ticked, p.info if n == 0 else None)
+                 for n, part in enumerate(parts)]
+        if len(paras) > 1:  # a tick stays with the paragraph that holds the item's first text (pilot 12)
+            for n, q in enumerate(paras):
+                q.ticked = p.ticked and n == (len(paras) - 1 if off == 0 else 0)
+                q.info = p.info if n == 0 else None
+        items[k:k + 1] = paras
+
+    def _deleteContentRange(self, body):
+        a, b = body["range"]["startIndex"], body["range"]["endIndex"]
+        if b <= a:
+            raise Refused("empty range")
+        if self._cut(a) or self._cut(b):  # Google's reference: "Deleting one code unit of a surrogate pair" is a 400
+            raise Refused("Invalid deletion range: one code unit of a surrogate pair")
+        located, end = self.located()
+        hit = [(at, p, items, k) for at, p, items, k in located if at < b and a < at + len(p)]
+        if not hit:
+            raise Refused("range in no paragraph")
+        if b >= end:
+            raise Refused("The range cannot include the newline character at the end of the segment.")
+        if len({id(items) for _, _, items, _ in hit}) > 1 or any(isinstance(el, Table) for el in
+                                                                    hit[0][2][hit[0][3]:hit[-1][3] + 1]):
+            raise Unknown("a delete across a table")
+        marks = sum(1 for at, p, _, _ in hit for n, x in enumerate(p.atoms) if x[0] == CODE_MARK and a <= at + n < b)
+        if marks % 2:
+            raise Refused("Invalid deletion range. Cannot delete the requested range.")
+        first_at, first, items, k = hit[0]
+        last_at, last, _, k2 = hit[-1]
+        self._held = (a, first.atoms[a - first_at][1]) if a - first_at < len(first.atoms) else None
+        head = first.atoms[:a - first_at]
+        tail = last.atoms[b - last_at:]
+        if not tail and k2 + 1 >= len(items):
+            raise Refused("The range cannot include the newline character at the end of the segment.")
+        if marks and not tail and isinstance(items[k2 + 1], Para) and items[k2 + 1].atoms[0][0] == CODE_MARK:
+            raise Refused("Invalid deletion range: a code block follows (CB-024, CB-391 raw D23)")
+        if not tail:  # the range took the last paragraph's newline: the next paragraph joins
+            if not head:
+                items[k:k2 + 1] = []
+                return
+            if k2 + 1 >= len(items) or not isinstance(items[k2 + 1], Para):
+                raise Unknown("a delete that joins a table")
+            nxt = items[k2 + 1]
+            # the first paragraph's text and style, the next one's text after it (AL-001 raw D05 and its kind)
+            joined = Para(head + nxt.atoms, dict(first.style), first.bullet, first.ticked, first.info)
+            items[k:k2 + 2] = [joined]
+            return
+        keep = last if len(hit) > 1 else first
+        items[k:k2 + 1] = [Para(head + tail, dict(keep.style), keep.bullet, keep.ticked,
+                                first.info if head else last.info)]
+
+    def _range_paras(self, rng):
+        a, b = rng["startIndex"], rng["endIndex"]
+        located, _ = self.located()
+        out = [(at, p) for at, p, _, _ in located if at < max(b, a + 1) and a < at + len(p)]
+        if not out:
+            raise Refused("range in no paragraph")
+        return out
+
+    def _updateTextStyle(self, body):
+        a, b = body["range"]["startIndex"], body["range"]["endIndex"]
+        fields = [f.strip() for f in body["fields"].split(",")]
+        if "*" in fields:
+            raise Unknown("fields *")
+        if self._cut(a) or self._cut(b):
+            raise Unknown("a style on half a surrogate pair")
+        new = body.get("textStyle", {})
+        for at, p in self._range_paras(body["range"]):
+            for n in range(max(a - at, 0), min(b - at, len(p.atoms))):
+                u, s, obj = p.atoms[n]
+                if u == "\n":
+                    continue
+                ts = json.loads(s)
+                for f in fields:
+                    if f in new and new[f] not in (False, None, {}):
+                        ts[f] = new[f]
+                    else:
+                        ts.pop(f, None)
+                    if f == "bold" and p.named.startswith("HEADING_") and not json.loads(s).get("bold"):
+                        ts.pop("bold", None)  # a heading's named style is bold already (HD-001 raw D10); bold
+                        # of the words' own stays (HD-005 raw D10)
+                    if f == "weightedFontFamily" and new.get(f, {}).get("weight", 400) < 700:
+                        ts.pop("bold", None)  # a family's weight of 400 is no bold (EM-001 raw D28)
+                        if p.named.startswith("HEADING_"):
+                            ts["bold"] = False  # and in a heading, said so (HD-001 raw D28)
+                p.atoms[n] = (u, style_key(ts), obj)
+
+    def _updateParagraphStyle(self, body):
+        fields = [f.strip() for f in body["fields"].split(",")]
+        if fields != ["namedStyleType"]:
+            raise Unknown("updateParagraphStyle " + body["fields"])
+        named = body["paragraphStyle"]["namedStyleType"]
+        for _, p in self._range_paras(body["range"]):
+            # a named style set clears the text's own styles, its links aside (pilot 3, CB-001; release A's probe 4)
+            p.atoms = [(u, style_key({k: v for k, v in json.loads(s).items() if k == "link"}), o)
+                       for u, s, o in p.atoms]
+            p.style["namedStyleType"] = named
+            if named.startswith("HEADING_"):
+                p.style["headingId"] = p.style.get("headingId", "h.model")
+            else:
+                p.style.pop("headingId", None)
+
+    def _deleteParagraphBullets(self, body):
+        for _, p in self._range_paras(body["range"]):
+            if p.bullet is not None:
+                p.bullet, p.ticked = None, False
+                for key in ("indentFirstLine", "indentStart", "spacingMode"):
+                    p.style.pop(key, None)
+
+    def _createParagraphBullets(self, body):
+        preset = body["bulletPreset"]
+        if preset not in PRESET_GLYPH:
+            raise Unknown("bulletPreset " + preset)
+        hit = [p for _, p in self._range_paras(body["range"])]
+        if any("\t" in p.text for p in hit):
+            raise Unknown("tabs as levels")
+        level = {"glyphType": "GLYPH_TYPE_UNSPECIFIED"} if PRESET_GLYPH[preset] is None else \
+            {"glyphSymbol": PRESET_GLYPH[preset]}
+        old = {p.bullet[0] for p in hit if p.bullet is not None}
+        if old:  # a list's preset changed: every item of it (pilot 14)
+            lid = sorted(old)[0]
+        else:
+            lid = f"model.list.{len(self.lists) + 1}"
+        self.lists[lid] = {"listProperties": {"nestingLevels": [dict(level) for _ in range(9)]}}
+        for p in self.paras():
+            if p.bullet is not None and p.bullet[0] in old:
+                p.bullet, p.ticked = (lid, p.bullet[1], p.bullet[2]), False
+        for p in hit:
+            p.bullet, p.ticked = (lid, 0, style_key({})), False
+            p.style.update(indentFirstLine={"magnitude": 18, "unit": "PT"},
+                           indentStart={"magnitude": 36, "unit": "PT"})
+
+    # ---- the export
+
+    def export(self) -> str:
+        return export_of(self)
+
+
+def reads_as(a: str, b: str) -> bool:
+    """Two texts with the same units, read as the writer's closing check reads them, and as many code blocks."""
+    import md2gdoc
+    ua, ub = md2gdoc.units(a)[0], md2gdoc.units(b)[0]
+    return [md2gdoc.reading(u) for u in ua] == [md2gdoc.reading(u) for u in ub] and \
+        a.count("\n```") + a.startswith("```") == b.count("\n```") + b.startswith("```")
+
+
+def _inherited(style: str, after: str | None) -> str:
+    """The style an insert takes: the one before it, but a link that ends there (LK-001, FT-563 raw D09)."""
+    ts = dict(_style(style))
+    if ts.get("link") and (after is None or _style(after).get("link") != ts["link"]):
+        for key in ("link", "underline", "foregroundColor"):
+            ts.pop(key, None)
+    return style_key(ts)
+
+
+# ---- the export: what files.export gives as text/markdown, as the record shows it
+
+_ESC_ALWAYS = set("\\`*_[]<>~|$#!")
+
+
+def _escape(text: str, line_start: bool) -> str:
+    """Text as the export escapes it."""
+    out = []
+    for n, ch in enumerate(text):
+        if ch in _ESC_ALWAYS or (ch == "&" and text[n + 1:n + 2].isalpha()) or \
+                (ch == "." and n and text[n - 1].isdigit() and text[n + 1:n + 2] in ("", " ", "\t")) or \
+                (ch == "=" and (n == 0 or text[n - 1] in " \t=")) or \
+                (ch == ":" and text[max(n - 5, 0):n].lower() in ("https", " http") and text[n + 1:n + 3] == "//") or \
+                (ch == ":" and text[max(n - 4, 0):n].lower() == "http" and text[n + 1:n + 3] == "//"):
+            out.append("\\" + ch)
+        else:
+            out.append(ch)
+    s = "".join(out)
+    if line_start:
+        s = re.sub(r"^\+", r"\\+", s)
+        s = re.sub(r"^-(?=[ \t]|$|-)", r"\\-", s)
+        s = re.sub(r"^(\d+)\.(?=[ \t]|$)", r"\1\\.", s)
+    return s
+
+
+_ORDER = (("italic", "*"), ("bold", "**"), ("strikethrough", "~~"))
+
+
+def _styled(chunks, heading: bool, row0: bool, at_start: bool) -> str:
+    """Runs of one link, or of none, with their style marks: a mark opens and closes where its style does, spaces
+    at a style's edge outside it, the code font's runs side by side one code span."""
+    items = []  # (text, styles, code)
+    for text, ts in chunks:
+        mono = ts.get("weightedFontFamily", {}).get("fontFamily") == MONO
+        styles = frozenset(n for n, _ in _ORDER if ts.get(n) and not (n == "bold" and (heading or row0)))
+        if mono and items and items[-1][2] and items[-1][1] == styles:
+            items[-1] = (items[-1][0] + text, items[-1][1], True)
+        else:
+            items.append((text, styles, mono))
+    pieces = []  # (text, styles or None for spaces, code)
+    for text, styles, code in items:
+        lead = re.match(r"^[ \t]*", text).group(0)
+        if not text.strip():
+            pieces.append((text, None, False))
+            continue
+        trail = re.search(r"[ \t]*$", text).group(0)
+        if lead:
+            pieces.append((lead, None, False))
+        pieces.append((text[len(lead):len(text) - len(trail)], styles, code))
+        if trail:
+            pieces.append((trail, None, False))
+    cores = [k for k, x in enumerate(pieces) if x[1] is not None]
+    out, stack, first = [], [], True
+    for k, (text, styles, code) in enumerate(pieces):
+        if styles is None:
+            before = next((pieces[j][1] for j in reversed(cores) if j < k), frozenset())
+            after = next((pieces[j][1] for j in cores if j > k), frozenset())
+            styles = before & after
+        keep = 0
+        while keep < len(stack) and stack[keep] in styles:
+            keep += 1
+        for name in reversed(stack[keep:]):
+            out.append(dict(_ORDER)[name])
+        stack = stack[:keep]
+        for name, mark in _ORDER if pieces[k][1] is not None else ():
+            if name in styles and name not in stack:
+                stack.append(name)
+                out.append(mark)
+        if code:
+            ticks = "`" * (max((len(m) for m in re.findall(r"`+", text)), default=0) + 1)
+            out.append(ticks + text + ticks)  # a code span holding a backtick takes a longer fence (CS-002)
+        elif pieces[k][1] is None:
+            out.append(text)
+        else:
+            out.append(_escape(text, at_start and first))
+        if pieces[k][1] is not None:
+            first = False
+    for name in reversed(stack):
+        out.append(dict(_ORDER)[name])
+    return "".join(out)
+
+
+def _inline(doc: Doc, p: Para, heading: bool = False, row0: bool = False, pad: str = "") -> str:
+    """A paragraph's text with its styles as the export writes them; a line break U+000B as a hard break, the next
+    line led by `pad`."""
+    groups = []  # [link, [(text, style)]] or an object
+    for u, s, obj in p.atoms[:-1]:
+        if u == "\x0b":
+            groups.append(("break", pad))
+            continue
+        if obj is not None:
+            groups.append(obj)
+            continue
+        ts = _style(s)
+        link = (ts.get("link") or {}).get("url")
+        if groups and isinstance(groups[-1], list) and groups[-1][0] == link:
+            runs = groups[-1][1]
+            if runs[-1][1] == ts:
+                runs[-1] = (runs[-1][0] + [u], ts)
+            else:
+                runs.append(([u], ts))
+        else:
+            groups.append([link, [([u], ts)]])
+    out = []
+    for g in groups:
+        if not isinstance(g, list):
+            name, body = g
+            if name == "break":
+                out.append("\x0b" if body is False else "  " if body is None else "  \n" + body)
+            elif name == "footnoteReference":
+                out.append(f"[^{json.loads(body).get('footnoteNumber', '1')}]")
+            elif name == "horizontalRule":
+                out.append("---")
+            elif name == "inlineObjectElement":
+                out.append(_image(doc, json.loads(body)))
+            else:
+                out.append("")
+            continue
+        link, runs = g
+        chunks = [(text16(t), ts) for t, ts in runs]
+        body = _styled(chunks, heading, row0, not out or out[-1].startswith("  \n"))
+        if link:
+            lead = re.match(r"^[ \t]*", body).group(0)
+            trail = re.search(r"[ \t]*$", body).group(0) if body.strip() else ""
+            url = link.replace(" ", "%20").replace("(", "\\(").replace(")", "\\)")
+            body = lead + "[" + body.strip(" \t") + "](" + url + ")" + trail
+        out.append(body)
+    return "".join(out)
+
+
+def _image(doc: Doc, body: dict) -> str:
+    n = doc.images.setdefault(body.get("inlineObjectId"), len(doc.images) + 1)
+    obj = doc.extra.get("inlineObjects", {}).get(body.get("inlineObjectId"), {})
+    emb = obj.get("inlineObjectProperties", {}).get("embeddedObject", {})
+    return f"![{emb.get('description', '')}][image{n}]"
+
+
+def _group(doc: Doc, p: Para) -> str:
+    """How a paragraph joins its neighbours: `list` and `text` runs, each joined by a hard break; `own` alone."""
+    if p.named != "NORMAL_TEXT" or any(a[2] is not None and a[2][0] == "horizontalRule" for a in p.atoms):
+        return "own"
+    if p.bullet is not None:
+        return "list"
+    if p.text == "\n":
+        return "empty"
+    return "text"
+
+
+def export_of(doc: Doc) -> str:
+    """Blocks apart by a blank line: a heading, a rule, a code block, a table, a run of paragraphs side by side
+    joined by a hard break, a run of list items so joined; an empty paragraph ends a run, but one indented between
+    two items, which is a line of the list."""
+    doc.images = {}
+    blocks: list[tuple[str, list[str]]] = []
+    run: list[str] | None = None
+    run_kind = None
+    body = doc.body
+    counts: dict = {}
+    widths: dict = {}
+
+    def close():
+        nonlocal run, run_kind
+        if run:
+            blocks.append((run_kind, run))
+        run, run_kind = None, None
+
+    k = 0
+    while k < len(body):
+        el = body[k]
+        if isinstance(el, Table):
+            close()
+            lines = []
+            for n, row in enumerate(el.rows):
+                cells = [" ".join(_inline(doc, p, row0=n == 0, pad=False) for p in cell if p.text != "\n")
+                         for cell in row]
+                lines.append("| " + " | ".join(cells) + " |")
+                if n == 0:
+                    lines.append("| " + " | ".join(":----" for _ in row) + " |")
+            blocks.append(("table", lines))
+            k += 1
+            continue
+        if el.atoms and el.atoms[0][0] == CODE_MARK:
+            close()
+            lines, j = [], k
+            while j < len(body) and isinstance(body[j], Para):
+                t = body[j].text
+                if j == k:
+                    t = t[1:]
+                elif t.startswith(CODE_MARK):
+                    break
+                lines.append(t[:-1] if t.endswith("\n") else t)
+                j += 1
+            closing = body[j] if j < len(body) and isinstance(body[j], Para) else None
+            ticks = max([len(m.group(0)) for x in lines for m in [re.match(r"^`+", x)] if m] + [2]) + 1
+            blocks.append(("code", ["`" * ticks + (el.info or "")] + lines + ["`" * ticks]))
+            k = j + 1
+            if closing is not None and k == len(body) and closing.text == CODE_MARK + "\n":
+                blocks.append(("own", [""]))
+            if closing is not None and closing.text.strip(CODE_MARK + "\n"):
+                rest = closing.copy()
+                rest.atoms = rest.atoms[1:]
+                body = body[:k] + [rest] + body[k:]
+            continue
+        p = el
+        group = _group(doc, p)
+        if group == "empty" and (k == 0 or k == len(body) - 1):
+            group = "text"
+        if group == "empty":
+            if run_kind == "list" and (p.style.get("indentStart") or {}).get("magnitude") and k + 1 < len(body) \
+                    and isinstance(body[k + 1], Para) and body[k + 1].bullet is not None:
+                run.append("  ")
+            else:
+                close()
+            k += 1
+            continue
+        if group == "own":
+            close()
+            if p.named.startswith("HEADING_") or p.named == "TITLE":
+                level = int(p.named[-1]) if p.named.startswith("HEADING_") else 1
+                inner = _inline(doc, p, heading=True, pad=None)
+                lead = re.match(r"^[ \t]*", inner).group(0)
+                trail = re.search(r"[ \t]*$", inner).group(0) if inner.strip() else ""
+                core = inner.strip(" \t")
+                blocks.append(("own", ["#" * level + " " + lead + (f"**{core}**" if core else "") + trail]))
+            else:
+                blocks.append(("own", [_inline(doc, p)]))
+            k += 1
+            continue
+        if group == "text":
+            quote = (p.style.get("indentEnd") or {}).get("magnitude")
+            line = ("> " if quote else "") + _inline(doc, p, pad="> " if quote else "")
+        else:
+            level = p.bullet[1]
+            kind = doc.kind_of(p)
+            levels = doc.lists.get(p.bullet[0], {}).get("listProperties", {}).get("nestingLevels", [{}])
+            glyph = levels[min(level, len(levels) - 1)] if levels else {}
+            if kind == "ordered":
+                key = (p.bullet[0], level)
+                counts[key] = counts.get(key, glyph.get("startNumber", 1) - 1) + 1
+                for deeper in [x for x in counts if x[0] == p.bullet[0] and x[1] > level]:
+                    del counts[deeper]
+                mark = f"{counts[key]}{(glyph.get('glyphFormat') or '%0.')[-1]}"
+            elif kind == "box":
+                mark = "- [x]" if p.ticked else "- [ ]"
+            else:
+                mark = glyph.get("glyphSymbol") if glyph.get("glyphSymbol") in ("-", "+") else "*"
+            if run_kind != "list":
+                widths.clear()
+            widths[level] = len(mark.split(" ")[0]) + 1
+            indent = "".join(" " * widths.get(n, 2) for n in range(level))
+            line = indent + mark + " " + _inline(doc, p, pad=indent + " " * widths[level])
+        if run_kind != group:
+            close()
+            run, run_kind = [], group
+        run.append(line)
+        k += 1
+    close()
+    out = []
+    for kind, b in blocks:
+        out.append("  \n".join(b) if kind in ("text", "list") else "\n".join(b))
+    text = "\n\n".join(out)
+    notes = doc.extra.get("footnotes", {})
+    for p in doc.paras():
+        for u, s, obj in p.atoms:
+            if obj is not None and obj[0] == "footnoteReference":
+                ref = json.loads(obj[1])
+                note = notes.get(ref.get("footnoteId"), {})
+                words = "".join(e.get("textRun", {}).get("content", "") for el in note.get("content", [])
+                                for e in el.get("paragraph", {}).get("elements", [])).rstrip("\n")
+                text += f"\n\n[^{ref.get('footnoteNumber', '1')}]: " + _escape(words, False)
+    return text
+
+
+# ---- the proof
+
+def text_of(x):
+    return x["text"] if isinstance(x, dict) and "text" in x else x
+
+
+def get_of(x):
+    return x.get("documents.get", x)
+
+
+_RECORDED: list = []
+
+
+def recorded():
+    """Once a run, `_recorded()`; the lists are shared, never changed."""
+    if not _RECORDED:
+        _RECORDED.append(_recorded())
+    return _RECORDED[0]
+
+
+def _recorded():
+    """The evidence: (Docs, steps, refusals). Docs are (case, where, documents.get, export); steps are (case, edit,
+    get before, export before, requests, get after, export after); refusals (case, edit, get before, export before,
+    requests). From the raw layer of the round-trip record, every applied or refused edit made on the import, and
+    from the write-side pilot every step of every run."""
+    import store
+    import test_roundtrip as T
+    docs, steps, refused = [], [], []
+    for cid, r in T.RECORDS.items():
+        o = (r.get("raw") or {}).get("observed") or {}
+        imp = o.get("import") or {}
+        if "export" not in imp or "documents.get" not in imp:
+            continue
+        docs.append((cid, "import", get_of(imp["documents.get"]), text_of(imp["export"])))
+        for eid, e in (o.get("edits") or {}).items():
+            if "after" in e and "error" not in e and "documents.get" in e["after"]:
+                docs.append((cid, eid, get_of(e["after"]["documents.get"]), text_of(e["after"]["export"])))
+            if "requests" not in e or not e.get("before_equals_import"):
+                continue
+            before = (get_of(imp["documents.get"]), text_of(imp["export"]))
+            if "error" in e:
+                refused.append((cid, eid, *before, e["requests"]))
+            elif "after" in e and "documents.get" in e["after"]:
+                steps.append((cid, eid, *before, e["requests"], get_of(e["after"]["documents.get"]),
+                              text_of(e["after"]["export"])))
+    for path in sorted((ROOT / "tests" / "roundtrip" / "pilot").glob("row-[0-9][0-9].json")):
+        rec = store.unpack(json.loads(path.read_text(encoding="utf-8")), share=True)
+        for name, m in rec["measurements"].items():
+            for run in m["runs"]:
+                prev = run["before"]
+                for s in run["steps"]:
+                    where = f"pilot {rec['row']} {name} {run['run']}"
+                    if "after" in s and "documents.get" in s["after"]:
+                        docs.append((where, str(s["step"]), get_of(s["after"]["documents.get"]),
+                                     text_of(s["after"]["export"])))
+                        if "requests" in s and "error" not in s and prev and "documents.get" in prev:
+                            steps.append((where, str(s["step"]), get_of(prev["documents.get"]), text_of(prev["export"]),
+                                          s["requests"], get_of(s["after"]["documents.get"]),
+                                          text_of(s["after"]["export"])))
+                    if "requests" in s and "error" in s and "between" not in s and prev and "documents.get" in prev:
+                        refused.append((where, str(s["step"]), get_of(prev["documents.get"]), text_of(prev["export"]),
+                                        s["requests"]))
+                    if "after" in s:
+                        prev = s["after"]
+                    if "right_after" in s and steps and steps[-1][:2] == (where, str(s["step"])):
+                        steps.pop()  # another writer's edit right after the write is in the Doc after (pilot 8)
+    return docs, steps, refused
+
+
+STYLES = ("bold", "italic", "strikethrough", "link", "weightedFontFamily")
+
+
+def shape(get: dict) -> list:
+    """What the proof holds of a `documents.get`: each paragraph's text, the styles the export shows on each
+    character but its newline, its named style, its bullet (lists named by their order) and whether it is quoted."""
+    d, ids, out = Doc.of(get), {}, []
+    for p in d.paras():
+        atoms = []
+        for u, s, obj in p.atoms:
+            ts = {k: v for k, v in _style(s).items() if k in STYLES}
+            if "weightedFontFamily" in ts:
+                ts["weightedFontFamily"] = ts["weightedFontFamily"].get("fontFamily")
+            atoms.append((u, json.dumps(ts if u != "\n" else {}, sort_keys=True), obj and obj[0]))
+        b = p.bullet and (ids.setdefault(p.bullet[0], len(ids)), p.bullet[1], d.kind_of(p))
+        out.append((tuple(atoms), p.named, b, bool((p.style.get("indentEnd") or {}).get("magnitude"))))
+    return out
+
+
+_OUTCOMES: dict = {}
+
+
+def outcome(step) -> str:
+    """What the model makes of one recorded step: `same`, else what differs and why; once a run for each step of
+    `recorded()`, whose lists are shared and never changed."""
+    if id(step) not in _OUTCOMES:
+        _OUTCOMES[id(step)] = (step, _outcome(step))
+    return _OUTCOMES[id(step)][1]
+
+
+def _outcome(step) -> str:
+    _, _, gb, xb, reqs, ga, xa = step
+    kinds = sorted({k for r in reqs for k in r})
+    if not set(kinds) <= set(KINDS):
+        return "a request kind the model does not take"
+    if "inlineObjects" in gb:
+        return "an image in the Doc"
+    d = Doc.of(gb, xb)
+    try:
+        d.apply(reqs)
+    except Refused:
+        return "refused by the model, applied by Google"
+    except Unknown as e:
+        return f"not modelled: {e}"
+    if shape(d.get()) != shape(ga):
+        return "documents.get differs: " + "+".join(kinds)
+    if d.export() != xa:
+        exporter = Doc.of(ga, xa).export() == xa
+        return ("export differs: " if exporter else "export differs, as the export of the recorded Doc does: ") + \
+            "+".join(kinds)
+    return "same"
+
+
+def _kinds(text: str) -> set:
+    import md2gdoc
+    out = set()
+    for u in md2gdoc.units(text)[0]:
+        k = u["kind"]
+        out.add(("nested" if k[4] > 1 else "box" if k[2] else "ordered" if k[1] == "ordered" else "bullet")
+                if k[0] == "item" else "quote" if k[0] == "para" and k[3] else k[0])
+    return out
+
+
+_INLINE = re.compile(r"\[[A-Za-z0-9 ]+\]\(https://example\.com/[a-z0-9-]+\)|\*\*|~~|`[^` ][^`]*(?<! )`|\*")
+
+
+def generator_form(text: str) -> bool:
+    """Whether a file is written only in the forms tests/test_writer.py's generator writes: ATX headings, `-`, `*`
+    and `1.` items and boxes, fenced code, pipe tables, one level of quote, `---`, and inside lines only words,
+    punctuation, `**`, `*`, `~~`, a code span with no space at its edges, and a link to an https address; a
+    paragraph on one line."""
+    lines = text.split("\n")
+    for k, line in enumerate(lines):
+        if line and k + 1 < len(lines) and lines[k + 1] and not line.startswith(("|", "```", "#", ">")) and \
+                not re.match(r"^\s*([-*]|\d+\.) ", lines[k + 1]) and not lines[k + 1].startswith(("```", "|")) \
+                and not re.match(r"^\s*([-*]|\d+\.) ", line):
+            return False  # a paragraph over two lines: a soft break
+        bare = re.sub(r"^(#{1,6} |> |\s*[-*] \[[ x]\] |\s*[-*] |\d+\. )", "", line)
+        if re.fullmatch(r"```[a-z]*|---", bare):
+            continue
+        if bare.startswith("|"):
+            bare = re.sub(r"[|:-]", "", bare)
+        if not re.fullmatch(r"[A-Za-z0-9 .,;:!?'=-]*", _INLINE.sub("", bare)):
+            return False
+    return True
+
+
+def parse_proof(docs) -> tuple:
+    """`Doc.parse` of each recorded case's file held to Google's import of it (`Proof.test_parse_is_google_s_import`):
+    the counts, the cases that differ, and by kind, among files in the generator's forms, how parse fares."""
+    import test_roundtrip as T
+
+    def full(get):
+        return [(x[0], x[1], x[2] and (x[2][1], x[2][2]), x[3]) for x in shape(get)]
+
+    counts, differ, kinds = collections.Counter(), [], collections.defaultdict(collections.Counter)
+    for cid, where, get, export in docs:
+        if where != "import":
+            continue
+        if "inlineObjects" in get:
+            counts["image"] += 1
+            continue
+        text = text_of(T.RECORDS[cid]["input"])
+        doc = Doc.parse(text, exact=False)
+        how = "none" if doc is None else "same" if full(doc.get()) == full(get) else "differs"
+        counts[how] += 1
+        if how == "differs":
+            differ.append(cid)
+        if generator_form(text):
+            for kind in _kinds(text):
+                kinds[kind][how] += 1
+    return dict(counts), tuple(sorted(differ)), {k: dict(v) for k, v in sorted(kinds.items())}
+
+
+def code_languages() -> dict:
+    """md2gdoc.CODE_LANGUAGE from the record: for every recorded import whose export holds as many code blocks as its
+    file has fenced ones, each block's info string against the one the export shows; an info string of more than 40
+    characters left out, as one the record holds with two answers would be."""
+    import md2gdoc
+    import test_roundtrip as T
+    seen = collections.defaultdict(set)
+    for cid, c in T.RECORDS.items():
+        imp = ((c.get("raw") or {}).get("observed") or {}).get("import") or {}
+        if "export" not in imp:
+            continue
+        a = [u for u in md2gdoc.units(text_of(c["input"]))[0] if u["kind"][0] == "code" and u.get("fenced")]
+        b = [u for u in md2gdoc.units(text_of(imp["export"]))[0] if u["kind"][0] == "code"]
+        if len(a) == len(b):
+            for x, y in zip(a, b):
+                seen[x.get("info") or ""].add(y.get("info") or "")
+    return {k: v.pop() for k, v in seen.items() if len(v) == 1 and len(k) <= 40}
+
+
+def insert_punctuation(steps) -> frozenset:
+    """md2gdoc.INSERT_PUNCTUATION from the record: each punctuation or symbol character a recorded insertText holds,
+    of the record's raw layer and of the write-side pilot, whatever the step's outcome on the model."""
+    import unicodedata
+    return frozenset(ch for s in steps for r in s[4] for ch in r.get("insertText", {}).get("text", "")
+                     if unicodedata.category(ch)[0] in "PS" and not (ch.isascii() and ch.isalnum()))
+
+
+def record_shapes(steps, refused=()) -> tuple:
+    """Every recorded request list's requests by their shape (md2gdoc's `request_shapes`, read on the recorded Doc
+    before the list): how often the model gives the step as Google did (`same`), how often otherwise (`wrong`: its
+    `documents.get`, or its export where its exporter gives the recorded Doc's export right), how often the step says
+    nothing of the model (`other`: a request or a Doc it does not model, an exporter short on that Doc), and how often
+    Google refused a list of that one request (`refused`)."""
+    import md2gdoc
+    same, wrong, other, refusals = (collections.Counter() for _ in range(4))
+    for s in steps:
+        o = outcome(s)
+        into = same if o == "same" else wrong if o.startswith(("documents.get differs", "export differs: ",
+                                                                  "refused by the model")) else other
+        into.update(md2gdoc.request_shapes(s[2], s[4]))
+    for cid, eid, gb, xb, reqs in refused:
+        if len(reqs) == 1:
+            refusals.update(md2gdoc.request_shapes(gb, reqs))
+    return same, wrong, other, refusals
+
+
+def proven_shapes(same, wrong) -> set:
+    """The shapes the writer may send (PD-005, R6, and the general rule of the writer's breaker review): of a kind the
+    writer sends, with at least one recorded case the model gives as Google did and none it gives otherwise."""
+    import md2gdoc
+    return {k for k in same if k not in wrong and k[0] in md2gdoc.WRITER_KINDS}
+
+
+def shapes_literal(shapes) -> str:
+    """md2gdoc.SHAPES as written in the script, for a change of the evidence: `python3 tests/test_docmodel.py
+    shapes`."""
+    rows = sorted("    " + repr(tuple(k)) + "," for k in shapes)
+    return "SHAPES = frozenset({\n" + "\n".join(rows) + "\n})"
+
+
+class Proof(unittest.TestCase):
+    """The model held against the evidence. The tables are what it gives today; a change of the model that makes
+    any row other fails here, so a rule the writer rests on cannot move unseen."""
+
+    EXPORT = {"same": 3542, "other": 166, "image": 68}
+    # Of 3,171 recorded request lists, 2,860 the same; the rest by why. "As the export of the recorded Doc does":
+    # the model's export of the recorded Doc after is not the recorded export either, so the exporter is short
+    # there (quotes inside quotes or lists, BQ-002, BQ-004, BQ-005, CB-372; a list item's empty line, LI-003 D35):
+    # the requests' effect is proven by the `documents.get`, the Doc's export is not, and `recorded_cases` of
+    # tests/test_writer.py leaves such Docs out. "documents.get differs": a link put on words beside a link, whose
+    # address Google gave the link beside (LK-001, LK-002 D27), and a box's bullet taken off and made again, kept in
+    # its list by Google (pilot 12 TL-001) where the model and Google in pilot 12's two other cases give it a list
+    # of its own: neither is a shape of SHAPES, so the writer sends neither. Four steps of pilot 8 are left out, an
+    # edit of another writer's being in the Doc after them (`right_after`).
+    STEPS = {
+        "same": 2860,
+        "a request kind the model does not take": 126,
+        "export differs, as the export of the recorded Doc does: updateTextStyle": 41,
+        "an image in the Doc": 31,
+        "export differs, as the export of the recorded Doc does: insertText": 30,
+        "export differs, as the export of the recorded Doc does: deleteContentRange+insertText": 25,
+        "export differs, as the export of the recorded Doc does: deleteContentRange": 22,
+        "not modelled: updateParagraphStyle indentStart": 21,
+        "not modelled: a footnote's segment": 6,
+        "documents.get differs: updateTextStyle": 2,
+        "not modelled: a delete across a table": 2,
+        "export differs, as the export of the recorded Doc does: createParagraphBullets": 2,
+        "documents.get differs: createParagraphBullets+deleteParagraphBullets": 2,
+        "export differs, as the export of the recorded Doc does: deleteParagraphBullets": 1,
+    }
+    # Every request list Google refused with HTTP 400 on the Doc it was planned on, but CB-017 D07, which the
+    # record's README calls unexplained; the pilot's refusals of a stale revision are the fake Drive's, not the
+    # model's (tests/test_writer.py).
+    REFUSED = {"refused": 205, "applied": 1}
+    # `Doc.parse` of a case's file against the `documents.get` of Google's import of it, every raw import: the
+    # same (paragraphs, text, styles, kinds, lists), none where parse makes no Doc (an indented code block, code or a
+    # quote inside a list, HTML, a footnote...), or other; and the cases that differ, by name.
+    PARSE = {"same": 382, "none": 117, "differs": 41, "image": 11}
+    PARSE_DIFFERS = (  # a quote of a heading, control characters, a soft break or spaces in a code span, entities,
+        # footnotes, footers, HTML, a bare address Google links, a link's address with spaces or parentheses, a
+        # reference link, a nested box in a numbered list, emoji shortcodes, a vertical tab, a single tilde
+        "BQ-008", "CB-309", "CB-310", "CB-311", "CB-312", "CB-395", "CB-505", "CB-567", "CS-003", "CS-008", "EM-521",
+        "EN-004", "EN-006", "EN-585", "FN-001", "FN-002", "FN-004", "FN-005", "FT-003", "FT-562", "FT-563",
+        "FT-564", "HT-005", "HT-557", "LE-589", "LI-017", "LK-004", "LK-006", "LK-009", "LK-574", "LK-584",
+        "PA-569", "ST-002", "ST-004", "TB-008", "TL-004", "TL-005", "TX-003", "TX-008", "TX-566", "TX-586")
+    # Of the imports whose file is written only in the generator's forms (`generator_form`), by each block kind the
+    # generator writes: how many parse makes as Google did, and how many it makes no Doc of; none differs.
+    PARSE_KINDS = {"box": {"same": 3, "none": 2}, "bullet": {"same": 13, "none": 3}, "code": {"same": 11, "none": 3},
+                   "heading": {"same": 8, "none": 2}, "nested": {"same": 7, "none": 2}, "ordered": {"same": 6},
+                   "para": {"same": 69, "none": 7}, "quote": {"same": 2}, "row": {"same": 7}, "rule": {"same": 3}}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.docs, cls.steps, cls.refused = recorded()
+
+    def test_parse_is_google_s_import(self):
+        """`Doc.parse`, which the fuzz of tests/test_writer.py makes a Doc of a generated file with, held to Google's
+        import of every recorded case's file; and, for each block kind the fuzz generates, to every recorded import of
+        a file written only in the generator's forms: so the fuzz uses parse only for kinds it is proven on."""
+        counts, differ, kinds = parse_proof(self.docs)
+        self.assertEqual(counts, self.PARSE)
+        self.assertEqual(differ, self.PARSE_DIFFERS)
+        self.assertEqual(kinds, self.PARSE_KINDS)
+        for kind, row in kinds.items():
+            self.assertNotIn("differs", row, kind)
+            self.assertGreater(row.get("same", 0), 0, kind)
+
+    def test_white_space_and_front_matter_as_google_s_import_keeps_them(self):
+        """A tab inside a line is kept (TX-002 raw, whose file parse makes no Doc of, for its indented code), a
+        non-breaking space too (TX-005, EN-001 raw), and front matter is the markdown it reads as (FM-001, FM-004 raw:
+        a rule, then a heading or paragraphs): each paragraph as Google's import gave it."""
+        import test_roundtrip as T
+        imp = T.RECORDS["TX-002"]["raw"]["observed"]["import"]
+        got = [p.text for p in Doc.parse("A line with alpha\tand a tab.\n").paras()]
+        self.assertIn(got[0], [p.text for p in Doc.of(get_of(imp["documents.get"])).paras()])
+        self.assertEqual(got, ["A line with alpha\tand a tab.\n"])
+        counts, differ, _ = parse_proof([d for d in self.docs if d[0] in ("TX-005", "EN-001", "FM-001", "FM-004")])
+        self.assertEqual(counts, {"same": 4})
+
+    def test_a_code_block_s_language_as_google_names_it(self):
+        """md2gdoc.CODE_LANGUAGE, by which a code block's language changed in the file is written or is no change
+        (`held`), is the record's: `python` and `py` both "```py", `c++` and `cpp` both "```c", `text`, `ruby` and a
+        language no one has none."""
+        import md2gdoc
+        self.assertEqual(md2gdoc.CODE_LANGUAGE, code_languages())
+
+    def test_the_writer_s_shapes_are_those_the_record_proves(self):
+        """The general rule of the writer (PD-005, R6, and its breaker's review): every request shape the writer may
+        send (md2gdoc.SHAPES, which `unproven` holds every batch to) has at least one recorded case the model gives
+        as Google did and none it gives otherwise. With MD2GDOC_WRITER_TABLE set, the table of shapes."""
+        import md2gdoc
+        same, wrong, other, refused = record_shapes(self.steps, self.refused)
+        self.assertEqual(md2gdoc.SHAPES, proven_shapes(same, wrong), "python3 tests/test_docmodel.py shapes")
+        for shape in md2gdoc.SHAPES:
+            self.assertGreater(same[shape], 0)
+            self.assertEqual(wrong[shape], 0)
+        self.assertEqual(sorted(wrong), [
+            ("createParagraphBullets", "BULLET_CHECKBOX", "para", "text", "box", "box", ""),
+            ("deleteParagraphBullets", "", "box", "text", "box", "box", ""),
+            ("updateTextStyle", "link on", "para", "part", "plain", "link", "link")])
+        if os.environ.get("MD2GDOC_WRITER_TABLE"):
+            print("\nshape | same | wrong | not modelled | refused alone by Google")
+            for shape in sorted(set(same) | set(wrong), key=repr):
+                print(f"{shape} | {same[shape]} | {wrong[shape]} | {other[shape]} | {refused[shape]}")
+
+    def test_the_content_of_an_insert_is_proven_by_class(self):
+        """An insert's shape names each class of character it holds beyond ASCII letters and digits, single spaces,
+        newlines and the punctuation the record's inserts hold (md2gdoc.INSERT_PUNCTUATION, derived here again), so
+        SHAPES proves its content as well as its context. Of the classes, the record's inserts hold a line break
+        (U+000B) alone: a tab, a non-breaking space, two spaces, a letter or digit beyond ASCII, a combining mark, a
+        format or control character, a character beyond U+FFFF, and any other punctuation or symbol (a comma, an
+        apostrophe) are in no recorded insert, so no shape of SHAPES holds them and the writer sends none
+        (b2-live.txt, D1)."""
+        import md2gdoc
+        self.assertEqual(md2gdoc.INSERT_PUNCTUATION, insert_punctuation(self.steps))
+        named = {c for k in md2gdoc.SHAPES if k[0] == "insertText" and " " in k[1] for c in k[1].split(" ", 1)[1]
+                 .split(",")}
+        self.assertEqual(named, {"line break"})
+        self.assertEqual([md2gdoc._insert_text(t) for t in ("Alpha beta.", "a\tb", "a\u00a0b", "a  b", "caf\u00e9",
+                                                            "e\u0301", "\U0001F600", "a\u200db", "x\x01", "a, b",
+                                                            "\n\na\u2003b")],
+                         ["w", "w tab", "w nbsp", "w spaces", "w letter", "w mark", "w astral", "w format",
+                          "w control", "w punctuation", "\n\nw space"])
+
+    def test_a_surrogate_pair_is_never_cut(self):
+        """Google's reference of DeleteContentRangeRequest: "Deleting one code unit of a surrogate pair" is a 400.
+        An insert inside a pair is in neither the reference nor the record: not modelled."""
+        doc = Doc.parse("Smile \U0001F600 alpha.\n")
+        at = 1 + len("Smile ")
+        with self.assertRaises(Refused):
+            doc.apply([{"deleteContentRange": {"range": {"startIndex": at + 1, "endIndex": at + 2}}}])
+        with self.assertRaises(Refused):
+            doc.apply([{"deleteContentRange": {"range": {"startIndex": at, "endIndex": at + 1}}}])
+        with self.assertRaises(Unknown):
+            doc.apply([{"insertText": {"location": {"index": at + 1}, "text": "x"}}])
+        doc.apply([{"deleteContentRange": {"range": {"startIndex": at, "endIndex": at + 2}}},
+                   {"insertText": {"location": {"index": at}, "text": "\U0001F601"}}])
+        self.assertEqual(doc.export(), "Smile \U0001F601 alpha.")
+
+    def test_the_export_of_every_recorded_doc(self):
+        got = collections.Counter()
+        for cid, where, get, export in self.docs:
+            if "inlineObjects" in get:
+                got["image"] += 1
+            else:
+                got["same" if Doc.of(get, export).export() == export else "other"] += 1
+        self.assertEqual(dict(got), self.EXPORT)
+
+    def test_every_recorded_request_list(self):
+        got = collections.Counter(outcome(s) for s in self.steps)
+        self.assertEqual(dict(got), self.STEPS)
+
+    def test_every_recorded_refusal(self):
+        got = collections.Counter()
+        for cid, eid, gb, xb, reqs in self.refused:
+            if not {k for r in reqs for k in r} <= set(KINDS):
+                got["a request kind the model does not take"] += 1
+                continue
+            try:
+                Doc.of(gb, xb).apply(reqs)
+                got["applied"] += 1
+            except Refused:
+                got["refused"] += 1
+            except Unknown:
+                got["not modelled"] += 1
+        self.assertEqual(dict(got), self.REFUSED)
+
+    def test_the_writer_s_kinds_are_proven(self):
+        """Every request kind the writer sends has steps the model gives the same as Google, and no request list of
+        those kinds alone on a Doc with no image differs in its `documents.get` beyond the cases named here."""
+        import md2gdoc
+        same = collections.Counter()
+        for s in self.steps:
+            if outcome(s) == "same":
+                same.update({k for r in s[4] for k in r})
+        for kind in md2gdoc.WRITER_KINDS:
+            self.assertIn(kind, KINDS)
+            self.assertGreater(same[kind], 0, kind)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["shapes"]:
+        _, _steps, _refused = recorded()
+        print(shapes_literal(proven_shapes(*record_shapes(_steps, _refused)[:2])))
+    else:
+        unittest.main()

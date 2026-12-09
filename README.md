@@ -144,11 +144,20 @@ Exit codes: 0 done; 1 usage, setup, state file or Google error, or a read of the
 conflict; 3 refused, the other side changed since the last sync, a suggestion is pending in the Doc, a file group's
 file marks changed in the Doc, or an edits-only file's changes need the whole replace.
 
+Built and switched off: the next release's sync rules
+([PD-005](chadkit/decisions/PD-005-one-reader-paired-texts.md)), a merge of both sides' changes with rules on units
+and a writer that edits inside a code block, a table or a list and takes the whole replace, announcing why, where no
+request the round-trip record proves writes the change: an insert holding a comma, an apostrophe or a letter beyond
+ASCII among them, until measured live. Of the record's 1,958 file edits, 825 would go by requests and 866 by the
+whole replace ([tests/test_writer.py](tests/test_writer.py), `Record`). No command uses them yet (`TAKE_OVER` in
+[md2gdoc.py](md2gdoc.py)), so everything above is what a sync does today.
+
 Files:
 
 | File | Where | What |
 |---|---|---|
 | `FILE.gdoc.json` | next to `FILE` | the state file: Doc id, link, Drive version, both sides' text at the last sync, `pending` between a sync that marked a conflict and the next one that completes (the Doc's text of that sync, which the resolved file is then read against), `rules` (the number of the normalizer's rules that wrote them; a state file with a lower one is normalized again when read), `footer` and `edits_only` where those options were given, and for a file group `files`, the other files; commit it, so a clone syncs the same Doc |
+| `config.yaml` | `<config>/` | the settings of every synced file, written with each option and its default at the start of the first `init`, `pull`, `push` or `sync` without `--dry-run`, before the command runs, so also by one that then fails (`status`, `auto` and a dry run only read it): `account`, `scope`, `footer`, `edits_only`, `read_gap` (the seconds between the two exports of a read, 2 to 60) and `tick`, which only the next release's sync rules read (above); a flag of the run comes first, then `MD2GDOC_ACCOUNT`, then the state file's own key, then this file; a line it cannot read is a warning and the default stands |
 | `client_secret.json` | `<config>/<account>/` | the OAuth client from your Cloud project; never in a repository |
 | `token.json` | `<config>/<account>/` | the cached token, which remembers the scope; never in a repository |
 | `auto.log`, `auto.out` | `<config>/<account>/` | once a file has a schedule: one JSON line per unattended run (time, file, exit, reason, message), and what launchd caught of a run's own output |

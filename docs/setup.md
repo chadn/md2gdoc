@@ -46,7 +46,9 @@ it created; nothing else in your Drive is visible to it. Uses 2 APIs
    **Desktop app** > **Create**. Download the JSON from the dialog right away and save it as `client_secret.json`
    in the profile's folder: `~/.config/md2gdoc/default/` on macOS and Linux (under `$XDG_CONFIG_HOME` when that is
    set), `%APPDATA%\md2gdoc\default\` on Windows. `MD2GDOC_CONFIG_DIR` overrides the config directory;
-   `--account NAME` or `MD2GDOC_ACCOUNT` picks a profile folder other than `default`.
+   `--account NAME` or `MD2GDOC_ACCOUNT` picks a profile folder other than `default`. The first `init`, `pull`, `push`
+   or `sync` without `--dry-run` also writes `config.yaml` in the config directory (`status` and `auto` do not), the
+   settings of every synced file with their defaults ([README](../README.md), Files).
 8. First run: the first command that needs Google opens a browser; sign in and allow. The consent screen names
    the one scope and may carry a notice about not seeing links to a Privacy Policy, which does not block
    **Continue**. The

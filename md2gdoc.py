@@ -17,8 +17,9 @@ replace" there). Several files share one Doc as a file group, `read_group` and `
 `auto` puts an unattended run on a schedule, a launchd agent on macOS (PT-051).
 A state file of rules 2 is synced by PD-005's reading side, ported from its simulation: one reader of markdown
 (`md_parse`, `units`), the carry of a Doc's change into the file's own lines (`carry_checked`) and the commands on
-it (`sync_b`, `pull_b`, `push_cmd_b`); one of rules 1 by release A's paths. Until the writer is built no command
-makes a state of rules 2 (`TAKE_OVER`), so every state a user has is synced by release A's paths.
+it (`sync_b`, `pull_b`, `push_cmd_b`), the merge of both sides' changes (`merge_b`) and the writer (`plan_b`,
+`push_b`); one of rules 1 by release A's paths. While `TAKE_OVER` is off no command makes a state of rules 2, so
+every state a user has is synced by release A's paths.
 The Google client libraries are imported only on the auth path, so the text layer and the tests run
 without them.
 """
@@ -34,6 +35,7 @@ import hashlib
 import html.entities
 import itertools
 import json
+import math
 import os
 import plistlib
 import re
@@ -96,11 +98,11 @@ RULES = 1
 # as read, nothing computed, so no normalizer reads it and RULES does not apply to it. A state file of RULES or lower
 # is synced by release A's paths, frozen, until a run ends in sync on both sides (`take_over`, R9).
 RULES_B = 2
-# Whether a sync of release A's paths that ends in sync on both sides takes its state over to rules 2 (`take_over`,
-# PD-005 R9). Off, so no command a user can run makes a state of rules 2: R9 makes the take-over one announced whole
-# replace of the Doc from the file as written, which is the writer's (R6, release B part 2), and the carry is proven
-# only on a Doc in that form; on a Doc that release A's init and push wrote, code as code runs, it stops or
-# conflicts where release A carries (tests/test_release_b.py, `KnownGapTakeOver`). Part 2 turns it on with its writer.
+# Whether a sync of release A's paths that ends in sync on both sides takes its state over to rules 2 (`_take_over`,
+# PD-005 R9): one announced whole replace of the Doc from the file as written, so that the carry then reads a Doc in
+# the form it is proven on (tests/test_release_b.py, `TakeOverTurnedAround`, holds it on). Still off: on, every
+# recorded command of release A that ends in sync would write the Doc and the state file, which the replays of
+# tests/test_release_a.py and tests/test_roundtrip.py hold byte for byte, and no live run has taken a Doc over.
 TAKE_OVER = False
 
 
@@ -2545,8 +2547,9 @@ BREAK = "\n"
 
 
 def _inline(node):
-    """The tokens of one inline node, and the file-only parts found in it."""
-    out, styles, links, only = [], [], [None], []
+    """The tokens of one inline node, the file-only parts found in it, and the white space each space token reads:
+    a run as the file has it, a soft break as a newline (the writer's `held`)."""
+    out, styles, links, only, raw = [], [], [None], [], []
 
     def add(text, extra=()):
         for m in WORD.finditer(text):
@@ -2555,6 +2558,7 @@ def _inline(node):
                 out.append((" ", NONE, None))
             else:
                 out.append((t, frozenset(styles + list(extra)), links[-1]))
+            raw.append(t)
 
     for ch in node.children or []:
         t = ch.type
@@ -2564,8 +2568,10 @@ def _inline(node):
             add(ch.content, ["code"])
         elif t == "softbreak":
             out.append((" ", NONE, None))
+            raw.append("\n")
         elif t == "hardbreak":
             out.append((BREAK, NONE, None))
+            raw.append(BREAK)
         elif t == "html_inline":
             only.append(ch.content)
             m = TAG.fullmatch(ch.content.lower())
@@ -2575,6 +2581,7 @@ def _inline(node):
                 styles.remove(TAGS[m.group(2)])
         elif t == "image":
             out.append(("￼", frozenset(["image"]), None))
+            raw.append("￼")
             add(ch.content, ["image"])
         elif t == "link_open":
             links.append(ch.attrGet("href"))
@@ -2584,24 +2591,30 @@ def _inline(node):
             styles.append(t[:-5])
         elif t.endswith("_close") and t[:-6] in styles:
             styles.remove(t[:-6])
-    res = []
-    for x in out:
+    res, runs = [], []
+    for x, r in zip(out, raw):
         if x[0] == " " and (not res or res[-1][0] in (" ", BREAK)):
+            if res and res[-1][0] == " ":
+                runs[-1] += r  # two runs side by side read as one space: the white space is both
             continue
         if x[0] == BREAK and res and res[-1][0] == " ":
             res.pop()
+            runs.pop()
         res.append(x)
+        runs.append(r)
     while res and res[-1][0] in (" ", BREAK):
         res.pop()
-    return res, only
+        runs.pop()
+    return res, only, tuple(r for x, r in zip(res, runs) if x[0] == " ")
 
 
-def units(text: str):
-    """The units of a text, in order, and the text's lines."""
+def units(text: str, front_matter: bool = True):
+    """The units of a text, in order, and the text's lines; with `front_matter` False, front matter read as the
+    markdown it is to Google's import (FM-001 raw: a rule, then a heading)."""
     text = text.replace("\r\n", "\n").replace("\r", "\n").removeprefix("\ufeff")
     lines = text.split("\n")
     out, skip = [], 0
-    front = FRONT.match(text)
+    front = FRONT.match(text) if front_matter else None
     if front:
         skip = front.group(0).count("\n") if front.group(0).endswith("\n") else len(lines)
         out.append({"kind": ("front",), "map": [0, skip], "tokens": [], "only": [], "opaque": "front matter"})
@@ -2623,19 +2636,21 @@ def units(text: str):
         elif ty in ("bullet_list_close", "ordered_list_close", "blockquote_close", "list_item_close"):
             stack.pop()
         elif ty == "tr_open":
-            j, cells = i + 1, []
+            j, cells, white = i + 1, [], ()
             while toks[j].type != "tr_close":
                 if toks[j].type == "inline":
-                    cells += _inline(toks[j])[0] + [("|", frozenset(["cell"]), None)]
+                    tk, _, ws = _inline(toks[j])
+                    cells += tk + [("|", frozenset(["cell"]), None)]
+                    white += ws
                 j += 1
             m = list(t.map)
             if toks[i - 1].type == "thead_open":
                 m[1] += 1
-            out.append({"kind": ("row", "", "", quote, depth), "map": m, "tokens": cells, "only": []})
+            out.append({"kind": ("row", "", "", quote, depth), "map": m, "tokens": cells, "only": [], "white": white})
             i = j
         elif ty in ("paragraph_open", "heading_open"):
             node = toks[i + 1]
-            tk, only = _inline(node)
+            tk, only, white = _inline(node)
             if ty == "heading_open":
                 tk = [(x, s - {"strong"}, k) for x, s, k in tk]  # Google shows every heading in bold
                 kind = ("heading", t.tag, "", quote, depth)
@@ -2652,12 +2667,13 @@ def units(text: str):
                         k += 1
                     while k < len(tk) and tk[k][0] == " ":
                         k += 1
+                    white = white[sum(1 for x in tk[:k] if x[0] == " "):]
                     tk = tk[k:]
                 kind = ("item", lists[-1][:-5] if lists else "", box, quote, depth)
             else:
                 kind = ("para", "", "", quote, depth)
             first = False
-            out.append({"kind": kind, "map": list(t.map), "tokens": tk, "only": only})
+            out.append({"kind": kind, "map": list(t.map), "tokens": tk, "only": only, "white": white})
             if ty == "paragraph_open" and depth and kind[0] == "item" and kind[2] and said:
                 out[-1]["said"] = said
             i += 2
@@ -2674,12 +2690,16 @@ def units(text: str):
         elif ty == "html_block":
             first = False
             plain = re.sub(r"<!--.*?-->|<[^>]+>", "", t.content, flags=re.S).strip()
-            tk = []
+            tk, white = [], []
             for m in WORD.finditer(plain):
                 x = " " if m.group(0).isspace() else m.group(0)
                 if not (x == " " and tk and tk[-1][0] == " "):
                     tk.append((x, NONE, None))
-            out.append({"kind": ("html", "", "", quote, depth), "map": list(t.map), "tokens": tk, "only": [t.content]})
+                    white += [m.group(0)] if x == " " else []
+                elif x == " ":
+                    white[-1] += m.group(0)
+            out.append({"kind": ("html", "", "", quote, depth), "map": list(t.map), "tokens": tk, "only": [t.content],
+                        "white": tuple(white)})
         i += 1
     for u in out:
         if u["kind"][0] != "front":
@@ -3887,7 +3907,8 @@ def footer_wanted(args, state: dict, md: Path | None = None) -> bool:
         state["footer"] = False
         if md is not None and state_path(md).exists():
             save_state(md, state)
-    return state.get("footer", True)
+    own = state_option(state, "footer", (bool,))
+    return own if own is not None else CONFIG.get("footer", "true") == "true"
 
 
 def edits_only(args, state: dict, md: Path) -> bool:
@@ -3897,7 +3918,8 @@ def edits_only(args, state: dict, md: Path) -> bool:
         state["edits_only"] = True
         if state_path(md).exists() and not args.dry_run:
             save_state(md, state)
-    return bool(state.get("edits_only")) and not getattr(args, "replace", False)
+    own = state_option(state, "edits_only", (bool,))
+    return (own if own is not None else CONFIG.get("edits_only") == "true") and not getattr(args, "replace", False)
 
 
 def footer_for(want: bool, *present: list[str] | None, md: Path, link: str, fresh: bool) -> list[str] | None:
@@ -4676,6 +4698,7 @@ CLIENT_FILE, TOKEN_FILE = "client_secret.json", "token.json"
 # The settled read (PD-005, R1; `read_doc`), here because HELP names them:
 READ_GAP = 2.0  # seconds between the two exports of one try
 READ_TRIES = 5  # so at most five `documents.get` and ten exports
+RETRIES = 3  # a sync of rules 2 begun again after a stale revision (PD-005, R1, the retry rule)
 
 HELP = f"""\
 Two-way sync between one or more markdown files and one native Google Doc. Either side may add, edit, or tick a
@@ -4835,6 +4858,17 @@ files:
                        cached token, which remembers the scope); neither is ever in a repository; and
                        once FILE has a schedule, auto.log, one line per unattended run, and auto.out, what
                        launchd caught of a run's own output
+  <config>/config.yaml  the settings of every synced file, written whole at the start of the first init, pull, push
+                       or sync without --dry-run, before the command runs, so also by one that then fails (status,
+                       auto and any dry run only read it): each option with its default and its other
+                       values commented out under it: account, scope, footer, edits_only, read_gap (the seconds
+                       between the two exports of a read, 2 to 60), and tick, which no state file of this
+                       release's rules reads. A flag of the run comes first, then $MD2GDOC_ACCOUNT, then the
+                       state file's own key, then this file, then the default, each option at the places it has;
+                       a line of another shape, an unknown option or a value it does not take is a warning, and
+                       the default stands, and so is a state file's key of a value its option does not take;
+                       new_block, footnote and image are not built yet, a warning too. Read by md2gdoc itself:
+                       `key: value` lines and `#` comments only
   <config>             $MD2GDOC_CONFIG_DIR; else on Windows %APPDATA%\\md2gdoc; else $XDG_CONFIG_HOME/md2gdoc,
                        else ~/.config/md2gdoc
 
@@ -5753,7 +5787,18 @@ def cmd_sync(args, drive) -> int:
         return _finish(args, out, EXIT_CONFLICT, "markers", errors=[
             f"sync refused: {who(md, state)} holds conflict markers from the last sync; resolve them first"])
     if state.get("rules") == RULES_B:
-        return sync_b(args, drive, md, state, out, text)
+        for attempt in range(RETRIES + 1):  # PD-005, R1, the retry rule: a stale revision begins it again
+            try:
+                return sync_b(args, drive, md, state, out, text)
+            except Stale:
+                if attempt == RETRIES:
+                    break
+                state = load_state(md)
+                text = read_group(md, state)
+                out = {**_out(args, md, state), "doc_id": state["doc_id"], "link": state["link"]}
+        return _finish(args, out, EXIT_MOVED, "refused_doc_changed", pushed=False, errors=[
+            f"sync refused: the Doc changed while writing, {RETRIES + 1} times; nothing of the push was written, "
+            f"run it again"])
     local, file_footer = split_footer(normalize(text), state["doc_id"])
     if (waits := pending(state)) and _divider_left(local, waits):
         return _finish(args, out, EXIT_CONFLICT, "markers", errors=[
@@ -5787,9 +5832,8 @@ def cmd_sync(args, drive) -> int:
             state.update(version=version, snapshot=snapshot, local=base)
             del state[PENDING]
             save_state(md, state)
-        if TAKE_OVER and not args.dry_run and not edits_only(args, state, md):  # in sync on both sides (R9)
-            take_over(state, text, export)
-            save_state(md, state)
+        if (code := _take_over(args, out, md, state, d, text, export, doc)) is not None:  # in sync on both sides
+            return code
         return _finish(args, out, EXIT_OK, "in_sync", written=False, pushed=False,
                        lines=[f"in sync: neither {who(md, state)} nor the Doc changed since the last sync"])
     # The Doc's changes in the file's form, then the merge in that form; the two forms are never compared, so the
@@ -5969,10 +6013,11 @@ def _record(args, out: dict, md: Path, body: str, sent: str, state: dict, d: Dri
 # if its body differs from `snapshot`: the two sides are never compared with each other, so a sync that changed
 # nothing writes nothing and says so. A Doc's change is carried into the file's own lines by `carry_checked` (R5); a
 # stretch it stops is written as one conflict, the rest carried; when both sides changed, the carried text and the
-# file are merged by `merge3`, as release A merges them (R7). A file's change is written to the Doc by `push_b`, the
-# one function R6's writer, not built yet, takes the place of: until then it is release A's write path. A state of
-# rules 1 is synced by release A's paths, frozen; `take_over` makes it one of rules 2 only where TAKE_OVER is on,
-# which it is not until the writer is built, so today only a test makes a state of rules 2.
+# file are merged by `merge_b`, as release A merges them (R7) but for units both sides added at one place, which it
+# keeps apart; a place whose two versions read the same kept as the file has it. A file's change is written to the
+# Doc by `push_b`, R6's writer (below). A state of rules 1 is synced by release A's paths, frozen; `_take_over`
+# makes it one of rules 2, by R9's announced whole replace, only where TAKE_OVER is on, which it is not: so today
+# only a test makes a state of rules 2.
 #
 # A conflict, a stretch the carry stopped or a place both sides changed, is answered in the file as with release A
 # (PD-004): `pending` holds the Doc's text in the file's lines, each marked place with the Doc's side, as the base
@@ -5981,14 +6026,58 @@ def _record(args, out: dict, md: Path, body: str, sent: str, state: dict, d: Dri
 # the Doc's changes that merged without one (`_steps_b`).
 
 def take_over(state: dict, text: str, export: str) -> None:
-    """A state of rules 1 made one of rules 2 (PD-005, R9), at a sync of release A's paths that found both sides in
-    sync: its two texts become the file and the Doc as that sync read them, the footer cut off. Called only where
-    TAKE_OVER is on. R9's announced whole replace from the file as written is the writer's, which this release does
-    not have: the Doc keeps what release A's paths wrote, code as code runs, on which the carry stops or conflicts
-    where release A carries, which is why TAKE_OVER is off."""
+    """A state of rules 1 made one of rules 2 (PD-005, R9): its two texts become the file as the take-over sent it and
+    the Doc as the settled read after that write gave it, the footer cut off each."""
     state.update(rules=RULES_B, local=split_footer(text, state["doc_id"])[0],
                  snapshot=split_footer(export, state["doc_id"])[0])
     state.pop(PENDING, None)
+
+
+def _take_over(args, out: dict, md: Path, state: dict, d, text: str, export: str, doc: dict | None) -> int | None:
+    """R9's take-over, where TAKE_OVER is on: a sync of release A's paths that found both sides in sync writes the
+    Doc again from the file as written, by the announced whole replace, the comments carried over, and the state
+    becomes rules 2. Refused, and the state stays rules 1, under a dry run, for a file under `edits_only` but on a
+    run given --replace, where the Docs API cannot be read (a state of rules 2 writes by it), and where one more
+    export is not the settled read's: None, and the sync ends in sync as release A ends it."""
+    if not TAKE_OVER or args.dry_run or edits_only(args, state, md) or doc is None:
+        return None
+    doc_id = state["doc_id"]
+    if d.export(doc_id) != export:
+        return None
+    comments = anchored_comments(d.get_doc(doc_id, comments=True))
+    announce(args, out, f"a whole replace of the Doc: {WHOLE['take_over']}, from {who(md, state)} as written"
+                        f"{_carrying(comments)}")
+    d.update(doc_id, text)
+    moved = carry_comments(d, doc_id, comments)
+    _, new_export, _ = read_doc(args, out, d, doc_id, None, (
+        f"the Doc was written again and {state_path(md).name} was not, so the next sync of release A's rules reads "
+        f"both sides as changed; run sync"))
+    take_over(state, text, new_export)
+    state["version"] = d.version(doc_id)
+    save_state(md, state)
+    return _finish(args, out, EXIT_OK, "taken_over", written=False, pushed=True, write="replace",
+                   why=WHOLE["take_over"], **moved, errors=_uncarried(moved), lines=[
+                       f"in sync; taken over: {state['link']} written again from {who(md, state)} as written"
+                       f"{_carried(moved)}, and {state_path(md).name} now of rules {RULES_B}"])
+
+
+def _carrying(comments: list[dict]) -> str:
+    """The announcement's word on the comments a whole replace is about to carry over (`carry_comments`)."""
+    return f"; its {len(comments)} open comments are written again where their words still stand" if comments else ""
+
+
+def _carried(moved: dict) -> str:
+    """What became of the comments, in the line that says how the Doc was written, as release A's `_write` says it."""
+    if not (moved.get("carried") or moved.get("unplaced")):
+        return ""
+    return f", {moved['carried']} comments carried" + (
+        f", {len(moved['unplaced'])} not placed (on words the Doc no longer holds, or on none)" if moved["unplaced"]
+        else "")
+
+
+def _uncarried(moved: dict) -> list[str]:
+    return [f"{len(moved['unplaced'])} comments could not be carried; they stay in the Doc's comment list without "
+            f"an anchor: {'; '.join(repr(t) for t in moved['unplaced'])}"] if moved.get("unplaced") else []
 
 
 def doc_answered(text: str) -> str:
@@ -6025,6 +6114,55 @@ def file_answered(text: str) -> str:
     return "\n".join(out)
 
 
+def _tightened(marked: str | None, theirs: str) -> str | None:
+    """A stop's marked text (`Conflict.marked`) with each blank line of a Doc's side taken out where the Doc's own
+    text holds the two lines around it side by side: the carry writes a stopped stretch's units apart, so two items
+    of a tight list the Doc changed read, kept, as a loose list, and the next sync's base held the blank line (the
+    ninth repair, item 3). The two lines are found in the Doc's text by their place, each line of the marked text
+    looked for after the last one found, never by their text alone (the tenth repair, item 3): two paragraphs of
+    the Doc whose lines stood side by side elsewhere in the Doc were joined. The carry itself is the simulation's
+    (`OneCarry`) and stays as it is."""
+    if marked is None:
+        return None
+    t = theirs.split("\n")
+    out, side, q, last = [], 0, 0, None  # q: where the next line is looked for; last: the Doc side's line found
+    for line in marked.split("\n"):
+        if line == f"<<<<<<< {OURS}":
+            side = 1
+        elif side == 1 and line == "=======":
+            side, last = 2, None
+        elif side and line.startswith(f">>>>>>> {THEIRS}"):
+            side = 0
+        elif line.strip() and side != 1:
+            k = next((i for i in range(q, len(t)) if t[i] == line), None)
+            if side == 2 and k is not None and last is not None and k == last + 1 and len(out) > 1 and \
+                    out[-1] == "" and out[-2].strip():
+                out.pop()
+            if k is not None:
+                q = k + 1
+            last = k if side == 2 else None
+        out.append(line)
+    return "\n".join(out)
+
+
+def _taken_back(was: str, new: str, gone: set[str]) -> str:
+    """`_without` for rules 2 (the ninth repair, item 3): `new`, an edit of `was`, with each change that wrote a line
+    of `gone` taken back, the changes read as `merge_b` reads them (`_hunks`), from the start or from the end,
+    whichever changes fewer lines and then keeps more changes one line for one; a diff that read a line changed as
+    one deleted and one put in further on dropped a line of the file. Should a line then stand more often than
+    either text holds it, nothing is put back: `was`."""
+    a, c = was.split("\n"), new.split("\n")
+    hs = min((_hunks(a, c), _hunks(a, c, True)), key=lambda hs: (
+        sum(h[1] - h[0] + len(h[2]) for h in hs), sum(h[1] - h[0] != len(h[2]) for h in hs)))
+    out, p = [], 0
+    for i1, i2, lines, _ in hs:
+        out += a[p:i1] + (a[i1:i2] if gone.intersection(lines) else lines)
+        p = i2
+    out += a[p:]
+    most = collections.Counter(a) | collections.Counter(c)
+    return was if any(x and n > most[x] for x, n in collections.Counter(out).items()) else "\n".join(out)
+
+
 def _steps_b(steps: list, base: str, local: str, merged: str) -> list:
     """`_steps` for a state of rules 2, from the text the command wrote, `merged`, and not from a merge again: the
     file's side of each marked place is what that text holds above `=======`, a stopped stretch's included, which a
@@ -6033,23 +6171,1182 @@ def _steps_b(steps: list, base: str, local: str, merged: str) -> list:
     and not a file restored to before the conflict, which takes the Doc's changes again."""
     kept, answered = file_answered(merged), doc_answered(merged)
     gone = set(base.split("\n")) - set(answered.split("\n")) - {""}
-    steps = [[was, _without(was, put_back(local, kept, older), gone)] for was, older in steps]
+    steps = [[was, _taken_back(was, put_back(local, kept, older), gone)] for was, older in steps]
     most = collections.Counter(local.split("\n")) | collections.Counter(answered.split("\n"))
     twice = any(line and n > most[line] for line, n in collections.Counter(kept.split("\n")).items())
     return steps if twice or put_back(local, kept, answered) != answered else steps + [[local, kept]]
 
 
-def _with_stops(base: str, local: str, stop: Conflict) -> tuple[str, int]:
-    """The merge of a file changed since `base` with a Doc's change the carry stopped in part: the file's change
-    merged with the stretches carried (`stop.partial`) by `merge3`, then each stopped stretch's conflict put back
-    around the lines the merge left there, the file's own lines now, and the Doc's side as the carry wrote it. So
-    a file change inside a stopped stretch stands above its `=======`, never as a conflict inside a conflict."""
-    merged, conflicts = merge3(base, local, stop.partial)
-    p, m = stop.partial.split("\n"), stop.marked.split("\n")
+class Unmarkable(Exception):
+    """A conflict whose markers would not read back as written (PT-066 step 3, release B part 2a, the eighth repair,
+    I5): a line of a side's own text that `file_answered` and `doc_answered` would take for a marker line, inside a
+    conflict or around it. The command refuses, exit 2, and writes nothing; `line` is that line, or None where no
+    side holds one and the markers still do not read back as the merge's two views (the ninth repair, item 4: the
+    refusal then names no line, never a made-up one)."""
+
+    def __init__(self, line: str | None):
+        super().__init__(line)
+        self.line = line
+
+
+def _marker_like(line: str) -> bool:
+    """A line the readers of a marked text take for a marker line inside a conflict."""
+    return line in (f"<<<<<<< {OURS}", "=======") or line.startswith(f">>>>>>> {THEIRS}")
+
+
+def _badly_marked(text: str) -> str | None:
+    """The first line of a marked text that leaves its conflicts other than one `<<<<<<<` line, one `=======` line and
+    one `>>>>>>>` line each, in that order, or None: a side's own line that reads as a marker line closes a conflict
+    early, splits it twice, or opens one inside another."""
+    depth = 0
+    for line in text.split("\n"):
+        if line == f"<<<<<<< {OURS}":
+            if depth:
+                return line
+            depth = 1
+        elif line == "=======" and depth:
+            if depth == 2:
+                return line
+            depth = 2
+        elif line.startswith(f">>>>>>> {THEIRS}"):
+            if depth != 2:
+                return line
+            depth = 0
+    return f"<<<<<<< {OURS}" if depth else None
+
+
+NEAR_LINE = 0.6  # how alike two lines of a stretch both sides hold must be for `_hunks` to read one as the other
+NEAR_MOST = 400  # the most pairs of lines `_hunks` compares in one stretch
+
+
+def _hunks(a: list[str], x: list[str], back: bool = False, loose: list | None = None) -> list[list]:
+    """The changes of `x` against the base `a`, each [start, end, lines, where in x]: the base's lines start to end
+    replaced by `lines`. The two texts are lined up by their lines with words first, so a blank line never decides
+    which unit is which; then, in each stretch between, a line of one is read as the other's line most like it
+    (`NEAR_LINE`), so a paragraph deleted and the next one changed is not read as the first changed into the second;
+    lines with words on both sides with none alike are one change, and the blank lines are lined up last. A stretch
+    replaced by as many lines is one change per line that differs, so two sides that change neighbouring lines of
+    one unit change different lines, which `merge3` merges too. `back` reads the two texts from their ends, which
+    lines up lines a diff may line up two ways the other way. `loose`, a list, takes each stretch (base start, end,
+    start and end in x) whose near pairing could read another base line as the one changed (the twelfth repair)."""
+    if back:
+        turned: list = []
+        got = sorted(([len(a) - i2, len(a) - i1, lines[::-1], len(x) - j - len(lines)]
+                      for i1, i2, lines, j in _hunks(a[::-1], x[::-1], loose=turned)), key=lambda h: (h[0], h[1]))
+        if loose is not None:
+            loose += [(len(a) - p2, len(a) - p1, len(x) - q2, len(x) - q1) for p1, p2, q1, q2 in turned]
+        return got
+    out: list[list] = []
+
+    def gap(p1: int, p2: int, q1: int, q2: int) -> None:
+        if a[p1:p2] == x[q1:q2]:
+            return
+        ka, kx = [k for k in range(p1, p2) if a[k].strip()], [k for k in range(q1, q2) if x[k].strip()]
+        if ka and kx and len(ka) * len(kx) <= NEAR_MOST:
+            ratios = {(i, j): difflib.SequenceMatcher(None, a[i], x[j], autojunk=False).ratio() for i in ka
+                      for j in kx}
+            best = max(((r, -i, -j) for (i, j), r in ratios.items()), default=(0.0, 0, 0))
+            if best[0] >= NEAR_LINE:
+                i, j = -best[1], -best[2]
+                if loose is not None and len(ka) > len(kx) and any(r >= NEAR_LINE and k == j and h != i
+                                                                   for (h, k), r in ratios.items()):
+                    loose.append((p1, p2, q1, q2))
+                gap(p1, i, q1, j)
+                out.append([i, i + 1, [x[j]], j])
+                gap(i + 1, p2, j + 1, q2)
+                return
+        if ka and kx:  # lines with words on both sides, none like another: one change, but the blank lines at its ends
+            while p1 < p2 and q1 < q2 and a[p1] == x[q1]:
+                p1, q1 = p1 + 1, q1 + 1
+            while p2 > p1 and q2 > q1 and a[p2 - 1] == x[q2 - 1]:
+                p2, q2 = p2 - 1, q2 - 1
+            if p2 - p1 != q2 - q1:
+                out.append([p1, p2, x[q1:q2], q1])
+                return
+        for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a[p1:p2], x[q1:q2], autojunk=False).get_opcodes():
+            i1, i2, j1, j2 = i1 + p1, i2 + p1, j1 + q1, j2 + q1
+            if tag == "replace" and i2 - i1 == j2 - j1:
+                out.extend([i1 + k, i1 + k + 1, [x[j1 + k]], j1 + k] for k in range(i2 - i1) if a[i1 + k] != x[j1 + k])
+            elif tag != "equal":
+                out.append([i1, i2, x[j1:j2], j1])
+
+    wa, wx = [k for k, y in enumerate(a) if y.strip()], [k for k, y in enumerate(x) if y.strip()]
+    p = q = 0
+    for i, j, n in difflib.SequenceMatcher(None, [a[k] for k in wa], [x[k] for k in wx],
+                                           autojunk=False).get_matching_blocks():
+        for t in range(n):
+            gap(p, wa[i + t], q, wx[j + t])
+            p, q = wa[i + t] + 1, wx[j + t] + 1
+    gap(p, len(a), q, len(x))
+    return sorted(out, key=lambda h: (h[0], h[1]))
+
+
+def _meet(h, k) -> bool:
+    """Whether two changes of the two sides, or two stretches of the base, touch: they share a base line, both put
+    lines in at one place, one puts lines in inside the stretch the other replaces, or the two stretches stand side
+    by side, unless both replace one line by one line (`merge3` merges a chunk line by line where every side keeps
+    its length): two items deleted side by side, one by each, is a conflict, as `merge3` makes it. Lines put in at
+    the edge of the other's stretch do not touch it, since where they go is plain: before it or after it. Each is
+    (start, end, lines) or (start, end, whether it is one line for one)."""
+    (i1, i2), (k1, k2) = h[:2], k[:2]
+    if i1 == i2 and k1 == k2:
+        return i1 == k1
+    if i1 == i2:
+        return k1 < i1 < k2
+    if k1 == k2:
+        return i1 < k1 < i2
+    if i2 == k1 or k2 == i1:
+        return not (_even(h) and _even(k))
+    return i1 < k2 and k1 < i2
+
+
+def _even(h) -> bool:
+    return h[2] is True or type(h[2]) is list and h[1] - h[0] == len(h[2]) == 1
+
+
+def _slides(a: list[str], h: list, lo: int, hi: int) -> list[list]:
+    """The other places, between the base positions lo and hi, of a change that only puts lines in or only deletes,
+    which give the same text: lines put in after a line equal to their last are the same as that line's copy put in
+    before it, and so for a delete. Nearest first. A diff picks one of them; the other side's diff may pick another."""
+    i1, i2, lines, j = h
+    got = []
+    for step in (-1, 1):
+        s, e, put, q = i1, i2, list(lines), j
+        while True:
+            if lines and i1 == i2 and step < 0 and s > lo and a[s - 1] == put[-1]:
+                s, e, put, q = s - 1, e - 1, [a[s - 1]] + put[:-1], q - 1
+            elif lines and i1 == i2 and step > 0 and s < hi and a[s] == put[0]:
+                s, e, put, q = s + 1, e + 1, put[1:] + [a[s]], q + 1
+            elif not lines and step < 0 and s > lo and a[s - 1] == a[e - 1]:
+                s, e, q = s - 1, e - 1, q - 1
+            elif not lines and step > 0 and e < hi and a[s] == a[e]:
+                s, e, q = s + 1, e + 1, q + 1
+            else:
+                break
+            got.append([s, e, put, q])
+    return sorted(got, key=lambda g: abs(g[0] - i1))
+
+
+def _changes(a: list[str], b: list[str], c: list[str]) -> list[list]:
+    """The file's changes and the Doc's against the base (`_hunks`), each [side, start, end, lines, where in the
+    file, where in the Doc]: side 1 the file's, 2 the Doc's, 0 a change both made alike, which is one. A diff
+    picks one of the readings of a text that say the same, a line moved up or the lines past it moved down: each
+    side is read from its start and from its end, and of the readings that change the fewest lines, the two whose
+    changes touch (`_meet`) the fewest are kept, the first of them where they tie (`_lined` lines each pair up).
+    Sorted by their place in the base. Where a side's near pairing could read another base line of a stretch as
+    the one changed (`_hunks`' `loose`) and the other side changes a line of that stretch, the stretch is one change
+    of that side, so the two touch (the twelfth repair: a delete undone where `merge3` conflicts)."""
+    best = None
+    for fb, db in ((False, False), (True, False), (False, True), (True, True)):
+        loose: dict = {1: [], 2: []}
+        f, d = _hunks(a, b, fb, loose[1]), _hunks(a, c, db, loose[2])
+        size = sum(h[1] - h[0] + len(h[2]) for h in f + d)
+        _lined(a, f, d)
+        same = {(h[0], h[1], tuple(h[2])) for h in d}
+        touch = (size, sum(_meet(h, o) for h in f if (h[0], h[1], tuple(h[2])) not in same for o in d))
+        if best is None or touch < best[0]:
+            best = (touch, f, d, loose)
+    _, f, d, loose = best
+    for mine, other, x, stretches in ((f, d, b, loose[1]), (d, f, c, loose[2])):
+        for p1, p2, q1, q2 in sorted(stretches, key=lambda s: s[0] - s[1]):  # the widest first
+            inner = [h for h in mine if p1 <= h[0] <= h[1] <= p2]
+            made, q = [], p1
+            for h in sorted(inner, key=lambda h: (h[0], h[1])):
+                made += a[q:h[0]] + h[2]
+                q = h[1]
+            if len(inner) < 1 or made + a[q:p2] != x[q1:q2] or not any(
+                    a[i].strip() for o in other for i in range(max(p1, o[0]), min(p2, o[1]))):  # a line it changed
+                continue
+            mine[:] = [h for h in mine if h not in inner] + [[p1, p2, x[q1:q2], q1]]
+            mine.sort(key=lambda h: (h[0], h[1]))
+    both = {(h[0], h[1], tuple(h[2])): h[3] for h in d}
+    out = [[0 if (h[0], h[1], tuple(h[2])) in both else 1, h[0], h[1], h[2], h[3],
+            both.get((h[0], h[1], tuple(h[2])))] for h in f]
+    mine = {(h[0], h[1], tuple(h[2])) for h in f}
+    out += [[2, h[0], h[1], h[2], None, h[3]] for h in d if (h[0], h[1], tuple(h[2])) not in mine]
+    return sorted(out, key=lambda h: (h[1], h[2], h[0]))
+
+
+def _lined(a: list[str], f: list, d: list) -> None:
+    """The two sides' changes (`_hunks`) lined up with each other, in place: a stretch replaced by more lines where
+    the other side put the last or first of them in at its edge is that put in and the rest, as the other side's
+    diff reads it; a change that touches one of the other side's moved to another of its places (`_slides`) where it
+    touches none, or is the other's own."""
+    for mine, other in ((f, d), (d, f)):
+        for k in range(len(mine) - 1, -1, -1):
+            i1, i2, lines, j = mine[k]
+            for o in other:
+                n = len(o[2])
+                if i1 < i2 and o[0] == o[1] and 0 < n < len(lines):
+                    if o[0] == i2 and lines[-n:] == o[2]:
+                        mine[k:k + 1] = [[i1, i2, lines[:-n], j], [i2, i2, lines[-n:], j + len(lines) - n]]
+                    elif o[0] == i1 and lines[:n] == o[2]:
+                        mine[k:k + 1] = [[i1, i1, lines[:n], j], [i1, i2, lines[n:], j + n]]
+                    else:
+                        continue
+                    break
+    for mine, other in ((f, d), (d, f)):
+        for k, h in enumerate(mine):
+            if any(h[:3] == o[:3] for o in other) or not any(
+                    _meet(h, o) and not (h[0] == h[1] == o[0] == o[1]) for o in other):
+                continue
+            for v in _slides(a, h, mine[k - 1][1] if k else 0, mine[k + 1][0] if k + 1 < len(mine) else len(a)):
+                if any(v[:3] == o[:3] for o in other) or not any(_meet(v, o) for o in other):
+                    mine[k] = v
+                    break
+
+
+def _crossed(groups: list, moves: dict) -> list:
+    """The groups with two moves that cross made one conflict: a line with words one side deletes at one place and
+    puts in at another (`_moves`), and a line the other side so moves, each line as the base and both sides hold it
+    (the caller's choice, the tenth repair), each moved past the other, each line's base place inside the other's
+    stretch from one place to the other (the file moves a below b, the Doc b above a), or the two stretches
+    interleaving (two swaps that share a line): no order of the two texts keeps both. A move inside the stretch of
+    the other, its ends apart from the other's, which only one side changes the order of, does not cross. Two moves
+    of one line, a change of both their halves, are `merge_b`'s rule on a line both sides moved: a conflict at each
+    place."""
+    joined = [(min(m[0], n[0]), max(m[1], n[1]), m[2] | n[2]) for m in moves[1] for n in moves[2] if _cross(m, n)]
+    for lo, hi, ks in joined:
+        gs = [k for k, g in enumerate(groups) if set(g["hs"]) & ks or lo <= g["lo"] and g["hi"] <= hi]
+        if not gs:
+            continue
+        groups = _closed([g for k, g in enumerate(groups) if k not in gs] + [
+            {"lo": min(lo, *(groups[k]["lo"] for k in gs)), "hi": max(hi, *(groups[k]["hi"] for k in gs)),
+             "hs": sorted(x for k in gs for x in groups[k]["hs"]), "conflict": True, "even": False}])
+    return groups
+
+
+def _cross(m, n) -> bool:
+    """Whether two moves of the two sides (`_moves`) cross, as `_crossed` reads them."""
+    return (m[0] <= n[6] < m[1] and n[0] <= m[6] < n[1] or m[0] < n[0] < m[1] < n[1] or
+            n[0] < m[0] < n[1] < m[1]) and not m[2] & n[2]
+
+
+def _crossed_wider(groups: list, moves: dict) -> list | None:
+    """The groups with two moves that cross, but not as `_crossed` reads a cross, a line of one edited by a side
+    or one `_near` its line put in, made one conflict where a change of either is in a conflict already (P2 of the
+    tenth repair: nearness only widens a conflict there): the file moves P0 below a list and edits P2, the Doc
+    moves P2 above the list, a conflict at P2, and the Doc's side kept held P2 above P0, an order no side made.
+    None where no such pair is in a conflict and apart from the other."""
+    at = {k: n for n, g in enumerate(groups) for k in g["hs"]}
+    for m in moves[1]:
+        for n in moves[2]:
+            gs = {at[k] for k in m[2] | n[2]}
+            if len(gs) > 1 and any(groups[g]["conflict"] for g in gs) and _cross(m, n):
+                return _crossed(groups, {1: [m], 2: [n]})
+    return None
+
+
+NEAR_MOVES = 40000  # the most pairs of a deleted and a put-in line `_moves` compares by `_near` in one merge
+
+
+def _near(x: str, y: str) -> bool:
+    """Whether two lines are one line, changed or not, for the rules on moves: equal, or alike by `NEAR_LINE`, the
+    ratio `_hunks` reads a line changed in place by, and sharing a word of two characters or more, so that lines
+    alike only by their markup and their numbering (`| L0 delta | c0 |`, `| L1 romeo | c1 |`) are not one. The
+    first test past equality is a bound of the ratio that costs no comparison."""
+    if x == y:
+        return True
+    if 2 * min(len(x), len(y)) < NEAR_LINE * (len(x) + len(y)):
+        return False
+    if not {w for w in re.findall(r"\w\w+", x)} & set(re.findall(r"\w\w+", y)):
+        return False
+    m = difflib.SequenceMatcher(None, x, y, autojunk=False)
+    return m.quick_ratio() >= NEAR_LINE and m.ratio() >= NEAR_LINE
+
+
+def _moves(a: list[str], hs: list) -> dict:
+    """Each side's moves (1 the file's, 2 the Doc's): a line with words that a change of that side, or one both
+    made, takes out of the base and another such change puts in, one of the two the side's own, the same line or
+    one `_near` it, so a unit moved and edited on the way is a move, and a unit split or joined on the way is one by
+    its lines; as (the first base place of the two, the last, the two changes' indexes, the line put in, the index
+    of the change that takes it out, of the one that puts it in, the line's base place). The lines a side's
+    changes take out and put in are paired one for one: equal lines of one change (a line kept), then equal lines
+    of two (a move), then lines `_near` each other, the most alike first, of one change first where two tie (a line
+    edited in place, or a move edited on the way); so a diff that reads one line as another changed in place, the
+    next unit's line, cannot hide a move of that line, nor can near-equal paragraphs pair across. Past
+    `NEAR_MOVES` pairs left the near lines are not paired."""
+    moves: dict = {1: [], 2: []}
+    for s in (1, 2):
+        ks = [k for k, h in enumerate(hs) if h[0] in (0, s)]
+        out = [(k, a[i], i) for k in ks for i in range(hs[k][1], hs[k][2]) if a[i].strip()]
+        put = [(k, y) for k in ks for y in hs[k][3] if y.strip()]
+        left, free = set(range(len(out))), set(range(len(put)))
+        by_text: dict = collections.defaultdict(list)
+        for n, (_, y) in enumerate(put):
+            by_text[y].append(n)
+
+        def paired(i: int, n: int) -> None:
+            left.discard(i)
+            free.discard(n)
+            k, j = out[i][0], put[n][0]
+            if j != k:
+                lo, hi = sorted((hs[k][1], hs[j][1]))
+                moves[s].append((lo, max(hi, hs[k][2], hs[j][2]), {k, j}, put[n][1], k, j, out[i][2]))
+
+        def may(i: int, n: int) -> bool:  # a line put in by another change: one of the two the side's own
+            return put[n][0] == out[i][0] or s in (hs[out[i][0]][0], hs[put[n][0]][0])
+        for across in (False, True):  # equal lines: of one change, then of two
+            for i in sorted(left):
+                n = next((n for n in by_text.get(out[i][1], ()) if n in free and (put[n][0] != out[i][0]) == across
+                          and may(i, n)), None)
+                if n is not None:
+                    paired(i, n)
+        if len(left) * len(free) <= NEAR_MOVES:  # near lines, the most alike first, of one change first where tied
+            near = sorted((-difflib.SequenceMatcher(None, out[i][1], put[n][1], autojunk=False).ratio(),
+                           put[n][0] != out[i][0], i, n) for i in left for n in free
+                          if may(i, n) and _near(out[i][1], put[n][1]))
+            for _, _, i, n in near:
+                if i in left and n in free:
+                    paired(i, n)
+    return moves
+
+
+def _halved(groups: list, moves: dict) -> list | None:
+    """The groups with each move made whole: where one of a move's two changes is in a conflict and the other is
+    not, the other's group a conflict too, so a side taken keeps the line once, never deletes it at one place and
+    leaves it out at the other. None where no move is halved."""
+    at = {k: n for n, g in enumerate(groups) for k in g["hs"]}
+    halved = {n for ms in moves.values() for m in ms for n in {at[k] for k in m[2]}
+              if not groups[n]["conflict"] and any(groups[at[k]]["conflict"] for k in m[2])}
+    if not halved:
+        return None
+    return [dict(g, conflict=True) if n in halved else g for n, g in enumerate(groups)]
+
+
+def _closed(groups: list[dict]) -> list[dict]:
+    """The groups of changes with every two whose stretches of the base touch (`_meet`) made one, in order; but a
+    table of the atomic rule (`_atomic`, "atomic") and a change that only stands beside it stay apart, as the
+    changes that make the table one place are in its group already (the eighteenth repair: a paragraph the Doc
+    deleted above it is the Doc's delete, never in the table's conflict)."""
+    out: list[dict] = []
+    for g in sorted(groups, key=lambda g: (g["lo"], g["hi"])):
+        if out and _meet((out[-1]["lo"], out[-1]["hi"], out[-1]["even"]), (g["lo"], g["hi"], g["even"])) and \
+                not ((out[-1].get("atomic") or g.get("atomic")) and out[-1]["hi"] <= g["lo"]):
+            last = out[-1]
+            out[-1] = {"lo": last["lo"], "hi": max(last["hi"], g["hi"]), "hs": sorted(last["hs"] + g["hs"]),
+                       "conflict": last["conflict"] or g["conflict"], "even": last["even"] and g["even"],
+                       "atomic": last.get("atomic") or g.get("atomic")}
+        else:
+            out.append(g)
+    return out
+
+
+def _past(line: str, n: int) -> tuple:
+    """A table row's cells past its table's `n` columns, each stripped, the empty ones at the end left out: what of
+    the row no Doc holds, compared whole, any characters."""
+    cells = _md_table_split(line.strip())
+    cells = [x.strip() for x in (cells[1:] if cells and not cells[0].strip() else cells)[n:]]
+    while cells and not cells[-1]:
+        cells.pop()
+    return tuple(cells)
+
+
+def _hidden(a: list[str]) -> dict:
+    """A text's lines that hold text no unit reads, each as (its table's columns, that text by `_past`): a table
+    row's cells past its table's last column, which a Doc never holds (the twelfth repair: a Doc's delete of the row
+    lost them in silence; the thirteenth: compared whole, not as words, so a `✓` is text too). A table that holds
+    one is THE ATOMIC RULE's (`_atomic`, the eighteenth repair)."""
+    out = {}
+    for u in units("\n".join(a))[0]:
+        if u["kind"][0] == "row" and u["map"][1] - u["map"][0] == 1:
+            i, n = u["map"][0], sum(t[0] == "|" and "cell" in t[1] for t in u["tokens"])
+            if extra := _past(a[i], n):
+                out[i] = (n, extra)
+    return out
+
+
+def _tables(lines: list[str]) -> list[tuple[int, int]]:
+    """A text's tables by its reading, each (its first line, past its last): a run of row units, each starting
+    where the one before it ends."""
+    out: list = []
+    for u in units("\n".join(lines))[0]:
+        if u["kind"][0] == "row":
+            if out and out[-1][1] == u["map"][0]:
+                out[-1] = (out[-1][0], u["map"][1])
+            else:
+                out.append(tuple(u["map"]))
+    return out
+
+
+def _cut_row(line: str, n: int) -> str:
+    """A table row with its cells past its table's `n` columns taken out, as a Doc holds it: the row up to the pipe
+    that ends its n-th cell, as `_md_table_split` reads the pipes, its line end kept."""
+    end = "\r" if line.endswith("\r") else ""
+    pipes = [k for k, ch in enumerate(line) if ch == "|" and not (k and line[k - 1] == "\\")]
+    return line[:pipes[n - 1 + line.strip().startswith("|")] + 1] + end
+
+
+def _changing(lo: int, hi: int, hunks: list, a: list[str]) -> set[int]:
+    """The changes of `hunks`, one side's, each (start, end, lines) in the base `a`, that change the base's stretch
+    lo to hi, a table, by their indexes: one that takes out a line of it or puts lines in inside it, and one at its
+    edge that leaves a line with words against its first or last line where a blank line or the text's edge stood,
+    so that the table reads otherwise (`_reads_apart`: a row added after its last, a paragraph under it read as a
+    row, the table under a list item read into it). One at its edge that leaves a blank line there, a paragraph
+    deleted above it, is not, nor one whose line reads apart from it, a list item under it (the nineteenth repair,
+    F1: such an item made a false conflict)."""
+    out = set()
+    for n, (i1, i2, lines) in enumerate(hunks):
+        if i1 < hi and i2 > lo or i1 == i2 and lo < i1 < hi:
+            out.add(n)
+        elif i1 == hi and (hi == len(a) or not a[hi].strip()):
+            nxt = lines[0] if lines else a[i2] if i2 < len(a) else ""
+            if nxt.strip() and not _reads_apart(a[lo:hi], nxt, True):
+                out.add(n)
+        elif i2 == lo and (lo == 0 or not a[lo - 1].strip()):
+            prv = lines[-1] if lines else a[i1 - 1] if i1 > 0 else ""
+            if prv.strip() and not _reads_apart(a[lo:hi], prv, False):
+                out.add(n)
+    return out
+
+
+def _reads_apart(stretch: list[str], line: str, after: bool) -> bool:
+    """Whether `line`, put against the last line of `stretch` (`after`) or above its first with no blank line
+    between, reads as it reads alone, a unit of its own, and every unit of the stretch as it reads alone."""
+    k = len(stretch) if after else 0
+    alone = [(u["kind"], u["map"][0] + (not after), u["map"][1] + (not after)) for u in units("\n".join(stretch))[0]]
+    both = units("\n".join(stretch + [line] if after else [line] + stretch))[0]
+    own = [u["kind"] for u in units(line)[0]]
+    return [u["kind"] for u in both if list(u["map"]) == [k, k + 1]] == own and \
+        [(u["kind"], *u["map"]) for u in both if list(u["map"]) != [k, k + 1]] == alone
+
+
+def _atomic(a: list[str], b: list[str], c: list[str], hs: list, slide: bool = True) -> list[tuple]:
+    """THE ATOMIC RULE (the eighteenth repair): a table of the file's text `b` that holds a cell past its last
+    column (`_hidden`) is one place, never merged inside. Each such table as the base's stretch it stands at by the
+    file's own changes (sides 0 and 1 of `hs`, `_changes`), widened to every table of the base and every change of
+    the file's it reaches into, so the base's table is found from the base's and the file's texts alone; with the
+    changes that make it one place, the file's that put its lines in or change its stretch and the Doc's that change
+    it (`_changing`, by sides 0 and 2: a change both made alike is the Doc's too), and whether there is one of the
+    Doc's. As (first base line, past the last, those changes, changed), in order. A table the file put in where the
+    base has none is no stretch of the base: the Doc cannot have changed it. Where the Doc left the base's tables of a
+    stretch whole, its changes there are first put elsewhere where they give the same text (`_slid_off`, in place in
+    `hs`, then read again with `slide` off)."""
+    rows = _hidden(b)
+    if not rows:
+        return []
+    where: list = []  # each line of b: the base stretch it stands for, and the change that put it in, or None
+    q = 0
+    for k, h in enumerate(hs):
+        if h[0] in (0, 1):
+            where += [((i, i + 1), None) for i in range(q, h[1])] + [((h[1], h[2]), k)] * len(h[3])
+            q = h[2]
+    where += [((i, i + 1), None) for i in range(q, len(a))]
+    mine = {k for k, h in enumerate(hs) if h[0] in (0, 1)}
+    reach = _tables(a) + [(hs[k][1], hs[k][2]) for k in mine]
+    spans: list = []
+    for u0, u1 in _tables(b):
+        if not any(u0 <= i < u1 for i in rows):
+            continue
+        lo, hi = min(where[j][0][0] for j in range(u0, u1)), max(where[j][0][1] for j in range(u0, u1))
+        while True:
+            wider = [(s0, s1) for s0, s1 in reach if s0 < hi and s1 > lo]
+            nlo, nhi = min([lo] + [s[0] for s in wider]), max([hi] + [s[1] for s in wider])
+            if (nlo, nhi) == (lo, hi):
+                break
+            lo, hi = nlo, nhi
+        spans.append((lo, hi, {where[j][1] for j in range(u0, u1)} - {None}))
+    joined: list = []
+    for lo, hi, ks in sorted(spans, key=lambda s: s[:2]):
+        if joined and lo < joined[-1][1]:
+            joined[-1] = (joined[-1][0], max(hi, joined[-1][1]), joined[-1][2] | ks)
+        else:
+            joined.append((lo, hi, ks))
+    doc = [k for k, h in enumerate(hs) if h[0] in (0, 2)]
+    out = []
+    for lo, hi, ks in joined:
+        ks = ks | {k for k in mine if hs[k][1] < hi and hs[k][2] > lo or hs[k][1] == hs[k][2] and lo < hs[k][1] < hi}
+        theirs = {doc[n] for n in _changing(lo, hi, [hs[k][1:4] for k in doc], a)} if lo < hi else set()
+        out.append((lo, hi, ks | theirs, theirs))
+    if slide and any(_slid_off(a, c, hs, lo, hi, theirs) for lo, hi, _, theirs in out if theirs):
+        hs.sort(key=lambda h: (h[1], h[2], h[0]))
+        return _atomic(a, b, c, hs, False)
+    return [(lo, hi, ks, bool(theirs)) for lo, hi, ks, theirs in out]
+
+
+def _slid_off(a: list[str], c: list[str], hs: list, lo: int, hi: int, theirs: set) -> bool:
+    """The Doc's changes `theirs` of the base's stretch lo to hi, a table of THE ATOMIC RULE (`_atomic`), each put
+    at another place that gives the same text (`_slides`), wholly outside the stretch and changing it no more
+    (`_changing`), where the Doc left every table of the stretch: each stands whole in the Doc's text as a table of
+    its own, its cells past the last column aside (`_bare`), as many times as in the base. So a delete of another
+    table with the same header, which a diff lines up across this one, is the delete of that table (the nineteenth
+    repair, F2). In place in `hs`; whether all were put so, else none is."""
+    bare_a, bare_c = _bare(a), _bare(c)
+    whole = collections.Counter(tuple(bare_c[s:e]) for s, e in _tables(c))
+    if not all(whole[t] == n for t, n in collections.Counter(
+            tuple(bare_a[s:e]) for s, e in _tables(a) if lo <= s and e <= hi).items()):
+        return False
+    moved = {}
+    for k in theirs:
+        if hs[k][0] != 2 or hs[k][1] != hs[k][2] and hs[k][3]:  # a change both made, or one that replaces: stays
+            return False
+        for s, e, put, q in _slides(a, [hs[k][1], hs[k][2], hs[k][3], hs[k][5]], 0, len(a)):
+            if not (s < hi and e > lo or s == e and lo < s < hi) and not _changing(lo, hi, [(s, e, put)], a):
+                moved[k] = [2, s, e, put, None, q]
+                break
+        else:
+            return False
+    for k, h in moved.items():
+        hs[k] = h
+    return True
+
+
+def _atomic_changed(base: str, ours: str, theirs: str) -> frozenset:
+    """The tables of the file's text `ours` that hold a cell past their last column (`_atomic`) that the Doc's text
+    `theirs` changes, as `merge_b` reads them, each as its stretch of the base: each is then a conflict. Empty, and
+    so false, where there is none."""
+    if "|" not in ours or not _hidden(b := ours.split("\n")):
+        return frozenset()
+    a, c = base.split("\n"), theirs.split("\n")
+    return frozenset(x[:2] for x in _atomic(a, b, c, _changes(a, b, c)) if x[3])
+
+
+def _bare(lines: list[str]) -> list[str]:
+    """Lines with each table row's cells past its table's last column taken out (`_cut_row`), as a Doc holds them."""
+    hidden = _hidden(lines)
+    return [_cut_row(x, hidden[i][0]) if i in hidden else x for i, x in enumerate(lines)]
+
+
+def _cells_back(a: list[str], bare: list[str], text: str, changed: set) -> str:
+    """A carry's text of the base `a` read bare (`_bare`) with each table of the base that holds a cell past its
+    last column put back as the base holds it, cells and all, where the Doc did not change it: neither the carry's
+    text (`_changing`) nor the Doc's own texts (`changed`, the indexes of the base's tables, `_carry_b`) say so.
+    A table the Doc changed stays as the Doc holds it, no such cell in it, which the merge's atomic rule then makes a
+    conflict whose Doc's side it is (finding a of the eighteenth repair: a carry pairs rows by place, and wrote a
+    moved row's cell onto the row that took its place). Where the carry's text changed the table's stretch but
+    holds the bare table whole, as a table of its own, its delimiter row as any other, once, as the bare base does,
+    it is put back there (the nineteenth repair: a table and a paragraph the Doc put above it with the same header,
+    which the carry's diff read into the table, as F2's rule reads the Doc's text)."""
+    x = text.split("\n")
+    hunks = [(h[0], h[1], h[2]) for h in _hunks(bare, x)]
+    hidden = _hidden(a)
+
+    def whole(lines: list[str]) -> tuple:
+        return tuple("|-|" if _DELIM_ROW.match(y.strip()) else y for y in lines)
+    for n, (lo, hi) in enumerate(_tables(a)):
+        if not any(lo <= i < hi for i in hidden) or n in changed:
+            continue
+        if not _changing(lo, hi, hunks, bare):
+            at = lo + sum(len(h[2]) - (h[1] - h[0]) for h in hunks if h[1] <= lo)  # the table's first line in x
+            x[at:at + hi - lo] = a[lo:hi]
+        elif len(found := [s for s, e in _tables(x) if whole(x[s:e]) == whole(bare[lo:hi])]) == 1 and \
+                [whole(bare[s:e]) for s, e in _tables(bare)].count(whole(bare[lo:hi])) == 1:
+            x[found[0]:found[0] + hi - lo] = a[lo:hi]
+    return "\n".join(x)
+
+
+def _carry_b(base: str, snapshot: str, theirs: str) -> str:
+    """`carry_checked` for rules 2: the Doc's change carried into the base read bare, no cell past a table's last
+    column in it (`_bare`), so the carry never hands such a cell to another row; then each table the Doc left as it
+    was put back whole (`_cells_back`). Whether the Doc changed a table is read from the Doc's own two texts too: the
+    snapshot's table is left where the export holds it whole, as a table of its own, its delimiter row as any other,
+    as many times as the snapshot does (the nineteenth repair, as F2's rule reads the Doc's text: a table and a
+    paragraph the Doc put above it with one header, the old table whole under it, changed it no more than F1's
+    paragraph), the base's n-th table the snapshot's n-th, every table changed where the two hold another number of
+    them: the carry may write a change of the Doc's otherwise (a table the Doc joined to the one above, whose rows the
+    carry stops apart from it). A stop's `partial` and `marked` are
+    put back so too, the marked text's own lines by the stop's blocks (`_stop_blocks`) or, where those are not found,
+    by a diff."""
+    a = base.split("\n")
+    if "|" not in base or not _hidden(a):
+        return carry_checked(base, snapshot, theirs)[0]
+    bare, s, x = _bare(a), snapshot.split("\n"), theirs.split("\n")
+    tables, shown = _tables(a), _tables(s)
+    def whole(lines: list[str]) -> tuple:
+        return tuple("|-|" if _DELIM_ROW.match(y.strip()) else y for y in lines)
+    now, was = (collections.Counter(whole(t[lo:hi]) for lo, hi in _tables(t)) for t in (x, s))
+    changed = {n for n, (lo, hi) in enumerate(shown) if now[whole(s[lo:hi])] != was[whole(s[lo:hi])]} \
+        if len(tables) == len(shown) else set(range(len(tables)))
+    try:
+        return _cells_back(a, bare, carry_checked("\n".join(bare), snapshot, theirs)[0], changed)
+    except Conflict as c:
+        if c.partial is not None:
+            p, m = c.partial.split("\n"), c.marked.split("\n")
+            back = _cells_back(a, bare, c.partial, changed).split("\n")
+            out = list(back)
+            blocks = _stop_blocks(p, m)
+            if blocks is not None:
+                for q1, q2, head, tail in reversed(blocks):
+                    out[q1:q2] = head + out[q1:q2] + tail
+            else:
+                out = list(m)
+                for tag, i1, i2, j1, j2 in matcher(p, m).get_opcodes():
+                    if tag == "equal":
+                        out[j1:j2] = back[i1:i2]
+            c.partial, c.marked = "\n".join(back), "\n".join(out)
+        raise
+
+
+def merge_b(base: str, ours: str, theirs: str, answer: str | None = None) -> tuple[str, int]:
+    """The merge of rules 2 (PT-066 step 3, release B part 2a, the eighth repair), by changes in the base's lines:
+    the file's changes and the Doc's against the base (`_changes`); changes of the two sides that touch in the base
+    (`_meet`) are one place, a conflict whose sides are each side's own lines of that stretch, unless both read the
+    same but for blank lines between units, where the file's are kept, or both put lines in there and the units
+    each added are kept apart (`_both_added`); every other change is made whole. So, by construction:
+
+    I1, exit 0: the text is the base with every change of each side made, but for blank lines put between two
+    units the changes left with none (`_both_added`, `_parted`). I2, a conflict: each conflict answered by the file
+    gives the file's text with some of the Doc's changes made, none touching one of the file's, and the same with
+    the sides exchanged. I4: a side unchanged gives the other's text byte for byte, but for THE ATOMIC RULE (the
+    eighteenth repair, `_atomic`): a table of the file's that holds a cell past its last column, which no Doc holds,
+    is one place; the Doc left it as the base has it, it is the file's, byte for byte; the Doc changed it in any way,
+    it is one conflict whose file's side is the file's whole table and whose Doc's side is what the Doc holds there,
+    the file changed or not, never a merge inside it. On top, rules that make more of the text a
+    conflict, each side still its own lines there: a change of one side that puts in a line with words the other
+    side deleted, or put in at another place, is a unit both moved, or one moved and one deleted (I3: no line
+    twice); a move (`_moves`) is a line taken out at one place and put in at another, the same line or one `_near`
+    it, so a unit moved and edited on the way is one (the ninth repair), but nearness makes no conflict of a line
+    one side alone changed (the tenth repair): a move, edited or not (the twelfth repair), of a line the other side
+    deleted too, and a line both sides moved, edited or not, to two places or as two lines, is a conflict at its
+    place, and two moves of the two sides put in at one place as two lines are one; two moves of lines the base and
+    both sides hold as they are that cross are one conflict (`_crossed`); a move half in a conflict is whole in one
+    (`_halved`), which is all a line deleted and one near it put in elsewhere does; a conflict whose side starts or
+    ends inside a unit of its text takes that unit in (`_untorn`); and a unit of either side's view that is no unit
+    of the three texts
+    at the level of `held`, nor the merge of changes of both sides inside one unit of the base, or a line with words
+    more often than either side holds it, makes the changes that made it one conflict (`_wrong_units`, `_widened`).
+    Last, I5: a conflict's markers must read back as written (`_badly_marked`), else `Unmarkable`. `answer`, one of
+    the labels, writes that side of each conflict in place of the markers. Rules 1 merges by `merge3` as it did."""
+    if ours == theirs:
+        return theirs, 0
+    if theirs == base:
+        return ours, 0
+    a, b, c = base.split("\n"), ours.split("\n"), theirs.split("\n")
+    if ours == base and ("|" not in ours or not _hidden(b)):
+        return theirs, 0
+    hs = _changes(a, b, c)
+    atomic = _atomic(a, b, c, hs) if "|" in ours else []
+    if ours == base and not any(x[3] for x in atomic):
+        return theirs, 0
+    def words(lines) -> set:
+        return {x for x in lines if x.strip()}
+    gone = {1: words(a) - set(b), 2: words(a) - set(c)}
+    put_in: dict = {1: collections.Counter(), 2: collections.Counter()}
+    # each line a side puts in by one line for one (`_even`): the base line it takes the place of, by change
+    edits: dict = {1: collections.defaultdict(set), 2: collections.defaultdict(set)}
+    for k, h in enumerate(hs):
+        if h[0]:
+            put_in[h[0]].update(words(h[3]) - words(a[h[1]:h[2]]))
+            for x in words(h[3]) - words(a[h[1]:h[2]]):
+                edits[h[0]][x].add((k, a[h[1]] if _even(h[1:4]) else None))
+    groups = _closed([{"lo": h[1], "hi": h[2], "hs": [k], "conflict": False, "even": _even(h[1:4])}
+                      for k, h in enumerate(hs)])
+    for lo, hi, ks, changed in atomic:  # a table the atomic rule holds: one place, all of it, the file's whole
+        # table where the Doc left it, a conflict where the Doc changed it
+        if not ks:
+            continue
+        # its changes only: lines the Doc put in at its edge that leave the table reading as it did, which
+        # `_changing` does not count, are no change of it and stay their own place, before or after it, even where
+        # they met lines the file put in there (the nineteenth repair, F1: a paragraph the Doc put above it, a list
+        # item under it, made a false conflict; the clause that took in every group inside its stretch took those
+        # in, and nothing else, F6); every other change its groups hold is in its place, as before
+        gs = [n for n, g in enumerate(groups) if ks & set(g["hs"])]
+        held = [groups[n] for n in gs if groups[n].get("atomic")]  # a table of the rule already one place, whole
+        ks = ks.union(*(g["hs"] for g in held))
+        rest = [k for n in gs for k in groups[n]["hs"] if k not in ks and hs[k][1] == hs[k][2] in (lo, hi)]
+        ks = ks.union(*(groups[n]["hs"] for n in gs)) - set(rest)
+        groups = _closed([g for n, g in enumerate(groups) if n not in gs] + [{
+            "lo": min([lo] + [hs[k][1] for k in ks] + [g["lo"] for g in held]),
+            "hi": max([hi] + [hs[k][2] for k in ks] + [g["hi"] for g in held]), "hs": sorted(ks),
+            "conflict": changed or any(g["conflict"] for g in held), "even": False, "atomic": True}] + [
+            {"lo": hs[k][1], "hi": hs[k][2], "hs": [k], "conflict": False, "even": _even(hs[k][1:4])} for k in rest])
+
+    def copies(x: str, s: int, ks: set) -> bool:
+        """Whether side s's x, put in by the changes ks, and the other side's x put in elsewhere are each one line
+        for one of copies of one base line, alike edits of different copies (the twelfth repair: each side ticks
+        another of two equal to-do items), so no move: counted by base place, not by text."""
+        mine = {old for k, old in edits[s][x] if k in ks}
+        theirs = {old for k, old in edits[3 - s][x] if k not in ks}
+        return None not in mine | theirs and theirs <= mine
+    moves = _moves(a, hs)
+    moved = {m[3] for ms in moves.values() for m in ms}  # the lines a side put in as a move, edited or not
+
+    def apart(x: str, s: int, g: dict) -> bool:
+        """Whether the other side's x is put in only at places apart from the group g, a base line with words
+        between, and is neither side's move: the same line put in by each side at its own place, two additions,
+        both kept (the thirteenth repair, P1: likeness never makes a conflict)."""
+        if x in moved:
+            return False
+        for h in (h for k, h in enumerate(hs) if h[0] == 3 - s and k not in g["hs"] and
+                  x in set(h[3]) - set(a[h[1]:h[2]])):
+            gap = a[g["hi"]:h[1]] if h[1] >= g["hi"] else a[h[2]:g["lo"]]
+            if not any(y.strip() for y in gap):
+                return False
+        return True
+    for g in groups:  # a line with words one side puts in that the other deleted or put in elsewhere: a move
+        here = {s: collections.Counter() for s in (1, 2)}
+        for k in g["hs"]:
+            if hs[k][0]:
+                here[hs[k][0]].update(words(hs[k][3]) - words(a[hs[k][1]:hs[k][2]]))
+        for s in (1, 2):
+            g["conflict"] |= any(x in gone[3 - s] or put_in[3 - s][x] > here[3 - s][x] and
+                                 not copies(x, s, set(g["hs"])) and not apart(x, s, g) for x in here[s])
+    # nearness makes no conflict of a line only one side changed (the tenth repair): a line deleted and one `_near`
+    # it put in elsewhere is a delete and an add; `_near` says what each side made of a line both changed, and
+    # `_halved` joins a move's other half to a conflict there already
+    at = {k: n for n, g in enumerate(groups) for k in g["hs"]}
+    for s in (1, 2):
+        for _, _, _, y, out, into, place in moves[s]:
+            same = y == a[place]
+            # a line one side moved, edited or not, that the other deleted too (the twelfth repair: a delete against
+            # a change, in silence, is a fault), or that both moved, and the other put in nowhere as the same line
+            # in the same group: the move against the delete, or two moves to two places or as two lines
+            if hs[out][0] == 0 and not any(m[4] == out and at[m[5]] == at[into] and m[3] == y
+                                           for m in moves[3 - s]):
+                groups[at[into]]["conflict"] = True
+            # a line one side moved, the same, that the other put in at the same place and kept where it was: a
+            # copy against a move, a conflict where it was
+            if same and hs[into][0] == 0 and not any(h[0] == 3 - s and h[1] <= place < h[2] for h in hs):
+                groups[at[out]]["conflict"] = True
+    # moves of the two sides put in at one place as two lines: no order of the two is either side's, a conflict
+    # (changes that touch, so a move edited on the way counts)
+    put = {s: {(at[m[5]], m[3]) for m in moves[s] if hs[m[5]][0] == s} for s in (1, 2)}
+    for n in {n for n, y in put[1] for m, z in put[2] if m == n and y != z}:
+        groups[n]["conflict"] = True
+    held = {1: set(c), 2: set(b)}  # a cross is of lines the base and both sides hold as they are (P3)
+    groups = _crossed(groups, {s: [m for m in moves[s] if m[3] == a[m[6]] and m[3] in held[s]] for s in (1, 2)})
+    code = {1: _fenced_lines(b), 2: _fenced_lines(c)}
+    known = [_unit_keys("\n".join(t)) for t in (a, b, c)]
+    keys = {k for t in known for k in t[1]}
+    spans = {n: [(*u["map"], u["kind"][0]) for u in t[0]] for n, t in enumerate(known)}
+    for n in (1, 2):  # a table's rows read alone are no rows: one span
+        rows: list = []
+        for s0, e0, kind in spans[n]:
+            if kind == "row" and rows and rows[-1][2] == "row" and rows[-1][1] == s0:
+                rows[-1] = (rows[-1][0], e0, kind)
+            else:
+                rows.append((s0, e0, kind))
+        spans[n] = [(s0, e0) for s0, e0, _ in rows]
+    tried: dict = {}
+    inside = ({p for s0, e0, _ in spans[0] for p in range(s0 + 1, e0)},  # places between two lines of a unit
+              {e0 for _, e0, _ in spans[0]})  # and right after one
+    turns = len(groups) + 2
+    for turn in range(turns + 1):
+        done = _assembled(a, b, c, hs, groups, code, tried, inside)
+        if turn < turns and (wider := _untorn(groups, done, spans) or _halved(groups, moves) or
+                             _crossed_wider(groups, moves)):
+            groups = wider
+            continue
+        bad = [] if turn == turns else _wrong_units(done, groups, hs, keys, spans[0], b, c, a)
+        if not bad:
+            break
+        groups = _widened(groups, hs, bad) if turn < turns - 1 else \
+            [{"lo": groups[0]["lo"], "hi": groups[-1]["hi"], "hs": sorted(k for g in groups for k in g["hs"]),
+              "conflict": True, "even": False}]
+    views, segments, conflicts = done["views"], done["segments"], done["conflicts"]
+    if not conflicts:
+        return "\n".join(_parted(views[1], done["ends"], (a, b, c))), 0
+    out = []
+    for seg in segments:
+        if len(seg) == 1:
+            out += seg[0]
+        elif answer:
+            out += seg[0] if answer == OURS else seg[1]
+        else:
+            out += [f"<<<<<<< {OURS}", *seg[0], "=======", *seg[1], f">>>>>>> {THEIRS}"]
+    text = "\n".join(out)
+    if not answer and (file_answered(text).split("\n") != views[1] or _badly_marked(text) or
+                       doc_answered(text).split("\n") != views[2]):
+        raise Unmarkable(next((x for x in (*b, *c) if _marker_like(x)), None))
+    return text, conflicts
+
+
+def _assembled(a: list[str], b: list[str], c: list[str], hs: list, groups: list, code: dict, tried: dict,
+               inside: tuple) -> dict:
+    """The merge's text as its groups of changes make it: each group's two sides, the file's and the Doc's lines of
+    its stretch of the base; one of them where only it changed or both read alike, the units both put in at one place
+    kept apart (`_both_added`, asked once a place, in `tried`), or a conflict. Returns each side's view, its
+    conflicts answered by that side, with where each line came from (the base line -1 - n, or group n), the groups
+    that left no line at each place, each line's place at its start and end in the base where it is a group's first
+    or last, the segments to write and the conflicts."""
+    views: dict = {1: [], 2: []}
+    origin: dict = {1: [], 2: []}
+    zero: dict = {1: collections.defaultdict(set), 2: collections.defaultdict(set)}
+    ends: dict = {1: [], 2: []}
+    segments: list = []
+    at = {1: 0, 2: 0}  # where the group starts in the file's own text, and in the Doc's
+    sides_of: dict = {}
+    p = conflicts = 0
+
+    def put(side: int, lines: list, mark: int, lo: int | None, hi: int | None) -> None:
+        if not lines:
+            zero[side][len(views[side])].add(mark)
+        views[side] += lines
+        origin[side] += [mark] * len(lines)
+        ends[side] += [(lo if k == 0 else None, hi if k == len(lines) - 1 else None) for k in range(len(lines))]
+
+    for n, g in enumerate(groups + [{"lo": len(a), "hi": len(a), "hs": [], "conflict": False, "even": False}]):
+        for side in (1, 2):
+            views[side] += a[p:g["lo"]]
+            origin[side] += [-1 - i for i in range(p, g["lo"])]
+            ends[side] += [(i, i + 1) for i in range(p, g["lo"])]
+            at[side] += g["lo"] - p
+        if segments and len(segments[-1]) == 1:
+            segments[-1][0].extend(a[p:g["lo"]])
+        else:
+            segments.append([a[p:g["lo"]]])
+        if n == len(groups):
+            break
+        lines = {}
+        for side in (1, 2):
+            q, got = g["lo"], []
+            for k in g["hs"]:
+                if hs[k][0] in (0, side):
+                    got += a[q:hs[k][1]] + hs[k][3]
+                    q = hs[k][2]
+            lines[side] = got + a[q:g["hi"]]
+        y, z = lines[1], lines[2]
+        sides = {hs[k][0] for k in g["hs"]} - {0}
+        plain = code[1].isdisjoint(range(at[1], at[1] + len(y))) and code[2].isdisjoint(range(at[2], at[2] + len(z)))
+        one = None
+        if y == z or (not g["conflict"] and sides <= {1}):
+            one = y
+        elif not g["conflict"] and sides == {2}:
+            one = z
+        elif not g["conflict"] and plain and _blanks_folded(y, b[at[1] - 1:at[1]], b[at[1] + len(y):][:1]) == \
+                _blanks_folded(z, c[at[2] - 1:at[2]], c[at[2] + len(z):][:1]):
+            one = y
+        elif not g["conflict"] and g["lo"] == g["hi"]:  # both put lines in at one place
+            if not plain or g["lo"] in inside[0] or \
+                    g["lo"] in inside[1] and all(x[:1] and x[0].strip() for x in (y, z)):
+                # inside a code block or a unit, or both going on from a unit's last line: both, the file's first,
+                # what they share once (`merge3`), as the lines of one unit; the units' check below takes it or not
+                k = next((i for i, (u, v) in enumerate(zip(y, z)) if u != v), min(len(y), len(z)))
+                e = next((i for i, (u, v) in enumerate(zip(reversed(y[k:]), reversed(z[k:]))) if u != v),
+                         min(len(y), len(z)) - k)
+                one = y + z[k:len(z) - e]
+            else:
+                key = (g["lo"], tuple(y), tuple(z))
+                if key not in tried:
+                    tried[key] = _both_added(views[1], y, z, b[at[1] + len(y):], OURS)
+                one = tried[key][0] if not tried[key][1] else None
+        if one is not None:
+            for side in (1, 2):
+                put(side, one, n, g["lo"], g["hi"])
+            segments[-1][0].extend(one)
+        else:
+            put(1, y, n, g["lo"], g["hi"])
+            put(2, z, n, g["lo"], g["hi"])
+            segments.append([y, z])
+            sides_of[n] = (y, z, at[1], at[2])
+            g["conflict"] = True
+            conflicts += 1
+        at[1], at[2], p = at[1] + len(y), at[2] + len(z), g["hi"]
+    return {"views": views, "origin": origin, "zero": zero, "ends": ends, "segments": segments,
+            "conflicts": conflicts, "sides": sides_of, "size": len(a)}
+
+
+def _untorn(groups: list, done: dict, spans: dict) -> list | None:
+    """The groups with the first conflict whose side starts or ends inside a unit of that side's own text, a row the
+    file added after a table's rows, widened to take in the base lines of that unit, or the group next to it where
+    none stands between, so that each side kept reads whole: None where no conflict is so. `spans` holds the units
+    of the file's text (1) and of the Doc's (2), a table's rows one."""
+    for n, (y, z, f, d) in sorted(done["sides"].items()):
+        g = groups[n]
+        back = max([at - s for side, at in ((1, f), (2, d)) for s, e in spans[side] if s < at < e], default=0)
+        on = max([e - at - len(x) for side, at, x in ((1, f, y), (2, d, z)) for s, e in spans[side]
+                  if s < at + len(x) < e], default=0)
+        if not back and not on:
+            continue
+        groups = [dict(x) for x in groups]
+        lo, hi = g["lo"], g["hi"]
+        if back and n and groups[n - 1]["hi"] == lo:
+            lo = groups[n - 1]["lo"]
+        elif back:
+            lo = max(lo - back, groups[n - 1]["hi"] if n else 0)
+        if on and n + 1 < len(groups) and groups[n + 1]["lo"] == hi:
+            hi = groups[n + 1]["hi"]
+        elif on:
+            hi = min(hi + on, groups[n + 1]["lo"] if n + 1 < len(groups) else done["size"])
+        if (lo, hi) == (g["lo"], g["hi"]):
+            continue
+        gs = [k for k in range(max(n - 1, 0), min(n + 2, len(groups)))
+              if k == n or lo <= groups[k]["lo"] and groups[k]["hi"] <= hi]
+        joined = {"lo": lo, "hi": hi, "hs": sorted(x for k in gs for x in groups[k]["hs"]), "conflict": True,
+                  "even": False}
+        return _closed([x for k, x in enumerate(groups) if k not in gs] + [joined])
+    return None
+
+
+def _wrong_units(done: dict, groups: list, hs: list, keys: set, spans: list, b: list[str], c: list[str],
+                 a: list[str]) -> list:
+    """The groups of changes that made a unit wrong in either side's view of the merge, as sets of their indexes: a
+    unit that is no unit of the base, the file or the Doc (`keys`), at the level of `held`, nor the merge of changes
+    of both sides that all stand inside one unit of the base (`spans`); a line with words the view holds more
+    often than either side does; and (the tenth repair) content doubled or lost: a line a side's changes took out
+    that the view holds beside the new line `_near` it they put in (paired one for one, most alike first) more often
+    than any text holds the two, and, with no
+    conflict, a line held other than as often as the base holds it with each side's change of that count made."""
+    bad = []
+    most = collections.Counter(b) | collections.Counter(c)
+    counts = [collections.Counter(x for x in t if x.strip()) for t in (a, b, c)]
+    # a line a side's changes take out and a new line `_near` it they put in, paired one for one, most alike first
+    edited, olds = set(), set(a)
+    for s in (1, 2):
+        out = sorted({a[i] for h in hs if h[0] == s for i in range(h[1], h[2]) if a[i].strip()})
+        put = sorted({y for h in hs if h[0] == s for y in h[3] if y.strip()} - olds)
+        if len(out) * len(put) > NEAR_MOVES:
+            continue
+        free_x, free_y = set(out), set(put)
+        for _, x, y in sorted((-difflib.SequenceMatcher(None, x, y, autojunk=False).ratio(), x, y)
+                              for x in out for y in put if _near(x, y)):
+            if x in free_x and y in free_y:
+                edited.add((x, y))
+                free_x.discard(x)
+                free_y.discard(y)
+    for side in (1, 2):
+        view, origin, zero = done["views"][side], done["origin"][side], done["zero"][side]
+        us, got, _ = _unit_keys("\n".join(view))
+        for u, key in zip(us, got):
+            if key in keys or u["kind"] == ("front",):
+                continue
+            m0, m1 = u["map"]
+            gs = {o for o in origin[m0:m1] if o >= 0} | {g for k in range(m0, m1 + 1) for g in zero.get(k, ())}
+            lines = [-1 - o for o in origin[m0:m1] if o < 0]
+            first, last = done["ends"][side][m0][0], done["ends"][side][m1 - 1][1]
+            extent = (groups[origin[m0]]["lo"] if first is None else first,
+                      groups[origin[m1 - 1]]["hi"] if last is None else last, u["kind"][0])
+            if _inside_one(gs, extent, groups, hs, spans):
+                continue
+            bad.append((gs, lines))
+        held = collections.Counter(view)
+        for x, n in held.items():  # both sides putting a line in, each at its place, may hold it twice (I3)
+            if x.strip() and n > max(most[x], counts[0][x] + sum(max(t[x] - counts[0][x], 0) for t in counts[1:])):
+                bad.append(({origin[k] for k, y in enumerate(view) if y == x and origin[k] >= 0}, []))
+        for x, y in edited:  # an edited line and the line it was, both kept: content doubled
+            if held[x] and held[y] and held[x] + held[y] > max(t[x] + t[y] for t in counts):
+                bad.append(({origin[k] for k, z in enumerate(view) if z in (x, y) and origin[k] >= 0},
+                            [i for i, z in enumerate(a) if z == x]))
+        if done["conflicts"]:
+            continue
+        ca, cb, cc = counts
+        for x in set(held) | set(ca) | set(cb) | set(cc):  # with no conflict: each line's count made by both sides
+            if not x.strip():
+                continue
+            db, dc = cb[x] - ca[x], cc[x] - ca[x]
+            alike = min(abs(db), abs(dc)) if db * dc > 0 else 0
+            if held[x] not in {ca[x] + db + dc - (k if db > 0 else -k) for k in range(alike + 1)}:
+                bad.append(({origin[k] for k, z in enumerate(view) if z == x and origin[k] >= 0},
+                            [i for i, z in enumerate(a) if z == x]))
+    return bad
+
+
+def _inside_one(gs: set, extent: tuple, groups: list, hs: list, spans: list) -> bool:
+    """Whether a unit is the merge of changes of both sides, none a conflict, inside one unit of the base: a unit of
+    its kind whose stretch of the base the unit's lines span, start to end (`extent`), and the changes all stand in,
+    none put in before its first line apart from it: a code block or a paragraph whose lines each side changed
+    apart."""
+    if not gs or any(groups[g]["conflict"] for g in gs):
+        return False
+    if {hs[k][0] for g in gs for k in groups[g]["hs"]} - {0} != {1, 2}:
+        return False
+    lo, hi = min(groups[g]["lo"] for g in gs), max(groups[g]["hi"] for g in gs)
+    start, end = min(lo, extent[0]), max(hi, extent[1])
+    # lines put in at a unit's first line that end with a blank line stand before it, not in it: two code blocks
+    # both put in above a paragraph, merged as the lines of one unit, which lost the Doc's fences (the tenth repair)
+    return any(start <= s <= lo and hi <= e <= end and kind == extent[2] and
+               not any(groups[g]["lo"] == groups[g]["hi"] == s and hs[k][3] and not hs[k][3][-1].strip()
+                       for g in gs for k in groups[g]["hs"]) for s, e, kind in spans)
+
+
+def _widened(groups: list, hs: list, bad: list) -> list:
+    """The groups of changes with those that made the first wrong unit one conflict; where that is one group already
+    a conflict, or one side's alone, or none, the groups next to it too, so each turn the conflicts grow."""
+    gs, lines = set(bad[0][0]), bad[0][1]  # one a turn: the indexes hold for the groups as they were
+    if len(gs) == 1 and (groups[min(gs)]["conflict"] or len({hs[k][0] for k in groups[min(gs)]["hs"]} - {0}) < 2):
+        gs |= {x for x in (min(gs) - 1, min(gs) + 1) if 0 <= x < len(groups)}
+    elif not gs:
+        lo, hi = (min(lines), max(lines) + 1) if lines else (0, 0)
+        gs = {max([k for k, g in enumerate(groups) if g["hi"] <= lo] or [0]),
+              min([k for k, g in enumerate(groups) if g["lo"] >= hi] or [len(groups) - 1])}
+    joined = {"lo": min(groups[g]["lo"] for g in gs), "hi": max(groups[g]["hi"] for g in gs),
+              "hs": sorted(k for g in gs for k in groups[g]["hs"]), "conflict": True, "even": False}
+    return _closed([g for k, g in enumerate(groups) if k not in gs] + [joined])
+
+
+def _parted(view: list[str], ends: dict, texts: tuple) -> list[str]:
+    """The merged lines with a blank line put between two units the merge left with none (the fifth repair, item 3:
+    a list the Doc added, whose blank line before it went with the file's delete of the paragraph above it, stood
+    against the heading above), where the two lines met only in the merge: base lines between them deleted, so that
+    the first ends before the second starts in the base, no text holds the two side by side, and the blank line
+    changes no unit at the level of `held`. Two items or two rows are never parted."""
+    pairs = {p for t in texts for p in zip(t, t[1:])}
+    us, keys, _ = _unit_keys("\n".join(view))
+    out, added = list(view), 0
+    for u, v in zip(us, us[1:]):
+        k = v["map"][0]
+        if k != u["map"][1] or {u["kind"][0], v["kind"][0]} in ({"item"}, {"row"}) or not k or \
+                (view[k - 1], view[k]) in pairs:
+            continue
+        e, s = ends[1][k - 1][1], ends[1][k][0]
+        if e is None or s is None or e >= s:
+            continue
+        trial = out[:k + added] + [""] + out[k + added:]
+        if _unit_keys("\n".join(trial))[1] == keys:
+            out, added = trial, added + 1
+    return out
+
+
+def _unit_keys(text: str) -> tuple[list, list, list]:
+    """A text's units; each at the level of `held`, its reading and what the Doc holds beyond it; and the lines
+    holding words of each."""
+    us = units(text)[0]
+    return us, list(zip([reading(u) for u in us], held(us))), [{x.strip() for x in u["src"] if x.strip()} for u in us]
+
+
+def _in_order(R: list, S: list) -> dict:
+    """{index in S: index in R}: the units of two texts paired by `pair`, a pair of near words moved to a unit of S
+    left between its neighbouring pairs whose words are nearer still, as `pair` takes the first near unit, so a
+    paragraph changed among near-equal ones is paired with its own (the seventh repair, item 2); then the units left
+    between two pairs paired in order, one for one, where both runs are as long and each two are of one kind: a
+    unit whose words all changed, which `pair` leaves alone, stands for the unit at its place (the sixth repair,
+    items 1 to 3). Last, a
+    unit left and one left of the other text, of one kind, that share a line with words and share none with any
+    other unit left: a code block of two lines with one changed, too far apart for `pair`."""
+    got = pair(R, S)[0]
+
+    def ratio(r: dict, s: dict) -> float:
+        return matcher(texts(r["tokens"]), texts(s["tokens"])).ratio()
+    order = sorted(got)
+    for n, j in enumerate(order):  # a near pair moved to a unit left between its neighbours that is nearer still
+        k = got[j]
+        if loose(R[k]) == loose(S[j]) or R[k].get("opaque"):
+            continue
+        lo, hi = (order[n - 1] if n else -1), (order[n + 1] if n + 1 < len(order) else len(S))
+        best = max(((ratio(R[k], S[i]), i) for i in range(lo + 1, hi) if i not in got and i != j and
+                    S[i]["kind"][0] == R[k]["kind"][0]), default=(0.0, j))
+        if best[0] > ratio(R[k], S[j]):
+            got[best[1]] = got.pop(j)
+            order[n] = best[1]
+    out, used = dict(got), set(got.values())
+    ends = [(-1, -1)] + sorted(got.items()) + [(len(S), len(R))]
+    for (s0, r0), (s1, r1) in zip(ends, ends[1:]):
+        if r0 < r1 and s1 - s0 == r1 - r0 > 1:
+            for d in range(1, s1 - s0):
+                if r0 + d not in used and S[s0 + d]["kind"][0] == R[r0 + d]["kind"][0]:
+                    out[s0 + d] = r0 + d
+
+    def lines(u: dict) -> set:
+        return {x.strip() for x in u.get("src") or [] if any(c.isalnum() for c in x)}
+    free = [k for k in range(len(R)) if k not in set(out.values())]
+    near = {j: [k for k in free if R[k]["kind"][0] == S[j]["kind"][0] and lines(R[k]) & lines(S[j])]
+            for j in range(len(S)) if j not in out}
+    for j, ks in near.items():
+        if len(ks) == 1 and sum(ks[0] in x for x in near.values()) == 1:
+            out[j] = ks[0]
+    return out
+
+
+def _both_added(before: list[str], y: list[str], z: list[str], after: list[str],
+                answer: str | None) -> tuple[list[str], int]:
+    """Lines the file (`y`) and the Doc (`z`) both added at one place, between the merged lines `before` and the
+    file's lines `after`: see `merge_b`."""
+    def read(lines: list[str]) -> list:
+        us = units("\n".join(before + lines + after))[0]
+        return list(zip([reading(u) for u in us], held(us)))
+
+    ry, rz = read(y), read(z)
+    if ry == rz:
+        return y, 0
+    k = 0
+    while k < min(len(ry), len(rz)) and ry[k] == rz[k]:
+        k += 1
+    m = 0
+    while m < min(len(ry), len(rz)) - k and ry[-1 - m] == rz[-1 - m]:
+        m += 1
+    want = ry[:len(ry) - m] + rz[k:len(rz) - m] + ry[len(ry) - m:]
+    p = next((i for i, (u, v) in enumerate(zip(y, z)) if u != v), min(len(y), len(z)))
+    s = next((i for i, (u, v) in enumerate(zip(reversed(y[p:]), reversed(z[p:]))) if u != v), min(len(y), len(z)) - p)
+    mid = z[p:len(z) - s]
+    while mid and not mid[0].strip():
+        mid = mid[1:]
+    while mid and not mid[-1].strip():
+        mid = mid[:-1]
+    cut = len(y)
+    while cut and not y[cut - 1].strip():
+        cut -= 1
+    for lines in (y[:cut] + [""] + mid + y[cut:], y[:cut] + mid + y[cut:], y + z[p:len(z) - s], y + z[p:]):
+        if read(lines) == want:
+            return lines, 0
+    # The Doc's units first, where only that order keeps each as its side gives it: an item the Doc added to the
+    # list above, where the file put a quote after the list (the fifth repair, item 1)
+    want = ry[:k] + rz[k:len(rz) - m] + ry[k:len(ry) - m] + ry[len(ry) - m:]
+    head, tail, mine, theirs = y[:p], y[len(y) - s:] if s else [], y[p:len(y) - s], z[p:len(z) - s]
+
+    def core(lines: list[str]) -> list[str]:
+        k, n = 0, len(lines)
+        while k < n and not lines[k].strip():
+            k += 1
+        while n > k and not lines[n - 1].strip():
+            n -= 1
+        return lines[k:n]
+    for lines in (head + theirs + mine + tail, head + theirs + [""] + mine + tail, z + y[p:],
+                  head + core(theirs) + [""] + core(mine) + tail, head + core(theirs) + core(mine) + tail):
+        if read(lines) == want:
+            return lines, 0
+    if answer:
+        return (y if answer == OURS else z), 1
+    return [f"<<<<<<< {OURS}", *y, "=======", *z, f">>>>>>> {THEIRS}"], 1
+
+
+def same_reading_kept(merged: str, conflicts: int) -> tuple[str, int]:
+    """R7's first addition (PD-005): a place both sides changed is no conflict when the two versions read the same,
+    unit for unit, kind, state, words and styles; the file's lines are kept there. So a file's change that meets its
+    own writing coming back, after a write another writer's edit kept from the state (R2) or after a crash between
+    the Doc's write and the state's, merges."""
+    if not conflicts:
+        return merged, conflicts
+    lines, out, k, left = merged.split("\n"), [], 0, conflicts
+    while k < len(lines):
+        if lines[k] != f"<<<<<<< {OURS}":
+            out.append(lines[k])
+            k += 1
+            continue
+        mid = next((j for j in range(k + 1, len(lines)) if lines[j] == "======="), None)
+        end = next((j for j in range(mid + 1, len(lines)) if lines[j].startswith(f">>>>>>> {THEIRS}")), None) \
+            if mid is not None else None
+        if end is None or any(x.startswith(("<<<<<<< ", ">>>>>>> ")) for x in lines[k + 1:mid] + lines[mid + 1:end]):
+            out.append(lines[k])
+            k += 1
+            continue
+        mine, theirs = "\n".join(lines[k + 1:mid]), "\n".join(lines[mid + 1:end])
+        if [reading(u) for u in units(mine)[0]] == [reading(u) for u in units(theirs)[0]]:
+            out += lines[k + 1:mid]
+            left -= 1
+        else:
+            out += lines[k:end + 1]
+        k = end + 1
+    return "\n".join(out), left
+
+
+def _stop_blocks(p: list[str], m: list[str]) -> list | None:
+    """The stop's blocks in its marked text `m`, the carried text `p` with each block put in: for each, where in `p`
+    its lines start and end, and the lines put in before and after them; None where `m` is not so. Read first by
+    the markers themselves, the file's side of each block `p`'s own lines there, then, as before, by a diff of the
+    two texts. The markers first (the sixth repair, item 4): a Doc's side that repeats the lines of the file's
+    side, a paragraph the Doc read into a table above it, misled the diff, and the merge of the marked text it fell
+    back on wrote one conflict inside another, two `=======` lines in one block."""
+    blocks, i, k = [], 0, 0
+    while k < len(m):
+        if m[k] == f"<<<<<<< {OURS}":
+            start, k = i, k + 1
+            while k < len(m) and m[k] != "=======" and i < len(p) and m[k] == p[i]:
+                i, k = i + 1, k + 1
+            end = next((j for j in range(k, len(m)) if m[j].startswith(f">>>>>>> {THEIRS}")), None)
+            if k >= len(m) or m[k] != "=======" or end is None:
+                break
+            blocks.append((start, i, [f"<<<<<<< {OURS}"], m[k:end + 1]))
+            k = end + 1
+        elif i < len(p) and m[k] == p[i]:
+            i, k = i + 1, k + 1
+        else:
+            break
+    else:
+        if i == len(p):
+            return blocks
     ops = matcher(p, m).get_opcodes()
     if any(tag != "equal" and tag != "insert" for tag, *_ in ops):
-        return merge3(base, local, stop.marked)  # the marked text is not the carried one with blocks put in
-    # Each block: where in `partial` its lines start and end, and its lines before and after them
+        return None
     blocks, opened = [], None
     for tag, i1, i2, j1, j2 in ops:
         if tag != "insert":
@@ -6067,43 +7364,403 @@ def _with_stops(base: str, local: str, stop: Conflict) -> tuple[str, int]:
     rebuilt = list(p)
     for a, b, head, tail in reversed(blocks):
         rebuilt[a:b] = head + rebuilt[a:b] + tail
-    if opened is not None or rebuilt != m:  # the blocks not found as the carry wrote them: as before, one merge
-        return merge3(base, local, stop.marked)
-    out = merged.split("\n")
-    moves = matcher(p, out).get_opcodes()
-
-    def at(i: int, start: bool) -> int:
-        for tag, i1, i2, j1, j2 in moves:
-            if (i1 <= i < i2) if start else (i1 < i <= i2):
-                return j1 + i - i1 if tag == "equal" else (j1 if start else j2)
-        return len(out) if start else 0
-
-    places = [(at(a, True), at(b, False) if b > a else at(a, True), head, tail) for a, b, head, tail in blocks]
-    if any(q1 > q2 or (k and q1 < places[k - 1][1]) for k, (q1, q2, _, _) in enumerate(places)):
-        return merge3(base, local, stop.marked)
-    for (q1, q2, head, tail), (a, b, _, _) in reversed(list(zip(places, blocks))):
-        out[q1:q2] = head + out[q1:q2] + _kept_apart(tail, head, p, a, b, out, q1, q2)
-    return "\n".join(out), conflicts
+    return None if opened is not None or rebuilt != m else blocks
 
 
-def _kept_apart(tail: list[str], head: list[str], p: list[str], a: int, b: int, out: list[str], q1: int,
-                q2: int) -> list[str]:
-    """A stop's Doc side, `tail`'s lines between `=======` and `>>>>>>>`, with the blank line that parted the
-    stretch from its neighbour in the carried text `p` (lines a to b) put back at its end where the merge's text
-    `out` (lines q1 to q2) no longer has one there, as where the file deleted the stretch with a blank line beside
-    it: so the Doc's side kept reads as the Doc's text, never joined to the line next to it, whichever side is
-    empty. The file's side is the merge's own lines and is right as it stands."""
-    end = next(k for k, x in enumerate(tail) if x.startswith(f">>>>>>> {THEIRS}"))
-    doc, pre, post = tail[1:end], head[:head.index(f"<<<<<<< {OURS}")], tail[end + 1:]
-    if not any(x.strip() for x in doc):
-        return tail
-    above = pre[-1] if pre else out[q1 - 1] if q1 > 0 else None
-    below = post[0] if post else out[q2] if q2 < len(out) else None
-    if a > 0 and p[a - 1] == "" and above and doc[0]:
-        doc = [""] + doc
-    if b < len(p) and p[b] == "" and below and doc[-1]:
-        doc = doc + [""]
-    return tail[:1] + doc + tail[end:]
+def _moved_out(a: list[str], b: list[str], p: list[str], blocks: list, strict: bool = False) -> bool:
+    """Whether a move of the file's (`_moves`), a line it deleted at one place and put in at another, the same or
+    `_near` it, has one place inside a stop's stretch, or its blank lines around, which the block may take in, and
+    one outside: `blocks` as `_stop_blocks` gives them, their places in the carried text `p`, whose stretch the carry
+    left as the base holds it. `strict`, for blocks `_wider` took wider, which `_placed` puts no line beside them
+    in: the stretch alone, and a line put in at its edge outside it (the nineteenth repair)."""
+    hs = _changes(a, b, p)
+    moves = _moves(a, hs)[1]
+    if not moves:
+        return False
+    ops = matcher(p, a).get_opcodes()
+
+    def base_at(i: int) -> int:
+        for tag, i1, i2, j1, j2 in ops:
+            if i1 <= i < i2 or i == i2 == len(p):
+                return j1 + i - i1 if tag == "equal" else j1
+        return len(a)
+    for s, e, _, _ in blocks:
+        lo, hi = base_at(s), base_at(e - 1) + 1 if e > s else base_at(s)
+        while not strict and lo and not a[lo - 1].strip():
+            lo -= 1
+        while not strict and hi < len(a) and not a[hi].strip():
+            hi += 1
+        for _, _, ks, *_ in moves:
+            inside = {hs[k][1] < hi and lo < hs[k][2] or hs[k][1] == hs[k][2] and
+                      (lo < hs[k][1] < hi if strict else lo <= hs[k][1] <= hi) for k in ks}
+            if len(inside) > 1:
+                return True
+    return False
+
+
+STOP_GROWS = 3  # the times S3 widens a stop's blocks by one unit on each side (`_with_stops`) before its last resort
+
+
+def _with_stops(base: str, local: str, stop: Conflict, theirs: str) -> tuple[str, int, str]:
+    """How a carry's stop is written to the file (the nineteenth repair), the file changed or not: the file's change
+    merged with the stretches carried (`stop.partial`) by `merge_b`, then each stopped stretch's block put back
+    around the lines the merge left there, the file's own lines now, and the Doc's side as the carry wrote it, so a
+    file change inside a stopped stretch stands above its `=======`, never as a conflict inside a conflict. The
+    text is then held to S1 and S2 (`_write_fault`) as `_apart` writes it, before anything is written: taking the
+    file's side of every block gives the file's side of that merge; no unit, a table's rows one, stands in two
+    places, and no line reads as a kind no text gives it. S3: where it fails, each block is taken to the whole units
+    of the carried text it starts or ends in, then one more unit on each side, up to `STOP_GROWS` times, blocks that
+    meet made one; last, one conflict of the file's whole text against the Doc's (`_last_resort`). As (the text,
+    its conflicts, the Doc's text in the file's lines for `pending`)."""
+    doc = doc_answered(stop.marked)
+    if not _atomic_changed(base, local, doc) <= _atomic_changed(base, local, stop.partial):
+        # a table of the atomic rule that the Doc changed in a stopped stretch, which the merge with the carried
+        # stretches alone leaves as the file holds it: one conflict, the file against the Doc's side (the eighteenth
+        # repair: the Doc deleted a row in a stretch the carry stopped, and the table stood outside the markers)
+        return _last_resort(base, local, doc, theirs)
+    merged = merge_b(base, local, stop.partial)[0]
+    p, m = stop.partial.split("\n"), stop.marked.split("\n")
+    blocks = _stop_blocks(p, m)
+    if blocks is None or _moved_out(base.split("\n"), local.split("\n"), p, blocks):
+        # the blocks not found as the carry wrote them; or a line the file moved out of a stopped stretch or into
+        # one, edited or not, which the merge with the carry's stretch unchanged makes apart from the block (the
+        # ninth repair): one conflict, the file against the Doc's side
+        return _last_resort(base, local, doc, theirs)
+    line = next((x for x in (*local.split("\n"), *doc.split("\n")) if x == f"<<<<<<< {OURS}" or
+                 x.startswith(f">>>>>>> {THEIRS}")), None)
+    if line is not None:  # a side's own line read as a marker line by the readers of the marked file (I5)
+        raise Unmarkable(line)
+    want, a, b = file_answered(merged), base.split("\n"), local.split("\n")
+    for grow in range(STOP_GROWS + 1):
+        wide = _wider(p, blocks, grow, theirs) if grow or _torn(p, blocks) else blocks
+        if grow and _moved_out(a, b, p, wide, True):  # taken wider, a block takes in one end of a file's move
+            continue
+        text = _placed(merged, p, wide)
+        if text is not None and _sides_kept(base, local, doc, text):
+            text = _apart(_flat(text))
+            if _write_fault(text, want, base, local, theirs, doc) is None:
+                return text, text.split("\n").count(f"<<<<<<< {OURS}"), doc
+    return _last_resort(base, local, doc, theirs)
+
+
+def _last_resort(base: str, local: str, doc: str, theirs: str) -> tuple[str, int, str]:
+    """S3's last resort (the nineteenth repair): one conflict, the file's whole text against the Doc's in the file's
+    lines (`_whole_conflict`), or, where that Doc's side fails S2 (`_write_fault`), as the carry wrote a unit of it,
+    against the Doc's own text. As `_with_stops` gives it."""
+    for other in (doc, theirs):
+        text = _apart(_whole_conflict(local, other)[0])
+        # against the Doc's own text it is written though S2 fails (a unit both sides' texts cut at a blank line,
+        # a code block's): S1 holds there, each side's view that side's text whole, `local` and `theirs`
+        if _write_fault(text, local, base, local, theirs, other) is None or other is theirs:
+            return text, text.split("\n").count(f"<<<<<<< {OURS}"), other
+    raise AssertionError("unreachable")
+
+
+def _torn(p: list[str], blocks: list) -> bool:
+    """Whether a stop's block, in the carried text `p`, starts or ends inside a unit of it, a table's rows one and a
+    tight list's items one."""
+    return any(s < x < e for s, e, _ in _unit_spans(p, True) for a, b, _, _ in blocks for x in (a, b))
+
+
+def _wider(p: list[str], blocks: list, grow: int, theirs: str) -> list:
+    """A stop's blocks (`_stop_blocks`) in the carried text `p`, each taken to the edges of the units of `p` it
+    starts or ends inside, a table's rows one and a tight list's items one (S2: a stop inside a table or a list
+    covers all of it), then `grow` units more on each side; blocks that then meet are one.
+    A block so taken holds, below its `=======`, the Doc's lines of its whole stretch: the carried lines it took in
+    and the Doc's side of each block inside it, with the blank lines the carry wrote around them, but for one
+    between two table lines that the Doc's text `theirs` holds side by side, a delimiter row as any other, and with
+    one put between a table line and a line with words of no table that it does not hold so (the carry writes a
+    stopped stretch's units apart, so a row it stopped stood apart from the header it took in, and a paragraph
+    after a block glued to the row above the block)."""
+    def key(x: str) -> str:
+        return "|-|" if _DELIM_ROW.match(x.strip()) else x
+    t = [key(x) for x in theirs.split("\n")]
+    side_by_side = set(zip(t, t[1:]))
+    spans = [(s, e) for s, e, _ in _unit_spans(p, True)]
+    out: list = []
+    for a, b, head, tail in blocks:
+        lo, hi = a, b
+        for s, e in spans:
+            lo, hi = s if s < lo < e else lo, e if s < hi < e else hi
+        for _ in range(grow):
+            lo = max([s for s, e in spans if e <= lo and any(x.strip() for x in p[s:e])] or [0])
+            hi = min([e for s, e in spans if s >= hi and any(x.strip() for x in p[s:e])] or [len(p)])
+        if out and lo < out[-1][1]:
+            out[-1][1], out[-1][2] = max(hi, out[-1][1]), out[-1][2] + [(a, b, head, tail)]
+        else:
+            out.append([lo, hi, [(a, b, head, tail)]])
+    wide = []
+    for lo, hi, inner in out:
+        if len(inner) == 1 and inner[0][:2] == (lo, hi):
+            wide.append(inner[0])
+            continue
+        doc, q, closer = [], lo, None
+        for a, b, head, tail in inner:
+            end = next(k for k, x in enumerate(tail) if x.startswith(f">>>>>>> {THEIRS}"))
+            doc += p[q:a] + head[:head.index(f"<<<<<<< {OURS}")] + tail[1:end] + tail[end + 1:]
+            closer, q = closer or tail[end], b
+        doc += p[q:hi]
+        doc = [x for k, x in enumerate(doc) if x or not 0 < k < len(doc) - 1 or not (
+            doc[k - 1].lstrip().startswith("|") and (key(doc[k - 1]), key(doc[k + 1])) in side_by_side)]
+        doc = [y for k, x in enumerate(doc) for y in ([""] if k and x.strip() and doc[k - 1].strip() and (
+            x.lstrip().startswith("|") != doc[k - 1].lstrip().startswith("|")) and
+            (key(doc[k - 1]), key(x)) not in side_by_side else []) + [x]]
+        wide.append((lo, hi, [f"<<<<<<< {OURS}"], ["=======", *doc, closer]))
+    return wide
+
+
+def _placed(merged: str, p: list[str], blocks: list) -> str | None:
+    """The merge's text with each stop's block (`_stop_blocks`, `_wider`) put in, built on the merge's two views:
+    each block's stretch of the carried text `p`, joined with every conflict of the merge whose Doc's lines stand in
+    it, is one block whose file's side is the merge's file's view of that stretch, widened to the units of that view
+    it starts or ends inside, a table's rows one and a tight list's items one, and whose Doc's side is the Doc's lines
+    of the stretch, the carried lines with each stop's Doc's side in place. So taking the file's side of every block
+    gives the merge's file's view, line for line (S1), and no block stands inside another or inside one of the
+    merge's. None where the blocks' lines would not stand apart in the file's view."""
+    F, at_f, D, conf = [], [], [], []  # the two views, where each file's line comes from; each conflict
+    side = 0
+    for x in merged.split("\n"):
+        if x == f"<<<<<<< {OURS}":
+            side = 1
+            conf.append([[], [], None, len(F), len(D)])  # its sides, its closer, its places in the two views
+        elif side == 1 and x == "=======":
+            side = 2
+        elif side and x.startswith(f">>>>>>> {THEIRS}"):
+            side, conf[-1][2] = 0, x
+        elif side == 0:
+            F.append(x), at_f.append(("o", len(D))), D.append(x)
+        elif side == 1:
+            conf[-1][0].append(x), F.append(x), at_f.append(("c", len(conf) - 1))
+        else:
+            conf[-1][1].append(x), D.append(x)
+    image: list = [None] * len(D)  # each line of the Doc's view: its line in `p`
+    for tag, i1, i2, j1, j2 in matcher(p, D).get_opcodes():
+        if tag == "equal":
+            image[j1:j2] = range(i1, i2)
+
+    def gap(d0: int, d1: int) -> tuple[int, int]:  # the stretch of `p` the Doc's view's lines d0 to d1 stand in
+        lo = max([image[j] + 1 for j in range(d0) if image[j] is not None] or [0])
+        hi = min([image[j] for j in range(d1, len(D)) if image[j] is not None] or [len(p)])
+        return lo, max(lo, hi)
+    spans = [gap(c[4], c[4] + len(c[1])) for c in conf]
+
+    def p_of(k: int) -> tuple[int, int]:  # the stretch of `p` a line of the file's view stands for: its own line,
+        # or, a line the file changed or put in, or one of a conflict's, the stretch between its neighbours' lines
+        kind, n = at_f[k]
+        return spans[n] if kind == "c" else gap(n, n + 1) if image[n] is None else (image[n], image[n] + 1)
+
+    def meet(s0: int, e0: int, s1: int, e1: int) -> bool:
+        return s0 < e1 and s1 < e0 or s0 == e0 and s1 < s0 < e1 or s1 == e1 and s0 < s1 < e0 or s0 == e0 == s1 == e1
+
+    units_f = _unit_spans(F, True)
+
+    def whole(f1: int, f2: int) -> tuple[int, int]:  # f1 to f2 widened to the file's view's units they cut
+        for s, e, _ in units_f:
+            f1, f2 = s if s < f1 < e else f1, e if s < f2 < e else f2
+        return f1, f2
+
+    def lines_of(r: list) -> list[int]:  # a line the file put in where a block of nothing stands is beside it
+        return [k for k in range(len(F)) if meet(r[0], r[1], *p_of(k)) and not r[0] == r[1] == p_of(k)[0] == p_of(k)[1]]
+    regions = [[a, b, [n]] for n, (a, b, _, _) in enumerate(blocks)]
+    for _ in range(len(F) + len(p) + 2):
+        regions.sort(key=lambda r: (r[0], r[1]))
+        joined: list = []
+        for r in regions:
+            if joined and meet(joined[-1][0], joined[-1][1], r[0], r[1]):
+                joined[-1] = [min(joined[-1][0], r[0]), max(joined[-1][1], r[1]), joined[-1][2] + r[2]]
+            else:
+                joined.append(r)
+        regions, grew = joined, False
+        for r in regions:  # a conflict of the merge that meets the stretch is in it by its lines (`p_of`)
+            if ks := lines_of(r):
+                f1, f2 = whole(min(ks), max(ks) + 1)
+                for q in map(p_of, range(f1, f2)):
+                    if q[0] < r[0] or q[1] > r[1]:
+                        r[0], r[1], grew = min(r[0], q[0]), max(r[1], q[1]), True
+        if not grew:
+            break
+    else:
+        return None
+    places = []
+    for r in regions:
+        taken = {n for n, (s, e) in enumerate(spans) if meet(r[0], r[1], s, e)}
+        ks = lines_of(r) + [conf[n][3] for n in taken if not conf[n][0]]
+        f1, f2 = whole(min(ks), max(ks) + 1) if lines_of(r) else (min(ks), min(ks)) if ks else \
+            (next((k for k in range(len(F)) if (q := p_of(k))[0] >= r[1] and q[1] > r[0]), len(F)),) * 2
+        places.append((f1, f2, r, taken))
+    places.sort(key=lambda x: x[:2])
+    if any(f1 < places[n - 1][1] for n, (f1, _, _, _) in enumerate(places) if n):
+        return None
+    taken = set().union(*(x[3] for x in places))
+    out, k = [], 0
+
+    def plain(j0: int, j1: int) -> None:  # the file's view's lines j0 to j1 outside every block, as the merge has them
+        for j in range(j0, j1 + 1):
+            for n, c in enumerate(conf):
+                if n not in taken and not c[0] and c[3] == j:
+                    taken.add(n)
+                    out.extend([f"<<<<<<< {OURS}", "=======", *c[1], c[2]])
+            if j < j1:
+                kind, n = at_f[j]
+                if kind == "o":
+                    out.append(F[j])
+                elif n not in taken and (not j or at_f[j - 1] != ("c", n)):
+                    out.extend([f"<<<<<<< {OURS}", *conf[n][0], "=======", *conf[n][1], conf[n][2]])
+    for f1, f2, (lo, hi, inner), _ in places:
+        plain(k, f1)
+        doc, q, closer = [], lo, None
+        for a, b, head, tail in (blocks[n] for n in sorted(inner)):
+            end = next(n for n, x in enumerate(tail) if x.startswith(f">>>>>>> {THEIRS}"))
+            doc += p[q:a] + head[:head.index(f"<<<<<<< {OURS}")] + tail[1:end] + tail[end + 1:]
+            closer, q = closer or tail[end], b
+        out += [f"<<<<<<< {OURS}", *F[f1:f2], "=======", *doc, *p[q:hi], closer]
+        k = f2
+    plain(k, len(F))
+    return "\n".join(out)
+
+
+def _unit_spans(lines: list[str], lists: bool = False) -> list[tuple[int, int, str]]:
+    """A text's units by its reading, each (its first line, past its last, its kind), a table's rows one, and with
+    `lists` the items of one list with no blank line between them one too."""
+    spans: list = []
+    for u in units("\n".join(lines))[0]:
+        s, e = u["map"]
+        if spans and spans[-1][1] == s and spans[-1][2] == u["kind"][0] and (u["kind"][0] == "row" or
+                                                                         lists and u["kind"][0] == "item"):
+            spans[-1] = (spans[-1][0], e, u["kind"][0])
+        else:
+            spans.append((s, e, u["kind"][0]))
+    return spans
+
+
+def _write_fault(text: str, want: str, base: str, local: str, theirs: str, doc: str) -> str | None:
+    """What of S1 and S2 a text with conflict markers, as `sync` or `pull` writes it, breaks (the nineteenth repair),
+    read from the texts alone, never from the matching that built its blocks; None where it holds. S1, the file kept
+    whole: the file's view, every block answered with its file's side, holds the lines with words of `want` in its
+    order and no other: the file's text with the Doc's changes merged where no conflict is; and no line with words
+    stands in a side's view more often than that side's text holds it with the other side's change of that count
+    made, the Doc's text `doc` in the file's lines (I2's bound). S2, whole units: in each
+    side's view no unit, a table's rows one, stands partly in a block and partly outside it or in another, and no
+    unit of that side's own text (the file's `local`, the Doc's export `theirs`) whose lines with words the view
+    holds once stands so; and no line with words reads as a kind of unit that no text, `base`, `local` or `theirs`,
+    gives it where one holds it, nor, a line of no text that opens with no `|`, as a row: a row glued under an item,
+    a row apart from its table, a paragraph glued under a table."""
+    if _badly_marked(text) is not None:
+        return "S2: markers that do not read back"
+    views: dict = {1: ([], []), 2: ([], [])}
+    side, n = 0, 0
+    for x in text.split("\n"):
+        if x == f"<<<<<<< {OURS}":
+            side, n = 1, n + 1
+        elif side == 1 and x == "=======":
+            side = 2
+        elif side and x.startswith(f">>>>>>> {THEIRS}"):
+            side = 0
+        else:
+            for s in (1, 2):
+                if side in (0, s):
+                    views[s][0].append(x)
+                    views[s][1].append(n if side else 0)
+    if [x for x in views[1][0] if x.strip()] != [x for x in want.split("\n") if x.strip()]:
+        return "S1: the file's side of every block is not the file's text merged"
+    a, b, c = (collections.Counter(t.split("\n")) for t in (base, local, doc))
+    for s, own, other in ((1, b, c), (2, c, b)):
+        x = next((x for x, n in collections.Counter(views[s][0]).items() if x.strip() and
+                  n > max(own[x], own[x] + other[x] - a[x])), None)
+        if x is not None:
+            return f"S1: {x!r} more often in side {s}'s view than its text holds it"
+    known: dict = collections.defaultdict(set)
+    spans = {t: _unit_spans(t.split("\n")) for t in (base, local, theirs)}  # each text read once
+    for t in (base, local, theirs):
+        lines = t.split("\n")
+        for s, e, kind in spans[t]:
+            for k in range(s, e):
+                known[lines[k]].add(kind)
+    for s, own in ((1, local), (2, theirs)):
+        lines, place = views[s]
+        for s0, e0, kind in _unit_spans(lines):
+            if len(set(place[s0:e0])) > 1:
+                return f"S2: a unit of side {s}'s view stands in two places: {lines[s0]!r}"
+            bad = next((x for x in lines[s0:e0] if x.strip() and kind not in known.get(x, ()) and
+                        (x in known or kind == "row" and not x.lstrip().startswith("|"))), None)
+            if bad is not None:
+                return f"S2: {bad!r} reads as a {kind} in side {s}'s view, as no text reads it"
+        mine, held = own.split("\n"), collections.Counter(lines)
+        once = {x for x, k in collections.Counter(mine).items() if k == 1 and held[x] == 1 and x.strip()}
+        where = {x: place[k] for k, x in enumerate(lines) if x in once}
+        for s0, e0, _ in spans[own]:
+            if len({where[x] for x in mine[s0:e0] if x in once}) > 1:
+                return f"S2: a unit of side {s}'s own text stands in two places: {mine[s0]!r}"
+    return None
+
+
+def _sides_kept(base: str, mine: str, theirs: str, merged: str) -> bool:
+    """I2 for a text the stop's blocks were put in after the merge (`_with_stops`), whose Doc's side is the Doc's
+    text of the stop's marked text: each side's view of `merged`, its conflicts answered by that side, is that side's
+    text with some of the other side's changes made, none touching one of its own, counted line for line
+    (`_with_some`): the carry's block is placed by its own lines, not by the merge's changes."""
+    a, b, c = base.split("\n"), mine.split("\n"), theirs.split("\n")
+    hs = _changes(a, b, c)
+    return all(_with_some(a, hs, side, view.split("\n"))
+               for side, view in ((1, file_answered(merged)), (2, doc_answered(merged))))
+
+
+def _with_some(a: list[str], hs: list, side: int, view: list[str]) -> bool:
+    """Whether `view` holds, line for line with words, the lines of the base `a` with every change of `side`
+    (`_changes`) made and some of the other side's that share no base line with one of its own, the two changes of
+    a move of the other side's (`_moves`) made both or neither; lines both put in at one place may stand in either
+    order, as may a change and its copy one line on (`_slides`), so the lines are counted, not placed: a side taken
+    whole never doubles, drops or misreports a line."""
+    def count(lines) -> collections.Counter:
+        return collections.Counter(x for x in lines if x.strip())
+    want = count(view)
+    want.subtract(count(a))
+    one = {}  # a move of the other side's, its two changes, is one option (the ninth repair)
+    for m in _moves(a, hs)[3 - side]:
+        if hs[m[4]][0] == hs[m[5]][0] == 3 - side:
+            one[m[5]] = one.get(m[4], m[4])
+    options: dict = {}
+    for n, h in enumerate(hs):
+        if h[0] in (0, side):
+            want.subtract(count(h[3]))
+            want.update(count(a[h[1]:h[2]]))
+            continue
+        delta = options.setdefault(one.get(n, n), collections.Counter())
+        if delta is not None and any(_meet(h[1:4], k[1:4]) and not h[1] == h[2] == k[1] == k[2] for k in hs
+                                     if k[0] == side):
+            options[one.get(n, n)] = None  # touching one of its own: never made, either half
+            continue
+        if delta is not None:
+            delta.update(count(h[3]))
+            delta.subtract(count(a[h[1]:h[2]]))
+    options = [{x: n for x, n in o.items() if n} for o in options.values() if o is not None]
+    need = {x: n for x, n in want.items() if n}
+    options = [o for o in options if o]
+    if len(options) > 12:  # too many to try each subset: those that bear on a line still wanted, all
+        options = [o for o in options if set(o) & set(need)]
+        total = collections.Counter()
+        for o in options:
+            total.update(o)
+        return {x: n for x, n in total.items() if n} == need
+    for k in range(1 << len(options)):
+        total = collections.Counter()
+        for n, o in enumerate(options):
+            if k >> n & 1:
+                total.update(o)
+        if {x: n for x, n in total.items() if n} == need:
+            return True
+    return False
+
+
+def _whole_conflict(mine: str, theirs: str) -> tuple[str, int]:
+    """One conflict, the file's text against the Doc's, but for the lines both open and end with, cut at a blank
+    line so that no unit is torn: each side kept is that side's text whole."""
+    end = "\n" if mine.endswith("\n") else ""
+    y, z = mine.removesuffix("\n").split("\n"), theirs.removesuffix("\n").split("\n")
+    n = max([k for k in range(min(len(y), len(z)) + 1) if y[:k] == z[:k] and (k == 0 or y[k - 1] == "")])
+    m = max([k for k in range(min(len(y), len(z)) - n + 1) if (k == 0 or y[-k:] == z[-k:] and y[-k] == "")])
+    out = y[:n] + [f"<<<<<<< {OURS}", *y[n:len(y) - m], "=======", *z[n:len(z) - m], f">>>>>>> {THEIRS}"]
+    return "\n".join(out + y[len(y) - m:]) + end, 1
 
 
 def _flat(text: str) -> str:
@@ -6174,7 +7831,8 @@ def _apart(text: str) -> str:
     leaves two blank lines, or one at the file's start or end, which reads the same (`_spaced_alike`). But a block
     last in the text whose file's side is empty keeps the blank line above inside the Doc's side, since the file's
     side kept is a change the Doc then takes, and a blank line last would go with it; a third text there opens with
-    its own. Lines with no blank line between them, list items, stay as they are."""
+    its own. Lines with no blank line between them, list items, stay as they are, and so does a side's blank line
+    at an edge where the file's side kept runs on from its neighbour with none."""
     lines, out, k = text.split("\n"), [], 0
     while k < len(lines):
         j = next((x for x in range(k + 1, len(lines)) if lines[x] == "======="), None) \
@@ -6190,10 +7848,15 @@ def _apart(text: str) -> str:
         above = (bool(out) and out[-1] == "") or any(x and x[0] == "" for x in sides)
         below = (not last and lines[e + 1] == "") or any(x and x[-1] == "" for x in sides)
         above = above or (below and not any(x.strip() for x in sides[0] + sides[1]))  # nothing kept: part both
+        # never a blank line outside where the file's side kept runs on from its neighbour with none, two items of
+        # one list: the Doc's blank line stays in the Doc's side (the tenth repair, item 2)
+        mine = sides[0]
+        above = above and (not out or out[-1] == "" or mine[:1] == [""] or not mine and (last or lines[e + 1] == ""))
+        below = below and (last or lines[e + 1] == "" or mine[-1:] == [""] or not mine and (not out or out[-1] == ""))
         for x in sides:
-            while x and x[0] == "":
+            while above and x and x[0] == "":
                 del x[0]
-            while x and x[-1] == "":
+            while below and x and x[-1] == "":
                 x.pop()
         if last and above and not any(y.strip() for y in sides[0]):  # at the end, the file's side empty and kept
             while out and out[-1] == "":  # leaves no blank line last: the blank goes inside the Doc's side
@@ -6237,17 +7900,42 @@ def _moved_b(args, out: dict, md: Path, state: dict, text: str, verb: str) -> in
 
 
 def _whole_b(args, out: dict, md: Path, verb: str, cause: str) -> int:
-    """The one stop that is whole (PD-005, R5): the Doc's body emptied of words; nothing written."""
+    """The one stop that is whole (PD-005, R5): the Doc's body emptied of words; nothing written. Exit 3, refused,
+    as every `refused_*` is and `--help` says (the thirteenth repair: the twelfth made it exit 2, which `--help` and
+    docs/agents.md give to a conflict or markers an agent resolves)."""
     return _finish(args, out, EXIT_MOVED, "refused_doc_emptied", written=False, pushed=False, errors=[
-        f"{verb} refused: {cause}, since the last sync, which is not carried into {md} line by line; `md2gdoc pull "
-        f"--force {md}` writes the Doc's text into the file; nothing written"])
+        f"{verb} refused: {cause} since the last sync, and an emptied Doc is not merged line by line; `md2gdoc pull "
+        f"--force {md}` writes the Doc's text, empty, into the file, `md2gdoc sync --replace {md}` the file's into "
+        f"the Doc; nothing written"])
+
+
+def _unmarkable_b(args, out: dict, md: Path, state: dict, verb: str, line: str | None) -> int:
+    """A conflict the markers cannot be written around so that they read back as written (I5, `Unmarkable`): a line
+    of the file's or the Doc's own text would be read as a marker line, or, `line` None, the markers would not read
+    back as the merge's two sides for another cause, and no line is named. Exit 2, nothing written."""
+    why = (f"the line {line!r}, of the file's or the Doc's own text, would be read as a marker line; nothing written. "
+           f"Reword that line on one side and run it again" if line is not None else
+           "its markers would not read back as the two sides the merge made; nothing written. Run it again after "
+           "a change on one side")
+    return _finish(args, out, EXIT_CONFLICT, "conflict_unmarkable", written=False, pushed=False, errors=[
+        f"{verb} refused: both sides changed one place, and the conflict cannot be marked in {who(md, state)}: "
+        f"{why}, or take the Doc's side of each conflict with `md2gdoc pull --force {md}`"])
 
 
 def _conflict_b(args, out: dict, md: Path, state: dict, text: str, local: str, merged: str, answered: str,
                 theirs: str, base: str, steps: list, footer, conflicts: int, causes: list[str], verb: str) -> int:
     """A sync or pull of rules 2 that ends in a conflict: the file written with its markers, `pending` as PD-004 has
-    it, its `local` the Doc's text in the file's lines (`answered`), exit 2. An unattended run writes neither side."""
+    it, its `local` the Doc's text in the file's lines (`answered`), exit 2. An unattended run writes neither side.
+    Every text so written is held to S1 and S2 first (`_write_fault`, the nineteenth repair; a carry's stop, which
+    names its `causes`, by `_with_stops`, which wrote it), and one that fails is S3's last resort (`_last_resort`);
+    its places are the blocks it holds."""
+    want = file_answered(merged)  # S1's text: the merge's file's view, as `merge_b` made it, before it is laid out
     merged = _apart(_flat(merged))
+    if (line := _badly_marked(merged)) is not None:
+        return _unmarkable_b(args, out, md, state, verb, line)
+    if not causes and _write_fault(merged, want, base, local, theirs, answered) is not None:
+        merged, _, answered = _last_resort(base, local, answered, theirs)
+    conflicts = merged.split("\n").count(f"<<<<<<< {OURS}")
     held = split_footer(text, state["doc_id"])[0]
     changes = diff(held, merged, f"{md} (local)", f"{md} (merged, with markers)")
     why = f" ({'; '.join(dict.fromkeys(causes))})" if causes else ""
@@ -6276,7 +7964,8 @@ def _conflict_b(args, out: dict, md: Path, state: dict, text: str, local: str, m
 
 def sync_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
     """`sync` on a state of rules 2: each side against its own last text; the Doc's change carried into the file's
-    own lines; both changes merged; the file's change written to the Doc by `push_b`."""
+    own lines; both changes merged; the file's change written to the Doc by `push_b`, R6's writer, which raises Stale
+    where Google refuses its batch as planned on an older revision: `cmd_sync` then begins again (R1)."""
     doc_id = state["doc_id"]
     local, file_footer = split_footer(text, doc_id)
     if (waits := pending(state)) and _divider_left(local, waits):
@@ -6312,21 +8001,29 @@ def sync_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
     stop, carried = None, base
     if doc_changed:
         try:
-            carried = carry_checked(base, snapshot, theirs)[0]
+            carried = _carry_b(base, snapshot, theirs)
         except Conflict as c:
-            if c.marked is None:
+            c.marked = _tightened(c.marked, theirs)
+            if c.marked is None and not getattr(args, "replace", False):
                 return _whole_b(args, out, md, "sync", c.cause)
-            stop, carried = c, c.marked
+            if c.marked is None:  # R5: with --replace the file goes to the emptied Doc as it is
+                file_changed, doc_changed = True, False
+            else:
+                stop, carried = c, c.marked
     # The Doc's text in the file's lines: the carried text, and where a stretch stopped, the Doc's side of it
     answered = doc_answered(carried) if stop is not None else carried
-    if not file_changed:
-        merged, conflicts = carried, 0
-    elif not doc_changed:
-        merged, conflicts = local, 0
-    elif stop is not None:
-        merged, conflicts = _with_stops(base, local, stop)
-    else:
-        merged, conflicts = merge3(base, local, carried)
+    try:
+        if stop is not None:  # the file changed or not, each stop's block put back, held to S1 and S2 (the nineteenth
+            # repair)
+            merged, conflicts, answered = _with_stops(base, local, stop, theirs)
+        elif not file_changed:  # the carried text, but a table the atomic rule holds that the Doc changed
+            merged, conflicts = merge_b(base, local, carried)
+        elif not doc_changed:
+            merged, conflicts = local, 0
+        else:
+            merged, conflicts = same_reading_kept(*merge_b(base, local, carried))
+    except Unmarkable as e:
+        return _unmarkable_b(args, out, md, state, "sync", e.line)
     if (code := split_held(args, out, md, state, merged, "sync")) is not None:
         return code
     footer = footer_for(want, file_footer, doc_footer, md=md, link=state["link"],
@@ -6334,19 +8031,20 @@ def sync_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
     if conflicts or stop is not None:
         causes = [x[4] for x in stop.stops] if stop is not None else []
         return _conflict_b(args, out, md, state, text, local, merged, answered, theirs, base, steps, footer,
-                           conflicts + (stop.stretches[0] if stop is not None else 0), causes, "sync")
+                           conflicts, causes, "sync")
     if args.dry_run:
         diff_file = diff(with_footer(held, file_footer), with_footer(merged, footer), f"{md} (local)",
                          f"{md} (merged)")
         how, diff_doc = {}, ""
         if file_changed:
-            doc_now, doc_text = plan_push_b(state, export, carried, merged, footer)
-            if doc_text is not None:
-                diff_doc = diff(doc_now, doc_text, f"{md} (Doc)", f"{md} (merged)")
-                how = would_write(d, doc_id, doc_now, doc_text, doc)
-                if how.get("write") == "replace" and edits_only(args, state, md):
+            how = preview_b(args, state, export, doc, carried, merged, footer)
+            if how:
+                diff_doc = diff(with_footer(carried, doc_footer), with_footer(merged, footer), f"{md} (Doc)",
+                                f"{md} (merged)")
+                if how.get("write") == "replace" and how.pop("key") != "replace" and edits_only(args, state, md):
                     return _refused(args, out, md, "sync", how["why"], written=False, diff_file=diff_file,
                                     diff_doc=diff_doc)
+                how.pop("key", None)
         return _finish(args, out, EXIT_OK, "synced", written=False, pushed=False, diff_file=diff_file,
                        diff_doc=diff_doc, **how, lines=[diff_file or f"{md} would not change",
                                                      diff_doc or "the Doc would not change"])
@@ -6410,20 +8108,35 @@ def pull_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
     carried, whole = base, False
     if theirs != snapshot:
         try:
-            carried = carry_checked(base, snapshot, theirs)[0]
+            carried = _carry_b(base, snapshot, theirs)
         except Conflict as c:
+            c.marked = _tightened(c.marked, theirs)
             if c.marked is None and not args.force:
                 return _whole_b(args, out, md, "pull", c.cause)
             if c.marked is None:
                 carried, whole = theirs, True
             elif args.force:
                 carried = doc_answered(c.marked)  # the Doc's side of each stopped stretch
-            else:
+            else:  # each stop's block put back as `sync` puts it, held to S1 and S2 (the nineteenth repair)
+                try:
+                    marked, conflicts, answered = _with_stops(base, mine, c, theirs)
+                except Unmarkable as e:
+                    return _unmarkable_b(args, out, md, state, "pull", e.line)
                 footer = footer_for(want, file_footer, doc_footer, md=md, link=state["link"], fresh=True)
-                return _conflict_b(args, out, md, state, text, mine, c.marked, doc_answered(c.marked), theirs,
-                                   base, steps, footer, c.stretches[0], [x[4] for x in c.stops], "pull")
+                return _conflict_b(args, out, md, state, text, mine, marked, answered, theirs, base, steps, footer,
+                                   conflicts, [x[4] for x in c.stops], "pull")
+    if not args.force and not changed and _atomic_changed(base, mine, carried):
+        # the Doc changed a table the atomic rule holds (`_atomic`): the conflict sync gives (`merge_b`), never the
+        # table merged inside, a cell lost in silence (the thirteenth repair, the eighteenth)
+        try:
+            merged, conflicts = merge_b(base, mine, carried)
+        except Unmarkable as e:
+            return _unmarkable_b(args, out, md, state, "pull", e.line)
+        footer = footer_for(want, file_footer, doc_footer, md=md, link=state["link"], fresh=True)
+        return _conflict_b(args, out, md, state, text, mine, merged, carried, theirs, base, steps, footer,
+                           conflicts, [], "pull")
     # With --force, the file's own change merged with the Doc's, the Doc's side where both changed one place
-    new = merge3(base, mine, carried, THEIRS)[0] if args.force and changed and not whole else carried
+    new = merge_b(base, mine, carried, THEIRS)[0] if args.force and changed and not whole else carried
     if (code := split_held(args, out, md, state, new, "pull")) is not None:
         return code
     footer = footer_for(want, file_footer, doc_footer, md=md, link=state["link"], fresh=new != local)
@@ -6465,107 +8178,1873 @@ def push_cmd_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
     footer = footer_for(want, md=md, link=state["link"], fresh=True)
     if args.dry_run:
         changes = diff(state["local"], local, f"{md} (last sync)", f"{md} (local)")
-        doc_now, doc_text = plan_push_b(state, export, state["local"], local, footer)
-        how = would_write(d, doc_id, doc_now, doc_text, doc) if doc_text is not None else {}
-        if how.get("write") == "replace" and edits_only(args, state, md):
+        how = preview_b(args, state, export, doc, state["local"], local, footer)
+        if how.get("write") == "replace" and how.pop("key") != "replace" and edits_only(args, state, md):
             return _refused(args, out, md, "push", how["why"], diff=changes)
+        how.pop("key", None)
         return _finish(args, out, EXIT_OK, "pushed", pushed=False, diff=changes, **how, lines=[changes])
-    return push_b(args, out, md, state, d, export, doc, state["local"], local, footer, "pushed",
-                  f"nothing to push: the Doc already holds {who(md, state)}'s text; what changed is what a Doc "
-                  f"cannot hold, a fence's language or spelling")
+    try:
+        return push_b(args, out, md, state, d, export, doc, state["local"], local, footer, "pushed",
+                      f"nothing to push: the Doc already holds {who(md, state)}'s text; what changed is what a Doc "
+                      f"cannot hold, a fence's language or spelling")
+    except Stale:  # the Doc moved since the read: push refuses a changed Doc, which the read again would show
+        return _finish(args, out, EXIT_MOVED, "refused_doc_changed", pushed=False, errors=[
+            "push refused: the Doc changed while writing, and nothing of the push was written; pull or sync first"])
 
 
-def plan_push_b(state: dict, export: str, before: str, after: str, footer) -> tuple[str, str | None]:
-    """What release A's write path writes for a file's change from `before`, the file's body the Doc now shows, to
-    `after`: the Doc's export normalized with `after`'s fences, footer and all, and the text to write in its place,
-    or None where the change is none a Doc shows (release A's `doc_holds`) or the Doc shows it already."""
-    doc_now = normalize(export, after)
-    shown = split_footer(doc_now, state["doc_id"])[0]
-    old, new = normalize(before), normalize(after)
-    new_doc = replay(doc_view(old), doc_view(new), shown)
-    if new_doc == shown or doc_holds(doc_view(new)) == doc_holds(doc_view(old)):
-        return doc_now, None
-    return doc_now, with_footer(new_doc, footer)
+# ---- R6's writer (PD-005): a file's change written inside the Doc's elements, by requests a measurement shows, else
+# by the literal form, else by the whole replace. The writer reads the Doc's units twice: as its export reads them
+# (`units`), and as its `documents.get` holds them (`doc_units`), and pairs the two in order; it pairs the export's
+# units with the file's last text by the carry's own pairing (`pair`), and diffs the file's last text with the new
+# one by readings. Each change takes the first way R6's table gives for its row; a row with no measurement behind it
+# raises `Whole` with the hole's name, and the push becomes the announced whole replace. No request is sent that the
+# pilot or the record did not measure: every request kind sent is in WRITER_KINDS, and every batch's requests, each
+# read as its shape in the Doc (`request_shapes`), are of SHAPES, the shapes the record proves on the model of a Doc
+# (tests/test_docmodel.py). A change is never cut inside a character (`clusters`), and a change of what the Doc holds
+# beyond a unit's reading (`held`) is written, never passed over as no change.
+
+WRITER_KINDS = ("insertText", "deleteContentRange", "updateTextStyle", "updateParagraphStyle",
+                "createParagraphBullets", "deleteParagraphBullets")
+# Every whole replace, by its reason (PD-005, R6 "Every whole replace"): the one place they are listed. A reason
+# with `{}` names the change.
+WHOLE = {
+    "replace": "a run given --replace",
+    "take_over": "the take-over of a Doc release A wrote (PD-005, R9)",
+    "tick": "`tick: replace` writes a box's state by the whole replace",
+    "new_block": "a new or moved code block, rule or quote ({}): the literal form is not built",
+    "footnote": "a footnote ({}): no request of the writer writes one",
+    "image": "an image ({}): no request of the writer writes one",
+    "W2": "hole W2 of PD-005: {}",
+    "W3": "hole W3 of PD-005: {}",
+    "W4": "hole W4 of PD-005: {}",
+    "W5": "hole W5 of PD-005: {}",
+    "W8": "hole W8 of PD-005: {}",
+    "W11": "hole W11 of PD-005: {}",
+    "mapping": "the Doc's paragraphs do not read as its export's units ({})",
+    "unproven": "a change the writer is not proven for ({})",
+    "model": "a request no recorded case proves on the model of a Doc ({}), until a live run measures it",
+    "held": "a change the Doc holds beyond the words and no request writes ({})",
+}
+# A batch Google refuses for another reason than a stale revision is exit 3 naming its first request, the state as it
+# was (R6, "The batch"): the writer sends no image, the one refusal R6 answers by the whole replace.
+# The request shapes the writer sends (`request_shapes`): each proven by the record, where the model of a Doc
+# (tests/test_docmodel.py) gives at least one recorded request list holding it as Google did and none otherwise. A
+# batch holding another shape is the whole replace, announced (WHOLE["model"]); tests/test_docmodel.py holds this set
+# equal to what the record proves and writes it again with `python3 tests/test_docmodel.py shapes`.
+SHAPES = frozenset({
+    ('createParagraphBullets', 'BULLET_CHECKBOX', 'bullet', 'paras', 'empty', 'empty', ''),
+    ('createParagraphBullets', 'BULLET_CHECKBOX', 'bullet', 'text', 'empty', 'bullet', ''),
+    ('createParagraphBullets', 'BULLET_CHECKBOX', 'para', 'text', 'empty', 'box', ''),
+    ('createParagraphBullets', 'BULLET_CHECKBOX', 'para', 'text', 'empty', 'edge', ''),
+    ('createParagraphBullets', 'BULLET_DISC_CIRCLE_SQUARE', 'para', 'text', 'edge', 'empty', ''),
+    ('createParagraphBullets', 'BULLET_DISC_CIRCLE_SQUARE', 'para', 'text', 'edge', 'heading', ''),
+    ('createParagraphBullets', 'BULLET_DISC_CIRCLE_SQUARE', 'para', 'text', 'heading', 'empty', ''),
+    ('deleteContentRange', '', 'box', 'paras', 'edge', 'edge', 'plain'),
+    ('deleteContentRange', '', 'box', 'paras', 'edge', 'plain', 'plain'),
+    ('deleteContentRange', '', 'box', 'paras', 'edge', 'styled', 'link'),
+    ('deleteContentRange', '', 'box', 'paras', 'plain', 'edge', 'edge'),
+    ('deleteContentRange', '', 'box', 'paras', 'plain', 'plain', 'edge'),
+    ('deleteContentRange', '', 'box', 'part', 'edge', 'plain', 'plain'),
+    ('deleteContentRange', '', 'box', 'part', 'plain', 'plain', 'plain'),
+    ('deleteContentRange', '', 'box', 'text', 'edge', 'edge', 'plain'),
+    ('deleteContentRange', '', 'bullet', 'paras', 'edge', 'edge', 'plain'),
+    ('deleteContentRange', '', 'bullet', 'paras', 'edge', 'link', 'link'),
+    ('deleteContentRange', '', 'bullet', 'paras', 'edge', 'plain', 'plain'),
+    ('deleteContentRange', '', 'bullet', 'paras', 'plain', 'plain', 'edge'),
+    ('deleteContentRange', '', 'bullet', 'part', 'edge', 'plain', 'plain'),
+    ('deleteContentRange', '', 'bullet', 'part', 'link', 'link', 'link'),
+    ('deleteContentRange', '', 'bullet', 'part', 'plain', 'plain', 'plain'),
+    ('deleteContentRange', '', 'bullet', 'text', 'edge', 'edge', 'plain'),
+    ('deleteContentRange', '', 'cell', 'part', 'edge', 'plain', 'plain'),
+    ('deleteContentRange', '', 'cell', 'text', 'edge', 'edge', 'plain'),
+    ('deleteContentRange', '', 'code', 'paras', 'edge', 'edge', 'mark'),
+    ('deleteContentRange', '', 'code', 'paras', 'edge', 'edge', 'styled'),
+    ('deleteContentRange', '', 'code', 'paras', 'edge', 'plain', 'mark'),
+    ('deleteContentRange', '', 'code', 'paras', 'edge', 'styled', 'mark'),
+    ('deleteContentRange', '', 'code', 'paras', 'edge', 'styled', 'styled'),
+    ('deleteContentRange', '', 'code', 'paras', 'styled', 'edge', 'edge'),
+    ('deleteContentRange', '', 'code', 'paras', 'styled', 'styled', 'edge'),
+    ('deleteContentRange', '', 'code', 'part', 'edge', 'styled', 'styled'),
+    ('deleteContentRange', '', 'code', 'part', 'mark', 'styled', 'styled'),
+    ('deleteContentRange', '', 'code', 'part', 'styled', 'styled', 'styled'),
+    ('deleteContentRange', '', 'code', 'text', 'mark', 'edge', 'styled'),
+    ('deleteContentRange', '', 'empty', 'paras', 'edge', 'edge', 'mark'),
+    ('deleteContentRange', '', 'heading', 'paras', 'edge', 'edge', 'plain'),
+    ('deleteContentRange', '', 'heading', 'paras', 'edge', 'plain', 'link'),
+    ('deleteContentRange', '', 'heading', 'paras', 'edge', 'plain', 'plain'),
+    ('deleteContentRange', '', 'heading', 'paras', 'edge', 'plain', 'styled'),
+    ('deleteContentRange', '', 'heading', 'paras', 'plain', 'plain', 'edge'),
+    ('deleteContentRange', '', 'heading', 'part', 'edge', 'plain', 'plain'),
+    ('deleteContentRange', '', 'heading', 'part', 'edge', 'styled', 'styled'),
+    ('deleteContentRange', '', 'heading', 'part', 'plain', 'plain', 'plain'),
+    ('deleteContentRange', '', 'heading', 'text', 'edge', 'edge', 'plain'),
+    ('deleteContentRange', '', 'ordered', 'paras', 'edge', 'edge', 'plain'),
+    ('deleteContentRange', '', 'ordered', 'paras', 'edge', 'plain', 'plain'),
+    ('deleteContentRange', '', 'ordered', 'paras', 'plain', 'edge', 'edge'),
+    ('deleteContentRange', '', 'ordered', 'paras', 'plain', 'plain', 'edge'),
+    ('deleteContentRange', '', 'ordered', 'part', 'edge', 'plain', 'plain'),
+    ('deleteContentRange', '', 'para', 'paras', 'edge', 'edge', 'link'),
+    ('deleteContentRange', '', 'para', 'paras', 'edge', 'edge', 'mark'),
+    ('deleteContentRange', '', 'para', 'paras', 'edge', 'edge', 'plain'),
+    ('deleteContentRange', '', 'para', 'paras', 'edge', 'edge', 'styled'),
+    ('deleteContentRange', '', 'para', 'paras', 'edge', 'plain', 'plain'),
+    ('deleteContentRange', '', 'para', 'paras', 'plain', 'edge', 'edge'),
+    ('deleteContentRange', '', 'para', 'paras', 'plain', 'plain', 'edge'),
+    ('deleteContentRange', '', 'para', 'part', 'edge', 'plain', 'plain'),
+    ('deleteContentRange', '', 'para', 'part', 'edge', 'plain', 'styled'),
+    ('deleteContentRange', '', 'para', 'part', 'edge', 'styled', 'styled'),
+    ('deleteContentRange', '', 'para', 'part', 'link', 'link', 'link'),
+    ('deleteContentRange', '', 'para', 'part', 'plain', 'edge', 'link'),
+    ('deleteContentRange', '', 'para', 'part', 'plain', 'edge', 'plain'),
+    ('deleteContentRange', '', 'para', 'part', 'plain', 'link', 'link'),
+    ('deleteContentRange', '', 'para', 'part', 'plain', 'plain', 'mark'),
+    ('deleteContentRange', '', 'para', 'part', 'plain', 'plain', 'plain'),
+    ('deleteContentRange', '', 'para', 'part', 'plain', 'plain', 'styled'),
+    ('deleteContentRange', '', 'para', 'part', 'plain', 'styled', 'styled'),
+    ('deleteContentRange', '', 'para', 'part', 'styled', 'styled', 'plain'),
+    ('deleteContentRange', '', 'para', 'text', 'edge', 'edge', 'plain'),
+    ('deleteContentRange', '', 'quote', 'paras', 'edge', 'edge', 'mark'),
+    ('deleteContentRange', '', 'quote', 'paras', 'edge', 'edge', 'plain'),
+    ('deleteContentRange', '', 'quote', 'paras', 'plain', 'edge', 'edge'),
+    ('deleteContentRange', '', 'quote', 'part', 'edge', 'plain', 'plain'),
+    ('deleteContentRange', '', 'quote', 'part', 'plain', 'plain', 'plain'),
+    ('deleteParagraphBullets', '', 'box', 'part', 'empty', 'box', ''),
+    ('deleteParagraphBullets', '', 'box', 'part', 'empty', 'empty', ''),
+    ('deleteParagraphBullets', '', 'box', 'text', 'empty', 'box', ''),
+    ('deleteParagraphBullets', '', 'bullet', 'part', 'empty', 'bullet', ''),
+    ('deleteParagraphBullets', '', 'bullet', 'text', 'bullet', 'empty', ''),
+    ('deleteParagraphBullets', '', 'ordered', 'part', 'empty', 'empty', ''),
+    ('deleteParagraphBullets', '', 'ordered', 'part', 'empty', 'ordered', ''),
+    ('insertText', '\n', 'box', 'inside', 'plain', 'plain', ''),
+    ('insertText', '\n', 'bullet', 'inside', 'plain', 'plain', ''),
+    ('insertText', '\n', 'cell', 'inside', 'plain', 'plain', ''),
+    ('insertText', '\n', 'code', 'inside', 'styled', 'styled', ''),
+    ('insertText', '\n', 'heading', 'inside', 'plain', 'plain', ''),
+    ('insertText', '\n', 'ordered', 'inside', 'plain', 'plain', ''),
+    ('insertText', '\n', 'para', 'inside', 'link', 'link', ''),
+    ('insertText', '\n', 'para', 'inside', 'plain', 'plain', ''),
+    ('insertText', '\n', 'para', 'inside', 'styled', 'styled', ''),
+    ('insertText', '\n', 'quote', 'inside', 'plain', 'plain', ''),
+    ('insertText', '\n\nw', 'bullet', 'end', 'plain', 'edge', ''),
+    ('insertText', '\n\nw', 'code', 'end', 'styled', 'edge', ''),
+    ('insertText', '\n\nw', 'heading', 'end', 'plain', 'edge', ''),
+    ('insertText', '\n\nw', 'para', 'end', 'plain', 'edge', ''),
+    ('insertText', '\nw', 'box', 'end', 'plain', 'edge', ''),
+    ('insertText', '\nw', 'bullet', 'end', 'link', 'edge', ''),
+    ('insertText', '\nw', 'bullet', 'end', 'plain', 'edge', ''),
+    ('insertText', '\nw', 'cell', 'end', 'plain', 'edge', ''),
+    ('insertText', '\nw', 'code', 'end', 'styled', 'edge', ''),
+    ('insertText', '\nw', 'code', 'start', 'mark', 'edge', ''),
+    ('insertText', '\nw', 'empty', 'start', 'edge', 'edge', ''),
+    ('insertText', '\nw', 'heading', 'end', 'plain', 'edge', ''),
+    ('insertText', '\nw', 'heading', 'end', 'styled', 'edge', ''),
+    ('insertText', '\nw', 'ordered', 'end', 'plain', 'edge', ''),
+    ('insertText', '\nw', 'para', 'end', 'plain', 'edge', ''),
+    ('insertText', '\nw', 'para', 'end', 'styled', 'edge', ''),
+    ('insertText', '\nw', 'para', 'inside', 'plain', 'plain', ''),
+    ('insertText', '\nw', 'para', 'inside', 'styled', 'plain', ''),
+    ('insertText', '\nw', 'quote', 'end', 'plain', 'edge', ''),
+    ('insertText', '\nw+', 'para', 'end', 'plain', 'edge', ''),
+    ('insertText', 'w line break', 'box', 'inside', 'plain', 'plain', ''),
+    ('insertText', 'w line break', 'bullet', 'inside', 'plain', 'plain', ''),
+    ('insertText', 'w line break', 'cell', 'inside', 'plain', 'plain', ''),
+    ('insertText', 'w line break', 'code', 'end', 'styled', 'edge', ''),
+    ('insertText', 'w line break', 'code', 'inside', 'styled', 'styled', ''),
+    ('insertText', 'w line break', 'ordered', 'inside', 'plain', 'plain', ''),
+    ('insertText', 'w line break', 'para', 'inside', 'link', 'link', ''),
+    ('insertText', 'w line break', 'para', 'inside', 'plain', 'plain', ''),
+    ('insertText', 'w line break', 'para', 'inside', 'styled', 'styled', ''),
+    ('insertText', 'w line break', 'quote', 'inside', 'plain', 'plain', ''),
+    ('insertText', 'w', 'box', 'inside', 'plain', 'plain', ''),
+    ('insertText', 'w', 'box', 'start', 'edge', 'edge', ''),
+    ('insertText', 'w', 'box', 'start', 'edge', 'plain', ''),
+    ('insertText', 'w', 'bullet', 'inside', 'link', 'link', ''),
+    ('insertText', 'w', 'bullet', 'inside', 'plain', 'plain', ''),
+    ('insertText', 'w', 'bullet', 'start', 'edge', 'edge', ''),
+    ('insertText', 'w', 'bullet', 'start', 'edge', 'plain', ''),
+    ('insertText', 'w', 'cell', 'inside', 'plain', 'plain', ''),
+    ('insertText', 'w', 'cell', 'start', 'edge', 'edge', ''),
+    ('insertText', 'w', 'cell', 'start', 'edge', 'plain', ''),
+    ('insertText', 'w', 'code', 'inside', 'styled', 'styled', ''),
+    ('insertText', 'w', 'code', 'start', 'edge', 'edge', ''),
+    ('insertText', 'w', 'code', 'start', 'edge', 'styled', ''),
+    ('insertText', 'w', 'code', 'start', 'mark', 'edge', ''),
+    ('insertText', 'w', 'code', 'start', 'mark', 'styled', ''),
+    ('insertText', 'w', 'heading', 'inside', 'plain', 'plain', ''),
+    ('insertText', 'w', 'heading', 'start', 'edge', 'edge', ''),
+    ('insertText', 'w', 'heading', 'start', 'edge', 'plain', ''),
+    ('insertText', 'w', 'heading', 'start', 'edge', 'styled', ''),
+    ('insertText', 'w', 'ordered', 'inside', 'plain', 'plain', ''),
+    ('insertText', 'w', 'ordered', 'start', 'edge', 'plain', ''),
+    ('insertText', 'w', 'para', 'end', 'plain', 'edge', ''),
+    ('insertText', 'w', 'para', 'inside', 'link', 'link', ''),
+    ('insertText', 'w', 'para', 'inside', 'plain', 'link', ''),
+    ('insertText', 'w', 'para', 'inside', 'plain', 'plain', ''),
+    ('insertText', 'w', 'para', 'inside', 'plain', 'styled', ''),
+    ('insertText', 'w', 'para', 'inside', 'styled', 'styled', ''),
+    ('insertText', 'w', 'para', 'start', 'edge', 'edge', ''),
+    ('insertText', 'w', 'para', 'start', 'edge', 'plain', ''),
+    ('insertText', 'w', 'para', 'start', 'edge', 'styled', ''),
+    ('insertText', 'w', 'quote', 'inside', 'plain', 'plain', ''),
+    ('insertText', 'w', 'quote', 'start', 'edge', 'plain', ''),
+    ('insertText', 'w\n', 'box', 'start', 'edge', 'plain', ''),
+    ('insertText', 'w\n', 'empty', 'start', 'edge', 'edge', ''),
+    ('insertText', 'w\n', 'heading', 'start', 'edge', 'plain', ''),
+    ('insertText', 'w\n', 'para', 'start', 'edge', 'plain', ''),
+    ('insertText', 'w\n', 'quote', 'start', 'edge', 'plain', ''),
+    ('updateParagraphStyle', 'heading', 'para', 'text', 'edge', 'empty', ''),
+    ('updateParagraphStyle', 'heading', 'para', 'text', 'edge', 'heading', ''),
+    ('updateParagraphStyle', 'heading', 'para', 'text', 'heading', 'empty', ''),
+    ('updateParagraphStyle', 'normal', 'bullet', 'text', 'bullet', 'empty', ''),
+    ('updateParagraphStyle', 'normal', 'code', 'text', 'code', 'code', ''),
+    ('updateParagraphStyle', 'normal', 'heading', 'part', 'edge', 'para', ''),
+    ('updateParagraphStyle', 'normal', 'heading', 'part', 'para', 'para', ''),
+    ('updateParagraphStyle', 'normal', 'heading', 'text', 'heading', 'para', ''),
+    ('updateParagraphStyle', 'normal', 'para', 'text', 'empty', 'empty', ''),
+    ('updateParagraphStyle', 'normal', 'para', 'text', 'para', 'empty', ''),
+    ('updateTextStyle', 'bold on', 'box', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'bold on', 'bullet', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'bold on', 'bullet', 'part', 'link', 'link', 'link'),
+    ('updateTextStyle', 'bold on', 'bullet', 'part', 'plain', 'plain', 'plain'),
+    ('updateTextStyle', 'bold on', 'cell', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'bold on', 'code', 'part', 'edge', 'styled', 'styled'),
+    ('updateTextStyle', 'bold on', 'code', 'part', 'mark', 'styled', 'styled'),
+    ('updateTextStyle', 'bold on', 'code', 'part', 'styled', 'styled', 'styled'),
+    ('updateTextStyle', 'bold on', 'heading', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'bold on', 'heading', 'part', 'edge', 'styled', 'styled'),
+    ('updateTextStyle', 'bold on', 'heading', 'part', 'plain', 'plain', 'plain'),
+    ('updateTextStyle', 'bold on', 'ordered', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'bold on', 'para', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'bold on', 'para', 'part', 'edge', 'styled', 'styled'),
+    ('updateTextStyle', 'bold on', 'para', 'part', 'plain', 'edge', 'plain'),
+    ('updateTextStyle', 'bold on', 'para', 'part', 'plain', 'link', 'link'),
+    ('updateTextStyle', 'bold on', 'para', 'part', 'plain', 'plain', 'plain'),
+    ('updateTextStyle', 'bold on', 'para', 'part', 'plain', 'plain', 'styled'),
+    ('updateTextStyle', 'bold on', 'para', 'part', 'plain', 'styled', 'styled'),
+    ('updateTextStyle', 'bold on', 'quote', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'bold on', 'quote', 'part', 'plain', 'plain', 'plain'),
+    ('updateTextStyle', 'foregroundColor on', 'box', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'foregroundColor on', 'bullet', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'foregroundColor on', 'cell', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'foregroundColor on', 'code', 'part', 'edge', 'styled', 'styled'),
+    ('updateTextStyle', 'foregroundColor on', 'code', 'part', 'mark', 'styled', 'styled'),
+    ('updateTextStyle', 'foregroundColor on', 'heading', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'foregroundColor on', 'heading', 'part', 'plain', 'plain', 'plain'),
+    ('updateTextStyle', 'foregroundColor on', 'ordered', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'foregroundColor on', 'para', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'foregroundColor on', 'para', 'part', 'edge', 'styled', 'styled'),
+    ('updateTextStyle', 'foregroundColor on', 'para', 'part', 'plain', 'link', 'link'),
+    ('updateTextStyle', 'foregroundColor on', 'para', 'part', 'plain', 'plain', 'plain'),
+    ('updateTextStyle', 'foregroundColor on', 'para', 'part', 'plain', 'styled', 'styled'),
+    ('updateTextStyle', 'foregroundColor on', 'quote', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'foregroundColor on', 'quote', 'part', 'plain', 'plain', 'plain'),
+    ('updateTextStyle', 'italic on', 'box', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'italic on', 'bullet', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'italic on', 'cell', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'italic on', 'code', 'part', 'edge', 'styled', 'styled'),
+    ('updateTextStyle', 'italic on', 'code', 'part', 'mark', 'styled', 'styled'),
+    ('updateTextStyle', 'italic on', 'heading', 'part', 'plain', 'plain', 'plain'),
+    ('updateTextStyle', 'italic on', 'ordered', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'italic on', 'para', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'italic on', 'para', 'part', 'edge', 'styled', 'styled'),
+    ('updateTextStyle', 'italic on', 'para', 'part', 'plain', 'link', 'link'),
+    ('updateTextStyle', 'italic on', 'para', 'part', 'plain', 'plain', 'plain'),
+    ('updateTextStyle', 'italic on', 'para', 'part', 'plain', 'styled', 'styled'),
+    ('updateTextStyle', 'italic on', 'quote', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'italic on', 'quote', 'part', 'plain', 'plain', 'plain'),
+    ('updateTextStyle', 'link on', 'box', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'link on', 'bullet', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'link on', 'cell', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'link on', 'code', 'part', 'edge', 'styled', 'styled'),
+    ('updateTextStyle', 'link on', 'code', 'part', 'mark', 'styled', 'styled'),
+    ('updateTextStyle', 'link on', 'heading', 'part', 'plain', 'plain', 'plain'),
+    ('updateTextStyle', 'link on', 'ordered', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'link on', 'para', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'link on', 'para', 'part', 'edge', 'styled', 'styled'),
+    ('updateTextStyle', 'link on', 'para', 'part', 'plain', 'plain', 'plain'),
+    ('updateTextStyle', 'link on', 'para', 'part', 'plain', 'styled', 'styled'),
+    ('updateTextStyle', 'link on', 'quote', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'link on', 'quote', 'part', 'plain', 'plain', 'plain'),
+    ('updateTextStyle', 'strikethrough on', 'box', 'paras', 'edge', 'edge', 'styled'),
+    ('updateTextStyle', 'strikethrough on', 'box', 'paras', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'strikethrough on', 'box', 'paras', 'edge', 'plain', 'styled'),
+    ('updateTextStyle', 'strikethrough on', 'box', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'strikethrough on', 'box', 'text', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'strikethrough on', 'bullet', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'strikethrough on', 'cell', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'strikethrough on', 'code', 'part', 'edge', 'styled', 'styled'),
+    ('updateTextStyle', 'strikethrough on', 'code', 'part', 'mark', 'styled', 'styled'),
+    ('updateTextStyle', 'strikethrough on', 'heading', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'strikethrough on', 'heading', 'part', 'plain', 'plain', 'plain'),
+    ('updateTextStyle', 'strikethrough on', 'ordered', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'strikethrough on', 'para', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'strikethrough on', 'para', 'part', 'edge', 'styled', 'styled'),
+    ('updateTextStyle', 'strikethrough on', 'para', 'part', 'plain', 'link', 'link'),
+    ('updateTextStyle', 'strikethrough on', 'para', 'part', 'plain', 'plain', 'plain'),
+    ('updateTextStyle', 'strikethrough on', 'para', 'part', 'plain', 'styled', 'styled'),
+    ('updateTextStyle', 'strikethrough on', 'quote', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'strikethrough on', 'quote', 'part', 'plain', 'plain', 'plain'),
+    ('updateTextStyle', 'weightedFontFamily on', 'box', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'weightedFontFamily on', 'bullet', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'weightedFontFamily on', 'cell', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'weightedFontFamily on', 'code', 'part', 'edge', 'styled', 'styled'),
+    ('updateTextStyle', 'weightedFontFamily on', 'code', 'part', 'mark', 'styled', 'styled'),
+    ('updateTextStyle', 'weightedFontFamily on', 'ordered', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'weightedFontFamily on', 'para', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'weightedFontFamily on', 'para', 'part', 'edge', 'styled', 'styled'),
+    ('updateTextStyle', 'weightedFontFamily on', 'para', 'part', 'plain', 'link', 'link'),
+    ('updateTextStyle', 'weightedFontFamily on', 'para', 'part', 'plain', 'plain', 'plain'),
+    ('updateTextStyle', 'weightedFontFamily on', 'para', 'part', 'plain', 'styled', 'styled'),
+    ('updateTextStyle', 'weightedFontFamily on', 'quote', 'part', 'edge', 'plain', 'plain'),
+    ('updateTextStyle', 'weightedFontFamily on', 'quote', 'part', 'plain', 'plain', 'plain'),
+})
+STYLE_FIELDS = {"strong": ("bold", True), "em": ("italic", True), "s": ("strikethrough", True),
+                "code": ("weightedFontFamily", {"fontFamily": "Roboto Mono"})}
 
 
-class _Replies:
-    """A Drive that keeps the last reply of a `batchUpdate` the write path sent itself, whose revision id the read
-    after the write is held against (PD-005, R2)."""
+class Whole(Exception):
+    """A change the writer writes by the whole replace: `key` of WHOLE and what it names."""
 
-    def __init__(self, d):
-        self.d, self.reply = d, None
+    def __init__(self, key: str, what: str = ""):
+        super().__init__(WHOLE[key].format(what))
+        self.key, self.what = key, what
 
-    def __getattr__(self, name: str):
-        return getattr(self.d, name)
 
-    def batch_update(self, *a, **k):
-        self.reply = self.d.batch_update(*a, **k)
-        return self.reply
+class Stale(Exception):
+    """Google refused a batch as planned on a revision the Doc no longer has (PD-005, R1, the retry rule)."""
+
+
+def stale_revision(status, message: str) -> bool:
+    """Whether Google's refusal is of a stale revision: HTTP 400 with the reason the pilot recorded for it, "The
+    required revision ID '...' does not match the latest revision." (pilot 8, both cases, both runs); any other
+    refusal is not begun again."""
+    return status == 400 and "does not match the latest revision" in message
+
+
+def _doc_paras(content: list, lists: dict, out: list, cell: tuple | None = None) -> None:
+    """Every paragraph of a body or of a table's cells: its indexes, its characters with their styles, its kind."""
+    for el in content:
+        if "table" in el:
+            for r, row in enumerate(el["table"].get("tableRows", [])):
+                for c, tc in enumerate(row.get("tableCells", [])):
+                    _doc_paras(tc.get("content", []), lists, out, (el["startIndex"], r, c))
+            continue
+        if "paragraph" not in el:
+            continue
+        p = el["paragraph"]
+        chars, objects = [], []
+        for e in p.get("elements", []):
+            if "textRun" in e:
+                ts = e["textRun"].get("textStyle", {})
+                styles = frozenset(n for n, (f, v) in STYLE_FIELDS.items()
+                                   if ((ts.get(f) or {}).get("fontFamily") == _MONO["fontFamily"]
+                                       if f == "weightedFontFamily" else ts.get(f) is True))
+                link = (ts.get("link") or {}).get("url")
+                for u in _units16(e["textRun"].get("content", "")):
+                    chars.append((u, styles, link))
+            else:
+                name = next((k for k in e if k not in ("startIndex", "endIndex")), "")
+                objects.append(name)
+                chars.append(("￼", frozenset(), None))
+        style = p.get("paragraphStyle", {})
+        named = style.get("namedStyleType", "NORMAL_TEXT")
+        bullet = p.get("bullet")
+        kind = ""
+        if bullet:
+            levels = lists.get(bullet["listId"], {}).get("listProperties", {}).get("nestingLevels", [{}])
+            glyph = levels[min(bullet.get("nestingLevel", 0), len(levels) - 1)] if levels else {}
+            kind = "bullet" if glyph.get("glyphSymbol") else "box" \
+                if glyph.get("glyphType", "GLYPH_TYPE_UNSPECIFIED") == "GLYPH_TYPE_UNSPECIFIED" else "ordered"
+        out.append({"start": el["startIndex"], "end": el["endIndex"], "chars": chars[:-1] if chars else [],
+                    "named": named, "list": kind, "level": bullet.get("nestingLevel", 0) if bullet else 0,
+                    "quote": bool((style.get("indentEnd") or {}).get("magnitude")), "objects": objects,
+                    "cell": cell})
+
+
+def _units16(text: str) -> list[str]:
+    b = text.encode("utf-16-le", "surrogatepass")
+    return [chr(int.from_bytes(b[k:k + 2], "little")) for k in range(0, len(b), 2)]
+
+
+def _plain(chars) -> str:
+    return "".join(c[0] for c in chars).encode("utf-16-le", "surrogatepass").decode("utf-16-le", "replace")
+
+
+def _group(p: dict) -> str:
+    """How a paragraph joins its neighbours in the export: `text` and `list` paragraphs side by side read as one
+    paragraph or one list; an empty paragraph keeps them apart; a heading, a rule and code stand alone."""
+    text = _plain(p["chars"])
+    if p["cell"] is not None or text.startswith(CODE_MARK) or "horizontalRule" in p["objects"] or \
+            p["named"] != "NORMAL_TEXT":
+        return "own"
+    return "list" if p["list"] else "text" if text else "empty"
+
+
+def _beside(doc: dict, start: int, end: int, past_empty: bool = False) -> tuple[str, str]:
+    """The groups of the body's paragraphs right before `start` and right at `end`, "" at the body's ends; with
+    `past_empty`, of the nearest ones that are not empty."""
+    paras: list[dict] = []
+    _doc_paras(doc.get("body", {}).get("content", []), doc.get("lists", {}), paras)
+    body = [p for p in paras if p["cell"] is None]
+    k = next((n for n, p in enumerate(body) if p["end"] == start), None)
+    j = next((n for n, p in enumerate(body) if p["start"] == end), None)
+    while past_empty and k is not None and k >= 0 and _group(body[k]) == "empty":
+        k -= 1
+    while past_empty and j is not None and j < len(body) and _group(body[j]) == "empty":
+        j += 1
+    before = _group(body[k]) if k is not None and k >= 0 else ""
+    after = _group(body[j]) if j is not None and j < len(body) else ""
+    return before, after
+
+
+def doc_units(doc: dict) -> list[dict]:
+    """The Doc's units as its `documents.get` holds them, in the order its export writes them: a code block, the
+    paragraphs between two marks U+E907; a table row, its cells; a paragraph or more side by side with no empty one
+    between them, one unit, as the export joins them by a hard break; a list item; a heading; a rule. An empty
+    paragraph is none."""
+    paras: list[dict] = []
+    _doc_paras(doc.get("body", {}).get("content", []), doc.get("lists", {}), paras)
+    out, k = [], 0
+    while k < len(paras):
+        p = paras[k]
+        text = _plain(p["chars"])
+        if p["cell"] is not None:
+            row = [q for q in paras[k:] if q["cell"] is not None and q["cell"][:2] == p["cell"][:2]]
+            out.append({"kind": "row", "paras": row})
+            k += len(row)
+            continue
+        if text.startswith(CODE_MARK):
+            j = k + 1
+            if CODE_MARK not in text[1:]:
+                while j < len(paras) and not _plain(paras[j]["chars"]).startswith(CODE_MARK):
+                    j += 1
+                j += 1
+            out.append({"kind": "code", "paras": paras[k:j]})
+            k = j
+            continue
+        if not text and p["named"] == "NORMAL_TEXT" and not p["list"]:
+            k += 1
+            continue
+        if "horizontalRule" in p["objects"]:
+            out.append({"kind": "rule", "paras": [p]})
+        elif p["named"].startswith("HEADING_") or p["named"] == "TITLE":
+            out.append({"kind": "heading", "paras": [p]})
+        elif p["list"]:
+            out.append({"kind": "item", "paras": [p]})
+        else:
+            j = k + 1
+            while j < len(paras) and paras[j]["cell"] is None and paras[j]["named"] == "NORMAL_TEXT" and \
+                    not paras[j]["list"] and _plain(paras[j]["chars"]) and \
+                    not _plain(paras[j]["chars"]).startswith(CODE_MARK) and "horizontalRule" not in paras[j]["objects"]:
+                j += 1
+            out.append({"kind": "para", "paras": paras[k:j]})
+            k = j
+            continue
+        k += 1
+    return out
+
+
+def _squash(text: str) -> str:
+    return " ".join(text.replace("\x0b", " ").split())
+
+
+def _doc_text(du: dict) -> str:
+    if du["kind"] == "code":
+        lines = [_plain(p["chars"]) for p in du["paras"]]
+        lines[0] = lines[0][1:]
+        return "\n".join(x for x in lines if not x.startswith(CODE_MARK))
+    if du["kind"] == "row":
+        return "".join(_squash(_plain(p["chars"])) + "|" for p in du["paras"])
+    return " ".join(_plain(p["chars"]) for p in du["paras"]).replace("\ufffc", "")  # a rule, a footnote's mark
+
+
+def _export_text(u: dict) -> str:
+    if u["kind"][0] == "code":
+        return "\n".join(t[0] for t in u["tokens"])
+    return re.sub(r"\[\^\w+\]", "", "".join(t[0] for t in u["tokens"]))
+
+
+def place_units(doc: dict, export: str) -> tuple[list, list]:
+    """The export's units and, for each, the Doc's unit that holds it; raises Whole("mapping") where the two do not
+    read alike unit for unit."""
+    E = units(export)[0]
+    D = doc_units(doc)
+    if len(E) != len(D):
+        raise Whole("mapping", f"{len(E)} units in the export, {len(D)} in the Doc")
+    for e, du in zip(E, D):
+        kind = e["kind"][0]
+        if kind == "html" or kind == "front":
+            raise Whole("mapping", "an HTML block or front matter in the Doc")
+        want = {"para": "para", "heading": "heading", "item": "item", "code": "code", "row": "row", "rule": "rule"}
+        if want.get(kind) != du["kind"]:
+            raise Whole("mapping", f"a {kind} against a {du['kind']}")
+        a, b = _export_text(e), _doc_text(du)
+        if kind == "code" and a != b or kind != "code" and _squash(a) != _squash(b):
+            raise Whole("mapping", f"{_squash(a)[:40]!r}")
+    return E, D
+
+
+def reading(u: dict) -> tuple:
+    """A unit's reading as the closing check compares it: kind, state and tokens, the tool's literal tick read as
+    the state it stands for, an HTML block as the paragraph the Doc holds of it, and no info string."""
+    kind, tokens = u["kind"], list(u["tokens"])
+    if kind[0] == "html":
+        kind = ("para", "", "", kind[3], kind[4])
+    said = u.get("said")
+    if said and kind[0] == "item" and kind[2] == "open":
+        k = 0
+        while k < len(tokens) and tokens[k][0] != "]":
+            k += 1
+        tokens = tokens[k + 1:]
+        while tokens and tokens[0][0] == " ":
+            tokens = tokens[1:]
+        kind = kind[:2] + (STATES[said],) + kind[3:]
+    return kind, tuple(tokens)
+
+
+def _skeleton(doc: dict) -> list[dict]:
+    """The Doc's paragraphs as `request_shapes` reads them: where each starts, its kind, and a class per UTF-16 unit
+    of its text: `plain`, `styled`, `link`, or `mark` (a code block's mark U+E907, an element that is no text)."""
+    paras: list[dict] = []
+    _doc_paras(doc.get("body", {}).get("content", []), doc.get("lists", {}), paras)
+    out, code = [], False
+    for p in paras:
+        text = _plain(p["chars"])
+        opens = text.startswith(CODE_MARK) and not code
+        kind = "cell" if p["cell"] is not None else "code" if code or opens else \
+            "heading" if p["named"] != "NORMAL_TEXT" else p["list"] or ("quote" if p["quote"] else
+                                                                       "para" if p["chars"] else "empty")
+        if text.startswith(CODE_MARK) and (code or CODE_MARK not in text[1:]):
+            code = not code
+        cls = ["mark" if c[0] in (CODE_MARK, "￼") else "link" if c[2] else "styled" if c[1] else "plain"
+               for c in p["chars"]]
+        out.append({"start": p["start"], "kind": kind, "chars": cls})
+    return out
+
+
+# The punctuation and symbols the recorded inserts hold, every insertText of the record's raw layer and of the
+# write-side pilot: with ASCII letters and digits, single spaces and newlines, the characters an insert's shape does
+# not name (`_insert_classes`). tests/test_docmodel.py derives it from the record again (`insert_punctuation`) and
+# holds it equal.
+INSERT_PUNCTUATION = frozenset("#*+-.=>[]_`")
+
+
+def _insert_classes(t: str) -> str:
+    """The classes of character an insert holds beyond ASCII letters and digits, single spaces, newlines and
+    INSERT_PUNCTUATION, by name, each once: `tab`, `nbsp`, `spaces` (two or more side by side), `line break` (U+000B),
+    `space` (any other), `letter` and `number` (beyond ASCII), `mark`, `format`, `control`, `astral` (beyond U+FFFF,
+    a surrogate pair), `punctuation` and `symbol` (beyond INSERT_PUNCTUATION). A shape names them, so SHAPES proves
+    the content an insert carries as well as its context: a class no recorded insert holds is the announced whole
+    replace until a live run measures it (b2-live.txt, D1)."""
+    out = {"spaces"} if "  " in t else set()
+    for ch in t.encode("utf-16-le", "surrogatepass").decode("utf-16-le", "surrogatepass"):
+        if ch in "\n " or (ch.isascii() and ch.isalnum()) or ch in INSERT_PUNCTUATION:
+            continue
+        cat = unicodedata.category(ch)
+        out.add({"\t": "tab", "\xa0": "nbsp", "\x0b": "line break"}.get(ch) or (
+            "astral" if ord(ch) > 0xFFFF or cat == "Cs" else "space" if ch.isspace() else
+            {"L": "letter", "N": "number", "M": "mark", "P": "punctuation", "S": "symbol"}.get(cat[0]) or
+            ("format" if cat == "Cf" else "control")))
+    return ",".join(sorted(out))
+
+
+def _insert_text(t: str) -> str:
+    """An insert's text by its newlines: `w` for a run of words, a newline as itself, each repeat of a newline and
+    words after the first written `+`; then the classes of character it holds beyond plain words
+    (`_insert_classes`)."""
+    shape = re.sub(r"(\n+w)(?:\1)+", r"\1+", re.sub(r"[^\n]+", "w", t))
+    classes = _insert_classes(t)
+    return shape + (" " + classes if classes else "")
+
+
+def request_shapes(doc: dict, requests: list[dict]) -> list[tuple]:
+    """Each request of a batch as its shape: its kind and what it carries (an insert's newlines and the classes of
+    character it holds beyond plain words, `_insert_text`; a style's fields and
+    whether it is put on or taken off, a named style, a preset), and its context in the Doc as the requests before
+    it in the batch left it: the kind of the paragraph it acts on, where in it (`start`, `end`, `inside`; a range
+    `part` of one paragraph's text, all of it, `text`, or `paras` across paragraphs), and what stands right before
+    and after it: a character's class, or `edge`; for a paragraph's own request, the kinds of the paragraphs beside
+    it. The writer sends only shapes of SHAPES, each proven by the record, where the model of a Doc
+    (tests/test_docmodel.py) gives at least one recorded case of it as Google did and none otherwise."""
+    paras = _skeleton(doc)
+    out = []
+
+    def find(x: int) -> int:
+        for n, p in enumerate(paras):
+            if p["start"] <= x <= p["start"] + len(p["chars"]):
+                return n
+        return -1
+
+    def char(n: int, off: int) -> str:
+        p = paras[n]
+        return p["chars"][off] if 0 <= off < len(p["chars"]) else "edge"
+
+    def kind_at(n: int) -> str:
+        return paras[n]["kind"] if 0 <= n < len(paras) else "edge"
+
+    def shift(after: int, by: int) -> None:
+        for p in paras:
+            if p["start"] > after:
+                p["start"] += by
+
+    for r in requests:
+        (name, body), = r.items()
+        rng = body.get("range") or {}
+        a = rng.get("startIndex", (body.get("location") or {}).get("index", -1))
+        b = rng.get("endIndex", a)
+        n = find(a)
+        if n < 0 or "segmentId" in (body.get("location") or rng):
+            out.append((name, "", "outside", "", "", "", ""))
+            continue
+        p, off = paras[n], a - paras[n]["start"]
+        lead = 1 if p["kind"] == "code" and p["chars"][:1] == ["mark"] else 0
+        if name == "insertText":
+            text = _units16(body["text"])
+            where = "start" if off <= lead else "end" if off == len(p["chars"]) else "inside"
+            out.append((name, _insert_text(body["text"]), p["kind"], where, char(n, off - 1), char(n, off), ""))
+            cls = char(n, off - 1) if off > 0 else char(n, off)
+            cls = "plain" if cls in ("edge", "mark") else cls
+            pieces, cur = [], []
+            for u in text:
+                if u == "\n":
+                    pieces.append(cur)
+                    cur = []
+                else:
+                    cur.append(cls)
+            pieces.append(cur)
+            head, tail = p["chars"][:off], p["chars"][off:]
+            new = [dict(p, chars=head + pieces[0])]
+            new += [{"start": 0, "kind": p["kind"], "chars": c} for c in pieces[1:]]
+            new[-1]["chars"] = new[-1]["chars"] + tail
+            base = "para" if p["kind"] == "empty" else p["kind"]
+            for q in new:  # a paragraph a newline made takes the kind of the one it was cut from; empty, none
+                q["kind"] = "empty" if not q["chars"] and base in ("para", "quote") else base
+            shift(p["start"], len(text))
+            at = p["start"]
+            for q in new:
+                q["start"] = at
+                at += len(q["chars"]) + 1
+            paras[n:n + 1] = new
+            continue
+        char_level = name in ("deleteContentRange", "updateTextStyle")
+        m = find(b if char_level else b - 1) if b > a else n  # a paragraph's request may take its newline
+        whole = m == n and off <= lead and b - p["start"] >= len(p["chars"])
+        where = "paras" if m != n else "text" if whole else "part"
+        if name in ("deleteContentRange", "updateTextStyle"):
+            q = paras[m] if m >= 0 else p
+            over = {c for k in range(n, (m if m >= 0 else n) + 1) for i, c in enumerate(paras[k]["chars"])
+                    if a <= paras[k]["start"] + i < b}  # what the range covers: a link put on a link (LK-001 D27)
+            if name == "updateTextStyle" and "link" in body["fields"] and m == n and \
+                    "link" in p["chars"][max(off - 2, 0):off] + p["chars"][b - p["start"]:b - p["start"] + 2]:
+                over.add("link")  # or a link one space away from it: "beside another link"
+            ctx = (p["kind"], where, char(n, off - 1), char(m, b - q["start"]) if m >= 0 else "edge",
+                   next((c for c in ("link", "mark", "styled", "plain") if c in over), "edge"))
+            if name == "updateTextStyle":
+                fields = sorted(f.strip() for f in body["fields"].split(","))
+                on = all(body.get("textStyle", {}).get(f) not in (None, False, {}) for f in fields)
+                out.append((name, ",".join(fields) + (" on" if on else " off")) + ctx)
+                for k in range(n, (m if m >= 0 else n) + 1):
+                    s0 = paras[k]["start"]
+                    for i in range(max(a - s0, 0), min(b - s0, len(paras[k]["chars"]))):
+                        if paras[k]["chars"][i] != "mark":
+                            paras[k]["chars"][i] = ("link" if "link" in fields else "styled") if on else "plain"
+                continue
+            out.append((name, "") + ctx)
+            if m < 0:
+                continue
+            q = paras[m]
+            joined = dict(q, start=p["start"]) if off == 0 and b == q["start"] else \
+                dict(p, chars=p["chars"][:off] + q["chars"][b - q["start"]:])  # the first's kind, as Google keeps it
+            paras[n:m + 1] = [joined]
+            shift(a, -(b - a))
+            continue
+        last = m if m >= 0 else n
+        variant = {"updateParagraphStyle": lambda: "heading" if (body.get("paragraphStyle") or {}).get(
+            "namedStyleType", "NORMAL_TEXT") != "NORMAL_TEXT" else "normal",
+                   "createParagraphBullets": lambda: body.get("bulletPreset", ""),
+                   }.get(name, lambda: "")()
+        out.append((name, variant, p["kind"], where, kind_at(n - 1), kind_at(last + 1), ""))
+        for k in range(n, last + 1):
+            q = paras[k]
+            if name == "updateParagraphStyle":
+                q["kind"] = "heading" if variant == "heading" else "para" if q["kind"] == "heading" else q["kind"]
+            elif name == "createParagraphBullets":
+                q["kind"] = "box" if variant == "BULLET_CHECKBOX" else "bullet"
+            elif name == "deleteParagraphBullets" and q["kind"] in ("bullet", "box", "ordered"):
+                q["kind"] = "para"
+    return out
+
+
+def _chars_of(tokens, heading: bool) -> list[tuple]:
+    """A unit's words as the Doc holds them: (character, styles, link) per UTF-16 unit."""
+    out = []
+    for text, styles, link in tokens:
+        if text == BREAK:
+            raise Whole("W8", "a hard break in a unit")
+        if "image" in styles:
+            raise Whole("image", "in a unit's words")
+        styles = frozenset(s for s in styles if s in STYLE_FIELDS and not (heading and s == "strong"))
+        if link is not None and not re.match(r"(?i)^(https?://|mailto:)", link):
+            raise Whole("unproven", f"a link to {link!r}, which no request was measured with")
+        if "code" in styles and len(styles) > 1:
+            raise Whole("unproven", "a code span with another style")
+        for u in _units16(text):
+            out.append((u, styles, link))
+    return out
+
+
+def _style_requests(start: int, chars: list[tuple]) -> list[dict]:
+    """`updateTextStyle` for each style and link the characters have, by runs."""
+    reqs = []
+    for name, (field, value) in STYLE_FIELDS.items():
+        k = 0
+        while k < len(chars):
+            if name not in chars[k][1]:
+                k += 1
+                continue
+            j = k
+            while j < len(chars) and name in chars[j][1]:
+                j += 1
+            reqs.append({"updateTextStyle": {"range": {"startIndex": start + k, "endIndex": start + j},
+                                             "textStyle": {field: value}, "fields": field}})
+            k = j
+    k = 0
+    while k < len(chars):
+        if chars[k][2] is None:
+            k += 1
+            continue
+        j = k
+        while j < len(chars) and chars[j][2] == chars[k][2]:
+            j += 1
+        reqs.append({"updateTextStyle": {"range": {"startIndex": start + k, "endIndex": start + j},
+                                         "textStyle": {"link": {"url": chars[k][2]}}, "fields": "link"}})
+        k = j
+    return reqs
+
+
+def _inherits(old: list[tuple], i: int, j: int, heading: bool) -> list[tuple]:
+    """The styles and link new words put in at `i`, in place of old[i:j], may take (R6, "Styles of new words"): the
+    character's before them, its link only inside the link (LK-001, FT-563 raw D09); at a paragraph's start the
+    first character's, link and all; and the replaced words' but their link (EM-001 raw D01)."""
+    out = []
+    if i > 0:
+        styles, link = old[i - 1][1], old[i - 1][2]
+        if link is not None and not (j < len(old) and old[j][2] == link):
+            link = None
+        out.append((styles, link))
+    elif old:
+        out.append((old[0][1], old[0][2]))
+    if j > i and not heading:
+        out.append((old[i][1], None))
+    return out
+
+
+def _joins(cp: int, before: int | None, regional: int) -> bool:
+    """Whether a code point belongs to the grapheme cluster of the one before it: a combining mark, a zero width
+    joiner and what follows one, a variation selector, an emoji modifier, a tag, the second of a pair of regional
+    indicators."""
+    return before is not None and (unicodedata.category(chr(cp)).startswith("M") or cp == 0x200D or before == 0x200D
+                                   or 0xFE00 <= cp <= 0xFE0F or 0xE0100 <= cp <= 0xE01EF or 0x1F3FB <= cp <= 0x1F3FF
+                                   or 0xE0020 <= cp <= 0xE007F or (0x1F1E6 <= cp <= 0x1F1FF and regional % 2 == 1))
+
+
+def clusters(units: list[str]) -> set[int]:
+    """The offsets in a text's UTF-16 code units where a change may begin or end: between two grapheme clusters, so
+    never inside a surrogate pair, which Google refuses to cut ("Deleting one code unit of a surrogate pair" is a
+    400 in the reference of `DeleteContentRangeRequest`), nor inside a character a joiner, a mark or a selector makes
+    of several."""
+    out, pos, before, regional = {0, len(units)}, 0, None, 0
+    for ch in "".join(units).encode("utf-16-le", "surrogatepass").decode("utf-16-le", "surrogatepass"):
+        cp = ord(ch)
+        if not _joins(cp, before, regional):
+            out.add(pos)
+        regional = regional + 1 if 0x1F1E6 <= cp <= 0x1F1FF else 0
+        pos += 2 if cp > 0xFFFF else 1
+        before = cp
+    return out
+
+
+def _common(old: list[str], new: list[str]) -> tuple[int, int]:
+    """The units two texts share at their start and at their end, each cut back to a cluster's edge on both."""
+    i = 0
+    while i < min(len(old), len(new)) and old[i] == new[i]:
+        i += 1
+    j = 0
+    while j < min(len(old), len(new)) - i and old[-1 - j] == new[-1 - j]:
+        j += 1
+    bo, bn = clusters(old), clusters(new)
+    while i > 0 and (i not in bo or i not in bn):
+        i -= 1
+    while j > 0 and (len(old) - j not in bo or len(new) - j not in bn):
+        j -= 1
+    return i, j
+
+
+# Characters a request may write: of the control, format, private and unassigned ones, those Google's import kept
+# (TX-005, TX-006 raw: U+200B, U+200D, U+200E, U+200F, U+202C, U+202E, U+FEFF in a line; CB-306 raw: U+200C and
+# U+2060 in code; CB-309, CB-310, CB-012 raw: U+0085, U+007F and a tab in code). It dropped U+000C, U+0001, U+0008,
+# U+001B and U+0000 in code (CB-309 to CB-311 raw) and the code mark U+E907 (TX-566 raw), and no case holds the others
+# (a soft hyphen, a tag, a word joiner's kin): each is written by the announced whole replace (`unwritable`).
+KEPT_CHARACTERS = frozenset("\u200b\u200c\u200d\u200e\u200f\u202c\u202e\u2060\ufeff\t\x7f\x85")
+
+
+def unwritable(chars) -> None:
+    """Raises Whole("unproven") for words to be written that hold a character no recorded case shows Google keeping:
+    a control, format, private-use or unassigned character not of KEPT_CHARACTERS, and U+FFFC, which the reading
+    takes for an image."""
+    for c in chars:
+        if c not in KEPT_CHARACTERS and (unicodedata.category(c) in ("Cc", "Cf", "Co", "Cn") or c == "\ufffc"):
+            raise Whole("unproven", f"U+{ord(c):04X} in the words written, a character no recorded case shows Google "
+                                    f"keeping")
+
+
+def _rewrite(p: dict, new: list[tuple], heading: bool) -> list[dict]:
+    """One paragraph's characters made `new`: the smallest delete and insert, then each style set; a style or link
+    taken off words, or one new words would take and must not have, raises Whole("W11")."""
+    old = [(u, s - ({"strong"} if heading else set()), link) for u, s, link in p["chars"]]
+    start = p["start"]
+    i, j = _common([c[0] for c in old], [c[0] for c in new])
+    o2, n2 = len(old) - j, len(new) - j
+    reqs: list[dict] = []
+    # The characters kept: a style or link put on is set, one taken off is the whole replace
+    kept = [(k, k) for k in range(i)] + [(o2 + k, n2 + k) for k in range(j)]
+    for ko, kn in kept:
+        if old[ko][1] - new[kn][1] or (old[ko][2] is not None and old[ko][2] != new[kn][2]):
+            raise Whole("W11", "a style or a link taken off words")
+    inserted = new[i:n2]
+    unwritable(_plain(inserted))
+    _white_written(_plain(inserted))
+    if inserted:
+        for styles, link in _inherits(old, i, o2, heading):
+            if any(styles - c[1] for c in inserted) or (link is not None and any(c[2] != link for c in inserted)):
+                raise Whole("W11", "new words beside a style or a link they must not take")
+    def restyle(pairs):
+        """A style or link put on characters kept, at their index in the Doc as it was, one request a run."""
+        out = []
+        k = 0
+        while k < len(pairs):
+            j = k + 1
+            while j < len(pairs) and pairs[j][0] == pairs[j - 1][0] + 1:
+                j += 1
+            add = [(new[kn][0], new[kn][1] - old[ko][1], new[kn][2] if new[kn][2] != old[ko][2] else None)
+                   for ko, kn in pairs[k:j]]
+            out += _style_requests(start + pairs[k][0], add)
+            k = j
+        return out
+
+    reqs += restyle([(ko, kn) for ko, kn in kept if ko >= o2])  # after the change: sent before it
+    if o2 > i:
+        reqs.append({"deleteContentRange": {"range": {"startIndex": start + i, "endIndex": start + o2}}})
+    if inserted:
+        reqs.append({"insertText": {"location": {"index": start + i}, "text": _plain(inserted)}})
+        reqs += _style_requests(start + i, inserted)
+    reqs += restyle([(ko, kn) for ko, kn in kept if ko < i])  # before the change: its indexes do not move
+    return reqs
+
+
+class _Plan:
+    """The requests of one push, by place: each change's requests, kept with the index it acts at, sent from the
+    last place to the first (R6, "The batch"); and what the Doc's units should read after them, each as its reading
+    and what the Doc holds of it beyond (`held`): the closing check compares both on every unit."""
+
+    def __init__(self, E: list, doc: dict):
+        self.doc = doc
+        self.parts: list[tuple[int, int, list[dict]]] = []
+        self.held = held(E)
+        self.expect: list = [(reading(u), h) for u, h in zip(E, self.held)]
+        self.edits: dict = {}  # export index -> (reading, held) after; None deleted
+        self.added: dict = {}  # export index (-1 for the top) -> (reading, held) of each unit put after it
+
+    def add(self, at: int, reqs: list[dict]) -> None:
+        if reqs:
+            self.parts.append((at, len(self.parts), reqs))
+
+    def requests(self) -> list[dict]:
+        out = []
+        for _, _, reqs in sorted(self.parts, key=lambda x: (-x[0], x[1])):
+            out += reqs
+        return out
+
+    def expected(self) -> list:
+        out = list(self.added.get(-1, []))
+        for k, r in enumerate(self.expect):
+            if k in self.edits:
+                if self.edits[k] is not None:
+                    out.append(self.edits[k])
+            else:
+                out.append(r)
+            out += self.added.get(k, [])
+        # `held`'s blank line between two items is one of the item and the item before it: an item the Doc kept
+        # whose item before it the write deleted, or put a unit of another kind or list before, reads tight (the
+        # fifth repair, item 3: a loose item kept, the list before it deleted, was a false exit 3). Of one list by the
+        # character the export writes (`_exported_mark`), as `held` reads it: `held` keeps none for a box, and a box
+        # compared by that none, after a `-` item, read tight here and loose in the Doc (the eleventh repair)
+        mark = lambda x: _exported_mark(x[0][0], x[1][0][1])  # noqa: E731
+        for k, (r, h) in enumerate(out):
+            if h[0][:1] == ("item",) and len(h[0]) > 4:  # `held`'s "apart", the file's alone (the twelfth repair)
+                out[k] = (r, h) = (r, (h[0][:4], *h[1:]))
+            if h[0][:1] == ("item",) and h[0][3]:
+                j = k - 1  # the unit `held` reads the item after: a code block (Google's export puts one an item
+                while j >= 0 and out[j][1][0][:1] in (("info",), ("front",), ("align",)):  # holds at the margin),
+                    j -= 1  # front matter or a table's first row may stand between
+                p = out[j] if j >= 0 else None
+                if p is None or p[1][0][:1] != ("item",) or p[0][0][4] != r[0][4] or mark(p) != mark((r, h)):
+                    out[k] = (r, (h[0][:3] + (False,), *h[1:]))
+        return out
+
+
+def _literal(state: str) -> str:
+    return {"ticked": "[x] ", "resolved": "[-] "}.get(state, "")
+
+
+def _box(plan: _Plan, e: dict, du: dict, a: dict, words: list[tuple], tick: str) -> list[tuple]:
+    """A box's state written (R6, the tick rows and "A task list, the whole outcome"): the Doc's real tick against
+    the file's state, and the tool's literal `[x] ` or `[-] ` in front of the words. Returns the words with the
+    literal the item is to show."""
+    p = du["paras"][0]
+    real, want = e["kind"][2], a["kind"][2]
+    if tick == "replace" and (want != real or e.get("said")):
+        raise Whole("tick")
+    if real == "ticked" and want != "ticked":
+        # R6 writes it by its bullet taken off and made again, one batch (pilot 12); Google kept the item in its list
+        # in one pilot run and gave it a list of its own in two others, and the model of a Doc gives a list of its
+        # own: the model is not proven there, so until a live run measures it, the whole replace (b2-live.txt, W9)
+        if du["paras"][0]["level"] or a["kind"][4] > 1:
+            raise Whole("W3", "an untick of a nested item")
+        raise Whole("model", "an untick of a real tick, its bullet made again: pilot 12 kept the list once and made "
+                             "a new one twice")
+    lit = "" if want == "ticked" and real == "ticked" else _literal(want)
+    return [(u, frozenset(), None) for u in _units16(lit)] + words
+
+
+def _change(plan: _Plan, k: int, e: dict, du: dict, a: dict, cfg: dict, b: dict | None = None,
+            held_a: tuple | None = None) -> None:
+    """One unit of the Doc made the file's unit `a` (R6's rows for words, styles, kinds and boxes), `b` the file's
+    unit it was: its words written as the file has them, white space and all (`_merged_runs`), and what the Doc's
+    unit must then hold: what it held beyond its words (`held`), but the file's where its kind changed, and the white
+    space written."""
+    ek, ak = e["kind"], a["kind"]
+    runs = _merged_runs(e, b, a)
+    tokens = _with_runs(a, runs)
+    extras = plan.held[k][0] if reading(e)[0][0] == reading(a)[0][0] or held_a is None else held_a[0]
+    plan.edits[k] = (reading(a), (extras, tuple(r for r in runs if _counts(r)), plan.held[k][2], plan.held[k][3]))
+    if ak[0] == "code" and ek[0] == "code":  # the Doc's block stays where it stands, at the margin (CB-018 raw)
+        plan.edits[k] = ((ek, reading(a)[1]), plan.held[k])  # a code line is its exact text: no run to spell
+        return _code(plan, du, [t[0] for t in a["tokens"]])
+    if ak[0] == "row" and ek[0] == "row":
+        cells = []
+        cur: list = []
+        for t in tokens:
+            if t[0] == "|" and "cell" in t[1]:
+                cells.append(cur)
+                cur = []
+            else:
+                cur.append(t)
+        if len(cells) != len(du["paras"]):
+            raise Whole("W5", "a column added or deleted")
+        for p, toks in zip(du["paras"], cells):
+            plan.add(p["start"], _rewrite(p, _doc_edges(p, _chars_of(_trim(toks), False), False), False))
+        return
+    if ak[0] == "html":
+        ak = ("para",) + ak[1:]
+    if not a["tokens"] and ak[0] != "item":
+        raise Whole("W2", f"a {ak[0]} emptied of words, which the Doc would show as no unit")
+    if ek[0] not in ("para", "heading", "item") or ak[0] not in ("para", "heading", "item"):
+        raise Whole("W2", f"a {ek[0]} made a {ak[0]}")
+    if len(du["paras"]) > 1:
+        raise Whole("W8", "a paragraph the Doc holds as lines joined by a hard break")
+    if ek[3] != ak[3] or ek[3] > 1:
+        raise Whole("new_block", "a quote") if ak[3] > ek[3] else Whole("W2", "a quote's depth changed")
+    p = du["paras"][0]
+    heading = ak[0] == "heading"
+    if p["objects"]:
+        raise Whole("footnote" if "footnoteReference" in p["objects"] else "image", "in a changed unit")
+    words = _doc_edges(p, _chars_of(tokens, heading), heading)
+    reqs: list[dict] = []
+    if ek[0] == "item" and ak[0] == "item":
+        if ek[1] != ak[1] and not ({ek[1], ak[1]} <= {"bullet"}):
+            raise Whole("W3", "an item of one list made one of another")
+        if (ek[2] == "") != (ak[2] == ""):
+            raise Whole("W3", "one item of a bullet list made a box, or a box a bullet item")
+        if ek[4] != ak[4]:
+            raise Whole("W3", "an item nested or brought out")
+        if ak[2]:
+            lit = len(words)
+            words = _box(plan, e, du, a, words, cfg.get("tick", "literal"))
+            if len(words) != lit and words[len(words) - lit][0].isspace():
+                raise Whole("held", "white space at a box's start beside the tool's literal tick")
+        plan.add(p["start"], _rewrite(p, words, False))
+        return
+    if ek[0] == "item" or ak[0] == "item":
+        if ek[0] == "heading" or ak[0] == "heading":
+            raise Whole("W2", "an item made a heading or a heading an item")
+        if ak[0] == "item":  # a paragraph made an item (pilot 14; PA-001 raw D34)
+            if ak[1] == "ordered" or ak[4] > 1:
+                raise Whole("W4" if ak[1] == "ordered" else "W3", "a paragraph made a numbered or nested item")
+            if "list" in _beside(plan.doc, p["start"], p["end"]):
+                raise Whole("W2", "a paragraph made an item beside a list it would join")
+            _bulleted(a)
+            preset = "BULLET_CHECKBOX" if ak[2] else "BULLET_DISC_CIRCLE_SQUARE"
+            if ak[2] and ak[2] != "open":
+                raise Whole("tick") if cfg.get("tick") == "replace" else \
+                    Whole("unproven", "a paragraph made a ticked box")
+            reqs = _rewrite(p, words, False)
+            plan.add(p["start"], reqs + [{"createParagraphBullets": {
+                "range": {"startIndex": p["start"], "endIndex": p["start"] + len(words) + 1},
+                "bulletPreset": preset}}])
+            return
+        reqs = _rewrite(p, words, False)  # an item made a paragraph (TL-001 raw D35)
+        if "text" in _beside(plan.doc, p["start"], p["end"]):
+            raise Whole("W2", "an item made a paragraph beside a paragraph it would join")
+        if p["level"]:
+            raise Whole("W3", "a nested item made a paragraph")
+        plan.add(p["start"], reqs + [{"deleteParagraphBullets": {
+            "range": {"startIndex": p["start"], "endIndex": p["start"] + len(words) + 1}}}])
+        return
+    if ek[0] == "heading" and ak[0] == "para":
+        raise Whole("W2", "a heading made a paragraph")
+    if ak[0] == "heading" and ek[1] != ak[1]:  # a paragraph made a heading, or a heading's level (HD-001; PA-001 D30)
+        reqs = _rewrite(p, words, True)
+        end = p["start"] + len(words) + 1
+        level = int(ak[1][1:])
+        plan.add(p["start"], reqs + [{"updateParagraphStyle": {
+            "range": {"startIndex": p["start"], "endIndex": end},
+            "paragraphStyle": {"namedStyleType": f"HEADING_{level}"}, "fields": "namedStyleType"}}]
+            + _style_requests(p["start"], words))
+        return
+    plan.add(p["start"], _rewrite(p, words, heading))
+
+
+def _doc_edges(p: dict, words: list[tuple], heading: bool) -> list[tuple]:
+    """`words` with the white space the Doc's paragraph `p` holds at its start and its end put around them, as the
+    Doc holds it, style and all: the reading drops it, so the file's words never hold it (R5's carry reads the Doc's
+    text without it), and a write that does not change it keeps it (`held`'s edges, which the closing check
+    compares)."""
+    chars = [(u, s - ({"strong"} if heading else set()), link) for u, s, link in p["chars"]]
+    i = 0
+    while i < len(chars) and chars[i][0].isspace() and chars[i][0] not in "\n\x0b":
+        i += 1
+    j = len(chars)
+    while j > i and chars[j - 1][0].isspace() and chars[j - 1][0] not in "\n\x0b":
+        j -= 1
+    return chars[:i] + words + chars[j:]
+
+
+def _bulleted(a: dict) -> None:
+    """A list made by `createParagraphBullets`: `BULLET_DISC_CIRCLE_SQUARE` gives the glyph the export writes `*`
+    (pilot 14), so a new bullet item the file writes with another character has no way but the whole replace, which
+    gives the file's (`held`); a box is `- [ ]` whatever its character."""
+    m = _LIST_MARK.match(a["src"][0]) if a.get("src") else None
+    if not a["kind"][2] and m and m.group(1) and m.group(1) != "*":
+        raise Whole("held", f"a new list of `{m.group(1)}` items, where createParagraphBullets gives `*`")
+
+
+def _trim(tokens: list) -> list:
+    tokens = list(tokens)
+    while tokens and tokens[0][0] != BREAK and tokens[0][0].isspace():
+        tokens = tokens[1:]
+    while tokens and tokens[-1][0] != BREAK and tokens[-1][0].isspace():
+        tokens = tokens[:-1]
+    return tokens
+
+
+def _counts(run: str) -> bool:
+    """Whether the Doc holds a white-space run as it stands, by `held`'s one rule: else it holds one space."""
+    return bool(held([{"kind": ("para",), "white": (run,)}])[0][1])
+
+
+def _runs(u: dict) -> list[str]:
+    """Each space token's run of a unit as the Doc holds it: a run `held` counts as written, any other one space."""
+    n = sum(1 for t in u["tokens"] if t[0] == " ")
+    white = list(u.get("white", ()))
+    return [w if _counts(w) else " " for w in white] if len(white) == n else [" "] * n
+
+
+def _with_runs(u: dict, runs: list[str]) -> list[tuple]:
+    """A unit's tokens with each space token spelled by its run: the characters a request writes."""
+    it = iter(runs)
+    return [(next(it, " "), s, link) if t == " " else (t, s, link) for t, s, link in u["tokens"]]
+
+
+def _merged_runs(e: dict | None, b: dict | None, a: dict) -> list[str]:
+    """The runs a changed unit's spaces are written with: the file's, but where the file kept a space as it was
+    (the same run in its last text `b` and in `a`, outside the words it changed) and the Doc's unit `e` holds another
+    run there, the Doc's. So a tab or a non-breaking space a person typed in the Doc, which the carry reads as a
+    space and the file keeps as one, stays where the file's change does not reach; where it does, the file's text
+    is written. Both rest on R5's carry folding the Doc's white space into a space (tests/test_writer.py
+    KnownGapDocWhite): the carry sees no change of the Doc there, so neither side's change meets the other's and no
+    conflict is found; R7's same-reading rule is not what decides it. White space first or last in the unit is kept
+    by `_doc_edges`."""
+    ra = _runs(a)
+    if e is None or b is None:
+        return ra
+    rb, rd = _runs(b), _runs(e)
+
+    def spaces(u):
+        out, n = {}, 0
+        for k, t in enumerate(u["tokens"]):
+            if t[0] == " ":
+                out[k], n = n, n + 1
+        return out
+
+    sa, sb, sd = spaces(a), spaces(b), spaces(e)
+    ta, tb, td = ([t[0] for t in u["tokens"]] for u in (a, b, e))
+    to_doc = {}
+    for x, y, size in difflib.SequenceMatcher(None, tb, td, autojunk=False).get_matching_blocks():
+        to_doc.update((x + n, y + n) for n in range(size))
+    out = list(ra)
+    for x, y, size in difflib.SequenceMatcher(None, tb, ta, autojunk=False).get_matching_blocks():
+        for n in range(size):
+            kb, ka = x + n, y + n
+            if kb in sb and kb in to_doc and to_doc[kb] in sd and rb[sb[kb]] == ra[sa[ka]]:
+                out[sa[ka]] = rd[sd[to_doc[kb]]]
+    return out
+
+
+# White space a request writes as it stands: a space, and a tab and a non-breaking space, which Google keeps in a line
+# (TX-002, TX-005, EN-001 raw). Any other space character no recorded case shows kept (b2-live.txt, D1): the words
+# that hold one are written by the announced whole replace.
+WRITTEN_WHITE = frozenset(" \t ")
+
+
+def _white_written(chars) -> None:
+    for c in chars:
+        if c.isspace() and c not in WRITTEN_WHITE and c != "\n":
+            raise Whole("unproven", f"U+{ord(c):04X} in the white space written, a space no recorded case shows "
+                                    f"Google keeping")
+
+
+def _code(plan: _Plan, du: dict, lines: list[str]) -> None:
+    """A code block's lines rewritten between its two marks (R6, the code row: CB-001 raw D01, D03, D14; CB-013 raw
+    D05; pilot 3): each line's words changed in place, a new line by a newline at the last line's end, lines past
+    the new end deleted with the break before them, so a block that loses its first line is written line by line."""
+    paras = du["paras"]
+    closing = paras[-1] if len(paras) > 1 and _plain(paras[-1]["chars"]).startswith(CODE_MARK) else None
+    body = paras[:-1] if closing is not None else paras
+    if closing is None or len(paras[-1]["chars"]) > 1 and closing is not None:
+        raise Whole("W2", "a code block whose closing mark shares its paragraph")
+    old = [_plain(p["chars"]) for p in body]
+    old[0] = old[0][1:]
+    if any("\x0b" in x for x in old) or any("\n" in x for x in lines):
+        raise Whole("unproven", "a line break inside a code line")
+    unwritable("".join(x for k, x in enumerate(lines) if k >= len(old) or x != old[k]))
+    reqs: list[dict] = []
+    n = min(len(old), len(lines))
+    if len(lines) > len(old):  # new lines after the last: one newline and the line each (pilot 3)
+        last = body[len(old) - 1]
+        text = "".join("\n" + x for x in lines[len(old):])
+        reqs.append({"insertText": {"location": {"index": last["end"] - 1}, "text": text}})
+    elif len(lines) < len(old):  # lines past the new end deleted, each with the break before it (CB-013 raw D05)
+        if not lines:
+            raise Whole("W2", "a code block emptied")
+        reqs.append({"deleteContentRange": {"range": {"startIndex": body[n - 1]["end"] - 1,
+                                                      "endIndex": body[-1]["end"] - 1}}})
+    for k in reversed(range(n)):
+        if old[k] == lines[k]:
+            continue
+        p = body[k]
+        lead = 1 if k == 0 else 0
+        o, w = _units16(old[k]), _units16(lines[k])
+        i, j = _common(o, w)
+        at = p["start"] + lead + i
+        if len(o) - j > i:
+            reqs.append({"deleteContentRange": {"range": {"startIndex": at,
+                                                          "endIndex": p["start"] + lead + len(o) - j}}})
+        if len(w) - j > i:
+            reqs.append({"insertText": {"location": {"index": at}, "text": "".join(w[i:len(w) - j]).encode(
+                "utf-16-le", "surrogatepass").decode("utf-16-le", "surrogatepass")}})  # whole characters, not units
+    plan.add(paras[0]["start"], reqs)
+
+
+def _new_units(plan: _Plan, k: int, e: dict | None, du: dict | None, new: list[dict], following: dict | None,
+               cfg: dict, held_new: list | None = None, held_before: tuple | None = None) -> None:
+    """Units the file added, written after the Doc's unit `du` (R6's rows for a new paragraph, item, heading): one
+    insert of their text at the end of `du`'s last paragraph, white space as the file has it, then each new
+    paragraph's kind and styles. `held_new` is what the file's new units hold beyond their words (`held`), and
+    `held_before` the file's unit before them: a new item the file puts in a list of another bullet, or after a blank
+    line, which the insert would write as an item of the list before it with none, is the whole replace; so is a new
+    unit with a tab or a non-breaking space at its start or end (`held`'s edges)."""
+    held_new = held_new or [((), (), (), ())] * len(new)
+    plan.added[k] = [reading(a) for a in new]
+    if du is None:
+        raise Whole("W2", "a unit first in the Doc")
+    for a in new:
+        kind = a["kind"][0]
+        if kind in ("code", "rule") or (kind in ("para", "item", "heading") and a["kind"][3]):
+            raise Whole("new_block", "a code block" if kind == "code" else "a rule" if kind == "rule" else "a quote")
+        if kind == "row":
+            raise Whole("W5", "a table or a row added")
+        if kind in ("html", "front"):
+            raise Whole("W2", f"a new {kind} unit")
+        if re.search(r"(?<!\\)\[\^", "".join(a["src"])):
+            raise Whole("footnote", "a new footnote")
+    if du["kind"] not in ("para", "heading", "item"):
+        raise Whole("W2", f"a new unit after a {du['kind']}")
+    anchor = du["paras"][-1]
+    if anchor["quote"] or anchor["objects"] or anchor["level"]:
+        raise Whole("W2", "a new unit after a quote, a nested item or an image")
+    prev = {"para": "para", "heading": "heading", "item": "item"}[du["kind"]]
+    prev_list = anchor["list"]
+    family = held_before[0][1] if held_before and held_before[0][:1] == ("item",) else None
+    doc_family = plan.held[k][0][1] if plan.held[k][0][:1] == ("item",) else None
+    expected = []
+    at = anchor["end"] - 1
+    text: list[str] = []  # UTF-16 units of the one insert
+    fix: list[tuple] = []  # (offset of the new paragraph's text, its characters, its unit, how)
+    for a, h in zip(new, held_new):
+        ak = a["kind"]
+        heading = ak[0] == "heading"
+        runs = _runs(a)
+        words = _chars_of(_with_runs(a, runs), heading)
+        unwritable(_plain(words))
+        _white_written(_plain(words))
+        if h[3:4] != ((),):  # white space at its start or end, which no insert is measured writing (b2-live.txt, D1)
+            raise Whole("held", _held_differs(h, h[:3] + ((),)))
+        extras: tuple = ()
+        if ak[0] == "item":
+            if ak[1] == "ordered":
+                raise Whole("W4", "a new numbered item")
+            if ak[4] > 1:
+                raise Whole("W3", "a new nested item")
+            want_list = "box" if ak[2] else "bullet"
+            if ak[2] and ak[2] != "open":
+                if cfg.get("tick") == "replace":
+                    raise Whole("tick")
+                words = [(u, frozenset(), None) for u in _units16(_literal(ak[2]))] + words
+            if prev == "item":
+                if prev_list != want_list:
+                    raise Whole("W3", "a new item of another list than the item before it")
+                how, sep = "item", ["\n"]
+            elif prev == "para":
+                if following is not None and following["kind"] == "item":
+                    raise Whole("W2", "a new list that would touch the list after it")
+                _bulleted(a)
+                how, sep = "bullets", ["\n", "\n"]
+            else:
+                raise Whole("W2", "a new item after a heading")
+            prev_list = want_list
+            # What the insert makes: an item of the list before it, or of a list of its own (`*`, or a box's none);
+            # never a number of its own, never after a blank line (LI-008 raw: the import holds that one)
+            mine = ("item", ("" if ak[2] else "*") if how == "bullets" else family, None, False)
+            if h[0] != mine:
+                raise Whole("held", _held_differs(h, (mine,) + tuple(h[1:])))
+            extras = ("item", mine[1] if how == "bullets" else doc_family, None, False)
+            family, doc_family = mine[1], extras[1]
+        elif ak[0] == "heading":
+            if prev == "para":
+                how, sep = "heading", ["\n", "\n"]
+            elif prev == "heading":
+                how, sep = "heading", ["\n"]
+            else:
+                raise Whole("W2", "a new heading after a list item")
+        else:
+            if prev == "para":
+                how, sep = "para", ["\n", "\n"]
+            elif prev == "item":
+                if new.index(a) == len(new) - 1 and _beside(plan.doc, anchor["start"], anchor["end"])[1] == "text":
+                    raise Whole("W2", "a new paragraph between an item and a paragraph it would join")
+                how, sep = "unbullet", ["\n"]
+            else:
+                raise Whole("W2", "a new paragraph after a heading")
+        if ak[0] != "item":
+            family = doc_family = None
+        expected.append((reading(a), (extras, tuple(r for r in runs if _counts(r)), (), ())))
+        text += sep
+        fix.append((len(text), words, a, how))
+        text += [c[0] for c in words]
+        prev = "item" if ak[0] == "item" else ak[0]
+    # The styles each new paragraph would take from the character before the insert (R6, "Styles of new words")
+    before = anchor["chars"][-1] if anchor["chars"] else None
+    reqs = [{"insertText": {"location": {"index": at}, "text": _plain(text)}}]
+    for off, words, a, how in fix:
+        start = at + off
+        rng = {"startIndex": start, "endIndex": start + len(words) + 1}
+        cleared = how in ("heading", "unbullet")  # a named style set clears the words' own (pilot 3)
+        if before is not None and not cleared and before[1] and any(before[1] - c[1] for c in words):
+            raise Whole("W11", "new words after a style they must not take")
+        if how == "heading":
+            reqs.append({"updateParagraphStyle": {"range": rng, "paragraphStyle": {
+                "namedStyleType": f"HEADING_{int(a['kind'][1][1:])}"}, "fields": "namedStyleType"}})
+        elif how == "unbullet":
+            reqs += [{"updateParagraphStyle": {"range": rng, "paragraphStyle": {"namedStyleType": "NORMAL_TEXT"},
+                                               "fields": "namedStyleType"}},
+                     {"deleteParagraphBullets": {"range": rng}}]
+        elif how == "bullets":
+            reqs.append({"createParagraphBullets": {"range": {"startIndex": start, "endIndex": start + len(words)
+                                                              + 1}, "bulletPreset": "BULLET_CHECKBOX" if
+                                                    a["kind"][2] else "BULLET_DISC_CIRCLE_SQUARE"}})
+        reqs += _style_requests(start, words)
+    plan.added[k] = expected
+    plan.add(at, reqs)
+
+
+def _delete(plan: _Plan, k: int, du: dict, body_end: int) -> None:
+    """A unit the file deleted (R6, the delete row): its paragraphs with their breaks; a code block with both its
+    marks."""
+    plan.edits[k] = None
+    if du["kind"] == "row":
+        raise Whole("W5", "a table row deleted")
+    first, end = du["paras"][0], du["paras"][-1]
+    if end["end"] >= body_end:
+        raise Whole("W2", "the Doc's last paragraph deleted, a range to the body's end")
+    if du["kind"] == "code" and len(end["chars"]) > 1:
+        raise Whole("W2", "a code block whose closing mark shares its paragraph")
+    before, after = _beside(plan.doc, first["start"], end["end"])
+    if du["kind"] == "code" and after == "own":
+        raise Whole("W2", "a code block deleted with a code block or a heading right after it (CB-024 raw D23)")
+    if before == after and before in ("text", "list"):
+        raise Whole("W2", "a unit deleted between two paragraphs or items it kept apart")
+    if du["kind"] in ("para", "heading", "rule") and _beside(plan.doc, first["start"], end["end"], True) == \
+            ("list", "list"):  # `held` reads the two lists apart now; after the delete the export shows them as one
+        raise Whole("W2", "a unit deleted between two lists, which the export would then show as one")
+    plan.add(first["start"], [{"deleteContentRange": {"range": {"startIndex": first["start"],
+                                                                "endIndex": end["end"]}}}])
+
+
+_LIST_MARK = re.compile(r"^[ \t>]*(?:([-*+])|(\d+)([.)]))")
+
+
+# A code block's language as Google's import gives it (the record's raw layer: every fenced block of a recorded file,
+# its info string against the one Google's export of it shows): two that give the same are no change of the Doc;
+# one the record does not hold, or of more than 40 characters, is not known (`held`). tests/test_docmodel.py
+# derives it from the record again (`code_languages`) and holds it equal.
+CODE_LANGUAGE = {info: doc for doc, infos in (
+    ("", ("", "123", "cs", "diff", "dockerfile", "lang=python", "makefile", "markdown", "math", "md", "mermaid",
+          "nosuchlang", "objective-c", "plaintext", "powershell", "py\\thon &amp; <b>", "py`th`on",
+          'python title="example.py" {1,3}', "python,linenos", "python:app.py", "rb", "ruby", "scala", "text",
+          "toml", "yaml", "yml", "{.python .numberLines}", "\u043f\u0438\u0442\u043e\u043d")),
+    ("c", ("c", "c++", "cpp")), ("c#", ("c#", "csharp")), ("css", ("css",)), ("go", ("go",)), ("html", ("html",)),
+    ("java", ("java",)), ("js", ("javascript", "js")), ("json", ("json",)), ("kotlin", ("kotlin",)),
+    ("php", ("php",)), ("py", ("PYTHON", "Python", "py", "python")), ("rust", ("rust",)),
+    ("sh", ("bash", "sh", "shell", "zsh")), ("sql", ("sql",)), ("swift", ("swift",)), ("ts", ("ts", "typescript")),
+    ("xml", ("xml",))) for info in infos}
+
+
+def held(us: list[dict]) -> list[tuple]:
+    """What the Doc holds of each unit beyond its reading, each shown by Google's export of the file as written
+    differing with it in the raw layer: a code block's language as Google names it (CB-001 raw: `python` is "```py";
+    CODE_LANGUAGE), a table's alignment (TB-002 raw: ":---:"; none is left, CB-346 raw: `---` is ":----"), a list's
+    bullet character and a number's delimiter
+    (LI-004 raw `*`, LI-001 `-`, LI-006 `1)`), the number an ordered list starts at (LI-007 raw: `5.`), a blank line
+    between two items of a list (LI-008 raw: an empty line in the list), an image's address, whose picture the Doc
+    holds (IM-001 raw; IM-003 raw, one Google could not fetch, is text), the front matter, which Google's import
+    reads as markdown (FM-001 raw: a rule and a heading), and white space the reading folds into one space: a tab
+    (TX-002 raw: kept), a non-breaking space (TX-005, EN-001 raw: kept), two spaces (HT-004 raw: `word <!-- a comment
+    inside --> and` is "word  and"), a vertical tab (LE-589 raw: a line break), and every other run but one plain
+    space or a line break with spaces around it (a soft break), which no case shows Google folding. The writer writes
+    each run `held` counts as the file has it, and the closing check compares all of this. What the export gives
+    alike for both forms is no change of the Doc: a link's title (EN-006 raw: dropped), emphasis spelled `_` or `*`
+    (EM-002 raw: `*`), an escape or an entity (EN-002, EN-004 raw: `\\#` and `#` both `\\#`; EN-001 raw: `&amp;` is
+    `&`), a box ticked `[X]` or `[x]` (TL-003 raw: `[x]`), a setext heading (HD-579 raw: `##`), a paragraph's line
+    breaks and the spaces around them (PA-001, PA-004 raw: one line), spaces at a paragraph's end (PA-009, TX-537
+    raw: dropped), a byte order mark first in the file (TX-009, TX-533 raw: dropped). A format character or another
+    one a word holds is in the reading itself, so written as words are (`unwritable` names the ones no case
+    shows). Last, the white space at a unit's start and end, which the reading drops (`_edges`)."""
+    out, prev = [], None
+    for u in us:
+        src = "\n".join(u.get("src") or [])
+        kind = u["kind"]
+        spaces = tuple(w for w in u.get("white", ()) if w != " " and not ("\n" in w and set(w) <= {" ", "\n"}))
+        images = tuple(re.findall(r"!\[[^\]]*\]\(\s*<?([^)\s>]+)", src))
+        extra: tuple = ()
+        if kind[0] == "code":
+            info = u.get("info") or ""
+            extra = ("info", CODE_LANGUAGE[info] if info in CODE_LANGUAGE else ("not known", info))
+        elif kind[0] == "front":  # as Google reads it: a rule, a heading, paragraphs (FM-001, FM-004 raw)
+            inner = units(src + "\n", front_matter=False)[0]
+            extra = ("front", tuple(reading(x) for x in inner), tuple(held(inner)))
+        elif kind[0] == "row" and len(u.get("src") or []) > 1:
+            # none is left: Google exports a column the file aligns none as `:----` (CB-346, CB-354 raw, 18 cases)
+            extra = ("align", tuple("center" if c.startswith(":") and c.endswith(":") else "right" if c.endswith(":")
+                                    else "left" for c in
+                                    (x.strip() for x in u["src"][1].strip().strip("|").split("|"))))
+        elif kind[0] == "item":
+            m = _LIST_MARK.match(u["src"][0]) if u.get("src") else None
+            own = (m.group(1) or m.group(3)) if m else ""
+            family = _exported_mark(kind, own)  # a box is `- [ ]` to the export, whatever the file's character
+            level = prev is not None and prev[0]["kind"][0] == "item" and prev[0]["kind"][4] == kind[4]
+            same = level and prev[1] == family
+            gap = level and u["map"][0] > prev[0]["map"][1]
+            loose = same and gap
+            start = int(m.group(2)) if m and m.group(2) and not same else None
+            extra = ("item", "" if kind[2] else family, start, loose)
+            if gap and not same and prev[2] == own:
+                # a blank line between a bullet and a box of one character of the file's, `* a` and `* [ ] b`, which
+                # the export writes with two characters: no case of the record shows whether it keeps that blank
+                # line, so `held` holds it and a change of it alone is the announced whole replace (the twelfth
+                # repair); never what a Doc holds (`_Plan.expected` drops it)
+                extra += ("apart",)
+            prev = (u, family, own)
+        else:
+            prev = None
+        out.append((extra, spaces, images, _edges(u)))
+    return out
+
+
+def _exported_mark(kind: tuple, family: str) -> str:
+    """The list character or delimiter an item's line starts with in Google's export, which `held`'s blank line
+    between two items reads: the file's, but a box's `-`, since the export writes every box `- [ ]` (825 of the
+    record's 825 exported boxes). Read from the file's character instead, a box after a `-` item, or one the file
+    writes `* [ ]`, read otherwise in the file than in the Doc (PT-066 step 3, the eleventh repair)."""
+    return "-" if kind[2] else family
+
+
+def _edge_counts(run: str) -> str:
+    """An edge run as `held` counts it: none where it is plain spaces alone, which Google's import drops from a file
+    (PA-004, HD-009 raw: an indented line; PA-009, TX-537 raw: spaces at a paragraph's end), so they are no change of
+    the Doc; the Doc's own are kept by the write all the same (`_doc_edges`)."""
+    return run if run.strip(" ") else ""
+
+
+def _edges(u: dict) -> tuple:
+    """The white space a unit's text holds at its start and at its end, which the reading drops: a non-breaking space
+    or a tab a person typed first or last in a Doc paragraph, heading, item, cell or quote, which Google's export
+    writes as it stands (HT-530, HT-010, PA-569 raw: a Doc's leading space, spaces, U+00A0). Read off the unit's first
+    and last lines, after the marker the export writes and the one space after it (`> `, `* `, `- [ ] `, `# `, `| `);
+    a table row's by cell. () where none counts (`_edge_counts`)."""
+    kind, src = u["kind"], u.get("src") or []
+    if kind[0] not in ("para", "heading", "item", "row") or not src:
+        return ()
+    if kind[0] == "row":
+        line = re.sub(r"^[ \t>]*\|?", "", src[0]).rstrip()  # the row's cells, between its outer pipes
+        line = line[:-1] if re.search(r"(?<!\\)\|$", line) else line
+        pairs = []
+        for cell in re.split(r"(?<!\\)\|", line):
+            lead = re.match(r"\s*", cell).group(0)
+            trail = re.search(r"\s*$", cell[len(lead):]).group(0)
+            pairs.append((_edge_counts(lead[1:] if lead[:1] == " " else lead),
+                          _edge_counts(trail[:-1] if trail[-1:] == " " else trail)))
+        return tuple(pairs) if any(a or b for a, b in pairs) else ()
+    first = src[0]
+    marker = {"item": r"^[ \t>]*(?:[-*+]|\d+[.)])[ \t]?" + (r"\[[ xX-]\][ \t]?" if kind[2] else ""),
+              "heading": r"^[ \t>]*#{1,6}(?:[ \t]|$)"}.get(kind[0])
+    m = re.match(marker, first) if marker else None
+    rest = first[m.end():] if m else re.sub(r"^(?:[ \t]*>[ ]?)*", "", first)
+    lead = re.match(r"\s*", rest).group(0)
+    trail = re.search(r"\s*$", src[-1]).group(0) if (len(src) > 1 or lead != rest) else ""
+    if kind[0] == "heading" and not m and len(src) > 1:  # a heading underlined by `=` or `-`: its words' last line
+        trail = re.search(r"\s*$", src[-2]).group(0)
+    edges = (_edge_counts(lead), _edge_counts(trail))
+    return (edges,) if any(edges) else ()
+
+
+def _held_differs(a: tuple, b: tuple) -> str:
+    """What of the Doc's own a unit changed, in words, for the announcement."""
+    if a[2] != b[2]:
+        return "an image's address"
+    if a[1] != b[1]:
+        return "white space the reading folds: a tab, a non-breaking space, a run of spaces"
+    if a[3:] != b[3:]:
+        return "white space at a unit's start or end: a tab, a non-breaking space"
+    names = {"info": "a code block's language", "align": "a table's alignment",
+             "front": "the front matter, which Google's import reads as markdown (FM-001 raw: a rule and a heading)"}
+    if a[0][:1] == ("item",) and b[0][:1] == ("item",):
+        return "a list's bullet or number" if a[0][1:3] != b[0][1:3] else "a blank line between two items"
+    return names.get((a[0] or b[0] or ("",))[0], "how the Doc shows the unit")
+
+
+def plan_b(doc: dict, export: str, before: str, after: str, cfg: dict) -> _Plan | None:
+    """The requests that write the file's change from `before` (the Doc's text in the file's lines, footer and all)
+    to `after` into the Doc of this `documents.get` and export; None when no unit's reading changed. Raises Whole
+    where a change has no measured way."""
+    B, A = units(before)[0], units(after)[0]
+    rb, ra = [reading(u) for u in B], [reading(u) for u in A]
+    hb, ha = held(B), held(A)
+    ops = matcher(rb, ra).get_opcodes()
+    for tag, i1, i2, j1, j2 in ops:  # a unit the file changed in what the Doc holds of it beyond its words
+        if tag == "equal" or (tag == "replace" and i2 - i1 == j2 - j1):
+            for n in range(i2 - i1):
+                x, y = hb[i1 + n], ha[j1 + n]
+                if x[0][:1] != y[0][:1] or x[0][:1] == ("align",) and len(x[0][1]) != len(y[0][1]):
+                    x, y = ((), *x[1:]), ((), *y[1:])  # a unit of another kind, a column added or deleted: the
+                    # change of kind or hole W5, which `_change` writes or names
+                if x != y:
+                    raise Whole("held", _held_differs(x, y))
+    if rb == ra:
+        return None
+    E, D = place_units(doc, export)
+    body_end = max((el.get("endIndex", 0) for el in doc.get("body", {}).get("content", [])), default=0)
+    pairs, _ = pair(B, E)
+    of = {b: e for e, b in pairs.items()}
+    plan = _Plan(E, doc)
+    for tag, i1, i2, j1, j2 in ops:
+        if tag == "equal":
+            continue
+        if tag == "replace" and i2 - i1 == j2 - j1:
+            for n in range(i2 - i1):
+                b, a = i1 + n, j1 + n
+                if b not in of:
+                    raise Whole("mapping", "a changed unit the Doc shows otherwise")
+                if _cut(E, of[b], rb[b]):
+                    raise Whole("mapping", "a changed unit the Doc holds in two or more")
+                kb, ka = B[b]["kind"][0], A[a]["kind"][0]
+                if {kb, ka} <= {"para", "heading", "item", "html"} or kb == ka:
+                    _change(plan, of[b], E[of[b]], D[of[b]], A[a], cfg, B[b], ha[a])
+                else:
+                    raise Whole("new_block" if ka in ("code", "rule") else "W2", f"a {kb} made a {ka}")
+            continue
+        for b in range(i1, i2):
+            if b not in of:
+                raise Whole("mapping", "a deleted unit the Doc shows otherwise")
+            if _cut(E, of[b], rb[b]):
+                raise Whole("mapping", "a deleted unit the Doc holds in two or more")
+            _delete(plan, of[b], D[of[b]], body_end)
+        if j2 > j1:
+            anchor = next((of[b] for b in range(i1 - 1, -1, -1) if b in of), None) if i1 else None
+            if anchor is not None and anchor in plan.edits and plan.edits[anchor] is None:
+                raise Whole("W2", "a unit added beside one deleted")
+            following = E[anchor + 1] if anchor is not None and anchor + 1 < len(E) else None
+            _new_units(plan, -1 if anchor is None else anchor, None if anchor is None else E[anchor],
+                       None if anchor is None else D[anchor], A[j1:j2],
+                       {"kind": following["kind"][0]} if following else None, cfg, ha[j1:j2],
+                       ha[j1 - 1] if j1 else None)
+    for k, h in enumerate(plan.held):  # a loose item deleted leaves the empty paragraph before it (LI-008), which
+        # the item after it in its list then stands behind: the model shows it so; no case shows Google otherwise
+        if k in plan.edits and plan.edits[k] is None and h[0][:1] == ("item",) and h[0][3] and k + 1 < len(E) and \
+                plan.edits.get(k + 1, ()) is not None and plan.held[k + 1][0][:1] == ("item",) and \
+                E[k + 1]["kind"][4] == E[k]["kind"][4]:
+            raise Whole("W2", "an item deleted from a list with a blank line before it, which the next item would take")
+    return plan
+
+
+def _cut(E: list, k: int, was: tuple) -> bool:
+    """Whether the Doc's unit k, paired with a unit of the file's that read `was`, is only part of it, the rest in a
+    unit of the Doc's beside it that stands for none of the file's: one paragraph Google's import cut in two at a
+    `<br>` (HT-557 raw). A change or a delete written to the one would leave the other (the fifth repair, item 5).
+    The rest is any such neighbour, paired with a unit of the file's or not: where its words are the file's next
+    unit's too, `pair` pairs the two, and the cut went unseen (the sixth repair, item 6)."""
+    if reading(E[k]) == was:
+        return False
+    words = collections.Counter(t[0] for t in was[1] if t[0].strip())
+    for j in (k - 1, k + 1):
+        rest = collections.Counter(t[0] for t in reading(E[j])[1] if t[0].strip()) if 0 <= j < len(E) else None
+        if rest and not rest - words:  # paired or not: a rest that reads as the file's next unit is paired with it
+            return True
+    return False
+
+
+def preview_b(args, state: dict, export: str, doc: dict | None, before: str, after: str, footer) -> dict:
+    """What `push_b` would do, for a dry run: the same plan, nothing sent. Empty where nothing is written."""
+    doc_id = state["doc_id"]
+    doc_footer = split_footer(export, doc_id)[1]
+    try:
+        plan = _planned(args, state, export, doc, with_footer(before, doc_footer), with_footer(after, footer),
+                        doc_footer, footer)
+    except Whole as w:
+        return {"write": "replace", "why": str(w), "key": w.key}
+    return {} if plan is None else {"write": "edits", "requests": len(plan.requests())}
+
+
+def _planned(args, state: dict, export: str, doc: dict | None, old_full: str, new_full: str, doc_footer,
+             footer) -> _Plan | None:
+    if getattr(args, "replace", False):
+        raise Whole("replace")
+    a, b = units(old_full)[0], units(new_full)[0]
+    if [reading(u) for u in a] == [reading(u) for u in b] and held(a) == held(b):
+        return None  # a change no Doc shows: the file's own form (`held`)
+    if doc is None:
+        raise SystemExit(f"md2gdoc: {NO_DOCS_API}; a state of rules 2 writes the Doc by its requests")
+    if (doc_footer is None) != (footer is None):
+        raise Whole("W2", "the footer created or removed")
+    plan = plan_b(doc, export, old_full, new_full, settings(args, state))
+    if plan is not None:
+        unproven(doc, plan.requests())
+    return plan
+
+
+def unproven(doc: dict, requests: list[dict]) -> None:
+    """Raises Whole("model") for a batch holding a request whose shape no recorded case proves (SHAPES)."""
+    for shape in request_shapes(doc, requests):
+        if shape in SHAPES:
+            continue
+        name, what, kind, where, before, after, over = shape
+        if name == "updateTextStyle" and what == "link on" and "link" in (before, after, over):
+            raise Whole("model", "a link put on or changed beside another link: Google gave the other words the new "
+                                 "address (LK-001 raw D27)")
+        raise Whole("model", f"{name} {what} on a {kind} paragraph, {where}, between {before} and {after}".replace(
+            "  ", " ").replace("\n", "\\n"))
 
 
 def push_b(args, out: dict, md: Path, state: dict, d, export: str, doc: dict | None, before: str, after: str,
            footer, verb: str, quiet: str) -> int:
-    """The file's change from `before` to `after` written to the Doc on a state of rules 2, then the state stored.
-    This is the one function R6's writer (PD-005) takes the place of: until it is built, the change is written by
-    release A's write path, `plan_push_b` and `write_doc`, edits where its plan allows and else the whole replace,
-    as release A writes it. The state then holds `after` and the settled read after the write; where the read's
-    revision is not the one the write's reply gave, another writer wrote between, and the state keeps the last
-    sync's texts, so the next sync merges (R2). `quiet` is said where nothing the Doc shows changed."""
+    """The file's change from `before`, the file's body the Doc now shows, to `after` written to the Doc on a state of
+    rules 2 by R6's writer (PD-005): the requests `plan_b` gives, in one batch carrying the settled read's revision,
+    or the announced whole replace (`_replace_b`) where it raises Whole. Then the closing check: the Doc read again
+    by the settled read, and its reading must be, unit for unit, the Doc's before with the written units the file's;
+    else exit 3, the state as it was, the unit named. A batch Google refuses as planned on an older revision raises
+    Stale, which the command answers by beginning again (R1, the retry rule); one refused for anything else is exit 3
+    naming its first request. The state then holds `after` and the read after the write, unless another writer wrote
+    between (R2)."""
     doc_id = state["doc_id"]
-    doc_now, doc_text = plan_push_b(state, export, before, after, footer)
-    if doc_text is None:
+    doc_footer = split_footer(export, doc_id)[1]
+    try:
+        plan = _planned(args, state, export, doc, with_footer(before, doc_footer), with_footer(after, footer),
+                        doc_footer, footer)
+    except Whole as w:
+        return _replace_b(args, out, md, state, d, export, after, footer, w, verb)
+    if plan is None:
         state.update(version=d.version(doc_id), snapshot=split_footer(export, doc_id)[0], local=after)
         state.pop(PENDING, None)
         save_state(md, state)
         return _finish(args, out, EXIT_OK, "nothing_to_push" if verb == "pushed" else verb, pushed=False,
                        version=state["version"], lines=[quiet])
-    seen = _Replies(d)
+    reqs = plan.requests()
     try:
-        wrote = write_doc(seen, doc_id, doc_now, doc_text, with_footer(after, footer), edits_only(args, state, md),
-                          doc, export)
-    except Refused as e:
-        return _refused(args, out, md, verb[:-2], e.args[0])
-    except Moved:
-        return _finish(args, out, EXIT_MOVED, "refused_doc_changed", pushed=False, errors=[
-            f"{verb[:-2]} refused: the Doc changed while writing; run it again"])
+        reply = d.batch_update(doc_id, reqs, doc.get("revisionId"))
     except Exception as e:
-        if "revision" not in str(e).lower():
-            raise
-        return _finish(args, out, EXIT_MOVED, "refused_doc_changed", pushed=False, errors=[
-            f"{verb[:-2]} refused: the Doc changed while writing; run it again"])
-    how = f"{wrote['requests']} edits" if wrote["write"] == "edits" else f"a whole replace ({wrote['why']})"
-    if wrote.get("carried") or wrote.get("unplaced"):
-        how += f", {wrote['carried']} comments carried"
-        if wrote["unplaced"]:
-            how += f", {len(wrote['unplaced'])} not placed (their text changed)"
-    errors = [f"{len(wrote['unplaced'])} comments could not be carried; they stay in the Doc's comment list "
-              f"without an anchor: {'; '.join(repr(t) for t in wrote['unplaced'])}"] if wrote.get("unplaced") else []
-    made = ((seen.reply or {}).get("writeControl") or {}).get("requiredRevisionId") \
-        if wrote["write"] == "edits" and isinstance(seen.reply, dict) else None
-    _, export, after_doc = read_doc(args, out, d, doc_id, None, (
+        status = getattr(getattr(e, "resp", None), "status", None) or getattr(e, "status", None)
+        if stale_revision(status, str(e)):
+            raise Stale() from e
+        if status == 400:
+            return _finish(args, out, EXIT_MOVED, "refused_requests", pushed=False, errors=[
+                f"{verb[:-2]} refused: Google refused the requests ({str(e)[:200]}); the first was "
+                f"{json.dumps(reqs[0])[:200]}; nothing was written, {state_path(md).name} is as it was"])
+        raise
+    made = ((reply or {}).get("writeControl") or {}).get("requiredRevisionId") if isinstance(reply, dict) else None
+    _, new_export, after_doc = read_doc(args, out, d, doc_id, None, (
         f"the Doc was written and {state_path(md).name} was not, so the next sync reads both sides as changed and "
         f"merges them; run sync"))
+    how = f"{len(reqs)} requests"
     if made and after_doc is not None and after_doc.get("revisionId") != made:
-        return _finish(args, out, EXIT_OK, verb, pushed=True, state_moved=False, **wrote, lines=[
-            f"{verb} {state['link']} by {how}"], errors=[*errors, (
-                f"the Doc changed again right after this write, by another writer: {state_path(md).name} keeps the "
-                f"last sync's texts, so the next sync merges that change")])
-    state.update(version=d.version(doc_id), snapshot=split_footer(export, doc_id)[0], local=after)
+        return _finish(args, out, EXIT_OK, verb, pushed=True, state_moved=False, write="edits", requests=len(reqs),
+                       lines=[f"{verb} {state['link']} by {how}"], errors=[
+                           f"the Doc changed again right after this write, by another writer: "
+                           f"{state_path(md).name} keeps the last sync's texts, so the next sync merges that change"])
+    # Every unit, written or not, at the level of `held`: its reading and what the Doc holds beyond it, white space
+    # and all, since a batch can move or spoil a unit beside the one it writes and the export is read whole anyway
+    read = units(new_export)[0]
+    got = list(zip([reading(u) for u in read], held(read)))
+    want = plan.expected()
+    if got != want:
+        k = next((k for k, (g, w) in enumerate(zip(got, want)) if g != w), min(len(got), len(want)))
+        unit = (got[k] if k < len(got) else want[k])[0]
+        words = "".join(t[0] for t in unit[1])[:60]
+        what = f" ({_held_differs(got[k][1], want[k][1])})" if k < min(len(got), len(want)) and \
+            got[k][0] == want[k][0] else ""
+        return _finish(args, out, EXIT_MOVED, "check_failed", pushed=True, write="edits", requests=len(reqs),
+                       errors=[f"{verb[:-2]}: the Doc does not read as the file after the write: unit {k + 1}, "
+                               f"{unit[0][0]} {words!r}{what}; {state_path(md).name} is as it was, so the next sync "
+                               f"merges what the Doc now holds"])
+    state.update(version=d.version(doc_id), snapshot=split_footer(new_export, doc_id)[0], local=after)
     state.pop(PENDING, None)  # a new base: what a conflict left to resolve was resolved against the old one
     save_state(md, state)
-    # What the converter made of the text sent, said as release A's `_record` says it
-    sent = split_footer(doc_view(with_footer(after, footer)) if wrote["write"] == "replace" else doc_text, doc_id)[0]
-    lost = diff(sent, split_footer(normalize(export, after), doc_id)[0], f"{md} (sent)", f"{md} (Doc)")
-    came_back = [name for _, name in marks(state["snapshot"])]
-    if state.get("files") and came_back != state["files"]:
-        errors = [*errors, f"the Doc came back with other file marks than the group's "
-                           f"({_marks_differ(came_back, state['files'])}): a line of a file reads as a file mark once "
-                           f"through Google, and the next sync will refuse; reword that line, then push"]
-    errors = [*errors] + ([f"the Doc holds a different text; `pull --force` would write it back (docs/features.md "
-                           f"lists what the converter loses):\n{lost}"] if lost else [])
-    return _finish(args, out, EXIT_OK, verb, pushed=True, doc_id=doc_id, link=state["link"],
-                   version=state["version"], converter_diff=lost, **wrote,
-                   lines=[f"{verb} {state['link']} by {how}"], errors=errors)
+    return _finish(args, out, EXIT_OK, verb, pushed=True, doc_id=doc_id, link=state["link"], version=state["version"],
+                   write="edits", requests=len(reqs), lines=[f"{verb} {state['link']} by {how}"])
+
+
+def announce(args, out: dict, line: str) -> None:
+    """A line said before the write it is about: on stderr at once, or in `--json`'s warnings."""
+    if args.json:
+        out["warnings"] = [*out.get("warnings", []), line]
+    else:
+        print(line, file=sys.stderr, flush=True)
+
+
+def _white_lost(doc_text: str, after: str) -> str:
+    """The announcement's word on the tabs and non-breaking spaces a whole replace drops: those the Doc holds beyond
+    the file's. The carry reads each as a space, so the file never held one a person typed in the Doc (PT-066 step
+    3, release B part 2a, the fifth repair, item 6; tests/test_writer.py KnownGapDocWhite). Counted unit by unit,
+    each of the Doc's units against the file's at its place (`_in_order`), so that one the file holds in another unit
+    hides none the Doc holds (the sixth repair, item 5); a unit the file has none at, its delete, drops none."""
+    theirs, mine = units(doc_text)[0], units(after)[0]
+    n = sum(max(0, "\n".join(u["src"]).count(ch) - "\n".join(mine[k]["src"]).count(ch))
+            for j, k in _in_order(mine, theirs).items() for u in (theirs[j],) for ch in ("\t", "\xa0"))
+    return f"; the Doc holds {n} tab or non-breaking space character{'s' if n > 1 else ''} more than the file, " \
+           f"which it drops" if n else ""
+
+
+def _replace_b(args, out: dict, md: Path, state: dict, d, export: str, after: str, footer, why: Whole,
+               verb: str) -> int:
+    """The whole replace of a state of rules 2 (PD-005, R6, "Every whole replace"): the file as written sent by
+    `files.update`, announced with its reason before it is sent but on a run given --replace, refused under
+    `edits_only`, and only while one more export equals the settled read; the comments carried over as `write_doc`
+    carries them. Then the settled read is the snapshot; what Google's import made otherwise than the file is said."""
+    doc_id = state["doc_id"]
+    if why.key != "replace" and edits_only(args, state, md):
+        return _refused(args, out, md, verb[:-2], str(why))
+    if d.export(doc_id) != export:
+        return _finish(args, out, EXIT_MOVED, "refused_doc_changed", pushed=False, errors=[
+            f"{verb[:-2]} refused: the Doc changed while writing; run it again"])
+    comments = anchored_comments(d.get_doc(doc_id, comments=True))
+    if why.key != "replace":
+        announce(args, out, f"a whole replace of the Doc: {why}{_carrying(comments)}"
+                            f"{_white_lost(split_footer(export, doc_id)[0], after)}")
+    sent = with_footer(after, footer)
+    d.update(doc_id, sent)
+    moved = carry_comments(d, doc_id, comments)
+    _, new_export, _ = read_doc(args, out, d, doc_id, None, (
+        f"the Doc was written and {state_path(md).name} was not, so the next sync reads both sides as changed and "
+        f"merges them; run sync"))
+    state.update(version=d.version(doc_id), snapshot=split_footer(new_export, doc_id)[0], local=after)
+    state.pop(PENDING, None)
+    save_state(md, state)
+    how = f"a whole replace ({why}){_carried(moved)}"
+    errors = _uncarried(moved)
+    if [reading(u) for u in units(new_export)[0]] != [reading(u) for u in units(sent, front_matter=False)[0]]:
+        lost = diff(sent, new_export, f"{md} (sent)", f"{md} (Doc)")
+        errors.append(f"the Doc reads otherwise than the file after Google's import; `pull --force` would write it "
+                      f"back (docs/features.md lists what the converter loses):\n{lost}")
+    return _finish(args, out, EXIT_OK, verb, pushed=True, doc_id=doc_id, link=state["link"], version=state["version"],
+                   write="replace", why=str(why), **moved, lines=[f"{verb} {state['link']} by {how}"], errors=errors)
+
+
+# ---- The config file (PD-005, "The config file"; PLR-20261207-03): one `config.yaml` in the config directory for
+# every synced file, every option listed with its default and each other value commented out under it. A per-file
+# setting is a key of the file's state file. Precedence: a flag of this run, the environment, the state file, the
+# config file, the built-in default. The script reads the small part of YAML the file needs itself (PD-002): a line
+# is empty, a comment, `---` or `...`, or `key: value`, the value ending at ` #` and losing one pair of quotes.
+# Anything else, an unknown key, and a value its key does not take, is a warning naming the line, never an exit.
+
+CONFIG_FILE = "config.yaml"
+OPTIONS = {  # name: (the values it takes, None for any of its kind; its default; what it is)
+    "account": (None, "default", "the profile a run logs in with (--account, $MD2GDOC_ACCOUNT)"),
+    "scope": (SCOPES, SCOPES[0], "the Drive scope a new profile asks for (--scope)"),
+    "footer": (("true", "false"), "true", "the footer at the Doc's end (--no-footer at init)"),
+    "edits_only": (("false", "true"), "false", "refuse a whole replace (--edits-only at init)"),
+    "tick": (("literal", "replace"), "literal", "a box ticked in the file: `[x] ` before the text, or a whole replace"),
+    "read_gap": (None, "2", "seconds between the two exports of a read, 2 to 60"),
+}
+GAP_RANGE = (2.0, 60.0)  # R1 measured 2 seconds; more than a minute a try, five tries, is no read a person waits for
+# Options PD-005's config table names that this release does not offer: each would change nothing, since the writer
+# has no request for what it chooses between, so a line setting one is a warning and is not read.
+NOT_BUILT = {
+    "new_block": "the literal form of a new code block, rule or quote is not built: each is the whole replace",
+    "footnote": "no request of the writer writes a footnote: each is the whole replace",
+    "image": "no request of the writer writes an image: each is the whole replace",
+}
+
+
+def config_text() -> str:
+    """The config file as the tool writes it: every option with its default, each other value commented out."""
+    out = ["# md2gdoc's settings for every synced file (PD-005). A file's own setting is a key of its FILE.gdoc.json;",
+           "# a flag of a run comes first, then the environment, then the state file, then this file.", ""]
+    for name, (values, default, what) in OPTIONS.items():
+        out.append(f"# {what}")
+        out.append(f"{name}: {default}")
+        out += [f"# {name}: {v}" for v in values or () if v != default]
+    return "\n".join(out) + "\n"
+
+
+def read_config(text: str) -> tuple[dict, list[str]]:
+    """The options a config file sets, and a warning for each line it cannot take."""
+    got, warnings = {}, []
+    for n, raw in enumerate(text.splitlines(), 1):
+        line = raw.strip()
+        if not line or line.startswith("#") or line in ("---", "..."):
+            continue
+        m = re.match(r"^([A-Za-z_][A-Za-z0-9_]*)[ \t]*:[ \t]*(.*)$", line)
+        if not m:
+            warnings.append(f"{CONFIG_FILE} line {n}: not `key: value`, so not read: {raw!r}")
+            continue
+        key, value = m.group(1), re.split(r"[ \t]#", m.group(2), maxsplit=1)[0].strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        if key in NOT_BUILT:
+            warnings.append(f"{CONFIG_FILE} line {n}: {key} is not built yet ({NOT_BUILT[key]}); not read")
+            continue
+        if key not in OPTIONS:
+            warnings.append(f"{CONFIG_FILE} line {n}: no option {key!r}; the options are {', '.join(OPTIONS)}")
+            continue
+        if not option_ok(key, value):
+            warnings.append(f"{CONFIG_FILE} line {n}: {key} takes {_takes(key)}, not {value!r}; the default "
+                            f"{OPTIONS[key][1]} is used")
+            continue
+        got[key] = value
+    return got, warnings
+
+
+def _takes(key: str) -> str:
+    values = OPTIONS[key][0]
+    return " or ".join(values) if values else \
+        f"a number of seconds from {GAP_RANGE[0]:g} to {GAP_RANGE[1]:g}" if key == "read_gap" else "a name"
+
+
+def option_ok(key: str, value) -> bool:
+    """Whether an option takes a value, as written in the config file or a state file."""
+    if not isinstance(value, str) or not value:
+        return False
+    if key == "read_gap":
+        try:
+            return math.isfinite(float(value)) and GAP_RANGE[0] <= float(value) <= GAP_RANGE[1]
+        except ValueError:
+            return False
+    return not OPTIONS[key][0] or value in OPTIONS[key][0]
+
+
+def state_option(state: dict, key: str, kinds=(str,)):
+    """A file's own setting from its state file, by the rules the config file's are read by: a value its key does not
+    take is a warning naming the state file's key, and is not used."""
+    if key not in state:
+        return None
+    value = state[key]
+    if isinstance(value, kinds) and (kinds != (str,) or option_ok(key, value)):
+        return value
+    takes = "true or false" if kinds == (bool,) else _takes(key)
+    if key not in _WARNED:  # once a run
+        _WARNED.add(key)
+        print(f"md2gdoc: the state file's {key} takes {takes}, not {value!r}; it is not used", file=sys.stderr)
+    return None
+
+
+_WARNED: set = set()  # the state file's keys this run has warned of
+
+
+def ensure_config(path: Path) -> None:
+    """The config file written complete where there is none; an older one gets the options it lacks appended, and no
+    other line of it is touched."""
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(config_text(), encoding="utf-8")
+        return
+    text = path.read_text(encoding="utf-8")
+    have = {m.group(1) for m in re.finditer(r"(?m)^#?[ \t]*([A-Za-z_][A-Za-z0-9_]*)[ \t]*:", text)}
+    missing = [name for name in OPTIONS if name not in have]
+    if missing:
+        add = "".join(f"# {OPTIONS[n][2]}\n{n}: {OPTIONS[n][1]}\n" for n in missing)
+        path.write_text(text + ("" if text.endswith("\n") or not text else "\n") + add, encoding="utf-8")
+
+
+CONFIG: dict = {}  # the config file's options for this run, read by `main` where the config is in use
+
+
+def uses_config(drive) -> bool:
+    """Whether this run reads and writes the config file: a run that talks to Google, never a test's fake Drive, so
+    a test never reads the user's config file nor writes one."""
+    return drive is connect
+
+
+def configure(args) -> None:
+    """The config file read for this run, written first where there is none and the command may write (not a dry run,
+    not `status`); a line it cannot take is a warning, and the defaults stand."""
+    path = config_dir() / CONFIG_FILE
+    if args.command not in ("status", "auto") and not getattr(args, "dry_run", False):
+        try:
+            ensure_config(path)
+        except OSError as e:
+            print(f"md2gdoc: {path} could not be written ({e}); the defaults are used", file=sys.stderr)
+    try:
+        got, warnings = read_config(path.read_text(encoding="utf-8")) if path.exists() else ({}, [])
+    except (OSError, UnicodeDecodeError) as e:
+        got, warnings = {}, [f"{path} could not be read ({e}); the defaults are used"]
+    for line in warnings:
+        print(f"md2gdoc: {line}", file=sys.stderr)
+    CONFIG.update(got)
+    if getattr(args, "account", None) is None and not os.environ.get("MD2GDOC_ACCOUNT") and \
+            got.get("account", "default") != "default":
+        args.account = got["account"]
+    if getattr(args, "scope", None) is None and "scope" in got:
+        args.scope = got["scope"]
+    if "read_gap" in got:
+        global READ_GAP
+        READ_GAP = float(got["read_gap"])
+
+
+def settings(args, state: dict) -> dict:
+    """The writer's options for one file, by the precedence above: no flag sets one yet."""
+    out = {}
+    for name in ("tick",):
+        out[name] = getattr(args, name, None) or state_option(state, name) or CONFIG.get(name) or OPTIONS[name][1]
+    return out
 
 
 # ---- auto (PT-051): an unattended run on a schedule. WHEN is a crontab line or one of a few English forms, each
@@ -7334,6 +10813,10 @@ def main(argv: list[str] | None = None, drive=connect, scheduler=Scheduler) -> i
                    "a schedule keeps the one it was installed with")
     p.set_defaults(fn=lambda args, drive: cmd_auto(args, drive, scheduler), scope=None)
     args = parser.parse_args(argv)
+    CONFIG.clear()
+    _WARNED.clear()
+    if uses_config(drive):
+        configure(args)
     try:
         return args.fn(args, drive)
     except SystemExit as e:  # a setup or state error raised as a message: the same object, exit 1

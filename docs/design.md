@@ -25,7 +25,8 @@ Python CLI, not tied to any repository's conventions. The first proof is a scrat
 What the script is built toward, decided in [PD-002](../chadkit/decisions/PD-002-architecture-direction.md): one
 downloadable file that runs on Windows, macOS and Linux under `uv` or plain Python; installable as the command
 `md2gdoc`; a per-user config directory holding one profile per Google account and scope, each with its own
-client file and token, switched by `--account`; `drive.file` by default and `drive` for existing Docs; the state
+client file and token, switched by `--account`, and one settings file, `config.yaml`, for every synced file;
+`drive.file` by default and `drive` for existing Docs; the state
 file next to the markdown, committed; GitHub Flavored Markdown and then GitHub.com's platform layer as the
 flavour, proven by fixtures; prose and `--json` output; no line target for the file. Everything below describes
 how far the current state has got; where the two differ, the end state wins and a task closes the gap.
@@ -142,7 +143,8 @@ how far the current state has got; where the two differ, the end state wins and 
   than this md2gdoc knows is refused
   (PT-057). The raw texts are not kept, so a line an old rule stripped of what today's keeps still shows as a
   change in the Doc once, a conflict if the file edits it first (one such line in the fixtures,
-  [chadkit/work/PT-057.md](../chadkit/work/PT-057.md)).
+  [chadkit/work/PT-057.md](../chadkit/work/PT-057.md)). A state of rules 2 holds both texts as read, nothing
+  normalized; no command writes one yet (Release B, below).
 - Normalizer (applied to both sides before any comparison; export noise observed in the fixtures and PT-013's probes,
   all reversible; a fence the text already holds and the inside of a code span are left as they are): strip `**`
   wrapping a heading; unescape `\-`, `\[`, `\]`, `\#`, `\_`, `\<`, `\>`, `\:`, `\*`, `\.`, `\!`, `\$`, `\\` (the last
@@ -219,7 +221,8 @@ how far the current state has got; where the two differ, the end state wins and 
   which is what PG-01 rests on. The merge is `merge3()` in [md2gdoc.py](../md2gdoc.py): pure Python on
   `difflib` matching blocks, no `git merge-file` (gdoc-sync's first choice, below), so it runs the same on every
   desktop with nothing installed (PT-007). The file is written only when the merge changed it, and then in
-  the file's own form, as `pull` writes it since PT-034.
+  the file's own form, as `pull` writes it since PT-034. A state of rules 2 merges by `merge_b` instead (Release B,
+  below).
 - True conflict (same line changed differently on both sides): keep both lines, marked
   `<<<<<<< api-edited` ... `=======` ... `>>>>>>> hand-edited`, written to the file, exit code 2, no push; a file
   is refused with exit 2 while it holds more marker lines than the file that sync read, which `pending` keeps as
@@ -238,9 +241,10 @@ how far the current state has got; where the two differ, the end state wins and 
   completes; that sync, a pull or a push drops the key. What `put_back()` gives up is in
   [chadkit/work/PT-070.md](../chadkit/work/PT-070.md), Limits.
 - Settled read ([PD-005](../chadkit/decisions/PD-005-one-reader-paired-texts.md), R1): every read of the Doc a
-  command acts on is `files.export`, then `documents.get`, then the export again `READ_GAP`, 2, seconds after the
-  first (`read_doc()`); the two exports must agree byte for byte and show the code that `documents.get` holds
-  (`shows_code()`): at least one backtick when `documents.get` holds a run in the code font outside a code block, and
+  command acts on is `files.export`, then `documents.get`, then the export again `READ_GAP` seconds after the
+  first (`read_doc()`), 2 unless the config file's `read_gap` sets 2 to 60; the two exports must agree byte for
+  byte and show the code that `documents.get` holds (`shows_code()`): at least one backtick when `documents.get`
+  holds a run in the code font outside a code block, and
   a fenced block for each code block. Else all three are read again, `READ_TRIES`, 5, times at most; when none
   settles and every export agrees with every other, they are taken with a warning, else exit 1. So a command that
   reaches Google waits 2 seconds
@@ -372,6 +376,21 @@ how far the current state has got; where the two differ, the end state wins and 
   [features.md](features.md), "Which push writes what"; `--json` carries them ([agents.md](agents.md)). Measured on the
   fixtures' Docs
   and a live run, [chadkit/work/PT-009.md](../chadkit/work/PT-009.md), "The build".
+- Config file: `config.yaml` in the config directory, written with every option and its default at the start of the
+  first `init`, `pull`, `push` or `sync` without `--dry-run`, before the command runs (`status`, `auto` and a dry run
+  only read it), and read by the script itself
+  (`configure()`, `read_config()`): `account`, `scope`, `footer`, `edits_only`, `read_gap` and `tick`. A flag of the
+  run comes first, then `$MD2GDOC_ACCOUNT`, then the state file's own key, then the config file, then the default; a
+  line it cannot read is a warning and the default stands
+  ([PD-005](../chadkit/decisions/PD-005-one-reader-paired-texts.md), "The config file";
+  [tests/test_writer.py](../tests/test_writer.py), `Config`).
+- Release B ([PD-005](../chadkit/decisions/PD-005-one-reader-paired-texts.md)), built and switched off: a state of
+  rules 2 is read by one reader of markdown, the Doc's change carried into the file's own lines (`carry_checked()`),
+  both sides merged by `merge_b()`, and the file's change written by R6's writer (`plan_b()`, `push_b()`), which
+  sends only request shapes the round-trip record proves and takes the announced whole replace otherwise
+  (`_replace_b()`, its reasons in `WHOLE`). No command makes a state of rules 2 while `TAKE_OVER` is off, so every
+  file syncs by the paths above; proven offline only, in [tests/test_release_b.py](../tests/test_release_b.py) and
+  [tests/test_writer.py](../tests/test_writer.py).
 
 ## Whole-document replace: must every push replace the Doc?
 
