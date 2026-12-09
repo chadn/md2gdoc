@@ -1,0 +1,3088 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = [
+#   "google-api-python-client",
+#   "google-auth-oauthlib",
+#   "google-auth-httplib2",
+# ]
+# ///
+"""The live measurement of release B (PT-066, plan step 3); tests/roundtrip/live/README.md has what it showed.
+
+The list of what a live run must measure next names items W1 to W11, M1 to M8, C1 to C6 and D1 to D8, each the
+requests, imports or syncs that decide one rule of PD-005's writer. This script sends them and writes down what
+Google answered, never what it should answer. It is pilot.py's recorder for those items: a *measurement* is one new
+Doc made by `files.create` of a file, its settled read, then a chain of *steps*, each a write and the settled read
+after it; every measurement is made on two Docs, runs A and B, compared byte for byte once the ids are masked, and a
+third run C is made only where the two differ. One file an item, `item-D4.json`, in the packed form of store.py.
+
+It takes pilot.py's parts by import and changes nothing of them: the reads (`read_state`), a step (`run_step`), the
+Doc as a step's plan reads it (`Doc`), the requests' shapes, the fake of Google, the refusal as stored; and
+record.py's calls, masks, leak check and lock. Its own: a ledger with a hard ceiling for every stage together and a
+limit given on the command line for the stage run, a list of the Docs not yet trashed, the Docs' name, and the
+items. Stage 1 holds the items that are requests or imports alone; no `md2gdoc sync` is run in it.
+
+Stage 2 adds a second kind of measurement, *the product's own run* (`P`): the Doc made by `files.create` of the file,
+the file put in a temporary folder outside the repository with a state file of rules 2 for that Doc, then md2gdoc's
+own commands run in this process with `TAKE_OVER` on for the run only, each step's command, what it sent and Google's
+answer, the way it took, the file and the settled read after it kept. The product's config directory is a temporary
+one holding a copy of the profile's token; the real one is read for the token alone (`product_env`, `guard`), and
+the recorder itself connects through such a copy too, so a refreshed token is never written back.
+
+  uv run --script tests/roundtrip/live.py token
+  python3 tests/roundtrip/live.py dry [--item ID ...]
+  uv run --script tests/roundtrip/live.py run --stage 1|2 --limit N [--item ID ...] [--again]
+  uv run --script tests/roundtrip/live.py leftover | sweep
+  python3 tests/roundtrip/live.py status | readme [--check]
+"""
+
+from __future__ import annotations
+
+import argparse
+import atexit
+import contextlib
+import copy
+import io
+import json
+import os
+import random
+import re
+import shutil
+import signal
+import sys
+import tempfile
+import textwrap
+import time
+import traceback
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+for _p in (str(ROOT), str(HERE), str(ROOT / "tests")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+import cases as cases_mod  # noqa: E402
+import md2gdoc  # noqa: E402
+import pilot  # noqa: E402
+import record as rt  # noqa: E402
+import store  # noqa: E402
+
+LIVE_DIR = Path(os.environ.get("MD2GDOC_ROUNDTRIP_LIVE") or HERE / "live")
+STATUS_FILE = "_status.json"
+FORMAT = 1
+NAME = "md2gdoc roundtrip live"
+DOC_NAME = NAME + " {}"
+# Every Doc this script creates is counted here before `files.create` is sent, outside the repository, beside the
+# pilot's own ledger: at CEILING, for every stage together, or at the limit the command line gives for the stage run,
+# no further Doc is created. The ids of the Docs not yet trashed are kept beside it.
+LEDGER, ALIVE = "docs-step-3-live.json", "live-docs-alive.json"
+CEILING = 700
+STAGE_MOST = {1: 80, 2: 130, 3: 240}  # the most a stage's `--limit` may be
+SORTED_FROM = 3  # from this stage two runs are compared with each list of comments sorted (`compare_form`)
+RUNS, THIRD = ("A", "B"), "C"
+SEEN = pilot.SEEN
+BEFORE, AFTER = cases_mod.BEFORE, cases_mod.AFTER
+S, NoPlace, ins, cut, styled, bullets, no_bullets = (pilot.S, pilot.NoPlace, pilot.ins, pilot.cut, pilot.styled,
+                                                     pilot.bullets, pilot.no_bullets)
+CURRENT: dict = {"export": None}  # the export of the state a step is planned on, for `writer`
+TICK = {"tick": "literal"}  # the writer's options as md2gdoc's defaults give them
+OWN = "live.py"
+CONNECT = md2gdoc.connect  # md2gdoc's own, as imported: a product run calls it, with no browser, on its own folder
+
+
+def M(name: str, markdown: str, source: str, steps: list[dict], seen: str = SEEN, case: str | None = None) -> dict:
+    """One measurement: the file the Doc is created from, where it comes from, the text the read after
+    `files.create` waits for, and the steps."""
+    return {"name": name, "case": case, "markdown": markdown, "source": source, "seen": seen, "steps": steps}
+
+
+def case_m(name: str, case: str, steps: list[dict]) -> dict:
+    return M(name, cases_mod.BY_ID[case]["markdown"], f"cases.py, {case}", steps, case=case)
+
+
+def later() -> dict:
+    return pilot.later()
+
+
+# ---- the plans
+
+def para_exact(d: pilot.Doc, text: str) -> tuple[int, int, int]:
+    """The paragraph of the body whose text is exactly `text`: its first index, its newline's, the index after."""
+    for el in d.doc["body"]["content"]:
+        if "paragraph" not in el:
+            continue
+        content = "".join(e.get("textRun", {}).get("content", "") for e in el["paragraph"]["elements"])
+        if content == text + "\n":
+            return el["startIndex"], el["endIndex"] - 1, el["endIndex"]
+    raise NoPlace(f"no paragraph of the body is {text!r}")
+
+
+def writer(before: str, after: str):
+    """The requests md2gdoc's writer plans for the file's change from `before` to `after`, on the Doc and export of
+    the state the step starts from (`plan_b`, with no `unproven` guard: the shape's guard lifted); a whole replace
+    it names is stored as the step having no place, with its reason."""
+    def plan(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+        try:
+            p = md2gdoc.plan_b(d.doc, CURRENT["export"], before, after, dict(TICK))
+        except md2gdoc.Whole as w:
+            raise NoPlace(f"md2gdoc's plan_b writes it by the whole replace: {w}") from None
+        if p is None:
+            raise NoPlace("md2gdoc's plan_b finds no change to write")
+        return p.requests()
+    return plan
+
+
+def last_word(d: pilot.Doc, needle: str) -> tuple[int, int]:
+    """The last word of the paragraph that holds the needle, its punctuation with it: from the character after the
+    paragraph's last space to its newline."""
+    a, b, _ = d.para(needle)
+    text = d.para_text(needle)
+    return a + len(text[:text.rfind(" ") + 1].encode("utf-16-le")) // 2, b
+
+
+def only_if_refused(words: str, plan):
+    """A step sent only where the batch before it was refused: the Doc holds none of `words` yet."""
+    def guarded(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+        if words in d.text:
+            raise NoPlace("the batch before it was applied")
+        return plan(d, f)
+    return guarded
+
+
+# ---- stage 1: the items that are requests or imports alone
+
+def item_d4() -> list[dict]:
+    blocks = "".join(f"```{info}\nline {n} = {n}\n```\n\n" for n, info in enumerate(INFOS, 1))
+    return [M("D4 forty languages", BEFORE + blocks + AFTER.lstrip("\n"), OWN + ": " + ITEMS["D4"]["own"], [])]
+
+
+INFOS = ("perl", "r", "lua", "haskell", "elixir", "clojure", "dart", "julia", "matlab", "ocaml", "erlang", "fsharp",
+         "groovy", "objc", "vb", "scheme", "lisp", "fortran", "cobol", "pascal", "delphi", "asm", "verilog", "vhdl",
+         "latex", "tex", "graphql", "protobuf", "ini", "nginx", "vim", "jsx", "tsx", "scss", "sass", "less",
+         "coffeescript", "nim", "zig", "terraform")
+# D2: characters no case shows Google keeping, each between `a` and `b` in a paragraph of its own
+D2_CHARS = (("U+00AD soft hyphen", "­"),
+            ("a flag of tag characters", "\U0001F3F4\U000E0067\U000E0062\U000E0065\U000E006E\U000E0067\U000E007F"),
+            ("U+2061", "⁡"), ("U+2062", "⁢"), ("U+2063", "⁣"), ("U+2064", "⁤"),
+            ("U+202A", "‪"), ("U+202B", "‫"), ("U+202D", "‭"), ("U+E000 private use", ""),
+            ("U+FFFC", "￼"), ("U+0001", "\x01"), ("U+0008", "\x08"), ("U+001B", "\x1b"))
+
+
+def d2_line(n: int) -> str:
+    return f"Q{n:02d} a{D2_CHARS[n - 1][1]}b"
+
+
+def item_d2() -> list[dict]:
+    lines = "\n\n".join(d2_line(n) for n in range(1, len(D2_CHARS) + 1))
+    insert = "".join("\n\n" + d2_line(n) for n in range(1, len(D2_CHARS) + 1))
+    steps = [S("all in one batch", f"`insertText` of {len(D2_CHARS)} new paragraphs, `Q01 a?b` to "
+               f"`Q{len(D2_CHARS):02d} a?b`, each with one of the characters in place of `?`, at the end of "
+               f"`{SEEN}`, two newlines before each, as R6's new paragraph after a paragraph",
+               lambda d, f: [ins(d.para(SEEN)[1], insert)])]
+    for n in range(1, len(D2_CHARS) + 1):
+        steps.append(S(f"{D2_CHARS[n - 1][0]} alone", f"only where the batch of all was refused: `insertText` of "
+                       f"`\\n\\n{d2_line(n)[:5]}a?b` with {D2_CHARS[n - 1][0]} alone",
+                       only_if_refused("Q01 a", lambda d, f, n=n: [ins(d.para(SEEN)[1], "\n\n" + d2_line(n))])))
+    return [M("D2 imported", BEFORE + lines + "\n" + AFTER, OWN + ": " + ITEMS["D2"]["own"], []),
+            case_m("D2 by insertText", "PA-001", steps)]
+
+
+D5_WORDS = {"a": ("Delta words",), "b2": ("Delta one", "Delta two"), "b3": ("Delta one", "Delta two", "Delta three")}
+PRESETS = ("BULLET_DIAMONDX_ARROW3D_SQUARE", "BULLET_ARROW_DIAMOND_DISC", "BULLET_STAR_CIRCLE_SQUARE",
+           "BULLET_ARROW3D_CIRCLE_SQUARE", "BULLET_LEFTTRIANGLE_DIAMOND_DISC", "BULLET_DIAMONDX_HOLLOWDIAMOND_SQUARE",
+           "BULLET_DIAMOND_CIRCLE_SQUARE")
+
+
+def _new_list(words: tuple[str, ...], past_newline: bool):
+    """`insertText` of the items after two newlines at the end of `Para after the block.`, then
+    `createParagraphBullets` with BULLET_DISC_CIRCLE_SQUARE from the first item's start to the last one's newline, or
+    to the index after it, the body's end, as md2gdoc's plan_b sends its range."""
+    def plan(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+        at = d.para(SEEN)[1]
+        text = "\n".join(words)
+        start = at + 2
+        end = start + len(text.encode("utf-16-le")) // 2 + (1 if past_newline else 0)
+        return [ins(at, "\n\n" + text), bullets(start, end, "BULLET_DISC_CIRCLE_SQUARE")]
+    return plan
+
+
+def _preset(words: tuple[str, ...], preset: str):
+    def plan(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+        a, b = para_exact(d, words[0])[0], para_exact(d, words[-1])[1]
+        return [no_bullets(a, b), bullets(a, b, preset)]
+    return plan
+
+
+def d5_steps(key: str, presets: bool) -> list[dict]:
+    words = D5_WORDS[key]
+    shown = "\\n".join(words)
+    steps = [S("the new list", f"`insertText` of `\\n\\n{shown}` at the end of `{SEEN}`, then "
+               "`createParagraphBullets` with `BULLET_DISC_CIRCLE_SQUARE` from the first item's start to the index "
+               "after the last item's newline, which is the body's end, as md2gdoc's plan_b gives its range, one "
+               "batch", _new_list(words, True)),
+             S("the range to the newline", "only where the batch before was refused: the same with the range "
+               "ending at the last item's newline, as pilot 14 sent it",
+               only_if_refused(words[0], _new_list(words, False)))]
+    if presets:
+        for preset in PRESETS:
+            steps.append(S(preset, f"`deleteParagraphBullets`, then `createParagraphBullets` with `{preset}`, over "
+                           "the items, from the first one's start to the last one's newline, one batch",
+                           _preset(words, preset), sure=False))
+    return steps
+
+
+def item_d5() -> list[dict]:
+    return [case_m("D5 (a) one item", "PA-001", d5_steps("a", False)),
+            case_m("D5 (b) two items", "PA-001", d5_steps("b2", False)),
+            case_m("D5 (b) three items", "PA-001", d5_steps("b3", False)),
+            case_m("D5 (c) two items and the presets", "PA-001", d5_steps("b2", True)),
+            case_m("D5 (c) three items and the presets", "PA-001", d5_steps("b3", True))]
+
+
+D7_A = "## H\n\nP.\n\n* a\n* b\n\n* c\n\n## E\n"
+D7_B = "1. a\n\n1. b\n2. c\n"
+
+
+def _cut_paras(*texts: str):
+    """Each paragraph deleted with its break, as md2gdoc's writer deletes a unit, one batch, the last place first."""
+    def plan(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+        spans = sorted((para_exact(d, t) for t in texts), reverse=True)
+        return [cut(a, c) for a, _, c in spans]
+    return plan
+
+
+def item_d7() -> list[dict]:
+    return [M("D7 (a) P., a and b deleted", D7_A, OWN + ": the file b2-live's D7 (a) names", [
+        S("delete", "`deleteContentRange` of the paragraphs `P.`, `a` and `b`, each with its break, one batch, the "
+          "last first", _cut_paras("P.", "a", "b"))], seen="c"),
+            M("D7 (b) b deleted", D7_B, OWN + ": the file b2-live's D7 (b) names", [
+                S("delete", "`deleteContentRange` of the paragraph `b` with its break", _cut_paras("b"))], seen="c")]
+
+
+D8_FILES = ("* a\n\n* [ ] b", "* a\n* [ ] b", "+ a\n\n+ [ ] b", "1. a\n\n2. [ ] b", "* [ ] a\n\n* b")
+
+
+def item_d8() -> list[dict]:
+    return [M(f"D8 (a) {n}", BEFORE + text + "\n" + AFTER, OWN + ": the file b2-live's D8 names, between the two "
+              "paragraphs every case has", []) for n, text in enumerate(D8_FILES, 1)]
+
+
+def item_c1() -> list[dict]:
+    cb, cb13 = (cases_mod.BY_ID[c]["markdown"] for c in ("CB-001", "CB-013"))
+    edits = (("CB-001", "first line deleted", cb, "alpha = 1\n", ""),
+             ("CB-001", "second line's words all changed", cb, "beta = 2", "delta = 4"),
+             ("CB-001", "last line deleted", cb, "gamma = 3\n", ""),
+             ("CB-013", "second line's words all changed", cb13, "alpha = 1", "delta = 4"))
+    out = []
+    for case, what, text, old, new in edits:
+        out.append(case_m(f"C1 {case} {what}", case, [
+            S("write", f"the file's code block with its {what} (`{old.strip()}`"
+              + (f" made `{new}`" if new else " deleted") + "): the requests md2gdoc's plan_b plans for it on the "
+              "Doc as read, one batch", writer(text, text.replace(old, new, 1)))]))
+    return out
+
+
+def item_c2() -> list[dict]:
+    mono = {"weightedFontFamily": {"fontFamily": "Roboto Mono"}}
+    out = []
+    for case, needle in (("CS-001", "in it."), ("EM-001", "words.")):
+        out.append(case_m(f"C2 {case}", case, [
+            S("code", f"`updateTextStyle` with md2gdoc's code style (`weightedFontFamily` Roboto Mono) over the "
+              f"paragraph's last word `{needle.split()[-1]}`, the range ending at the paragraph's newline",
+              lambda d, f, needle=needle: [styled(*last_word(d, needle), mono)], sure=False),
+            S("em", "`updateTextStyle` with `italic` over the last word `block.` of `Para before the block.`, the "
+              "range ending at its newline: an em on a paragraph's last word, put on another paragraph than the "
+              "code, since one style on top of the other is no shape of the writer (`unproven`)",
+              lambda d, f: [styled(*last_word(d, "Para before the block."), {"italic": True})], sure=False)]))
+    return out
+
+
+C3 = (("LI-001", "an item's last word", (("Gamma item three", "Gamma item zeta"),)),
+      ("TL-001", "the ticked box's last word", (("Beta task two", "Beta task zeta"),)),
+      ("HD-005", "the heading's last word, then a middle word, inside its bold",
+       (("Alpha heading here", "Alpha heading zeta"), ("Alpha heading zeta", "Alpha delta zeta"))),
+      ("BQ-001", "the quote's last word", (("beta quote two", "beta quote zeta"),)),
+      ("TB-001", "the last cell's word, then the first word inside a cell",
+       (("| three |", "| zeta |"), ("| alpha cell |", "| delta cell |"))))
+
+
+def item_c3() -> list[dict]:
+    out = []
+    for case, what, changes in C3:
+        text, steps = cases_mod.BY_ID[case]["markdown"], []
+        for old, new in changes:
+            after = text.replace(old, new, 1)
+            steps.append(S(f"`{old.strip('| ')}` made `{new.strip('| ')}`", f"{what}: the requests md2gdoc's plan_b "
+                           "plans for the file's change on the Doc as read, one batch", writer(text, after)))
+            text = after
+        out.append(case_m(f"C3 {case}", case, steps))
+    return out
+
+
+TL = cases_mod.BY_ID["TL-001"]["markdown"]
+C5 = (("first", TL.replace("- [x] Beta", "- [ ] Beta").replace("- [ ] Alpha", "- [x] Alpha"), "Alpha task one"),
+      ("middle", TL, "Beta task two"),
+      ("last", TL.replace("- [x] Beta", "- [ ] Beta").replace("- [ ] Gamma", "- [x] Gamma"), "Gamma task three"),
+      ("alone", BEFORE + "- [x] Alpha task one\n" + AFTER, "Alpha task one"))
+
+
+def item_c5() -> list[dict]:
+    out = []
+    for where, text, item in C5:
+        pair = S("untick", f"R6's pair over the ticked item `{item}`'s text, its newline left out: "
+                 "`deleteParagraphBullets`, then `createParagraphBullets` with `BULLET_CHECKBOX`, one batch",
+                 lambda d, f, item=item: [no_bullets(*d.para(item)[:2]), bullets(*d.para(item)[:2],
+                                                                                   "BULLET_CHECKBOX")], sure=False)
+        if text == TL:
+            out.append(case_m(f"C5 the {where} item ticked", "TL-001", [pair, later()]))
+        else:
+            out.append(M(f"C5 the {where} item ticked" if where != "alone" else "C5 a list of one ticked item",
+                         text, OWN + ": TL-001 with another item ticked, or a list of its one item", [pair, later()]))
+    return out
+
+
+def item_c6() -> list[dict]:
+    two = "https://example.com/page-two"
+    return [case_m("C6 a link one space from a link", "LK-001", [
+        S("link", f"`updateTextStyle` with the link `{two}` over `in`, one space after the link `alpha link`",
+          lambda d, f: [styled(d.start("in it."), d.start("in it.") + 2, {"link": {"url": two}})], sure=False)]),
+        case_m("C6 a link's address changed in place", "LK-001", [
+            S("address", f"`updateTextStyle` with the link `{two}` over the whole of the link's words `alpha link`",
+              lambda d, f: [styled(d.start("alpha link"), d.end("alpha link"), {"link": {"url": two}})],
+              sure=False)])]
+
+
+# Each item as the list of what to measure words it (`asked`), what stage 1 sends of it, and its Docs.
+ITEMS: dict[str, dict] = {
+    "D4": {"stage": 1, "title": "a code block's language Google names", "make": item_d4, "docs": 2,
+           "own": "a file of one fenced block for each of 40 info strings the record does not hold",
+           "asked": "A file of one fenced block for each of 40 info strings the record does not hold, imported. Read "
+                    "back: the export's info string of each."},
+    "D2": {"stage": 1, "title": "characters no case shows Google keeping", "make": item_d2, "docs": 4,
+           "own": "a paragraph for each character, `Q01 a?b` and on, between the two paragraphs every case has",
+           "asked": "A soft hyphen U+00AD; a flag of tag characters; U+2061 to U+2064; U+202A, U+202B, U+202D; a "
+                    "private-use character; U+FFFC; U+0001, U+0008, U+001B. Each imported, and each sent by "
+                    "`insertText` on PA-001, all in one batch. Read back: documents.get's text, the export."},
+    "D5": {"stage": 1, "title": "new bullet lists", "make": item_d5, "docs": 10,
+           "asked": "On PA-001, after `Para after the block.`: (a) one `*` item, `insertText` \"\\n\\nWORDS\" then "
+                    "`createParagraphBullets` BULLET_DISC_CIRCLE_SQUARE over it, with the empty paragraph before "
+                    "it; (b) two and three `*` items, `insertText` \"\\n\\nONE\\nTWO[\\nTHREE]\" then "
+                    "`createParagraphBullets` over the items; (c) a `-` list, the same as (b), then whether any "
+                    "preset or glyph gives `-` in the export. Read back: documents.get (listId, glyphSymbol of each "
+                    "item) and the export."},
+    "D7": {"stage": 1, "title": "a loose list's empty line when items around it are deleted", "make": item_d7,
+           "docs": 4,
+           "asked": "(a) `## H\\n\\nP.\\n\\n* a\\n* b\\n\\n* c\\n\\n## E` imported; `P.`, `a` and `b` deleted by their "
+                    "ranges as the writer does (deleteContentRange of each paragraph with its break). (b) "
+                    "`1. a\\n\\n1. b\\n2. c`, `b` deleted. Read back: documents.get (the empty paragraph's indent, "
+                    "the list ids) and the export."},
+    "D8": {"stage": 1, "title": "a blank line between a bullet item and a box item", "make": item_d8, "docs": 10,
+           "asked": "Part (a) alone: `* a\\n\\n* [ ] b`, `* a\\n* [ ] b`, `+ a\\n\\n+ [ ] b`, `1. a\\n\\n2. [ ] b` and "
+                    "`* [ ] a\\n\\n* b`, each between two paragraphs, imported: does the export keep the blank line, "
+                    "and which characters does it write?"},
+    "C1": {"stage": 1, "title": "a code block written line by line", "make": item_c1, "docs": 8,
+           "asked": "CB-001: the first line deleted; the second line's words all changed; the last line deleted. "
+                    "CB-013: the second edit. Each by the requests the writer sends with the shape's guard lifted."},
+    "C2": {"stage": 1, "title": "a style on a paragraph's last word", "make": item_c2, "docs": 4,
+           "asked": "CS-001, EM-001: the last word made `code`, then *em*: `updateTextStyle` with the range ending "
+                    "at the paragraph's newline."},
+    "C3": {"stage": 1, "title": "words changed at the end of an item, a box, a heading, a quote and a cell",
+           "make": item_c3, "docs": 10,
+           "asked": "LI-001, TL-001, HD-005, BQ-001, TB-001: the last word of the unit changed; for TB-001 and "
+                    "HD-005 also a middle word (deleteContentRange and insertText at those places)."},
+    "C5": {"stage": 1, "title": "the untick of a real tick by R6's pair", "make": item_c5, "docs": 8,
+           "asked": "deleteParagraphBullets then createParagraphBullets BULLET_CHECKBOX, on TL-001 with the first, "
+                    "the middle and the last item ticked, and on a list of one ticked item. Read back: each item's "
+                    "listId and the export."},
+    "C6": {"stage": 1, "title": "a link beside a link, and a link's address changed", "make": item_c6, "docs": 4,
+           "asked": "LK-001: a link put on words one space from another link, and a link's address changed in place. "
+                    "Read back: documents.get's link per run."},
+}
+
+
+# ---- stage 2: the product's own run
+
+EDITED = "Edited"
+CLOCK = "0000-00-00 00:{:02d}am ZZZ"  # the footer's time in a product run's step n, a mask already (rt.mask_time)
+WORD = re.compile(r"(?<![A-Za-z])[A-Za-z]{4,}(?![A-Za-z])")
+# a literal tick: `[x] ` or `[-] ` put in at a paragraph's start, alone (as tests/test_writer.py `way` reads one) or
+# with the words after it, as the writer sends an item whose words changed too
+LITERAL = re.compile(r"(?:^|\n)\[[x-]\] ")
+
+
+def P(name: str, markdown: str, source: str, steps: list[dict], *, case: str | None = None, seen: str | None = SEEN,
+      setup: str = "put", runs: tuple = RUNS, offline: str | None = None, expect: str | None = None,
+      config: bool = False, meddle: tuple | None = None) -> dict:
+    """One measurement of the product's own run. `setup`: `put`, the Doc made by `files.create` of the file and a
+    state of rules 2 made from its settled read as tests/test_writer.py `Folder.put` makes one; `init`, md2gdoc's own
+    `init`, a state of rules 1; `init_taken`, that state made one of rules 2 by md2gdoc's `take_over` on the settled
+    read. `offline`: `case`, the model of the Doc of the case's recorded import, as `Record` syncs it; `parse`, the
+    model's import of the file, as the fuzz syncs a generated file. `expect`: what PD-005's R6 says the run does.
+    `meddle`: (`before` or `after`, plan), the recorder's own API edit standing for a person, sent once between
+    md2gdoc's settled read and its first batch, or right after that batch (`ProductDrive.batch_update`)."""
+    return {"kind": "product", "name": name, "case": case, "markdown": markdown, "source": source, "seen": seen,
+            "steps": steps, "setup": setup, "runs": runs, "offline": offline, "expect": expect, "config": config,
+            "meddle": meddle}
+
+
+def sync_step(name: str, what: str, edit=None, argv: tuple = ("sync",), expect: str | None = None,
+              carried: str = EDITED) -> dict:
+    """md2gdoc's command run on the file, after `edit(text)` made in it where one is given. `expect`: `quiet`, a
+    second sync that must say in sync and send nothing; `carried`, one that must carry the Doc's edit, `carried`."""
+    return {"name": name, "what": what, "kind": "sync", "edit": edit, "argv": list(argv), "expect": expect,
+            "carried": carried}
+
+
+def doc_step(name: str, what: str, plan, restate=None) -> dict:
+    """A Doc edit by the API, the recorder's own batch. `restate(file)`: the file written so and the state made again
+    from the settled read after it, as a sync that carried the edit would leave them."""
+    return {"name": name, "what": what, "kind": "doc edit", "plan": plan, "restate": restate}
+
+
+def config_step(name: str, what: str, change) -> dict:
+    """The run's `config.yaml` written as `change(text)` gives it, `text` None where there is none."""
+    return {"name": name, "what": what, "kind": "config", "change": change}
+
+
+def comments_step(name: str, what: str, places: list[tuple[str, str]]) -> dict:
+    """A comment put on the Doc by the API on each needle, the recorder's own `insertComment`."""
+    return {"name": name, "what": what, "kind": "comments", "places": places}
+
+
+def _flags(doc: dict) -> list[bool]:
+    """For each character of the Doc's text as pilot.Doc reads it: whether it is linked, in code or no text."""
+    flags: list[bool] = []
+
+    def walk(content: list) -> None:
+        for el in content:
+            if "paragraph" in el:
+                for e in el["paragraph"]["elements"]:
+                    run = e.get("textRun")
+                    text = run["content"] if run else "\ufffc" * (e["endIndex"] - e["startIndex"])
+                    style = (run or {}).get("textStyle", {})
+                    font = (style.get("weightedFontFamily") or {}).get("fontFamily", "")
+                    flags.extend([run is None or bool(style.get("link")) or "Mono" in font] * len(text))
+            elif "table" in el:
+                for row in el["table"].get("tableRows", []):
+                    for cell in row.get("tableCells", []):
+                        walk(cell.get("content", []))
+            elif "tableOfContents" in el:
+                walk(el["tableOfContents"].get("content", []))
+
+    walk(doc["body"]["content"])
+    return flags
+
+
+def word_edit(needle: str | None, word: str | None, new: str = EDITED):
+    """A word changed in the Doc as a person would: deleted, and `new` put in its place, one batch. The word `word`
+    of the paragraph holding `needle`; where that is not in the Doc, or none is given, the first word of four
+    letters or more, unlinked and not code, of the Doc's last paragraph that holds one and is not the footer."""
+    def plan(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+        i = -1
+        if needle is not None and needle in d.text:
+            at = d.find(needle)
+            i = d.text.find(word, at, at + len(needle))
+            span = len(word)
+        if i < 0:
+            flags, offset, found = _flags(d.doc), 0, None
+            for line in d.text.split("\n"):
+                if line.strip() and "md2gdoc" not in line and md2gdoc.FOOTER_LABEL not in line:
+                    for m in WORD.finditer(line):
+                        if not any(flags[offset + m.start():offset + m.end()]):
+                            found = (offset + m.start(), len(m.group()))
+                            break
+                offset += len(line) + 1
+                if found:
+                    i, span = found
+                    found = None
+            if i < 0:
+                raise NoPlace("no word of four letters, unlinked and not code, in the Doc")
+        a, b = d.starts[i], d.ends[i + span - 1]
+        return [cut(a, b), ins(a, new)]
+    return plan
+
+
+def tail(needle: str | None = SEEN, word: str | None = "block", new: str = EDITED) -> list[dict]:
+    """What every product run reads back after its write: a second sync, then a Doc edit and the sync carrying it."""
+    where = f"`{word}` of `{needle}`" if needle else "a word of the Doc's last paragraph"
+    return [sync_step("second sync", "`md2gdoc sync` again at once: it must say in sync and send nothing",
+                      expect="quiet"),
+            doc_step("Doc edit", f"a word changed in the Doc by the API, {where} made `{new}`, one batch "
+                     "(deleteContentRange, insertText)", word_edit(needle, word, new)),
+            sync_step("carry", f"`md2gdoc sync`: it must carry the Doc's edit, `{new}`, into the file",
+                      expect="carried", carried=new)]
+
+
+def _case(cid: str) -> str:
+    return cases_mod.BY_ID[cid]["markdown"]
+
+
+def _swap(old: str, new: str):
+    def edit(text: str) -> str:
+        if old not in text:
+            raise ValueError(f"the file holds no {old!r}")
+        return text.replace(old, new, 1)
+    return edit
+
+
+def _fixed(edited: str):
+    return lambda text: edited
+
+
+def item_m7() -> list[dict]:
+    pa, tl = _case("PA-001"), _case("TL-001")
+    tick = re.compile(r"(?m)^tick: literal$")
+    return [P("M7 (a) written, read back, a key lacking", pa, "cases.py, PA-001", [
+        sync_step("write", "a word put in the file, `Para before the block.` made `Para before the first block.`, then "
+                  "`md2gdoc sync`, the first real command in a config directory that holds no `config.yaml`",
+                  _swap("Para before the block.", "Para before the first block.")),
+        config_step("a key lacking", "the `read_gap` line taken out of the `config.yaml` the sync wrote",
+                    lambda text: re.sub(r"(?m)^read_gap:.*\n", "", text or "")),
+        sync_step("read back", "`md2gdoc sync` with nothing changed: the config file read with a key lacking, which "
+                  "the command appends", expect="quiet"),
+        *tail()[1:]], case="PA-001", offline="case", config=True,
+        expect="`config.yaml` written with every option and its default; the key lacking appended, no other line "
+               "touched; the edit by requests"),
+        P("M7 (b) tick: replace, and a tick synced", tl, "cases.py, TL-001", [
+            config_step("tick: replace", "`config.yaml` written as md2gdoc writes it, `tick: literal` made "
+                        "`tick: replace`", lambda text: tick.sub("tick: replace", text or md2gdoc.config_text())),
+            sync_step("tick", "`- [ ] Alpha task one` ticked in the file, `- [x]`, then `md2gdoc sync`",
+                      _swap("- [ ] Alpha task one", "- [x] Alpha task one")),
+            *tail()], case="TL-001", offline=None, config=True,
+            expect="the announced whole replace, WHOLE[\"tick\"]")]
+
+
+def item_m8() -> list[dict]:
+    pa = _case("PA-001")
+    return [P("M8 (a) a word changed, the footer's time with it", pa, "cases.py, PA-001", [
+        sync_step("write", "`Alpha line one` made `Alpha line uno` in the file, then `md2gdoc sync`: the footer's "
+                  "time is written with it", _swap("Alpha line one", "Alpha line uno")),
+        *tail()], case="PA-001", setup="init_taken",
+        expect="requests, the footer's time line among them, its link the Doc's own (R8)"),
+        P("M8 (b) the paragraph before the footer changed", pa, "cases.py, PA-001", [
+            sync_step("write", "`Para after the block.`, the last paragraph before the footer, made `Para after the "
+                      "last block.` in the file, then `md2gdoc sync`",
+                      _swap("Para after the block.", "Para after the last block.")),
+            *tail("Para before the block.", "block")], case="PA-001", setup="init_taken",
+            expect="requests, the footer's time line among them, its link the Doc's own (R8)")]
+
+
+def item_m6() -> list[dict]:
+    out = []
+    for cid in ("PA-001", "CB-001", "TL-001", "TB-001"):
+        out.append(P(f"M6 {cid}", _case(cid), f"cases.py, {cid}", [
+            comments_step("two comments", "two comments put on the Doc by the API (`insertComment`), on `Para "
+                          "before` and on `after the block`", [("Para before", "md2gdoc live: on the first words"),
+                                                              ("after the block", "md2gdoc live: on the last words")]),
+            sync_step("take-over", "`md2gdoc sync` with `TAKE_OVER` on, on the state of rules 1 `init` wrote: both "
+                      "sides in sync, so R9's take-over"),
+            *tail()], case=cid, setup="init",
+            expect="R9: the announced whole replace, the two comments carried, the state of rules 2"))
+    return out
+
+
+D3_EDITS = ("F01", "F03", "F05", "F07", "F11", "F37")
+
+
+def _record_edit(cid: str, eid: str) -> tuple[str, str] | None:
+    """A recorded file edit of the tool layer: the file the edit left and the edit's kind."""
+    rec = rt.load_record(cid, share=True) or {}
+    e = (((rec.get("tool") or {}).get("observed") or {}).get("file_edits") or {}).get(eid)
+    if not e or "file_before_sync" not in e or (e.get("edit") or {}).get("with_doc"):
+        return None
+    text = e["file_before_sync"]
+    return (text["text"] if rt.is_text(text) else text), (e.get("edit") or {}).get("kind", "")
+
+
+def item_d3() -> list[dict]:
+    out = []
+    for eid in D3_EDITS:
+        edited, kind = _record_edit("FM-001", eid)
+        out.append(P(f"D3 FM-001 {eid}", _case("FM-001"), "cases.py, FM-001; the edit the record's", [
+            sync_step("write", f"FM-001's file edit {eid} of its front matter ({kind}), then `md2gdoc sync`",
+                      _fixed(edited)), *tail()], case="FM-001", offline="case",
+            expect="the announced whole replace (D3); the second sync quiet; the Doc's edit carried, no conflict"))
+    return out
+
+
+def _third(text: str) -> str:
+    """Each conflict answered with a third text, `- [x] Alpha third one`."""
+    return re.sub(r"(?ms)^<<<<<<< " + re.escape(md2gdoc.OURS) + r"\n.*?^>>>>>>> " + re.escape(md2gdoc.THEIRS)
+                  + r"[^\n]*\n", "- [x] Alpha third one\n", text)
+
+
+W10_ANSWERS = (("the file's side", md2gdoc.file_answered), ("the Doc's side", md2gdoc.doc_answered),
+               ("a third text", _third))
+
+
+def item_w10() -> list[dict]:
+    out = []
+    for what, answer in W10_ANSWERS:
+        out.append(P(f"W10 {what}", _case("TL-001"), "cases.py, TL-001", [
+            doc_step("Doc edit", "`task` of `Alpha task one` made `Edited` in the Doc by the API, one batch",
+                     word_edit("Alpha task one", "task")),
+            sync_step("tick", "`- [ ] Alpha task one` ticked in the file, `- [x]`, then `md2gdoc sync`: both sides "
+                      "changed the one item (F62 on a task line)",
+                      _swap("- [ ] Alpha task one", "- [x] Alpha task one")),
+            sync_step("answer", f"each conflict answered in the file with {what}, the markers gone, then "
+                      "`md2gdoc sync`", answer),
+            *tail(new="Altered")], case="TL-001",
+            expect="a conflict, exit 2, the file marked; the answer then synced"))
+    return out
+
+
+def _toggled(text: str) -> str:
+    return text.replace("\n\n", "\n", 1) if "\n\n" in text else text.replace("\n", "\n\n", 1)
+
+
+def item_d8b() -> list[dict]:
+    out = []
+    for n, text in enumerate(D8_FILES, 1):
+        for start, end in ((text, _toggled(text)), (_toggled(text), text)):
+            how = "taken out" if "\n\n" in start else "added"
+            whole = lambda t: BEFORE + t + "\n" + AFTER
+            out.append(P(f"D8 (b) {n} the blank line {how}", whole(start), OWN + ": the file b2-live's D8 names, "
+                         "between the two paragraphs every case has" + (", its blank line toggled" if start != text
+                                                                        else ""), [
+                sync_step("write", f"the blank line between the two items {how} in the file, then `md2gdoc sync`",
+                          _fixed(whole(end))), *tail()], offline="parse",
+                expect="the announced whole replace, a blank line between two items (`held`'s \"apart\")"))
+    return out
+
+
+D1_SPACES = [0x2003] + [c for c in range(0x2000, 0x200B) if c != 0x2003]
+D1_LINES = (("a form feed", "Q01 a\x0cb"), ("U+0085", "Q02 a\x85b"), ("U+2028", "Q03 a\u2028b"),
+            ("U+2029", "Q04 a\u2029b"), ("U+2003, then U+2000 to U+200A", "Q05 " + " ".join(f"a{chr(c)}b"
+                                                                                           for c in D1_SPACES)),
+            ("U+202F", "Q06 a\u202fb"), ("U+205F", "Q07 a\u205fb"), ("U+3000", "Q08 a\u3000b"),
+            ("U+1680", "Q09 a\u1680b"), ("a tab beside a line break", "Q10 a\t\\\nb"),
+            ("two spaces in a code span", "Q11 `a  b`"), ("a code span over two lines", "Q12 `a\nb`"))
+D1_FILE = BEFORE + "\n\n".join(line for _, line in D1_LINES) + "\n" + AFTER
+WHITE_WORDS = " one\ttwo three\u00a0four five  six"
+CLASSES = (("punctuation", "a, b; c: d! e? f' g\" (h) / i"), ("letters beyond ASCII", "caf\u00e9 na\u00efve"),
+           ("a combining mark", "e\u0301"), ("U+1F600", "\U0001F600"),
+           ("a joiner sequence", "\U0001F468\u200d\U0001F469"), ("FR's two indicators", "\U0001F1EB\U0001F1F7"),
+           ("a format character", "zw\u200bsp"), ("symbols", "\u20ac \u00a9"), ("a tab", "a\tb"),
+           ("a non-breaking space", "a\u00a0b"), ("two spaces", "a  b"), ("U+2003", "a\u2003b"))
+CLASSES_FILE = (BEFORE + "# Heading of the classes\n\n" + "\n\n".join(f"P{n:02d} alpha beta." for n in range(1, 13))
+                + "\n\n" + "\n".join(f"* I{n:02d} alpha beta" for n in range(1, 13)) + "\n" + AFTER)
+
+
+def _u16(text: str) -> int:
+    return len(text.encode("utf-16-le")) // 2
+
+
+def _classes_in(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+    """Each class inside paragraph Pn after `alpha`, at Pn's end and at item In's end, one batch, the last place
+    first."""
+    at = []
+    for n, (_, chars) in enumerate(CLASSES, 1):
+        at += [(d.end(f"P{n:02d} alpha"), " " + chars), (d.para(f"P{n:02d} alpha beta.")[1], " " + chars),
+               (d.para(f"I{n:02d} alpha beta")[1], " " + chars)]
+    return [ins(i, text) for i, text in sorted(at, key=lambda x: -x[0])]
+
+
+def _classes_new(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+    """Each class as a new paragraph after Pn (`\\n\\nw`) and as a new item after In (`\\nw` and
+    createParagraphBullets over it), one batch, the last place first."""
+    at = []
+    for n, (_, chars) in enumerate(CLASSES, 1):
+        end = d.para(f"I{n:02d} alpha beta")[1]
+        at.append((end, [ins(end, "\n" + chars), bullets(end + 1, end + 1 + _u16(chars), "BULLET_DISC_CIRCLE_SQUARE")]))
+        at.append((d.para(f"P{n:02d} alpha beta.")[1], [ins(d.para(f"P{n:02d} alpha beta.")[1], "\n\n" + chars)]))
+    return [r for _, reqs in sorted(at, key=lambda x: -x[0]) for r in reqs]
+
+
+def item_d1() -> list[dict]:
+    pa = _case("PA-001")
+    shown = WHITE_WORDS.replace("\t", "\\t").replace("\u00a0", "\\u00a0")
+    names = ", ".join(name for name, _ in CLASSES)
+    return [
+        M("D1 (a) imported", D1_FILE, OWN + ": a paragraph for each white space the reading folds, `Q01` to `Q12`, "
+          "between the two paragraphs every case has", []),
+        P("D1 (a) U+2003 made a plain space", D1_FILE, OWN + ": the file of D1 (a)", [
+            sync_step("write", "the U+2003 of `Q05` made a plain space in the file, then `md2gdoc sync`",
+                      _swap("a\u2003b", "a b")), *tail()], offline="parse",
+            expect="nothing written where Google folds U+2003 to a space; else the announced whole replace"),
+        P("D1 (b) a tab, a non-breaking space and two spaces by insertText, then a word beside each", pa,
+          "cases.py, PA-001", [
+              doc_step("insert", f"`insertText` of `{shown}` at the end of `Para before the block.`, one batch; the "
+                       "file then holds the same words, and the state is made again from the settled read",
+                       lambda d, f: [ins(d.para("Para before the block.")[1], WHITE_WORDS)],
+                       restate=_swap("Para before the block.", "Para before the block." + WHITE_WORDS)),
+              sync_step("write", "a word beside each changed in the file, `two` made `deux`, `four` made `quatre`, "
+                        "`six` made `sept`, then `md2gdoc sync`",
+                        _swap(WHITE_WORDS, WHITE_WORDS.replace("two", "deux").replace("four", "quatre")
+                              .replace("six", "sept"))), *tail()], case="PA-001",
+            expect="requests that keep each white space (WRITTEN_WHITE), or the announced whole replace by "
+                   "`_insert_classes`; the closing check passes"),
+        M("D1 (c) the classes inside a paragraph and at the ends", CLASSES_FILE, OWN + ": a heading, twelve "
+          "paragraphs `P01 alpha beta.` and a list of twelve items `I01 alpha beta`", [
+              S("inserts", f"one batch of `insertText`: each class ({names}), after a space, inside paragraph Pn after "
+                "`alpha`, at Pn's end and at item In's end, the last place first", _classes_in)]),
+        M("D1 (d) the classes as a new paragraph and a new item", CLASSES_FILE, OWN + ": the file of D1 (c)", [
+            S("new units", "one batch: each class as a new paragraph after Pn, `insertText` of `\\n\\n` and the class "
+              "at Pn's end, and as a new item after In, `insertText` of `\\n` and the class at In's end then "
+              "`createParagraphBullets` BULLET_DISC_CIRCLE_SQUARE over it, the last place first", _classes_new)])]
+
+
+D6_FILE = (BEFORE + "Alpha para words.\n\n## Beta heading words\n\n* Gamma item words\n* Delta item words\n\n"
+           "| Head one | Head two |\n| --- | --- |\n| Cell one | Cell two |\n\n> Quote words here.\n" + AFTER)
+D6_PLACES = (("Alpha para words.", "\u00a0", "\t"), ("Beta heading words", "\t", "  "),
+             ("Gamma item words", "  ", "\u00a0"), ("Cell one", "\u00a0", "\t"), ("Quote words here.", "\t", "  "))
+D6_IMPORTED = (BEFORE + "\u00a0Alpha para words.\t\n\n## \tBeta heading words  \n\n*   Gamma item words\u00a0\n"
+               "* Delta item words\n\n| Head one | Head two |\n| --- | --- |\n| \u00a0Cell one\t | Cell two |\n\n"
+               "> \tQuote words here.  \n" + AFTER)
+D6_WORDS = (("Alpha para words.", "Alef para wordz."), ("Beta heading words", "Bet heading wordz"),
+            ("Gamma item words", "Gimel item wordz"), ("Cell one", "Celz onz"),
+            ("Quote words here.", "Quotz words herz."))
+WS_NAME = {"\u00a0": "a non-breaking space", "\t": "a tab", "  ": "two spaces"}
+
+
+def _typed(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+    at = []
+    for needle, first, last in D6_PLACES:
+        a, b, _ = d.para(needle)
+        at += [(b, last), (a, first)]
+    return [ins(i, text) for i, text in sorted(at, key=lambda x: -x[0])]
+
+
+def _d6_words(text: str) -> str:
+    for old, new in D6_WORDS:
+        text = _swap(old, new)(text)
+    return text
+
+
+def item_d6() -> list[dict]:
+    typed = "; ".join(f"`{n}` {WS_NAME[a]} first and {WS_NAME[b]} last" for n, a, b in D6_PLACES)
+    what = f"`insertText` of white space first and last in a paragraph, a heading, an item, a cell and a quote: {typed}"
+    return [M("D6 (a) typed by the API", D6_FILE, OWN + ": a paragraph, a heading, an item, a table and a quote, "
+              "between the two paragraphs every case has", [S("typed", what + ", one batch, the last place first",
+                                                              _typed)]),
+            P("D6 (a) typed, then a word beside each changed in the file", D6_FILE, OWN + ": the file of D6 (a)", [
+                doc_step("typed", what + ", one batch; the file unchanged, the state made again from the settled "
+                         "read, as a sync that carried the edit leaves it, since the reading drops white space at a "
+                         "unit's edge", _typed, restate=lambda text: text),
+                sync_step("write", "the word beside each white space changed in the file: "
+                          + ", ".join(f"`{a}` made `{b}`" for a, b in D6_WORDS) + ", then `md2gdoc sync`",
+                          _d6_words), *tail()],
+              expect="requests that keep the Doc's white space at each edge (`_doc_edges`); the second sync quiet"),
+            M("D6 (b) imported", D6_IMPORTED, OWN + ": the file of D6 (a) with the same white space in it", [])]
+
+
+M4_LEFT_OUT = "a new footnote or image"
+
+
+def _writer_tests():
+    """tests/test_writer.py and tests/test_docmodel.py, imported when first asked for; the read gap they set is put
+    back."""
+    keep = md2gdoc.READ_GAP
+    import test_docmodel
+    import test_writer
+    md2gdoc.READ_GAP = keep
+    return test_writer, test_docmodel
+
+
+def m4_files() -> list[tuple[str, int, str, str]]:
+    """One file of the fuzz's generator for each row of R6 but one, with the row's edit: (row, seed, the file,
+    the file edited), each drawn from its own seed so a run and the tests draw the same."""
+    W = _writer_tests()[0]
+    out = []
+    for row in W.ROWS:
+        if row == M4_LEFT_OUT:
+            continue
+        got, seed = 0, 0
+        while got < 1 and seed < 400:
+            r = random.Random(f"M4 {row} {seed}")
+            made = W.a_file(r)
+            edited = W.edited_by(r, made[0], (row,)) if made else None
+            if edited is not None:
+                out.append((row, seed, made[0], edited))
+                got += 1
+            seed += 1
+    return out
+
+
+def item_m4() -> list[dict]:
+    out, n = [], {}
+    for row, seed, text, edited in m4_files():
+        n[row] = n.get(row, 0) + 1
+        out.append(P(f"M4 {row}, file {n[row]}", text,
+                     f"tests/test_writer.py `a_file` and ROWS, seed `M4 {row} {seed}`",
+                     [sync_step("write", f"the fuzz's edit of the row \"{row}\" made in the file, then `md2gdoc sync`",
+                                _fixed(edited)), *tail(None, None)], seen=None, offline="parse",
+                     expect="the way the fuzz's model gives (`offline`)"))
+    return out
+
+
+M5_CASES = ("PA-001", "HD-001", "LI-001", "LI-002", "TL-001", "CB-001", "TB-001", "BQ-001", "EM-001", "LK-001",
+            "FN-001", "IM-001")
+M5_EDITS = ("F01", "F03")
+
+
+def item_m5() -> list[dict]:
+    out = []
+    for cid in M5_CASES:
+        for eid in M5_EDITS:
+            got = _record_edit(cid, eid)
+            if got is None:
+                continue
+            edited, kind = got
+            out.append(P(f"M5 {cid} {eid}", _case(cid), f"cases.py, {cid}; the edit the record's", [
+                sync_step("write", f"the record's file edit {eid} of {cid} ({kind}), then `md2gdoc sync`",
+                          _fixed(edited)), *tail()], case=cid, runs=("A",), offline="case",
+                expect="the way and the Doc tests/test_writer.py `Record` gives offline (`offline`)"))
+    return out
+
+
+STAGE_2 = {
+    "M7": {"stage": 2, "title": "the config file", "make": item_m7, "docs": 4,
+           "asked": "The config file: written by the first real command, read back, read lacking a key, a value "
+                    "changed (tick: replace) and a tick synced."},
+    "M8": {"stage": 2, "title": "the footer by the writer's requests on a live id", "make": item_m8, "docs": 4,
+           "asked": "R8's first clause on a live Doc id (the record masks ids): the footer written by the writer's "
+                    "requests, its link the Doc's own, on an id with `_` beside `-`."},
+    "M6": {"stage": 2, "title": "the take-over of a Doc release 0.1.0's rules made", "make": item_m6, "docs": 8,
+           "asked": "The take-over (R9) live: a Doc release 0.1.0's rules made, with two comments on it, synced with "
+                    "TAKE_OVER on: the whole replace announced, the comments carried, the state of rules 2, then a "
+                    "Doc edit carried. PA-001, CB-001, TL-001, TB-001."},
+    "D3": {"stage": 2, "title": "front matter", "make": item_d3, "docs": 12,
+           "asked": "Front matter: each of FM-001's file edits of its front matter (F01, F03, F05, F07, F11, F37) "
+                    "synced with md2gdoc's writer: the announced whole replace; read back the export, the second "
+                    "sync quiet, then a word of `Para after the block.` changed in the Doc and synced."},
+    "W10": {"stage": 2, "title": "a tick in the file against a word in the Doc", "make": item_w10, "docs": 6,
+            "asked": "TL-001: a box ticked in the file and a word changed in the same item in the Doc, one sync (F62 "
+                     "on a task line). Read back: the conflict md2gdoc writes, then each of the three answers "
+                     "synced."},
+    "D8b": {"stage": 2, "title": "a blank line between a bullet item and a box item, added and taken out",
+            "make": item_d8b, "docs": 20,
+            "asked": "D8 part (b): the blank line added and taken out in the file and synced (today the announced "
+                     "whole replace, \"a blank line between two items\"): read back the export. Files: `* a\\n\\n* [ ] "
+                     "b`, `* a\\n* [ ] b`, `+ a\\n\\n+ [ ] b`, `1. a\\n\\n2. [ ] b` and `* [ ] a\\n\\n* b`."},
+    "D1": {"stage": 2, "title": "white space the reading folds, and the classes of an insert", "make": item_d1,
+           "docs": 10,
+           "asked": "A file of a paragraph for each white space the reading folds, imported, then one changed to a "
+                    "plain space; insertText of `a\\tb`, `a\\u00a0b` and `a  b` in a paragraph's words, then a word "
+                    "beside each changed in the file and synced; one insert of each class of character inside a "
+                    "paragraph and at a paragraph's and an item's end, and as a new paragraph and a new item."},
+    "D6": {"stage": 2, "title": "white space first or last in a unit", "make": item_d6, "docs": 6,
+           "asked": "A paragraph, a heading, an item, a table cell and a quote. (a) Typed by the API in each, first "
+                    "and last: a non-breaking space, a tab, two spaces; then a word changed beside each in the file "
+                    "and synced, the second sync quiet. (b) The same white space in a file imported."},
+    "M4": {"stage": 2, "title": "the fuzz's rows on Docs Google imported", "make": item_m4, "docs": 34,
+           "asked": "The fuzz's rows on Docs Google imported of generated files: tests/test_writer.py ROWS, one file "
+                    "per row of the generator (`a_file`) sent by files.create, one edit each, then the second sync "
+                    "and a Doc edit. A sample: 17 rows x 1 file."},
+    "M5": {"stage": 2, "title": "the record's tool layer through the writer, a first slice", "make": item_m5,
+           "docs": 22, "runs": 1,
+           "asked": "A sample of the CORE edits, F01 and F03, on PA-001, HD-001, LI-001, LI-002, TL-001, CB-001, "
+                    "TB-001, "
+                    "BQ-001, EM-001, LK-001, FN-001 and IM-001, one run each, each compared with the way and the "
+                    "result tests/test_writer.py `Record` gives offline for that case and edit."},
+}
+ITEMS.update(STAGE_2)
+
+
+# ---- stage 3: the request shapes not yet measured
+
+def swap(old: str, new: str):
+    """A change of the file as `edit(text, doc)`: `old` made `new` once."""
+    def edit(text: str, d: pilot.Doc) -> str:
+        if old not in text:
+            raise NoPlace(f"the export holds no {old!r}")
+        return text.replace(old, new, 1)
+    return edit
+
+
+def from_export(edit):
+    """The requests md2gdoc's writer plans (`writer`) for a change of the file, where the file is the Doc's export as
+    read before the step and `edit(export, doc)` the file after it."""
+    def plan(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+        before = CURRENT["export"]
+        return writer(before, edit(before, d))(d, f)
+    return plan
+
+
+def unless_in(words: str, plan):
+    """A step sent only where the Doc does not hold `words` yet: where the writer's step before planned none."""
+    def guarded(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+        if words in d.text:
+            raise NoPlace("the step before wrote it")
+        return plan(d, f)
+    return guarded
+
+
+def cleared(start: int, end: int, field: str) -> dict:
+    """`updateTextStyle` with the field named and an empty text style: the style taken off."""
+    return {"updateTextStyle": {"range": {"startIndex": start, "endIndex": end}, "textStyle": {}, "fields": field}}
+
+
+def named(start: int, end: int, style: str) -> dict:
+    return {"updateParagraphStyle": {"range": {"startIndex": start, "endIndex": end},
+                                     "paragraphStyle": {"namedStyleType": style}, "fields": "namedStyleType"}}
+
+
+def table_of(d: pilot.Doc) -> dict:
+    for el in d.doc["body"]["content"]:
+        if "table" in el:
+            return el
+    raise NoPlace("the Doc holds no table")
+
+
+def cell_at(table: dict, row: int, col: int) -> dict:
+    return {"tableStartLocation": {"index": table["startIndex"]}, "rowIndex": row, "columnIndex": col}
+
+
+PRESET = "BULLET_DISC_CIRCLE_SQUARE"
+BOX = "BULLET_CHECKBOX"
+
+
+def written(case: str, old: str, new: str, label: str) -> dict:
+    """A measurement of one file edit of a case, the step the requests md2gdoc's writer plans for it."""
+    text = _case(case)
+    if old not in text:
+        raise ValueError(f"{case} holds no {old!r}")
+    after = text.replace(old, new, 1)
+    return {**case_m(f"{label} {case}", case, [
+        S("write", f"the file's `{old.strip()[:60]}` made `{new.strip()[:80]}`: the requests md2gdoc's plan_b plans "
+          "for it on the Doc as read, one batch", writer(text, after))]), "target": after}
+
+
+def item_m1() -> list[dict]:
+    out = [
+        written("PA-001", "Para before the block.\n", "Para before the block.\n\nDelta **bold** words.\n",
+                "M1 (a) a new paragraph with a bold word,"),
+        written("EM-001", "Para before the block.\n", "Para before the block.\n\nDelta **bold** words.\n",
+                "M1 (a) a new paragraph with a bold word,"),
+        written("PA-001", "Para before the block.\n", "Para before the block.\n\n## Delta *em* heading\n",
+                "M1 (b) a new heading with an em word,"),
+        written("EM-001", "Para before the block.\n", "Para before the block.\n\n## Delta *em* heading\n",
+                "M1 (b) a new heading with an em word,"),
+        written("LI-001", "- Gamma item three\n", "- Gamma item three\n\nDelta para words.\n",
+                "M1 (c) a new paragraph after the last item,"),
+        written("TL-001", "- [ ] Gamma task three\n", "- [ ] Gamma task three\n\nDelta para words.\n",
+                "M1 (c) a new paragraph after the last item,"),
+        written("PA-001", "Para before the block.\n", "Para before the block.\n\n* Delta item\n",
+                "M1 (d) a new bullet list, no list beside,"),
+        written("PA-001", "Para before the block.\n", "Para before the block.\n\n- [ ] Delta box\n",
+                "M1 (d) a new box list, no list beside,"),
+    ]
+    for where, item in (("Gamma", "Gamma task three"), ("Beta", "Beta task two")):
+        out.append(case_m(f"M1 (e) TL-001, the tool's `[x] ` on {where}", "TL-001", [
+            S("literal", f"the tool's literal tick: `insertText` of `[x] ` at the start of `{item}`, as the writer "
+              "writes a tick", lambda d, f, item=item: [ins(d.para(item)[0], "[x] ")]),
+            S("untick both", f"one batch: the `[x] ` before `{item}` deleted, then R6's untick pair over `Beta task "
+              "two`, `deleteParagraphBullets` then `createParagraphBullets` BULLET_CHECKBOX, its newline left out",
+              lambda d, f, item=item: _untick_both(d, item))]))
+    out += [
+        written("PA-001", "Alpha line one\nbeta line two", "* Alpha line uno beta line two",
+                "M1 (f) a word changed and the paragraph made an item,"),
+        written("PA-001", "Para before the block.", "* Para before the blok.",
+                "M1 (f) the first paragraph's word changed and made an item,"),
+        written("PA-001", "Alpha line one\nbeta line two", "## Alpha line uno beta line two",
+                "M1 (g) a word changed and the paragraph made a heading,"),
+        written("PA-001", "Para before the block.", "## Para before the blok.",
+                "M1 (g) the first paragraph's word changed and made a heading,"),
+        written("CB-001", "beta = 2\ngamma = 3\n", "", "M1 (h) two code lines deleted with the break before,"),
+        written("CB-001", "alpha = 1\nbeta = 2\ngamma = 3\n", "alpha = 9\nbeta = 2\ngamma = 3\ndelta = 4\n",
+                "M1 (h) a code line added after the last and an earlier one changed,"),
+        written("LI-001", "- Alpha item one\n- Beta item two\n- Gamma item three\n",
+                "- Beta item two\n- Gamma item three\n- Alpha item one\n", "M1 (i) an item moved to the end,"),
+        written("TL-001", "- [x] Beta task two\n- [ ] Gamma task three\n",
+                "- [ ] Gamma task three\n- [x] Beta task two\n",
+                "M1 (i) the ticked item moved to the end, which plan_b writes as the open item after it moved up,"),
+        written("TB-001", "| alpha cell | one |", "| delta cell | uno |", "M1 (j) two cells of a row changed,"),
+        written("TB-001", "| gamma cell | three |", "| gamma cellz | threez |",
+                "M1 (j) two cells of the last row changed,"),
+    ]
+    return out
+
+
+def _untick_both(d: pilot.Doc, item: str) -> list[dict]:
+    """The `[x] ` at the start of `item`'s paragraph deleted, then the pair over `Beta task two` at its indexes
+    after that delete."""
+    if not d.para_text(item).startswith("[x] "):
+        raise NoPlace(f"`{item}` shows no `[x] `")
+    a = d.para(item)[0]
+    b0, b1 = d.para("Beta task two")[:2]
+    b1 -= 4 if b0 == a else 0
+    return [cut(a, a + 4), no_bullets(b0, b1), bullets(b0, b1, BOX)]
+
+
+M3_LEAD = BEFORE + "**Alpha bold** words one.\n\n[Alpha link](https://example.com/page-one) words two.\n" + AFTER
+M3_STYLED = BEFORE + ("A line with **alpha bold**, *beta italic*, `gamma code` and [delta link](https://example.com/"
+                      "page-one) words.\n") + AFTER
+
+
+def item_m3() -> list[dict]:
+    return [
+        case_m("M3 a heading's bold taken off and put back, HD-005", "HD-005", [
+            S("bold off", "`updateTextStyle` `bold` false over the heading's words `Alpha heading here`",
+              lambda d, f: [styled(d.start("Alpha heading here"), d.end("Alpha heading here"), {"bold": False})],
+              sure=False),
+            S("bold on", "`updateTextStyle` `bold` true over the same words",
+              lambda d, f: [styled(d.start("Alpha heading here"), d.end("Alpha heading here"), {"bold": True})],
+              sure=False)]),
+        case_m("M3 a style one space after a link, LK-001", "LK-001", [
+            S("bold", "`updateTextStyle` `bold` over `in`, one space after the link `alpha link`",
+              lambda d, f: [styled(d.start(" in it.") + 1, d.start(" in it.") + 3, {"bold": True})], sure=False)]),
+        M("M3 an insert at a paragraph's start before bold words and before a link", M3_LEAD,
+          OWN + ": a paragraph opening with bold words and one opening with a link", [
+              S("insert", "`insertText` of `Delta ` at the very start of `Alpha bold words one.` and of `Alpha link "
+                "words two.`, one batch, the last place first",
+                lambda d, f: [ins(d.para("Alpha link")[0], "Delta "), ins(d.para("Alpha bold")[0], "Delta ")])]),
+        case_m("M3 an insert right after a link, LK-001", "LK-001", [
+            S("insert", "`insertText` of `s delta` at the index right after the link's last character, inside its "
+              "paragraph", lambda d, f: [ins(d.end("alpha link"), "s delta")])]),
+        M("M3 the named style set over styled words", M3_STYLED,
+          OWN + ": a paragraph holding bold, italic, a code span and a link", [
+              S("heading", "`updateParagraphStyle` HEADING_2 over the paragraph `A line with ...`",
+                lambda d, f: [named(*d.para("A line with")[:2], "HEADING_2")], sure=False),
+              S("normal", "`updateParagraphStyle` NORMAL_TEXT over it again",
+                lambda d, f: [named(*d.para("A line with")[:2], "NORMAL_TEXT")], sure=False)])]
+
+
+def item_c4() -> list[dict]:
+    out = []
+    for case, label in (("HD-001", "after a heading, at the body's end"), ("CB-001", "after a code block")):
+        text = _case(case)
+        one = text.replace("Para after the block.", "## Para after the block.")
+        two = one.replace("## Para after the block.", "### Para after the block.")
+        out.append({**case_m(f"C4 `Para after the block.` made `##`, then `###`, {case}", case, [
+            S("##", f"`Para after the block.`, {label}, made `## ` in the file: the requests md2gdoc's plan_b plans",
+              writer(text, one), sure=False),
+            S("###", "`##` made `###` in the file: the requests md2gdoc's plan_b plans on the Doc as read",
+              from_export(_deeper("Para after the block.")), sure=False)]),
+            "target": two})
+    for case, label in (("PA-001", "an empty paragraph after it"), ("CB-001", "an empty paragraph and a code block "
+                                                                              "after it")):
+        out.append(written(case, "Para before the block.\n", "Para before the block.\n\n- [ ] Delta box\n",
+                           f"C4 a new box list after a paragraph with {label},"))
+    out.append(written("PA-001", "Para before the block.\n", "Para before the block.\n\nDelta one.\n\nDelta two.\n",
+                       "C4 two new paragraphs in one insert,"))
+    return out
+
+
+def _deeper(needle: str):
+    """The export's heading line holding `needle` one level deeper: Google exports a heading's words bold, so the
+    line is matched by its words, not by the file's form."""
+    def edit(text: str, d: pilot.Doc) -> str:
+        lines = text.split("\n")
+        k = next((i for i, line in enumerate(lines) if needle in line and line.startswith("#")), None)
+        if k is None:
+            raise NoPlace(f"the export holds no heading of {needle!r}")
+        lines[k] = "#" + lines[k]
+        return "\n".join(lines)
+    return edit
+
+
+M2_EDITS = (("BQ-002", "Beta inner quote", "inner", "inside"), ("BQ-004", "Beta item two", "two", "deux"),
+            ("BQ-005", "Beta paragraph two", "two", "deux"), ("CB-372", "beta = 2", "2", "5"),
+            ("CB-351", "A heading", "heading", "headline"))
+
+
+def item_m2() -> list[dict]:
+    out = []
+    for case, needle, word, new in M2_EDITS:
+        m = case_m(f"M2 {case} a word changed", case, [
+            S("word", f"`{word}` of `{needle}` made `{new}` by the requests the writer sends for a word "
+              "(`deleteContentRange`, `insertText`), one batch", word_edit(needle, word, new))])
+        if case == "CB-372":
+            m["seen"] = "Quote after."
+        out.append({**m, "target": _case(case).replace(needle, needle.replace(word, new), 1)})
+    out.append(case_m("M2 LI-003 the bullet taken off the first item, then a word changed in the next", "LI-003", [
+        S("no bullet", "`deleteParagraphBullets` over `Alpha item one`, as the record's LI-003 D35",
+          lambda d, f: [no_bullets(*d.para("Alpha item one")[:2])]),
+        S("word", "`two` of `Beta item two` made `deux` (`deleteContentRange`, `insertText`), one batch",
+          word_edit("Beta item two", "two", "deux"))]))
+    return out
+
+
+W11 = (("EM-001", "alpha bold", "bold", {"bold": False}, "delta"),
+       ("EM-001", "beta italic", "italic", {"italic": False}, "zeta"),
+       ("ST-001", "alpha struck", "strikethrough", {"strikethrough": False}, "delta"),
+       ("CS-001", "alpha code", "weightedFontFamily", None, "delta"),
+       ("LK-001", "alpha link", "link", None, "delta"))
+
+
+def _style_off(start: int, end: int, field: str, value) -> dict:
+    return styled(start, end, value) if value else cleared(start, end, field)
+
+
+def item_w11() -> list[dict]:
+    out = []
+    for case, words, field, value, new in W11:
+        how = f"`{field}` false" if value else f"`fields` `{field}` with an empty text style"
+        first = words.split()[0]
+        out.append(case_m(f"W11 {field} taken off words not just inserted, {case}", case, [
+            S("off", f"`updateTextStyle` {how} over `{words}`",
+              lambda d, f, w=words, fl=field, v=value: [_style_off(d.start(w), d.end(w), fl, v)], sure=False)]))
+        out.append(case_m(f"W11 {field} taken off words inserted in the run, {case}", case, [
+            S("off", f"one batch: `{first}` of `{words}` deleted, `{new}` put in at its index, then "
+              f"`updateTextStyle` {how} over `{new}` (EM-001 raw D01's shape)",
+              lambda d, f, w=words, fl=field, v=value, n=new, k=len(first): [
+                  cut(d.start(w), d.start(w) + k), ins(d.start(w), n),
+                  _style_off(d.start(w), d.start(w) + _u16(n), fl, v)])]))
+    return out
+
+
+W3_TASKS = BEFORE + "- [ ] Alpha task one\n  - [x] Beta task two\n- [ ] Gamma task three\n" + AFTER
+
+
+def _w3(kind: str, cand: str):
+    """The requests of W3's two candidates: `pair`, deleteParagraphBullets first; `tabs`, the depth by leading tabs
+    and createParagraphBullets alone (release A's probe 2)."""
+    def plan(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+        if kind == "nest":
+            a, b = d.para("Delta item four")[:2]
+            tail_ = [ins(a, "\t"), bullets(a, b + 1, PRESET)]
+            return ([no_bullets(a, b)] if cand == "pair" else []) + tail_
+        if kind == "out":
+            a, b = d.para("Beta item two")[:2]
+            return ([no_bullets(a, b)] if cand == "pair" else []) + [bullets(a, b, PRESET)]
+        if kind == "new":
+            b = d.para("Beta item two")[1]
+            n = _u16("Delta item new")
+            if cand == "pair":
+                return [ins(b, "\nDelta item new"), no_bullets(b + 1, b + 1 + n), ins(b + 1, "\t"),
+                        bullets(b + 1, b + 2 + n, PRESET)]
+            return [ins(b, "\n\tDelta item new"), bullets(b + 1, b + 2 + n, PRESET)]
+        if kind == "untick":
+            a, b = d.para("Beta task two")[:2]
+            if cand == "pair":
+                return [no_bullets(a, b), bullets(a, b, BOX)]
+            return [no_bullets(a, b), ins(a, "\t"), bullets(a, b + 1, BOX)]
+        a, b = d.para("Beta item two")[:2]  # "box"
+        return ([no_bullets(a, b)] if cand == "pair" else []) + [bullets(a, b, BOX)]
+    return plan
+
+
+W3_WORDS = {
+    "pair": {"nest": "`deleteParagraphBullets` over the item, a tab put at its start, then `createParagraphBullets` "
+                     f"{PRESET} over it and the tab",
+             "out": f"`deleteParagraphBullets`, then `createParagraphBullets` {PRESET}, over the item",
+             "new": f"`insertText` of `\\nDelta item new` at `Beta item two`'s end, `deleteParagraphBullets` over the "
+                    f"new item, a tab put at its start, then `createParagraphBullets` {PRESET} over it",
+             "untick": "R6's pair over the nested ticked item: `deleteParagraphBullets`, then "
+                       "`createParagraphBullets` BULLET_CHECKBOX",
+             "box": "`deleteParagraphBullets`, then `createParagraphBullets` BULLET_CHECKBOX, over the item"},
+    "tabs": {"nest": f"a tab put at the item's start, then `createParagraphBullets` {PRESET} over it and the tab, no "
+                     "`deleteParagraphBullets`",
+             "out": f"`createParagraphBullets` {PRESET} over the item alone, no `deleteParagraphBullets`",
+             "new": f"`insertText` of `\\n\\tDelta item new` at `Beta item two`'s end, then `createParagraphBullets` "
+                    f"{PRESET} over the new item and its tab",
+             "untick": "`deleteParagraphBullets`, a tab put at the item's start for its depth, then "
+                       "`createParagraphBullets` BULLET_CHECKBOX over it and the tab",
+             "box": "`createParagraphBullets` BULLET_CHECKBOX over the item alone, no `deleteParagraphBullets`"}}
+
+
+def item_w3() -> list[dict]:
+    edits = (("nest", "LI-003", "`Delta item four` nested by one level"),
+             ("out", "LI-003", "`Beta item two` brought out to the first level"),
+             ("new", "LI-001", "a new item one level deeper than the item before it"),
+             ("untick", None, "a nested ticked item unticked"),
+             ("box", "LI-001", "`Beta item two` of a bullet list made a box"))
+    out = []
+    for kind, case, what in edits:
+        for cand in ("pair", "tabs"):
+            name = f"W3 {what}, {'the pair' if cand == 'pair' else 'leading tabs'}"
+            step = S(kind, W3_WORDS[cand][kind] + ", one batch", _w3(kind, cand), sure=False)
+            out.append(case_m(name, case, [step]) if case else
+                       M(name, W3_TASKS, OWN + ": a task list whose ticked item is nested", [step]))
+    return out
+
+
+W4_LISTS = (("LI-002", "Alpha item one", "Gamma item three"), ("LI-007", "Alpha item one", "Beta item two"),
+            ("LI-006", "Alpha item one", "Beta item two"))
+
+
+def item_w4() -> list[dict]:
+    out = []
+    for case, first, last in W4_LISTS:
+        out += [
+            case_m(f"W4 {case} a new item after the first", case, [
+                S("new", f"`insertText` of `\\nDelta item new` at the end of `{first}`",
+                  lambda d, f, x=first: [ins(d.para(x)[1], "\nDelta item new")])]),
+            case_m(f"W4 {case} a new item before the last", case, [
+                S("new", f"`insertText` of `Delta item new\\n` at the start of `{last}`",
+                  lambda d, f, x=last: [ins(d.para(x)[0], "Delta item new\n")])]),
+            case_m(f"W4 {case} a new item at the end", case, [
+                S("new", f"`insertText` of `\\nDelta item new` at the end of `{last}`",
+                  lambda d, f, x=last: [ins(d.para(x)[1], "\nDelta item new")])]),
+            {**case_m(f"W4 {case} an item's words changed", case, [
+                S("write", "`Beta item two` made `Beta item deux` in the file: the requests md2gdoc's plan_b plans",
+                  writer(_case(case), _case(case).replace("Beta item two", "Beta item deux")))]),
+             "target": _case(case).replace("Beta item two", "Beta item deux")}]
+    return out
+
+
+TB3 = (BEFORE + "| Name | Value | Note |\n| --- | --- | --- |\n| alpha cell | one | first |\n"
+       "| gamma cell | three | third |\n" + AFTER)
+
+
+def _row_added(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+    t = table_of(d)
+    rows = t["table"]["tableRows"]
+    end, n = rows[-1]["endIndex"], len(rows[-1]["tableCells"])
+    words = ("delta cell", "four", "fourth")[:n]
+    return [{"insertTableRow": {"tableCellLocation": cell_at(t, len(rows) - 1, 0), "insertBelow": True}}] + \
+        [ins(end + 2 + 2 * k, words[k]) for k in reversed(range(n))]
+
+
+def _column_added(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+    t = table_of(d)
+    rows = t["table"]["tableRows"]
+    n = len(rows[0]["tableCells"])
+    words = ["Extra"] + [f"extra {r}" for r in range(1, len(rows))]
+    return [{"insertTableColumn": {"tableCellLocation": cell_at(t, 0, n - 1), "insertRight": True}}] + \
+        [ins(rows[r]["endIndex"] + 2 * r + 1, words[r]) for r in reversed(range(len(rows)))]
+
+
+def item_w5() -> list[dict]:
+    edits = (("a row added and filled", "`insertTableRow` below the last row, then `insertText` of each new cell's "
+              "words, the last cell first, at the indexes an empty row's cells take", _row_added),
+             ("a column added and filled", "`insertTableColumn` right of the last column, then `insertText` of each "
+              "new cell's words, the last row first", _column_added),
+             ("the last column deleted", "`deleteTableColumn` of the last column",
+              lambda d, f: [{"deleteTableColumn": {"tableCellLocation": cell_at(
+                  table_of(d), 0, len(table_of(d)["table"]["tableRows"][0]["tableCells"]) - 1)}}]),
+             ("the first body row deleted", "`deleteTableRow` of row 1, the first under the header",
+              lambda d, f: [{"deleteTableRow": {"tableCellLocation": cell_at(table_of(d), 1, 0)}}]),
+             ("a cell's words made bold", "`updateTextStyle` `bold` over `alpha cell`",
+              lambda d, f: [styled(d.start("alpha cell"), d.end("alpha cell"), {"bold": True})]))
+    out = []
+    for what, words, plan in edits:
+        sure = "bold" not in what
+        out.append(case_m(f"W5 TB-001 {what}", "TB-001", [S("table", words + ", one batch", plan, sure=sure)]))
+        out.append(M(f"W5 three columns {what}", TB3, OWN + ": a table of three columns", [
+            S("table", words + ", one batch", plan, sure=sure)]))
+    return out
+
+
+NEW_PARA = "Delta para words."
+
+
+def _new_after(case: str, what: str) -> dict:
+    return {**case_m(f"W2 a new paragraph after {what}, {case}", case, [
+        S("new", f"`insertText` of `{NEW_PARA}\\n\\n` at the start of `{SEEN}`: the new paragraph and the empty "
+          "paragraph after it, as the import puts them, one batch", lambda d, f: [ins(d.para(SEEN)[0],
+                                                                                       NEW_PARA + "\n\n")])]),
+            "target": _case(case).replace(SEEN, NEW_PARA + "\n\n" + SEEN, 1)}
+
+
+def _footer_lines(d: pilot.Doc) -> list[str]:
+    return [md2gdoc.FOOTER_MARK + CLOCK.format(0), "`case.md`",
+            f"https://docs.google.com/document/d/{d.doc['documentId']}/edit"]
+
+
+def _footer_on(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+    pa = _case("PA-001")
+    return writer(pa, md2gdoc.with_footer(pa, _footer_lines(d)))(d, f)
+
+
+def _footer_off_raw(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+    if md2gdoc.FOOTER_LABEL not in d.text:
+        raise NoPlace("the Doc holds no footer")
+    if md2gdoc.split_footer(CURRENT["export"], d.doc["documentId"])[1] is None:
+        raise NoPlace("md2gdoc reads no footer in the export")
+    return [cut(d.para(SEEN)[1], d.last())]
+
+
+def item_w2() -> list[dict]:
+    pa = _case("PA-001")
+    out = [_new_after("HD-001", "a heading"), _new_after("CB-001", "a code block"), _new_after("TB-001", "a table"),
+           _new_after("BQ-001", "a quote"), _new_after("TH-001", "a rule"), _new_after("IM-001", "an image"),
+           {**case_m("W2 a paragraph first in the Doc, PA-001", "PA-001", [
+               S("new", "`insertText` of `Delta first words.\\n\\n` at index 1, with the empty paragraph after it",
+                 lambda d, f: [ins(1, "Delta first words.\n\n")])]),
+            "target": "Delta first words.\n\n" + pa},
+           {**case_m("W2 a heading made a paragraph, HD-001", "HD-001", [
+               S("paragraph", "one batch: `updateParagraphStyle` NORMAL_TEXT over `Alpha heading here`, then "
+                 "`insertText` of `\\n` at its newline, the empty paragraph a paragraph has after it",
+                 lambda d, f: [named(*d.para("Alpha heading here")[:2], "NORMAL_TEXT"),
+                               ins(d.para("Alpha heading here")[1], "\n")])]),
+            "target": _case("HD-001").replace("## Alpha heading here", "Alpha heading here")},
+           {**case_m("W2 a code block deleted whose closing mark a heading shares, CB-351", "CB-351", [
+               S("delete", "`deleteContentRange` from the empty paragraph after `Para before the block.` to the "
+                 "first character of `A heading`, the code block's closing mark with it",
+                 lambda d, f: [cut(d.para("Para before the block.")[2], d.start("A heading"))])]),
+            "target": _case("CB-351").replace("```python\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n", "")},
+           {**M("W2 a code block deleted that a code block follows, CB-024", _case("CB-024"), "cases.py, CB-024", [
+               S("delete", "`deleteContentRange` from the start of `alpha = 1`'s paragraph to the start of "
+                 "`gamma = 3`'s, the first block's closing mark with it",
+                 lambda d, f: [cut(d.para("alpha = 1")[0], d.para("gamma = 3")[0])])], seen="delta = 4",
+                case="CB-024"), "target": "```text\ngamma = 3\ndelta = 4\n```\n"},
+           {**case_m("W2 the Doc's last paragraph deleted, PA-001", "PA-001", [
+               S("delete", f"`deleteContentRange` from `beta line two`'s newline to the body's last newline, which "
+                 f"stays: the empty paragraph and `{SEEN}` gone", lambda d, f: [cut(d.para("beta line two")[1],
+                                                                                    d.last())])]),
+            "target": pa.replace("\n\nPara after the block.\n", "\n")},
+           case_m("W2 the footer created on a Doc with none, then removed, PA-001", "PA-001", [
+               S("footer on", "the footer md2gdoc writes (its label, then the time, the file's path and the Doc's "
+                 "link as three items) put after the file's text: the requests md2gdoc's plan_b plans", _footer_on),
+               S("footer off", "the footer taken out of the file again: the requests md2gdoc's plan_b plans on the "
+                 "Doc as read", from_export(lambda text, d: md2gdoc.split_footer(text, d.doc["documentId"])[0])),
+               S("footer off by a range", "only where the writer planned none: `deleteContentRange` from "
+                 f"`{SEEN}`'s newline to the body's last newline", _footer_off_raw)])]
+    return out
+
+
+W6 = (("a code block", "\n```python\nqq = 1\n```", ("qq", "rr")),  # the export escapes the `=`: `qq \= 1`
+      ("a rule", "\n---", ("Para before the block.", "Para before the blok.")),
+      ("a quote", "\n> Delta quote words", ("Delta quote words", "Delta quote wordz")))
+
+
+def item_w6() -> list[dict]:
+    out = []
+    for lead, how in (("", "one newline"), ("\n", "two newlines")):
+        for what, text, (old, new) in W6:
+            out.append(case_m(f"W6 {what} by the literal form after {how}, PA-001", "PA-001", [
+                S("literal", f"`insertText` of `{(lead + text).encode('unicode_escape').decode()}` at the end of "
+                  "`Para before the block.`", lambda d, f, t=lead + text: [ins(d.para("Para before the block.")[1],
+                                                                             t)]),
+                S("word", f"`{old}` made `{new}` in the export taken as the file: the requests md2gdoc's plan_b "
+                  "plans on the Doc as read", from_export(swap(old, new)))]))
+    block = "\n```\nalpha = 1\n\n beta = 2\n\tgamma = 3\n```"
+    out.append(case_m("W6 a literal code block holding a blank line and lines opening with a space and a tab, PA-001",
+                      "PA-001", [
+                          S("literal", f"`insertText` of `{block.encode('unicode_escape').decode()}` at the end of "
+                            "`Para before the block.`", lambda d, f: [ins(d.para("Para before the block.")[1],
+                                                                          block)]),
+                          S("word", "`alpha = 1` made `delta = 1` in the export taken as the file: the requests "
+                            "md2gdoc's plan_b plans", from_export(swap("alpha", "delta")))]))
+    out.append(case_m("W6 a code block by the literal form after one newline behind the paragraph after a code block, "
+                      "CB-001", "CB-001", [
+                          S("literal", f"`insertText` of `{W6[0][1].encode('unicode_escape').decode()}` at the end "
+                            f"of `{SEEN}`", lambda d, f: [ins(d.para(SEEN)[1], W6[0][1])]),
+                          S("word", "`qq` made `rr` in the export taken as the file: the requests md2gdoc's "
+                            "plan_b plans", from_export(swap("qq", "rr")))]))
+    return out
+
+
+def _note(d: pilot.Doc) -> tuple[str, dict]:
+    notes = d.doc.get("footnotes", {})
+    if len(notes) != 1:
+        raise NoPlace(f"{len(notes)} footnotes in the Doc, not one")
+    return next(iter(notes.items()))
+
+
+def _note_word(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+    fid, note = _note(d)
+    for el in note["content"]:
+        for e in el.get("paragraph", {}).get("elements", []):
+            text = e.get("textRun", {}).get("content", "")
+            if "beta" in text:
+                a = e.get("startIndex", 0) + _u16(text[:text.find("beta")])  # a 0 is left out of Google's answer
+                return [{"deleteContentRange": {"range": {"segmentId": fid, "startIndex": a, "endIndex": a + 4}}},
+                        ins(a, "delta", fid)]
+    raise NoPlace("no `beta` in the footnote")
+
+
+def _note_ref(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+    for el in d.doc["body"]["content"]:
+        for e in el.get("paragraph", {}).get("elements", []):
+            if "footnoteReference" in e:
+                return [cut(e["startIndex"], e["endIndex"])]
+    raise NoPlace("no footnote reference in the body")
+
+
+def _note_text(offset: int):
+    def plan(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+        fid, at = d.new_footnote(f)
+        return [ins(at + offset, "Delta note words.", fid)]
+    return plan
+
+
+def item_w8() -> list[dict]:
+    new_note = S("footnote", "`createFootnote` at the index after `Alpha line one`'s `one`",
+                 lambda d, f: [{"createFootnote": {"location": {"index": d.end("Alpha line one")}}}])
+    return [
+        case_m("W8 a footnote's words changed, FN-001", "FN-001", [
+            S("word", "`beta` of the footnote's text made `delta`: `deleteContentRange` and `insertText` in the "
+              "footnote's segment", _note_word)]),
+        case_m("W8 a footnote deleted without its paragraph, FN-001", "FN-001", [
+            S("delete", "`deleteContentRange` of the footnote reference alone", _note_ref)]),
+        case_m("W8 a new footnote and its text by a second batch, PA-001", "PA-001", [
+            new_note, S("text", "a second batch: `insertText` of `Delta note words.` in the new footnote's segment, "
+                        "before its last newline", _note_text(0))]),
+        case_m("W8 a new footnote whose second batch is refused, PA-001", "PA-001", [
+            new_note, S("text", "a second batch Google must refuse: `insertText` in the new footnote's segment at an "
+                        "index 50 past its end", _note_text(50))]),
+        case_m("W8 the literal form of an image line, PA-001", "PA-001", [
+            S("literal", "`insertText` of `\\n![delta image](https://example.com/delta.png)` at the end of `Para "
+              "before the block.`: text, which Google fetches nothing for",
+              lambda d, f: [ins(d.para("Para before the block.")[1],
+                                "\n![delta image](https://example.com/delta.png)")])]),
+        case_m("W8 a hard break in an item, LI-001", "LI-001", [
+            S("break", "`insertText` of `\\u000bsecond line` at the end of `Alpha item one`'s words",
+              lambda d, f: [ins(d.para("Alpha item one")[1], "\u000bsecond line")])]),
+        case_m("W8 a hard break in a cell, TB-001", "TB-001", [
+            S("break", "`insertText` of `\\u000bsecond line` at the end of `alpha cell`'s words",
+              lambda d, f: [ins(d.para("alpha cell")[1], "\u000bsecond line")])])]
+
+
+def _line_after(needle: str, words: str):
+    """The file's line holding `needle` followed by a new line of the same list mark and `words`."""
+    def edit(text: str, d: pilot.Doc) -> str:
+        lines = text.split("\n")
+        k = next((i for i, line in enumerate(lines) if needle in line), None)
+        if k is None:
+            raise NoPlace(f"the export holds no {needle!r}")
+        mark = re.match(r"\s*(?:[-*+]|\d+[.)])\s+(?:\\?\[[ xX]\\?\]\s+)?", lines[k])
+        lead = re.sub(r"\[[xX]\]", "[ ]", mark.group() if mark else "")
+        lead = re.sub(r"\d+", lambda m: str(int(m.group()) + 1), lead)
+        return "\n".join(lines[:k + 1] + [lead + words] + lines[k + 1:])
+    return edit
+
+
+def _tick(needle: str):
+    def edit(text: str, d: pilot.Doc) -> str:
+        lines = text.split("\n")
+        k = next((i for i, line in enumerate(lines) if needle in line), None)
+        if k is None or "[ ]" not in lines[k]:
+            raise NoPlace(f"no open box on the line of {needle!r}")
+        lines[k] = lines[k].replace("[ ]", "[x]", 1)
+        return "\n".join(lines)
+    return edit
+
+
+W9_ORDERED = BEFORE + "1. [ ] Alpha task one\n2. [x] Beta task two\n3. [ ] Gamma task three\n" + AFTER
+
+
+def w9_steps() -> list[dict]:
+    return [S("untick", "R6's pair over `Beta task two`: `deleteParagraphBullets`, then `createParagraphBullets` "
+              "BULLET_CHECKBOX, its newline left out", lambda d, f: [no_bullets(*d.para("Beta task two")[:2]),
+                                                                    bullets(*d.para("Beta task two")[:2], BOX)],
+              sure=False),
+            S("word", "`two` made `deux` in the export taken as the file: the requests md2gdoc's plan_b plans",
+              from_export(swap("Beta task two", "Beta task deux"))),
+            S("new item", "a new open item `Delta task new` after it in the export taken as the file: the requests "
+              "md2gdoc's plan_b plans", from_export(_line_after("Beta task deux", "Delta task new"))),
+            S("tick", "`Beta task deux` ticked in the export taken as the file: the requests md2gdoc's plan_b plans "
+              "(the literal form under `tick: literal`)", from_export(_tick("Beta task deux")))]
+
+
+def item_w9() -> list[dict]:
+    return [case_m("W9 TL-001: untick, a word, a new item, the tick again", "TL-001", w9_steps()),
+            M("W9 an ordered task list: untick, a word, a new item, the tick again", W9_ORDERED,
+              OWN + ": an ordered task list, its middle item ticked", w9_steps())]
+
+
+W7_HAND = ("Para before the block.", "before", "Handed")
+
+
+def _target(kind: str, name: str, what: str, plan, theirs) -> dict:
+    return {**S(name, what, plan, sure=False), "kind": kind, "theirs": theirs}
+
+
+def item_w7() -> list[dict]:
+    pa = _case("PA-001")
+    hand = word_edit(*W7_HAND)
+    ours = word_edit("Alpha line one", "one", "uno")
+    file_edit = _swap("Alpha line one", "Alpha line uno")
+    return [
+        P("W7 a hand edit between md2gdoc's read and its batch", pa, "cases.py, PA-001", [
+            sync_step("write", "`Alpha line one` made `Alpha line uno` in the file, then `md2gdoc sync`; between its "
+                      "settled read and its batch the recorder's own API edit stands for a person: `before` of `Para "
+                      "before the block.` made `Handed`", file_edit), *tail()], case="PA-001",
+          meddle=("before", hand), expect="R1's retry rule: the batch refused, the sync begun again, both changes "
+                                         "in the file and the Doc"),
+        P("W7 a hand edit right after md2gdoc's batch", pa, "cases.py, PA-001", [
+            sync_step("write", "`Alpha line one` made `Alpha line uno` in the file, then `md2gdoc sync`; right after "
+                      "its batch the recorder's own API edit stands for a person: `before` of `Para before the "
+                      "block.` made `Handed`", file_edit), *tail()], case="PA-001",
+          meddle=("after", hand), expect="the state kept as written; the next sync merges the hand edit by R7"),
+        case_m("W7 targetRevisionId, the other edit sent between the read and the batch", "PA-001", [
+            _target("target stale", "stale", "`one` of `Alpha line one` made `uno` (`deleteContentRange`, "
+                    "`insertText`) with `targetRevisionId` the revision read before; between the read and it, the "
+                    "other edit with no write control: `before` of `Para before the block.` made `Handed`",
+                    ours, hand)]),
+        case_m("W7 targetRevisionId, the other edit sent right after the batch", "PA-001", [
+            _target("target overtaken", "overtaken", "`one` of `Alpha line one` made `uno` with `targetRevisionId` "
+                    "the revision read before; right after it, the other edit with no write control: `before` of "
+                    "`Para before the block.` made `Handed`", ours, hand)])]
+
+
+def item_w1() -> list[dict]:
+    return [
+        case_m("W1 (d) a ticked item split in its middle", "TL-001", [
+            S("split", "`insertText` of `\\n` after `Beta task`, in the ticked item's middle",
+              lambda d, f: [ins(d.end("Beta task"), "\n")])]),
+        case_m("W1 (e) replaceNamedRangeContent over a ticked item's words", "TL-001", [
+            S("named range", "one batch: `createNamedRange` `w1e` over `Beta task two`, then "
+              "`replaceNamedRangeContent` of it with `Beta task zeta`",
+              lambda d, f: [{"createNamedRange": {"name": "w1e", "range": {
+                  "startIndex": d.start("Beta task two"), "endIndex": d.end("Beta task two")}}},
+                  {"replaceNamedRangeContent": {"namedRangeName": "w1e", "text": "Beta task zeta"}}],
+              sure=False)])]
+
+
+def _s3(title: str, make, docs: int, asked: str) -> dict:
+    return {"stage": 3, "title": title, "make": make, "docs": docs, "asked": asked}
+
+
+STAGE_3 = {  # in the order of worth the brief gives: a stage run stops at an item's end where its limit nears
+    "M1": _s3("the writer's request combinations never sent in one batch", item_m1, 40,
+              "The writer's request combinations the record and pilot never sent in one batch, (a) to (j), each on "
+              "two cases, by the requests md2gdoc's plan_b plans with the guard of SHAPES lifted; (e) by R6's pair "
+              "and the delete of the tool's `[x] `, which plan_b does not plan."),
+    "M3": _s3("the model's text style rules", item_m3, 10,
+              "A style set in a heading (bold dropped, set again), a style beside a link, an insert at a paragraph's "
+              "very start before styled words, an insert right after a link, the named style set over styled "
+              "words."),
+    "C4": _s3("a heading made, a new box list and two new paragraphs beside a block or the body's end", item_c4, 10,
+              "A paragraph made a heading and a heading's level beside a code block or the body's end (HD-001, "
+              "CB-001); a new box list after a paragraph with an empty paragraph or a code block after it (PA-001, "
+              "CB-001); two new paragraphs in one insert (PA-001)."),
+    "M2": _s3("a word changed where the model's export differs from Google's", item_m2, 12,
+              "A word changed in BQ-002, BQ-004, BQ-005, CB-372, CB-351 and in LI-003 after its D35 (the bullet "
+              "taken off the first item), by the requests the writer sends for a word."),
+    "W11": _s3("styles taken off", item_w11, 20,
+               "updateTextStyle with bold, italic and strikethrough false, the font cleared, the link cleared; each "
+               "on words not just inserted and on words inserted in the run (EM-001 raw D01's shape)."),
+    "W3": _s3("nesting, a new item at another depth, a nested untick, a bullet made a box", item_w3, 20,
+              "An item nested by one level; brought out; a new item at another depth than the item before; an "
+              "untick of a nested ticked item; one item of a bullet list made a box. Each by two candidates: the "
+              "pair (deleteParagraphBullets then createParagraphBullets), and leading tabs with "
+              "createParagraphBullets."),
+    "W4": _s3("numbered lists", item_w4, 24,
+              "LI-002, LI-007 (starts at 5), LI-006 (`1)`): a new numbered item after the first, before the last, at "
+              "the end; a numbered item's words changed. Read back: the export's numbers."),
+    "W5": _s3("tables", item_w5, 20,
+              "TB-001 and a table of three columns: a row added and filled in one batch; a column added and filled; "
+              "a column deleted; a row deleted; a cell's words styled."),
+    "W2": _s3("new units beside blocks, a unit first, a block deleted, the last paragraph, the footer", item_w2, 24,
+              "A new paragraph after a heading, a code block, a table, a quote, a rule, an image, each with the empty "
+              "paragraph the import puts there; a paragraph first in the Doc; a heading made a paragraph; a code "
+              "block that a heading or a code block follows deleted (CB-351, CB-024); the Doc's last paragraph "
+              "deleted; the footer created on a Doc with none and removed."),
+    "W9": _s3("an unticked item's later life", item_w9, 4,
+              "After an untick by the pair, a word changed in the item, a new item after it, the item ticked again; "
+              "on TL-001 and on an ordered task list. Read back: the item's listId against its neighbours'."),
+    "W6": _s3("the literal form of a code block, rule and quote", item_w6, 16,
+              "A new code block, rule and quote by the literal form after one newline behind a plain paragraph, and "
+              "after two; a literal block holding a blank line and lines opening with a space or a tab; on PA-001 "
+              "and CB-001; then a word changed inside each, by the requests md2gdoc's plan_b plans."),
+    "W8": _s3("footnotes, an image line, hard breaks", item_w8, 14,
+              "A footnote's words changed; a footnote deleted without its paragraph; a new footnote by createFootnote "
+              "then insertText in its segment by a second batch, and that second batch refused; the literal form of "
+              "an image line; a hard break (U+000B) in an item and in a cell."),
+    "W7": _s3("a hand edit beside md2gdoc's batch", item_w7, 8,
+              "A hand edit, the recorder's own API edit standing for the person, between md2gdoc's settled read and "
+              "its batch and right after it, md2gdoc's own sync run (requiredRevisionId); the same two with "
+              "targetRevisionId, by the recorder's own batches."),
+    "W1": _s3("a ticked item split, and a named range over one", item_w1, 4,
+              "W1 (d) a ticked item split in its middle by insertText \"\\n\"; (e) replaceNamedRangeContent over a "
+              "ticked item's text. Read back: the export and documents.get."),
+}
+ITEMS.update(STAGE_3)
+
+
+def measurements(item: str) -> list[dict]:
+    return ITEMS[item]["make"]()
+
+
+def item_path(item: str) -> Path:
+    return LIVE_DIR / f"item-{item}.json"
+
+
+# ---- the ledger and the Docs alive, outside the repository
+
+def _json(path: Path, default):
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
+
+
+def docs_counted() -> dict:
+    return _json(rt.pool_dir() / LEDGER, {"created": 0, "ceiling": CEILING, "by_stage": {}, "by_item": {}})
+
+
+def count_doc(stage: int, item: str, limit: int) -> None:
+    """Count one Doc about to be created; at the ceiling or the stage's limit none is created and the run stops.
+    Counted before the call, so a Doc whose answer was lost is counted too."""
+    with rt._locked(rt.pool_dir() / "ledger.lock"):
+        ledger = docs_counted()
+        if ledger["created"] >= CEILING:
+            raise rt.Stop(f"{ledger['created']} Docs created for the live measurement, its ceiling for every stage "
+                          f"is {CEILING} ({LEDGER}): no further Doc is created")
+        if ledger["by_stage"].get(str(stage), 0) >= limit:
+            raise rt.Stop(f"{ledger['by_stage'].get(str(stage), 0)} Docs created for stage {stage}, the limit given "
+                          f"is {limit}: no further Doc is created")
+        ledger["created"] += 1
+        ledger["by_stage"][str(stage)] = ledger["by_stage"].get(str(stage), 0) + 1
+        ledger["by_item"][item] = ledger["by_item"].get(item, 0) + 1
+        rt.write_atomic(rt.pool_dir() / LEDGER, json.dumps(ledger, indent=1) + "\n")
+
+
+def left_to_create(stage: int, limit: int) -> int:
+    ledger = docs_counted()
+    return min(CEILING - ledger["created"], limit - ledger["by_stage"].get(str(stage), 0))
+
+
+def alive(change=None) -> dict:
+    """The Docs this script created and has not trashed, id to name; `change` edits the list under the lock."""
+    with rt._locked(rt.pool_dir() / "ledger.lock"):
+        docs = _json(rt.pool_dir() / ALIVE, {})
+        if change is not None:
+            change(docs)
+            rt.write_atomic(rt.pool_dir() / ALIVE, json.dumps(docs, indent=1) + "\n")
+        return docs
+
+
+class Recorder(pilot.PilotLive):
+    """pilot.py's calls, with this script's own count of Docs, list of the Docs alive and name."""
+
+    item, stage, limit = "", 1, 0
+
+    def __init__(self):
+        """record.py's, connected through a copy of the profile's token in a folder of this process's own: a token
+        Google refreshes in this run is written there, never back into the real config directory, which is read for
+        the token alone (and holds the ledger)."""
+        self.token = md2gdoc.profile_dir(None) / md2gdoc.TOKEN_FILE
+        own = Path(tempfile.mkdtemp(prefix="md2gdoc-live-token-"))
+        atexit.register(shutil.rmtree, own, True)
+        _copy_token(self.token, own)
+        keep = os.environ.get("MD2GDOC_CONFIG_DIR")
+        os.environ["MD2GDOC_CONFIG_DIR"] = str(own)
+        try:
+            super().__init__()
+        finally:
+            _put_env("MD2GDOC_CONFIG_DIR", keep)
+
+    def token_source(self) -> Path | None:
+        return self.token
+
+    def product_drive(self, account, scope):
+        """The Drive md2gdoc's own `connect` makes in a product run, from the run's config directory, no browser."""
+        return CONNECT(account, scope, login=False)
+
+    def batch_target(self, doc_id: str, requests: list[dict], revision: str) -> dict:
+        """One batchUpdate with `targetRevisionId`, which md2gdoc's Drive never sends: the Docs API's own call."""
+        body = {"requests": requests, "writeControl": {"targetRevisionId": revision}}
+        return self.call("documents.batchUpdate (targetRevisionId)",
+                         lambda: self.d.docs.documents().batchUpdate(documentId=doc_id, body=body).execute(), True)
+
+    def create(self, name: str, markdown: str) -> dict:
+        count_doc(self.stage, self.item, self.limit)
+        made = self.call("files.create", lambda: self.d.create(name, markdown, None))
+        self.created += 1
+        self.made.append(made["doc_id"])
+        alive(lambda docs: docs.__setitem__(made["doc_id"], name))
+        return made
+
+    def trash(self, doc_id: str) -> None:
+        rt.Live.trash(self, doc_id)
+        alive(lambda docs: docs.pop(doc_id, None))
+
+    def listed(self) -> list[dict]:
+        """The Docs Drive lists under this script's name that are not in the trash."""
+        got = self.call("files.list", lambda: self.d.api.files().list(
+            q=f"name contains '{NAME}' and trashed = false", fields="files(id,name)", pageSize=200,
+            supportsAllDrives=True).execute())
+        return got.get("files", [])
+
+    def named(self) -> list[str]:
+        return sorted(f["name"] for f in self.listed())
+
+    def sweep_all(self) -> int:
+        """Trash what the list of Docs alive holds, then what Drive lists under this script's name."""
+        n = self.sweep(list(alive()))
+        return n + self.sweep([f["id"] for f in self.listed()])
+
+
+def _copy_token(token: Path | None, folder: Path) -> None:
+    """The profile's token copied into a config directory of its own, under the profile's name; the real one is only
+    read."""
+    if token is not None and token.exists():
+        (folder / token.parent.name).mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(token, folder / token.parent.name / token.name)
+
+
+def _put_env(key: str, value: str | None) -> None:
+    if value is None:
+        os.environ.pop(key, None)
+    else:
+        os.environ[key] = value
+
+
+class FakeProductDrive(pilot.FakeDrive):
+    """pilot.py's fake with the calls md2gdoc makes beyond the pilot's: the version, the comments, the lookup."""
+
+    def version(self, doc_id: str) -> int:
+        return self.files[doc_id]["rev"]
+
+    def insert_comment(self, doc_id: str, start: int, end: int, content: str) -> str:
+        f = self.files[doc_id]
+        f["comments"] = f.get("comments", 0) + 1
+        return f"kix.fakecomment{f['comments']:04d}"
+
+    def reply(self, doc_id: str, comment_id: str, content: str) -> None:
+        pass
+
+    def delete_comment(self, doc_id: str, comment_id: str) -> None:
+        pass
+
+    def lookup(self, doc_id: str) -> dict:
+        return {"doc_id": doc_id, "link": f"https://docs.google.com/document/d/{doc_id}/edit",
+                "version": self.files[doc_id]["rev"]}
+
+    def batch_update(self, doc_id: str, requests: list[dict], revision_id: str | None = None) -> dict:
+        """pilot.py's fake, which takes a request of no range it does not know (a table's, a named range's) as
+        answered and changes nothing for it, and refuses a text put in a footnote it does not hold."""
+        f = self.files[doc_id]
+        known = []
+        for req in requests:
+            (kind, body), = req.items()
+            segment = (body.get("location") or body.get("range") or {}).get("segmentId")
+            if segment and segment not in f["notes"]:
+                raise pilot._Fake.HttpError(400, "the fake's refusal: no such segment")
+            if segment and kind == "deleteContentRange":
+                continue
+            if kind in ("insertText", "deleteContentRange", "createFootnote", "insertInlineImage") or \
+                    "range" in body:
+                known.append(req)
+        got = super().batch_update(doc_id, known, revision_id)
+        if len(known) != len(requests):
+            got["replies"] = [{}] * len(requests)
+        return got
+
+
+class FakeRecorder(Recorder, pilot.FakeLive):
+    """The recorder against pilot.py's fake of Google, for the dry run: it shows the code runs, nothing of Google."""
+
+    def __init__(self):
+        pilot.FakeLive.__init__(self)
+        self.d = FakeProductDrive()
+        self.d.api = pilot._FakeFiles(self.d)
+
+    def token_source(self) -> Path | None:
+        return None
+
+    def product_drive(self, account, scope):
+        return self.d
+
+    def batch_target(self, doc_id: str, requests: list[dict], revision: str) -> dict:
+        return self.call("documents.batchUpdate (targetRevisionId)",
+                         lambda: self.d.batch_update(doc_id, requests, None), True)
+
+
+# ---- the product's own run: its folder, its config directory, its Drive, its commands
+
+class ConfigGuard(rt.Stop):
+    """A product run whose config directory would be the real one: nothing of it is run."""
+
+
+def guard(cfg: Path, outside: Path) -> None:
+    """The product's config directory is the run's own, never the one the recorder's ledger is in, nor md2gdoc's
+    default one in the home folder; else the run stops before md2gdoc is called."""
+    real = {p.resolve() for p in (outside, Path.home() / ".config" / "md2gdoc",
+                                  Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "md2gdoc")}
+    if cfg.resolve() in real:
+        raise ConfigGuard(f"a product run's config directory would be {cfg}, a real one: nothing run")
+
+
+class Run:
+    """One run of a product measurement: a folder outside the repository with the file and its state file, a config
+    directory of its own holding a copy of the token, a masker, and the Docs it made."""
+
+    def __init__(self, live: Recorder, item: str, m: dict, run: str):
+        self.live, self.item, self.m, self.run = live, item, m, run
+        made = tempfile.mkdtemp(prefix="md2gdoc-live-")
+        self.tmp = Path(made).resolve()
+        self.md, self.cfg = self.tmp / "case.md", self.tmp / "config"
+        self.masker = rt.Masker((str(self.tmp), "TMP"), (made, "TMP"), (str(ROOT), "REPO"),
+                                (str(Path.home()), "HOME"))
+        self.made: list[str] = []
+        self.doc_id: str | None = None
+        self.sent: list = []
+        self.reads: list = []
+        self.passing: list = []
+        self.clock = CLOCK.format(0)
+        self.first: pilot.Doc | None = None
+        self.meddled = False
+        _copy_token(live.token_source(), self.cfg)
+
+    def adopt(self, made: dict) -> None:
+        self.made.append(made["doc_id"])
+        self.doc_id = self.doc_id or made["doc_id"]
+        self.masker.learn_doc(made["doc_id"])
+
+    def text(self) -> str:
+        return self.md.read_bytes().decode("utf-8", "surrogateescape")
+
+    def close(self) -> None:
+        try:
+            for doc_id in self.made:
+                self.live.trash(doc_id)
+        finally:
+            shutil.rmtree(self.tmp, ignore_errors=True)
+
+
+class ProductDrive:
+    """Stands where md2gdoc's Drive stands in a product run and passes each call to the Drive md2gdoc's `connect`
+    made (or the fake's). Each write is kept as sent, its ids masked, with Google's answer or refusal; each read is
+    named. No call is tried again: an answer that may not come again ends the measurement unfinished."""
+
+    def __init__(self, ctx: Run, d):
+        self.ctx, self.d = ctx, d
+
+    def _shown(self, args: dict) -> dict:
+        return self.ctx.masker.mask(copy.deepcopy(args))
+
+    def _do(self, call: str, args: dict, fn, write: bool = False, shape=lambda r: r):
+        ctx = self.ctx
+        try:
+            r = ctx.live.call(f"{call} (md2gdoc)", fn, write, again=False)
+        except Exception as e:
+            kind = rt.passing(e)
+            if kind:
+                ctx.passing.append(f"{call}: {kind}")
+            if pilot._is_http(e):
+                ctx.sent.append({"call": call, "args": self._shown(args), "error": pilot.refusal(e, ctx.masker)})
+            raise
+        if write:
+            ctx.sent.append({"call": call, "args": self._shown(args), "reply": ctx.masker.mask(shape(r))})
+        else:
+            ctx.reads.append(call)
+        return r
+
+    def create(self, name, markdown, folder):
+        made = self.ctx.live.create(DOC_NAME.format(self.ctx.item), markdown)  # counted, named as every Doc here
+        self.ctx.adopt(made)
+        self.ctx.sent.append({"call": "create", "args": {"markdown": rt.T(self.ctx.masker.text(markdown))},
+                              "reply": self.ctx.masker.mask({**made, "version": "VERSION"}),
+                              "_name": "named as the recorder names its Docs, not as md2gdoc asked"})
+        return made
+
+    def export(self, doc_id):
+        return self._do("export", {}, lambda: self.d.export(doc_id))
+
+    def update(self, doc_id, markdown):
+        return self._do("update", {"markdown": rt.T(markdown)}, lambda: self.d.update(doc_id, markdown), True,
+                        lambda r: "VERSION")
+
+    def version(self, doc_id):
+        return self._do("version", {}, lambda: self.d.version(doc_id))
+
+    def get_doc(self, doc_id, comments=False):
+        got = self._do("get_doc" + (" (comments)" if comments else ""), {}, lambda: self.d.get_doc(doc_id, comments))
+        learn_people(self.ctx.masker, got)
+        return got
+
+    def batch_update(self, doc_id, requests, revision_id=None):
+        meddle = self.ctx.m.get("meddle")
+        if meddle and meddle[0] == "before" and not self.ctx.meddled:
+            self._meddle(doc_id, meddle, "between md2gdoc's settled read and its batch")
+        got = self._do("batch_update", {"requests": requests, "requiredRevisionId": revision_id},
+                       lambda: self.d.batch_update(doc_id, requests, revision_id), True)
+        if meddle and meddle[0] == "after" and not self.ctx.meddled:
+            self._meddle(doc_id, meddle, "right after md2gdoc's batch")
+        return got
+
+    def _meddle(self, doc_id, meddle, when: str) -> None:
+        """The recorder's own API edit standing for a person, planned on a `documents.get` of its own, sent with no
+        write control, once in the run; kept among what the command sent, under its own name."""
+        ctx = self.ctx
+        ctx.meddled = True
+        live = ctx.live
+        reqs = meddle[1](pilot.Doc(live.get_doc(doc_id)), None)
+        entry: dict = {"call": f"the recorder's own edit, {when}", "args": {"requests": ctx.masker.mask(reqs)}}
+        try:
+            entry["reply"] = ctx.masker.mask(live.batch_update(doc_id, reqs, None))
+        except Exception as e:
+            if not pilot._is_http(e):
+                raise
+            entry["error"] = pilot.refusal(e, ctx.masker)
+        ctx.sent.append(entry)
+
+    def insert_comment(self, doc_id, start, end, content):
+        return self._do("insert_comment", {"start": start, "end": end, "content": content},
+                        lambda: self.d.insert_comment(doc_id, start, end, content), True, lambda r: {"commentId": r})
+
+    def reply(self, doc_id, comment_id, content):
+        return self._do("reply", {"commentId": comment_id, "content": content},
+                        lambda: self.d.reply(doc_id, comment_id, content), True)
+
+    def delete_comment(self, doc_id, comment_id):
+        return self._do("delete_comment", {"commentId": comment_id},
+                        lambda: self.d.delete_comment(doc_id, comment_id), True)
+
+    def lookup(self, doc_id):
+        return self._do("lookup", {}, lambda: self.d.lookup(doc_id))
+
+
+@contextlib.contextmanager
+def product_env(ctx: Run, argv: list[str], take_over: bool = True):
+    """What md2gdoc runs in for one command of a product run: the run's config directory (guarded), `TAKE_OVER` on
+    (off for the `init` of a setup that wants a state of rules 1, `run_product`), the read gap a fresh process has,
+    the footer's time the step's, the run's folder; everything put back after."""
+    guard(ctx.cfg, md2gdoc.config_dir())
+    keep = (os.environ.get("MD2GDOC_CONFIG_DIR"), md2gdoc.TAKE_OVER, md2gdoc.READ_GAP, md2gdoc.connect,
+            md2gdoc.footer_now, os.getcwd(), sys.argv, rt.pool_dir)
+    pool = rt.pool_dir()  # the recorder's ledger, pacing and list of Docs alive stay where they are
+    real_footer = md2gdoc.footer_now
+
+    def factory(account, scope=None):
+        if md2gdoc.config_dir().resolve() != ctx.cfg.resolve():
+            raise ConfigGuard(f"md2gdoc's config directory in a product run is not the run's own: "
+                              f"{ctx.masker.text(str(md2gdoc.config_dir()))}")
+        return ProductDrive(ctx, ctx.live.product_drive(account, scope))
+
+    rt.pool_dir = lambda: pool
+    os.environ["MD2GDOC_CONFIG_DIR"] = str(ctx.cfg)
+    md2gdoc.TAKE_OVER, md2gdoc.READ_GAP = take_over, float(md2gdoc.OPTIONS["read_gap"][1])
+    md2gdoc.connect = factory  # `uses_config` reads the config file where the Drive is md2gdoc's `connect`
+    md2gdoc.footer_now = lambda md, link: [md2gdoc.FOOTER_MARK + ctx.clock, *real_footer(md, link)[1:]]
+    os.chdir(ctx.tmp)
+    sys.argv = ["md2gdoc.py", *argv]
+    try:
+        yield factory
+    finally:
+        _put_env("MD2GDOC_CONFIG_DIR", keep[0])
+        md2gdoc.TAKE_OVER, md2gdoc.READ_GAP, md2gdoc.connect, md2gdoc.footer_now = keep[1:5]
+        os.chdir(keep[5])
+        sys.argv, rt.pool_dir = keep[6:8]
+        md2gdoc.CONFIG.clear()
+
+
+REFUSED_TOKEN = ("the token did not refresh", "no usable token")
+
+
+def product(ctx: Run, argv: list[str], take_over: bool = True) -> dict:
+    """One md2gdoc command as its command line runs it: exit code, what it printed, what it sent. A message raised
+    as SystemExit and a Google error are exit 1 with the line on stderr, as `cli` makes them; any other exception is
+    the product crashing, kept as `crash`. A token Google refuses stops the whole run."""
+    ctx.sent, ctx.reads, ctx.passing = [], [], []
+    out, err = io.StringIO(), io.StringIO()
+    crash, code = None, None
+    with product_env(ctx, argv, take_over) as factory:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                code = md2gdoc.main(argv, drive=factory)
+            except SystemExit as e:
+                if isinstance(e.code, str):
+                    print(e.code, file=sys.stderr)
+                    code = 1
+                else:
+                    code = e.code or 0
+            except Exception as e:
+                if pilot._is_http(e):
+                    print(f"md2gdoc: Google error: {e}", file=sys.stderr)
+                    code = 1
+                else:
+                    frames = traceback.extract_tb(e.__traceback__)
+                    crash = {"type": type(e).__name__, "message": str(e)[:500],
+                             "in": [f"{Path(f.filename).name}:{f.name}" for f in frames
+                                    if Path(f.filename).name == "md2gdoc.py"]}
+    said = err.getvalue()
+    if any(x in said for x in REFUSED_TOKEN):
+        raise rt.Stop(f"Google refused the token in md2gdoc's own connect: {said.strip()}")
+    if ctx.passing:
+        raise rt.Unfinished(f"md2gdoc's `{argv[0]}` met an answer that may not come again: {ctx.passing[0]}")
+    m = ctx.masker
+    cmd = {"argv": argv, "exit": code, "stdout": rt.T(m.text(out.getvalue())), "stderr": rt.T(m.text(said)),
+           "sent": ctx.sent, "_reads": ctx.reads}
+    if crash:
+        cmd["crash"] = m.mask(crash)
+    return cmd
+
+
+def way_of(cmd: dict) -> tuple[str, str]:
+    """The way a command wrote the Doc, from what it sent and its exit: requests, the literal form, the whole replace
+    and its reason, nothing written, a conflict, exit 3, another exit, a crash."""
+    code, said = cmd["exit"], cmd["stderr"]["text"]
+    applied = [s for s in cmd["sent"] if "reply" in s]
+    if "crash" in cmd:
+        return "crash", f"{cmd['crash']['type']}: {cmd['crash']['message'][:200]}"
+    if code == 2:
+        return "conflict", said.strip().split("\n")[-1][:300]
+    if code == 3:
+        return "exit 3", said.strip()[:300]
+    if code != 0:
+        return f"exit {code}", said.strip()[:300]
+    calls = [s["call"] for s in applied]
+    if "update" in calls:
+        found = re.search(r"a whole replace of the Doc: ([^\n]*)", said) or \
+            re.search(r"by a whole replace \(([^\n]*)\)", cmd["stdout"]["text"])
+        return "whole replace", found.group(1) if found else ""
+    if "batch_update" in calls:
+        last = [s for s in applied if s["call"] == "batch_update"][-1]["args"]["requests"]
+        literal = any(LITERAL.search(r.get("insertText", {}).get("text", "")) for r in last)
+        return ("literal" if literal else "requests"), ""
+    return "nothing written", ""
+
+
+def closing_check(cmd: dict) -> str:
+    """The verdict of md2gdoc's closing check after a write by requests, as the command's exit and words give it."""
+    batches = [s for s in cmd["sent"] if s["call"] == "batch_update"]
+    if not batches:
+        return "not run: no requests sent"
+    if any("error" in s for s in batches):
+        return "not run: Google refused the batch"
+    said = cmd["stderr"]["text"]
+    if cmd["exit"] == 3 and "does not read as the file" in said:
+        return "failed: " + next(line for line in said.split("\n") if "does not read as the file" in line)[:300]
+    return "passed" if cmd["exit"] == 0 else f"not reached: exit {cmd['exit']}"
+
+
+def reads_as(export: str, text: str, doc_id: str):
+    """Whether the Doc's export reads as the file, unit for unit, by md2gdoc's own reading, the footer cut off each."""
+    try:
+        a, b = ([md2gdoc.reading(u) for u in md2gdoc.units(md2gdoc.split_footer(t, doc_id)[0])[0]]
+                for t in (export, text))
+        return a == b
+    except Exception as e:  # noqa: BLE001 - a reading that fails is said, not hidden
+        return f"not computed ({type(e).__name__})"
+
+
+TIMES = ("createTime", "updateTime", "modifiedTime")
+PEOPLE = {"displayName": "NAME", "emailAddress": "EMAIL", "email": "EMAIL"}
+
+
+def learn_people(masker: rt.Masker, node) -> None:
+    """Every name and address a Google answer shows, masked wherever it stands after: in a comment md2gdoc carries
+    over a whole replace, the author's name is part of the text it writes."""
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key in PEOPLE and isinstance(value, str) and len(value) >= 2 and \
+                    all(value != raw for raw, _ in masker.paths):
+                masker.paths = sorted([*masker.paths, (value, PEOPLE[key])], key=lambda p: -len(p[0]))
+            learn_people(masker, value)
+    elif isinstance(node, list):
+        for value in node:
+            learn_people(masker, value)
+
+
+def untimed(node):
+    """A comment's times masked, which differ from run to run as an id does."""
+    if isinstance(node, dict):
+        return {k: ("TIME" if k in TIMES and isinstance(v, str) else untimed(v)) for k, v in node.items()}
+    if isinstance(node, list):
+        return [untimed(v) for v in node]
+    return node
+
+
+def _state(ctx: Run) -> dict:
+    return json.loads(md2gdoc.state_path(ctx.md).read_text(encoding="utf-8"))
+
+
+def product_step(ctx: Run, step: dict, state: dict) -> tuple[dict, dict]:
+    """One step of a product run, and the settled read after it where it touched Google."""
+    live, masker, doc_id = ctx.live, ctx.masker, ctx.doc_id
+    entry: dict = {"step": step["name"], "what": step["what"], "kind": step["kind"]}
+    kind = step["kind"]
+    if kind == "config":
+        path = ctx.cfg / md2gdoc.CONFIG_FILE
+        text = step["change"](path.read_text(encoding="utf-8") if path.exists() else None)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+        entry["config"] = rt.T(masker.text(text))
+        return entry, state
+    if kind == "doc edit":
+        try:
+            reqs = step["plan"](pilot.Doc(state["doc"]), ctx.first)
+        except NoPlace as e:
+            entry["no_place"] = str(e)
+            return entry, state
+        pilot.send(live, doc_id, reqs, state["doc"].get("revisionId"), entry, masker)
+        check = {"differs_from": state["export"]} if "reply" in entry else {}
+        new, stored = pilot.read_state(live, doc_id, masker, f"the step {step['name']!r}", **check)
+        entry = masker.mask(entry)
+        entry["after"] = stored
+        if step["restate"] is not None and "reply" in entry:
+            text = step["restate"](ctx.text())
+            ctx.md.write_bytes(text.encode("utf-8", "surrogateescape"))
+            st = _state(ctx)
+            st.update(local=md2gdoc.split_footer(text, doc_id)[0],
+                      snapshot=md2gdoc.split_footer(new["export"], doc_id)[0])
+            md2gdoc.save_state(ctx.md, st)
+            entry["restated"] = {"file": rt.T(masker.text(text)), "state": rt.stored_state(ctx.md, masker)}
+        return entry, new
+    if kind == "comments":
+        entry["comments"] = []
+        d = pilot.Doc(state["doc"])
+        for needle, content in step["places"]:
+            put: dict = {"on": needle, "content": content}
+            try:
+                a, b = d.start(needle), d.end(needle)
+                got = live.call("documents.batchUpdate (insertComment)",
+                                lambda: live.d.insert_comment(doc_id, a, b, content), True)
+                put["reply"] = masker.mask({"commentId": got})
+            except NoPlace as e:
+                put["no_place"] = str(e)
+            except Exception as e:
+                if not pilot._is_http(e):
+                    raise
+                put["error"] = pilot.refusal(e, masker)
+            entry["comments"].append(put)
+        try:
+            tabs = live.tabs(doc_id)
+            learn_people(masker, tabs)
+            entry["documents.get, the tabs form"] = untimed(rt.slim_doc(tabs, masker))
+        except Exception as e:
+            if not pilot._is_http(e):
+                raise
+            entry["documents.get, the tabs form"] = {"error": pilot.refusal(e, masker)}
+        new, stored = pilot.read_state(live, doc_id, masker, f"the step {step['name']!r}")
+        entry["after"] = stored
+        return entry, new
+    before = (ctx.md.read_bytes(), md2gdoc.state_path(ctx.md).read_bytes())
+    if step["edit"] is not None:
+        text = step["edit"](ctx.text())
+        ctx.md.write_bytes(text.encode("utf-8", "surrogateescape"))
+        entry["file_before"] = rt.T(masker.text(text))
+        before = (ctx.md.read_bytes(), before[1])
+    cmd = product(ctx, [step["argv"][0], ctx.md.name, *step["argv"][1:]])
+    entry["command"] = cmd
+    entry["way"], why = way_of(cmd)
+    if why:
+        entry["why"] = why
+    entry["closing_check"] = closing_check(cmd)
+    new, stored = pilot.read_state(live, doc_id, masker, f"the step {step['name']!r}")
+    entry["after"] = stored
+    text = ctx.text()
+    entry["file_after"] = rt.T(masker.text(text))
+    entry["state_after"] = rt.stored_state(ctx.md, masker)
+    path = ctx.cfg / md2gdoc.CONFIG_FILE
+    if ctx.m["config"] and path.exists():
+        written = path.read_text(encoding="utf-8")
+        entry["config_after"] = rt.T(masker.text(written))
+        entry["config_is_md2gdoc_s_own_text"] = written == md2gdoc.config_text()
+    entry["reads_as_file"] = reads_as(new["export"], text, doc_id)
+    if step["expect"] == "quiet":
+        entry["quiet"] = cmd["exit"] == 0 and "in sync" in cmd["stdout"]["text"] and not cmd["sent"] and \
+            (ctx.md.read_bytes(), md2gdoc.state_path(ctx.md).read_bytes()) == before
+    elif step["expect"] == "carried":
+        entry["carried"] = cmd["exit"] == 0 and step["carried"] in text
+    return entry, new
+
+
+def run_product(live: Recorder, item: str, m: dict, run: str) -> dict:
+    """One run of a product measurement on a Doc of its own, which is trashed whatever happens, its folder gone."""
+    ctx = Run(live, item, m, run)
+    out: dict = {"run": run, "_at": rt.now(), "route": "files.create" if m["setup"] == "put" else "init"}
+    try:
+        ctx.md.write_bytes(m["markdown"].encode("utf-8"))
+        if m["setup"] == "put":
+            try:
+                made = live.create(DOC_NAME.format(item), m["markdown"])
+            except Exception as e:
+                if not pilot._is_http(e):
+                    raise
+                out["error"] = pilot.refusal(e, ctx.masker)
+                return out
+            ctx.adopt(made)
+            state, stored = pilot.read_state(live, ctx.doc_id, ctx.masker, "files.create", present=m["seen"])
+            md2gdoc.save_state(ctx.md, {
+                "doc_id": ctx.doc_id, "link": made["link"], "version": made["version"],
+                "snapshot": md2gdoc.split_footer(state["export"], ctx.doc_id)[0],
+                "local": md2gdoc.split_footer(m["markdown"], ctx.doc_id)[0], "rules": md2gdoc.RULES_B,
+                "footer": False})
+        else:
+            # with `TAKE_OVER` off, as release A's `init` wrote every state of rules 1 a user has (M6 measures
+            # the take-over of one); on, since stage 3c, `init` makes rules 2 itself
+            out["init"] = cmd = product(ctx, ["init", ctx.md.name], take_over=False)
+            if not ctx.made or cmd["exit"] != 0:
+                out["init_failed"] = True
+                return out
+            state, stored = pilot.read_state(live, ctx.doc_id, ctx.masker, "init", present=m["seen"])
+            if m["setup"] == "init_taken":
+                st = _state(ctx)
+                md2gdoc.take_over(st, ctx.text(), state["export"])
+                md2gdoc.save_state(ctx.md, st)
+        out["before"] = stored
+        out["_id_shape"] = {"underscore_beside_dash": "_-" in ctx.doc_id or "-_" in ctx.doc_id,
+                            "underscores": ctx.doc_id.count("_"), "dashes": ctx.doc_id.count("-")}
+        out["file_before"] = rt.T(ctx.masker.text(ctx.text()))
+        out["state_before"] = rt.stored_state(ctx.md, ctx.masker)
+        out["steps"] = []
+        ctx.first = pilot.Doc(state["doc"])
+        for n, step in enumerate(m["steps"], 1):
+            ctx.clock = CLOCK.format(n)
+            entry, state = product_step(ctx, step, state)
+            out["steps"].append(entry)
+        return out
+    finally:
+        ctx.close()
+
+
+def offline(m: dict) -> dict | None:
+    """What the model of a Doc (tests/test_docmodel.py) gives for the measurement's first file edit synced offline,
+    as tests/test_writer.py syncs one: `Record`'s way on the Doc of the case's recorded import, the fuzz's on the
+    model's import of a generated file. Computed from the repository, never observed."""
+    step = next((s for s in m["steps"] if s["kind"] == "sync" and s["edit"] is not None), None)
+    if not m["offline"] or step is None:
+        return None
+    W, D = _writer_tests()
+    edited = step["edit"](m["markdown"])
+    if m["offline"] == "case":
+        imp = rt.load_record(m["case"], share=True)["raw"]["observed"]["import"]
+        get, export = D.get_of(imp["documents.get"]), D.text_of(imp["export"])
+        if "inlineObjects" in get:
+            return {"way": "not modelled: an image in the Doc"}
+        doc = D.Doc.of(get, export)
+        if doc.export() != export:
+            return {"way": "not modelled: the model's export is not the recorded one"}
+    else:
+        doc = D.Doc.parse(m["markdown"])
+        if doc is None:
+            return {"way": "not modelled: the model's import makes no Doc of the file"}
+        export = doc.export()
+    keep = md2gdoc.READ_GAP
+    md2gdoc.READ_GAP = 0
+    drive, folder = W.ModelDrive(doc), W.Folder()
+    try:
+        folder.put(edited, m["markdown"], export, footer=False)
+        try:
+            code, _, err = folder.run(drive, "sync")
+        except Exception as e:  # noqa: BLE001 - the model's crash is said, not hidden
+            return {"way": f"crash {type(e).__name__}"}
+        how = W.way(drive, 0, code)
+        if how == "requests" and any(LITERAL.search(r.get("insertText", {}).get("text", ""))
+                                     for r in drive.batches[-1]):
+            how = "literal"  # read as a live run's way is read (`way_of`)
+        got = {"way": {"exit 2": "conflict"}.get(how, how), "exit": code}
+        found = re.search(r"a whole replace of the Doc: ([^\n]*)", err)
+        if found:
+            got["why"] = found.group(1)
+        if drive.known:
+            got["export_after"] = rt.T(drive.doc.export())
+        got["file_after"] = rt.T(folder.md.read_text(encoding="utf-8"))
+        return got
+    finally:
+        folder.close()
+        md2gdoc.READ_GAP = keep
+
+
+def live_against_offline(m: dict) -> list[str]:
+    """Where run A's first write differs from the offline model's: the way, the file after, the export after."""
+    off = m.get("offline")
+    run = m["runs"][0]
+    first = next((s for s in run.get("steps", []) if s.get("kind") == "sync" and "file_before" in s), None)
+    if not off or first is None or off["way"].startswith("not modelled"):
+        return []
+    out = []
+    if first["way"] != off["way"]:
+        out.append(f"the way: live {first['way']}, offline {off['way']}")
+    if first["file_after"]["text"] != off["file_after"]["text"]:
+        out.append("the file after")
+    if "export_after" in off and first["after"]["export"]["text"] != off["export_after"]["text"]:
+        out.append("the export after")
+    return out
+
+
+# ---- one measurement
+
+def run_once(live: Recorder, item: str, m: dict, run: str) -> dict:
+    """One run of a measurement on a Doc of its own, which is trashed whatever happens."""
+    masker = rt.Masker()
+    try:
+        made = live.create(DOC_NAME.format(item), m["markdown"])
+    except Exception as e:
+        if not pilot._is_http(e):
+            raise
+        return {"run": run, "_at": rt.now(), "route": "files.create", "error": pilot.refusal(e, masker)}
+    doc_id = made["doc_id"]
+    masker.learn_doc(doc_id)
+    try:
+        state, stored = pilot.read_state(live, doc_id, masker, "files.create", present=m["seen"])
+        out = {"run": run, "_at": rt.now(), "route": "files.create", "before": stored, "steps": []}
+        first = pilot.Doc(state["doc"])
+        for step in m["steps"]:
+            CURRENT["export"] = state["export"]
+            entry, state = run_step(live, doc_id, masker, step, state, first)
+            out["steps"].append(entry)
+        return out
+    finally:
+        CURRENT["export"] = None
+        live.trash(doc_id)
+
+
+TARGET = ("target stale", "target overtaken")
+
+
+def send_target(live: Recorder, doc_id: str, requests: list[dict], revision: str, entry: dict,
+                masker: rt.Masker) -> None:
+    """pilot.py's `send` with `targetRevisionId` in place of `requiredRevisionId`."""
+    entry["requests"] = requests
+    entry["write_control"] = "the targetRevisionId of the documents.get before"
+    try:
+        entry["reply"] = live.batch_target(doc_id, requests, revision)
+    except Exception as e:
+        if not pilot._is_http(e):
+            raise
+        entry["error"] = pilot.refusal(e, masker)
+    entry["_tries"] = dict(live.last_tries)
+    if live.last_tries["failed"] and "reply" in entry:
+        raise rt.Unfinished("a batchUpdate with targetRevisionId was tried again, so it may be in the Doc twice")
+
+
+def run_step(live: Recorder, doc_id: str, masker: rt.Masker, step: dict, state: dict,
+             first: pilot.Doc) -> tuple[dict, dict]:
+    """pilot.py's step, and the two of `targetRevisionId`: the other edit (`theirs`, no write control) sent between
+    the read and the step's own batch, or right after it."""
+    if step["kind"] not in TARGET:
+        return pilot.run_step(live, doc_id, masker, step, state, first)
+    entry: dict = {"step": step["name"], "what": step["what"], "kind": step["kind"]}
+    d, revision = pilot.Doc(state["doc"]), state["doc"].get("revisionId")
+    try:
+        ours, theirs = step["plan"](d, first), step["theirs"](d, first)
+    except NoPlace as e:
+        entry["no_place"] = str(e)
+        return masker.mask(entry), state
+    if step["kind"] == "target stale":
+        entry["between"] = {}
+        pilot.send(live, doc_id, theirs, None, entry["between"], masker)
+        send_target(live, doc_id, ours, revision, entry, masker)
+    else:
+        send_target(live, doc_id, ours, revision, entry, masker)
+        entry["right_after"] = {}
+        pilot.send(live, doc_id, theirs, None, entry["right_after"], masker)
+    new, stored = pilot.read_state(live, doc_id, masker, f"the step {step['name']!r}",
+                                   differs_from=state["export"])
+    entry = masker.mask(entry)
+    entry["after"] = stored
+    return entry, new
+
+
+def compare_form(node, sort: bool = False):
+    """A run as two runs are compared; with `sort`, each list of comments in the order of its words, since Google
+    returns them in no fixed order (M6 of stage 2a)."""
+    if isinstance(node, dict):
+        return {k: (sorted((compare_form(x, sort) for x in v), key=lambda x: json.dumps(x, sort_keys=True))
+                    if sort and k == "comments" and isinstance(v, list) else compare_form(v, sort))
+                for k, v in node.items()}
+    if isinstance(node, list):
+        return [compare_form(x, sort) for x in node]
+    return node
+
+
+def mask_named(node):
+    """A named range's id masked, which differs from run to run as a document id does."""
+    if isinstance(node, dict):
+        return {k: ("NAMED_RANGE" if k == "namedRangeId" and isinstance(v, str) else mask_named(v))
+                for k, v in node.items()}
+    if isinstance(node, list):
+        return [mask_named(v) for v in node]
+    return node
+
+
+def _bare(run: dict, sort: bool = False) -> dict:
+    return compare_form(rt.compared({k: v for k, v in run.items() if k != "run"}), sort)
+
+
+def runs_of(m: dict) -> tuple:
+    return m.get("runs", RUNS)
+
+
+def measure(live: Recorder, item: str, m: dict) -> dict:
+    """Each run of a measurement; with two, whether they agree, and a third where they do not. A product run's
+    measurement holds the offline model's answer too, computed before the runs."""
+    product_run = m.get("kind") == "product"
+    one = run_product if product_run else run_once
+    model = offline(m) if product_run else None
+    sort = live.stage >= SORTED_FROM
+    runs = [mask_named(one(live, item, m, run)) for run in runs_of(m)]
+    differ = rt.differences(_bare(runs[0], sort), _bare(runs[1], sort)) if len(runs) > 1 else []
+    out = {"case": m["case"], "input": rt.T(m["markdown"]), "input_from": m["source"],
+           "planned": [{"step": s["name"], "what": s["what"], "kind": s["kind"]} for s in m["steps"]],
+           "runs": runs, "agree": not differ if len(runs) > 1 else None, "differences": differ[:40]}
+    if m.get("target") is not None:
+        out["file_after"] = rt.T(m["target"])
+    if product_run:
+        out.update(kind="product", setup=m["setup"], expect=m["expect"], offline=model)
+    if differ and left_to_create(live.stage, live.limit) >= 1:
+        third = mask_named(one(live, item, m, THIRD))
+        runs.append(third)
+        out["third"] = {"equals_A": not rt.differences(_bare(runs[0], sort), _bare(third, sort)),
+                        "equals_B": not rt.differences(_bare(runs[1], sort), _bare(third, sort))}
+    return out
+
+
+# ---- the files
+
+def load_item(item: str) -> dict | None:
+    path = item_path(item)
+    return store.unpack(json.loads(path.read_text(encoding="utf-8")), share=True) if path.exists() else None
+
+
+def new_item(item: str) -> dict:
+    spec = ITEMS[item]
+    return {"format": FORMAT, "item": item, "stage": spec["stage"], "title": spec["title"], "asked": spec["asked"],
+            "account": rt.ACCOUNT, "measurements": {}, "unfinished": {}}
+
+
+def save_item(rec: dict) -> None:
+    found = rt.leaks(rec)
+    if found:
+        raise rt.Unfinished(f"a mask missed an id, so nothing is written: {'; '.join(found[:5])}")
+    LIVE_DIR.mkdir(parents=True, exist_ok=True)
+    rt.write_atomic(item_path(rec["item"]), store.dump_record(rec))
+
+
+def save_status(left: list[str] | None = None, limit: dict | None = None) -> None:
+    ledger = docs_counted()
+    status = _json(LIVE_DIR / STATUS_FILE, {})
+    status.update({"format": FORMAT, "docs_created": ledger["created"], "docs_ceiling": CEILING,
+                   "docs_by_stage": dict(sorted(ledger["by_stage"].items())),
+                   "docs_by_item": dict(sorted(ledger["by_item"].items())),
+                   "docs_not_trashed_by_this_script": len(alive())})
+    if limit:
+        status.setdefault("stage_limits_given", {}).update({str(k): v for k, v in limit.items()})
+    if left is not None:
+        status["docs_left_by_name_at_the_end"] = left
+        status["ended"] = rt.now()
+    LIVE_DIR.mkdir(parents=True, exist_ok=True)
+    rt.write_atomic(LIVE_DIR / STATUS_FILE, json.dumps(status, indent=1) + "\n")
+
+
+def record(live: Recorder, items: list[str], again: bool) -> int:
+    """Each measurement of the items that is not stored yet; the item's file is written after each."""
+    failed = 0
+    for item in items:
+        live.item, live.stage = item, ITEMS[item]["stage"]
+        rec = copy.deepcopy(load_item(item)) or new_item(item)
+        for m in measurements(item):
+            if m["name"] in rec["measurements"] and not again:
+                continue
+            if left_to_create(live.stage, live.limit) < len(runs_of(m)):
+                raise rt.Stop(f"fewer than {len(runs_of(m))} Docs are left under the limit {live.limit} of stage "
+                              f"{live.stage} or the ceiling {CEILING}: no measurement is begun")
+            t0 = time.time()
+            try:
+                try:
+                    got = measure(live, item, m)
+                except rt.Unfinished as e:
+                    if live.stage < SORTED_FROM or not AGAIN.search(str(e)) or \
+                            left_to_create(live.stage, live.limit) < len(runs_of(m)):
+                        raise
+                    print(f"{item}: {m['name']}: {e}; made again once on new Docs", flush=True)
+                    got = measure(live, item, m)
+                    got["_made_again_after"] = str(e)
+                rec["measurements"][m["name"]] = got
+                rec["unfinished"].pop(m["name"], None)
+                third = got.get("third")
+                said = {True: "the two runs agree", False: "THE TWO RUNS DIFFER", None: "one run"}[got["agree"]]
+                print(f"{item}: {m['name']}: {said}"
+                      + (f" (run C: {third})" if third else "")
+                      + f", {time.time() - t0:.0f}s, {docs_counted()['created']} Docs so far", flush=True)
+            except rt.Unfinished as e:
+                failed += 1
+                rec["unfinished"][m["name"]] = str(e)
+                print(f"{item}: {m['name']}: unfinished: {e}", flush=True)
+            save_item(rec)
+            save_status()
+    return failed
+
+
+# an answer that may not come again, after which a measurement of stage 3 is made once more on new Docs
+AGAIN = re.compile(r"HTTP 5\d\d|no answer|[Tt]imeout")
+
+
+def _stop(signum, frame):
+    raise rt.Stop(f"signal {signum}")
+
+
+def _items(args) -> list[str]:
+    chosen = args.item or [k for k, v in ITEMS.items() if v["stage"] == args.stage]
+    wrong = [k for k in chosen if ITEMS[k]["stage"] != args.stage]
+    if wrong:
+        raise SystemExit(f"live.py: {', '.join(wrong)} not of stage {args.stage}")
+    return chosen
+
+
+def cmd_run(args) -> int:
+    most = STAGE_MOST.get(args.stage)
+    if most is None or not 1 <= args.limit <= most:
+        raise SystemExit(f"live.py: --limit for stage {args.stage} is 1 to {most}")
+    items = _items(args)
+    rt.one_recorder()
+    for sig in (signal.SIGTERM, signal.SIGHUP):
+        signal.signal(sig, _stop)
+    live = Recorder()
+    live.limit = args.limit
+    code = 0
+    try:
+        code = 1 if record(live, items, args.again) else 0
+    except rt.Stop as e:
+        print(f"stopped: {e}", flush=True)
+        code = rt.STOPPED
+    finally:
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        signal.signal(signal.SIGHUP, signal.SIG_IGN)
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        live.sweep_all()
+        left = live.named()
+        save_status(left, {args.stage: args.limit})
+        print(f"{docs_counted()['created']} Docs created of the ceiling {CEILING}; left and not in the trash: "
+              f"{', '.join(left) if left else 'none'}", flush=True)
+    return code
+
+
+def cmd_token(args) -> int:
+    live = Recorder()
+    print(f"the token is good; Docs under this script's name that are not in the trash: {len(live.named())}")
+    return 0
+
+
+def cmd_leftover(args) -> int:
+    live = Recorder()
+    if args.command == "sweep":
+        print(f"trashed {live.sweep_all()} Docs: this script's list of Docs not trashed, then Drive's by name")
+        save_status(live.named())
+    left = live.named()
+    print(f"{docs_counted()['created']} Docs created of {CEILING}; this script's list of Docs not trashed: "
+          f"{len(alive())}; by name and not in the trash: {', '.join(left) if left else 'none'}")
+    return 0
+
+
+def cmd_status(args) -> int:
+    for item in ITEMS:
+        rec = load_item(item)
+        want = [m["name"] for m in measurements(item)]
+        have = rec["measurements"] if rec else {}
+        differ = [n for n in have if have[n]["agree"] is False]
+        print(f"{item} {ITEMS[item]['title']}: {len([n for n in want if n in have])} of {len(want)} measured"
+              + (f"; the two runs differ in: {', '.join(differ)}" if differ else "")
+              + (f"; unfinished: {rec['unfinished']}" if rec and rec["unfinished"] else ""))
+    return 0
+
+
+def dry(folder: Path, items: list[str] | None = None) -> dict:
+    """Every code path against the fake, in a folder of its own with a config directory of its own: the items'
+    files, as the live run writes them. Nothing here says anything of Google."""
+    global LIVE_DIR
+    keep = (LIVE_DIR, pilot.LATER, rt.GAP, os.environ.get("MD2GDOC_CONFIG_DIR"))
+    LIVE_DIR, pilot.LATER, rt.GAP = folder / "live", 0, 0
+    os.environ["MD2GDOC_CONFIG_DIR"] = str(folder / "config")
+    items = items or list(ITEMS)
+    live = FakeRecorder()
+    live.limit = max(STAGE_MOST.values())
+    sleep = time.sleep
+    time.sleep = lambda seconds: None  # md2gdoc's own read gap, which a product run's config file sets
+    try:
+        failed = record(live, items, False)
+        live.sweep_all()
+        save_status(live.named(), {ITEMS[item]["stage"]: live.limit for item in items})
+        return {"failed": failed, "items": {item: load_item(item) for item in items},
+                "status": _json(LIVE_DIR / STATUS_FILE, {}), "alive": alive(), "left": live.named(),
+                "created": docs_counted()["created"]}
+    finally:
+        time.sleep = sleep
+        LIVE_DIR, pilot.LATER, rt.GAP = keep[:3]
+        if keep[3] is None:
+            os.environ.pop("MD2GDOC_CONFIG_DIR", None)
+        else:
+            os.environ["MD2GDOC_CONFIG_DIR"] = keep[3]
+
+
+def cmd_dry(args) -> int:
+    with tempfile.TemporaryDirectory() as tmp:
+        got = dry(Path(tmp), args.item)
+    for item, rec in got["items"].items():
+        for name, m in rec["measurements"].items():
+            steps = m["runs"][0]["steps"]
+            odd = [s["step"] for s in steps if "no_place" in s or "error" in s]
+            print(f"{item}: {name}: {len(steps)} steps, agree {m['agree']}" + (f", no place or refused: {odd}"
+                                                                                if odd else ""))
+        if rec["unfinished"]:
+            print(f"{item}: unfinished: {rec['unfinished']}")
+    print(f"dry run: {got['created']} Docs created by the fake, {len(got['alive'])} not trashed, "
+          f"{len(got['left'])} listed by name, {got['failed']} measurements unfinished")
+    return 1 if got["failed"] or got["alive"] or got["left"] else 0
+
+
+# ---- reading the files: no call to Google below
+
+def _model():
+    import test_docmodel
+    return test_docmodel
+
+
+def model_of_step(before: dict, step: dict) -> str:
+    """What the model of a Doc (tests/test_docmodel.py) makes of a step's batch on the Doc read before it, against
+    what Google gave: computed here, observed nowhere."""
+    tdm = _model()
+    if "requests" not in step:
+        return ""
+    try:
+        d = tdm.Doc.of(before["documents.get"], before["export"]["text"])
+        d.apply(step["requests"])
+    except tdm.Refused:
+        return "the model refuses the batch" + (", as Google did" if "error" in step else "; Google applied it")
+    except tdm.Unknown as e:
+        return f"the model does not take {e}"
+    except Exception as e:  # a Doc or a request the model was not built for
+        return f"the model fails on it ({type(e).__name__})"
+    if "error" in step:
+        return "the model applies the batch; Google refused it"
+    get, export = step["after"]["documents.get"], step["after"]["export"]["text"]
+    same = (tdm.shape(d.get()) == tdm.shape(get), d.export() == export)
+    if all(same):
+        return "the model gives the same Doc and the same export"
+    return "the model gives " + " and ".join(
+        f"{'the same' if s else 'another'} {w}" for s, w in zip(same, ("Doc (its paragraphs, styles and lists)",
+                                                                       "export")))
+
+
+def model_of_import(m: dict) -> str:
+    tdm = _model()
+    try:
+        d = tdm.Doc.parse(m["input"]["text"], exact=False)
+    except Exception as e:  # a file the model's parse does not take
+        return f"the model's import fails on the file ({type(e).__name__})"
+    if d is None:
+        return "the model's import makes no Doc of the file"
+    run = m["runs"][0]
+    if "before" not in run:
+        return ""
+    same = (tdm.shape(d.get()) == tdm.shape(run["before"]["documents.get"]),
+            d.export() == run["before"]["export"]["text"])
+    if all(same):
+        return "the model's import gives the same Doc and the same export"
+    return "the model's import gives " + " and ".join(
+        f"{'the same' if s else 'another'} {w}" for s, w in zip(same, ("Doc", "export")))
+
+
+def fence_infos(export: str) -> list[str]:
+    """The info string of each fenced block of an export, in order."""
+    return [m.group(2) for m in re.finditer(r"(?m)^(`{3,})(.*)$", export)][0::2]
+
+
+def chars_between(doc: dict, label: str) -> str | None:
+    """What the Doc holds between `a` and `b` of the paragraph that opens with the label, as code points."""
+    for line in pilot.view(doc):
+        found = re.search(r'"' + re.escape(label) + r' a(.*?)b\\n"', line)
+        if found:
+            inner = json.loads('"' + found.group(1) + '"')
+            return " ".join(f"U+{ord(c):04X}" for c in inner) or "nothing"
+    return None
+
+
+def links(doc: dict) -> list[str]:
+    out = []
+    for el in doc["body"]["content"]:
+        for e in el.get("paragraph", {}).get("elements", []):
+            url = (e.get("textRun", {}).get("textStyle", {}).get("link") or {}).get("url")
+            if url:
+                out.append(f"`{e['textRun']['content']}` to `{url}`")
+    return out
+
+
+def list_ids(doc: dict) -> list[str]:
+    out = []
+    for el in doc["body"]["content"]:
+        p = el.get("paragraph", {})
+        if "bullet" in p:
+            text = "".join(e.get("textRun", {}).get("content", "") for e in p["elements"]).rstrip("\n")
+            out.append(f"`{text}` {p['bullet']['listId']}")
+    return out
+
+
+def fence(lines: list[str], indent: str = "  ") -> str:
+    """pilot.py's block of text, its fence longer than any run of backticks inside, so an export's fences stay
+    inside it."""
+    ticks = "`" * max([3] + [len(r) + 1 for line in lines for r in re.findall(r"`{3,}", line)])
+    return "\n".join([indent + ticks + "text"] + [(indent + line).rstrip("\n") for line in lines] + [indent + ticks])
+
+
+def observed(item: str, rec: dict) -> list[str]:
+    """The item's answers gathered, each computed from its file."""
+    out: list[str] = []
+    ms = rec["measurements"]
+    if item == "D4":
+        for m in ms.values():
+            for run in m["runs"]:
+                got = fence_infos(run["before"]["export"]["text"])
+                named = [f"`{a}` gave `{b}`" for a, b in zip(INFOS, got) if b]
+                bare = [f"`{a}`" for a, b in zip(INFOS, got) if not b]
+                out.append(f"Run {run['run']}: {len(got)} fenced blocks in the export for {len(INFOS)} in the file. "
+                           f"An info string on the opening fence for {len(named)}: {', '.join(named) or 'none'}. "
+                           f"None for the other {len(bare)}: {', '.join(bare)}.")
+    elif item == "D2":
+        for name, m in ms.items():
+            for run in m["runs"][:1]:
+                state = ([run["before"]] + [s["after"] for s in run["steps"] if "after" in s])[-1]
+                held = [f"{label}: {chars_between(state['documents.get'], f'Q{n:02d}') or 'no such paragraph'}"
+                        for n, (label, _) in enumerate(D2_CHARS, 1)]
+                out.append(f"{name}, run {run['run']}, what documents.get holds between `a` and `b`: "
+                           + "; ".join(held) + ".")
+    elif item == "C5":
+        for name, m in ms.items():
+            run = m["runs"][0]
+            before = list_ids(run["before"]["documents.get"])
+            after = list_ids(run["steps"][0]["after"]["documents.get"]) if "after" in run["steps"][0] else []
+            out.append(f"{name}, run A, each item's list before: {', '.join(before)}; after the untick: "
+                       f"{', '.join(after)}.")
+    elif item == "C6":
+        for name, m in ms.items():
+            run = m["runs"][0]
+            step = run["steps"][0]
+            if "after" in step:
+                out.append(f"{name}, run A, the links before: {', '.join(links(run['before']['documents.get']))}; "
+                           f"after: {', '.join(links(step['after']['documents.get']))}.")
+    if ITEMS[item]["stage"] >= 3:
+        out += observed_3(item, ms)
+    return out
+
+
+def last_state(run: dict) -> dict:
+    return ([run["before"]] + [s["after"] for s in run.get("steps", []) if "after" in s])[-1]
+
+
+def items_of(doc: dict) -> list[str]:
+    """Each item of the Doc: its words, its list and its level."""
+    out = []
+
+    def walk(content: list) -> None:
+        for el in content:
+            p = el.get("paragraph", {})
+            if "bullet" in p:
+                text = "".join(e.get("textRun", {}).get("content", "") for e in p["elements"]).rstrip("\n")
+                out.append(f"`{text}` {p['bullet']['listId']} level {p['bullet'].get('nestingLevel', 0)}")
+            for row in el.get("table", {}).get("tableRows", []):
+                for cell in row.get("tableCells", []):
+                    walk(cell.get("content", []))
+
+    walk(doc["body"]["content"])
+    return out
+
+
+def writer_verdict(m: dict) -> str:
+    """What md2gdoc's plan_b plans for the measurement's file edit on the Doc read before its first step: computed
+    from the files, never sent."""
+    run = m["runs"][0]
+    try:
+        p = md2gdoc.plan_b(run["before"]["documents.get"], run["before"]["export"]["text"], m["input"]["text"],
+                           m["file_after"]["text"], dict(TICK))
+    except md2gdoc.Whole as w:
+        return f"the whole replace, {w}"
+    except Exception as e:  # noqa: BLE001 - a plan that fails is said, not hidden
+        return f"no plan ({type(e).__name__})"
+    return "no change" if p is None else f"{len(p.requests())} requests"
+
+
+def observed_3(item: str, ms: dict) -> list[str]:
+    """For stage 3: whether md2gdoc reads the Doc after the last step as the file the step stands for, the items'
+    lists and levels where lists are asked, and for M2 what the writer plans."""
+    out = []
+    for name, m in ms.items():
+        run = m["runs"][0]
+        if "before" not in run or m.get("kind") == "product":
+            continue
+        said = []
+        if "file_after" in m:
+            reads = reads_as(last_state(run)["export"]["text"], m["file_after"]["text"], "DOC")
+            said.append("md2gdoc reads the export after the last step as the file the edit gives: "
+                        + ("yes" if reads is True else str(reads or "no")))
+        if item == "M2" and "file_after" in m:
+            said.append(f"md2gdoc's plan_b on the Doc read before plans {writer_verdict(m)}")
+        if item in ("W3", "W9", "M1") and ("bullet" in json.dumps(run["before"]["documents.get"])):
+            lists = []
+            for step in run["steps"]:
+                if "after" in step:
+                    lists.append(f"after `{step['step']}`: " + (", ".join(items_of(step["after"]["documents.get"]))
+                                                                 or "none"))
+            said.append("the items before: " + (", ".join(items_of(run["before"]["documents.get"])) or "none")
+                        + ("; " + "; ".join(lists) if lists else ""))
+        if said:
+            out.append(f"{name}, run A: " + "; ".join(said) + ".")
+    return out
+
+
+INTRO = """
+# The live measurement of release B
+
+What Google Docs answered to the items of the list of what a live run must measure next (PT-066, step 3 of the plan in
+[chadkit/work/PT-066.md](../../../chadkit/work/PT-066.md)), sent by [live.py](../live.py). It holds what was observed,
+never what should happen, and decides no rule: what the answers mean for
+[PD-005](../../../chadkit/decisions/PD-005-one-reader-paired-texts.md) and for md2gdoc's `SHAPES`, `CODE_LANGUAGE`
+and `KEPT_CHARACTERS` is the next stage's to say.
+
+## How it was made
+
+- **A measurement** is one new Doc made by `files.create` of a file, its settled read, then a chain of steps, each a
+  `batchUpdate` and the settled read after it, as in [the write-side pilot](../pilot/README.md), whose reads, steps
+  and masks [live.py](../live.py) takes by import. A file is a case of [cases.py](../cases.py) or the item's own.
+- **The product's own run**, from stage 2: the Doc made by `files.create` of the file (or by md2gdoc's own `init`),
+  the file put in a temporary folder outside the repository with a state file of rules 2 made from the settled read,
+  then md2gdoc's own commands run in the recorder's process with `TAKE_OVER` on for the run only: the edit made in the
+  file and `sync`; a second `sync`, which must say in sync and send nothing; a word changed in the Doc by the API and
+  `sync`, which must carry it. Each step keeps the command's exit and printed lines, every write it sent with
+  Google's answer, the way it took, the file, the state file and the settled read after it, and the closing check's
+  verdict. Its config directory is a temporary one holding a copy of the profile's token: md2gdoc never wrote the
+  real one. Where the model of a Doc can sync the same first edit offline, as tests/test_writer.py's `Record` and
+  fuzz do, its way and its result are beside the run's. In W7 the recorder's own API edit stands for a person typing,
+  sent once between md2gdoc's settled read and its batch, or right after it, and kept among what the command sent.
+- **Twice.** Each measurement is made on two Docs, runs A and B, compared byte for byte once the ids are masked; a
+  third run C only where the two differ. M5's first slice is one run each, as the list asks. From stage 3 a list of
+  comments is compared in the order of its words, since Google returns it in no fixed order, and a measurement that
+  met an HTTP 5xx or no answer was made once more on new Docs.
+- **Stage 3** sends the request shapes the writer had not sent before: M1 to M3, C4, W2 to W9 and W11, and W1 (d)
+  and (e), by the recorder's own batches, with W7's first two by md2gdoc's own sync. Under a measurement whose edit
+  stands for a file, whether md2gdoc reads the export after it as that file.
+- **The requests** are those the list words; where it leaves a choice, the requests md2gdoc's writer plans
+  (`plan_b`, on the Doc as read, with no guard of `SHAPES`), and the step's own words say so. A step that names
+  only where the batch before it was refused is not sent where that batch was applied.
+- **The files.** One file an item, `item-ID.json`, in the packed form of [store.py](../store.py), masked as the
+  pilot's: no document id, revision id, name or address. [\\_status.json](_status.json) holds the count of Docs; the
+  ledger that stops a run at the ceiling of {ceiling} Docs for every stage, or at the stage's limit, was kept outside
+  the repository with the ids of the Docs not yet trashed.
+- **The model.** Under each step, what the model of a Doc of
+  [tests/test_docmodel.py](../../test_docmodel.py) makes of the same batch on the Doc read before it, and under each
+  import what its import makes of the file: computed from the files, not observed.
+- **The checks.** [tests/test_live.py](../../test_live.py) holds, with no network: every file parses and is whole;
+  `agree` computed again; no id or address in the folder; this file written again from the item files by the
+  `readme` command; the recorder run against the pilot's fake of Google; and a product run refused before it starts
+  where its config directory would be the real one.
+
+Under each step: Google's answer, then the lines the step changed, `-` before a line as it was and `+` as it is, of
+the export and of the Doc's paragraphs as the pilot's README shows them. Run A is shown.
+"""
+
+NOT_MEASURED = (
+    "Not in any stage so far: W1 (a) to (c), each a step by a person's hand; the rest of M4 and M5, since the sample "
+    "of stage 2a agreed with the offline model in all 33 it measured; and of M5 every case and edit but that first "
+    "slice.",
+    "Left out of stage 3's items: W8's `insertInlineImage` of an address Google cannot download, since Google would "
+    "fetch an outside address, and W8's image alt text changed, since no request of the Docs API sets an image's "
+    "description; M1 (i) on PA-001, a paragraph moved to the Doc's end or start, which md2gdoc's plan_b writes by "
+    "the whole replace (W2: the Doc's last paragraph deleted, or a unit first in the Doc), so it holds no request "
+    "combination to send: TL-001 stands in its place.",
+    "M4 and M5 are samples by the maintainer's word for stage 2a: M4 one generated file for each row of the fuzz "
+    "but `a new footnote or image`, whose edit puts in the file an image of an outside address, which Google's import "
+    "would fetch; M5 the edits F01 and F03 alone, and of IM-001 none, since the record holds no file edit F01 or F03 "
+    "of it.",
+    "With a hand step by a person, in any stage: W1 (a) to (c), a box ticked or unticked by hand; in W7 the "
+    "recorder's own API edit stood for the person typing.",
+)
+
+
+def item_section(item: str, rec: dict) -> list[str]:
+    spec = ITEMS[item]
+    ms = rec["measurements"]
+    differ = [name for name, m in ms.items() if m["agree"] is False]
+    once = spec.get("runs") == 1
+    out = ["", f"## {item}: {spec['title']}", "", pilot.fill(f"Asked: {spec['asked']}"), "",
+           pilot.fill(f"Measured: {len(ms)} measurement{'s' if len(ms) != 1 else ''}, "
+                      + ("each on one Doc, as the list asks." if once else "each on two Docs; "
+                         + (f"the two runs agree in all {len(ms)}." if not differ else
+                            f"the two runs differ in {len(differ)}: {', '.join(differ)}."))
+                      + f" The file is [item-{item}.json](item-{item}.json).")]
+    seen = observed(item, rec)
+    if seen:
+        out += ["", "Gathered from the file:", ""] + [pilot.fill(s, "- ", "  ") for s in seen]
+    for name, m in ms.items():
+        third = m.get("third")
+        agree = "one run" if m["agree"] is None else "the two runs agree byte for byte" if m["agree"] else \
+            f"THE TWO RUNS DIFFER, in {len(m['differences'])} places, the first `{m['differences'][0][:90]}`" + \
+            (f"; run C equals run A: {third['equals_A']}, run B: {third['equals_B']}" if third else "")
+        out += ["", pilot.fill(f"**{name}** (input from {m['input_from']}; {agree}):"), ""]
+        run = m["runs"][0]
+        if m.get("kind") == "product" and "error" not in run:
+            out += product_lines(m)
+            continue
+        if "error" in run:
+            out.append(pilot.fill(f"`files.create` refused: HTTP {run['error']['status']}, "
+                                  f"`{run['error']['message']}`.", "- ", "  "))
+            continue
+        imported = model_of_import(m)
+        if not m["planned"]:
+            out += [pilot.fill(f"The import: {imported}.", "- ", "  "), "", "  The export:", "",
+                    fence(run["before"]["export"]["text"].split("\n")), "", "  The Doc's paragraphs:", "",
+                    fence(pilot.view(run["before"]["documents.get"])), ""]
+            continue
+        shown = copy.deepcopy(m)
+        for step in shown["runs"][0]["steps"]:  # the words of a step stored before they were made one
+            if step.get("no_place", "").startswith("not sent: "):
+                step["no_place"] = step["no_place"][len("not sent: "):]
+        lines = pilot.step_lines(shown, True)
+        models = iter([model_of_step(before, step) for step, before, _ in pilot.states(run)])
+        for line in lines:
+            out.append(line)
+            said = next(models, "") if line.startswith("- **") else ""
+            if said:
+                out.append(pilot.fill(said[0].upper() + said[1:] + ".", "  ", "  "))
+    for name, why in rec["unfinished"].items():
+        if name not in ms:
+            out += ["", pilot.fill(f"**{name}**: not measured: {why}.")]
+    return out
+
+
+def _printed(cmd: dict) -> list[str]:
+    return [line for line in (cmd["stderr"]["text"] + cmd["stdout"]["text"]).split("\n") if line.strip()]
+
+
+def product_answer(step: dict) -> str:
+    """A product run's step in words, from its file: what md2gdoc did, or what the recorder sent."""
+    if step["kind"] == "config":
+        return "The config file is then as below."
+    if step["kind"] == "comments":
+        return " ".join(f"On `{c['on']}`: " + (f"refused, HTTP {c['error']['status']}, `{c['error']['text'][:160]}`."
+                                               if "error" in c else "no place." if "no_place" in c else "put.")
+                        for c in step["comments"])
+    if step["kind"] == "doc edit":
+        return pilot.answer({**step, "kind": "batch"}) + (" The state was made again from the read after it."
+                                                           if "restated" in step else "")
+    cmd = step["command"]
+    sent = [s for s in cmd["sent"] if s["call"] == "batch_update"]
+    n = sum(len(s["args"]["requests"]) for s in sent)
+    said = f"Exit {cmd['exit']}; the way: {step['way']}" + (f" ({step['why']})" if step.get("why") else "")
+    if sent:
+        said += f"; {n} request{'s' if n != 1 else ''} in {len(sent)} batch{'es' if len(sent) != 1 else ''}"
+    said += f"; the closing check: {step['closing_check']}"
+    reads = step["reads_as_file"]
+    said += f"; the Doc reads as the file after: {'yes' if reads is True else reads or 'no'}"
+    if "quiet" in step:
+        said += f"; quiet: {'yes' if step['quiet'] else 'NO'}"
+    if "carried" in step:
+        said += f"; the Doc's edit carried: {'yes' if step['carried'] else 'NO'}"
+    return said + "."
+
+
+def product_lines(m: dict) -> list[str]:
+    """A product run's measurement as the README shows it: what R6 says, the offline model's answer, then run A's
+    steps, each with what md2gdoc printed and the lines of the file and of the export it changed."""
+    out = []
+    if m.get("expect"):
+        out.append(pilot.fill(f"What PD-005 says the run does: {m['expect']}.", "- ", "  "))
+    off = m.get("offline")
+    if off:
+        odd = live_against_offline(m)
+        out.append(pilot.fill(f"Offline, the model of a Doc syncs the first file edit by: {off['way']}"
+                              + (f" ({off['why']})" if off.get("why") else "") + "; run A "
+                              + ("matches it in the way, the file and the export" if not odd else
+                                 "DIFFERS from it in " + "; ".join(odd)) + ".", "- ", "  "))
+    run = m["runs"][0]
+    if "init" in run:
+        out.append(pilot.fill(f"**init**: md2gdoc's own `init`, exit {run['init']['exit']}"
+                              + ("; it failed, so no step was run" if run.get("init_failed") else "") + ".", "- ",
+                              "  "))
+        if run.get("init_failed"):
+            return out
+    last_file = run["file_before"]["text"].split("\n")
+    last_export = run["before"]["export"]["text"].split("\n")
+    for step in run["steps"]:
+        out.append(pilot.fill(f"**{step['step']}**: {step['what']}. {product_answer(step)}", "- ", "  "))
+        if step["kind"] == "config":
+            out += ["", fence(step["config"]["text"].rstrip("\n").split("\n")), ""]
+        if "command" in step:
+            printed = _printed(step["command"])
+            if printed:
+                out += ["", "  What md2gdoc printed:", "", fence(printed[:30] + (["..."] if len(printed) > 30 else [])),
+                        ""]
+            if "file_before" in step:
+                edited = step["file_before"]["text"].split("\n")
+                out += ["", "  The edit made in the file:", "", fence(pilot.changed(last_file, edited) or ["none"]), ""]
+                last_file = edited
+            now = step["file_after"]["text"].split("\n")
+            changed = pilot.changed(last_file, now)
+            if changed:
+                out += ["", "  What md2gdoc wrote to the file:", "", fence(changed), ""]
+            last_file = now
+            if "config_after" in step and step["config_after"]["text"] != md2gdoc.config_text():
+                shown = step["config_after"]["text"].rstrip("\n").split("\n")
+                out += ["", "  The config file after:", "", fence(shown), ""]
+        if "after" in step:
+            now = step["after"]["export"]["text"].split("\n")
+            changed = pilot.changed(last_export, now)
+            if changed:
+                out += ["", "  The export:", "", fence(changed), ""]
+            last_export = now
+    return [line for k, line in enumerate(out) if line or k == 0 or out[k - 1]]  # one blank line between blocks
+
+
+_FENCE = re.compile(r"^[ \t]*(`{3,}|~{3,})")
+_WRITER = re.compile(r"(?<![\[/\w])tests/test_writer\.py")
+
+
+def finish(text: str) -> str:
+    """The README as the gate's checks read it: a line past 120 characters wrapped (the continuation of a line in a
+    fenced block indented four spaces more; a line with a URL or a table row left as it is), and a mention of
+    tests/test_writer.py outside a fenced block or a code span a link."""
+    out: list[str] = []
+    opener = None
+    for line in text.split("\n"):
+        m = _FENCE.match(line)
+        fenced = opener is not None
+        if m:
+            if opener is None:
+                opener = m.group(1)
+            elif m.group(1)[0] == opener[0] and len(m.group(1)) >= len(opener) and line.strip() == m.group(1):
+                opener = None
+        if not fenced:
+            parts = line.split("`")
+            line = "`".join(_WRITER.sub("[tests/test_writer.py](../../test_writer.py)", part) if k % 2 == 0 else part
+                            for k, part in enumerate(parts))
+        if len(line) > 120 and "://" not in line and not line.startswith("|"):
+            indent = line[:len(line) - len(line.lstrip())]
+            line = textwrap.fill(line, 120, subsequent_indent=indent + ("    " if fenced else ""),
+                                 break_long_words=True, break_on_hyphens=False, drop_whitespace=False,
+                                 replace_whitespace=False)
+        out.append(line)
+    return "\n".join(out)
+
+
+def readme_text() -> str:
+    recs = {item: load_item(item) for item in ITEMS}
+    status = _json(LIVE_DIR / STATUS_FILE, {})
+    out = [INTRO.strip("\n").format(ceiling=CEILING)]
+    total = sum(len(rec["measurements"]) for rec in recs.values() if rec)
+    twice = [m for rec in recs.values() if rec for m in rec["measurements"].values() if m["agree"] is not None]
+    agree = sum(m["agree"] for m in twice)
+    left = status.get("docs_left_by_name_at_the_end")
+    out += ["", "## What was measured", "",
+            pilot.fill(f"{total} measurements over {sum(1 for r in recs.values() if r)} items, {len(twice)} of them "
+                       f"each on two Docs and {total - len(twice)} on one. The two runs agree byte for byte in {agree} "
+                       f"of the {len(twice)}. {status.get('docs_created')} Docs "
+                       f"were created, of the ceiling of {CEILING}, and every one was trashed as its run ended; at "
+                       f"the end Drive listed {'none' if left == [] else left} under this script's name outside the "
+                       "trash."), "",
+            "| Item | What | Measurements | Runs agree | Docs |", "| --- | --- | --- | --- | --- |"]
+    for item, rec in recs.items():
+        if rec is not None:
+            ms = rec["measurements"]
+            agreed = "one run each" if ITEMS[item].get("runs") == 1 else sum(m["agree"] for m in ms.values())
+            out.append(f"| {item} | {ITEMS[item]['title']} | {len(ms)} | {agreed} | "
+                       f"{status.get('docs_by_item', {}).get(item)} |")
+    out += ["", "Not measured, and why:", ""] + [pilot.fill(t, "- ", "  ") for t in NOT_MEASURED]
+    for item, rec in recs.items():
+        if rec is not None:
+            out += item_section(item, rec)
+    return finish("\n".join(out).rstrip("\n")) + "\n"
+
+
+def cmd_readme(args) -> int:
+    text = readme_text()
+    path = LIVE_DIR / "README.md"
+    if args.check:
+        same = path.exists() and path.read_text(encoding="utf-8") == text
+        print("the README is what the files give" if same else "the README is stale")
+        return 0 if same else 1
+    rt.write_atomic(path, text)
+    print(f"{path}: {len(text.splitlines())} lines")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    for name in ("run", "dry"):
+        p = sub.add_parser(name)
+        p.add_argument("--item", action="append", choices=list(ITEMS))
+        if name == "run":
+            p.add_argument("--stage", type=int, required=True)
+            p.add_argument("--limit", type=int, required=True)
+            p.add_argument("--again", action="store_true")
+    for name in ("token", "leftover", "sweep", "status"):
+        sub.add_parser(name)
+    p = sub.add_parser("readme")
+    p.add_argument("--check", action="store_true")
+    args = parser.parse_args(argv)
+    commands = {"run": cmd_run, "dry": cmd_dry, "token": cmd_token, "leftover": cmd_leftover, "sweep": cmd_leftover,
+                "status": cmd_status, "readme": cmd_readme}
+    return commands[args.command](args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

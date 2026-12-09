@@ -1,0 +1,813 @@
+{
+ "format":1,
+ "item":"D3",
+ "stage":2,
+ "title":"front matter",
+ "asked":"Front matter: each of FM-001's file edits of its front matter (F01, F03, F05, F07, F11, F37) synced with md2gdoc's writer: the announced whole replace; read back the export, the second sync quiet, then a word of `Para after the block.` changed in the Doc and synced.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "D3 FM-001 F01":{
+   "case":"FM-001",
+   "input":"$29ff15",
+   "input_from":"$0e08aa",
+   "planned":[{"step":"write","what":"$8ef726","kind":"sync"},"$43ff3f","$52f8b8","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T15:32:45Z","route":"files.create","before":"$30f11d","_id_shape":{"underscore_beside_dash":true,"underscores":1,"dashes":1},"file_before":"$29ff15","state_before":"$e4de22","steps":"$f04a80"},
+    {"run":"B","_at":"2026-12-09T15:33:32Z","route":"files.create","before":"$30f11d","_id_shape":"$862002","file_before":"$29ff15","state_before":"$e4de22","steps":"$f04a80"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"$ea953b",
+   "offline":{"way":"whole replace","exit":0,"why":"$966dd7","file_after":"$6ae180"}
+  },
+  "D3 FM-001 F03":{
+   "case":"FM-001",
+   "input":"$29ff15",
+   "input_from":"$0e08aa",
+   "planned":[{"step":"write","what":"$f36380","kind":"sync"},"$43ff3f","$52f8b8","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T15:34:20Z","route":"files.create","before":"$30f11d","_id_shape":"$862002","file_before":"$29ff15","state_before":"$e4de22","steps":"$1073be"},
+    {"run":"B","_at":"2026-12-09T15:35:08Z","route":"files.create","before":"$30f11d","_id_shape":"$269219","file_before":"$29ff15","state_before":"$e4de22","steps":"$1073be"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"$ea953b",
+   "offline":{"way":"whole replace","exit":0,"why":"$966dd7","file_after":"$3cb1d6"}
+  },
+  "D3 FM-001 F05":{
+   "case":"FM-001",
+   "input":"$29ff15",
+   "input_from":"$0e08aa",
+   "planned":[{"step":"write","what":"$009ab8","kind":"sync"},"$43ff3f","$52f8b8","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T15:35:57Z","route":"files.create","before":"$30f11d","_id_shape":"$62e87a","file_before":"$29ff15","state_before":"$e4de22","steps":"$4a4092"},
+    {"run":"B","_at":"2026-12-09T15:36:44Z","route":"files.create","before":"$30f11d","_id_shape":{"underscore_beside_dash":false,"underscores":0,"dashes":2},"file_before":"$29ff15","state_before":"$e4de22","steps":"$4a4092"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"$ea953b",
+   "offline":{"way":"whole replace","exit":0,"why":"$966dd7","file_after":"$25e16b"}
+  },
+  "D3 FM-001 F07":{
+   "case":"FM-001",
+   "input":"$29ff15",
+   "input_from":"$0e08aa",
+   "planned":[{"step":"write","what":"$e4d467","kind":"sync"},"$43ff3f","$52f8b8","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T15:37:31Z","route":"files.create","before":"$30f11d","_id_shape":"$862002","file_before":"$29ff15","state_before":"$e4de22","steps":"$2046dd"},
+    {"run":"B","_at":"2026-12-09T15:38:17Z","route":"files.create","before":"$30f11d","_id_shape":{"underscore_beside_dash":false,"underscores":0,"dashes":0},"file_before":"$29ff15","state_before":"$e4de22","steps":"$2046dd"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"$ea953b",
+   "offline":{"way":"whole replace","exit":0,"why":"$966dd7","file_after":"$18a2eb"}
+  },
+  "D3 FM-001 F11":{
+   "case":"FM-001",
+   "input":"$29ff15",
+   "input_from":"$0e08aa",
+   "planned":[{"step":"write","what":"$f91436","kind":"sync"},"$43ff3f","$52f8b8","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T15:39:05Z","route":"files.create","before":"$30f11d","_id_shape":"$269219","file_before":"$29ff15","state_before":"$e4de22","steps":"$3d953f"},
+    {"run":"B","_at":"2026-12-09T15:39:54Z","route":"files.create","before":"$30f11d","_id_shape":"$62e87a","file_before":"$29ff15","state_before":"$e4de22","steps":"$3d953f"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"$ea953b",
+   "offline":{"way":"whole replace","exit":0,"why":"$966dd7","file_after":"$832dab"}
+  },
+  "D3 FM-001 F37":{
+   "case":"FM-001",
+   "input":"$29ff15",
+   "input_from":"$0e08aa",
+   "planned":[{"step":"write","what":"$c87dd0","kind":"sync"},"$43ff3f","$52f8b8","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T15:40:58Z","route":"files.create","before":"$30f11d","_id_shape":"$862002","file_before":"$29ff15","state_before":"$e4de22","steps":"$714db4"},
+    {"run":"B","_at":"2026-12-09T15:41:45Z","route":"files.create","before":"$30f11d","_id_shape":"$862002","file_before":"$29ff15","state_before":"$e4de22","steps":"$714db4"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"$ea953b",
+   "offline":{"way":"whole replace","exit":0,"why":"$966dd7","file_after":"$266121"}
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "009ab8":"FM-001's file edit F05 of its front matter (delete a front matter line), then `md2gdoc sync`",
+  "00aad7":{
+   "text":"---\n\n## **title: Alpha title extra: ADDEDLINE tags: beta**\n\nPara before the block.\n\nPara after the Edited.",
+   "odd":["no newline at the end"]
+  },
+  "0211a0":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "0b5d99":{
+   "export":"$c39284",
+   "documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $2be684 $681782 $73a9d8 $f01395 $0211a0]"}},
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "0d0080":{
+   "startIndex":0,
+   "endIndex":46,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":46,"textRun":{"content":"title: Alpha title tags: beta more: LASTADDED\n","textStyle":{}}}],
+    "paragraphStyle":"$d9d5fd"
+   }
+  },
+  "0e08aa":"cases.py, FM-001; the edit the record's",
+  "0e1ab4":{
+   "export":"$9c38af",
+   "documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $2be684 $ca3bd3 $73a9d8 $f01395 $0211a0]"}},
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "1073be":[
+   {
+    "step":"write",
+    "what":"$f36380",
+    "kind":"sync",
+    "file_before":"$3cb1d6",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"$81ff8a","stderr":"$a106a9","sent":[{"call":"update","args":{"markdown":"$3cb1d6"},"reply":"VERSION"}],"_reads":"$165ea0"},
+    "way":"whole replace",
+    "why":"$966dd7",
+    "closing_check":"not run: no requests sent",
+    "after":"$0b5d99",
+    "file_after":"$3cb1d6",
+    "state_after":"$488938",
+    "reads_as_file":false
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$0b5d99",
+    "file_after":"$3cb1d6",
+    "state_after":"$488938",
+    "reads_as_file":false,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$737506",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":89,"endIndex":94}}},{"insertText":{"location":{"index":89},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$00aad7","documents.get":"$b2fae6","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$00aad7","documents.get":"$b2fae6","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$e6f99d",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$00aad7","local":"$e6f99d","rules":2,"footer":false},
+    "reads_as_file":false,
+    "carried":true
+   }
+  ],
+  "10dc91":{
+   "text":"---\ntitle: Alpha title\ntags: beta\nmore: LASTADDED\n---\n\nPara before the block.\n\nPara after the Edited.\n",
+   "odd":[]
+  },
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "165ea0":[
+   "export",
+   "get_doc",
+   "export",
+   "version",
+   "export",
+   "get_doc (comments)",
+   "export",
+   "get_doc",
+   "export",
+   "version"
+  ],
+  "18a2eb":{
+   "text":"---\ntitle: Alpha titletags: beta\n---\n\nPara before the block.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "1c703b":{
+   "export":"$dbc05e",
+   "documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $2be684 $81c747 $73a9d8 $f01395 $0211a0]"}},
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "1dbb33":{"step":"carry","what":"$459062","kind":"sync"},
+  "2046dd":[
+   {
+    "step":"write",
+    "what":"$e4d467",
+    "kind":"sync",
+    "file_before":"$18a2eb",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"$81ff8a","stderr":"$a106a9","sent":[{"call":"update","args":{"markdown":"$18a2eb"},"reply":"VERSION"}],"_reads":"$165ea0"},
+    "way":"whole replace",
+    "why":"$966dd7",
+    "closing_check":"not run: no requests sent",
+    "after":"$67ef13",
+    "file_after":"$18a2eb",
+    "state_after":"$9af4e7",
+    "reads_as_file":false
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$67ef13",
+    "file_after":"$18a2eb",
+    "state_after":"$9af4e7",
+    "reads_as_file":false,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$737506",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":71,"endIndex":76}}},{"insertText":{"location":{"index":71},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$96251a","documents.get":"$ac6d2b","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$96251a","documents.get":"$ac6d2b","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$b1eeae",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$96251a","local":"$b1eeae","rules":2,"footer":false},
+    "reads_as_file":false,
+    "carried":true
+   }
+  ],
+  "21814a":{"$meta":"$51ab57","body":{"$content":"[$11661e $2be684 $0d0080 $73a9d8 $f01395 $2d4d91]"}},
+  "25e16b":{"text":"---\ntags: beta\n---\n\nPara before the block.\n\nPara after the block.\n","odd":[]},
+  "266121":{
+   "text":"---\ntags: beta\ntitle: Alpha title\n---\n\nPara before the block.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "269219":{"underscore_beside_dash":false,"underscores":0,"dashes":1},
+  "281919":"00000000000000000000000000000000000000000000",
+  "29ff15":{
+   "text":"---\ntitle: Alpha title\ntags: beta\n---\n\nPara before the block.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "2bc713":{
+   "text":"---\n\n## **tags: beta title: Alpha title**\n\nPara before the block.\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "2be684":{
+   "startIndex":0,
+   "endIndex":2,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":1,"horizontalRule":{"textStyle":{}}},{"startIndex":1,"endIndex":2,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "2d4d91":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para after the Edited.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "30e459":{
+   "text":"---\ntitle: CHANGED title\ntags: beta\n---\n\nPara before the block.\n\nPara after the Edited.\n",
+   "odd":[]
+  },
+  "30f11d":{
+   "export":"$d9de8f",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$2be684",{"startIndex":0,"endIndex":30,"paragraph":{"elements":[{"startIndex":0,"endIndex":30,"textRun":{"content":"title: Alpha title tags: beta\n","textStyle":{}}}],"paragraphStyle":{"headingId":"HEADING_1","namedStyleType":"HEADING_2","direction":"LEFT_TO_RIGHT"}}},"$73a9d8","$f01395","$0211a0"]}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "331260":"the requiredRevisionId of the documents.get before",
+  "3cb1d6":{
+   "text":"---\ntitle: Alpha title\nextra: ADDEDLINE\ntags: beta\n---\n\nPara before the block.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "3d953f":[
+   {
+    "step":"write",
+    "what":"$f91436",
+    "kind":"sync",
+    "file_before":"$832dab",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"$81ff8a","stderr":"$a106a9","sent":[{"call":"update","args":{"markdown":"$832dab"},"reply":"VERSION"}],"_reads":"$165ea0"},
+    "way":"whole replace",
+    "why":"$966dd7",
+    "closing_check":"not run: no requests sent",
+    "after":"$e7ade4",
+    "file_after":"$832dab",
+    "state_after":"$b65662",
+    "reads_as_file":false
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$e7ade4",
+    "file_after":"$832dab",
+    "state_after":"$b65662",
+    "reads_as_file":false,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$737506",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":88,"endIndex":93}}},{"insertText":{"location":{"index":88},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$99caa6","documents.get":"$21814a","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$99caa6","documents.get":"$21814a","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$10dc91",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$99caa6","local":"$10dc91","rules":2,"footer":false},
+    "reads_as_file":false,
+    "carried":true
+   }
+  ],
+  "428407":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$2bc713",
+   "local":"$266121",
+   "rules":2,
+   "footer":false
+  },
+  "43ff3f":{"step":"second sync","what":"$de2609","kind":"sync"},
+  "4460ac":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$dbc05e",
+   "local":"$6ae180",
+   "rules":2,
+   "footer":false
+  },
+  "459062":"`md2gdoc sync`: it must carry the Doc's edit, `Edited`, into the file",
+  "488938":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$c39284",
+   "local":"$3cb1d6",
+   "rules":2,
+   "footer":false
+  },
+  "49fbbc":{"reads":3,"differing":0,"tried_again":0,"check":"three equal reads"},
+  "4a4092":[
+   {
+    "step":"write",
+    "what":"$009ab8",
+    "kind":"sync",
+    "file_before":"$25e16b",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"$81ff8a","stderr":"$a106a9","sent":[{"call":"update","args":{"markdown":"$25e16b"},"reply":"VERSION"}],"_reads":"$165ea0"},
+    "way":"whole replace",
+    "why":"$966dd7",
+    "closing_check":"not run: no requests sent",
+    "after":"$0e1ab4",
+    "file_after":"$25e16b",
+    "state_after":"$d4d5bd",
+    "reads_as_file":false
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$0e1ab4",
+    "file_after":"$25e16b",
+    "state_after":"$d4d5bd",
+    "reads_as_file":false,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$737506",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":53,"endIndex":58}}},{"insertText":{"location":{"index":53},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$7e8230","documents.get":"$adaf99","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$7e8230","documents.get":"$adaf99","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$bd1b8d",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$7e8230","local":"$bd1b8d","rules":2,"footer":false},
+    "reads_as_file":false,
+    "carried":true
+   }
+  ],
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "52f8b8":{"step":"Doc edit","what":"$737506","kind":"doc edit"},
+  "537eb6":{
+   "text":"---\n\n## **title: CHANGED title tags: beta**\n\nPara before the block.\n\nPara after the Edited.",
+   "odd":["no newline at the end"]
+  },
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "615e35":["export","get_doc","export","version"],
+  "62e87a":{"underscore_beside_dash":false,"underscores":0,"dashes":3},
+  "64c2ba":{
+   "text":"---\n\n## **tags: beta title: Alpha title**\n\nPara before the block.\n\nPara after the Edited.",
+   "odd":["no newline at the end"]
+  },
+  "67ef13":{
+   "export":"$bd3d12",
+   "documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $2be684 $d93ae3 $73a9d8 $f01395 $0211a0]"}},
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "681782":{
+   "startIndex":0,
+   "endIndex":47,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":47,"textRun":{"content":"title: Alpha title extra: ADDEDLINE tags: beta\n","textStyle":{}}}],
+    "paragraphStyle":"$d9d5fd"
+   }
+  },
+  "6ae180":{
+   "text":"---\ntitle: CHANGED title\ntags: beta\n---\n\nPara before the block.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "6f01d0":"https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk",
+  "714db4":[
+   {
+    "step":"write",
+    "what":"$c87dd0",
+    "kind":"sync",
+    "file_before":"$266121",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"$81ff8a","stderr":"$a106a9","sent":[{"call":"update","args":{"markdown":"$266121"},"reply":"VERSION"}],"_reads":"$165ea0"},
+    "way":"whole replace",
+    "why":"$966dd7",
+    "closing_check":"not run: no requests sent",
+    "after":"$c47b59",
+    "file_after":"$266121",
+    "state_after":"$428407",
+    "reads_as_file":false
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$c47b59",
+    "file_after":"$266121",
+    "state_after":"$428407",
+    "reads_as_file":false,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$737506",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":72,"endIndex":77}}},{"insertText":{"location":{"index":72},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$64c2ba","documents.get":"$7a0eb2","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$64c2ba","documents.get":"$7a0eb2","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$e3250a",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$64c2ba","local":"$e3250a","rules":2,"footer":false},
+    "reads_as_file":false,
+    "carried":true
+   }
+  ],
+  "737506":"a word changed in the Doc by the API, `block` of `Para after the block.` made `Edited`, one batch (deleteContentRange, insertText)",
+  "73a9d8":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "76f47c":{
+   "text":"---\n\n## **title: Alpha title tags: beta more: LASTADDED**\n\nPara before the block.\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "7a0eb2":{"$meta":"$51ab57","body":{"$content":"[$11661e $2be684 $f91a53 $73a9d8 $f01395 $2d4d91]"}},
+  "7e8230":{
+   "text":"---\n\n## **tags: beta**\n\nPara before the block.\n\nPara after the Edited.",
+   "odd":["no newline at the end"]
+  },
+  "81c747":{
+   "startIndex":0,
+   "endIndex":32,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":32,"textRun":{"content":"title: CHANGED title tags: beta\n","textStyle":{}}}],
+    "paragraphStyle":"$d9d5fd"
+   }
+  },
+  "81ff8a":{
+   "text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by a whole replace (a change the Doc holds beyond the words and no request writes (the front matter, which Google's import reads as markdown (FM-001 raw: a rule and a heading)))\n",
+   "odd":[]
+  },
+  "832dab":{
+   "text":"---\ntitle: Alpha title\ntags: beta\nmore: LASTADDED\n---\n\nPara before the block.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "862002":{"underscore_beside_dash":false,"underscores":1,"dashes":0},
+  "8ef726":"FM-001's file edit F01 of its front matter (change a word), then `md2gdoc sync`",
+  "96251a":{
+   "text":"---\n\n## **title: Alpha titletags: beta**\n\nPara before the block.\n\nPara after the Edited.",
+   "odd":["no newline at the end"]
+  },
+  "966dd7":"a change the Doc holds beyond the words and no request writes (the front matter, which Google's import reads as markdown (FM-001 raw: a rule and a heading))",
+  "99caa6":{
+   "text":"---\n\n## **title: Alpha title tags: beta more: LASTADDED**\n\nPara before the block.\n\nPara after the Edited.",
+   "odd":["no newline at the end"]
+  },
+  "9af4e7":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$bd3d12",
+   "local":"$18a2eb",
+   "rules":2,
+   "footer":false
+  },
+  "9c38af":{
+   "text":"---\n\n## **tags: beta**\n\nPara before the block.\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "a106a9":{
+   "text":"a whole replace of the Doc: a change the Doc holds beyond the words and no request writes (the front matter, which Google's import reads as markdown (FM-001 raw: a rule and a heading))\n",
+   "odd":[]
+  },
+  "a871b0":{"$meta":"$51ab57","body":{"$content":"[$11661e $2be684 $81c747 $73a9d8 $f01395 $2d4d91]"}},
+  "ac6d2b":{"$meta":"$51ab57","body":{"$content":"[$11661e $2be684 $d93ae3 $73a9d8 $f01395 $2d4d91]"}},
+  "adaf99":{"$meta":"$51ab57","body":{"$content":"[$11661e $2be684 $ca3bd3 $73a9d8 $f01395 $2d4d91]"}},
+  "b1eeae":{
+   "text":"---\ntitle: Alpha titletags: beta\n---\n\nPara before the block.\n\nPara after the Edited.\n",
+   "odd":[]
+  },
+  "b2fae6":{"$meta":"$51ab57","body":{"$content":"[$11661e $2be684 $681782 $73a9d8 $f01395 $2d4d91]"}},
+  "b65662":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$76f47c",
+   "local":"$832dab",
+   "rules":2,
+   "footer":false
+  },
+  "bb9695":{
+   "argv":["sync","case.md"],
+   "exit":0,
+   "stdout":{"text":"in sync: neither case.md nor the Doc changed since the last sync\n","odd":[]},
+   "stderr":{"text":"","odd":[]},
+   "sent":[],
+   "_reads":"$615e35"
+  },
+  "bd1b8d":{"text":"---\ntags: beta\n---\n\nPara before the block.\n\nPara after the Edited.\n","odd":[]},
+  "bd3d12":{
+   "text":"---\n\n## **title: Alpha titletags: beta**\n\nPara before the block.\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "c39284":{
+   "text":"---\n\n## **title: Alpha title extra: ADDEDLINE tags: beta**\n\nPara before the block.\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "c47b59":{
+   "export":"$2bc713",
+   "documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $2be684 $f91a53 $73a9d8 $f01395 $0211a0]"}},
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "c87dd0":"FM-001's file edit F37 of its front matter (a front matter line and the line after it change places), then `md2gdoc sync`",
+  "ca3bd3":{
+   "startIndex":0,
+   "endIndex":11,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":11,"textRun":{"content":"tags: beta\n","textStyle":{}}}],
+    "paragraphStyle":"$d9d5fd"
+   }
+  },
+  "d07580":{
+   "argv":["sync","case.md"],
+   "exit":0,
+   "stdout":{
+    "text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk: pulled, nothing to push\n",
+    "odd":[]
+   },
+   "stderr":{"text":"","odd":[]},
+   "sent":[],
+   "_reads":"$615e35"
+  },
+  "d0869d":{
+   "replies":[{},{}],
+   "writeControl":{"requiredRevisionId":"REVISION_ID"},
+   "documentId":"$281919",
+   "suggestionResponses":[{},{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "d4d5bd":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$9c38af",
+   "local":"$25e16b",
+   "rules":2,
+   "footer":false
+  },
+  "d93ae3":{
+   "startIndex":0,
+   "endIndex":29,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":29,"textRun":{"content":"title: Alpha titletags: beta\n","textStyle":{}}}],
+    "paragraphStyle":"$d9d5fd"
+   }
+  },
+  "d9d5fd":{"headingId":"HEADING_2","namedStyleType":"HEADING_2","direction":"LEFT_TO_RIGHT"},
+  "d9de8f":{
+   "text":"---\n\n## **title: Alpha title tags: beta**\n\nPara before the block.\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "dbc05e":{
+   "text":"---\n\n## **title: CHANGED title tags: beta**\n\nPara before the block.\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "de2609":"`md2gdoc sync` again at once: it must say in sync and send nothing",
+  "e3250a":{
+   "text":"---\ntags: beta\ntitle: Alpha title\n---\n\nPara before the block.\n\nPara after the Edited.\n",
+   "odd":[]
+  },
+  "e4d467":"FM-001's file edit F07 of its front matter (join a front matter line to the next line, which holds text and is no fence line), then `md2gdoc sync`",
+  "e4de22":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$d9de8f",
+   "local":"$29ff15",
+   "rules":2,
+   "footer":false
+  },
+  "e6f99d":{
+   "text":"---\ntitle: Alpha title\nextra: ADDEDLINE\ntags: beta\n---\n\nPara before the block.\n\nPara after the Edited.\n",
+   "odd":[]
+  },
+  "e7ade4":{
+   "export":"$76f47c",
+   "documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $2be684 $0d0080 $73a9d8 $f01395 $0211a0]"}},
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "ea953b":"the announced whole replace (D3); the second sync quiet; the Doc's edit carried, no conflict",
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f04a80":[
+   {
+    "step":"write",
+    "what":"$8ef726",
+    "kind":"sync",
+    "file_before":"$6ae180",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"$81ff8a","stderr":"$a106a9","sent":[{"call":"update","args":{"markdown":"$6ae180"},"reply":"VERSION"}],"_reads":"$165ea0"},
+    "way":"whole replace",
+    "why":"$966dd7",
+    "closing_check":"not run: no requests sent",
+    "after":"$1c703b",
+    "file_after":"$6ae180",
+    "state_after":"$4460ac",
+    "reads_as_file":false
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$1c703b",
+    "file_after":"$6ae180",
+    "state_after":"$4460ac",
+    "reads_as_file":false,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$737506",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":74,"endIndex":79}}},{"insertText":{"location":{"index":74},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$537eb6","documents.get":"$a871b0","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$537eb6","documents.get":"$a871b0","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$30e459",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$537eb6","local":"$30e459","rules":2,"footer":false},
+    "reads_as_file":false,
+    "carried":true
+   }
+  ],
+  "f36380":"FM-001's file edit F03 of its front matter (add a line after a front matter line), then `md2gdoc sync`",
+  "f91436":"FM-001's file edit F11 of its front matter (a line after the last front matter line that holds text), then `md2gdoc sync`",
+  "f91a53":{
+   "startIndex":0,
+   "endIndex":30,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":30,"textRun":{"content":"tags: beta title: Alpha title\n","textStyle":{}}}],
+    "paragraphStyle":"$d9d5fd"
+   }
+  }
+ }
+}

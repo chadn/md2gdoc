@@ -23,6 +23,21 @@ from md2gdoc import (  # noqa: E402
     auto_program, cron_dicts, cron_either, cron_sets, last_run, main, next_run, state_path, when_to_cron,
 )
 from test_cli import FakeDrive, _WithDoc  # noqa: E402
+import md2gdoc  # noqa: E402
+
+# Release A's paths, which every state of rules 1 takes until its take-over (PD-005, R9). This module holds them with
+# md2gdoc.TAKE_OVER off for its run, so `init` makes a state of rules 1, as every md2gdoc before release B made one,
+# and no command takes it over; tests/test_release_b.py `SwitchedOn` holds every command with the switch on.
+RELEASE_A = patch.object(md2gdoc, "TAKE_OVER", False)
+
+
+def setUpModule():
+    RELEASE_A.start()
+
+
+def tearDownModule():
+    RELEASE_A.stop()
+
 
 # The table of chadkit/work/PT-051.md, One crontab line as a launchd schedule: English, crontab, dictionaries.
 TABLE = (("daily 3am", "0 3 * * *", 1), ("every day at 3:30pm", "30 15 * * *", 1), ("hourly", "0 * * * *", 1),

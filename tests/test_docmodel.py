@@ -50,7 +50,17 @@ OBJ = "￼"  # an atom that is no text: an image, a rule, a footnote mark, a pag
 MONO = "Roboto Mono"
 KINDS = ("insertText", "deleteContentRange", "updateTextStyle", "updateParagraphStyle", "createParagraphBullets",
          "deleteParagraphBullets")
-PRESET_GLYPH = {"BULLET_DISC_CIRCLE_SQUARE": "●", "BULLET_CHECKBOX": None}
+# A preset's glyphs at the first three levels, repeated below them; a box's none. The ones beyond the first two as the
+# live run measured them (tests/roundtrip/live, D5 (c): each preset made again over a list's items, both runs)
+PRESET_GLYPH = {"BULLET_DISC_CIRCLE_SQUARE": ("●", "○", "■"), "BULLET_CHECKBOX": None,
+                "BULLET_ARROW_DIAMOND_DISC": ("➔", "◆", "●"), "BULLET_ARROW3D_CIRCLE_SQUARE": ("➢", "○", "■"),
+                "BULLET_DIAMOND_CIRCLE_SQUARE": ("◆", "○", "■"),
+                "BULLET_DIAMONDX_ARROW3D_SQUARE": ("❖", "➢", "■"),
+                "BULLET_DIAMONDX_HOLLOWDIAMOND_SQUARE": ("❖", "◇", "■"),
+                "BULLET_STAR_CIRCLE_SQUARE": ("★", "○", "■"), "BULLET_LEFTTRIANGLE_DIAMOND_DISC": ("◄", "◆", "●")}
+# The glyphs Google's export writes `-` for, at a list's first level (D5 (c)); `+` and `-` as the import made them
+# write themselves; every other glyph `*`
+DASH_GLYPHS = ("-", "➔", "➢", "◄")
 
 
 def units16(text: str) -> list[str]:
@@ -502,11 +512,17 @@ class Doc:
             style = p.atoms[off - 1][1]
         else:
             style = p.atoms[0][1] if p.atoms[0][0] != "\n" else p.atoms[-1][1]
+            if _style(style).get("link"):  # first in a paragraph, before a link: the link's style but no link (the
+                style = _inherited(style, None)  # live run's M3, both runs; before bold words, bold)
         if off > 0 and p.atoms[off - 1][2] is not None:
             style = style_key({})
         style = _inherited(style, p.atoms[off][1] if off < len(p.atoms) and p.atoms[off][0] != "\n" else None)
         if p.named.startswith("HEADING_") and off == 0:  # first in a heading: no style of the words after it
             style = style_key({})  # (HD-005 raw D01, where they were bold; after a bold word it is bold, D03)
+        elif p.named.startswith("HEADING_") and self._held is not None and self._held[0] == index:
+            # at a delete's place in a heading, no bold, though the words before and the words deleted were bold
+            # (the live run's C3 on HD-005, both runs, at the heading's end and inside it)
+            style = style_key({k: v for k, v in _style(style).items() if k != "bold"})
         self._held = None
         new = [(u, style, None) for u in units16(text)]
         atoms = p.atoms[:off] + new + p.atoms[off:]
@@ -597,6 +613,9 @@ class Doc:
                     if f == "bold" and p.named.startswith("HEADING_") and not json.loads(s).get("bold"):
                         ts.pop("bold", None)  # a heading's named style is bold already (HD-001 raw D10); bold
                         # of the words' own stays (HD-005 raw D10)
+                    elif f == "bold" and p.named.startswith("HEADING_") and not new.get(f):
+                        ts["bold"] = False  # a heading's own bold taken off is said so (the live run's M3 on
+                        # HD-005, both runs), and the export then writes the heading with no bold
                     if f == "weightedFontFamily" and new.get(f, {}).get("weight", 400) < 700:
                         ts.pop("bold", None)  # a family's weight of 400 is no bold (EM-001 raw D28)
                         if p.named.startswith("HEADING_"):
@@ -609,8 +628,16 @@ class Doc:
             raise Unknown("updateParagraphStyle " + body["fields"])
         named = body["paragraphStyle"]["namedStyleType"]
         for _, p in self._range_paras(body["range"]):
-            # a named style set clears the text's own styles, its links aside (pilot 3, CB-001; release A's probe 4)
-            p.atoms = [(u, style_key({k: v for k, v in json.loads(s).items() if k == "link"}), o)
+            # a named style set clears a style the paragraph's words all hold (pilot 3, CB-001, code; release A's
+            # probe 4), its links aside, and leaving a heading the words' bold, the heading's own; a style some of the
+            # words hold stays (the live run's M3, both runs: bold, italic, code and a link kept by HEADING_2, and all
+            # but bold by NORMAL_TEXT after it)
+            words = [_style(s) for u, s, o in p.atoms[:-1] if o is None]
+            drop = {k for k in (words[0] if words else {}) if k != "link" and all(k in w and w[k] == words[0][k]
+                                                                                    for w in words)}
+            if p.named.startswith("HEADING_") and not named.startswith("HEADING_"):
+                drop.add("bold")
+            p.atoms = [(u, style_key({k: v for k, v in _style(s).items() if k not in drop}), o)
                        for u, s, o in p.atoms]
             p.style["namedStyleType"] = named
             if named.startswith("HEADING_"):
@@ -630,21 +657,23 @@ class Doc:
         if preset not in PRESET_GLYPH:
             raise Unknown("bulletPreset " + preset)
         hit = [p for _, p in self._range_paras(body["range"])]
-        if any("\t" in p.text for p in hit):
-            raise Unknown("tabs as levels")
-        level = {"glyphType": "GLYPH_TYPE_UNSPECIFIED"} if PRESET_GLYPH[preset] is None else \
-            {"glyphSymbol": PRESET_GLYPH[preset]}
+        if any(p.text.startswith("\t") for p in hit):  # leading tabs set the level (the reference); a tab inside
+            raise Unknown("tabs as levels")  # the words stays a tab of the item's text (live D1 (d), both runs)
+        glyphs = PRESET_GLYPH[preset]
+        levels = [{"glyphType": "GLYPH_TYPE_UNSPECIFIED"} if glyphs is None else {"glyphSymbol": glyphs[n % 3]}
+                  for n in range(9)]
         old = {p.bullet[0] for p in hit if p.bullet is not None}
         if old:  # a list's preset changed: every item of it (pilot 14)
             lid = sorted(old)[0]
         else:
             lid = f"model.list.{len(self.lists) + 1}"
-        self.lists[lid] = {"listProperties": {"nestingLevels": [dict(level) for _ in range(9)]}}
+        self.lists[lid] = {"listProperties": {"nestingLevels": levels}}
         for p in self.paras():
             if p.bullet is not None and p.bullet[0] in old:
                 p.bullet, p.ticked = (lid, p.bullet[1], p.bullet[2]), False
-        for p in hit:
-            p.bullet, p.ticked = (lid, 0, style_key({})), False
+        for p in hit:  # an item already of a list keeps its level (the live run's W3, an item brought out by
+            # leading tabs, both runs: the tabs gone, the item still at its level)
+            p.bullet, p.ticked = (lid, p.bullet[1] if p.bullet is not None else 0, style_key({})), False
             p.style.update(indentFirstLine={"magnitude": 18, "unit": "PT"},
                            indentStart={"magnitude": 36, "unit": "PT"})
 
@@ -894,7 +923,10 @@ def export_of(doc: Doc) -> str:
                 lead = re.match(r"^[ \t]*", inner).group(0)
                 trail = re.search(r"[ \t]*$", inner).group(0) if inner.strip() else ""
                 core = inner.strip(" \t")
-                blocks.append(("own", ["#" * level + " " + lead + (f"**{core}**" if core else "") + trail]))
+                # bold, as the heading's named style is, but where each of its words says no bold (M3 on HD-005)
+                unbold = all(_style(s).get("bold") is False for u, s, o in p.atoms[:-1] if o is None and u.strip())
+                blocks.append(("own", ["#" * level + " " + lead + (f"**{core}**" if core and not unbold else core)
+                                       + trail]))
             else:
                 blocks.append(("own", [_inline(doc, p)]))
             k += 1
@@ -916,7 +948,8 @@ def export_of(doc: Doc) -> str:
             elif kind == "box":
                 mark = "- [x]" if p.ticked else "- [ ]"
             else:
-                mark = glyph.get("glyphSymbol") if glyph.get("glyphSymbol") in ("-", "+") else "*"
+                sym = glyph.get("glyphSymbol")
+                mark = sym if sym in ("-", "+") else "-" if sym in DASH_GLYPHS and level == 0 else "*"
             if run_kind != "list":
                 widths.clear()
             widths[level] = len(mark.split(" ")[0]) + 1
@@ -1011,6 +1044,67 @@ def _recorded():
                     if "right_after" in s and steps and steps[-1][:2] == (where, str(s["step"])):
                         steps.pop()  # another writer's edit right after the write is in the Doc after (pilot 8)
     return docs, steps, refused
+
+
+LIVE_DIR = ROOT / "tests" / "roundtrip" / "live"
+_LIVE: list = []
+
+
+def live_items() -> dict:
+    """The live measurement of release B (tests/roundtrip/live), each item's file unpacked, by item; once a run."""
+    if not _LIVE:
+        import store
+        _LIVE.append({p.stem[len("item-"):]: store.unpack(json.loads(p.read_text(encoding="utf-8")), share=True)
+                      for p in sorted(LIVE_DIR.glob("item-*.json"))})
+    return _LIVE[0]
+
+
+def live() -> tuple:
+    """The live run's evidence, in `recorded()`'s form: (Docs, steps, refusals). A step is a batch the run sent
+    itself, pilot.py's way (stage 1, and a product run's Doc edit), or the one batch a product run's `md2gdoc sync`
+    sent, on the settled read before it; a sync that sent anything else (a whole replace) is none. Every run of a
+    measurement, A, B and a third where there is one: a shape is proven where each Doc Google made agrees with the
+    model."""
+    docs, steps, refused = [], [], []
+    for name, rec in live_items().items():
+        for mname, m in rec["measurements"].items():
+            for run in m.get("runs", []):
+                where = f"live {name} {mname} {run.get('run')}"
+                prev = run.get("before")
+                if prev and "documents.get" in prev:
+                    docs.append((where, "before", get_of(prev["documents.get"]), text_of(prev["export"])))
+                for s in run.get("steps", []):
+                    reqs = s.get("requests")
+                    if reqs is None and s.get("kind") == "sync":
+                        sent = (s.get("command") or {}).get("sent") or []
+                        calls = [c.get("call") for c in sent]
+                        if calls == ["batch_update"] and "error" not in sent[0]:
+                            reqs = sent[0]["args"]["requests"]
+                    after = s.get("after")
+                    other = {"between", "right_after"} & set(s)
+                    if reqs is not None and prev and "documents.get" in prev and not other:
+                        # (another writer's edit, W7's, made between the read and the batch or right after it, is in
+                        # the Doc after: no step, as pilot 8's are none)
+                        before = (get_of(prev["documents.get"]), text_of(prev["export"]))
+                        if "error" in s:
+                            refused.append((where, s["step"], *before, reqs))
+                        elif after and "documents.get" in after:
+                            steps.append((where, s["step"], *before, reqs, get_of(after["documents.get"]),
+                                          text_of(after["export"])))
+                    if after and "documents.get" in after:
+                        docs.append((where, s["step"], get_of(after["documents.get"]), text_of(after["export"])))
+                        prev = after
+    return docs, steps, refused
+
+
+_LIVE_SHARED: list = []
+
+
+def live_shared() -> tuple:
+    """`live()`, once a run; the lists are shared, never changed."""
+    if not _LIVE_SHARED:
+        _LIVE_SHARED.append(live())
+    return _LIVE_SHARED[0]
 
 
 STYLES = ("bold", "italic", "strikethrough", "link", "weightedFontFamily")
@@ -1128,30 +1222,45 @@ def parse_proof(docs) -> tuple:
 
 
 def code_languages() -> dict:
-    """md2gdoc.CODE_LANGUAGE from the record: for every recorded import whose export holds as many code blocks as its
-    file has fenced ones, each block's info string against the one the export shows; an info string of more than 40
+    """md2gdoc.CODE_LANGUAGE from the record and the live run: for every recorded import whose export holds as many
+    code blocks as its file has fenced ones, each block's info string against the one the export shows; the same for
+    every import of the live run (D4's forty info strings, each Doc of both runs); an info string of more than 40
     characters left out, as one the record holds with two answers would be."""
     import md2gdoc
     import test_roundtrip as T
     seen = collections.defaultdict(set)
+    imports = []
     for cid, c in T.RECORDS.items():
         imp = ((c.get("raw") or {}).get("observed") or {}).get("import") or {}
-        if "export" not in imp:
-            continue
-        a = [u for u in md2gdoc.units(text_of(c["input"]))[0] if u["kind"][0] == "code" and u.get("fenced")]
-        b = [u for u in md2gdoc.units(text_of(imp["export"]))[0] if u["kind"][0] == "code"]
+        if "export" in imp:
+            imports.append((text_of(c["input"]), text_of(imp["export"])))
+    for rec in live_items().values():
+        for m in rec["measurements"].values():
+            imports += [(text_of(m["input"]), text_of(run["before"]["export"])) for run in m.get("runs", [])
+                        if run.get("route") == "files.create" and "before" in run and "init" not in run]
+    for file_text, export in imports:
+        a = [u for u in md2gdoc.units(file_text)[0] if u["kind"][0] == "code" and u.get("fenced")]
+        b = [u for u in md2gdoc.units(export)[0] if u["kind"][0] == "code"]
         if len(a) == len(b):
             for x, y in zip(a, b):
                 seen[x.get("info") or ""].add(y.get("info") or "")
     return {k: v.pop() for k, v in seen.items() if len(v) == 1 and len(k) <= 40}
 
 
-def insert_punctuation(steps) -> frozenset:
+def insert_punctuation(steps, live_steps=()) -> frozenset:
     """md2gdoc.INSERT_PUNCTUATION from the record: each punctuation or symbol character a recorded insertText holds,
-    of the record's raw layer and of the write-side pilot, whatever the step's outcome on the model."""
+    of the record's raw layer and of the write-side pilot, whatever the step's outcome on the model; and of the live
+    run's inserts, those of a step the model gives as Google did (D1 (c) and (d): `, ; : ! ? ' " ( ) /`, `€` and
+    `©`; not D2's batch, which Google wrote otherwise). Only of the Basic Multilingual Plane and never U+FFFC: a
+    character beyond U+FFFF is a class of its own (`astral`), proven by SHAPES place by place."""
     import unicodedata
-    return frozenset(ch for s in steps for r in s[4] for ch in r.get("insertText", {}).get("text", "")
-                     if unicodedata.category(ch)[0] in "PS" and not (ch.isascii() and ch.isalnum()))
+
+    def marks(s):
+        return {ch for r in s[4] for ch in r.get("insertText", {}).get("text", "")
+                if unicodedata.category(ch)[0] in "PS" and not (ch.isascii() and ch.isalnum()) and
+                ord(ch) <= 0xFFFF and ch != OBJ}
+    return frozenset(ch for s in steps for ch in marks(s)) | \
+        frozenset(ch for s in live_steps if outcome(s) == "same" for ch in marks(s))
 
 
 def record_shapes(steps, refused=()) -> tuple:
@@ -1238,9 +1347,60 @@ class Proof(unittest.TestCase):
                    "heading": {"same": 8, "none": 2}, "nested": {"same": 7, "none": 2}, "ordered": {"same": 6},
                    "para": {"same": 69, "none": 7}, "quote": {"same": 2}, "row": {"same": 7}, "rule": {"same": 3}}
 
+    # The live run's steps (tests/roundtrip/live, `live()`), every run, by what the model makes of each. Not the same:
+    # D2's batch of characters no case showed kept, four of which Google dropped and the model keeps (the writer sends
+    # none of them, `unwritable`); on Docs whose export the model's exporter gives otherwise than Google's already (an
+    # empty paragraph indented between two numbered items, D7 (b); a quote beside a list, whose empty paragraph Google
+    # indents and exports as `> `, M4, `KnownGapQuoteBesideList`; a quote holding a list, code or a quote, and a list
+    # item's empty line, M2, D8 (b); an item brought out by the pair, W3): the `documents.get` the same; and what the
+    # model does not take: a named range (W1 (e)), table rows and columns (W5), a footnote and its segment (W8), an
+    # image (W2), leading tabs as levels (W3). W7's steps with another writer's edit in the Doc after are none.
+    LIVE_STEPS = {
+        "same": 426,
+        "documents.get differs: insertText": 2,
+        "export differs, as the export of the recorded Doc does: deleteContentRange": 2,
+        "export differs, as the export of the recorded Doc does: deleteContentRange+insertText": 18,
+        "export differs, as the export of the recorded Doc does: deleteParagraphBullets": 2,
+        "export differs, as the export of the recorded Doc does: createParagraphBullets+deleteParagraphBullets": 2,
+        "a request kind the model does not take": 23,
+        "an image in the Doc": 2,
+        "not modelled: tabs as levels": 10,
+        "not modelled: a footnote's segment": 4,
+    }
+    # The live run's refusals: CB-024's code block deleted with the break before the next one (W2), which the model
+    # refuses too, and a footnote's text in its segment (W8), which it does not model
+    LIVE_REFUSED = {"refused": 2, "not modelled": 2}
+
+    # The classes of character an insert of SHAPES names (`_insert_classes`): a line break from the record; the rest
+    # from the live run's D1 and D6, in the places those measured them alone
+    NAMED = {"astral", "format", "letter", "line break", "mark", "nbsp", "space", "spaces", "tab"}
+
     @classmethod
     def setUpClass(cls):
         cls.docs, cls.steps, cls.refused = recorded()
+        cls.live_docs, cls.live_steps, cls.live_refused = live_shared()
+
+    def test_every_live_step(self):
+        """The model against every step of the live run, as `test_every_recorded_request_list` holds it to the
+        record's. Changed to Google's answer by this evidence, each one rule: words put in at a delete's place in a
+        heading take no bold (C3 on HD-005), and a tab inside an item's words is no level of `createParagraphBullets`
+        (D1 (d)); the presets D5 (c) made are the model's too (stage 3a). Stage 3b: an insert first in a paragraph
+        takes the style of the words after it but not their link (M3); a heading's own bold taken off is said so,
+        and the heading then exports with no bold (M3 on HD-005); a named style set clears a style all the
+        paragraph's words hold and, leaving a heading, their bold, but keeps a style some hold (M3); an item made a
+        list again keeps its level (W3)."""
+        got = collections.Counter(outcome(s) for s in self.live_steps)
+        self.assertEqual(dict(got), self.LIVE_STEPS)
+        how = collections.Counter()
+        for where, step, gb, xb, reqs in self.live_refused:
+            try:
+                Doc.of(gb, xb).apply(reqs)
+                how["applied"] += 1
+            except Refused:
+                how["refused"] += 1
+            except Unknown:
+                how["not modelled"] += 1
+        self.assertEqual(dict(how), self.LIVE_REFUSED)
 
     def test_parse_is_google_s_import(self):
         """`Doc.parse`, which the fuzz of tests/test_writer.py makes a Doc of a generated file with, held to Google's
@@ -1268,17 +1428,58 @@ class Proof(unittest.TestCase):
 
     def test_a_code_block_s_language_as_google_names_it(self):
         """md2gdoc.CODE_LANGUAGE, by which a code block's language changed in the file is written or is no change
-        (`held`), is the record's: `python` and `py` both "```py", `c++` and `cpp` both "```c", `text`, `ruby` and a
-        language no one has none."""
+        (`held`), is the record's and the live run's: `python` and `py` both "```py", `c++` and `cpp` both "```c",
+        `text`, `ruby` and a language no one has none; of the live run's forty (D4, both runs), `dart` "```dart",
+        `protobuf` "```proto" and the other 38 none."""
         import md2gdoc
         self.assertEqual(md2gdoc.CODE_LANGUAGE, code_languages())
+        d4 = live_items()["D4"]["measurements"]
+        self.assertEqual(len(d4), 1)
+        infos = [u.get("info") for u in md2gdoc.units(text_of(next(iter(d4.values()))["input"]))[0]
+                 if u["kind"][0] == "code"]
+        self.assertEqual(len(infos), 40)
+        self.assertEqual({i: md2gdoc.CODE_LANGUAGE[i] for i in infos if md2gdoc.CODE_LANGUAGE[i]},
+                         {"dart": "dart", "protobuf": "proto"})
+
+    def test_the_characters_google_keeps(self):
+        """md2gdoc.KEPT_CHARACTERS, the control, format and private characters a request may write, against the
+        live run's D2: each of its fourteen kept by Google's import and by insertText, in both runs, is kept; each
+        dropped by either is not (U+E000, U+0001, U+0008, U+001B). U+FFFC is kept by Google, but `unwritable`
+        refuses it all the same, since the reading takes it for an image."""
+        import md2gdoc
+        kept, dropped = set(), set()
+        for m in live_items()["D2"]["measurements"].values():
+            for run in m["runs"]:
+                last = ([run["before"]] + [s["after"] for s in run["steps"] if "after" in s])[-1]
+                text = "".join(e.get("textRun", {}).get("content", "") for el in
+                               last["documents.get"]["body"]["content"] for e in
+                               el.get("paragraph", {}).get("elements", []))
+                for n in range(1, 15):
+                    found = re.search(rf"Q{n:02d} a(.*?)b\n", text)
+                    self.assertIsNotNone(found, n)
+                    (kept if found.group(1) else dropped).add((n, found.group(1)))
+        chars = {n: c for n, c in kept}
+        self.assertEqual(sorted(n for n, _ in dropped), [10, 12, 13, 14])
+        self.assertFalse({n for n, _ in kept} & {n for n, _ in dropped})
+        import unicodedata
+        for n, c in chars.items():
+            for ch in c:
+                if unicodedata.category(ch) in ("Cc", "Cf", "Co", "Cn") or ch == OBJ:
+                    self.assertIn(ch, md2gdoc.KEPT_CHARACTERS, f"Q{n:02d} U+{ord(ch):04X}")
+        self.assertEqual(len(chars), 10)
+        for ch in "\x01\x08\x1b":
+            self.assertNotIn(ch, md2gdoc.KEPT_CHARACTERS)
+        with self.assertRaises(md2gdoc.Whole):
+            md2gdoc.unwritable("a￼b")
+        md2gdoc.unwritable("a­b⁡‪")
 
     def test_the_writer_s_shapes_are_those_the_record_proves(self):
         """The general rule of the writer (PD-005, R6, and its breaker's review): every request shape the writer may
         send (md2gdoc.SHAPES, which `unproven` holds every batch to) has at least one recorded case the model gives
-        as Google did and none it gives otherwise. With MD2GDOC_WRITER_TABLE set, the table of shapes."""
+        as Google did and none it gives otherwise; the live run's steps (`live()`) count as recorded ones, each of
+        its runs (PT-066 step 3, stage 3a). With MD2GDOC_WRITER_TABLE set, the table of shapes."""
         import md2gdoc
-        same, wrong, other, refused = record_shapes(self.steps, self.refused)
+        same, wrong, other, refused = record_shapes(self.steps + self.live_steps, self.refused + self.live_refused)
         self.assertEqual(md2gdoc.SHAPES, proven_shapes(same, wrong), "python3 tests/test_docmodel.py shapes")
         for shape in md2gdoc.SHAPES:
             self.assertGreater(same[shape], 0)
@@ -1286,6 +1487,7 @@ class Proof(unittest.TestCase):
         self.assertEqual(sorted(wrong), [
             ("createParagraphBullets", "BULLET_CHECKBOX", "para", "text", "box", "box", ""),
             ("deleteParagraphBullets", "", "box", "text", "box", "box", ""),
+            ("insertText", "\n\nw+ astral,control,format,symbol", "para", "end", "plain", "edge", ""),  # live D2
             ("updateTextStyle", "link on", "para", "part", "plain", "link", "link")])
         if os.environ.get("MD2GDOC_WRITER_TABLE"):
             print("\nshape | same | wrong | not modelled | refused alone by Google")
@@ -1299,17 +1501,21 @@ class Proof(unittest.TestCase):
         (U+000B) alone: a tab, a non-breaking space, two spaces, a letter or digit beyond ASCII, a combining mark, a
         format or control character, a character beyond U+FFFF, and any other punctuation or symbol (a comma, an
         apostrophe) are in no recorded insert, so no shape of SHAPES holds them and the writer sends none
-        (b2-live.txt, D1)."""
+        (b2-live.txt, D1). The live run's D1 (c) and (d) put each class in a paragraph, at a paragraph's and an item's
+        end, as a new paragraph and as a new item, and its D1 (b) a tab, a non-breaking space and two spaces at a
+        paragraph's end, and the model gave each as Google did: SHAPES now holds those classes in those places, and
+        INSERT_PUNCTUATION the marks they held. A control character is in none."""
         import md2gdoc
-        self.assertEqual(md2gdoc.INSERT_PUNCTUATION, insert_punctuation(self.steps))
+        self.assertEqual(md2gdoc.INSERT_PUNCTUATION, insert_punctuation(self.steps, self.live_steps))
+        self.assertEqual(insert_punctuation(self.steps), frozenset("#*+-.=>[]_`"))
         named = {c for k in md2gdoc.SHAPES if k[0] == "insertText" and " " in k[1] for c in k[1].split(" ", 1)[1]
                  .split(",")}
-        self.assertEqual(named, {"line break"})
+        self.assertEqual(named, self.NAMED)
         self.assertEqual([md2gdoc._insert_text(t) for t in ("Alpha beta.", "a\tb", "a\u00a0b", "a  b", "caf\u00e9",
                                                             "e\u0301", "\U0001F600", "a\u200db", "x\x01", "a, b",
-                                                            "\n\na\u2003b")],
+                                                            "a \u00b1 b", "\n\na\u2003b")],
                          ["w", "w tab", "w nbsp", "w spaces", "w letter", "w mark", "w astral", "w format",
-                          "w control", "w punctuation", "\n\nw space"])
+                          "w control", "w", "w symbol", "\n\nw space"])
 
     def test_a_surrogate_pair_is_never_cut(self):
         """Google's reference of DeleteContentRangeRequest: "Deleting one code unit of a surrogate pair" is a 400.
@@ -1367,9 +1573,37 @@ class Proof(unittest.TestCase):
             self.assertGreater(same[kind], 0, kind)
 
 
+class KnownGapQuoteBesideList(unittest.TestCase):
+    """Google's import of a quote beside a list gives the empty paragraph between them the quote's indent, and its
+    export writes that paragraph as a quote's line, `> ` after the quote (its last line hard-broken) or `>   ` before
+    it: the live run's M4, three of the fuzz's generated files, both runs. The model's import gives the same
+    paragraphs, styles and lists (`shape`, which holds no indent but a quote's), and its export no such line, so the
+    fuzz's Docs of such files export otherwise than Google's; live, the writer's closing check passed on each, the
+    reading the same. Not one rule of the export the record shows, so the model stays as it is; pinned so that a
+    change shows."""
+
+    def test_a_quote_beside_a_list(self):
+        differ = []
+        for name, m in live_items()["M4"]["measurements"].items():
+            for run in m["runs"]:
+                google = text_of(run["before"]["export"])
+                d = Doc.parse(text_of(m["input"]), exact=False)
+                self.assertEqual(shape(d.get()), shape(run["before"]["documents.get"]), name)
+                if d.export() != google:
+                    differ.append(name)
+                    self.assertRegex(google, r"(?m)^>\s*$")
+                    self.assertTrue(reads_as(d.export(), google), name)
+                    self.assertTrue(all(s.get("closing_check") in ("passed", "not run: no requests sent")
+                                        for s in run["steps"] if s["kind"] == "sync"), name)
+        self.assertEqual(sorted(set(differ)), ["M4 a unit deleted, file 1", "M4 an item nested, file 1",
+                                               "M4 words in a paragraph, heading, item or cell, file 1"])
+        self.assertEqual(len(differ), 6)
+
+
 if __name__ == "__main__":
-    if sys.argv[1:] == ["shapes"]:
+    if sys.argv[1:] == ["shapes"]:  # from the record and the live run (tests/roundtrip/live) together
         _, _steps, _refused = recorded()
-        print(shapes_literal(proven_shapes(*record_shapes(_steps, _refused)[:2])))
+        _, _live, _live_refused = live_shared()
+        print(shapes_literal(proven_shapes(*record_shapes(_steps + _live, _refused + _live_refused)[:2])))
     else:
         unittest.main()

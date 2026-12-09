@@ -1,0 +1,532 @@
+{
+ "format":1,
+ "item":"M2",
+ "stage":3,
+ "title":"a word changed where the model's export differs from Google's",
+ "asked":"A word changed in BQ-002, BQ-004, BQ-005, CB-372, CB-351 and in LI-003 after its D35 (the bullet taken off the first item), by the requests the writer sends for a word.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "M2 BQ-002 a word changed":{
+   "case":"BQ-002",
+   "input":{
+    "text":"Para before the block.\n\n> Alpha quote one\n>\n> > Beta inner quote\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "input_from":"cases.py, BQ-002",
+   "planned":[{"step":"word","what":"$351ab1","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:27:32Z","route":"files.create","before":"$3bba0f","steps":"$1d8046"},
+    {"run":"B","_at":"2026-12-09T17:27:43Z","route":"files.create","before":"$3bba0f","steps":"$1d8046"}
+   ],
+   "agree":true,
+   "differences":[],
+   "file_after":{
+    "text":"Para before the block.\n\n> Alpha quote one\n>\n> > Beta inside quote\n\nPara after the block.\n",
+    "odd":[]
+   }
+  },
+  "M2 BQ-004 a word changed":{
+   "case":"BQ-004",
+   "input":{
+    "text":"Para before the block.\n\n> Alpha quote one\n>\n> - Beta item two\n> - Gamma item three\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "input_from":"cases.py, BQ-004",
+   "planned":[{"step":"word","what":"$56ce81","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:28:00Z","route":"files.create","before":"$c8e4e5","steps":"$5f3c4b"},
+    {"run":"B","_at":"2026-12-09T17:28:11Z","route":"files.create","before":"$c8e4e5","steps":"$5f3c4b"}
+   ],
+   "agree":true,
+   "differences":[],
+   "file_after":{
+    "text":"Para before the block.\n\n> Alpha quote one\n>\n> - Beta item deux\n> - Gamma item three\n\nPara after the block.\n",
+    "odd":[]
+   }
+  },
+  "M2 BQ-005 a word changed":{
+   "case":"BQ-005",
+   "input":{
+    "text":"Para before the block.\n\n> Alpha quote one\n>\n> Beta paragraph two\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "input_from":"cases.py, BQ-005",
+   "planned":[{"step":"word","what":"$54fe9b","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:28:22Z","route":"files.create","before":"$30dd15","steps":"$2df518"},
+    {"run":"B","_at":"2026-12-09T17:28:34Z","route":"files.create","before":"$30dd15","steps":"$2df518"}
+   ],
+   "agree":true,
+   "differences":[],
+   "file_after":{
+    "text":"Para before the block.\n\n> Alpha quote one\n>\n> Beta paragraph deux\n\nPara after the block.\n",
+    "odd":[]
+   }
+  },
+  "M2 CB-372 a word changed":{
+   "case":"CB-372",
+   "input":{
+    "text":"> Quote before.\n>\n> > Inner quote.\n> >\n> > ```python\n> > alpha = 1\n> > beta = 2\n> > gamma = 3\n> > ```\n>\n> Quote after.\n",
+    "odd":[]
+   },
+   "input_from":"cases.py, CB-372",
+   "planned":[{"step":"word","what":"$dab012","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:28:45Z","route":"files.create","before":"$d05d37","steps":"$494ae7"},
+    {"run":"B","_at":"2026-12-09T17:28:56Z","route":"files.create","before":"$d05d37","steps":"$494ae7"}
+   ],
+   "agree":true,
+   "differences":[],
+   "file_after":{
+    "text":"> Quote before.\n>\n> > Inner quote.\n> >\n> > ```python\n> > alpha = 1\n> > beta = 5\n> > gamma = 3\n> > ```\n>\n> Quote after.\n",
+    "odd":[]
+   }
+  },
+  "M2 CB-351 a word changed":{
+   "case":"CB-351",
+   "input":{
+    "text":"Para before the block.\n\n```python\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n## A heading\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "input_from":"cases.py, CB-351",
+   "planned":[{"step":"word","what":"$39e3c6","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:29:07Z","route":"files.create","before":"$994042","steps":"$32bde3"},
+    {"run":"B","_at":"2026-12-09T17:29:19Z","route":"files.create","before":"$994042","steps":"$32bde3"}
+   ],
+   "agree":true,
+   "differences":[],
+   "file_after":{
+    "text":"Para before the block.\n\n```python\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n## A headline\n\nPara after the block.\n",
+    "odd":[]
+   }
+  },
+  "M2 LI-003 the bullet taken off the first item, then a word changed in the next":{
+   "case":"LI-003",
+   "input":{
+    "text":"Para before the block.\n\n- Alpha item one\n  - Beta item two\n    - Gamma item three\n- Delta item four\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "input_from":"cases.py, LI-003",
+   "planned":[
+    {"step":"no bullet","what":"$ffe52a","kind":"batch"},
+    {"step":"word","what":"$17140c","kind":"batch"}
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:29:31Z","route":"files.create","before":"$5f3c40","steps":"$b368f7"},
+    {"run":"B","_at":"2026-12-09T17:29:49Z","route":"files.create","before":"$5f3c40","steps":"$b368f7"}
+   ],
+   "agree":true,
+   "differences":[]
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "0211a0":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "080409":{
+   "startIndex":0,
+   "endIndex":2,
+   "paragraph":{
+    "elements":["$e65b6b",{"startIndex":1,"endIndex":2,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":"$a3615c"
+   }
+  },
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "16c851":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spacingMode":"COLLAPSE_LISTS",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "17140c":"`two` of `Beta item two` made `deux` (`deleteContentRange`, `insertText`), one batch",
+  "1d8046":[
+   {
+    "step":"word",
+    "what":"$351ab1",
+    "kind":"batch",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":47,"endIndex":52}}},{"insertText":{"location":{"index":47},"text":"inside"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":{"text":"Para before the block.\n\n> Alpha quote one  \n>   \n> > Beta inside quote\n\nPara after the block.","odd":"$d82e12"},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395","$b6e601","$aff318",{"startIndex":0,"endIndex":18,"paragraph":{"elements":[{"startIndex":0,"endIndex":18,"textRun":{"content":"Beta inside quote\n","textStyle":{}}}],"paragraphStyle":"$600531"}},"$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "281919":"00000000000000000000000000000000000000000000",
+  "2df518":[
+   {
+    "step":"word",
+    "what":"$54fe9b",
+    "kind":"batch",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":57,"endIndex":60}}},{"insertText":{"location":{"index":57},"text":"deux"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":{"text":"Para before the block.\n\n> Alpha quote one  \n>   \n> Beta paragraph deux\n\nPara after the block.","odd":"$d82e12"},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395","$b6e601","$aff318",{"startIndex":0,"endIndex":20,"paragraph":{"elements":[{"startIndex":0,"endIndex":20,"textRun":{"content":"Beta paragraph deux\n","textStyle":{}}}],"paragraphStyle":"$7ba581"}},"$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "2f9b7a":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{
+    "elements":"$e1de82",
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spacingMode":"COLLAPSE_LISTS","indentFirstLine":{"magnitude":90,"unit":"PT"},"indentStart":{"magnitude":108,"unit":"PT"}},
+    "bullet":{"listId":"LIST_1","nestingLevel":2,"textStyle":{}}
+   }
+  },
+  "30dd15":{
+   "export":{
+    "text":"Para before the block.\n\n> Alpha quote one  \n>   \n> Beta paragraph two\n\nPara after the block.",
+    "odd":"$d82e12"
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395","$b6e601","$aff318",{"startIndex":0,"endIndex":19,"paragraph":{"elements":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Beta paragraph two\n","textStyle":{}}}],"paragraphStyle":"$7ba581"}},"$f01395","$0211a0"]}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "3168f9":{"fontFamily":"Roboto Mono","weight":400},
+  "32bde3":[
+   {
+    "step":"word",
+    "what":"$39e3c6",
+    "kind":"batch",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":58,"endIndex":65}}},{"insertText":{"location":{"index":58},"text":"headline"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":{"text":"Para before the block.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n## **A headline**\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395","$7db0b9","$9d27e2","$b1a04a",{"startIndex":0,"endIndex":12,"paragraph":{"elements":["$e65b6b",{"startIndex":1,"endIndex":12,"textRun":{"content":"A headline\n","textStyle":{}}}],"paragraphStyle":"$dd1504"}},"$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "331260":"the requiredRevisionId of the documents.get before",
+  "351ab1":"`inner` of `Beta inner quote` made `inside` by the requests the writer sends for a word (`deleteContentRange`, `insertText`), one batch",
+  "351d1c":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spacingMode":"COLLAPSE_LISTS",
+   "indentFirstLine":{"magnitude":48,"unit":"PT"},
+   "indentStart":{"magnitude":66,"unit":"PT"},
+   "indentEnd":{"magnitude":30,"unit":"PT"}
+  },
+  "39e3c6":"`heading` of `A heading` made `headline` by the requests the writer sends for a word (`deleteContentRange`, `insertText`), one batch",
+  "3bba0f":{
+   "export":{
+    "text":"Para before the block.\n\n> Alpha quote one  \n>   \n> > Beta inner quote\n\nPara after the block.",
+    "odd":"$d82e12"
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395","$b6e601","$aff318",{"startIndex":0,"endIndex":17,"paragraph":{"elements":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Beta inner quote\n","textStyle":{}}}],"paragraphStyle":"$600531"}},"$f01395","$0211a0"]}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "3bbc18":{"listId":"LIST_1","nestingLevel":1,"textStyle":{}},
+  "3fb186":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":16,"textRun":{"content":"Delta item four\n","textStyle":{}}}],
+    "paragraphStyle":"$16c851",
+    "bullet":"$e55afa"
+   }
+  },
+  "42208d":{
+   "foregroundColor":{"color":{"rgbColor":{"red":0.77254903,"green":0.13333334,"blue":0.12156863}}},
+   "fontSize":{"magnitude":9,"unit":"PT"},
+   "weightedFontFamily":"$3168f9"
+  },
+  "456a27":{
+   "bold":false,
+   "italic":false,
+   "underline":false,
+   "strikethrough":false,
+   "smallCaps":false,
+   "backgroundColor":{},
+   "foregroundColor":{"color":{"rgbColor":{}}},
+   "fontSize":{"magnitude":11,"unit":"PT"},
+   "weightedFontFamily":{"fontFamily":"Arial","weight":400},
+   "baselineOffset":"NONE"
+  },
+  "494ae7":[
+   {
+    "step":"word",
+    "what":"$dab012",
+    "kind":"batch",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":48,"endIndex":49}}},{"insertText":{"location":{"index":48},"text":"5"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":{"text":"> Quote before.  \n>   \n> > Inner quote.\n\n```py\nalpha = 1\nbeta = 5\ngamma = 3\n```\n\n> Quote after.","odd":"$a0da86"},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$de7de3","$aff318","$7d3872","$f01395","$7db0b9",{"startIndex":0,"endIndex":9,"paragraph":{"elements":["$9b0ac4",{"startIndex":7,"endIndex":9,"textRun":{"content":"5\n","textStyle":"$42208d"}}],"paragraphStyle":"$4dad61"}},"$b1a04a","$080409","$780f5e"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "4dad61":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spaceAbove":{"unit":"PT"},
+   "spaceBelow":{"unit":"PT"}
+  },
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "503e13":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spacingMode":"COLLAPSE_LISTS",
+   "indentFirstLine":{"magnitude":54,"unit":"PT"},
+   "indentStart":{"magnitude":72,"unit":"PT"}
+  },
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "54fe9b":"`two` of `Beta paragraph two` made `deux` by the requests the writer sends for a word (`deleteContentRange`, `insertText`), one batch",
+  "56ce81":"`two` of `Beta item two` made `deux` by the requests the writer sends for a word (`deleteContentRange`, `insertText`), one batch",
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5b9e6a":{"is_the_one_read_before_the_step":false,"is_the_one_in_the_reply":true},
+  "5f3c40":{
+   "export":{
+    "text":"Para before the block.\n\n- Alpha item one  \n  - Beta item two  \n    - Gamma item three  \n- Delta item four\n\nPara after the block.",
+    "odd":["trailing spaces on lines (count): 3 (2), 4 (2), 5 (2)","no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":15,"paragraph":{"elements":"$d45a18","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$69ec82","$2f9b7a","$3fb186","$f01395","$0211a0"]},
+    "lists":"$b02cdd"
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "5f3c4b":[
+   {
+    "step":"word",
+    "what":"$56ce81",
+    "kind":"batch",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":52,"endIndex":55}}},{"insertText":{"location":{"index":52},"text":"deux"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":{"text":"Para before the block.\n\n> Alpha quote one  \n> \n\n> - Beta item deux  \n> - Gamma item three\n\nPara after the block.","odd":"$9784d7"},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395","$b6e601","$aff318",{"startIndex":0,"endIndex":15,"paragraph":{"elements":"$6503f8","paragraphStyle":"$351d1c","bullet":"$e55afa"}},"$962528","$f01395","$0211a0"]},"lists":"$b02cdd"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "600531":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "indentFirstLine":{"magnitude":60,"unit":"PT"},
+   "indentStart":{"magnitude":60,"unit":"PT"},
+   "indentEnd":{"magnitude":60,"unit":"PT"}
+  },
+  "6503f8":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Beta item deux\n","textStyle":{}}}],
+  "69ec82":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{"elements":"$d4e1ae","paragraphStyle":"$503e13","bullet":"$3bbc18"}
+  },
+  "73a9d8":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "780f5e":{
+   "startIndex":0,
+   "endIndex":13,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":13,"textRun":{"content":"Quote after.\n","textStyle":{}}}],
+    "paragraphStyle":"$7ba581"
+   }
+  },
+  "78e7b1":{"foregroundColor":"$daccfa","fontSize":{"magnitude":9,"unit":"PT"},"weightedFontFamily":"$3168f9"},
+  "7ba581":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "indentFirstLine":{"magnitude":30,"unit":"PT"},
+   "indentStart":{"magnitude":30,"unit":"PT"},
+   "indentEnd":{"magnitude":30,"unit":"PT"}
+  },
+  "7d3872":{
+   "startIndex":0,
+   "endIndex":13,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":13,"textRun":{"content":"Inner quote.\n","textStyle":{}}}],
+    "paragraphStyle":"$600531"
+   }
+  },
+  "7db0b9":{
+   "startIndex":0,
+   "endIndex":11,
+   "paragraph":{
+    "elements":["$e65b6b",{"startIndex":1,"endIndex":9,"textRun":{"content":"alpha = ","textStyle":"$78e7b1"}},{"startIndex":9,"endIndex":11,"textRun":{"content":"1\n","textStyle":"$42208d"}}],
+    "paragraphStyle":"$4dad61"
+   }
+  },
+  "962528":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$e1de82","paragraphStyle":"$351d1c","bullet":"$e55afa"}
+  },
+  "9784d7":["trailing spaces on lines (count): 3 (2), 4 (1), 6 (2)","no newline at the end"],
+  "994042":{
+   "export":{
+    "text":"Para before the block.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n## **A heading**\n\nPara after the block.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395","$7db0b9","$9d27e2","$b1a04a",{"startIndex":0,"endIndex":11,"paragraph":{"elements":["$e65b6b",{"startIndex":1,"endIndex":11,"textRun":{"content":"A heading\n","textStyle":{}}}],"paragraphStyle":"$dd1504"}},"$0211a0"]}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "9b0ac4":{"startIndex":0,"endIndex":7,"textRun":{"content":"beta = ","textStyle":"$78e7b1"}},
+  "9d27e2":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{
+    "elements":["$9b0ac4",{"startIndex":7,"endIndex":9,"textRun":{"content":"2\n","textStyle":"$42208d"}}],
+    "paragraphStyle":"$4dad61"
+   }
+  },
+  "a07e8b":["trailing spaces on lines (count): 5 (2), 6 (2)","no newline at the end"],
+  "a0da86":["trailing spaces on lines (count): 1 (2), 2 (3)","no newline at the end"],
+  "a3615c":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spaceAbove":{"unit":"PT"},
+   "spaceBelow":{"unit":"PT"},
+   "indentFirstLine":{"unit":"PT"},
+   "indentStart":{"unit":"PT"}
+  },
+  "aff318":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":"$c84773",
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"magnitude":30,"unit":"PT"},"indentStart":{"magnitude":30,"unit":"PT"}}
+   }
+  },
+  "b02cdd":{
+   "LIST_1":{
+    "listProperties":{"nestingLevels":[{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%0","indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%1","indentFirstLine":{"magnitude":54,"unit":"PT"},"indentStart":{"magnitude":72,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%2","indentFirstLine":{"magnitude":90,"unit":"PT"},"indentStart":{"magnitude":108,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%3","indentFirstLine":{"magnitude":126,"unit":"PT"},"indentStart":{"magnitude":144,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%4","indentFirstLine":{"magnitude":162,"unit":"PT"},"indentStart":{"magnitude":180,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%5","indentFirstLine":{"magnitude":198,"unit":"PT"},"indentStart":{"magnitude":216,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%6","indentFirstLine":{"magnitude":234,"unit":"PT"},"indentStart":{"magnitude":252,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%7","indentFirstLine":{"magnitude":270,"unit":"PT"},"indentStart":{"magnitude":288,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%8","indentFirstLine":{"magnitude":306,"unit":"PT"},"indentStart":{"magnitude":324,"unit":"PT"},"textStyle":"$456a27","startNumber":1}]}
+   }
+  },
+  "b1a04a":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":8,"textRun":{"content":"gamma = ","textStyle":"$78e7b1"}},{"startIndex":8,"endIndex":10,"textRun":{"content":"3\n","textStyle":"$42208d"}}],
+    "paragraphStyle":"$4dad61"
+   }
+  },
+  "b368f7":[
+   {
+    "step":"no bullet",
+    "what":"$ffe52a",
+    "kind":"batch",
+    "requests":[{"deleteParagraphBullets":{"range":{"startIndex":25,"endIndex":39}}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":{"replies":[{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{}],"commentUpdateState":"NO_UPDATES_REQUESTED"},
+    "after":{"export":{"text":"Para before the block.\n\nAlpha item one\n\n- Beta item two  \n  - Gamma item three  \n- Delta item four\n\nPara after the block.","odd":"$a07e8b"},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $e5f5e4 $69ec82 $2f9b7a $3fb186 $f01395 $0211a0]"},"lists":"$b02cdd"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {
+    "step":"word",
+    "what":"$17140c",
+    "kind":"batch",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":50,"endIndex":53}}},{"insertText":{"location":{"index":50},"text":"deux"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":{"text":"Para before the block.\n\nAlpha item one\n\n- Beta item deux  \n  - Gamma item three  \n- Delta item four\n\nPara after the block.","odd":"$a07e8b"},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395","$e5f5e4",{"startIndex":0,"endIndex":15,"paragraph":{"elements":"$6503f8","paragraphStyle":"$503e13","bullet":"$3bbc18"}},"$2f9b7a","$3fb186","$f01395","$0211a0"]},"lists":"$b02cdd"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "b6e601":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":16,"textRun":{"content":"Alpha quote one\n","textStyle":{}}}],
+    "paragraphStyle":"$7ba581"
+   }
+  },
+  "c84773":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+  "c8e4e5":{
+   "export":{
+    "text":"Para before the block.\n\n> Alpha quote one  \n> \n\n> - Beta item two  \n> - Gamma item three\n\nPara after the block.",
+    "odd":"$9784d7"
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395","$b6e601","$aff318",{"startIndex":0,"endIndex":14,"paragraph":{"elements":"$d4e1ae","paragraphStyle":"$351d1c","bullet":"$e55afa"}},"$962528","$f01395","$0211a0"]},
+    "lists":"$b02cdd"
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "d05d37":{
+   "export":{
+    "text":"> Quote before.  \n>   \n> > Inner quote.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n> Quote after.",
+    "odd":"$a0da86"
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $de7de3 $aff318 $7d3872 $f01395 $7db0b9 $9d27e2 $b1a04a $080409 $780f5e]"}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "d0869d":{
+   "replies":[{},{}],
+   "writeControl":"$4dc1b2",
+   "documentId":"$281919",
+   "suggestionResponses":[{},{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "d45a18":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Alpha item one\n","textStyle":{}}}],
+  "d4e1ae":[{"startIndex":0,"endIndex":14,"textRun":{"content":"Beta item two\n","textStyle":{}}}],
+  "d82e12":["trailing spaces on lines (count): 3 (2), 4 (3)","no newline at the end"],
+  "dab012":"`2` of `beta = 2` made `5` by the requests the writer sends for a word (`deleteContentRange`, `insertText`), one batch",
+  "daccfa":{"color":{"rgbColor":{"red":0.21568628,"green":0.2784314,"blue":0.30980393}}},
+  "dd1504":{"headingId":"HEADING_1","namedStyleType":"HEADING_2","direction":"LEFT_TO_RIGHT"},
+  "de7de3":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":14,"textRun":{"content":"Quote before.\n","textStyle":{}}}],
+    "paragraphStyle":"$7ba581"
+   }
+  },
+  "e1de82":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Gamma item three\n","textStyle":{}}}],
+  "e55afa":{"listId":"LIST_1","textStyle":{}},
+  "e5f5e4":{"startIndex":0,"endIndex":15,"paragraph":{"elements":"$d45a18","paragraphStyle":"$09c686"}},
+  "e65b6b":{
+   "startIndex":0,
+   "endIndex":1,
+   "textRun":{"content":"\ue907","textStyle":{"foregroundColor":"$daccfa"}}
+  },
+  "f01395":{"startIndex":0,"endIndex":1,"paragraph":{"elements":"$c84773","paragraphStyle":"$a3615c"}},
+  "ffe52a":"`deleteParagraphBullets` over `Alpha item one`, as the record's LI-003 D35"
+ }
+}

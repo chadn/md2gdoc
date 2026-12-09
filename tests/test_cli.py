@@ -29,6 +29,20 @@ from md2gdoc import (  # noqa: E402
 import md2gdoc  # noqa: E402
 
 md2gdoc.READ_GAP = 0  # no wait between the two exports of a settled read (PD-005, R1)
+
+
+# Release A's paths, which every state of rules 1 takes until its take-over (PD-005, R9). This module holds them with
+# md2gdoc.TAKE_OVER off for its run, so `init` makes a state of rules 1, as every md2gdoc before release B made one,
+# and no command takes it over; tests/test_release_b.py `SwitchedOn` holds every command with the switch on.
+RELEASE_A = patch.object(md2gdoc, "TAKE_OVER", False)
+
+
+def setUpModule():
+    RELEASE_A.start()
+
+
+def tearDownModule():
+    RELEASE_A.stop()
 FIXTURES = ROOT / "tests" / "fixtures"
 
 

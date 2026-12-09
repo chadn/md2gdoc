@@ -18,9 +18,11 @@ it created; nothing else in your Drive is visible to it. Uses 2 APIs
    Name it `md2gdoc`, or anything.
 2. Enable two APIs: [enable Drive API](https://console.cloud.google.com/flows/enableapi?apiid=drive.googleapis.com)
    and [enable Docs API](https://console.cloud.google.com/flows/enableapi?apiid=docs.googleapis.com). Drive reads
-   and writes whole Docs; the Docs API edits part of one and carries the comments over a replace (PT-009); without
-   it the script replaces the whole Doc on every push, as before PT-009, and says so, and no command can see a
-   pending suggestion, so a pull reads it as text and a push replaces the Doc over it (PT-028, PT-029).
+   and writes whole Docs; the Docs API edits part of one and carries the comments over a replace (PT-009). Without
+   it, `init` makes a file of rules 1, not of rules 2 ([README](../README.md)), and says so; a file of rules 1 is
+   not taken over to rules 2 and its every push replaces the whole Doc, as before PT-009, and says so; a push of a
+   change to a file of rules 2, made while the API was on, is exit 1 naming the API; and no command can see a pending
+   suggestion, so a pull reads it as text and a push replaces the Doc over it (PT-028, PT-029).
 3. Configure consent: [Google Auth platform > Branding](https://console.cloud.google.com/auth/branding). If it says
    the platform is not configured yet, click **Get started**:
    - App name `md2gdoc`, your email as support email, **Next**.
@@ -62,7 +64,7 @@ the markdown is the only file the script writes into one.
 
 | Choice | Why | Alternative |
 |---|---|---|
-| Drive API and Docs API | Drive reads and writes whole Docs (`files.export`, `files.update`), creates and finds them; Docs edits part of a Doc, see [Docs API](#docs-api) | Drive alone works: every push then replaces the whole Doc and orphans its comments |
+| Drive API and Docs API | Drive reads and writes whole Docs (`files.export`, `files.update`), creates and finds them; Docs edits part of a Doc, see [Docs API](#docs-api) | Drive alone works: `init` then makes a file of rules 1, synced as release 0.1.0 did, every push a whole replace that orphans the Doc's comments; the first sync after the Docs API is enabled takes it over to rules 2 |
 | `drive.file` | Narrowest scope that can write; non-sensitive, so no Google verification | `drive`, see [Other setups](#other-setups) |
 | OAuth Desktop app client | Script runs on your machine, one browser login, then unattended | Service-account setup |
 | External + In production | Testing status expires the token after 7 days; `drive.file` needs no verification to publish | Internal for Workspace accounts; [Testing status](#testing-status) |

@@ -1,0 +1,375 @@
+{
+ "format":1,
+ "item":"W7",
+ "stage":3,
+ "title":"a hand edit beside md2gdoc's batch",
+ "asked":"A hand edit, the recorder's own API edit standing for the person, between md2gdoc's settled read and its batch and right after it, md2gdoc's own sync run (requiredRevisionId); the same two with targetRevisionId, by the recorder's own batches.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "W7 a hand edit between md2gdoc's read and its batch":{
+   "case":"PA-001",
+   "input":"$b5760b",
+   "input_from":"cases.py, PA-001",
+   "planned":[{"step":"write","what":"$7feac5","kind":"sync"},"$43ff3f","$52f8b8","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T18:02:33Z","route":"files.create","before":"$e762d7","_id_shape":{"underscore_beside_dash":false,"underscores":1,"dashes":1},"file_before":"$b5760b","state_before":"$0fd51e","steps":"$115429"},
+    {"run":"B","_at":"2026-12-09T18:03:27Z","route":"files.create","before":"$e762d7","_id_shape":"$269219","file_before":"$b5760b","state_before":"$0fd51e","steps":"$115429"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"R1's retry rule: the batch refused, the sync begun again, both changes in the file and the Doc",
+   "offline":null
+  },
+  "W7 a hand edit right after md2gdoc's batch":{
+   "case":"PA-001",
+   "input":"$b5760b",
+   "input_from":"cases.py, PA-001",
+   "planned":[{"step":"write","what":"$7e424e","kind":"sync"},"$43ff3f","$52f8b8","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T18:04:38Z","route":"files.create","before":"$e762d7","_id_shape":"$269219","file_before":"$b5760b","state_before":"$0fd51e","steps":"$f64d3e"},
+    {"run":"B","_at":"2026-12-09T18:05:24Z","route":"files.create","before":"$e762d7","_id_shape":{"underscore_beside_dash":false,"underscores":1,"dashes":0},"file_before":"$b5760b","state_before":"$0fd51e","steps":"$f64d3e"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"the state kept as written; the next sync merges the hand edit by R7",
+   "offline":null
+  },
+  "W7 targetRevisionId, the other edit sent between the read and the batch":{
+   "case":"PA-001",
+   "input":"$b5760b",
+   "input_from":"cases.py, PA-001",
+   "planned":[{"step":"stale","what":"$99a801","kind":"target stale"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T18:06:17Z","route":"files.create","before":"$e762d7","steps":"$5e5367"},
+    {"run":"B","_at":"2026-12-09T18:06:30Z","route":"files.create","before":"$e762d7","steps":"$5e5367"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W7 targetRevisionId, the other edit sent right after the batch":{
+   "case":"PA-001",
+   "input":"$b5760b",
+   "input_from":"cases.py, PA-001",
+   "planned":[{"step":"overtaken","what":"$7d438b","kind":"target overtaken"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T18:06:43Z","route":"files.create","before":"$e762d7","steps":"$de640f"},
+    {"run":"B","_at":"2026-12-09T18:06:56Z","route":"files.create","before":"$e762d7","steps":"$de640f"}
+   ],
+   "agree":true,
+   "differences":[]
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "0182b9":{"$meta":"$51ab57","body":{"$content":"[$11661e $bfb290 $f01395 $c154d7 $f01395 $0211a0]"}},
+  "0211a0":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "0fd51e":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$bd0126",
+   "local":"$b5760b",
+   "rules":2,
+   "footer":false
+  },
+  "115429":[
+   {
+    "step":"write",
+    "what":"$7feac5",
+    "kind":"sync",
+    "file_before":"$8ffb0d",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"$488ded","stderr":{"text":"","odd":[]},"sent":[{"call":"the recorder's own edit, between md2gdoc's settled read and its batch","args":"$885448","reply":"$d0869d"},{"call":"batch_update","args":"$e8e336","error":{"status":400,"message":"The required revision ID 'REVISION_ID' does not match the latest revision.","text":"<HttpError 400 when requesting https://docs.googleapis.com/v1/documents/00000000000000000000000000000000000000000000:batchUpdate?alt=json returned \"The required revision ID 'REVISION_ID' does not match the latest revision.\". Details: \"The required revision ID 'REVISION_ID' does not match the latest revision.\">"}},"$91afe8"],"_reads":["export","get_doc","export","version","export","get_doc","export","version","export","get_doc","export","version"]},
+    "way":"requests",
+    "closing_check":"not run: Google refused the batch",
+    "after":"$4a425a",
+    "file_after":"$4de40d",
+    "state_after":"$53e6a5",
+    "reads_as_file":true
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"in sync: neither case.md nor the Doc changed since the last sync\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[],"_reads":"$615e35"},
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$4a425a",
+    "file_after":"$4de40d",
+    "state_after":"$53e6a5",
+    "reads_as_file":true,
+    "quiet":true
+   },
+   "$d5202a",
+   "$4a8531"
+  ],
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "166249":{
+   "text":"Para Handed the block.\n\nAlpha line uno beta line two\n\nPara after the Edited.",
+   "odd":["no newline at the end"]
+  },
+  "1dbb33":{"step":"carry","what":"$459062","kind":"sync"},
+  "1e192a":[
+   {"deleteContentRange":{"range":{"startIndex":36,"endIndex":39}}},
+   {"insertText":{"location":{"index":36},"text":"uno"}}
+  ],
+  "269219":{"underscore_beside_dash":false,"underscores":0,"dashes":1},
+  "281919":"00000000000000000000000000000000000000000000",
+  "310634":[
+   {"deleteContentRange":{"range":{"startIndex":6,"endIndex":12}}},
+   {"insertText":{"location":{"index":6},"text":"Handed"}}
+  ],
+  "3bfa08":{
+   "text":"Para Handed the block.\n\nAlpha line uno\nbeta line two\n\nPara after the Edited.\n",
+   "odd":[]
+  },
+  "41485f":{
+   "export":"$7a308c",
+   "documents.get":"$0182b9",
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "43ff3f":{"step":"second sync","what":"$de2609","kind":"sync"},
+  "459062":"`md2gdoc sync`: it must carry the Doc's edit, `Edited`, into the file",
+  "4737c4":{"requests":"$310634","write_control":"none","_tries":{"n":1,"failed":[]},"reply":"$d0869d"},
+  "488ded":{
+   "text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 2 requests\n",
+   "odd":[]
+  },
+  "49fbbc":{"reads":3,"differing":0,"tried_again":0,"check":"three equal reads"},
+  "4a425a":{
+   "export":"$7a308c",
+   "documents.get":"$0182b9",
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "4a8531":{
+   "step":"carry",
+   "what":"$459062",
+   "kind":"sync",
+   "command":{
+    "argv":["sync","case.md"],
+    "exit":0,
+    "stdout":"$ff2c51",
+    "stderr":{"text":"","odd":[]},
+    "sent":[],
+    "_reads":"$615e35"
+   },
+   "way":"nothing written",
+   "closing_check":"not run: no requests sent",
+   "after":{
+    "export":"$166249",
+    "documents.get":"$7d4160",
+    "_settle":"$49fbbc",
+    "_reads_that_were_not_the_settled_one":0,
+    "_rounds":1
+   },
+   "file_after":"$3bfa08",
+   "state_after":{
+    "doc_id":"$281919",
+    "link":"$6f01d0",
+    "version":"VERSION",
+    "snapshot":"$166249",
+    "local":"$3bfa08",
+    "rules":2,
+    "footer":false
+   },
+   "reads_as_file":true,
+   "carried":true
+  },
+  "4de40d":{
+   "text":"Para Handed the block.\n\nAlpha line uno\nbeta line two\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "52f8b8":{"step":"Doc edit","what":"$737506","kind":"doc edit"},
+  "53e6a5":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$7a308c",
+   "local":"$4de40d",
+   "rules":2,
+   "footer":false
+  },
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5e5367":[
+   {
+    "step":"stale",
+    "what":"$99a801",
+    "kind":"target stale",
+    "between":"$4737c4",
+    "requests":"$1e192a",
+    "write_control":"$71c087",
+    "reply":"$d0869d",
+    "_tries":{"n":1,"failed":[]},
+    "after":"$41485f"
+   }
+  ],
+  "615e35":["export","get_doc","export","version"],
+  "6f01d0":"https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk",
+  "71c087":"the targetRevisionId of the documents.get before",
+  "737506":"a word changed in the Doc by the API, `block` of `Para after the block.` made `Edited`, one batch (deleteContentRange, insertText)",
+  "7a308c":{
+   "text":"Para Handed the block.\n\nAlpha line uno beta line two\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "7d4160":{
+   "$meta":"$51ab57",
+   "body":{
+    "$content":["$11661e","$bfb290","$f01395","$c154d7","$f01395",{"startIndex":0,"endIndex":23,"paragraph":{"elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para after the Edited.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}}]
+   }
+  },
+  "7d438b":"`one` of `Alpha line one` made `uno` with `targetRevisionId` the revision read before; right after it, the other edit with no write control: `before` of `Para before the block.` made `Handed`",
+  "7e424e":"`Alpha line one` made `Alpha line uno` in the file, then `md2gdoc sync`; right after its batch the recorder's own API edit stands for a person: `before` of `Para before the block.` made `Handed`",
+  "7feac5":"`Alpha line one` made `Alpha line uno` in the file, then `md2gdoc sync`; between its settled read and its batch the recorder's own API edit stands for a person: `before` of `Para before the block.` made `Handed`",
+  "885448":{"requests":"$310634"},
+  "8ffb0d":{
+   "text":"Para before the block.\n\nAlpha line uno\nbeta line two\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "91afe8":{"call":"batch_update","args":"$e8e336","reply":"$d0869d"},
+  "99a801":"`one` of `Alpha line one` made `uno` (`deleteContentRange`, `insertText`) with `targetRevisionId` the revision read before; between the read and it, the other edit with no write control: `before` of `Para before the block.` made `Handed`",
+  "b5760b":{
+   "text":"Para before the block.\n\nAlpha line one\nbeta line two\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "bd0126":{
+   "text":"Para before the block.\n\nAlpha line one beta line two\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "bfb290":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para Handed the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "c154d7":{
+   "startIndex":0,
+   "endIndex":29,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":29,"textRun":{"content":"Alpha line uno beta line two\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "d0869d":{
+   "replies":[{},{}],
+   "writeControl":{"requiredRevisionId":"REVISION_ID"},
+   "documentId":"$281919",
+   "suggestionResponses":[{},{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "d5202a":{
+   "step":"Doc edit",
+   "what":"$737506",
+   "kind":"doc edit",
+   "requests":[
+    {"deleteContentRange":{"range":{"startIndex":70,"endIndex":75}}},
+    {"insertText":{"location":{"index":70},"text":"Edited"}}
+   ],
+   "write_control":"the requiredRevisionId of the documents.get before",
+   "_tries":{"n":1,"failed":[]},
+   "reply":"$d0869d",
+   "after":{
+    "export":"$166249",
+    "documents.get":"$7d4160",
+    "_settle":"$59f175",
+    "_reads_that_were_not_the_settled_one":0,
+    "_rounds":1
+   }
+  },
+  "de2609":"`md2gdoc sync` again at once: it must say in sync and send nothing",
+  "de640f":[
+   {
+    "step":"overtaken",
+    "what":"$7d438b",
+    "kind":"target overtaken",
+    "requests":"$1e192a",
+    "write_control":"$71c087",
+    "reply":"$d0869d",
+    "_tries":{"n":1,"failed":[]},
+    "right_after":"$4737c4",
+    "after":"$41485f"
+   }
+  ],
+  "e762d7":{
+   "export":"$bd0126",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e",{"startIndex":0,"endIndex":23,"paragraph":{"elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":29,"paragraph":{"elements":[{"startIndex":0,"endIndex":29,"textRun":{"content":"Alpha line one beta line two\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "e8e336":{"requests":"$1e192a","requiredRevisionId":"REVISION_ID"},
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f64d3e":[
+   {
+    "step":"write",
+    "what":"$7e424e",
+    "kind":"sync",
+    "file_before":"$8ffb0d",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"$488ded","stderr":{"text":"the Doc changed again right after this write, by another writer: case.md.gdoc.json keeps the last sync's texts, so the next sync merges that change\n","odd":[]},"sent":["$91afe8",{"call":"the recorder's own edit, right after md2gdoc's batch","args":"$885448","reply":"$d0869d"}],"_reads":["export","get_doc","export","version","export","get_doc","export"]},
+    "way":"requests",
+    "closing_check":"passed",
+    "after":"$4a425a",
+    "file_after":"$8ffb0d",
+    "state_after":"$0fd51e",
+    "reads_as_file":false
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"$ff2c51","stderr":{"text":"","odd":[]},"sent":[],"_reads":["export","get_doc","export","version","version"]},
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$4a425a",
+    "file_after":"$4de40d",
+    "state_after":"$53e6a5",
+    "reads_as_file":true,
+    "quiet":false
+   },
+   "$d5202a",
+   "$4a8531"
+  ],
+  "ff2c51":{
+   "text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk: pulled, nothing to push\n",
+   "odd":[]
+  }
+ }
+}

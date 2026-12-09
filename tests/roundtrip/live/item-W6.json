@@ -1,0 +1,432 @@
+{
+ "format":1,
+ "item":"W6",
+ "stage":3,
+ "title":"the literal form of a code block, rule and quote",
+ "asked":"A new code block, rule and quote by the literal form after one newline behind a plain paragraph, and after two; a literal block holding a blank line and lines opening with a space or a tab; on PA-001 and CB-001; then a word changed inside each, by the requests md2gdoc's plan_b plans.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "W6 a rule by the literal form after one newline, PA-001":{
+   "case":"PA-001",
+   "input":"$b5760b",
+   "input_from":"cases.py, PA-001",
+   "planned":[{"step":"literal","what":"$028ac3","kind":"batch"},"$bea397"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:56:19Z","route":"files.create","before":"$e762d7","steps":"$436a0d"},
+    {"run":"B","_at":"2026-12-09T17:56:31Z","route":"files.create","before":"$e762d7","steps":"$436a0d"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W6 a quote by the literal form after one newline, PA-001":{
+   "case":"PA-001",
+   "input":"$b5760b",
+   "input_from":"cases.py, PA-001",
+   "planned":[{"step":"literal","what":"$5498be","kind":"batch"},"$802570"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:56:44Z","route":"files.create","before":"$e762d7","steps":"$2212f3"},
+    {"run":"B","_at":"2026-12-09T17:56:56Z","route":"files.create","before":"$e762d7","steps":"$2212f3"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W6 a rule by the literal form after two newlines, PA-001":{
+   "case":"PA-001",
+   "input":"$b5760b",
+   "input_from":"cases.py, PA-001",
+   "planned":[{"step":"literal","what":"$551113","kind":"batch"},"$bea397"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:57:35Z","route":"files.create","before":"$e762d7","steps":"$3f48df"},
+    {"run":"B","_at":"2026-12-09T17:57:51Z","route":"files.create","before":"$e762d7","steps":"$3f48df"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W6 a quote by the literal form after two newlines, PA-001":{
+   "case":"PA-001",
+   "input":"$b5760b",
+   "input_from":"cases.py, PA-001",
+   "planned":[{"step":"literal","what":"$d1bf99","kind":"batch"},"$802570"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:58:07Z","route":"files.create","before":"$e762d7","steps":"$cb80b9"},
+    {"run":"B","_at":"2026-12-09T17:58:23Z","route":"files.create","before":"$e762d7","steps":"$cb80b9"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W6 a literal code block holding a blank line and lines opening with a space and a tab, PA-001":{
+   "case":"PA-001",
+   "input":"$b5760b",
+   "input_from":"cases.py, PA-001",
+   "planned":[{"step":"literal","what":"$023474","kind":"batch"},{"step":"word","what":"$a801b8","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:58:38Z","route":"files.create","before":"$e762d7","steps":"$a255dc"},
+    {"run":"B","_at":"2026-12-09T17:58:50Z","route":"files.create","before":"$e762d7","steps":"$a255dc"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W6 a code block by the literal form after one newline, PA-001":{
+   "case":"PA-001",
+   "input":"$b5760b",
+   "input_from":"cases.py, PA-001",
+   "planned":[{"step":"literal","what":"$b8a046","kind":"batch"},"$14fc85"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T18:10:32Z","route":"files.create","before":"$e762d7","steps":"$093125"},
+    {"run":"B","_at":"2026-12-09T18:10:44Z","route":"files.create","before":"$e762d7","steps":"$093125"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W6 a code block by the literal form after two newlines, PA-001":{
+   "case":"PA-001",
+   "input":"$b5760b",
+   "input_from":"cases.py, PA-001",
+   "planned":[{"step":"literal","what":"$4ec119","kind":"batch"},"$14fc85"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T18:10:54Z","route":"files.create","before":"$e762d7","steps":"$cabd96"},
+    {"run":"B","_at":"2026-12-09T18:11:05Z","route":"files.create","before":"$e762d7","steps":"$cabd96"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W6 a code block by the literal form after one newline behind the paragraph after a code block, CB-001":{
+   "case":"CB-001",
+   "input":{
+    "text":"Para before the block.\n\n```python\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "input_from":"cases.py, CB-001",
+   "planned":[{"step":"literal","what":"$b7dd79","kind":"batch"},{"step":"word","what":"$e8af8e","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T18:11:17Z","route":"files.create","before":"$85fd7e","steps":"$2b0a82"},
+    {"run":"B","_at":"2026-12-09T18:11:29Z","route":"files.create","before":"$85fd7e","steps":"$2b0a82"}
+   ],
+   "agree":true,
+   "differences":[]
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "0211a0":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "023474":"`insertText` of `\\n```\\nalpha = 1\\n\\n beta = 2\\n\\tgamma = 3\\n```` at the end of `Para before the block.`",
+  "028ac3":"`insertText` of `\\n---` at the end of `Para before the block.`",
+  "080409":{
+   "startIndex":0,
+   "endIndex":2,
+   "paragraph":{
+    "elements":["$e65b6b",{"startIndex":1,"endIndex":2,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":"$a3615c"
+   }
+  },
+  "093125":[
+   {
+    "step":"literal",
+    "what":"$b8a046",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":23},"text":"\n```python\nqq = 1\n```"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.  \n\\`\\`\\`python  \nqq \\= 1  \n\\`\\`\\`\n\nAlpha line one beta line two\n\nPara after the block.","odd":["trailing spaces on lines (count): 1 (2), 2 (2), 3 (2)","no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $7bad1e $9c45e0 $885244 $f01395 $6eb429 $f01395 $0211a0]"}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   "$212683"
+  ],
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "0b5ac0":{"startIndex":0,"endIndex":1,"paragraph":{"elements":"$c84773","paragraphStyle":"$09c686"}},
+  "0f18fc":{
+   "startIndex":0,
+   "endIndex":20,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":20,"textRun":{"content":"> Delta quote words\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "14fc85":{"step":"word","what":"$c01385","kind":"batch"},
+  "212683":{"step":"word","what":"$c01385","kind":"batch","no_place":"$d83863"},
+  "2212f3":[
+   {
+    "step":"literal",
+    "what":"$5498be",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":23},"text":"\n> Delta quote words"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.  \n\\> Delta quote words\n\nAlpha line one beta line two\n\nPara after the block.","odd":"$fc6965"},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $0f18fc $f01395 $6eb429 $f01395 $0211a0]"}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {"step":"word","what":"$6e03ad","kind":"batch","no_place":"$d83863"}
+  ],
+  "281919":"00000000000000000000000000000000000000000000",
+  "2b0a82":[
+   {
+    "step":"literal",
+    "what":"$b7dd79",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":78},"text":"\n```python\nqq = 1\n```"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.  \n\\`\\`\\`python  \nqq \\= 1  \n\\`\\`\\`","odd":["trailing spaces on lines (count): 9 (2), 10 (2), 11 (2)","no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $7db0b9 $9d27e2 $b1a04a $080409 $0211a0 $7bad1e $9c45e0 $885244]"}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {"step":"word","what":"$e8af8e","kind":"batch","no_place":"$d83863"}
+  ],
+  "3168f9":{"fontFamily":"Roboto Mono","weight":400},
+  "331260":"the requiredRevisionId of the documents.get before",
+  "3f48df":[
+   {
+    "step":"literal",
+    "what":"$551113",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":23},"text":"\n\n---"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\n\\---\n\nAlpha line one beta line two\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $0b5ac0 $f8ec23 $f01395 $6eb429 $f01395 $0211a0]"}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {
+    "step":"word",
+    "what":"$d2d1e7",
+    "kind":"batch",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":20,"endIndex":21}}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the blok.\n\n\\---\n\nAlpha line one beta line two\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e",{"startIndex":0,"endIndex":22,"paragraph":{"elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para before the blok.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$0b5ac0","$f8ec23","$f01395","$6eb429","$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "42208d":{
+   "foregroundColor":{"color":{"rgbColor":{"red":0.77254903,"green":0.13333334,"blue":0.12156863}}},
+   "fontSize":{"magnitude":9,"unit":"PT"},
+   "weightedFontFamily":"$3168f9"
+  },
+  "436a0d":[
+   {
+    "step":"literal",
+    "what":"$028ac3",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":23},"text":"\n---"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.  \n\\---\n\nAlpha line one beta line two\n\nPara after the block.","odd":"$fc6965"},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f8ec23 $f01395 $6eb429 $f01395 $0211a0]"}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {"step":"word","what":"$d2d1e7","kind":"batch","no_place":"$d83863"}
+  ],
+  "4dad61":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spaceAbove":{"unit":"PT"},
+   "spaceBelow":{"unit":"PT"}
+  },
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "4ec119":"`insertText` of `\\n\\n```python\\nqq = 1\\n```` at the end of `Para before the block.`",
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "5498be":"`insertText` of `\\n> Delta quote words` at the end of `Para before the block.`",
+  "551113":"`insertText` of `\\n\\n---` at the end of `Para before the block.`",
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5b9e6a":{"is_the_one_read_before_the_step":false,"is_the_one_in_the_reply":true},
+  "6e03ad":"`Delta quote words` made `Delta quote wordz` in the export taken as the file: the requests md2gdoc's plan_b plans on the Doc as read",
+  "6eb429":{
+   "startIndex":0,
+   "endIndex":29,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":29,"textRun":{"content":"Alpha line one beta line two\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "73a9d8":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "78e7b1":{"foregroundColor":"$daccfa","fontSize":{"magnitude":9,"unit":"PT"},"weightedFontFamily":"$3168f9"},
+  "7bad1e":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":10,"textRun":{"content":"```python\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "7db0b9":{
+   "startIndex":0,
+   "endIndex":11,
+   "paragraph":{
+    "elements":["$e65b6b",{"startIndex":1,"endIndex":9,"textRun":{"content":"alpha = ","textStyle":"$78e7b1"}},{"startIndex":9,"endIndex":11,"textRun":{"content":"1\n","textStyle":"$42208d"}}],
+    "paragraphStyle":"$4dad61"
+   }
+  },
+  "802570":{"step":"word","what":"$6e03ad","kind":"batch"},
+  "85fd7e":{
+   "export":{
+    "text":"Para before the block.\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $73a9d8 $f01395 $7db0b9 $9d27e2 $b1a04a $080409 $0211a0]"}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "885244":{
+   "startIndex":0,
+   "endIndex":4,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":4,"textRun":{"content":"```\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "9c45e0":{
+   "startIndex":0,
+   "endIndex":7,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":7,"textRun":{"content":"qq = 1\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "9d27e2":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":7,"textRun":{"content":"beta = ","textStyle":"$78e7b1"}},{"startIndex":7,"endIndex":9,"textRun":{"content":"2\n","textStyle":"$42208d"}}],
+    "paragraphStyle":"$4dad61"
+   }
+  },
+  "a255dc":[
+   {
+    "step":"literal",
+    "what":"$023474",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":23},"text":"\n```\nalpha = 1\n\n beta = 2\n\tgamma = 3\n```"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.  \n\\`\\`\\`  \nalpha \\= 1\n\n beta \\= 2  \n\tgamma \\= 3  \n\\`\\`\\`\n\nAlpha line one beta line two\n\nPara after the block.","odd":["tab: 1 on line 6","trailing spaces on lines (count): 1 (2), 2 (2), 5 (2), 6 (2)","no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$885244",{"startIndex":0,"endIndex":10,"paragraph":{"elements":[{"startIndex":0,"endIndex":10,"textRun":{"content":"alpha = 1\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$0b5ac0",{"startIndex":0,"endIndex":10,"paragraph":{"elements":[{"startIndex":0,"endIndex":10,"textRun":{"content":" beta = 2\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},{"startIndex":0,"endIndex":11,"paragraph":{"elements":[{"startIndex":0,"endIndex":11,"textRun":{"content":"\tgamma = 3\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$885244","$f01395","$6eb429","$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {"step":"word","what":"$a801b8","kind":"batch","no_place":"$d83863"}
+  ],
+  "a3615c":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spaceAbove":{"unit":"PT"},
+   "spaceBelow":{"unit":"PT"},
+   "indentFirstLine":{"unit":"PT"},
+   "indentStart":{"unit":"PT"}
+  },
+  "a801b8":"`alpha = 1` made `delta = 1` in the export taken as the file: the requests md2gdoc's plan_b plans",
+  "b1a04a":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":8,"textRun":{"content":"gamma = ","textStyle":"$78e7b1"}},{"startIndex":8,"endIndex":10,"textRun":{"content":"3\n","textStyle":"$42208d"}}],
+    "paragraphStyle":"$4dad61"
+   }
+  },
+  "b5760b":{
+   "text":"Para before the block.\n\nAlpha line one\nbeta line two\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "b7dd79":"`insertText` of `\\n```python\\nqq = 1\\n```` at the end of `Para after the block.`",
+  "b8a046":"`insertText` of `\\n```python\\nqq = 1\\n```` at the end of `Para before the block.`",
+  "bea397":{"step":"word","what":"$d2d1e7","kind":"batch"},
+  "c01385":"`qq` made `rr` in the export taken as the file: the requests md2gdoc's plan_b plans on the Doc as read",
+  "c84773":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+  "cabd96":[
+   {
+    "step":"literal",
+    "what":"$4ec119",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":23},"text":"\n\n```python\nqq = 1\n```"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\n\\`\\`\\`python  \nqq \\= 1  \n\\`\\`\\`\n\nAlpha line one beta line two\n\nPara after the block.","odd":["trailing spaces on lines (count): 3 (2), 4 (2)","no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $0b5ac0 $7bad1e $9c45e0 $885244 $f01395 $6eb429 $f01395 $0211a0]"}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   "$212683"
+  ],
+  "cb80b9":[
+   {
+    "step":"literal",
+    "what":"$d1bf99",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":23},"text":"\n\n> Delta quote words"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\n\\> Delta quote words\n\nAlpha line one beta line two\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $0b5ac0 $0f18fc $f01395 $6eb429 $f01395 $0211a0]"}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {
+    "step":"word",
+    "what":"$6e03ad",
+    "kind":"batch",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":43,"endIndex":44}}},{"insertText":{"location":{"index":43},"text":"z"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":{"replies":[{},{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{},{}],"commentUpdateState":"NO_UPDATES_REQUESTED"},
+    "after":{"export":{"text":"Para before the block.\n\n\\> Delta quote wordz\n\nAlpha line one beta line two\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$0b5ac0",{"startIndex":0,"endIndex":20,"paragraph":{"elements":[{"startIndex":0,"endIndex":20,"textRun":{"content":"> Delta quote wordz\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$f01395","$6eb429","$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "d1bf99":"`insertText` of `\\n\\n> Delta quote words` at the end of `Para before the block.`",
+  "d2d1e7":"`Para before the block.` made `Para before the blok.` in the export taken as the file: the requests md2gdoc's plan_b plans on the Doc as read",
+  "d83863":"md2gdoc's plan_b writes it by the whole replace: hole W8 of PD-005: a paragraph the Doc holds as lines joined by a hard break",
+  "daccfa":{"color":{"rgbColor":{"red":0.21568628,"green":0.2784314,"blue":0.30980393}}},
+  "df36cd":{
+   "replies":[{}],
+   "writeControl":"$4dc1b2",
+   "documentId":"$281919",
+   "suggestionResponses":[{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "e65b6b":{
+   "startIndex":0,
+   "endIndex":1,
+   "textRun":{"content":"\ue907","textStyle":{"foregroundColor":"$daccfa"}}
+  },
+  "e762d7":{
+   "export":{
+    "text":"Para before the block.\n\nAlpha line one beta line two\n\nPara after the block.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $6eb429 $f01395 $0211a0]"}},
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "e8af8e":"`qq` made `rr` in the export taken as the file: the requests md2gdoc's plan_b plans",
+  "f01395":{"startIndex":0,"endIndex":1,"paragraph":{"elements":"$c84773","paragraphStyle":"$a3615c"}},
+  "f8ec23":{
+   "startIndex":0,
+   "endIndex":4,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":4,"textRun":{"content":"---\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "fc6965":["trailing spaces on lines (count): 1 (2)","no newline at the end"]
+ }
+}

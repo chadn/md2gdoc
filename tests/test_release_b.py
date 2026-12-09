@@ -12,14 +12,18 @@ two libraries are; md2gdoc.py has neither, and this file's default run neither. 
   written by this file run as a script, with the libraries (see `write_reference`), from the simulation alone.
 - `Plants`: each of the simulation's 49 planted faults (tests/roundtrip/design/plants.py), put into md2gdoc's own
   carry by the same text replacements, changes the outcome of an edit the table holds, so `Reference` fails on it.
-- `Commands`, `FixedPoint`, `PilotChains`, `Answers`, `PullForce`, `ConflictLayout`: a state file of rules 2, which
-  only a test makes while md2gdoc.TAKE_OVER is off, through `sync`, `pull`, `push` and `status`; a conflict answered
+- `Commands`, `FixedPoint`, `PilotChains`, `Answers`, `PullForce`, `ConflictLayout`: a state file of rules 2, made
+  by the test as `init` or a take-over leaves one, through `sync`, `pull`, `push` and `status`; a conflict answered
   each of three ways, and where its blank lines stand; `pull --force`. The fake Drive (`ExportDrive`) holds the Doc
   as the model of tests/test_docmodel.py where the model can make one of its text, so a file's change goes to it by
   R6's writer (part 2); where it cannot, by the announced whole replace, which `announced` takes out of stderr.
-- `TakeOver`: no command makes a state of rules 2 while md2gdoc.TAKE_OVER is off, and `take_over` itself;
-  `TakeOverTurnedAround`: with it on, the record's tool layer through `init`, the take-over's whole replace and a
-  Doc edit, which part 1's KNOWN GAP pinned worse than 0.1.0 and now syncs as PD-005's carry is measured to.
+- `TakeOver`: md2gdoc.TAKE_OVER on, since stage 3c: `init` makes a state of rules 2, a state of rules 1 is taken
+  over by the `sync` or `push` that ends in sync, and `take_over` itself; `SwitchedOn`, every command and its options
+  on a state of each kind; `TakeOverTurnedAround`: the record's tool layer through release A's `init`, the
+  take-over's whole replace and a Doc edit, which part 1's KNOWN GAP pinned worse than 0.1.0 and now syncs as
+  PD-005's carry is measured to; `TakeOverCutShort`, a take-over cut at each of its steps and finished by the next
+  run; `SwitchReview`, the Docs API off at `init`, what rules 2 refuse, and the take-over named by a dry run and
+  `status`.
 - Three KNOWN GAPS of the reading side, pinned so that a change of any shows: `KnownGapLineEnds`, a lone CR or mixed
   line ends not kept byte for byte; `KnownGapMixedIndents`, a list indented by a tab and by spaces with a level
   changed is a stop; and in `ConflictLayout`, a third text written in place of a conflict last in the file, whose
@@ -726,11 +730,21 @@ class Commands(_Folder):
         self.assertEqual({k: v for k, v in md2gdoc.load_state(self.md).items()}, state)
 
 
+def release_a_init(*argv, drive) -> int:
+    """`init` as every md2gdoc before release B ran it, md2gdoc.TAKE_OVER off: the state of rules 1 a user has
+    today, which the commands with the switch on then take over (PD-005, R9)."""
+    out, err = io.StringIO(), io.StringIO()
+    with mock.patch.object(md2gdoc, "TAKE_OVER", False), contextlib.redirect_stdout(out), \
+            contextlib.redirect_stderr(err):
+        return md2gdoc.main(["init", *argv], drive=lambda account, scope: drive)
+
+
 class TakeOver(unittest.TestCase):
-    """PD-005, R9: a state of rules 1 is synced by release A's paths. In this part no command a user can run makes it
-    one of rules 2: the take-over is R9's announced whole replace, which is the writer's (part 2), so `take_over` is
-    called only where md2gdoc.TAKE_OVER is on, and it is off. With it on, a sync that ends in sync on both sides
-    takes the state over."""
+    """PD-005, R9, with md2gdoc.TAKE_OVER on since stage 3c of PT-066: `init` makes a state of rules 2, and a state
+    of rules 1, which every Doc made before release B has, is synced by release A's paths until a `sync` or `push`
+    of them ends at exit 0 with both sides in sync; that run then takes it over, by one announced whole replace of
+    the Doc from the file as written, and the state is of rules 2. Until stage 3b these tests held the switch off:
+    no command made a state of rules 2."""
 
     def setUp(self):
         import test_cli
@@ -753,27 +767,34 @@ class TakeOver(unittest.TestCase):
     def state(self):
         return json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8"))
 
-    def test_the_switch_is_off(self):
-        self.assertIs(md2gdoc.TAKE_OVER, False)
-        self.assertNotIn("take-over", md2gdoc.HELP.lower())
-        self.assertNotIn("take over", md2gdoc.HELP.lower())
-
-    def test_no_command_makes_a_state_of_rules_2(self):
-        """init, then every command in sync and after each kind of change, stays on rules 1."""
-        self.run_cmd("init", str(self.md))
+    def release_a(self):
+        self.assertEqual(release_a_init(str(self.md), "--no-footer", drive=self.drive), 0)
         self.assertEqual(self.state()["rules"], md2gdoc.RULES)
+
+    def test_the_switch_is_on(self):
+        self.assertIs(md2gdoc.TAKE_OVER, True)
+
+    def test_init_makes_a_state_of_rules_2_and_every_command_keeps_it(self):
+        """init, then every command in sync and after each kind of change, stays on rules 2: the turn of stage 3b's
+        `test_no_command_makes_a_state_of_rules_2`."""
+        self.run_cmd("init", str(self.md))
+        self.assertEqual(self.state()["rules"], md2gdoc.RULES_B)
+        self.assertNotIn("update", self.drive.calls, "init sends the file once, as written")
         runs = [("sync",), ("status",), ("push",), ("pull",), ("sync", "--replace"), ("sync", "--edits-only"),
                 ("sync",), ("pull", "--force")]
         for argv in runs:
             self.run_cmd(argv[0], str(self.md), *argv[1:])
-            self.assertEqual(self.state()["rules"], md2gdoc.RULES, argv)
+            self.assertEqual(self.state()["rules"], md2gdoc.RULES_B, argv)
         self.drive.edit_in_ui("doc-1", "Beta task two", "Beta task CHANGED")
         self.assertEqual(self.run_cmd("sync", str(self.md))[0], 0)
         self.md.write_text(self.md.read_text(encoding="utf-8").replace("Alpha", "Omega"), encoding="utf-8")
-        self.assertEqual(self.run_cmd("sync", str(self.md))[0], 0)
+        self.assertEqual(self.run_cmd("sync", str(self.md), "--replace")[0], 0)
         for argv in runs:
             self.run_cmd(argv[0], str(self.md), *argv[1:])
-            self.assertEqual(self.state()["rules"], md2gdoc.RULES, argv)
+            self.assertEqual(self.state()["rules"], md2gdoc.RULES_B, argv)
+        text = self.md.read_text(encoding="utf-8")
+        self.assertIn("Beta task CHANGED", text)
+        self.assertIn("Omega task one", text)
 
     def test_take_over_itself(self):
         state = {"doc_id": "doc-1", "link": "l", "version": 3, "snapshot": "old", "local": "old", "rules": 1,
@@ -782,17 +803,12 @@ class TakeOver(unittest.TestCase):
         self.assertEqual(state, {"doc_id": "doc-1", "link": "l", "version": 3, "snapshot": TL_DOC, "local": TL,
                                  "rules": md2gdoc.RULES_B})
 
-    def switched_on(self):
-        on = mock.patch.object(md2gdoc, "TAKE_OVER", True)
-        on.start()
-        self.addCleanup(on.stop)
-
-    def test_with_the_switch_on_the_first_sync_in_sync_takes_it_over(self):
-        self.switched_on()
-        self.run_cmd("init", str(self.md))
-        self.assertEqual(self.state()["rules"], md2gdoc.RULES)
+    def test_the_first_sync_in_sync_takes_it_over(self):
+        self.release_a()
         code, out, err = self.run_cmd("sync", str(self.md))
         self.assertIn("in sync", out)
+        self.assertIn("taken over", out)
+        self.assertIn("a whole replace of the Doc: the take-over", err)
         state = self.state()
         self.assertEqual((state["rules"], state["local"], state["snapshot"]),
                          (md2gdoc.RULES_B, TL, self.drive.export("doc-1")))
@@ -801,26 +817,252 @@ class TakeOver(unittest.TestCase):
         self.assertIn("in sync", out)
         self.assertEqual([c for c in self.drive.calls if c in WRITES], [])
 
-    def test_with_the_switch_on_a_change_is_synced_by_release_a_s_paths_until_then(self):
-        self.switched_on()
-        self.run_cmd("init", str(self.md))
-        self.drive.edit_in_ui("doc-1", "Beta task two", "Beta task CHANGED")
+    def test_a_change_is_synced_by_release_a_s_paths_then_taken_over_in_the_same_run(self):
+        """The changed case, pinned (brief of stage 3c, item 1): release A's paths sync it first, then the take-over
+        follows in that run, and nothing of either side is lost; until stage 3b it waited for the next sync."""
+        for side in ("doc", "file", "both"):
+            with self.subTest(side=side):
+                self.md.write_text(TL, encoding="utf-8")
+                md2gdoc.state_path(self.md).unlink(missing_ok=True)
+                self.drive = self.C.FakeDrive()
+                self.release_a()
+                if side in ("doc", "both"):
+                    self.drive.edit_in_ui("doc-1", "Beta task two", "Beta task CHANGED")
+                if side in ("file", "both"):
+                    self.md.write_text(TL.replace("Alpha", "Omega"), encoding="utf-8")
+                code, out, err = self.run_cmd("sync", str(self.md))
+                self.assertEqual(code, 0, err)
+                self.assertIn("taken over", out)
+                self.assertEqual(self.state()["rules"], md2gdoc.RULES_B)
+                for holds in (self.md.read_text(encoding="utf-8"), self.drive.export("doc-1")):
+                    self.assertEqual(("Beta task CHANGED" in holds, "Omega task one" in holds),
+                                     (side != "file", side != "doc"))
+                self.drive.calls.clear()
+                self.assertIn("in sync", self.run_cmd("sync", str(self.md))[1])
+                self.assertEqual([c for c in self.drive.calls if c in WRITES], [])
+
+    def test_a_conflict_stays_on_rules_1_until_it_is_answered(self):
+        self.release_a()
+        self.md.write_text(TL.replace("Beta task two", "Beta FILE"), encoding="utf-8")
+        self.drive.edit_in_ui("doc-1", "Beta task two", "Beta DOC")
+        code, out, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, md2gdoc.EXIT_CONFLICT)
+        self.assertEqual(self.state()["rules"], md2gdoc.RULES)
+        self.assertNotIn("update", self.drive.calls)
+        marked = self.md.read_text(encoding="utf-8")
+        self.md.write_text(re.sub(r"<<<<<<< .*?\n(.*?)=======\n.*?>>>>>>> [^\n]*\n", r"\1", marked, flags=re.S),
+                           encoding="utf-8")
         code, out, err = self.run_cmd("sync", str(self.md))
         self.assertEqual(code, 0, err)
-        self.assertEqual(self.state()["rules"], md2gdoc.RULES)
-        self.assertIn("Beta task CHANGED", self.md.read_text(encoding="utf-8"))
-        self.run_cmd("sync", str(self.md))
+        self.assertIn("taken over", out)
         self.assertEqual(self.state()["rules"], md2gdoc.RULES_B)
+        self.assertIn("Beta FILE", self.drive.export("doc-1"))
 
-    def test_with_the_switch_on_an_edits_only_file_and_a_dry_run_stay(self):
-        self.switched_on()
-        self.run_cmd("init", str(self.md))
-        self.run_cmd("sync", str(self.md), "--dry-run")
+    def test_an_edits_only_file_and_a_dry_run_stay(self):
+        self.release_a()
+        code, out, err = self.run_cmd("sync", str(self.md), "--dry-run")
         self.assertEqual(self.state()["rules"], md2gdoc.RULES)
-        self.run_cmd("sync", str(self.md), "--edits-only")
+        self.assertNotIn("taken over", out)
+        code, out, err = self.run_cmd("sync", str(self.md), "--edits-only")
         self.assertEqual(self.state()["rules"], md2gdoc.RULES)
+        self.assertIn(f"`md2gdoc sync {self.md} --replace` allows it once", out)
+        self.assertNotIn("update", self.drive.calls)
         self.run_cmd("sync", str(self.md), "--replace")
         self.assertEqual(self.state()["rules"], md2gdoc.RULES_B)
+
+    def test_pull_and_status_never_take_it_over(self):
+        """They never write the Doc, so a state of rules 1 stays one through them; `push` takes it over as `sync`."""
+        self.release_a()
+        for argv in (("status",), ("pull",), ("pull", "--force"), ("push", "--dry-run")):
+            self.run_cmd(argv[0], str(self.md), *argv[1:])
+            self.assertEqual(self.state()["rules"], md2gdoc.RULES, argv)
+        self.assertNotIn("update", self.drive.calls)
+        code, out, err = self.run_cmd("push", str(self.md))
+        self.assertEqual(code, 0, err)
+        self.assertIn("nothing to push", out)
+        self.assertIn("taken over", out)
+        self.assertEqual(self.state()["rules"], md2gdoc.RULES_B)
+
+
+class SwitchedOn(unittest.TestCase):
+    """Every command of the tool and its options, md2gdoc.TAKE_OVER on, on a state of each kind: rules 1, as release
+    A's `init` made it (every Doc users have), and rules 2, as `init` makes it now; each on a Doc and a file in sync,
+    after a Doc edit, after a file edit, and after both on other lines; on a file of its own and on a file group.
+    After each command, whatever its exit: no crash, the state of one kind, rules 1 as release A writes it or rules 2
+    holding the two bodies as read; `--json` one object; then at most two plain `sync`s end at exit 0 with both
+    sides' changes in the file and in the Doc, but where `pull --force` of rules 1 overwrote the file's change, as it
+    says, and the next `sync` is quiet: in sync, nothing written. A dry run, `status` and `pull` never write the Doc,
+    and a dry run changes nothing."""
+
+    TEXT = "# Tasks\n\nSome prose here.\n\n- [ ] Alpha task one\n- [x] Beta task two\n\nEnd.\n"
+    MORE = "# More\n\nThe other file.\n"
+    RUNS = (("sync",), ("sync", "--dry-run"), ("sync", "--replace"), ("sync", "--edits-only"), ("sync", "--json"),
+            ("sync", "--no-footer"), ("push",), ("push", "--dry-run"), ("push", "--replace"), ("push", "--edits-only"),
+            ("push", "--json"), ("pull",), ("pull", "--force"), ("pull", "--dry-run"), ("pull", "--json"),
+            ("status",), ("status", "--dry-run"), ("status", "--json"), ("auto", "--run"),
+            ("auto", "--run", "--dry-run"))
+
+    def setUp(self):
+        import test_cli
+        self.C = test_cli
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_cmd(self, md: Path, *argv) -> tuple[int, str, str]:
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            try:
+                code = md2gdoc.main([argv[0], str(md), *argv[1:]],
+                                    drive=lambda account, scope, login=True: self.drive)
+            except SystemExit as e:  # a message of the tool's own: exit 1
+                if not isinstance(e.code, str):
+                    raise
+                code = 1
+                err.write(e.code)
+        return code, out.getvalue(), err.getvalue()
+
+    def made(self, rules: int, group: bool) -> tuple[Path, list[Path]]:
+        n = len(list(self.dir.iterdir()))
+        md = self.dir / f"f{n}.md"
+        md.write_text(self.TEXT, encoding="utf-8")
+        files = [md]
+        argv = [str(md)]
+        if group:
+            other = self.dir / f"f{n}-more.md"
+            other.write_text(self.MORE, encoding="utf-8")
+            files.append(other)
+            argv.append(str(other))
+        self.drive = self.C.FakeDrive()
+        if rules == md2gdoc.RULES:
+            self.assertEqual(release_a_init(*argv, drive=self.drive), 0)
+        else:
+            self.assertEqual(self.run_cmd(md, "init", *argv[1:])[0], 0)
+        self.assertEqual(self.state(md)["rules"], rules)
+        return md, files
+
+    def state(self, md: Path) -> dict:
+        return json.loads(md2gdoc.state_path(md).read_text(encoding="utf-8"))
+
+    def doc(self, md: Path) -> str:
+        return self.drive.docs[self.state(md)["doc_id"]]
+
+    def changed(self, md: Path, files: list[Path], side: str) -> None:
+        doc_id = self.state(md)["doc_id"]
+        if side in ("doc", "both"):
+            self.drive.edit_in_ui(doc_id, "Beta task two", "Beta task DOC")
+        if side in ("file", "both"):
+            last = files[-1]
+            last.write_text(last.read_text(encoding="utf-8").replace("Some prose", "Some FILE prose").replace(
+                "The other file", "The other FILE"), encoding="utf-8")
+
+    def whole(self, md: Path, files: list[Path]) -> str:
+        return "".join(path.read_text(encoding="utf-8") for path in files)
+
+    def kind_held(self, md: Path) -> None:
+        state = self.state(md)
+        self.assertIn(state["rules"], (md2gdoc.RULES, md2gdoc.RULES_B))
+        if state["rules"] == md2gdoc.RULES_B:  # each side as read: the Doc's body as its export gives it
+            self.assertNotIn("# Tasks", state["snapshot"].split("\n"), "a snapshot of rules 2 holds the export")
+
+    def test_every_command_on_both_kinds_of_state(self):
+        bad, ran = [], collections.Counter()
+        for rules in (md2gdoc.RULES, md2gdoc.RULES_B):
+            for group in (False, True):
+                for side in ("none", "doc", "file", "both"):
+                    for argv in self.RUNS:
+                        where = f"rules {rules}, {'group' if group else 'file'}, {side} changed, {' '.join(argv)}"
+                        md, files = self.made(rules, group)
+                        self.changed(md, files, side)
+                        before = (self.whole(md, files), md2gdoc.state_path(md).read_bytes(), self.doc(md))
+                        calls = len(self.drive.calls)
+                        try:
+                            code, out, err = self.run_cmd(md, *argv)
+                        except BaseException as e:  # noqa: BLE001 - a crash is a fault, never hidden
+                            bad.append(f"{where}: crash {type(e).__name__}: {e}")
+                            continue
+                        ran[(rules, code)] += 1
+                        wrote = [c for c in self.drive.calls[calls:] if c in WRITES]
+                        if "--dry-run" in argv and (self.whole(md, files), md2gdoc.state_path(md).read_bytes(),
+                                                    self.doc(md)) != before:
+                            bad.append(f"{where}: a dry run changed something")
+                        if argv[0] in ("status", "pull") and wrote:
+                            bad.append(f"{where}: wrote the Doc: {wrote}")
+                        if "--json" in argv:
+                            try:
+                                json.loads(out)
+                            except ValueError:
+                                bad.append(f"{where}: --json gave not one object: {out[:200]!r}")
+                        self.kind_held(md)
+                        # the follow-up: a conflict is not made here, so two syncs settle; an edits-only file's
+                        # with --replace, as its refusal and its take-over's line say
+                        follow = ("sync", "--replace") if "--edits-only" in argv else ("sync",)
+                        for _ in range(2):
+                            code, out, err = self.run_cmd(md, *follow)
+                            if code != 0:
+                                bad.append(f"{where}: the sync after it: exit {code}: {err[:200]}")
+                                break
+                        else:
+                            text, doc = self.whole(md, files), self.doc(md)
+                            lost_file = argv == ("pull", "--force") and rules == md2gdoc.RULES
+                            for side_has, word in (("doc", "Beta task DOC"), ("file", "FILE")):
+                                if side in (side_has, "both") and not (side_has == "file" and lost_file):
+                                    for name, holds in (("file", text), ("Doc", doc)):
+                                        if word not in holds:
+                                            bad.append(f"{where}: {word!r} lost from the {name}")
+                            calls = len(self.drive.calls)
+                            code, out, err = self.run_cmd(md, "sync")
+                            if (code, "in sync" in out) != (0, True) or \
+                                    [c for c in self.drive.calls[calls:] if c in WRITES]:
+                                bad.append(f"{where}: the next sync not quiet: exit {code}: {out[:120]} {err[:120]}")
+                            if self.state(md)["rules"] != md2gdoc.RULES_B:
+                                bad.append(f"{where}: still of rules 1 after syncs that end in sync")
+        self.maxDiff = None
+        self.assertEqual(bad, [])
+        self.assertGreater(ran[(md2gdoc.RULES, 3)], 0)
+        self.assertGreater(ran[(md2gdoc.RULES_B, 0)], 0)
+
+    def test_init_and_its_options(self):
+        """`init` makes rules 2: the Doc created from the file as written, the footer by one more import of the
+        seconds-old Doc, or none with --no-footer; a dry run makes nothing; `--doc` attaches a Doc a person made
+        and writes it not at all; a file group's files each get their part."""
+        md = self.dir / "a.md"
+        md.write_text(self.TEXT, encoding="utf-8")
+        self.drive = self.C.FakeDrive()
+        code, out, err = self.run_cmd(md, "init", "--dry-run")
+        self.assertEqual((code, self.drive.calls, md2gdoc.state_path(md).exists()), (0, [], False))
+        code, out, err = self.run_cmd(md, "init", "--json", "--name", "A Doc")
+        self.assertEqual((code, json.loads(out)["reason"], self.state(md)["rules"]), (0, "created", 2), err)
+        self.assertEqual([c for c in self.drive.calls if c in WRITES], ["create", "update"])
+        self.assertIsNotNone(md2gdoc.split_footer(md.read_text(encoding="utf-8"), "doc-1")[1])
+        self.assertIn("Read-only Footer For Sync", self.doc(md))
+        self.assertEqual(self.state(md)["local"], self.TEXT)
+        bare = self.dir / "b.md"
+        bare.write_text(self.TEXT, encoding="utf-8")
+        self.drive = self.C.FakeDrive()
+        self.assertEqual(self.run_cmd(bare, "init", "--no-footer")[0], 0)
+        self.assertEqual(([c for c in self.drive.calls if c in WRITES], bare.read_text(encoding="utf-8")),
+                         (["create"], self.TEXT))
+        self.assertFalse(self.state(bare)["footer"])
+        hand = self.dir / "c.md"
+        doc_id = self.drive.make_by_hand("# Hand\n\nA \\[x\\] person's words.\n")
+        calls = len(self.drive.calls)
+        code, out, err = self.run_cmd(hand, "init", "--doc", doc_id)
+        self.assertEqual((code, self.state(hand)["rules"]), (0, 2), err)
+        self.assertEqual([c for c in self.drive.calls[calls:] if c in WRITES], [])
+        self.assertTrue(hand.read_text(encoding="utf-8").startswith("# **Hand**\n\nA \\[x\\] person's words.\n"),
+                        "the export as Google gives it, nothing normalized")
+        self.assertIn("in sync", self.run_cmd(hand, "sync")[1])
+        lead, other = self.dir / "d.md", self.dir / "d-more.md"
+        lead.write_text(self.TEXT, encoding="utf-8")
+        other.write_text(self.MORE, encoding="utf-8")
+        self.assertEqual(self.run_cmd(lead, "init", str(other))[0], 0)
+        self.assertEqual(self.state(lead)["rules"], 2)
+        self.assertIn("md2gdoc file: `d-more.md`", self.doc(lead))
+        self.assertTrue(other.read_text(encoding="utf-8").startswith(self.MORE))
+        self.assertIn("in sync", self.run_cmd(lead, "sync")[1])
 
 
 def tool_rows(record):
@@ -868,27 +1110,29 @@ class TakeOverDrive(InitDrive):
 
 
 class TakeOverTurnedAround(_Folder):
-    """The KNOWN GAP of part 1, turned around by R9's take-over (PD-005, "The build order"): a Doc release A's init
-    made, code as code runs, taken over by the announced whole replace of the file as written, so that the Doc is
-    then the one Google's import makes of the file, on which the carry is proven. Driven through the commands with
-    md2gdoc.TAKE_OVER on: `init` on the Doc the record's init made, a `sync` that finds both sides in sync and takes
-    the state over, which leaves the Doc the raw layer's import of the file; then the same Doc edit as recorded,
-    made on that Doc, which is the raw layer's edit, and a `sync`. Held by (0.1.0's exit, the rules number after the
-    first sync, the last sync's exit). Part 1 without the whole replace had 1,092 of 2,796 from exit 0 into a
-    conflict and 79 into exit 3.
+    """The KNOWN GAP of part 1 (`KnownGapTakeOver`), turned around by R9's take-over (PD-005, "The build order"): a
+    Doc release A's init made, code as code runs, taken over by the announced whole replace of the file as written,
+    so that the Doc is then the one Google's import makes of the file, on which the carry is proven. Driven through
+    the commands with md2gdoc.TAKE_OVER on, as a user with a Doc of release A now runs them: release A's `init`
+    (`release_a_init`, the switch off) on the Doc the record's init made, a `sync` that takes the state over, which
+    leaves the Doc the raw layer's import of the file; then the same Doc edit as recorded, made on that Doc, which is
+    the raw layer's edit, and a `sync`. Held by (0.1.0's exit, the rules number after the first sync, the last
+    sync's exit). Part 1 without the whole replace had 1,092 of 2,796 from exit 0 into a conflict and 79 into exit 3.
 
     What is left is the carry's own measured outcome on the Doc Google's import made, PD-005's table of measured
     properties: an exit 2 is a stretch the carry stopped or could not place (R5: an image, a footnote, front matter,
     an HTML block changed otherwise than in words, a check that failed), the conflict the design takes in place of a
     wrong line; an exit 3 is the one whole stop, a Doc emptied of words (D44 and its kind), nothing written. The
     edits whose raw layer was refused or not applied, or whose case has no raw import, are not run: 2,612 of the
-    2,796 are. Of them 2,407 exit 0 as with 0.1.0, and 4 that were a conflict with 0.1.0 exit 0; 22 stay on rules 1,
-    their first sync not in sync, as R9 has it; 105 are a conflict, the carry's stops (an image or a footnote made in
-    the Doc, front matter, an HTML block, a check that failed), and 74 exit 3, a Doc emptied of words, D44 each.
-    Over every edit with MD2GDOC_ROUNDTRIP_ALL, else a fixed sample of 300."""
+    2,796 are. Of them 2,428 exit 0 as with 0.1.0, and 4 that were a conflict with 0.1.0 exit 0; 105 are a conflict
+    where 0.1.0 gave exit 0, the carry's stops (an image or a footnote made in the Doc, front matter, an HTML block, a
+    check that failed), and 75 exit 3 where 0.1.0 gave exit 0, a Doc emptied of words, D44 each. Since stage 3c every
+    state is taken over by its first sync: 22 whose first sync was not in sync stayed on rules 1 until then, and are
+    now synced by release A's paths and taken over in that same run (21 of them then exit 0, 1 exit 3). Over every
+    edit with MD2GDOC_ROUNDTRIP_ALL, else a fixed sample of 300."""
 
-    ALL = {(0, 2, 0): 2407, (0, 2, 2): 105, (0, 2, 3): 74, (2, 2, 0): 4, (0, 1, 0): 22}
-    SAMPLE = {(0, 2, 0): 279, (0, 2, 2): 11, (0, 2, 3): 9, (0, 1, 0): 1}
+    ALL = {(0, 2, 0): 2428, (0, 2, 2): 105, (0, 2, 3): 75, (2, 2, 0): 4}
+    SAMPLE = {(0, 2, 0): 280, (0, 2, 2): 11, (0, 2, 3): 9}
 
     def rows(self):
         for cid, eid, file_text, last, new, was in tool_rows(T.RECORDS):
@@ -901,15 +1145,12 @@ class TakeOverTurnedAround(_Folder):
     def test_the_tool_layer_through_init_sync_and_sync_with_the_take_over_on(self):
         rows = list(self.rows())
         pairs: dict = {}
-        on = mock.patch.object(md2gdoc, "TAKE_OVER", True)
-        on.start()
-        self.addCleanup(on.stop)
         for cid, eid, file_text, last, imported, edited, was in chosen(rows, 300):
             md2gdoc.state_path(self.md).unlink(missing_ok=True)
             self.md.write_bytes(file_text.encode("utf-8", "surrogatepass"))
             drive = TakeOverDrive(last, imported)
             try:
-                self.run_cmd(drive, "init", "--no-footer")
+                release_a_init(str(self.md), "--no-footer", drive=drive)
                 self.run_cmd(drive, "sync")
                 rules = json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8"))["rules"]
                 drive.text = edited
@@ -918,6 +1159,617 @@ class TakeOverTurnedAround(_Folder):
                 rules, code = None, type(e).__name__
             pairs[(was, rules, code)] = pairs.get((was, rules, code), 0) + 1
         self.assertEqual(pairs, self.ALL if EVERYTHING else self.SAMPLE)
+
+
+class CutShort(BaseException):
+    """The process stopped, or the network lost past what the tool catches, at one step of a take-over (`Cut`); a
+    BaseException, so that no `except Exception` of the tool's takes it for Google's refusal."""
+
+
+class Cut:
+    """A drive, and `md2gdoc.save_state`, that stop the run with CutShort before the `at`-th step of a take-over: its
+    steps are every call to the drive and every write of the state file, counted from the write that puts the mark
+    `taking_over` into the state; `steps` counts them in a run that is not cut. So step 1 is the mark's own write,
+    step 2 the Doc's write by `files.update` (a cut before it), and a cut before step k is a run that stopped right
+    after step k - 1 was done, the Doc written but the answer lost among them."""
+
+    def __init__(self, inner, at: int | None = None):
+        self.inner, self.at, self.steps, self.counting = inner, at, 0, False
+
+    def tick(self, mark: bool = False) -> None:
+        self.counting = self.counting or mark
+        if self.counting:
+            self.steps += 1
+            if self.steps == self.at:
+                raise CutShort(f"cut before step {self.at}")
+
+    def __getattr__(self, name):
+        got = getattr(self.inner, name)
+        if not callable(got):
+            return got
+
+        def call(*a, **k):
+            self.tick()
+            return got(*a, **k)
+        return call
+
+    def saving(self):
+        save = md2gdoc.save_state
+
+        def cut_save(md, state):
+            self.tick(md2gdoc.TAKING in state)
+            return save(md, state)
+        return mock.patch.object(md2gdoc, "save_state", cut_save)
+
+
+def commented():
+    """Release A's fake Drive whose new Doc holds two comments, one of the token's user, whom Google lets delete it,
+    and one of Ann's with Bob's reply, which it does not."""
+    import test_cli
+
+    class Drive(test_cli.FakeDrive):
+        made = 0
+
+        def comment_in_ui(self, doc_id, anchored, content, author="A Reader", replies=()):
+            super().comment_in_ui(doc_id, anchored, content, author, replies)
+            self.made += 1  # an id of its own, which the fake's count of the list gives again after a delete
+            self.comments[doc_id][-1]["id"] = f"k{self.made}"
+
+        def create(self, name, markdown, folder):
+            got = super().create(name, markdown, folder)
+            self.comment_in_ui(got["doc_id"], "Alpha task", "why alpha?", author="token user")
+            self.comment_in_ui(got["doc_id"], "Beta task", "why beta?", author="Ann", replies=[("Bob", "because")])
+            return got
+    return Drive
+
+
+GAP = "the take-over to md2gdoc's new rules was interrupted, and"
+
+
+class TakeOverCutShort(_Folder):
+    """The review of the switch, its first finding: a take-over cut short after its Doc write (the export after
+    `files.update` failing) left a state of rules 1, whose next `sync`, by release A's paths, read the Doc's new text
+    as a Doc change and pulled it into the file at exit 0, 98 of 200 sampled rows changed (a fence's language, a code
+    block's indent, escapes, a link). The take-over now writes the mark `taking_over` into the state before it writes
+    the Doc, and a run that finds it reads the Doc first: still the Doc read before the write, it writes it; reading
+    as the text sent, or the export kept after the write, it finishes the take-over; any other Doc, a person's edit in
+    the gap or an import that reads otherwise than the file, which cannot be told apart, stops it, exit 3, nothing
+    written, naming the two ways out, `pull --force` and `sync --replace`. It never pulls by release A's paths.
+
+    Each row is cut before every step of its take-over in turn (`Cut`), then synced: the run ends as the take-over not
+    cut ends, the file byte for byte as that run left it, the Doc as it left it, the state as it left it but for the
+    Drive version, and the next run is quiet; where it stops, which only a cut between the write and the phase
+    `carry` of an import that reads otherwise than the file may, `sync --replace` ends so. Two cases of each family of
+    the record, 43 cases, and with MD2GDOC_ROUNDTRIP_ALL every case; then a Doc with comments, cut inside their carry
+    too, which carries each once; then a person's edit in the gap, and each way out."""
+
+    def rows(self) -> list:
+        first: dict = {}
+        for row in TakeOverTurnedAround().rows():
+            first.setdefault(row[0], row)
+        if EVERYTHING:
+            return list(first.values())
+        families: dict = {}
+        for cid in sorted(first):
+            families.setdefault(cid.split("-")[0], []).append(first[cid])
+        return [row for rows in families.values() for row in rows[:2]]
+
+    def cut_at(self, file_text: str, make, at: int | None):
+        """Release A's `init`, then a `sync` cut before step `at` (None: not cut): (the drive, the steps, the exit
+        or "cut")."""
+        md2gdoc.state_path(self.md).unlink(missing_ok=True)
+        self.md.write_bytes(file_text.encode("utf-8", "surrogatepass"))
+        inner = make()
+        self.assertEqual(release_a_init(str(self.md), "--no-footer", drive=inner), 0)
+        cut = Cut(inner, at)
+        try:
+            with cut.saving():
+                first = self.run_cmd(cut, "sync")[0]
+        except CutShort:
+            first = "cut"
+            state = json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8"))
+            self.assertEqual(state["rules"], md2gdoc.RULES, "a take-over cut short leaves rules 1 and its mark")
+            self.assertTrue(at == 1 or md2gdoc.TAKING in state, at)
+        return inner, cut.steps, first
+
+    def taken(self, file_text: str, make, at: int | None) -> tuple:
+        """`cut_at`, then the syncs after it, and `sync --replace` where the first stops: (the steps, the first exit
+        or "cut", whether a run stopped, the exit of the run that ended, the file, the Doc, the state sans version,
+        the drive, its output)."""
+        inner, steps, first = self.cut_at(file_text, make, at)
+        stopped = False
+        code, out, err = self.run_cmd(inner, "sync") if first == "cut" else (first, "", "")
+        if code == md2gdoc.EXIT_MOVED and GAP in err:
+            before = (self.files(), self.doc_of(inner))
+            stopped = True
+            code, out, err = self.run_cmd(inner, "sync", "--replace")
+            self.assertNotEqual(before, (self.files(), self.doc_of(inner)))
+        state = json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8"))
+        state.pop("version")
+        return steps, first, stopped, code, self.md.read_bytes(), self.doc_of(inner), state, inner, out + err
+
+    @staticmethod
+    def doc_of(drive) -> object:
+        if hasattr(drive, "docs"):
+            return drive.docs["doc-1"], sorted((c["author"], c["content"], c["anchored"], tuple(c["replies"]))
+                                               for c in drive.comments.get("doc-1", []))
+        return drive.text
+
+    def every_cut(self, file_text: str, make, written: tuple) -> tuple[int, list]:
+        """Each cut of the take-over; `written`, the steps between the Doc's write and the phase `carry`, the only
+        ones that may stop. Returns the steps and the steps that stopped."""
+        steps, first, _, *clean = self.taken(file_text, make, None)
+        self.assertEqual((first, clean[3]["rules"]), (0, md2gdoc.RULES_B), clean[5])
+        stops = []
+        for at in range(1, steps + 1):
+            with self.subTest(step=at):
+                got = self.taken(file_text, make, at)
+                self.assertEqual(got[1], "cut")
+                if got[2]:
+                    stops.append(at)
+                    self.assertIn(at, written)
+                self.assertEqual(got[3:7], tuple(clean[:4]), got[8])
+                self.assertNotIn(md2gdoc.TAKING, got[6])
+                self.again_quiet(got[7])
+        return steps, stops
+
+    STOPPED, STOPPED_ALL = {False: 43}, {False: 291, True: 32}  # rows with no stop (False) and with one (True)
+
+    def test_a_take_over_cut_at_each_step_is_finished_by_the_next_sync(self):
+        rows = self.rows()
+        self.assertGreaterEqual(len(rows), 43 if not EVERYTHING else 300)
+        self.assertGreaterEqual(len({row[0].split("-")[0] for row in rows}), 23)
+        steps, stopped = collections.Counter(), collections.Counter()
+        for cid, eid, file_text, last, imported, edited, was in rows:
+            with self.subTest(case=cid):
+                n, stops = self.every_cut(file_text, lambda: TakeOverDrive(last, imported), (3, 4, 5, 6))
+                steps[n] += 1
+                # a stop only where the import reads otherwise than the file and is not the Doc read before
+                self.assertTrue(not stops or (not md2gdoc._reads_as(imported, file_text) and imported != last),
+                                (cid, stops))
+                stopped[bool(stops)] += 1
+        # the mark's write, update, the settled read (export, get_doc, export), the phase `carry`, the version, the
+        # state's write; the cuts after the write and before the phase `carry` stop on an import read otherwise
+        self.assertEqual(set(steps), {8})
+        self.assertEqual(stopped, self.STOPPED_ALL if EVERYTHING else self.STOPPED)
+
+    def test_with_comments_each_carried_once(self):
+        """Two comments, one of the token's user, deleted when carried, and one of Ann's with a reply, which Google
+        does not let the token's user delete: cut before each write of the carry too, each is carried once, its
+        reply once, and the orphan of Ann's stays listed as with a take-over not cut."""
+        steps, _ = self.every_cut(TL, commented(), (3, 4, 5, 6))
+        # the mark, update, the settled read (three), the phase `carry`, the comments read, Alpha's copy and its
+        # orphan deleted, Beta's copy, its reply and the delete Google refuses, the version, the state of rules 2
+        self.assertEqual(steps, 14)
+        _, _, _, _, _, doc, _, drive, _ = self.taken(TL, commented(), None)
+        carried = [c for c in doc[1] if c[2] is not None]
+        self.assertEqual(carried, [("token user", "why alpha?\n\n(carried over a sync; by token user)", "Alpha task",
+                                    ()),
+                                   ("token user", "why beta?\n\n(carried over a sync; by Ann)", "Beta task",
+                                    (("token user", "because\n\n(carried over a sync; by Bob)"),))])
+
+    def run_login(self, drive, *argv) -> tuple[int, str, str]:
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), \
+                mock.patch.dict(os.environ, {"MD2GDOC_CONFIG_DIR": self.tmp.name + "/config"}):
+            code = md2gdoc.main([argv[0], str(self.md), *argv[1:]], drive=lambda account, scope, login=True: drive)
+        return code, out.getvalue(), err.getvalue()
+
+    # A file whose Doc release 0.1.0 wrote in its own form (a code run, an escape dropped, a comment kept): a pull of
+    # that Doc's export, or of the import, would show in the file (the confirmation of the second pass, `pf.py`)
+    FORM = ("---\ntitle: x\n---\n\n# Tasks\n\nSome prose here with a \\* star and <!-- note -->.\n\n"
+            "```python\nprint(1)\n```\n\n- [ ] Alpha task one\n- [x] Beta task two\n\nEnd.\n")
+    COMMANDS = (("sync",), ("push",), ("pull",), ("pull", "--force"), ("sync", "--replace"), ("auto", "--run"),
+                ("status",))
+
+    def test_every_cut_gap_and_command(self):
+        """The coarser rule of the second pass. For a cut before each step of the take-over from the mark on, a gap
+        with no edit, a Doc edit, a file edit or both, and each command: the file is byte for byte what it was, but
+        where the command finished the take-over and then carried the Doc's edit by rules 2, where it is that file
+        with the Doc's edit in it; exit 0 only where nothing of either side was lost, or the loss was the announced
+        `--replace`; a stop is exit 3 with the one line, whose way out `sync --replace` then ends it; and the next
+        sync is quiet. While the mark stands `pull` and `pull --force` always refuse, exit 3."""
+        import test_cli
+        ran = collections.Counter()
+        for at in range(2, 9):
+            for gap in ("none", "doc", "file", "both"):
+                for argv in self.COMMANDS:
+                    with self.subTest(at=at, gap=gap, argv=argv):
+                        drive, steps, first = self.cut_at(self.FORM, test_cli.FakeDrive, at)
+                        self.assertEqual((steps, first), (at, "cut"))
+                        if gap in ("doc", "both"):
+                            drive.edit_in_ui("doc-1", "Some prose", "Some PERSON prose")
+                        if gap in ("file", "both"):
+                            self.md.write_text(self.FORM.replace("Beta task two", "Beta FILE two"), encoding="utf-8")
+                        file_before, doc_before = self.md.read_bytes(), drive.docs["doc-1"]
+                        code, out, err = self.run_login(drive, *argv)
+                        state = json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8"))
+                        ran[(argv[0] if argv != ("pull", "--force") else "pull --force", code)] += 1
+                        carried = file_before.replace(b"Some prose", b"Some PERSON prose")
+                        if argv[0] in ("sync", "auto") and state["rules"] == md2gdoc.RULES_B and \
+                                "--replace" not in argv:
+                            self.assertIn(self.md.read_bytes(), (file_before, carried), err)
+                        else:
+                            self.assertEqual(self.md.read_bytes(), file_before, err)
+                        if argv[0] == "pull":
+                            self.assertEqual((code, state["rules"]), (md2gdoc.EXIT_MOVED, md2gdoc.RULES), err)
+                            self.assertIn("pull refused: a take-over to md2gdoc's new rules was cut short", err)
+                        if code == md2gdoc.EXIT_MOVED and argv[0] != "pull":
+                            self.assertIn(GAP, err)
+                            self.assertIn(f"`md2gdoc sync --replace {self.md}` sends the file to the Doc, overwriting "
+                                          f"whatever was changed in the Doc since the interrupted run", err)
+                            self.assertEqual(drive.docs["doc-1"], doc_before, "a stop writes no Doc")
+                        if code == 0 and "--replace" not in argv and gap in ("doc", "both"):
+                            self.assertIn("PERSON", drive.docs["doc-1"], "a Doc edit lost at exit 0")
+                        if code == 0 and gap in ("file", "both"):
+                            self.assertIn(b"Beta FILE two", self.md.read_bytes())
+                        if code == 0 and argv[0] in ("sync", "push", "auto") and gap in ("file", "both"):
+                            self.assertIn("Beta FILE two", drive.docs["doc-1"])
+                        self.assertNotIn(code, (1, 2), err)
+                        if md2gdoc.TAKING in json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8")):
+                            kept = self.md.read_bytes()
+                            code, out, err = self.run_login(drive, "sync", "--replace")
+                            self.assertEqual(code, 0, err)
+                            self.assertEqual(self.md.read_bytes(), kept)
+                        self.again_quiet(drive)
+                        self.assertNotIn(md2gdoc.TAKING,
+                                         json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8")))
+        # a Doc edit in the gap always stops sync, push and auto --run; the other gaps finish
+        self.assertEqual(ran[("pull", 3)] + ran[("pull --force", 3)], 2 * 7 * 4)
+        self.assertEqual(ran[("sync", 3)], 7 * 2)
+        self.assertEqual((ran[("push", 3)], ran[("auto", 3)]), (7 * 2, 7 * 2))
+
+    def test_a_person_s_doc_edit_in_the_gap_and_comments(self):
+        """A Doc word changed between a cut take-over and the next run, before the Doc's write and after it, in each
+        phase: `sync`, `push` and `auto --run` write nothing, exit 3, with the one line; `sync --replace` sends the
+        file, the word gone from the Doc as that line says, every comment anchored once; the next sync quiet."""
+        Drive = commented()
+        for at in (2, 4, 9):
+            with self.subTest(at=at):
+                drive, _, first = self.cut_at(TL, Drive, at)
+                self.assertEqual(first, "cut")
+                drive.edit_in_ui("doc-1", "Some prose", "Some PERSON prose")
+                before = (self.files(), self.doc_of(drive))
+                for argv in (("sync",), ("push",), ("auto", "--run"), ("pull",), ("pull", "--force")):
+                    code, out, err = self.run_login(drive, *argv)
+                    self.assertEqual(code, md2gdoc.EXIT_MOVED, (argv, out, err))
+                    if argv[0] != "pull":
+                        self.assertIn(f"{'sync' if argv[0] == 'auto' else argv[0]} refused: {GAP}", err)
+                    self.assertEqual((self.files(), self.doc_of(drive)), before, argv)
+                code, out, err = self.run_cmd(drive, "sync", "--replace")
+                self.assertEqual(code, 0, err)
+                state = json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8"))
+                self.assertEqual(state["rules"], md2gdoc.RULES_B)
+                self.assertNotIn(md2gdoc.TAKING, state)
+                self.assertEqual(self.md.read_text(encoding="utf-8"), TL)
+                self.assertNotIn("PERSON", drive.docs["doc-1"])
+                anchored = sorted(re.sub(r"\n\n\(carried over a sync; by .*\)\Z", "", c["content"])
+                                  for c in drive.comments["doc-1"] if c["anchored"])
+                self.assertEqual(anchored, ["why alpha?", "why beta?"])
+                self.again_quiet(drive)
+
+    def test_front_matter_cut_at_each_step_never_stops(self):
+        """FM-001, Google's recorded import as the Doc: the file with front matter read as itself, so a cut between
+        the write and the phase `carry` finishes and never stops (`_reads_as` read the two sides otherwise)."""
+        row = next(r for r in TakeOverTurnedAround().rows() if r[0] == "FM-001")
+        cid, eid, file_text, last, imported, edited, was = row
+        self.assertTrue(md2gdoc._reads_as(imported, file_text))
+        steps, stops = self.every_cut(file_text, lambda: TakeOverDrive(last, imported), ())
+        self.assertEqual((steps, stops), (8, []))
+        self.assertEqual(self.every_cut(self.FORM, __import__("test_cli").FakeDrive, ())[1], [])
+
+    def test_the_mark_stops_a_pull_and_is_named_by_status_and_a_dry_run(self):
+        """A run cut short after the mark: `pull` and `pull --force` refuse, exit 3, nothing written, since the Doc
+        may hold the file already as Google's import gave it; `status` and a dry run name the take-over to finish,
+        a dry run changing nothing; `push` finishes it and then pushes the file's change on rules 2."""
+        import test_cli
+        drive = test_cli.FakeDrive()
+        self.md.write_text(TL, encoding="utf-8")
+        self.assertEqual(release_a_init(str(self.md), "--no-footer", drive=drive), 0)
+        cut = Cut(drive, 7)  # the Doc written and read, the phase `carry` kept, the version lost
+        with self.assertRaises(CutShort), cut.saving():
+            self.run_cmd(cut, "sync")
+        state = json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8"))
+        self.assertEqual((state["rules"], state[md2gdoc.TAKING]["phase"]), (md2gdoc.RULES, "carry"))
+        self.md.write_text(TL.replace("Alpha", "Omega"), encoding="utf-8")
+        before = (self.files(), dict(drive.docs))
+        for argv in (("pull",), ("pull", "--force"), ("pull", "--force", "--dry-run"), ("pull", "--dry-run")):
+            code, out, err = self.run_cmd(drive, *argv)
+            self.assertEqual(code, md2gdoc.EXIT_MOVED, (argv, out, err))
+            self.assertIn("pull refused: a take-over to md2gdoc's new rules was cut short", err)
+        for argv in (("status",), ("status", "--dry-run"), ("sync", "--dry-run"), ("push", "--dry-run")):
+            code, out, err = self.run_cmd(drive, *argv)
+            self.assertEqual(code, 0, (argv, err))
+            self.assertIn(f"`md2gdoc sync {self.md}` finishes it", out, argv)
+        self.assertEqual((self.files(), dict(drive.docs)), before)
+        code, out, err = self.run_cmd(drive, "push")
+        self.assertEqual(code, 0, err)
+        self.assertIn("the take-over an earlier run began and did not end finished", out)
+        self.assertIn("Omega task one", drive.docs["doc-1"])
+        self.assertEqual(json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8"))["rules"],
+                         md2gdoc.RULES_B)
+        self.assertNotIn(md2gdoc.TAKING, json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8")))
+        self.again_quiet(drive)
+        self.assertEqual(self.md.read_text(encoding="utf-8"), TL.replace("Alpha", "Omega"))
+
+    def test_a_mark_that_cannot_be_read_stops_and_sync_replace_ends_it(self):
+        """The second pass, `dmg.py`: a mark of an unknown phase, or damaged, made every command raise. Now it is
+        the same stop, exit 3 with the one line, `pull` and `pull --force` refuse, and `sync --replace` sends the
+        file, leaves rules 2 with the mark gone, carries the comments the mark holds whole and says how many it
+        could not; no line advises restoring the state file from git."""
+        for name, spoil in (("phase", lambda m: {**m, "phase": "weird"}), ("text", lambda m: {"text": 3}),
+                            ("offset", lambda m: {**m, "comments": [{**c, "offset": True} for c in m["comments"]]}),
+                            ("comment", lambda m: {**m, "phase": "weird",
+                                                   "comments": [m["comments"][0], {"id": 5}]}),
+                            ("not a dict", lambda m: "x")):
+            with self.subTest(name):
+                drive, _, first = self.cut_at(TL, commented(), 4)
+                self.assertEqual(first, "cut")
+                state = json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8"))
+                md2gdoc.state_path(self.md).write_text(
+                    json.dumps({**state, md2gdoc.TAKING: spoil(state[md2gdoc.TAKING])}), encoding="utf-8")
+                before = (self.files(), self.doc_of(drive))
+                for argv in (("sync",), ("push",), ("pull",), ("pull", "--force"), ("auto", "--run")):
+                    code, out, err = self.run_login(drive, *argv)
+                    self.assertEqual(code, md2gdoc.EXIT_MOVED, (argv, err))
+                    self.assertNotIn("from git", err)
+                    if argv[0] != "pull":
+                        self.assertIn(f"{GAP} its record in case.md.gdoc.json cannot be read", err)
+                    self.assertEqual((self.files(), self.doc_of(drive)), before, argv)
+                code, out, err = self.run_login(drive, "status")
+                self.assertEqual(code, 0, err)
+                code, out, err = self.run_login(drive, "sync", "--replace")
+                self.assertEqual(code, 0, err)
+                self.assertNotIn("from git", out + err)
+                self.assertEqual(self.md.read_text(encoding="utf-8"), TL)
+                state = json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8"))
+                self.assertEqual(state["rules"], md2gdoc.RULES_B)
+                self.assertNotIn(md2gdoc.TAKING, state)
+                if name == "comment":
+                    self.assertIn("case.md.gdoc.json's record of the Doc's comments could not be read whole", err)
+                self.again_quiet(drive)
+
+
+    def test_a_key_of_any_value_is_a_mark(self):
+        """The third pass: `"taking_over": null` read as no mark, and release A's paths pulled the Doc's new text at
+        exit 0. The key's presence is the mark; any value that is not a readable one is the unreadable mark: every
+        command writes nothing, `pull` names `sync --replace` with its warning, and `sync --replace` ends it."""
+        for value in (None, False, 0, "", [], {}):
+            with self.subTest(value=value):
+                drive, _, first = self.cut_at(TL, commented(), 4)
+                state = json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8"))
+                md2gdoc.state_path(self.md).write_text(json.dumps({**state, md2gdoc.TAKING: value}), encoding="utf-8")
+                before = (self.files(), self.doc_of(drive))
+                for argv in (("sync",), ("push",), ("pull",), ("pull", "--force"), ("auto", "--run")):
+                    code, out, err = self.run_login(drive, *argv)
+                    self.assertEqual(code, md2gdoc.EXIT_MOVED, (argv, err))
+                    self.assertEqual((self.files(), self.doc_of(drive)), before, argv)
+                code, out, err = self.run_login(drive, "pull")
+                self.assertIn(f"`md2gdoc sync --replace {self.md}` sends the file to the Doc, overwriting whatever was "
+                              f"changed in the Doc since the interrupted run", err)
+                self.assertIn("sync --replace", self.run_login(drive, "status")[1])
+                code, out, err = self.run_login(drive, "sync", "--replace")
+                self.assertEqual(code, 0, err)
+                self.assertEqual(self.md.read_text(encoding="utf-8"), TL)
+                self.assertIn("record of the Doc's comments could not be read whole", err)
+                self.again_quiet(drive)
+
+    def test_a_mark_without_its_comments_says_so(self):
+        """The third pass: a mark with no `comments` but with `before`: `sync --replace` left every comment without
+        its anchor and said nothing. It says in one line that the Doc's comments could not be carried, and how many
+        the Doc held."""
+        for at in (2, 4):
+            with self.subTest(at=at):
+                drive, _, first = self.cut_at(TL, commented(), at)
+                state = json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8"))
+                mark = {k: v for k, v in state[md2gdoc.TAKING].items() if k != "comments"}
+                md2gdoc.state_path(self.md).write_text(json.dumps({**state, md2gdoc.TAKING: mark}), encoding="utf-8")
+                self.assertEqual(self.run_login(drive, "sync")[0], md2gdoc.EXIT_MOVED)
+                code, out, err = self.run_login(drive, "sync", "--replace")
+                self.assertEqual(code, 0, err)
+                said = [line for line in err.splitlines()
+                        if "record of the Doc's comments could not be read whole" in line]
+                self.assertEqual(len(said), 1, err)
+                # before the write each still stood on its words and is carried from there; after it, none was
+                self.assertIn(f"of the 2 comments the Doc held, {2 if at == 2 else 0} were carried", said[0])
+                anchored = [c for c in drive.comments["doc-1"] if c["anchored"]]
+                self.assertEqual(len(anchored), 2 if at == 2 else 0)
+                self.again_quiet(drive)
+
+    def test_edits_only_refuses_while_the_mark_stands(self):
+        """The third pass: `sync --edits-only` and `push --edits-only` replaced the whole Doc while the mark stood.
+        They refuse, exit 3, nothing written, nor `edits_only` remembered; `md2gdoc sync` then finishes it."""
+        for argv in (("sync", "--edits-only"), ("push", "--edits-only")):
+            with self.subTest(argv=argv):
+                drive, _, first = self.cut_at(TL, commented(), 4)
+                before = (self.files(), self.doc_of(drive))
+                code, out, err = self.run_login(drive, *argv)
+                self.assertEqual(code, md2gdoc.EXIT_MOVED, err)
+                self.assertIn(f"a take-over to md2gdoc's new rules is unfinished", err)
+                self.assertIn(f"`md2gdoc sync {self.md}`, without --edits-only, finishes it", err)
+                self.assertEqual((self.files(), self.doc_of(drive)), before)
+                code, out, err = self.run_login(drive, "sync")
+                self.assertEqual(code, 0, err)
+                self.assertEqual(self.md.read_text(encoding="utf-8"), TL)
+                self.again_quiet(drive)
+
+
+class SwitchReview(unittest.TestCase):
+    """The review of the switch, its findings 3 to 5, with release A's fake Drive (tests/test_cli.py): `init` with
+    the Docs API off; what a user meets on a state of rules 2 that no test held, the refusal of a pending suggestion,
+    an unattended run's conflict and a file group's `files` edited (`split_held`); and the line a dry run and
+    `status` add on a state of rules 1, the take-over the next sync makes."""
+
+    TEXT = "# Tasks\n\nSome prose here.\n\n- [ ] Alpha task one\n- [x] Beta task two\n\nEnd.\n"
+
+    def setUp(self):
+        import test_cli
+        self.C = test_cli
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        self.md = self.dir / "tasks.md"
+        self.md.write_text(self.TEXT, encoding="utf-8")
+        self.drive = test_cli.FakeDrive()
+        env = mock.patch.dict(os.environ, {"MD2GDOC_CONFIG_DIR": str(self.dir / "config")})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_cmd(self, *argv, md: Path | None = None) -> tuple[int, str, str]:
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = md2gdoc.main([argv[0], str(md or self.md), *argv[1:]],
+                                drive=lambda account, scope, login=True: self.drive)
+        return code, out.getvalue(), err.getvalue()
+
+    def state(self, md: Path | None = None) -> dict:
+        return json.loads(md2gdoc.state_path(md or self.md).read_text(encoding="utf-8"))
+
+    def everything(self) -> tuple:
+        return (self.md.read_bytes(), md2gdoc.state_path(self.md).read_bytes(), dict(self.drive.docs),
+                [c for c in self.drive.calls if c in WRITES + ("insert_comment", "delete_comment", "reply")])
+
+    def test_init_with_the_docs_api_off_makes_rules_1_and_the_first_run_with_it_on_takes_it_over(self):
+        """Finding 3: `init` made a state of rules 2 with the Docs API off, and every later `sync` then exit 1. Now
+        rules 1, said in one line; the tool works as 0.1.0 did, each push the whole replace; the line that it is not
+        taken over is short and leaves the exit as it is; the first sync that finds the API on takes it over."""
+        for footer in ((), ("--no-footer",)):
+            with self.subTest(footer=footer):
+                md = self.dir / f"api{len(footer)}.md"
+                md.write_text(self.TEXT, encoding="utf-8")
+                self.drive = self.C.FakeDrive()
+                self.drive.docs_api_enabled = False
+                code, out, err = self.run_cmd("init", *footer, md=md)
+                self.assertEqual((code, self.state(md)["rules"]), (0, md2gdoc.RULES), err)
+                said = [line for line in err.splitlines() if "Docs API is not enabled" in line]
+                self.assertEqual(said, [md2gdoc.NO_API_RULES.format(md)])
+                self.assertEqual("Read-only Footer For Sync" in md.read_text(encoding="utf-8"), not footer)
+                self.assertEqual("Read-only Footer For Sync" in self.drive.docs["doc-1"], not footer)
+                md.write_text(md.read_text(encoding="utf-8").replace("Some prose", "Some FILE prose"),
+                              encoding="utf-8")
+                code, out, err = self.run_cmd("sync", *footer, md=md)
+                self.assertEqual(code, 0, err)
+                self.assertIn("by a whole replace (docs_api)", out)
+                self.assertIn("not taken over to md2gdoc's new rules: they need the Docs API, which cannot read this "
+                              "Doc", out.splitlines())
+                self.assertIn("Some FILE prose", self.drive.docs["doc-1"])
+                self.drive.edit_in_ui("doc-1", "Beta task two", "Beta task DOC")
+                code, out, err = self.run_cmd("sync", *footer, md=md)
+                self.assertEqual((code, self.state(md)["rules"]), (0, md2gdoc.RULES), err)
+                self.assertIn("Beta task DOC", md.read_text(encoding="utf-8"))
+                code, out, err = self.run_cmd("sync", *footer, md=md)
+                self.assertEqual(code, 0, err)
+                self.assertIn("in sync", out)
+                self.drive.docs_api_enabled = True
+                code, out, err = self.run_cmd("sync", *footer, md=md)
+                self.assertEqual((code, self.state(md)["rules"]), (0, md2gdoc.RULES_B), err)
+                self.assertIn("taken over", out)
+                code, out, err = self.run_cmd("sync", *footer, md=md)
+                self.assertEqual((code, err), (0, ""))
+                self.assertIn("in sync", out)
+                text = md.read_text(encoding="utf-8")
+                self.assertIn("Some FILE prose", text)
+                self.assertIn("Beta task DOC", text)
+
+    def test_init_doc_with_the_docs_api_off_attaches_on_rules_1(self):
+        doc_id = self.drive.make_by_hand("# Hand\n\nA person's words.\n")
+        self.drive.docs_api_enabled = False
+        hand = self.dir / "hand.md"
+        code, out, err = self.run_cmd("init", "--doc", doc_id, md=hand)
+        self.assertEqual((code, self.state(hand)["rules"]), (0, md2gdoc.RULES), err)
+        self.assertIn(md2gdoc.NO_API_RULES.format(hand), err.splitlines())
+        self.assertIn("A person's words.", hand.read_text(encoding="utf-8"))
+        code, out, err = self.run_cmd("sync", md=hand)
+        self.assertEqual(code, 0, err)
+        self.assertIn("in sync", out)
+
+    def test_a_pending_suggestion_refuses_every_command_that_reads_the_doc_on_rules_2(self):
+        """Finding 4: `sync`, `push`, `pull`, `pull --force`, `--replace`: exit 3, nothing written, either side."""
+        for argv in (("sync",), ("sync", "--replace"), ("push",), ("push", "--replace"), ("pull",),
+                     ("pull", "--force"), ("auto", "--run")):
+            with self.subTest(argv=argv):
+                self.md.write_text(self.TEXT, encoding="utf-8")
+                md2gdoc.state_path(self.md).unlink(missing_ok=True)
+                self.drive = self.C.FakeDrive()
+                self.assertEqual(self.run_cmd("init", "--no-footer")[0], 0)
+                self.assertEqual(self.state()["rules"], md2gdoc.RULES_B)
+                if argv[0] != "pull":  # a pull refuses a changed file first, as it says
+                    self.md.write_text(self.TEXT.replace("Some prose", "Some FILE prose"), encoding="utf-8")
+                self.drive.suggest_in_ui("doc-1", "End.", "End, suggested.")
+                before = self.everything()
+                code, out, err = self.run_cmd(*argv)
+                self.assertEqual(code, md2gdoc.EXIT_MOVED, (out, err))
+                self.assertIn(f"{argv[0] if argv[0] != 'auto' else 'sync'} refused: the Doc holds 1 pending "
+                              f"suggestion", err)
+                self.assertEqual(self.everything(), before)
+
+    def test_an_unattended_conflict_on_rules_2_writes_nothing(self):
+        """Finding 4: `auto --run` on a conflict of rules 2: exit 2, the file, the state and the Doc as they were, one
+        line in the log; a sync by hand then writes the markers."""
+        self.assertEqual(self.run_cmd("init", "--no-footer")[0], 0)
+        self.md.write_text(self.TEXT.replace("Beta task two", "Beta FILE"), encoding="utf-8")
+        self.drive.edit_in_ui("doc-1", "Beta task two", "Beta DOC")
+        before = self.everything()
+        code, out, err = self.run_cmd("auto", "--run")
+        self.assertEqual(code, md2gdoc.EXIT_CONFLICT, err)
+        self.assertIn("an unattended run writes neither", err)
+        self.assertEqual(self.everything(), before)
+        log = (self.dir / "config" / "default" / md2gdoc.AUTO_LOG).read_text(encoding="utf-8").splitlines()
+        self.assertEqual([(json.loads(line)["exit"], json.loads(line)["reason"]) for line in log], [(2, "conflict")])
+        code, out, err = self.run_cmd("sync")
+        self.assertEqual(code, md2gdoc.EXIT_CONFLICT)
+        self.assertIn(f"<<<<<<< {md2gdoc.OURS}", self.md.read_text(encoding="utf-8"))
+
+    def test_a_files_edit_the_doc_has_not_seen_refuses_on_rules_2(self):
+        """Finding 4, `split_held` on rules 2: `files` edited in the state so that a file of the group is taken out,
+        and the Doc changed inside it: `sync`, its dry run and `pull --force` refuse, exit 3, nothing written; the
+        edit undone, the sync carries the Doc's change into that file."""
+        notes = self.dir / "notes.md"
+        notes.write_text("# Notes\n\nN-001 Write the plan.\n", encoding="utf-8")
+        third = self.dir / "third.md"
+        third.write_text("Third file.\n", encoding="utf-8")
+        self.assertEqual(self.run_cmd("init", str(notes), str(third), "--no-footer")[0], 0)
+        state = self.state()
+        self.assertEqual(state["rules"], md2gdoc.RULES_B)
+        md2gdoc.state_path(self.md).write_text(json.dumps({**state, "files": ["third.md"]}), encoding="utf-8")
+        self.drive.edit_in_ui("doc-1", "N-001 Write", "N-001 Rewrite")
+        before = (self.everything(), notes.read_bytes(), third.read_bytes())
+        for argv in (("sync", "--dry-run"), ("sync",), ("pull", "--force")):
+            code, out, err = self.run_cmd(*argv, "--json")
+            obj = json.loads(out)
+            self.assertEqual((code, obj["reason"]), (md2gdoc.EXIT_MOVED, "refused_marks"), argv)
+            self.assertEqual((self.everything(), notes.read_bytes(), third.read_bytes()), before, argv)
+        md2gdoc.state_path(self.md).write_text(json.dumps(state), encoding="utf-8")
+        code, out, err = self.run_cmd("sync")
+        self.assertEqual(code, 0, err)
+        self.assertIn("N-001 Rewrite", notes.read_text(encoding="utf-8"))
+        self.assertIn("in sync", self.run_cmd("sync")[1])
+
+    def test_a_dry_run_and_status_on_rules_1_name_the_take_over(self):
+        """Finding 5: `sync --dry-run`, `push --dry-run` and `status` on a state of rules 1 say in one line that the
+        next sync takes the Doc over by one whole replace, comments carried, or, for an edits-only file, that it
+        waits for --replace; nothing written. On rules 2 no such line."""
+        self.assertEqual(release_a_init(str(self.md), "--no-footer", drive=self.drive), 0)
+        line = (f"the next sync that ends in sync takes the Doc over to md2gdoc's new rules by one whole replace from "
+                f"{self.md} as written, comments carried")
+        before = self.everything()
+        for argv in (("sync", "--dry-run"), ("push", "--dry-run"), ("status",), ("status", "--dry-run")):
+            code, out, err = self.run_cmd(*argv)
+            self.assertEqual(code, 0, err)
+            self.assertEqual(out.splitlines().count(line), 1, (argv, out))
+            code, out, err = self.run_cmd(*argv, "--json")
+            self.assertIn(line, json.loads(out)["message"].splitlines(), argv)
+        self.assertEqual(self.everything(), before)
+        state = self.state()
+        md2gdoc.state_path(self.md).write_text(json.dumps({**state, "edits_only": True}), encoding="utf-8")
+        code, out, err = self.run_cmd("status")
+        self.assertIn(f"not taken over to md2gdoc's new rules until `md2gdoc sync {self.md} --replace`", out)
+        md2gdoc.state_path(self.md).write_text(json.dumps(state), encoding="utf-8")
+        self.assertIn("taken over", self.run_cmd("sync")[1])
+        for argv in (("sync", "--dry-run"), ("status",)):
+            self.assertNotIn("take", self.run_cmd(*argv)[1], argv)
 
 
 class Answers(_Folder):

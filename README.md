@@ -74,12 +74,15 @@ cannot be in a group, and the command says which file; so does a command that na
 file: the next `push` or `sync` carries it to the Doc, and when the Doc changed inside a file being taken out, sync
 before the edit. Each file has its own footer, refreshed when that file is written; the Doc has one, naming `FILE`.
 
-A sync keeps the file's own text where the Doc did not change it: the Doc's changes are carried onto the file, so an
-HTML comment, which the Doc cannot hold, and the file's own line breaks and blank lines stay, except in the lines
-right around a change, which take the Doc's shape; a change made in the file is carried onto the Doc the same way, and a
-whole replace sends the file's text, so the Doc takes the file's shape. `pull --force` writes the Doc's text as it is.
+A sync keeps the file's own text where the Doc did not change it: the Doc's changes are carried into the file's own
+lines, so an HTML comment, which the Doc cannot hold, and the file's own line breaks and blank lines stay. A Doc change
+that cannot be carried that way (an image or a footnote added in the Doc, a change to front matter or an HTML block) is
+written to the file as a conflict, below. A change made in the file is edited into the Doc, and a whole replace sends
+the file as written. `pull --force` takes the Doc's side where both changed. On a file of rules 1 (below), the lines
+right around a Doc change take the Doc's shape, and `pull --force` writes the Doc's text as it is.
 
-A conflict, the same line changed differently on both sides, is written to the file between `<<<<<<< api-edited`
+A conflict, the same line changed differently on both sides, or on a file of rules 2 a Doc change the sync cannot
+carry, is written to the file between `<<<<<<< api-edited`
 (the file's version) and `>>>>>>> hand-edited` (the Doc's); nothing is pushed, and `sync` and `push` exit 2 until it
 is resolved. To resolve it, remove the marker lines and keep the lines you want, either version or your own; the next
 `sync` sends what the file holds there to the Doc. If the Doc changed at that place again in between, the place is
@@ -125,7 +128,8 @@ Each run adds one line to `auto.log` in the profile's folder; a run that fails b
 found, is only in `auto.out`. What
 is tested and what no run has proven yet is in [docs/features.md](docs/features.md), Setup and access.
 
-A push edits the changed lines in place, so comments and formatting elsewhere in the Doc stay, and every heading
+On a file of rules 1 (below), a push edits the changed lines in place, so comments and formatting elsewhere in
+the Doc stay, and every heading
 keeps its link. A diff that ticks a box, changes the nesting of a `-` list, or changes, adds or removes a table, code, a
 quote, an image or a rule replaces the whole Doc instead: the comments are written again at their text, by you,
 each naming its author,
@@ -138,26 +142,36 @@ while
 the Doc
 holds a pending suggestion, since the export cannot tell one from the text and a whole replace would drop it; accept or
 reject it in the Doc first. Without the Docs API the Doc goes unchecked, with a warning, and a push replaces it over any
-([docs/setup.md](docs/setup.md), step 2).
+([docs/setup.md](docs/setup.md), step 2). Rules 2, below, need the Docs API: with it off, `init` makes a file of rules
+1 and says so in one line, and the file syncs as release 0.1.0 synced it, every push a whole replace, until the first
+`sync` or `push` that finds the API on takes it over.
 
 Exit codes: 0 done; 1 usage, setup, state file or Google error, or a read of the Doc that did not settle; 2
-conflict; 3 refused, the other side changed since the last sync, a suggestion is pending in the Doc, a file group's
-file marks changed in the Doc, or an edits-only file's changes need the whole replace.
+conflict (also from `pull` on a file of rules 2); 3 refused, the other side changed since the last sync, a suggestion is
+pending in the Doc, a file group's file marks changed in the Doc, or an edits-only file's changes need the whole
+replace; on a file of rules 2 also: the Doc emptied of words since the last sync (`pull --force` writes the empty Doc
+into the file, `sync --replace` the file into the Doc), Google refused the requests, or the Doc did not read as the file
+after a write (the next `sync` merges what the Doc then holds).
 
-Built and switched off: the next release's sync rules
-([PD-005](chadkit/decisions/PD-005-one-reader-paired-texts.md)), a merge of both sides' changes with rules on units
-and a writer that edits inside a code block, a table or a list and takes the whole replace, announcing why, where no
-request the round-trip record proves writes the change: an insert holding a comma, an apostrophe or a letter beyond
-ASCII among them, until measured live. Of the record's 1,958 file edits, 825 would go by requests and 866 by the
-whole replace ([tests/test_writer.py](tests/test_writer.py), `Record`). No command uses them yet (`TAKE_OVER` in
-[md2gdoc.py](md2gdoc.py)), so everything above is what a sync does today.
+The sync rules of [PD-005](chadkit/decisions/PD-005-one-reader-paired-texts.md), rules 2, are switched on
+(`TAKE_OVER` in [md2gdoc.py](md2gdoc.py)): each side is compared only with its own last text, a change made in the Doc
+is carried into the file's own lines, both sides' changes are merged with rules on units, and a writer edits inside a
+code block, a table or a list by requests whose shape the round-trip record or the live run
+([tests/roundtrip/live/README.md](tests/roundtrip/live/README.md)) proves; any other change takes the whole replace,
+announced with its reason. `init` makes a file of rules 2. A file synced by release 0.1.0 is of rules 1 and is synced
+by 0.1.0's rules, with this version's fixes to them, until a `sync`, `push` or `auto FILE --run` of it ends with both
+sides in sync; that run then writes the Doc again once from the file as written, an announced whole replace with the
+comments carried over, each written again by you naming its author; formatting made by hand in the Doc is lost and every
+heading gets a new link, as with any whole replace, and the file is of rules 2 from then on. `pull`, `status`, a dry
+run, a conflict or a refusal leave it of rules 1, and so does an edits-only file until a run given `--replace`; the run
+prints why it did not take it over.
 
 Files:
 
 | File | Where | What |
 |---|---|---|
-| `FILE.gdoc.json` | next to `FILE` | the state file: Doc id, link, Drive version, both sides' text at the last sync, `pending` between a sync that marked a conflict and the next one that completes (the Doc's text of that sync, which the resolved file is then read against), `rules` (the number of the normalizer's rules that wrote them; a state file with a lower one is normalized again when read), `footer` and `edits_only` where those options were given, and for a file group `files`, the other files; commit it, so a clone syncs the same Doc |
-| `config.yaml` | `<config>/` | the settings of every synced file, written with each option and its default at the start of the first `init`, `pull`, `push` or `sync` without `--dry-run`, before the command runs, so also by one that then fails (`status`, `auto` and a dry run only read it): `account`, `scope`, `footer`, `edits_only`, `read_gap` (the seconds between the two exports of a read, 2 to 60) and `tick`, which only the next release's sync rules read (above); a flag of the run comes first, then `MD2GDOC_ACCOUNT`, then the state file's own key, then this file; a line it cannot read is a warning and the default stands |
+| `FILE.gdoc.json` | next to `FILE` | the state file: Doc id, link, Drive version, both sides' text at the last sync, `pending` between a sync that marked a conflict and the next one that completes (the Doc's text of that sync, which the resolved file is then read against), `taking_over` (in a state of rules 1 only, from the start of a take-over to the state write that makes it rules 2; while it stands `sync`, `push` and `auto --run` finish the take-over, but where the Doc may have changed since the interrupted run or the entry cannot be read they stop with exit 3 and write nothing, and the one way out is `sync --replace`, which sends the file to the Doc and overwrites whatever was changed in the Doc since the interrupted run, so copy that out of the Doc first; `pull` and `pull --force` refuse with exit 3, and `status` and `--dry-run` say to run `sync`), `rules` (1, the number of the normalizer's rules that wrote them, where a state file with a lower one is normalized again when read; 2 for a file of PD-005's rules, whose two texts are kept as read, nothing normalized), `footer` and `edits_only` where those options were given, and for a file group `files`, the other files; commit it, so a clone syncs the same Doc |
+| `config.yaml` | `<config>/` | the settings of every synced file, written with each option and its default at the start of the first `init`, `pull`, `push` or `sync` without `--dry-run`, before the command runs, so also by one that then fails (`status`, `auto` and a dry run only read it): `account`, `scope`, `footer`, `edits_only`, `read_gap` (the seconds between the two exports of a read, 2 to 60) and `tick`, which only a file of rules 2 reads (above); a flag of the run comes first, then `MD2GDOC_ACCOUNT`, then the state file's own key, then this file; a line it cannot read is a warning and the default stands |
 | `client_secret.json` | `<config>/<account>/` | the OAuth client from your Cloud project; never in a repository |
 | `token.json` | `<config>/<account>/` | the cached token, which remembers the scope; never in a repository |
 | `auto.log`, `auto.out` | `<config>/<account>/` | once a file has a schedule: one JSON line per unattended run (time, file, exit, reason, message), and what launchd caught of a run's own output |

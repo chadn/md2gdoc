@@ -24,7 +24,10 @@ MD = MarkdownIt("commonmark").enable("table").enable("strikethrough")
 WORD = re.compile(r"[^\W_]+|\s+|[\W_]")
 BOX = re.compile(r"^\[([ xX-])\](?:[ \t]+|$)")
 SPELLED = re.compile(r"^\\\[([xX-])\\\](?:[ \t]+|$)")  # a box's state as text behind the box: a literal tick
-FRONT = re.compile(r"\A---[ \t]*\n(?:.*\n)*?(?:---|\.\.\.)[ \t]*(?:\n|\Z)")
+# front matter: `---` with a line of its own text after it. Google's export puts an empty line after every
+# block, so an export that starts with a rule never reads as front matter: its front part is never wider than
+# what the file's front matter became in the Doc (a rule, then a heading, FM-001 raw)
+FRONT = re.compile(r"\A---[ \t]*\n(?![ \t]*(?:\n|\Z))(?:.*\n)*?(?:---|\.\.\.)[ \t]*(?:\n|\Z)")
 NONE = frozenset()
 TAGS = {"b": "strong", "strong": "strong", "i": "em", "em": "em", "s": "s", "del": "s", "code": "code"}
 TAG = re.compile(r"<(/?)(b|strong|i|em|s|del|code)>")  # the inline tags Google reads as styles

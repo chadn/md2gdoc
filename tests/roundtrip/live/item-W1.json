@@ -1,0 +1,170 @@
+{
+ "format":1,
+ "item":"W1",
+ "stage":3,
+ "title":"a ticked item split, and a named range over one",
+ "asked":"W1 (d) a ticked item split in its middle by insertText \"\\n\"; (e) replaceNamedRangeContent over a ticked item's text. Read back: the export and documents.get.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "W1 (d) a ticked item split in its middle":{
+   "case":"TL-001",
+   "input":"$369fa2",
+   "input_from":"cases.py, TL-001",
+   "planned":[{"step":"split","what":"$e92087","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T18:07:09Z","route":"files.create","before":"$281ba4","steps":"$b640b9"},
+    {"run":"B","_at":"2026-12-09T18:07:21Z","route":"files.create","before":"$281ba4","steps":"$b640b9"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W1 (e) replaceNamedRangeContent over a ticked item's words":{
+   "case":"TL-001",
+   "input":"$369fa2",
+   "input_from":"cases.py, TL-001",
+   "planned":[{"step":"named range","what":"$e4ad7b","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T18:07:33Z","route":"files.create","before":"$281ba4","steps":"$f9212a"},
+    {"run":"B","_at":"2026-12-09T18:07:47Z","route":"files.create","before":"$281ba4","steps":"$f9212a"},
+    {"run":"C","_at":"2026-12-09T18:08:00Z","route":"files.create","before":"$281ba4","steps":"$f9212a"}
+   ],
+   "agree":true,
+   "differences":[],
+   "third":{"equals_A":true,"equals_B":true}
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "0211a0":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "16c851":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spacingMode":"COLLAPSE_LISTS",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "281919":"00000000000000000000000000000000000000000000",
+  "281ba4":{
+   "export":{
+    "text":"Para before the block.\n\n- [ ] Alpha task one  \n- [x] Beta task two  \n- [ ] Gamma task three\n\nPara after the block.",
+    "odd":"$8bc3e2"
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395","$b1f9d5",{"startIndex":0,"endIndex":14,"paragraph":{"elements":[{"startIndex":0,"endIndex":14,"textRun":{"content":"Beta task two\n","textStyle":{}}}],"paragraphStyle":"$16c851","bullet":"$e55afa"}},"$460292","$f01395","$0211a0"]},
+    "lists":"$c666e4"
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "331260":"the requiredRevisionId of the documents.get before",
+  "369fa2":{
+   "text":"Para before the block.\n\n- [ ] Alpha task one\n- [x] Beta task two\n- [ ] Gamma task three\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "456a27":{
+   "bold":false,
+   "italic":false,
+   "underline":false,
+   "strikethrough":false,
+   "smallCaps":false,
+   "backgroundColor":{},
+   "foregroundColor":{"color":{"rgbColor":{}}},
+   "fontSize":{"magnitude":11,"unit":"PT"},
+   "weightedFontFamily":{"fontFamily":"Arial","weight":400},
+   "baselineOffset":"NONE"
+  },
+  "460292":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Gamma task three\n","textStyle":{}}}],
+    "paragraphStyle":"$16c851",
+    "bullet":"$e55afa"
+   }
+  },
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5b9e6a":{"is_the_one_read_before_the_step":false,"is_the_one_in_the_reply":true},
+  "73a9d8":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "8bc3e2":["trailing spaces on lines (count): 3 (2), 4 (2)","no newline at the end"],
+  "b1f9d5":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Alpha task one\n","textStyle":{}}}],
+    "paragraphStyle":"$16c851",
+    "bullet":"$e55afa"
+   }
+  },
+  "b640b9":[
+   {
+    "step":"split",
+    "what":"$e92087",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":49},"text":"\n"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":{"replies":[{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{}],"commentUpdateState":"NO_UPDATES_REQUESTED"},
+    "after":{"export":{"text":"Para before the block.\n\n- [ ] Alpha task one  \n- [x] Beta task  \n- [ ]  two  \n- [ ] Gamma task three\n\nPara after the block.","odd":["trailing spaces on lines (count): 3 (2), 4 (2), 5 (2)","no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395","$b1f9d5",{"startIndex":0,"endIndex":10,"paragraph":{"elements":[{"startIndex":0,"endIndex":10,"textRun":{"content":"Beta task\n","textStyle":{}}}],"paragraphStyle":"$16c851","bullet":"$e55afa"}},{"startIndex":0,"endIndex":5,"paragraph":{"elements":[{"startIndex":0,"endIndex":5,"textRun":{"content":" two\n","textStyle":{}}}],"paragraphStyle":"$16c851","bullet":"$e55afa"}},"$460292","$f01395","$0211a0"]},"lists":"$c666e4"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "c666e4":{
+   "LIST_1":{
+    "listProperties":{"nestingLevels":[{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%0","indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%1","indentFirstLine":{"magnitude":54,"unit":"PT"},"indentStart":{"magnitude":72,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%2","indentFirstLine":{"magnitude":90,"unit":"PT"},"indentStart":{"magnitude":108,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%3","indentFirstLine":{"magnitude":126,"unit":"PT"},"indentStart":{"magnitude":144,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%4","indentFirstLine":{"magnitude":162,"unit":"PT"},"indentStart":{"magnitude":180,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%5","indentFirstLine":{"magnitude":198,"unit":"PT"},"indentStart":{"magnitude":216,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%6","indentFirstLine":{"magnitude":234,"unit":"PT"},"indentStart":{"magnitude":252,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%7","indentFirstLine":{"magnitude":270,"unit":"PT"},"indentStart":{"magnitude":288,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%8","indentFirstLine":{"magnitude":306,"unit":"PT"},"indentStart":{"magnitude":324,"unit":"PT"},"textStyle":"$456a27","startNumber":1}]}
+   }
+  },
+  "e4ad7b":"one batch: `createNamedRange` `w1e` over `Beta task two`, then `replaceNamedRangeContent` of it with `Beta task zeta`",
+  "e55afa":{"listId":"LIST_1","textStyle":{}},
+  "e92087":"`insertText` of `\\n` after `Beta task`, in the ticked item's middle",
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f9212a":[
+   {
+    "step":"named range",
+    "what":"$e4ad7b",
+    "kind":"batch",
+    "requests":[{"createNamedRange":{"name":"w1e","range":{"startIndex":40,"endIndex":53}}},{"replaceNamedRangeContent":{"namedRangeName":"w1e","text":"Beta task zeta"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":{"replies":[{"createNamedRange":{"namedRangeId":"NAMED_RANGE"}},{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{},{}],"commentUpdateState":"NO_UPDATES_REQUESTED"},
+    "after":{"export":{"text":"Para before the block.\n\n- [ ] Alpha task one  \n- [x] Beta task zeta  \n- [ ] Gamma task three\n\nPara after the block.","odd":"$8bc3e2"},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395","$b1f9d5",{"startIndex":0,"endIndex":15,"paragraph":{"elements":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Beta task zeta\n","textStyle":{}}}],"paragraphStyle":"$16c851","bullet":"$e55afa"}},"$460292","$f01395","$0211a0"]},"lists":"$c666e4","namedRanges":{"w1e":{"name":"w1e","namedRanges":[{"namedRangeId":"NAMED_RANGE","name":"w1e","ranges":[{"startIndex":40,"endIndex":54}]}]}}},"_settle":{"reads":3,"differing":0,"tried_again":0,"check":"three equal reads"},"_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ]
+ }
+}

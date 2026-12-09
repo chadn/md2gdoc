@@ -34,6 +34,20 @@ import store  # noqa: E402
 
 md2gdoc.READ_GAP = 0  # no wait between the two exports of a settled read (PD-005, R1)
 
+
+# Release A's paths, which every state of rules 1 takes until its take-over (PD-005, R9). This module holds them with
+# md2gdoc.TAKE_OVER off for its run, so `init` makes a state of rules 1, as every md2gdoc before release B made one,
+# and no command takes it over; tests/test_release_b.py `SwitchedOn` holds every command with the switch on.
+RELEASE_A = patch.object(md2gdoc, "TAKE_OVER", False)
+
+
+def setUpModule():
+    RELEASE_A.start()
+
+
+def tearDownModule():
+    RELEASE_A.stop()
+
 # Read for reading only: a value a file keeps once is one object wherever the record has it (`store.unpack`), so
 # no test changes a record in place.
 RECORDS = {case_id: rt.load_record(case_id, share=True) for case_id in rt.recorded_ids()}

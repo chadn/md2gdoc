@@ -1,0 +1,143 @@
+{
+ "format":1,
+ "item":"C6",
+ "stage":1,
+ "title":"a link beside a link, and a link's address changed",
+ "asked":"LK-001: a link put on words one space from another link, and a link's address changed in place. Read back: documents.get's link per run.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "C6 a link one space from a link":{
+   "case":"LK-001",
+   "input":"$25137f",
+   "input_from":"cases.py, LK-001",
+   "planned":[{"step":"link","what":"$d69a16","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T14:37:33Z","route":"files.create","before":"$c2a6ae","steps":"$45087b"},
+    {"run":"B","_at":"2026-12-09T14:37:47Z","route":"files.create","before":"$c2a6ae","steps":"$45087b"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "C6 a link's address changed in place":{
+   "case":"LK-001",
+   "input":"$25137f",
+   "input_from":"cases.py, LK-001",
+   "planned":[{"step":"address","what":"$76ef0a","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T14:38:01Z","route":"files.create","before":"$c2a6ae","steps":"$4af9b6"},
+    {"run":"B","_at":"2026-12-09T14:38:15Z","route":"files.create","before":"$c2a6ae","steps":"$4af9b6"}
+   ],
+   "agree":true,
+   "differences":[]
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "0211a0":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "0a76b2":{"startIndex":0,"endIndex":12,"textRun":{"content":"A line with ","textStyle":{}}},
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "25137f":{
+   "text":"Para before the block.\n\nA line with [alpha link](https://example.com/page-one) in it.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "281919":"00000000000000000000000000000000000000000000",
+  "331260":"the requiredRevisionId of the documents.get before",
+  "45087b":[
+   {
+    "step":"link",
+    "what":"$d69a16",
+    "kind":"batch",
+    "requests":[{"updateTextStyle":{"range":{"startIndex":48,"endIndex":50},"textStyle":"$d723d9","fields":"link"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\nA line with [alpha link](https://example.com/page-one) [in](https://example.com/page-two) it.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":30,"paragraph":{"elements":["$0a76b2","$669c5f",{"startIndex":22,"endIndex":23,"textRun":{"content":" ","textStyle":{}}},{"startIndex":23,"endIndex":25,"textRun":{"content":"in","textStyle":"$59178a"}},{"startIndex":25,"endIndex":30,"textRun":{"content":" it.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}},"_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "49fbbc":{"reads":3,"differing":0,"tried_again":0,"check":"three equal reads"},
+  "4af9b6":[
+   {
+    "step":"address",
+    "what":"$76ef0a",
+    "kind":"batch",
+    "requests":[{"updateTextStyle":{"range":{"startIndex":37,"endIndex":47},"textStyle":"$d723d9","fields":"link"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\nA line with [alpha link](https://example.com/page-two) in it.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":30,"paragraph":{"elements":["$0a76b2",{"startIndex":12,"endIndex":22,"textRun":{"content":"alpha link","textStyle":"$59178a"}},"$f423f8"],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}},"_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "5688d5":{"url":"https://example.com/page-two"},
+  "59178a":{"underline":true,"foregroundColor":"$9bba45","link":"$5688d5"},
+  "5b9e6a":{"is_the_one_read_before_the_step":false,"is_the_one_in_the_reply":true},
+  "669c5f":{
+   "startIndex":12,
+   "endIndex":22,
+   "textRun":{
+    "content":"alpha link",
+    "textStyle":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"https://example.com/page-one"}}
+   }
+  },
+  "73a9d8":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "76ef0a":"`updateTextStyle` with the link `https://example.com/page-two` over the whole of the link's words `alpha link`",
+  "9bba45":{"color":{"rgbColor":{"red":0.06666667,"green":0.33333334,"blue":0.8}}},
+  "c2a6ae":{
+   "export":{
+    "text":"Para before the block.\n\nA line with [alpha link](https://example.com/page-one) in it.\n\nPara after the block.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":30,"paragraph":{"elements":["$0a76b2","$669c5f","$f423f8"],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}
+   },
+   "_settle":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "d69a16":"`updateTextStyle` with the link `https://example.com/page-two` over `in`, one space after the link `alpha link`",
+  "d723d9":{"link":"$5688d5"},
+  "df36cd":{
+   "replies":[{}],
+   "writeControl":{"requiredRevisionId":"REVISION_ID"},
+   "documentId":"$281919",
+   "suggestionResponses":[{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f423f8":{"startIndex":22,"endIndex":30,"textRun":{"content":" in it.\n","textStyle":{}}}
+ }
+}

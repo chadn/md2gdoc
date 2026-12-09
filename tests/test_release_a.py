@@ -39,6 +39,20 @@ import test_roundtrip as T  # noqa: E402
 
 md2gdoc.READ_GAP = 0  # the seconds between the two exports of a read; nothing here waits
 
+
+# Release A's paths, which every state of rules 1 takes until its take-over (PD-005, R9). This module holds them with
+# md2gdoc.TAKE_OVER off for its run, so `init` makes a state of rules 1, as every md2gdoc before release B made one,
+# and no command takes it over; tests/test_release_b.py `SwitchedOn` holds every command with the switch on.
+RELEASE_A = unittest.mock.patch.object(md2gdoc, "TAKE_OVER", False)
+
+
+def setUpModule():
+    RELEASE_A.start()
+
+
+def tearDownModule():
+    RELEASE_A.stop()
+
 RECORDS = T.RECORDS
 CHANGED = {case_id: T.changed_on_purpose(rec) for case_id, rec in RECORDS.items() if "tool" in rec}
 AFTER = {case_id: T.held_after(rec) for case_id, rec in RECORDS.items() if "tool" in rec}

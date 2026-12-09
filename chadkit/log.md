@@ -876,3 +876,18 @@
 - Related: PT-066,PT-064,PT-063,PD-005,PLR-20261207-07
 - Tags: #design
 
+### PLR-20261209-02 t_feedback [PT-066,PLR-20261209-01] Chad, 2026-12-09: step 3 takes too long; lighter review for switched-off code and a smaller live run agreed; do not use up the Fable limit
+
+- Date: 2026-12-09
+- Source: Chad
+- Summary: Chad asked whether the work could be done more efficiently: build and tests should not take this long. The main session named its own waste (the suite run three times a pass on one core, too many patches before a rebuild, long builder runs) and two changes that were his to make. He answered ok to both: (1) for code behind the switch (rules 2, TAKE_OVER off) a part is committed once nothing is lost at exit 0, the rest pinned as known gaps, with one hard breaker review before the switch is turned on, in place of a confirmation after every repair pass and a noticed flaw stopping the commit; those two rules stay for code a user runs; (2) the live run's replay of recorded edits (M5, about 200 Docs) and of fuzz rows (M4, 68) is cut to a sample of about 60 in all, the rest run only where the sample differs from the offline model. He also said he does not want the Fable limit used up.
+- Related: PT-066,PLR-20261209-01
+- Action: Applied from live stage 2b on. Subagents run on opus or sonnet; Fable only for the one final breaker review, and the main session's own turns kept short.
+
+### PLR-20261209-03 t_qa [PLR-20261209-02,PD-005,PT-066,PT-064,PT-063,PLR-20261209-01] QA gate, PT-066 step 3 last part, the live run, its rules and release B switched on: 62 on the final breaker, 55 on the switch, 68 and 80 on its repairs; 64 on the prose
+
+- Date: 2026-12-09
+- Summary: Agents by the names qa-gate-reviewer and docs-gate-reviewer, a fresh one each pass; full tier (gate paths md2gdoc.py and chadkit/decisions/); gate read from the local copy of the shared file; session c3d4f8f9-85c7-43d8-ac75-9aa66b007e54. The live run made 431 Docs of a ceiling of 700, all trashed. By PLR-20261209-02 the two builds of rules behind the switch took no review of their own and one breaker (Fable, about 213k tokens, the only Fable subagent) before the switch: 62, repair first: front matter read too wide, a loss at exit 0; a false exit 3 the live shapes opened; three older false exit 3; all repaired, the shapes to the announced whole replace. With the switch on, code users run, each pass was reviewed (opus): the switch 55: a take-over cut short pulled Google's import into the file at exit 0, two breaker cases missed, init with the Docs API off, untested paths; its repair 68: pull --force as a way out damaged the file; the area having failed twice it took the coarser rule (pull refuses while the mark stands, the one way out sync --replace, announced); that 80: a mark of null read as none, and three small ones, repaired; the main session reran the reviewer's two reproductions and read both suites (744 tests OK, default and every-case) in place of a further pass. Prose 64: nine findings with replacements, all applied; the lines written after it (the take-over's mark in README, docs/agents.md, docs/design.md, PD-005, the work file) had no pass of their own. Accepted and recorded in the work file: a state file restored by hand without the mark; a cut between the Doc write and the mark's second phase that stops at exit 3 though nobody edited the Doc; comments left unanchored with a line saying so where the mark's record of them cannot be read. Not measured live: the take-over cut short, a step by a person's hand, an image of an outside address.
+- Related: PT-066,PT-064,PT-063,PD-005,PLR-20261209-01,PLR-20261209-02
+- Tags: #design
+

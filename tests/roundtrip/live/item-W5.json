@@ -1,0 +1,501 @@
+{
+ "format":1,
+ "item":"W5",
+ "stage":3,
+ "title":"tables",
+ "asked":"TB-001 and a table of three columns: a row added and filled in one batch; a column added and filled; a column deleted; a row deleted; a cell's words styled.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "W5 TB-001 a row added and filled":{
+   "case":"TB-001",
+   "input":"$ae416d",
+   "input_from":"cases.py, TB-001",
+   "planned":"$47e3bb",
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:44:14Z","route":"files.create","before":"$c31f97","steps":"$bb9be0"},
+    {"run":"B","_at":"2026-12-09T17:44:26Z","route":"files.create","before":"$c31f97","steps":"$bb9be0"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W5 three columns a row added and filled":{
+   "case":null,
+   "input":"$01d8f8",
+   "input_from":"$9d4d29",
+   "planned":"$47e3bb",
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:44:37Z","route":"files.create","before":"$a276f0","steps":"$e11a6d"},
+    {"run":"B","_at":"2026-12-09T17:44:51Z","route":"files.create","before":"$a276f0","steps":"$e11a6d"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W5 TB-001 a column added and filled":{
+   "case":"TB-001",
+   "input":"$ae416d",
+   "input_from":"cases.py, TB-001",
+   "planned":"$762bf4",
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:45:03Z","route":"files.create","before":"$c31f97","steps":"$39109f"},
+    {"run":"B","_at":"2026-12-09T17:45:17Z","route":"files.create","before":"$c31f97","steps":"$39109f"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W5 three columns a column added and filled":{
+   "case":null,
+   "input":"$01d8f8",
+   "input_from":"$9d4d29",
+   "planned":"$762bf4",
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:45:29Z","route":"files.create","before":"$a276f0","steps":"$c4a90f"},
+    {"run":"B","_at":"2026-12-09T17:45:40Z","route":"files.create","before":"$a276f0","steps":"$c4a90f"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W5 TB-001 the last column deleted":{
+   "case":"TB-001",
+   "input":"$ae416d",
+   "input_from":"cases.py, TB-001",
+   "planned":"$882551",
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:45:52Z","route":"files.create","before":"$c31f97","steps":"$86eaec"},
+    {"run":"B","_at":"2026-12-09T17:46:03Z","route":"files.create","before":"$c31f97","steps":"$86eaec"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W5 three columns the last column deleted":{
+   "case":null,
+   "input":"$01d8f8",
+   "input_from":"$9d4d29",
+   "planned":"$882551",
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:46:17Z","route":"files.create","before":"$a276f0","steps":"$f72b88"},
+    {"run":"B","_at":"2026-12-09T17:46:28Z","route":"files.create","before":"$a276f0","steps":"$f72b88"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W5 TB-001 the first body row deleted":{
+   "case":"TB-001",
+   "input":"$ae416d",
+   "input_from":"cases.py, TB-001",
+   "planned":"$cb3e23",
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:46:40Z","route":"files.create","before":"$c31f97","steps":"$59073e"},
+    {"run":"B","_at":"2026-12-09T17:46:51Z","route":"files.create","before":"$c31f97","steps":"$59073e"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W5 three columns the first body row deleted":{
+   "case":null,
+   "input":"$01d8f8",
+   "input_from":"$9d4d29",
+   "planned":"$cb3e23",
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:47:02Z","route":"files.create","before":"$a276f0","steps":"$86eeb1"},
+    {"run":"B","_at":"2026-12-09T17:47:13Z","route":"files.create","before":"$a276f0","steps":"$86eeb1"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W5 TB-001 a cell's words made bold":{
+   "case":"TB-001",
+   "input":"$ae416d",
+   "input_from":"cases.py, TB-001",
+   "planned":"$691ee6",
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:47:25Z","route":"files.create","before":"$c31f97","steps":"$5bdd57"},
+    {"run":"B","_at":"2026-12-09T17:47:39Z","route":"files.create","before":"$c31f97","steps":"$5bdd57"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W5 three columns a cell's words made bold":{
+   "case":null,
+   "input":"$01d8f8",
+   "input_from":"$9d4d29",
+   "planned":"$691ee6",
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:47:54Z","route":"files.create","before":"$a276f0","steps":"$d935f7"},
+    {"run":"B","_at":"2026-12-09T17:48:09Z","route":"files.create","before":"$a276f0","steps":"$d935f7"}
+   ],
+   "agree":true,
+   "differences":[]
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "01d8f8":{
+   "text":"Para before the block.\n\n| Name | Value | Note |\n| --- | --- | --- |\n| alpha cell | one | first |\n| gamma cell | three | third |\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "0211a0":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "0513a0":{"startIndex":1,"endIndex":15,"tableCells":["$308aa0","$c9a777"],"tableRowStyle":"$071da2"},
+  "071da2":{"minRowHeight":{"unit":"PT"},"tableHeader":true},
+  "089db1":{"namedStyleType":"NORMAL_TEXT","alignment":"START","direction":"LEFT_TO_RIGHT"},
+  "09b385":{"tableStartLocation":{"index":25},"rowIndex":0,"columnIndex":2},
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "1d12fb":{"widthType":"EVENLY_DISTRIBUTED"},
+  "2496e7":{"content":"one\n","textStyle":{}},
+  "26fa25":{
+   "startIndex":22,
+   "endIndex":34,
+   "content":[
+    {"startIndex":23,"endIndex":34,"paragraph":{"elements":[{"startIndex":23,"endIndex":34,"textRun":"$61493e"}],"paragraphStyle":"$089db1"}}
+   ],
+   "tableCellStyle":"$82ca2e"
+  },
+  "281919":"00000000000000000000000000000000000000000000",
+  "28a95e":{"content":"three\n","textStyle":{}},
+  "2b33fb":{
+   "startIndex":15,
+   "endIndex":21,
+   "content":[
+    {"startIndex":16,"endIndex":21,"paragraph":{"elements":[{"startIndex":16,"endIndex":21,"textRun":{"content":"Note\n","textStyle":{"bold":true}}}],"paragraphStyle":"$089db1"}}
+   ],
+   "tableCellStyle":"$82ca2e"
+  },
+  "308aa0":{
+   "startIndex":2,
+   "endIndex":8,
+   "content":[
+    {"startIndex":3,"endIndex":8,"paragraph":{"elements":[{"startIndex":3,"endIndex":8,"textRun":{"content":"Name\n","textStyle":{"bold":true}}}],"paragraphStyle":"$089db1"}}
+   ],
+   "tableCellStyle":"$82ca2e"
+  },
+  "321c21":"`deleteTableRow` of row 1, the first under the header, one batch",
+  "331260":"the requiredRevisionId of the documents.get before",
+  "39109f":[
+   {
+    "step":"table",
+    "what":"$44759b",
+    "kind":"batch",
+    "requests":[{"insertTableColumn":{"tableCellLocation":"$850aec","insertRight":true}},{"insertText":{"location":{"index":83},"text":"extra 2"}},{"insertText":{"location":{"index":61},"text":"extra 1"}},{"insertText":{"location":{"index":41},"text":"Extra"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$62cfdc",
+    "after":{"export":{"text":"Para before the block.\n\n| Name | Value | Extra |\n| :---- | :---- | :---- |\n| alpha cell | one | extra 1 |\n| gamma cell | three | extra 2 |\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":79,"table":{"rows":3,"columns":3,"tableRows":[{"startIndex":1,"endIndex":22,"tableCells":["$308aa0","$c9a777",{"startIndex":15,"endIndex":22,"content":[{"startIndex":16,"endIndex":22,"paragraph":{"elements":[{"startIndex":16,"endIndex":22,"textRun":"$a7e12b"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":"$071da2"},{"startIndex":22,"endIndex":49,"tableCells":[{"startIndex":23,"endIndex":35,"content":[{"startIndex":24,"endIndex":35,"paragraph":{"elements":[{"startIndex":24,"endIndex":35,"textRun":"$54c703"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":35,"endIndex":40,"content":[{"startIndex":36,"endIndex":40,"paragraph":{"elements":[{"startIndex":36,"endIndex":40,"textRun":"$2496e7"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":40,"endIndex":49,"content":[{"startIndex":41,"endIndex":49,"paragraph":{"elements":[{"startIndex":41,"endIndex":49,"textRun":"$3c6eb1"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}},{"startIndex":49,"endIndex":78,"tableCells":[{"startIndex":50,"endIndex":62,"content":[{"startIndex":51,"endIndex":62,"paragraph":{"elements":[{"startIndex":51,"endIndex":62,"textRun":"$61493e"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":62,"endIndex":69,"content":[{"startIndex":63,"endIndex":69,"paragraph":{"elements":[{"startIndex":63,"endIndex":69,"textRun":"$28a95e"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":69,"endIndex":78,"content":[{"startIndex":70,"endIndex":78,"paragraph":{"elements":[{"startIndex":70,"endIndex":78,"textRun":"$f0d703"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"$a2d00f"}},"$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "3c6eb1":{"content":"extra 1\n","textStyle":{}},
+  "42423a":{
+   "startIndex":46,
+   "endIndex":73,
+   "tableCells":[
+    {"startIndex":47,"endIndex":59,"content":[{"startIndex":48,"endIndex":59,"paragraph":{"elements":[{"startIndex":48,"endIndex":59,"textRun":"$61493e"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},
+    {"startIndex":59,"endIndex":66,"content":[{"startIndex":60,"endIndex":66,"paragraph":{"elements":[{"startIndex":60,"endIndex":66,"textRun":"$28a95e"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},
+    {"startIndex":66,"endIndex":73,"content":[{"startIndex":67,"endIndex":73,"paragraph":{"elements":[{"startIndex":67,"endIndex":73,"textRun":"$a0bc4e"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}
+   ],
+   "tableRowStyle":{"minRowHeight":{"unit":"PT"}}
+  },
+  "43f11a":{
+   "startIndex":34,
+   "endIndex":39,
+   "content":[
+    {"startIndex":35,"endIndex":39,"paragraph":{"elements":[{"startIndex":35,"endIndex":39,"textRun":"$2496e7"}],"paragraphStyle":"$089db1"}}
+   ],
+   "tableCellStyle":"$82ca2e"
+  },
+  "44759b":"`insertTableColumn` right of the last column, then `insertText` of each new cell's words, the last row first, one batch",
+  "469045":{
+   "$meta":"$51ab57",
+   "body":{
+    "$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":54,"table":{"rows":3,"columns":2,"tableRows":["$0513a0","$543318","$615ccf"],"tableStyle":"$b00f76"}},"$f01395","$0211a0"]
+   }
+  },
+  "47e3bb":[{"step":"table","what":"$cf8650","kind":"batch"}],
+  "49fbbc":{"reads":3,"differing":0,"tried_again":0,"check":"three equal reads"},
+  "4ca4d9":{"content":"four\n","textStyle":{}},
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "543318":{
+   "startIndex":15,
+   "endIndex":33,
+   "tableCells":[
+    {"startIndex":16,"endIndex":28,"content":[{"startIndex":17,"endIndex":28,"paragraph":{"elements":[{"startIndex":17,"endIndex":28,"textRun":"$54c703"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},
+    "$6abcd0"
+   ],
+   "tableRowStyle":{"minRowHeight":{"unit":"PT"}}
+  },
+  "54c703":{"content":"alpha cell\n","textStyle":{}},
+  "59073e":[
+   {
+    "step":"table",
+    "what":"$321c21",
+    "kind":"batch",
+    "requests":"$fdea55",
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\n| Name | Value |\n| :---- | :---- |\n| gamma cell | three |\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":36,"table":{"rows":2,"columns":2,"tableRows":["$0513a0",{"startIndex":15,"endIndex":35,"tableCells":[{"startIndex":16,"endIndex":28,"content":[{"startIndex":17,"endIndex":28,"paragraph":{"elements":[{"startIndex":17,"endIndex":28,"textRun":"$61493e"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":28,"endIndex":35,"content":[{"startIndex":29,"endIndex":35,"paragraph":{"elements":[{"startIndex":29,"endIndex":35,"textRun":"$28a95e"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"$b00f76"}},"$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5b9e6a":{"is_the_one_read_before_the_step":false,"is_the_one_in_the_reply":true},
+  "5bdd57":[
+   {
+    "step":"table",
+    "what":"$874e7d",
+    "kind":"batch",
+    "requests":[{"updateTextStyle":{"range":{"startIndex":42,"endIndex":52},"textStyle":{"bold":true},"fields":"bold"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\n| Name | Value |\n| :---- | :---- |\n| **alpha cell** | one |\n| gamma cell | three |\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":54,"table":{"rows":3,"columns":2,"tableRows":["$0513a0",{"startIndex":15,"endIndex":33,"tableCells":[{"startIndex":16,"endIndex":28,"content":[{"startIndex":17,"endIndex":28,"paragraph":{"elements":[{"startIndex":17,"endIndex":28,"textRun":"$db6ce6"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$6abcd0"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}},"$615ccf"],"tableStyle":"$b00f76"}},"$f01395","$0211a0"]}},"_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "5f76e3":{
+   "startIndex":1,
+   "endIndex":21,
+   "tableCells":["$308aa0","$c9a777","$2b33fb"],
+   "tableRowStyle":"$071da2"
+  },
+  "5febaa":{
+   "startIndex":21,
+   "endIndex":46,
+   "tableCells":[
+    {"startIndex":22,"endIndex":34,"content":[{"startIndex":23,"endIndex":34,"paragraph":{"elements":[{"startIndex":23,"endIndex":34,"textRun":"$54c703"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},
+    "$43f11a",
+    "$f903f9"
+   ],
+   "tableRowStyle":{"minRowHeight":{"unit":"PT"}}
+  },
+  "61493e":{"content":"gamma cell\n","textStyle":{}},
+  "615ccf":{
+   "startIndex":33,
+   "endIndex":53,
+   "tableCells":[
+    {"startIndex":34,"endIndex":46,"content":[{"startIndex":35,"endIndex":46,"paragraph":{"elements":[{"startIndex":35,"endIndex":46,"textRun":"$61493e"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},
+    {"startIndex":46,"endIndex":53,"content":[{"startIndex":47,"endIndex":53,"paragraph":{"elements":[{"startIndex":47,"endIndex":53,"textRun":"$28a95e"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}
+   ],
+   "tableRowStyle":{"minRowHeight":{"unit":"PT"}}
+  },
+  "62cfdc":{
+   "replies":[{},{},{},{}],
+   "writeControl":"$4dc1b2",
+   "documentId":"$281919",
+   "suggestionResponses":[{},{},{},{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "691ee6":[{"step":"table","what":"$874e7d","kind":"batch"}],
+  "6abcd0":{
+   "startIndex":28,
+   "endIndex":33,
+   "content":[
+    {"startIndex":29,"endIndex":33,"paragraph":{"elements":[{"startIndex":29,"endIndex":33,"textRun":"$2496e7"}],"paragraphStyle":"$089db1"}}
+   ],
+   "tableCellStyle":"$82ca2e"
+  },
+  "73a9d8":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "762bf4":[{"step":"table","what":"$44759b","kind":"batch"}],
+  "82ca2e":{
+   "rowSpan":1,
+   "columnSpan":1,
+   "backgroundColor":{},
+   "paddingLeft":{"magnitude":5,"unit":"PT"},
+   "paddingRight":{"magnitude":5,"unit":"PT"},
+   "paddingTop":{"magnitude":5,"unit":"PT"},
+   "paddingBottom":{"magnitude":5,"unit":"PT"},
+   "contentAlignment":"TOP"
+  },
+  "850aec":{"tableStartLocation":{"index":25},"rowIndex":0,"columnIndex":1},
+  "86eaec":[
+   {
+    "step":"table",
+    "what":"$8d56d3",
+    "kind":"batch",
+    "requests":[{"deleteTableColumn":{"tableCellLocation":"$850aec"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\n| Name |\n| :---- |\n| alpha cell |\n| gamma cell |\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":35,"table":{"rows":3,"columns":1,"tableRows":[{"startIndex":1,"endIndex":8,"tableCells":["$308aa0"],"tableRowStyle":"$071da2"},{"startIndex":8,"endIndex":21,"tableCells":[{"startIndex":9,"endIndex":21,"content":[{"startIndex":10,"endIndex":21,"paragraph":{"elements":[{"startIndex":10,"endIndex":21,"textRun":"$54c703"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}},{"startIndex":21,"endIndex":34,"tableCells":["$26fa25"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":{"tableColumnProperties":["$1d12fb"]}}},"$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "86eeb1":[
+   {
+    "step":"table",
+    "what":"$321c21",
+    "kind":"batch",
+    "requests":"$fdea55",
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\n| Name | Value | Note |\n| :---- | :---- | :---- |\n| gamma cell | three | third |\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":49,"table":{"rows":2,"columns":3,"tableRows":["$5f76e3",{"startIndex":21,"endIndex":48,"tableCells":["$26fa25",{"startIndex":34,"endIndex":41,"content":[{"startIndex":35,"endIndex":41,"paragraph":{"elements":[{"startIndex":35,"endIndex":41,"textRun":"$28a95e"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":41,"endIndex":48,"content":[{"startIndex":42,"endIndex":48,"paragraph":{"elements":[{"startIndex":42,"endIndex":48,"textRun":"$a0bc4e"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"$a2d00f"}},"$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "874e7d":"`updateTextStyle` `bold` over `alpha cell`, one batch",
+  "882551":[{"step":"table","what":"$8d56d3","kind":"batch"}],
+  "8d56d3":"`deleteTableColumn` of the last column, one batch",
+  "8f8f66":{
+   "text":"Para before the block.\n\n| Name | Value |\n| :---- | :---- |\n| alpha cell | one |\n| gamma cell | three |\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "9d4d29":"live.py: a table of three columns",
+  "a0bc4e":{"content":"third\n","textStyle":{}},
+  "a276f0":{
+   "export":{
+    "text":"Para before the block.\n\n| Name | Value | Note |\n| :---- | :---- | :---- |\n| alpha cell | one | first |\n| gamma cell | three | third |\n\nPara after the block.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":74,"table":{"rows":3,"columns":3,"tableRows":["$5f76e3","$5febaa","$42423a"],"tableStyle":"$a2d00f"}},"$f01395","$0211a0"]}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "a2d00f":{"tableColumnProperties":["$1d12fb","$1d12fb","$1d12fb"]},
+  "a7e12b":{"content":"Extra\n","textStyle":{"bold":true}},
+  "ae416d":{
+   "text":"Para before the block.\n\n| Name | Value |\n| --- | --- |\n| alpha cell | one |\n| gamma cell | three |\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "b00f76":{"tableColumnProperties":["$1d12fb","$1d12fb"]},
+  "bb9be0":[
+   {
+    "step":"table",
+    "what":"$cf8650",
+    "kind":"batch",
+    "requests":["$fa3eb1",{"insertText":{"location":{"index":82},"text":"four"}},{"insertText":{"location":{"index":80},"text":"delta cell"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":{"replies":[{},{},{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{},{},{}],"commentUpdateState":"NO_UPDATES_REQUESTED"},
+    "after":{"export":{"text":"Para before the block.\n\n| Name | Value |\n| :---- | :---- |\n| alpha cell | one |\n| gamma cell | three |\n| delta cell | four |\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":73,"table":{"rows":4,"columns":2,"tableRows":["$0513a0","$543318","$615ccf",{"startIndex":53,"endIndex":72,"tableCells":[{"startIndex":54,"endIndex":66,"content":[{"startIndex":55,"endIndex":66,"paragraph":{"elements":[{"startIndex":55,"endIndex":66,"textRun":"$be0573"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":66,"endIndex":72,"content":[{"startIndex":67,"endIndex":72,"paragraph":{"elements":[{"startIndex":67,"endIndex":72,"textRun":"$4ca4d9"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"$b00f76"}},"$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "be0573":{"content":"delta cell\n","textStyle":{}},
+  "c31f97":{
+   "export":"$8f8f66",
+   "documents.get":"$469045",
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "c4a90f":[
+   {
+    "step":"table",
+    "what":"$44759b",
+    "kind":"batch",
+    "requests":[{"insertTableColumn":{"tableCellLocation":"$09b385","insertRight":true}},{"insertText":{"location":{"index":103},"text":"extra 2"}},{"insertText":{"location":{"index":74},"text":"extra 1"}},{"insertText":{"location":{"index":47},"text":"Extra"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$62cfdc",
+    "after":{"export":{"text":"Para before the block.\n\n| Name | Value | Note | Extra |\n| :---- | :---- | :---- | :---- |\n| alpha cell | one | first | extra 1 |\n| gamma cell | three | third | extra 2 |\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":99,"table":{"rows":3,"columns":4,"tableRows":[{"startIndex":1,"endIndex":28,"tableCells":["$308aa0","$c9a777","$2b33fb",{"startIndex":21,"endIndex":28,"content":[{"startIndex":22,"endIndex":28,"paragraph":{"elements":[{"startIndex":22,"endIndex":28,"textRun":"$a7e12b"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":"$071da2"},{"startIndex":28,"endIndex":62,"tableCells":[{"startIndex":29,"endIndex":41,"content":[{"startIndex":30,"endIndex":41,"paragraph":{"elements":[{"startIndex":30,"endIndex":41,"textRun":"$54c703"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":41,"endIndex":46,"content":[{"startIndex":42,"endIndex":46,"paragraph":{"elements":[{"startIndex":42,"endIndex":46,"textRun":"$2496e7"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":46,"endIndex":53,"content":[{"startIndex":47,"endIndex":53,"paragraph":{"elements":[{"startIndex":47,"endIndex":53,"textRun":"$daea90"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":53,"endIndex":62,"content":[{"startIndex":54,"endIndex":62,"paragraph":{"elements":[{"startIndex":54,"endIndex":62,"textRun":"$3c6eb1"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}},{"startIndex":62,"endIndex":98,"tableCells":[{"startIndex":63,"endIndex":75,"content":[{"startIndex":64,"endIndex":75,"paragraph":{"elements":[{"startIndex":64,"endIndex":75,"textRun":"$61493e"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":75,"endIndex":82,"content":[{"startIndex":76,"endIndex":82,"paragraph":{"elements":[{"startIndex":76,"endIndex":82,"textRun":"$28a95e"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":82,"endIndex":89,"content":[{"startIndex":83,"endIndex":89,"paragraph":{"elements":[{"startIndex":83,"endIndex":89,"textRun":"$a0bc4e"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":89,"endIndex":98,"content":[{"startIndex":90,"endIndex":98,"paragraph":{"elements":[{"startIndex":90,"endIndex":98,"textRun":"$f0d703"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":{"tableColumnProperties":["$1d12fb","$1d12fb","$1d12fb","$1d12fb"]}}},"$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "c9a777":{
+   "startIndex":8,
+   "endIndex":15,
+   "content":[
+    {"startIndex":9,"endIndex":15,"paragraph":{"elements":[{"startIndex":9,"endIndex":15,"textRun":{"content":"Value\n","textStyle":{"bold":true}}}],"paragraphStyle":"$089db1"}}
+   ],
+   "tableCellStyle":"$82ca2e"
+  },
+  "cb3e23":[{"step":"table","what":"$321c21","kind":"batch"}],
+  "cf8650":"`insertTableRow` below the last row, then `insertText` of each new cell's words, the last cell first, at the indexes an empty row's cells take, one batch",
+  "d935f7":[
+   {
+    "step":"table",
+    "what":"$874e7d",
+    "kind":"batch",
+    "requests":[{"updateTextStyle":{"range":{"startIndex":48,"endIndex":58},"textStyle":{"bold":true},"fields":"bold"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\n| Name | Value | Note |\n| :---- | :---- | :---- |\n| **alpha cell** | one | first |\n| gamma cell | three | third |\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":74,"table":{"rows":3,"columns":3,"tableRows":["$5f76e3",{"startIndex":21,"endIndex":46,"tableCells":[{"startIndex":22,"endIndex":34,"content":[{"startIndex":23,"endIndex":34,"paragraph":{"elements":[{"startIndex":23,"endIndex":34,"textRun":"$db6ce6"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$43f11a","$f903f9"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}},"$42423a"],"tableStyle":"$a2d00f"}},"$f01395","$0211a0"]}},"_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "daea90":{"content":"first\n","textStyle":{}},
+  "db6ce6":{"content":"alpha cell\n","textStyle":{"bold":true}},
+  "df36cd":{
+   "replies":[{}],
+   "writeControl":"$4dc1b2",
+   "documentId":"$281919",
+   "suggestionResponses":[{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "e11a6d":[
+   {
+    "step":"table",
+    "what":"$cf8650",
+    "kind":"batch",
+    "requests":["$fa3eb1",{"insertText":{"location":{"index":104},"text":"fourth"}},{"insertText":{"location":{"index":102},"text":"four"}},{"insertText":{"location":{"index":100},"text":"delta cell"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$62cfdc",
+    "after":{"export":{"text":"Para before the block.\n\n| Name | Value | Note |\n| :---- | :---- | :---- |\n| alpha cell | one | first |\n| gamma cell | three | third |\n| delta cell | four | fourth |\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":101,"table":{"rows":4,"columns":3,"tableRows":["$5f76e3","$5febaa","$42423a",{"startIndex":73,"endIndex":100,"tableCells":[{"startIndex":74,"endIndex":86,"content":[{"startIndex":75,"endIndex":86,"paragraph":{"elements":[{"startIndex":75,"endIndex":86,"textRun":"$be0573"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":86,"endIndex":92,"content":[{"startIndex":87,"endIndex":92,"paragraph":{"elements":[{"startIndex":87,"endIndex":92,"textRun":"$4ca4d9"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":92,"endIndex":100,"content":[{"startIndex":93,"endIndex":100,"paragraph":{"elements":[{"startIndex":93,"endIndex":100,"textRun":{"content":"fourth\n","textStyle":{}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"$a2d00f"}},"$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f0d703":{"content":"extra 2\n","textStyle":{}},
+  "f72b88":[
+   {
+    "step":"table",
+    "what":"$8d56d3",
+    "kind":"batch",
+    "requests":[{"deleteTableColumn":{"tableCellLocation":"$09b385"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":"$8f8f66","documents.get":"$469045","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "f903f9":{
+   "startIndex":39,
+   "endIndex":46,
+   "content":[
+    {"startIndex":40,"endIndex":46,"paragraph":{"elements":[{"startIndex":40,"endIndex":46,"textRun":"$daea90"}],"paragraphStyle":"$089db1"}}
+   ],
+   "tableCellStyle":"$82ca2e"
+  },
+  "fa3eb1":{
+   "insertTableRow":{
+    "tableCellLocation":{"tableStartLocation":{"index":25},"rowIndex":2,"columnIndex":0},
+    "insertBelow":true
+   }
+  },
+  "fdea55":[
+   {
+    "deleteTableRow":{"tableCellLocation":{"tableStartLocation":{"index":25},"rowIndex":1,"columnIndex":0}}
+   }
+  ]
+ }
+}

@@ -16,7 +16,8 @@ ends at that write and counts it.
   conflict, and the sync after it is quiet.
   No exception but the tool's own exits. The table counts the syncs by their Doc's source and the way they wrote.
 - `Record`: every recorded file edit of the tool layer, on the model of the Doc the raw layer's import made of the
-  case's file, by R6's way against 0.1.0's recorded outcome.
+  case's file, by R6's way against 0.1.0's recorded outcome. `AsUsersRunIt`: the record's Doc edits and file edits
+  through `init`, `sync`, the edit, `sync` and `sync`, as a user runs them with md2gdoc.TAKE_OVER on.
 - `Plants`: one fault for each request kind and each rule of R6 the writer keeps (the order of a batch, the closing
   check, the announcement, the retry, the guard before a whole replace, whole characters, what the Doc holds, the
   shapes the record proves), each caught by this file's default run.
@@ -202,7 +203,13 @@ def left(doc_before: str, file_before: str, file_after: str, doc_after: str) -> 
                 want.pop()
         if tag == "equal":
             for i in range(i1, i2):
-                if i in one:
+                j = j1 + i - i1
+                if i in one and md2gdoc._loose_lost(before[i][1], after[j][1], i, j, rb, ra):
+                    # an item kept that lost its blank line with all before it back to no item (the live run's
+                    # D7 (a)): the Doc's, tight as the file's
+                    rd_, e = doc[one[i]]
+                    want.append((rd_, (after[j][1][0], *e[1:])))
+                elif i in one:
                     want.append(doc[one[i]])
                 elif i in runs and all(x in kept for x in range(i, runs[i][0])):
                     want += runs[i][1]
@@ -212,9 +219,10 @@ def left(doc_before: str, file_before: str, file_after: str, doc_after: str) -> 
                 if i in one:  # the Doc's unit changed: in the Doc's place in a list or a quote, its kind the file's
                     rd_, e = doc[one[i]]
                     f0 = before[i][1] if rb[i] == rd_ else None
+                    # (a code block's images are words of its lines, `held` reading them there: the file's)
                     want.append(((ra_[0][:3] + rd_[0][3:] if rb[i][0][3:] == ra_[0][3:] else ra_[0], ra_[1]), (
                         e[0] if rd_[0][0] == ra_[0][0] else f1[0], f1[1] if f0 is not None and e[1] == f0[1] else None,
-                        e[2], e[3])))
+                        f1[2] if ra_[0][0] == "code" == rd_[0][0] else e[2], e[3])))
                 elif i in runs and runs[i][0] == i + 1 and \
                         [h[0][0] for h, _ in runs[i][1]].count(ra_[0][0]) == 1:
                     # one unit of the file's the Doc holds as several (CB-369: an item and the code block it held
@@ -790,15 +798,23 @@ class Fuzz(unittest.TestCase):
     # fourth repair (item 2: an insert's characters by class) moved most generated syncs that put in words to the
     # whole replace, since the generator's words hold an emoji, a combining mark, a joiner or a letter beyond ASCII,
     # which no recorded insert holds: before it 59 generated and 94 recorded by requests, 57 and 210 whole replace
-    # (ALL: 568 and 904, 707 and 2,062).
-    WAYS = {"generated literal": 1, "generated nothing written": 1, "generated requests": 13,
-            "generated whole replace": 104, "recorded literal": 2, "recorded requests": 88,
-            "recorded whole replace": 216}
+    # (ALL: 568 and 904, 707 and 2,062). Stage 3a, the live measurements made rules (SHAPES and INSERT_PUNCTUATION
+    # from the live run too, a new list's items under one bullet, the untick's pair, a link's address changed, a loose
+    # list's first items deleted), moved 33 generated and 4 recorded syncs to requests (ALL: 248 and 54): before it
+    # 13 and 88 (ALL: 73 and 842). Stage 3b, the live run's stage 2b made rules (a style or a link taken off and a
+    # space a style spans, W11; new paragraphs after a block or first in the Doc, W2; new numbered items, W4; the
+    # model's text style rules, M3), moved 4 generated and 49 recorded syncs to requests (ALL: 78 and 550, 2 of
+    # them to the literal form): before it 46 and 92 (ALL: 321 and 896)
+    WAYS = {"generated literal": 1, "generated nothing written": 1, "generated requests": 50,
+            "generated whole replace": 67, "recorded literal": 3, "recorded requests": 140,
+            "recorded whole replace": 163}
     # The eleventh repair moved trials 4312, 5338 and 6490 from a false exit 3 to requests; one recorded trial had
-    # moved from requests to the whole replace in a pass after these totals were last run, the exit 3 hiding it
-    WAYS_ALL = {"generated literal": 3, "generated nothing written": 25, "generated requests": 73,
-                "generated whole replace": 1217, "recorded literal": 25, "recorded requests": 842,
-                "recorded whole replace": 2125}
+    # moved from requests to the whole replace in a pass after these totals were last run, the exit 3 hiding it.
+    # The final breaker review's repair moved 1 recorded sync (ALL: 19) from requests to the whole replace: the
+    # Doc's first unit deleted, the empty paragraph after it taken too, beside a block (`FinalBreakerRepair`)
+    WAYS_ALL = {"generated literal": 3, "generated nothing written": 25, "generated requests": 399,
+                "generated whole replace": 891, "recorded literal": 31, "recorded requests": 1427,
+                "recorded whole replace": 1534}
 
     def test_the_fuzz(self):
         table, faults = fuzz(md2gdoc, self.N, 66)
@@ -926,7 +942,7 @@ def rule_announcement(m) -> list[str]:
         try:
             doc = D.Doc.parse(PARAS)
             drive = Watching(doc)
-            edited = "A new first paragraph.\n\n" + PARAS
+            edited = "# A new first heading\n\n" + PARAS
             f.put(edited, PARAS, doc.export(), **({"edits_only": True} if edits_only else {}))
             code, out, err = f.run(drive, *argv)
             if code != code_wanted:
@@ -1054,6 +1070,23 @@ def synced(m, before: str, after: str, *argv, drive_class=None, **state) -> tupl
         f.close()
 
 
+def rule_new_before(m) -> list[str]:
+    """New paragraphs after a heading, a code block, a quote or a rule, and first in the Doc, by one insert of their
+    words and the empty paragraph after at the start of the paragraph after (the live run's W2, both runs): by
+    requests, the Doc as the file. Two new paragraphs there, which no run sent in one insert, the whole replace."""
+    bad = []
+    for block in ("## **Beta heading**", "```\nbeta = 1\n```", "> Beta quote.", "---", ""):
+        before = "Alpha para.\n\n" + (block + "\n\n" if block else "") + "Gamma para.\n"
+        for new, want in (("Delta new words.\n\n", "requests"), ("Delta one.\n\nEpsilon two.\n\n", "whole replace")):
+            after = before.replace("Alpha para.\n\n", "") if not block else before.replace("Gamma", new + "Gamma")
+            if not block:
+                after = new + before
+            code, how, err, drive, _ = synced(m, before, after)
+            if (code, how) != (0, want) or want == "requests" and holds(drive.doc.export()) != holds(after):
+                bad.append(f"{block!r} {new!r}: exit {code}, {how}: {err[:120]}")
+    return bad
+
+
 def rule_new_box(m) -> list[str]:
     """A new task list after the last paragraph: `insertText` of two newlines and its words, then
     `createParagraphBullets` with `BULLET_CHECKBOX` (pilot 14, on a paragraph): an open box by requests."""
@@ -1134,39 +1167,87 @@ def rule_clusters(m) -> list[str]:
     return bad
 
 
+def _live_lists(item: str, name: str, before: bool = False) -> list[list[tuple[str, str]]]:
+    """For each run of a live measurement (tests/roundtrip/live), the Doc's list items after its first step that
+    has a read after it, or with `before` as the run read the Doc before its steps: (words, list id)."""
+    out = []
+    for run in D.live_items()[item]["measurements"][name]["runs"]:
+        read = run["before"] if before else next(s["after"] for s in run["steps"] if "after" in s)
+        out.append([("".join(e.get("textRun", {}).get("content", "") for e in el["paragraph"]["elements"]).strip(),
+                     el["paragraph"]["bullet"]["listId"]) for el in read["documents.get"]["body"]["content"]
+                    if "bullet" in el.get("paragraph", {})])
+    return out
+
+
 def rule_untick(m) -> list[str]:
-    """A real tick unticked in the file: R6 writes it by the bullet taken off and made again, which the model is not
-    proven on (pilot 12: Google kept the item in its list once and gave it a list of its own twice): the announced
-    whole replace until a live run measures it; a nested one is hole W3's."""
+    """A real tick unticked in the file: R6's pair, the bullet taken off and made again over the item's words, one
+    batch, which gives the item a list of its own (the live run's C5, every one of its four, both runs: read here
+    from tests/roundtrip/live/item-C5.json). By requests for the first item of a list, the last and a list of one
+    (`SHAPES`); the announced whole replace for one between two boxes, whose shapes pilot 12 saw Google give
+    otherwise once (it kept the item in its list); a nested one is hole W3's."""
     bad = []
-    for before, says in (("Alpha para.\n\n- [x] Ticked one  \n- [ ] Open two\n\nEnd para.\n",
-                          "an untick of a real tick"),
-                         ("Alpha para.\n\n- [ ] Top one  \n  - [x] Nested two\n\nEnd para.\n", "hole W3")):
+    for name in D.live_items()["C5"]["measurements"]:
+        for was, now in zip(_live_lists("C5", name, before=True), _live_lists("C5", name)):
+            own = [words for words, lid in now if lid not in {x[1] for x in was}]
+            if len(now) != len(was) or len(own) != 1 or len({lid for _, lid in now}) != min(2, len(now)):
+                bad.append(f"live {name}: the lists before the untick {was}, after {now}")
+    for before, want, says in (("Alpha para.\n\n- [x] Ticked one  \n- [ ] Open two\n\nEnd para.\n", "requests", ""),
+                               ("Alpha para.\n\n- [ ] Open one  \n- [x] Ticked two\n\nEnd para.\n", "requests", ""),
+                               ("Alpha para.\n\n- [x] Ticked one\n\nEnd para.\n", "requests", ""),
+                               ("Alpha para.\n\n- [ ] Open one  \n- [x] Ticked two  \n- [ ] Open three\n\nEnd "
+                                "para.\n", "whole replace", "deleteParagraphBullets on a box paragraph, text, "
+                                "between box and box"),
+                               ("Alpha para.\n\n- [ ] Top one  \n  - [x] Nested two\n\nEnd para.\n", "whole replace",
+                                "hole W3")):
         after = before.replace("[x]", "[ ]")
         code, how, err, drive, _ = synced(m, before, after)
-        if (code, how) != (0, "whole replace") or says not in err:
-            bad.append(f"an untick ({says}): exit {code}, {how}: {err[:120]}")
+        if (code, how) != (0, want) or says not in err or \
+                want == "requests" and holds(drive.doc.export()) != holds(after):
+            bad.append(f"an untick ({want}, {says}): exit {code}, {how}: {err[:120]}")
+    # A real tick that also shows the tool's literal, unticked: hole W1, the whole replace
+    local = "Alpha para.\n\n- [x] Ticked one  \n- [ ] Open two\n\nEnd para.\n"
+    f = Folder(m)
+    try:
+        drive = ModelDrive(D.Doc.parse("Alpha para.\n\n- [x] \\[x\\] Ticked one  \n- [ ] Open two\n\nEnd para.\n"))
+        f.put(local.replace("[x]", "[ ]"), local, drive.doc.export())
+        code, out, err = f.run(drive, "sync")
+        if (code, way(drive, 0, code)) != (0, "whole replace") or "hole W1" not in err:
+            bad.append(f"an untick beside the tool's literal: exit {code}, {way(drive, 0, code)}: {err[:120]}")
+    finally:
+        f.close()
     return bad
 
 
 def rule_new_lists(m) -> list[str]:
-    """Every new bullet list goes by the announced whole replace, none of its ways measured: a list of `-` items,
-    createParagraphBullets giving `*` (`_bulleted`); one `*` item, createParagraphBullets with an empty paragraph
-    before it being in no recorded case; a `*` list of two items or more, the shape of its one insert (`\\n\\nw+`)
-    being in none either. A new box list goes by requests (pilot 14). Each a hole the live run measures (b2-live.txt,
-    D5)."""
+    """A new bullet list after the last paragraph, by the live run's D5 (read here from
+    tests/roundtrip/live/item-D5.json: one list of the items, every run): `insertText` of two newlines and its items,
+    then one `createParagraphBullets` over all of them (stage 1 of the live run found the writer bulleting the first
+    alone); `*` items by BULLET_DISC_CIRCLE_SQUARE, one to three of them, `-` items by DASH_PRESET, which D5 (c)
+    measured giving `-` for two and three (one is a shape no case proves: the whole replace); `+` items have no preset
+    measured to give `+` (`held`). A new box list goes by requests (pilot 14)."""
     bad = []
-    for after, want, says in ((PARAS + "\n- Delta item four\n", "whole replace", "a new list of `-` items"),
-                              (PARAS + "\n* Delta item four\n", "whole replace",
-                               "createParagraphBullets BULLET_DISC_CIRCLE_SQUARE on a para paragraph, text, between "
-                               "empty"),
-                              (PARAS + "\n* Delta item four  \n* Epsilon item five\n", "whole replace",
-                               "insertText \\n\\nw+"),
+    for name in ("D5 (a) one item", "D5 (b) two items", "D5 (b) three items"):
+        for run in _live_lists("D5", name):
+            if len({x[1] for x in run}) != 1 or not 1 <= len(run) <= 3:
+                bad.append(f"live {name}: the lists made are {run}")
+    for after, want, says in ((PARAS + "\n- Delta item four\n", "whole replace",
+                               "createParagraphBullets BULLET_ARROW_DIAMOND_DISC on a para paragraph, text"),
+                              (PARAS + "\n- Delta item four  \n- Epsilon item five\n", "requests", ""),
+                              (PARAS + "\n- Delta item four  \n- Epsilon item five  \n- Zeta item six\n", "requests",
+                               ""),
+                              (PARAS + "\n* Delta item four\n", "requests", ""),
+                              (PARAS + "\n* Delta item four  \n* Epsilon item five\n", "requests", ""),
+                              (PARAS + "\n* Delta item four  \n* Epsilon item five  \n* Zeta item six\n", "requests",
+                               ""),
+                              (PARAS + "\n+ Delta item four  \n+ Epsilon item five\n", "whole replace",
+                               "a new list of `+` items"),
                               (PARAS + "\n- [ ] Delta task four\n", "requests", "")):
         code, how, err, drive, _ = synced(m, PARAS, after)
         if (code, how) != (0, want) or says not in err or \
                 want == "requests" and holds(drive.doc.export()) != holds(after):
             bad.append(f"{after[len(PARAS):]!r}: exit {code}, {how}: {err[:120]}")
+        elif want == "requests" and len({p.bullet[0] for p in drive.doc.paras() if p.bullet}) != 1:
+            bad.append(f"{after[len(PARAS):]!r}: the items are not one list")
     return bad
 
 
@@ -1243,16 +1324,17 @@ def rule_comments(m) -> list[str]:
     announcement says the comments are carried, and the line after the write says how many were and were not, with
     the words of each one not placed, as release A's `_write` says it."""
     bad = []
-    edited = "A new first paragraph.\n\n" + PARAS.replace("Alpha", "Omega")  # hole W2, and Alpha's words gone
+    edited = "# A new first heading\n\n" + PARAS.replace("Alpha", "Omega")  # hole W2, and Alpha's words gone
     for argv in (("sync",), ("sync", "--replace"), ("push",), ("push", "--replace"), ("take-over",)):
         f = Folder(m)
-        on = mock.patch.object(m, "TAKE_OVER", argv == ("take-over",))
+        on = mock.patch.object(m, "TAKE_OVER", True)
         on.start()
         try:
             drive = ImportingDrive(D.Doc.parse(PARAS))
-            if argv == ("take-over",):
+            if argv == ("take-over",):  # a state of rules 1, as every md2gdoc before release B made one
                 f.md.write_text(PARAS, encoding="utf-8")
-                code, out, err = f.run(drive, "init", "--no-footer")
+                with mock.patch.object(m, "TAKE_OVER", False):
+                    code, out, err = f.run(drive, "init", "--no-footer")
                 _commented(drive)
                 code, out, err = f.run(drive, "sync")
                 carried, unplaced = 3, ["on the whole Doc"]
@@ -1288,17 +1370,39 @@ def rule_comments(m) -> list[str]:
 
 
 def rule_link_beside(m) -> list[str]:
-    """A link put on words one space from another link, or a link's address changed: Google gave the other link's
-    words the new address (LK-001 raw D27), where the model does not; the announced whole replace (a changed
-    address is also a link taken off, hole W11)."""
+    """A link put on words one space from another link, and a link's address changed in place: Google gave the other
+    link's words the new address once (LK-001 raw D27), where the model does not; the live run's C6 put a link on
+    words one space after a link and changed a link's address over its whole words, and Google gave each link its
+    own (read here from tests/roundtrip/live/item-C6.json, both runs), as the model does: both by requests. A link
+    put on part of another link, the shape of D27, stays the announced whole replace."""
     bad = []
-    for before, after in (("A line with [alpha link](https://example.com/one) in it.\n",
-                           "A line with [alpha link](https://example.com/two) in it.\n"),
-                          ("A line with alpha [link](https://example.com/one) in it.\n",
-                           "A line with [alpha](https://example.com/two) [link](https://example.com/one) in it.\n")):
-        code, how, err, drive, _ = synced(m, "Para one.\n\n" + before, "Para one.\n\n" + after)
-        if (code, how) != (0, "whole replace") or not ("LK-001 raw D27" in err or "hole W11" in err and
-                                                       "[alpha link]" in before):  # changed: a link taken off
+    one, two = "https://example.com/page-one", "https://example.com/page-two"
+    for name, want in (("C6 a link one space from a link", [one, two]),
+                       ("C6 a link's address changed in place", [two])):
+        for run in D.live_items()["C6"]["measurements"][name]["runs"]:
+            got = [(e["textRun"].get("textStyle", {}).get("link") or {}).get("url") for el in
+                   run["steps"][0]["after"]["documents.get"]["body"]["content"]
+                   for e in el.get("paragraph", {}).get("elements", []) if "textRun" in e]
+            if [u for u in got if u] != want:
+                bad.append(f"live {name}: the links after are {got}")
+    for before, after, want in (("A line with [alpha link](https://example.com/one) in it.\n",
+                                 "A line with [alpha link](https://example.com/two) in it.\n", "requests"),
+                                ("A line with alpha [link](https://example.com/one) in it.\n",
+                                 "A line with [alpha](https://example.com/two) [link](https://example.com/one) in "
+                                 "it.\n",
+                                 "requests"),
+                                ("A line with [alpha link](https://example.com/one) in it.\n",
+                                 "A line with [alpha](https://example.com/one) [link](https://example.com/two) in "
+                                 "it.\n",
+                                 "whole replace"),
+                                # in a heading no case put a link one space from another: LK-001 raw D27's shape
+                                ("## **Head alpha [link](https://example.com/one) end**\n",
+                                 "## **Head [alpha](https://example.com/two) [link](https://example.com/one) end**\n",
+                                 "whole replace")):
+        before, after = "Para one.\n\n" + before, "Para one.\n\n" + after
+        code, how, err, drive, _ = synced(m, before, after)
+        if (code, how) != (0, want) or want == "requests" and holds(drive.doc.export()) != holds(after) or \
+                "## " in after and "LK-001 raw D27" not in err:
             bad.append(f"{after!r}: exit {code}, {how}: {err[:120]}")
     return bad
 
@@ -1316,6 +1420,7 @@ HELD = (  # (the file before, after, whether the Doc holds the change: the raw l
     ("1. Alpha\n2. Beta\n", "1) Alpha\n2) Beta\n", True),  # LI-006 raw: "1)"
     ("- Alpha\n- Beta\n", "* Alpha\n* Beta\n", True),  # LI-004 raw `*`, LI-001 raw `-`
     ("- Alpha\n- Beta\n", "- Alpha\n\n- Beta\n", True),  # LI-008 raw: an empty line in the list
+    ("- Alpha\n\n- Beta\n", "- Alpha\n- Beta\n", True),  # taken out: the item before it kept (not D7 (a))
     ("| a | b |\n| :- | :- |\n| c | d |\n", "| a | b |\n| :-: | -: |\n| c | d |\n", True),  # TB-002 raw
     ("| a | b |\n| --- | --- |\n| c | d |\n", "| a | b |\n| :-- | :-- |\n| c | d |\n", False),  # CB-346 raw
     ("A nb\u00a0sp here.\n", "A nb sp here.\n", True),  # TX-005 raw: U+00A0 kept
@@ -1371,31 +1476,35 @@ WHITE = (
     ("a space made two", "Mid word.", "Mid  word.", "held", "HT-004 raw: kept"),
     ("a space made a non-breaking one", "Mid word.", f"Mid{NBSP}word.", "held", "TX-005, EN-001 raw: kept"),
     ("a space made a vertical tab", "Mid word.", "Mid\x0bword.", "held", "LE-589 raw: a line break"),
-    ("a space made a form feed", "Mid word.", "Mid\x0cword.", "held", "no case in a line: b2-live.txt"),
-    ("a space made U+0085", "Mid word.", "Mid\x85word.", "held", "no case in a line: b2-live.txt"),
-    ("a space made U+2028", "Mid word.", "Mid\u2028word.", "held", "no case in a line: b2-live.txt"),
-    ("a space made U+2029", "Mid word.", "Mid\u2029word.", "held", "no case in a line: b2-live.txt"),
-    ("a space made U+2003", "Mid word.", "Mid\u2003word.", "held", "no case in a line: b2-live.txt"),
-    ("a space made U+202F", "Mid word.", "Mid\u202fword.", "held", "no case in a line: b2-live.txt"),
-    ("a space made U+3000", "Mid word.", "Mid\u3000word.", "held", "no case in a line: b2-live.txt"),
+    ("a space made a form feed", "Mid word.", "Mid\x0cword.", "held", "live D1 (a): dropped by the import"),
+    ("a space made U+0085", "Mid word.", "Mid\x85word.", "held", "live D1 (a): kept"),
+    ("a space made U+2028", "Mid word.", "Mid\u2028word.", "held", "live D1 (a): kept"),
+    ("a space made U+2029", "Mid word.", "Mid\u2029word.", "held", "live D1 (a): kept"),
+    ("a space made U+2003", "Mid word.", "Mid\u2003word.", "held", "live D1 (a): kept"),
+    ("a space made U+202F", "Mid word.", "Mid\u202fword.", "held", "live D1 (a): kept"),
+    ("a space made U+3000", "Mid word.", "Mid\u3000word.", "held", "live D1 (a): kept"),
     ("spaces at a paragraph's end", "Mid word.", "Mid word.   ", "nothing", "PA-009, TX-537 raw: dropped"),
     ("a paragraph's next line indented", "Mid\nword.", "Mid\n   word.", "nothing", "PA-004 raw: one line"),
     ("a space made a soft break", "Mid word.", "Mid\nword.", "nothing", "PA-001 raw: one line"),
     ("a space put before a soft break", "Mid\nword.", "Mid \nword.", "nothing", "PA-001, PA-009 raw"),
     ("U+0000 made U+FFFD", "Mid\x00word.", "Mid\ufffdword.", "nothing",
      "TX-008 raw: the import ends the Doc at U+0000, which markdown reads as U+FFFD"),
-    # Kept by Google's import, but in no recorded insert (the fourth repair, item 2): `model` until b2-live.txt D1
-    ("a zero-width space put in", "Mid word.", "Mid zw\u200bsp word.", "model", "TX-005 raw: kept"),
-    ("a joiner put in", "Mid word.", "Mid zw\u200dj word.", "model", "TX-005 raw: kept"),
-    ("direction marks put in", "Mid word.", "Mid a\u200eb\u200fc word.", "model", "TX-006 raw: kept"),
-    ("U+FEFF put in a line", "Mid word.", "Mid bom\ufeffmid word.", "model", "TX-005 raw: kept"),
+    # Kept by Google's import, and in no recorded insert (the fourth repair, item 2), `model` until the live run's D1
+    # (c) put a format character and a character beyond U+FFFF in a paragraph by insertText, kept: by requests
+    ("a zero-width space put in", "Mid word.", "Mid zw\u200bsp word.", "requests", "TX-005 raw, live D1 (c): kept"),
+    ("a joiner put in", "Mid word.", "Mid zw\u200dj word.", "requests", "TX-005 raw, live D1 (c): kept"),
+    ("direction marks put in", "Mid word.", "Mid a\u200eb\u200fc word.", "requests", "TX-006 raw: kept"),
+    ("U+FEFF put in a line", "Mid word.", "Mid bom\ufeffmid word.", "requests", "TX-005 raw: kept"),
     ("a family joined by U+200D put in", "Mid word.", "Mid \U0001F468\u200d\U0001F469\u200d\U0001F467 word.",
-     "model", "TX-006, TX-523 raw: kept"),
-    ("a soft hyphen put in", "Mid word.", "Mid wo\u00adrd.", "unproven", "no case: b2-live.txt"),
+     "requests", "TX-006, TX-523 raw, live D1 (c): kept"),
+    ("a soft hyphen put in", "Mid word.", "Mid wo\u00adrd.", "requests", "live D2: kept"),
+    # the live run's D2 measured England's flag, tags g, b, e, n, g; Scotland's s, c, t are in no case
     ("a flag of tag characters put in", "Mid word.",
      "Mid \U0001F3F4\U000E0067\U000E0062\U000E0073\U000E0063\U000E0074\U000E007F word.", "unproven",
-     "no case: b2-live.txt"),
-    ("U+2061 put in", "Mid word.", "Mid f\u2061x word.", "unproven", "no case: b2-live.txt"),
+     "no case: live D2 measured other tags"),
+    ("U+2061 put in", "Mid word.", "Mid f\u2061x word.", "requests", "live D2: kept"),
+    # a symbol no insert of the record or the live run holds: its class, in no shape of SHAPES
+    ("a plus-minus sign put in", "Mid word.", "Mid a \u00b1 b word.", "model", "no case: in no insert"),
     ("U+0001 put in", "Mid word.", "Mid a\x01b word.", "unproven", "CB-310 raw: dropped from code"),
     ("the code mark U+E907 put in", "Mid word.", "Mid a\ue907b word.", "unproven", "TX-566 raw: dropped"),
     ("U+0001 put in a code line", "```\nx = 1\n```", "```\nx = 1\x01\n```", "unproven", "CB-310 raw: dropped"),
@@ -1558,8 +1667,8 @@ def _kept_doc(base):
 def rule_held_kept(m) -> list[str]:
     """(b) Each attribute of KEPT stays in the Doc when the file changes words beside it, in its unit or the next:
     written by requests, the Doc then as the file at the level of `held` (seen through the view where the model does
-    not hold it), and the next sync quiet. And a new paragraph's tab, non-breaking space, two spaces or another space
-    character: the announced whole replace, each named."""
+    not hold it), and the next sync quiet. And a new paragraph's tab, non-breaking space, two spaces or U+2003: by
+    requests, as the live run's D1 (d) measured them."""
     bad = []
     for what, base, view, (old, new), _ in KEPT:
         doc, text = _kept_doc(base)
@@ -1582,15 +1691,26 @@ def rule_held_kept(m) -> list[str]:
                 bad.append(f"{what}: the next sync was not quiet: {code} {out[:60]} {err[:60]}")
         finally:
             f.close()
-    # A new paragraph's tab, non-breaking space or two spaces: no recorded insert holds one (the fourth repair, item
-    # 2), so the announced whole replace naming the class; another space character, the one no case shows kept
-    for put, says in (("New\tpara four.", r"insertText \n\nw tab"), ("New para four.", r"insertText \n\nw nbsp"),
-                      ("New  para four.", r"insertText \n\nw spaces"),
-                      ("New para four.", "U+2003 in the white space written")):
+    # A new paragraph's tab, non-breaking space, two spaces or U+2003: in no recorded insert (the fourth repair,
+    # item 2); the live run's D1 (d) put each in a new paragraph by insertText and Google kept it (read here from
+    # tests/roundtrip/live/item-D1.json, both runs), as the model does: by requests, the Doc holding the file's
+    for put in ("New\tpara four.", "New\u00a0para four.", "New  para four.", "New\u2003para four."):
         after = PARAS + "\n" + put + "\n"
         code, how, err, drive, _ = synced(m, PARAS, after)
-        if (code, how) != (0, "whole replace") or says not in err:
+        if (code, how) != (0, "requests") or holds(drive.doc.export()) != holds(after):
             bad.append(f"a new paragraph {put!r}: exit {code}, {how}: {err[:100]}")
+    # Another space character, which D1 (a) shows the import keeping but no insert put in: the class `space` of
+    # SHAPES is U+2003's alone, so WRITTEN_WHITE says which, and the rest is the whole replace
+    after = PARAS + "\nNew\u2002para four.\n"
+    code, how, err, drive, _ = synced(m, PARAS, after)
+    if (code, how) != (0, "whole replace") or "U+2002 in the white space written" not in err:
+        bad.append(f"a new paragraph with U+2002: exit {code}, {how}: {err[:100]}")
+    for run in D.live_items()["D1"]["measurements"]["D1 (d) the classes as a new paragraph and a new item"]["runs"]:
+        held_ = ["".join(e.get("textRun", {}).get("content", "") for e in el["paragraph"]["elements"])
+                 for el in run["steps"][0]["after"]["documents.get"]["body"]["content"] if "paragraph" in el]
+        for white in ("\t", "\u00a0", "  ", "\u2003"):
+            if held_.count(f"a{white}b\n") != 2:  # a new paragraph and a new item
+                bad.append(f"live D1 (d) run {run['run']}: {white!r} not kept in a new paragraph and a new item")
     return bad
 
 
@@ -1772,6 +1892,308 @@ class Left(unittest.TestCase):
             self.assertIn("the Doc holds in two or more", err)
         finally:
             f.close()
+
+
+def _on_live(item: str, name: str, edited: str, run: int = 0):
+    """`sync` of the file `edited` on the model of the Doc a live measurement's run read first (tests/roundtrip/live),
+    the measurement's file the state's last text: (exit, the way, stderr, the drive)."""
+    m = D.live_items()[item]["measurements"][name]
+    read = m["runs"][run]["before"]
+    drive = ModelDrive(D.Doc.of(D.get_of(read["documents.get"]), D.text_of(read["export"])))
+    f = Folder()
+    try:
+        f.put(edited, D.text_of(m["input"]), D.text_of(read["export"]))
+        code, out, err = f.run(drive, "sync")
+        return code, way(drive, 0, code), err, drive
+    finally:
+        f.close()
+
+
+def _paragraphs(read: dict) -> list[str]:
+    return ["".join(e.get("textRun", {}).get("content", "") for e in el["paragraph"]["elements"])
+            for el in read["documents.get"]["body"]["content"] if "paragraph" in el]
+
+
+class LiveRules(unittest.TestCase):
+    """The rules the live run's measurements decide (PT-066 step 3, stages 3a and 3b), each read from its item file
+    under tests/roundtrip/live, and the writer held to it on the model of the Doc Google made."""
+
+    def test_d7_a_loose_list_s_items_deleted(self):
+        """D7 (a): `P.`, `a` and `b` deleted, the loose item `c` after them: Google left `c` a list of its own with
+        no empty line, as the model and the closing check have it; the writer deletes them by requests, and its Doc
+        is Google's. D7 (b): a loose item deleted, the next stands behind its empty paragraph, the export's blank
+        line the Doc's whatever the file says: the whole replace (`plan_b`'s last rule)."""
+        m = D.live_items()["D7"]["measurements"]["D7 (a) P., a and b deleted"]
+        edited = D.text_of(m["input"]).replace("P.\n\n* a\n* b\n\n", "")
+        for k, run in enumerate(m["runs"]):
+            google = D.text_of(run["steps"][0]["after"]["export"])
+            self.assertNotIn("* a", google)
+            self.assertIn("* c", google)
+            code, how, err, drive = _on_live("D7", "D7 (a) P., a and b deleted", edited, k)
+            self.assertEqual((code, how), (0, "requests"), err)
+            self.assertEqual(drive.doc.export(), google)
+        m = D.live_items()["D7"]["measurements"]["D7 (b) b deleted"]
+        for run in m["runs"]:
+            self.assertEqual(D.text_of(run["steps"][0]["after"]["export"]).split("\n")[-3:], ["     ", "     ", "2. c"])
+        for edited in (D.text_of(m["input"]).replace("1. b\n", ""), D.text_of(m["input"]).replace("\n\n1. b", "")):
+            code, how, err, _ = _on_live("D7", "D7 (b) b deleted", edited)
+            self.assertEqual((code, how), (0, "whole replace"))
+            self.assertIn("blank line", err)
+
+    def test_d8_a_blank_line_between_a_bullet_and_a_box(self):
+        """D8 (a): Google's import keeps a blank line between a bullet and a box of one file character, an empty
+        paragraph the export writes as an indented blank line (files 1, 3, 4, 5), and none where the file has none
+        (file 2). No request was measured writing it, so its change alone is the announced whole replace, as D8b
+        ran it, both runs of every file (`held`'s "apart")."""
+        ms = D.live_items()["D8"]["measurements"]
+        for n in range(1, 6):
+            for run in ms[f"D8 (a) {n}"]["runs"]:
+                self.assertEqual(_paragraphs(run["before"]).count("\n"), 3 if n != 2 else 2, n)
+        for name, m in D.live_items()["D8b"]["measurements"].items():
+            for run in m["runs"]:
+                self.assertEqual((run["steps"][0]["way"], run["steps"][0]["why"]), (
+                    "whole replace", "a change the Doc holds beyond the words and no request writes (a blank line "
+                                     "between two items)"), name)
+                self.assertTrue(run["steps"][1]["quiet"], name)
+        name = "D8 (b) 1 the blank line taken out"
+        edited = D.text_of(D.live_items()["D8b"]["measurements"][name]["runs"][0]["steps"][0]["file_before"])
+        code, how, err, _ = _on_live("D8b", name, edited)
+        self.assertEqual((code, how), (0, "whole replace"))
+        self.assertIn("a blank line between two items", err)
+
+    def test_d6_white_space_first_or_last_in_a_new_unit(self):
+        """D6 (a): white space typed by insertText first and last in a paragraph, a heading, an item, a cell and a
+        quote is kept and exported as it stands, as the model gives it; D6 (b): Google's import makes a non-breaking
+        space there a plain one and drops a tab and two spaces. The export of such white space reads back in forms
+        the closing check does not hold for every unit (a heading's two last spaces after its `**`, an item's two
+        first ones in its marker), so a new unit with it stays the announced whole replace (`held`), the coarser
+        rule, whose import then holds none of it as the file has it: the reading drops it, so nothing of the file's
+        reading is lost."""
+        for run in D.live_items()["D6"]["measurements"]["D6 (b) imported"]["runs"]:
+            got = _paragraphs(run["before"])
+            for words in (" Alpha para words.\n", "Beta heading words\n", "Gamma item words \n",
+                          "Quote words here.\n"):
+                self.assertIn(words, got)
+        code, how, err, _, _ = synced(md2gdoc, PARAS, PARAS + "\n\u00a0New para four.\n")
+        self.assertEqual((code, how), (0, "whole replace"))
+        self.assertIn("white space at a unit's start or end", err)
+
+    def test_d1_the_white_space_google_keeps(self):
+        """D1 (a): Google's import keeps every white space the reading folds that a line can hold (U+0085, U+2028,
+        U+2029, U+2000 to U+200A, U+202F, U+205F, U+3000, U+1680, a tab beside a line break) and drops a form feed:
+        none is folded to a plain space, so a change of one stays a change of the Doc (WHITE)."""
+        for run in D.live_items()["D1"]["measurements"]["D1 (a) imported"]["runs"]:
+            got = _paragraphs(run["before"])
+            self.assertIn("Q01 ab\n", got)
+            for line in ("Q02 a\x85b", "Q03 a\u2028b", "Q04 a\u2029b", "Q06 a\u202fb", "Q07 a\u205fb",
+                         "Q08 a\u3000b", "Q09 a\u1680b", "Q10 a\t\x0bb"):
+                self.assertIn(line + "\n", got)
+            self.assertIn("Q05 " + " ".join("a" + chr(c) + "b" for c in (0x2003, *range(0x2000, 0x2003),
+                                                                         *range(0x2004, 0x200B))) + "\n", got)
+
+    def test_m7_a_key_appended_once(self):
+        """M7 (a): the `read_gap` line taken out of the config file the first sync wrote; the next command appended
+        it with its comment line a second time (both runs). `ensure_config` now gives the file the tool writes."""
+        m = D.live_items()["M7"]["measurements"]["M7 (a) written, read back, a key lacking"]
+        for run in m["runs"]:
+            steps = {s["step"]: s for s in run["steps"]}
+            own, lacking = D.text_of(steps["write"]["config_after"]), D.text_of(steps["a key lacking"]["config"])
+            self.assertEqual(own, md2gdoc.config_text())
+            self.assertEqual(D.text_of(steps["read back"]["config_after"]).count("# seconds between"), 2)
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "config.yaml"
+                path.write_text(lacking, encoding="utf-8")
+                md2gdoc.ensure_config(path)
+                self.assertEqual(path.read_text(encoding="utf-8"), own)
+                path.write_text(lacking + "# a line of the person's own\n", encoding="utf-8")
+                md2gdoc.ensure_config(path)
+                self.assertTrue(path.read_text(encoding="utf-8").endswith(
+                    "# a line of the person's own\n# seconds between the two exports of a read, 2 to 60\n"
+                    "read_gap: 2\n"))
+
+
+    # ---- stage 3b: the live run's stage 2b (M1, M2, M3, C4, W1 to W9, W11) made rules
+
+    def _same_as_google(self, item: str, name: str, edited: str | None = None, requests: bool = True) -> None:
+        """Each run of a measurement: its file edit (`file_after`, else the export Google gave after its first step)
+        synced on the model of the Doc that run read first goes by requests, the Doc then exporting as Google's did
+        after that step; with `requests`, the very batch the run sent."""
+        m = D.live_items()[item]["measurements"][name]
+        for k, run in enumerate(m["runs"]):
+            step = run["steps"][0]
+            text = edited or (D.text_of(m["file_after"]) if "file_after" in m else
+                              D.text_of(step["after"]["export"]) + "\n")
+            code, how, err, drive = _on_live(item, name, text, k)
+            self.assertEqual((code, how), (0, "requests"), f"{name}: {err}")
+            last = [s for s in run["steps"] if "after" in s][-1 if "file_after" in m else 0]
+            self.assertEqual(drive.doc.export(), D.text_of(last["after"]["export"]), name)
+            if requests:
+                self.assertEqual(drive.batches[0], step["requests"], name)
+
+    def _whole(self, item: str, name: str, edited: str, why: str) -> None:
+        code, how, err, _ = _on_live(item, name, edited)
+        self.assertEqual((code, how), (0, "whole replace"), f"{name}: {err}")
+        self.assertIn(why, err, name)
+
+    def test_m1_the_writer_s_combinations(self):
+        """M1 (a) to (j): every combination the writer sends in one batch that the record never held, each on two
+        cases, both runs: the writer plans the very batch the run sent, and the Doc is Google's after it. M1 (e), the
+        untick pair beside the tool's `[x] `, is the model's as Google's (`Proof`), and the writer keeps it the whole
+        replace (`_box`)."""
+        for name, m in D.live_items()["M1"]["measurements"].items():
+            if "file_after" in m:
+                self._same_as_google("M1", name)
+
+    def test_c4_a_heading_a_box_list_and_two_paragraphs_beside_a_block(self):
+        """C4: `##` put on the paragraph after a heading or a code block and then `###`, a new box list before an
+        empty paragraph or a code block, two new paragraphs in one insert: by requests, Google's Doc after each."""
+        for name, m in D.live_items()["C4"]["measurements"].items():
+            self._same_as_google("C4", name, requests=len(m["runs"][0]["steps"]) == 1)
+
+    def test_w2_new_paragraphs_after_a_block_or_first(self):
+        """W2: a new paragraph after a heading, a code block, a table, a quote and a rule, and one first in the Doc,
+        each by one insert of its words and the empty paragraph after it at the start of the paragraph after, both
+        runs, the Doc Google's (`_new_before`). Kept the whole replace: a heading made a paragraph (the run's Doc read
+        otherwise than the file after it), CB-024's code block deleted (Google refused the batch, both runs), the
+        Doc's last paragraph deleted, and a paragraph after an image, which the model does not hold."""
+        ms = D.live_items()["W2"]["measurements"]
+        for name in ms:
+            if name.startswith(("W2 a new paragraph after a", "W2 a paragraph first")) and "image" not in name:
+                self._same_as_google("W2", name)
+        self._whole("W2", "W2 a heading made a paragraph, HD-001",
+                    D.text_of(ms["W2 a heading made a paragraph, HD-001"]["file_after"]), "a heading made a paragraph")
+        name = "W2 a code block deleted that a code block follows, CB-024"
+        self.assertTrue(all("error" in run["steps"][0] for run in ms[name]["runs"]))
+        self._whole("W2", name, D.text_of(ms[name]["file_after"]), "CB-024 raw D23")
+        name = "W2 the Doc's last paragraph deleted, PA-001"
+        self._whole("W2", name, D.text_of(ms[name]["file_after"]), "the Doc's last paragraph deleted")
+        name = "W2 a new paragraph after an image, IM-001"
+        code, how, _, _ = _on_live("W2", name, D.text_of(ms[name]["file_after"]))
+        self.assertEqual((code, how), (0, "whole replace"))
+        # a new paragraph before one the file changes too, and two new paragraphs in one insert, which no run sent:
+        # the whole replace
+        name = "W2 a new paragraph after a heading, HD-001"
+        after = D.text_of(ms[name]["file_after"])
+        self._whole("W2", name, after.replace("Para after the block.", "Para after the blok."), "hole W2")
+        self._whole("W2", name, after.replace("Delta para words.", "Delta para words.\n\nOmega words."),
+                    "a request no recorded case proves")
+
+    def test_w2_the_footer_created_or_removed_is_the_whole_replace(self):
+        """W2, the footer created on a Doc with none (item 4 of stage 3b): the requests plan_b planned before stage 3a
+        made one list of the first item alone, and the link line, written as plain words, exports escaped
+        (`https\\:`), so md2gdoc read no footer after it and its removal planned nothing, both runs. Stage 3a's one
+        list of every new item mends the first; the second would need a link put on words no run measured. So the
+        footer created and the footer removed stay the announced whole replace (`_planned`), whose import makes the
+        footer Google's own."""
+        m = D.live_items()["W2"]["measurements"]["W2 the footer created on a Doc with none, then removed, PA-001"]
+        for run in m["runs"]:
+            export = D.text_of(run["steps"][0]["after"]["export"])
+            self.assertIn("\nhttps\\://docs.google.com/document/d/", export)
+            self.assertEqual(export.count("\n* "), 1)
+            self.assertIsNone(md2gdoc.split_footer(export, "0" * 44)[1])
+            self.assertEqual([s.get("no_place") is not None for s in run["steps"][1:]], [True, True])
+        read = m["runs"][0]["before"]
+        text = D.text_of(m["input"])
+        for footer, state in ((True, False), (False, True)):
+            drive = ModelDrive(D.Doc.of(D.get_of(read["documents.get"]), D.text_of(read["export"])))
+            f = Folder()
+            try:
+                local = md2gdoc.with_footer(text, md2gdoc.footer_now(f.md, "https://docs.google.com/document/d/"
+                                                                            "doc-1/edit")) if state else text
+                if state:  # the Doc holds the footer as the whole replace wrote it, Google's import of the file
+                    drive = ModelDrive(D.Doc.parse(local, exact=False))
+                f.put(local.replace("Alpha", "Omega") if not state else text.replace("Alpha", "Omega"), local,
+                      drive.doc.export(), footer=footer)
+                code, out, err = f.run(drive, "sync")
+                self.assertEqual((code, way(drive, 0, code)), (0, "whole replace"), err)
+                self.assertIn("the footer created or removed", err)
+            finally:
+                f.close()
+
+    def test_w4_a_new_numbered_item(self):
+        """W4: a new item after the first, before the last and at the end of a `1.` list, a list starting at 5 and a
+        `1)` list, by the insert of its words after the numbered item before it, Google numbering it and those after
+        it, both runs (the insert at the next item's start the run sent there, the same Doc); an item's words
+        changed, by requests as before."""
+        for name, m in D.live_items()["W4"]["measurements"].items():
+            self._same_as_google("W4", name, requests="before the last" not in name)
+        name = "W4 LI-002 a new item at the end"  # a new numbered list: not measured
+        self._whole("W4", name, D.text_of(D.live_items()["W4"]["measurements"][name]["input"]) +
+                    "\n1. A new list.\n", "a new numbered item")
+
+    def test_w11_a_style_or_a_link_taken_off(self):
+        """W11: bold, italic, strikethrough, the code font and a link taken off words not just inserted, each by the
+        one `updateTextStyle` the run sent, both runs, Google's Doc after it. Taken off new words put in their run,
+        Google's Doc too where the plan's shapes are proven, else the announced whole replace (`unproven`): the
+        writer's smallest change keeps a letter the run's word replaced, a shape no run sent."""
+        for name in D.live_items()["W11"]["measurements"]:
+            if "not just inserted" in name:
+                self._same_as_google("W11", name)
+            else:
+                m = D.live_items()["W11"]["measurements"][name]
+                code, how, err, drive = _on_live("W11", name, D.text_of(m["runs"][0]["steps"][0]["after"]["export"])
+                                                 + "\n")
+                self.assertEqual(code, 0, err)
+                if how == "requests":
+                    self.assertEqual(drive.doc.export(), D.text_of(m["runs"][0]["steps"][0]["after"]["export"]))
+                else:
+                    self.assertEqual(how, "whole replace")
+                    self.assertIn("a request no recorded case proves", err)
+
+    def test_held_as_the_whole_replace(self):
+        """What stage 2b measured not safe, or the model does not hold, stays the announced whole replace: an item
+        nested or brought out, a new item at another depth, a nested untick and a bullet made a box (W3, both
+        candidates); a table's rows and columns (W5: four request kinds the model does not take); a Doc holding a
+        footnote (W8: the footnote's segment is not modelled, and the export's definitions are no unit of the
+        Doc's); and a `<br>` in an item or a cell, which the reading drops between two words, so requests wrote them
+        as one word and the closing check refused the write (exit 3), and Google's import makes it a hard break,
+        which its export of a cell writes as a raw U+000B (W8, both runs)."""
+        for name, m in D.live_items()["W3"]["measurements"].items():
+            edited = D.text_of(m["runs"][0]["steps"][0]["after"]["export"]) + "\n"
+            code, how, err, _ = _on_live("W3", name, edited)
+            self.assertEqual((code, how), (0, "whole replace"), name)
+        self.assertTrue(all(D.outcome(s) == "a request kind the model does not take" for s in
+                            D.live_shared()[1] if s[0].startswith("live W5 ") and "made bold" not in s[0]))
+        name = "W5 TB-001 a row added and filled"
+        self._whole("W5", name, D.text_of(D.live_items()["W5"]["measurements"][name]["runs"][0]["steps"][0]
+                                          ["after"]["export"]).replace(":----", "---") + "\n", "W5")
+        for name in ("W8 a footnote's words changed, FN-001", "W8 a footnote deleted without its paragraph, FN-001"):
+            m = D.live_items()["W8"]["measurements"][name]
+            code, how, _, _ = _on_live("W8", name, D.text_of(m["runs"][0]["steps"][0]["after"]["export"]) + "\n")
+            self.assertEqual((code, how), (0, "whole replace"), name)
+        m = D.live_items()["W8"]["measurements"]["W8 a hard break in a cell, TB-001"]
+        for run in m["runs"]:
+            self.assertIn("| alpha cell\x0bsecond line | one |", D.text_of(run["steps"][0]["after"]["export"]))
+        self._whole("W8", "W8 a hard break in a cell, TB-001",
+                    D.text_of(m["input"]).replace("alpha cell |", "alpha cell<br>second line |"), "a hard break")
+        m = D.live_items()["W8"]["measurements"]["W8 a hard break in an item, LI-001"]
+        self._whole("W8", "W8 a hard break in an item, LI-001",
+                    D.text_of(m["input"]).replace("Alpha item one", "Alpha item one<br>second line"), "a hard break")
+
+
+class KnownGapHeadingBold(unittest.TestCase):
+    """Words written into a heading whose words are bold are not bold in the Doc: Google gave words put in at a
+    delete's place in a heading no bold (the live run's C3 on HD-005, both runs; the model does so since stage 3a),
+    and the writer, reading every heading bold as the export writes it, sets none. The export still shows the whole
+    heading bold, so the reading, the closing check and the next sync are as the file; the Doc shows the new words
+    plain beside bold ones. Pinned so that a change shows."""
+
+    def test_new_words_in_a_bold_heading(self):
+        m = D.live_items()["C3"]["measurements"]["C3 HD-005"]
+        for run in m["runs"]:
+            after = run["steps"][0]["after"]
+            self.assertEqual(D.text_of(after["export"]).split("\n")[2], "## **Alpha heading zeta**")
+            runs = [(e["textRun"]["content"], e["textRun"].get("textStyle", {}).get("bold")) for el in
+                    after["documents.get"]["body"]["content"] for e in el.get("paragraph", {}).get("elements", [])
+                    if "Alpha" in e.get("textRun", {}).get("content", "") or e.get("textRun", {}).get("content") ==
+                    "zeta"]
+            self.assertEqual(runs, [("Alpha heading ", True), ("zeta", None)])
+        edited = D.text_of(m["input"]).replace("here", "zeta")
+        code, how, err, drive = _on_live("C3", "C3 HD-005", edited)
+        self.assertEqual((code, how), (0, "requests"), err)
+        self.assertIn("## **Alpha heading zeta**", drive.doc.export())
+        zeta = next(p for p in drive.doc.paras() if "zeta" in p.text)
+        self.assertEqual([D._style(s).get("bold") for u, s, _ in zeta.atoms if u in "zeta"][-4:], [None] * 4)
 
 
 class KnownGapDocWhite(unittest.TestCase):
@@ -1962,7 +2384,7 @@ def rule_replace_guard(m) -> list[str]:
     the read and the write is never overwritten, on every path that replaces: exit 3, nothing sent; the next sync
     carries the edit into the file."""
     bad = []
-    hole = "A new first paragraph.\n\n" + PARAS  # hole W2: a unit first in the Doc
+    hole = "# A new first heading\n\n" + PARAS  # hole W2: a heading first in the Doc
     for argv, edited in ((("sync",), hole), (("sync", "--replace"), PARAS.replace("Alpha", "Omega")),
                          (("push",), hole), (("push", "--replace"), PARAS.replace("Alpha", "Omega"))):
         f = Folder(m)
@@ -2024,11 +2446,15 @@ def rule_kept_apart(m) -> list[str]:
 
 
 def rule_kind_beside_list(m) -> list[str]:
-    """A paragraph after a list, a blank line between, made a box: by requests, the Doc then as the file at the level
-    of `held`, and the closing check agrees. Google's export writes every box `- [ ]`, so the box reads loose after a
-    `-` list and tight after a `*` one, whatever character the file gives it (`_exported_mark`). Before the eleventh
-    repair the first was a false exit 3 (fuzz trials 4312, 5338 and 6490 of the every-case run), and the second
-    exit 0 with the file read loose and the Doc tight."""
+    """A paragraph after a list, a blank line between, made a box: Google's export writes every box `- [ ]`, so the
+    box reads loose after a `-` list and tight after a `*` one, whatever character the file gives it
+    (`_exported_mark`). Before the eleventh repair the first was a false exit 3 (fuzz trials 4312, 5338 and 6490 of
+    the every-case run), and the second exit 0 with the file read loose and the Doc tight; from the eleventh repair
+    they went by requests. Since the final breaker review's repair, which found a box after a box list one empty
+    paragraph away a false exit 3 (`FinalBreakerRepair`), no measurement covers a list that near, so it is the
+    announced whole replace, the Doc then as the file at the level of `held`. What the closing check expects of such
+    a Doc, which the model of a Doc cannot parse, is held directly: a plan with no change expects each unit of its
+    export as it reads, the box loose after a `-` list, as the export writes both `-`."""
     bad = []
     for items, made in (("- Beta item  \n- Gamma item", "- [ ] "), ("- Beta item  \n    \n- Gamma item", "- [ ] "),
                         ("- Beta item  \n- Gamma item", "* [ ] "), ("* Beta item  \n* Gamma item", "* [ ] "),
@@ -2036,8 +2462,48 @@ def rule_kind_beside_list(m) -> list[str]:
         before = f"Alpha para.\n\n{items}\n\nDelta para.\n"
         after = before.replace("Delta para.", made + "Delta para.")
         code, how, err, drive, _ = synced(m, before, after)
-        if (code, how) != (0, "requests") or holds(drive.doc.export()) != holds(after):
+        if (code, how) != (0, "whole replace") or "a paragraph made an item beside a list it would join" not in err \
+                or holds(drive.doc.export() if drive.known else drive.sent) != holds(after):
             bad.append(f"{after!r}: exit {code}, {how}: {err[:120]}")
+    for export in ("Alpha para.\n\n- Beta item  \n- Gamma item\n\n- [ ] Delta para.",
+                   "Alpha para.\n\n* Beta item  \n* Gamma item\n\n- [ ] Delta para."):
+        E = m.units(export)[0]
+        own = [(r, (h[0][:4], *h[1:]) if h[0][:1] == ("item",) else h) for r, h in zip(map(m.reading, E), m.held(E))]
+        if m._Plan(E, {}).expected() != own:
+            bad.append(f"{export!r}: a plan with no change expects the Doc otherwise than it reads")
+        for made in ("- [ ] ", "* [ ] "):  # and the file's box, by either character, reads as the export's
+            text = export.replace("- [ ] ", made) + "\n"
+            if m.held(m.units(text)[0])[-1][0][:4] != m.held(E)[-1][0][:4]:
+                bad.append(f"{text!r}: the box's blank line read otherwise than in the Doc's export")
+    return bad
+
+
+def rule_footer_link(m) -> list[str]:
+    """The footer on a Doc whose last line is the Doc's own address (R8's first clause): a word changed in the file
+    writes it, and the footer's time, by requests. The tool writes that line bare and Google's import makes it a
+    link, which the export shows as `[address](address)`: read against that, the bare line was a link taken off,
+    hole W11, and every such write the whole replace (the live run's M8, read here from
+    tests/roundtrip/live/item-M8.json: both measurements, both runs)."""
+    bad = []
+    for name, m8 in D.live_items()["M8"]["measurements"].items():
+        for run in m8["runs"]:
+            if run["steps"][0].get("why") != "hole W11 of PD-005: a style or a link taken off words":
+                bad.append(f"live {name} run {run['run']}: {run['steps'][0].get('way')} {run['steps'][0].get('why')}")
+    f = Folder(m)
+    try:
+        link = "https://docs.google.com/document/d/doc-1/edit"
+        lines = [m.FOOTER_MARK + "2026-01-01 10:00am UTC", f"`{m.repo_path(f.md)}`", link]
+        doc_text = m.with_footer(PARAS, lines[:2] + [f"[{link.replace(':', chr(92) + ':')}]({link})"])
+        drive = ModelDrive(D.Doc.parse(doc_text, exact=False))
+        after = PARAS.replace("Beta para", "Beta line")
+        f.put(after, PARAS, drive.doc.export(), footer=True)
+        code, out, err = f.run(drive, "sync")
+        got = drive.doc.export()
+        if (code, way(drive, 0, code)) != (0, "requests") or "Beta line two." not in got or "2026-01-01" in got or \
+                f"]({link})" not in got:
+            bad.append(f"the footer's link the Doc's own: exit {code}, {way(drive, 0, code)}: {err[:120]}")
+    finally:
+        f.close()
     return bad
 
 
@@ -2052,7 +2518,8 @@ RULES = {"the styles of new words": rule_inherited, "units kept apart": rule_kep
          "a column added": rule_columns, "what the Doc holds, kept beside a change": rule_held_kept,
          "what the Doc holds, checked after the write": rule_held_checked,
          "white space the Doc holds and the file does not": rule_doc_white,
-         "several places in one batch": rule_two_places, "a unit's kind changed beside a list": rule_kind_beside_list}
+         "several places in one batch": rule_two_places, "a unit's kind changed beside a list": rule_kind_beside_list,
+         "the footer's own link": rule_footer_link, "new paragraphs after a block": rule_new_before}
 
 
 class Rules(unittest.TestCase):
@@ -2068,14 +2535,23 @@ WRITER_START, WRITER_END = "# ---- R6's writer (PD-005)", "# ---- The config fil
 PLANTS = {
     "insertText at the next index": ('reqs.append({"insertText": {"location": {"index": start + i}, ',
                                      'reqs.append({"insertText": {"location": {"index": start + i + 1}, '),
-    "deleteContentRange one too long": ('"endIndex": end["end"]}}}])', '"endIndex": end["end"] + 1}}}])'),
+    "deleteContentRange one too long": ('"endIndex": stop}}}])', '"endIndex": stop + 1}}}])'),
     "updateTextStyle sets the wrong style": ('"em": ("italic", True)', '"em": ("bold", True)'),
     "updateParagraphStyle a level off": ('"paragraphStyle": {"namedStyleType": f"HEADING_{level}"}',
                                          '"paragraphStyle": {"namedStyleType": f"HEADING_{level + 1}"}'),
-    "createParagraphBullets the other preset": ('+ 1}, "bulletPreset": "BULLET_CHECKBOX" if',
-                                                '+ 1}, "bulletPreset": "BULLET_DISC_CIRCLE_SQUARE" if'),
-    "the untick by requests again": ('raise Whole("model", "an untick of a real tick',
-                                     '(lambda *a: None)("model", "an untick of a real tick'),
+    "createParagraphBullets the other preset": ('    if a["kind"][2]:\n        return "BULLET_CHECKBOX"',
+                                                '    if a["kind"][2]:\n        return "BULLET_DISC_CIRCLE_SQUARE"'),
+    "the untick's pair not sent": ('        if ek[2] == "ticked" and ak[2] != "ticked":  # a real tick unticked',
+                                   '        if False:  # a real tick unticked'),
+    "an untick beside the tool's literal by requests (W1)": ("        if e.get(\"said\") or not words:\n",
+                                                             "        if False:\n"),
+    # Stage 3a's (the live measurements made rules): a new list's later items, a `-` list's preset, the footer
+    "a new list's later items left out of its bullets (stage 1's fault)": (
+        '            while last + 1 < len(fix) and fix[last + 1][3] == "joined":', "            while False:"),
+    "a new `-` list by the `*` preset": ('    if mark == "-":\n        return DASH_PRESET',
+                                         '    if mark == "-":\n        return "BULLET_DISC_CIRCLE_SQUARE"'),
+    "the footer's own link written bare (M8)": ("        return footer[:-1] + [doc_footer[-1]]",
+                                                "        return footer"),
     "an untick of a nested item by requests (p04)": ('if du["paras"][0]["level"] or a["kind"][4] > 1:',
                                                      'if False:'),
     "a change cut inside a character": ("bo, bn = clusters(old), clusters(new)",
@@ -2086,8 +2562,13 @@ PLANTS = {
     "a flag's two indicators read apart (q09)": ("and regional % 2 == 1))", "and regional % 2 == 0))"),
     "no shape guard": ("        unproven(doc, plan.requests())\n", "        pass\n"),
     "a link one space from another not seen": ('                over.add("link")', "                pass"),
-    "what the Doc holds not checked": ("                if x != y:\n                    raise Whole(\"held\"",
-                                       "                if False:\n                    raise Whole(\"held\""),
+    "what the Doc holds not checked": (
+        "                if x != y and not _loose_lost(x, y, i1 + n, j1 + n, rb, ra):\n"
+        "                    raise Whole(",
+        "                if False:\n                    raise Whole("),
+    "a blank line lost before an item kept, with an item before it": (
+        '    return (i == 0 or j == 0 or rb[i - 1] != ra[j - 1]) and (j == 0 or ra[j - 1][0][0] != "item")',
+        "    return True"),
     "a stale revision read off any text": ('return status == 400 and "does not match the latest revision" in message',
                                            'return "revision" in message.lower()'),
     "a column count checked by < (p05)": ('if len(cells) != len(du["paras"]):', 'if len(cells) < len(du["paras"]):'),
@@ -2131,6 +2612,10 @@ PLANTS = {
     "a box's blank line expected by held's none": ("mark(p) != mark((r, h)):", "p[1][0][1] != h[0][1]:"),
     "a box's blank line read by the file's character": ("    family = _exported_mark(kind, own)  #",
                                                         "    family = own  #"),
+    # Stage 3b's: a style taken off by requests (W11), new paragraphs before the unit after a block (W2)
+    "a style taken off put on": ('"strong": ("bold", {"bold": False})', '"strong": ("bold", {"bold": True})'),
+    "new paragraphs written after the unit after a block": ('    at = p["start"]\n    reqs = [{"insertText"',
+                                                            '    at = p["end"]\n    reqs = [{"insertText"'),
 }
 
 
@@ -2403,7 +2888,7 @@ class AfterAWholeReplace(unittest.TestCase):
 
     def test_no_loop_and_no_doc_edit_lost(self):
         text = "Alpha [see](other.md) one.\n\nBeta para two.\n\nGamma para three.\n"
-        edited = "A new first paragraph.\n\n" + text  # hole W2
+        edited = "# A new first heading\n\n" + text  # hole W2
         f = Folder()
         try:
             doc = D.Doc.parse(text, exact=False)
@@ -2435,31 +2920,37 @@ class AfterAWholeReplace(unittest.TestCase):
 
 class TakeOverGuard(unittest.TestCase):
     """R9's take-over writes the Doc again by the whole replace only while one more export equals the settled read
-    (R1): a person's Doc edit made between the read and the write is never overwritten; the state stays rules 1."""
+    (R1): a person's Doc edit made between the read and the write, or during the read, is never overwritten; the
+    state stays rules 1, the run says so, and the next sync carries the edit by release A's paths and takes the
+    state over. With md2gdoc.TAKE_OVER on, as it is since stage 3c, the take-over follows release A's sync in the
+    same run, after that sync's own settled read: its read is the third and fourth export, its guard the fifth."""
 
     def test_a_person_typing_during_the_take_over(self):
-        f = Folder()
-        on = mock.patch.object(md2gdoc, "TAKE_OVER", True)
-        on.start()
-        try:
-            f.md.write_text(PARAS, encoding="utf-8")
-            drive = PersonDrive(D.Doc.parse(PARAS), at=0)
-            drive.__class__ = type("PersonImporting", (PersonDrive, ImportingDrive), {})
-            code, out, err = f.run(drive, "init", "--no-footer")
-            self.assertEqual((code, f.state()["rules"]), (0, 1), err)
-            drive.at, drive.count = 3, 0  # the take-over's own export
-            code, out, err = f.run(drive, "sync")
-            self.assertEqual(code, 0, err)
-            self.assertNotIn("update", drive.calls)
-            self.assertEqual(f.state()["rules"], 1)
-            self.assertIn("Person", drive.doc.export())
-            drive.at = 0
-            code, out, err = f.run(drive, "sync")  # release A's paths carry the person's edit
-            self.assertEqual(code, 0, err)
-            self.assertIn("Person Beta", f.md.read_text(encoding="utf-8"))
-        finally:
-            on.stop()
-            f.close()
+        for at, why in ((5, "the Doc changed while it was read"), (3, "the Doc changed since the last sync")):
+            with self.subTest(at=at):
+                f = Folder()
+                try:
+                    f.md.write_text(PARAS, encoding="utf-8")
+                    drive = PersonDrive(D.Doc.parse(PARAS), at=0)
+                    drive.__class__ = type("PersonImporting", (PersonDrive, ImportingDrive), {})
+                    with mock.patch.object(md2gdoc, "TAKE_OVER", False):  # the state of rules 1 a user has
+                        code, out, err = f.run(drive, "init", "--no-footer")
+                    self.assertEqual((code, f.state()["rules"]), (0, 1), err)
+                    drive.at, drive.count = at, 0
+                    code, out, err = f.run(drive, "sync")
+                    self.assertEqual(code, 0, err)
+                    self.assertIn(f"not taken over to md2gdoc's new rules this time: {why}", out)
+                    self.assertNotIn("update", drive.calls)
+                    self.assertEqual(f.state()["rules"], 1)
+                    self.assertIn("Person", drive.doc.export())
+                    drive.at = 0
+                    code, out, err = f.run(drive, "sync")  # release A's paths carry the person's edit, then take over
+                    self.assertEqual(code, 0, err)
+                    self.assertIn("Person Beta", f.md.read_text(encoding="utf-8"))
+                    self.assertEqual(f.state()["rules"], 2)
+                    self.assertFalse(getattr(drive, "overwritten", False))
+                finally:
+                    f.close()
 
 
 class SameReading(unittest.TestCase):
@@ -2507,6 +2998,175 @@ class SameReading(unittest.TestCase):
             self.assertIn("in sync", out)
         finally:
             f.close()
+
+
+class FinalBreakerRepair(unittest.TestCase):
+    """The final breaker review of step 3, its saved cases, each a Doc Google's import makes of `text` (the model,
+    `Doc.parse`), a state of rules 2 as `Folder.put` makes one, then `edited` in the file and `docedit` (a word and
+    what replaces it) in the Doc, then two syncs. Nothing lost at exit 0, no exit 3, the second sync quiet."""
+
+    def sync_twice(self, text: str, edited: str | None = None, docedit: tuple | None = None, exact: bool = True,
+                   argv: tuple = ("sync",)) -> tuple[list, Folder, ImportingDrive]:
+        f = Folder()
+        self.addCleanup(f.close)
+        doc = D.Doc.parse(text, exact=exact)
+        drive = ImportingDrive(doc)
+        f.put(edited if edited is not None else text, text, doc.export())
+        if docedit:
+            old, new = docedit
+            at, p = next((a, p) for a, p, _, _ in doc.located()[0] if old in p.text)
+            i = at + p.text.index(old)
+            drive.doc.apply([{"deleteContentRange": {"range": {"startIndex": i, "endIndex": i + len(old)}}},
+                             {"insertText": {"location": {"index": i}, "text": new}}])
+        ways = []
+        for n in range(2 if argv == ("sync",) else 1):
+            calls = len(drive.calls)
+            code, out, err = f.run(drive, *argv)
+            ways.append((code, way(drive, calls, code), out + err))
+        return ways, f, drive
+
+    def assert_read_as_file(self, f: Folder, drive: ImportingDrive) -> None:
+        file_text = f.md.read_text(encoding="utf-8")
+        got = [md2gdoc.reading(u) for u in md2gdoc.units(drive.doc.export())[0]]
+        self.assertEqual(got, [md2gdoc.reading(u) for u in md2gdoc.units(file_text, front_matter=False)[0]])
+
+    def test_1_front_matter_and_a_rule_in_the_body(self):
+        """c6 K1 to K4, c1 C and C2: the Doc's export starts `---`, an empty line, `## **title**`, and a rule in the
+        body made everything down to it read as front matter, so a Doc edit there was not seen ("pulled, nothing to
+        push", then "in sync") and a later file edit replaced it. An export never reads as front matter now: Google
+        puts an empty line after a rule, and front matter is `---` with a line of text right under it (FRONT)."""
+        fm = "---\ntitle: Alpha\n---\n\nPara one here.\n\n---\n\nPara two.\n"
+        for name, text, edited, exact in (("K1", fm, None, False), ("K2", fm, fm.replace("two.", "two changed."),
+                                                                        False),
+                                          ("K3", "---\n\nPara one here.\n\n---\n\nPara two.\n", None, True),
+                                          ("C", "---\n\nPara one here.\n\n---\n\nOuter para.\n",
+                                           "---\n\nPara one here.\n\n---\n\nOuter para changed.\n", True)):
+            with self.subTest(name):
+                ways, f, drive = self.sync_twice(text, edited, ("here", "Edited"), exact=exact)
+                want = (edited or text).replace("here", "Edited")
+                self.assertEqual(f.md.read_text(encoding="utf-8"), want)
+                self.assertEqual([w[0] for w in ways], [0, 0], ways)
+                self.assertIn("in sync", ways[1][2])
+                self.assertIn("Para one Edited.", drive.doc.export())
+                self.assertEqual(ways[0][1], "nothing written" if edited is None else "requests", ways)
+        ways, f, drive = self.sync_twice(fm, None, ("here", "Edited"), exact=False, argv=("pull",))  # K4
+        self.assertEqual((ways[0][0], f.md.read_text(encoding="utf-8")), (0, fm.replace("here", "Edited")))
+        self.assertIsNone(md2gdoc.FRONT.match("---\n\n## **title: Alpha**\n\nPara one.\n\n---\n\nPara two."))
+        self.assertIsNotNone(md2gdoc.FRONT.match(fm))
+
+    def test_2_a_paragraph_made_an_item_one_empty_paragraph_from_a_list(self):
+        """c3 G1, G2, G3, G5 and c2 E3: no measurement covers a paragraph made an item with a list one empty
+        paragraph away, which the export then joins to it; the W2 guard looks past the empty paragraph
+        (`_beside`, `past_empty`), and it is the announced whole replace."""
+        star = "* wicker velvet  \n* yarrow tundra"
+        box = "- [ ] wicker velvet  \n- [ ] yarrow tundra"
+        for name, text, edited in (
+                ("G1", f"Top para.\n\nyarrow velvet umber.\n\n{star}\n\ntundra marrow.\n",
+                 f"Top para.\n\n* yarrow velvet umber.  \n{star}\n\ntundra marrow.\n"),
+                ("G2", f"Top para.\n\n{star}\n\nyarrow velvet umber.\n\ntundra marrow.\n",
+                 f"Top para.\n\n{star}  \n* yarrow velvet umber.\n\ntundra marrow.\n"),
+                ("G3", f"Top para.\n\n{box}\n\nyarrow velvet umber.\n\ntundra marrow.\n",
+                 f"Top para.\n\n{box}  \n- [ ] yarrow velvet umber.\n\ntundra marrow.\n"),
+                ("G5", f"* aa bb  \n* cc dd\n\nyarrow velvet umber.\n\n{star}\n\ntundra marrow.\n",
+                 f"* aa bb  \n* cc dd  \n* yarrow velvet umber.  \n{star}\n\ntundra marrow.\n"),
+                ("E3", f"Top para.\n\nyarrow velvet umber.\n\n{star}\n\ntundra marrow.\n",
+                 f"Top para.\n\n* zenith nimbus quartz tundra  \n{star}\n\ntundra marrow.\n")):
+            with self.subTest(name):
+                ways, f, drive = self.sync_twice(text, edited)
+                self.assertEqual(ways[0][:2], (0, "whole replace"), ways)
+                self.assertIn("a paragraph made an item beside a list it would join", ways[0][2])
+                self.assertEqual(f.md.read_text(encoding="utf-8"), edited)
+                self.assertEqual(ways[1][:2], (0, "nothing written"), ways)
+                self.assert_read_as_file(f, drive)
+
+    def test_3_shapes_no_request_order_is_measured_for(self):
+        """c1 A and c5 A2, A4: words put first in a paragraph whose first old word gains a style (the new words took
+        it); c5 J1: a heading and the code block after it deleted together (the paragraphs around them joined), and
+        c4 I and I2, the same with a paragraph put in before them (the new paragraph joined the one after); c2
+        F3: two links of one address side by side (the Doc holds one link, one word), with other changes in the
+        batch. Each was exit 3 and then a conflict; each is now the announced whole replace."""
+        for name, text, edited, why in (
+                ("A", "Alpha para.\n\ntundra velvet.\n", "Alpha para.\n\nZqfile oxbow **tundra** velvet.\n",
+                 "words put first in a paragraph whose first word kept gains or loses a style or link"),
+                ("A2", "Alpha para.\n\ntundra velvet.\n", "Alpha para.\n\nNew *tundra* velvet.\n",
+                 "words put first in a paragraph whose first word kept gains or loses a style or link"),
+                ("A4", "Alpha para.\n\ntundra velvet.\n", "Alpha para.\n\nNew `tundra` velvet.\n",
+                 "words put first in a paragraph whose first word kept gains or loses a style or link"),
+                ("J1", "Alpha para.\n\n### **Head words**\n\n```py\number = 0\n```\n\nOmega para.\n",
+                 "Alpha para.\n\nOmega para.\n",
+                 "units deleted side by side between two paragraphs or items they kept apart"),
+                # c4 I2 and I, the repair after the review of the switch: the same run deleted with a paragraph put
+                # in before it was exit 3, the new paragraph joined to the one after the run, then a conflict
+                ("I2", "Alpha para.\n\n### **Head words**\n\n```py\number = 0\n```\n\nOmega para.\n",
+                 "Alpha para.\n\nNew para words.\n\nOmega para.\n",
+                 "units deleted side by side between two paragraphs or items they kept apart"),
+                ("I", "zenith tundra nimbus sable marrow.\n\n### **ferrous nimbus oxbow**\n\n```py\number = 0\n"
+                 "yarrow = 1\n```\n\nb2 nimbus **marrow quartz** quartz.\n",
+                 "pylon yarrow.\n\nzenith tundra nimbus sable marrow.\n\ntundra [marrow](https://example.com/oxbow)!"
+                 "\n\nb2 nimbus **marrow quartz** quartz.\n",
+                 "units deleted side by side between two paragraphs or items they kept apart"),
+                ("F3", "yarrow umber pylon.\n\n```js\nwicker = 0\n```\n\ntundra tundra.\n\n"
+                 "pylon tundra yarrow velvet.\n",
+                 "yarrow umber pylon.\n\n[tundra](https://example.com/sable)[tundra](https://example.com/sable) "
+                 "tundra.\n\npylon tundra yarrow velvet.\n\nzenith quartz nimbus ferrous.\n",
+                 "two words side by side of one style and link, which the Doc holds as one word")):
+            with self.subTest(name):
+                ways, f, drive = self.sync_twice(text, edited)
+                self.assertEqual(ways[0][:2], (0, "whole replace"), ways)
+                self.assertIn(why, ways[0][2])
+                self.assertEqual(f.md.read_text(encoding="utf-8"), edited)
+                self.assertEqual(ways[1][:2], (0, "nothing written"), ways)
+        # what still goes by requests beside them: a paragraph and the code block after it (J3), a code block alone
+        for text in ("Alpha para.\n\nMid para.\n\n```py\number = 0\n```\n\nOmega para.\n",
+                     "Alpha para.\n\n```py\number = 0\n```\n\nOmega para.\n"):
+            ways, f, drive = self.sync_twice(text, "Alpha para.\n\nOmega para.\n")
+            self.assertEqual([w[:2] for w in ways], [(0, "requests"), (0, "nothing written")], ways)
+            self.assertEqual(drive.doc.export(), "Alpha para.\n\nOmega para.")
+
+    def test_4_the_first_paragraph_deleted(self):
+        """c1 D: the delete of the Doc's first unit left the empty paragraph after it first, an empty line at the
+        Doc's top that the reading passed over; its empty paragraphs go with it now."""
+        for text, edited, doc in (("First para.\n\nSecond para.\n\nThird para.\n", "Second para.\n\nThird para.\n",
+                                   "Second para.\n\nThird para."),
+                                  ("yarrow velvet umber.\n\n* wicker velvet  \n* yarrow tundra\n\ntundra marrow.\n",
+                                   "* wicker velvet  \n* yarrow tundra\n\ntundra marrow.\n",
+                                   "* wicker velvet  \n* yarrow tundra\n\ntundra marrow.")):
+            ways, f, drive = self.sync_twice(text, edited)
+            self.assertEqual([w[:2] for w in ways], [(0, "requests"), (0, "nothing written")], ways)
+            self.assertEqual(drive.doc.export(), doc)
+
+    def test_5_every_missing_key_s_comment_written_once(self):
+        """`ensure_config` passed over the comment line standing last only for the first missing key: with `account`
+        and `read_gap` taken out, `read_gap`'s comment stood twice."""
+        own = md2gdoc.config_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "config.yaml"
+            path.write_text(own.replace("account: default\n", "").replace("read_gap: 2\n", ""), encoding="utf-8")
+            md2gdoc.ensure_config(path)
+            got = path.read_text(encoding="utf-8")
+        self.assertEqual(got.count("# seconds between the two exports of a read"), 1)
+        self.assertTrue(got.endswith("# seconds between the two exports of a read, 2 to 60\nread_gap: 2\n"
+                                     "# the profile a run logs in with (--account, $MD2GDOC_ACCOUNT)\n"
+                                     "account: default\n"), got[-200:])
+
+    def test_9_a_comment_carried_twice_in_one_run_has_one_note(self):
+        """Release A's whole replace (a rule added) and the take-over after it in the same run each carry the
+        comments: one note, naming the comment's author, not the token's user who wrote the first carry."""
+        f = Folder()
+        self.addCleanup(f.close)
+        drive = ImportingDrive(D.Doc.parse(PARAS))
+        f.md.write_text(PARAS, encoding="utf-8")
+        with mock.patch.object(md2gdoc, "TAKE_OVER", False):
+            code, out, err = f.run(drive, "init", "--no-footer")
+        _commented(drive)
+        f.md.write_text(PARAS + "\n---\n\nOmega after a rule.\n", encoding="utf-8")
+        with mock.patch.object(md2gdoc, "TAKE_OVER", True):
+            code, out, err = f.run(drive, "sync")
+        self.assertEqual((code, drive.calls.count("update"), f.state()["rules"]), (0, 2, md2gdoc.RULES_B), err)
+        carried = {c["anchored"]: (c["content"], c["replies"]) for c in drive.comments if c["anchored"]}
+        self.assertEqual(carried["Beta"], ("why beta?\n\n(carried over a sync; by Ann)",
+                                           [("token user", "because\n\n(carried over a sync; by Bob)")]))
+        self.assertEqual(carried["Alpha"], ("why alpha?\n\n(carried over a sync; by Ann)", []))
 
 
 # ---- The record: every file edit of the tool layer through the writer on the model
@@ -2562,7 +3222,19 @@ class Record(unittest.TestCase):
     case's file (rules 2 as the take-over leaves it), against 0.1.0's recorded outcome. Held by (0.1.0's way, the
     writer's way) and with MD2GDOC_ROUNDTRIP_ALL over every edit, else a fixed sample of 300.
 
-    Of the 1,958: 825 by requests and 14 by the literal form, where 0.1.0 replaced the Doc 462 times; 866 by the
+    Of the 1,958, since the final breaker review's repair (`FinalBreakerRepair`): 1,131 by requests and 14 by the
+    literal form, 560 by the whole replace; it moved 35 from requests to the whole replace, each F12 or F38, the
+    file's first paragraph deleted where a code block, a quote or a table follows it: the delete now takes the empty
+    paragraph after it too, which left it first in the Doc before (its fourth item), and that range beside a block's
+    mark is a shape no recorded case proves.
+    Since stage 3b (the live run's stage 2b made rules: the shapes it proves, a style or a link taken
+    off by requests and a space a style spans kept so, W11; new paragraphs after a block or first, W2; new numbered
+    items, W4; a `<br>` the reading drops the whole replace): 1,166 by requests and 14 by the literal form, 525 by the
+    whole replace; before it 997, 14 and 694. Since stage 3a (the live run's measurements made rules: the shapes it
+    proves, the punctuation its inserts held, so a comma, a colon, an apostrophe; a code block written line by line,
+    C1): 997 by requests and 14 by the literal form, 694 by the whole replace; before it 825, 14 and 866.
+    Before stage 3a: 825 by requests and 14
+    by the literal form, where 0.1.0 replaced the Doc 462 times; 866 by the
     whole replace, each announced with its reason; 161 write nothing, the Doc showing no change (a soft break, an
     HTML block's blank line, a link's title), where 0.1.0 replaced the Doc 107 times; 17 conflicts, each 0.1.0's too
     (F62, both sides changed one line); 75 the model does not hold (an image, or an export it does not give). No
@@ -2590,38 +3262,39 @@ class Record(unittest.TestCase):
     ALL = {
         ('0.1.0 exit 0 nothing written', 'not modelled: an image in the Doc'): 1,
         ('0.1.0 exit 0 nothing written', 'nothing written'): 35,
-        ('0.1.0 exit 0 nothing written', 'requests'): 4,
-        ('0.1.0 exit 0 nothing written', 'whole replace'): 16,
+        ('0.1.0 exit 0 nothing written', 'requests'): 5,
+        ('0.1.0 exit 0 nothing written', 'whole replace'): 15,
         ('0.1.0 exit 0 requests', 'literal'): 5,
         ('0.1.0 exit 0 requests', 'not modelled: an image in the Doc'): 8,
         ('0.1.0 exit 0 requests', "not modelled: the model's export is not the recorded one"): 4,
         ('0.1.0 exit 0 requests', 'nothing written'): 17,
-        ('0.1.0 exit 0 requests', 'requests'): 351,
-        ('0.1.0 exit 0 requests', 'whole replace'): 156,
+        ('0.1.0 exit 0 requests', 'requests'): 387,
+        ('0.1.0 exit 0 requests', 'whole replace'): 120,
         ('0.1.0 exit 0 whole replace', 'literal'): 9,
         ('0.1.0 exit 0 whole replace', 'not modelled: an image in the Doc'): 16,
         ('0.1.0 exit 0 whole replace', "not modelled: the model's export is not the recorded one"): 46,
         ('0.1.0 exit 0 whole replace', 'nothing written'): 107,
-        ('0.1.0 exit 0 whole replace', 'requests'): 453,
-        ('0.1.0 exit 0 whole replace', 'whole replace'): 656,
+        ('0.1.0 exit 0 whole replace', 'requests'): 721,
+        ('0.1.0 exit 0 whole replace', 'whole replace'): 388,
         ('0.1.0 exit 2 nothing written', 'exit 2'): 17,
         ('0.1.0 exit 2 nothing written', 'nothing written'): 2,
-        ('0.1.0 exit 2 nothing written', 'requests'): 17,
-        ('0.1.0 exit 2 nothing written', 'whole replace'): 38,
+        ('0.1.0 exit 2 nothing written', 'requests'): 18,
+        ('0.1.0 exit 2 nothing written', 'whole replace'): 37,
     }
     SAMPLE = {
         ('0.1.0 exit 0 nothing written', 'not modelled: an image in the Doc'): 1,
         ('0.1.0 exit 0 nothing written', 'nothing written'): 11,
-        ('0.1.0 exit 0 nothing written', 'whole replace'): 3,
+        ('0.1.0 exit 0 nothing written', 'requests'): 1,
+        ('0.1.0 exit 0 nothing written', 'whole replace'): 2,
         ('0.1.0 exit 0 requests', 'literal'): 1,
         ('0.1.0 exit 0 requests', 'not modelled: an image in the Doc'): 3,
-        ('0.1.0 exit 0 requests', 'requests'): 58,
-        ('0.1.0 exit 0 requests', 'whole replace'): 22,
+        ('0.1.0 exit 0 requests', 'requests'): 65,
+        ('0.1.0 exit 0 requests', 'whole replace'): 15,
         ('0.1.0 exit 0 whole replace', 'not modelled: an image in the Doc'): 1,
         ('0.1.0 exit 0 whole replace', "not modelled: the model's export is not the recorded one"): 7,
         ('0.1.0 exit 0 whole replace', 'nothing written'): 16,
-        ('0.1.0 exit 0 whole replace', 'requests'): 60,
-        ('0.1.0 exit 0 whole replace', 'whole replace'): 106,
+        ('0.1.0 exit 0 whole replace', 'requests'): 114,
+        ('0.1.0 exit 0 whole replace', 'whole replace'): 52,
         ('0.1.0 exit 2 nothing written', 'exit 2'): 3,
         ('0.1.0 exit 2 nothing written', 'nothing written'): 1,
         ('0.1.0 exit 2 nothing written', 'requests'): 2,
@@ -2641,6 +3314,126 @@ class Record(unittest.TestCase):
             folder.close()
         self.assertEqual(dict(got), self.ALL if EVERYTHING else self.SAMPLE)
 
+
+
+class CreatedDrive(ModelDrive):
+    """A ModelDrive on which `init` creates the Doc the record's raw layer recorded of the case's file: Google's
+    import of the file as written, which is what `init` sends since stage 3c (`sent` holds what it sent)."""
+
+    def __init__(self, doc: D.Doc):
+        super().__init__(doc)
+        self.created = None
+
+    def create(self, name, markdown, folder):
+        self.calls.append("create")
+        self.created = markdown
+        return {"doc_id": "doc-1", "link": "https://docs.google.com/document/d/doc-1/edit", "version": 1}
+
+
+def user_rows():
+    """The record's edits as a user now meets them, each on the Doc Google's import made of the case's file: every
+    Doc edit of the raw layer, made on that Doc, and every file edit of the tool layer (the file as edited). (case,
+    edit, `doc` or `file`, the case's file, the import's `documents.get` and export, then for a Doc edit the edit's
+    `documents.get` and export, for a file edit the file as edited)."""
+    import test_roundtrip as T
+    for cid, c in T.RECORDS.items():
+        raw = (c.get("raw") or {}).get("observed") or {}
+        imp = raw.get("import") or {}
+        if "documents.get" not in imp or "export" not in imp:
+            continue
+        made = (D.text_of(c["input"]), D.get_of(imp["documents.get"]), D.text_of(imp["export"]))
+        for eid, e in sorted((raw.get("edits") or {}).items()):
+            if isinstance(e, dict) and "error" not in e and "documents.get" in (e.get("after") or {}):
+                yield (cid, eid, "doc", *made, D.get_of(e["after"]["documents.get"]), D.text_of(e["after"]["export"]))
+        for eid, e in sorted(((c.get("tool") or {}).get("observed") or {}).get("file_edits", {}).items()):
+            if "file_before_sync" in e and not (e.get("edit") or {}).get("with_doc"):
+                yield cid, eid, "file", *made, None, D.text_of(e["file_before_sync"])
+
+
+def user_outcome(row, folder: Folder) -> str:
+    """The way of the sync after the edit, as `way` names it, and what went otherwise around it."""
+    cid, eid, side, file_text, get, export, after_get, after = row
+    if md2gdoc.split_footer(file_text, "doc-1")[1] is not None or \
+            side == "file" and md2gdoc.split_footer(after, "doc-1")[1] is not None:
+        return "not run: a footer in the case's file, which init cuts off and the recorded import holds"
+    if "inlineObjects" in get or after_get is not None and "inlineObjects" in after_get:
+        return "not modelled: an image in the Doc"
+    doc = D.Doc.of(get, export)
+    edited = D.Doc.of(after_get, after) if side == "doc" else None
+    if doc.export() != export or edited is not None and edited.export() != after:
+        return "not modelled: the model's export is not the recorded one"
+    drive = CreatedDrive(doc)
+    md2gdoc.state_path(folder.md).unlink(missing_ok=True)
+    folder.md.write_bytes(file_text.encode("utf-8", "surrogatepass"))
+    try:
+        code, out, err = folder.run(drive, "init", "--no-footer")
+        sent = file_text.replace("\r\n", "\n").replace("\r", "\n")  # the file read as text, as every command reads it
+        if (code, folder.state()["rules"], drive.created) != (0, md2gdoc.RULES_B, sent):
+            return f"init: exit {code}"
+        calls = len(drive.calls)
+        code, out, err = folder.run(drive, "sync")
+        if code != 0 or "in sync" not in out or [c for c in drive.calls[calls:] if c in WRITES]:
+            return f"the first sync not quiet: exit {code}"
+        if side == "doc":
+            edited.revision = drive.doc.revision + 1
+            drive.doc = edited
+        else:
+            folder.md.write_bytes(after.encode("utf-8", "surrogatepass"))
+        calls = len(drive.calls)
+        code, out, err = folder.run(drive, "sync")
+        how = way(drive, calls, code)
+        if code == 0:
+            before, calls = folder.files(), len(drive.calls)
+            code, out, err = folder.run(drive, "sync")
+            if (code, "in sync" in out, folder.files()) != (0, True, before) or \
+                    [c for c in drive.calls[calls:] if c in WRITES]:
+                how += ", the sync after it not quiet"
+    except Exception as e:  # noqa: BLE001 - counted, never hidden
+        return f"crash {type(e).__name__}"
+    return how
+
+
+class AsUsersRunIt(unittest.TestCase):
+    """The record replayed through the tool as a user now runs it, md2gdoc.TAKE_OVER on (stage 3c): `init`, which
+    creates the Doc from the file as written, here the Doc the raw layer recorded of the case's file (`--no-footer`,
+    as that import has none); a `sync`, which must be quiet; the edit, a Doc edit of the raw layer made on that Doc or
+    a file edit of the tool layer; a `sync`; and a `sync`, which must be quiet. Held by (the edit's side, the way of
+    the sync after it: requests, literal, whole replace, nothing written, exit 2 a conflict, exit 3), with
+    MD2GDOC_ROUNDTRIP_ALL over every edit, else a fixed sample of 300.
+
+    Over every edit, 2026-12-09: of the 2,937 Doc edits, 2,580 are carried with nothing written to the Doc, 79 are a
+    conflict (the carry's stops: an image or a footnote made in the Doc, front matter, an HTML block, a check that
+    failed) and 73 exit 3 (the Doc emptied of words); of the 1,902 file edits with no Doc edit beside them, 1,106 go
+    by requests, 14 by the literal form, 540 by the whole replace, each announced, and 152 write nothing (before the
+    final breaker review's repair 1,141 and 505: the 35 `Record` names). No crash,
+    no `init` other than Google's import of the file, and every sync before the edit and after it quiet. Not run:
+    an image in the Doc (82), a model whose export is not the recorded one (174), and a case whose file holds a
+    footer (39), which `init` cuts off and the recorded import holds."""
+
+    N = "not modelled: the model's export is not the recorded one"
+    FOOTER = "not run: a footer in the case's file, which init cuts off and the recorded import holds"
+    IMAGE = "not modelled: an image in the Doc"
+    ALL = {("doc", "nothing written"): 2580, ("doc", "exit 2"): 79, ("doc", "exit 3"): 73, ("doc", IMAGE): 57,
+           ("doc", N): 124, ("doc", FOOTER): 24, ("file", "requests"): 1106, ("file", "literal"): 14,
+           ("file", "whole replace"): 540, ("file", "nothing written"): 152, ("file", IMAGE): 25, ("file", N): 50,
+           ("file", FOOTER): 15}
+    SAMPLE = {("doc", "nothing written"): 176, ("doc", "exit 2"): 2, ("doc", "exit 3"): 3, ("doc", IMAGE): 3,
+              ("doc", N): 10, ("doc", FOOTER): 1, ("file", "requests"): 63, ("file", "literal"): 1,
+              ("file", "whole replace"): 26, ("file", "nothing written"): 10, ("file", IMAGE): 3, ("file", N): 1,
+              ("file", FOOTER): 1}
+
+    def test_the_record_as_users_run_it(self):
+        rows = list(user_rows())
+        if not EVERYTHING:
+            rows = random.Random(66).sample(rows, 300)
+        folder = Folder()
+        got = collections.Counter()
+        try:
+            for row in rows:
+                got[(row[2], user_outcome(row, folder))] += 1
+        finally:
+            folder.close()
+        self.assertEqual(dict(got), self.ALL if EVERYTHING else self.SAMPLE)
 
 if __name__ == "__main__":
     unittest.main()
