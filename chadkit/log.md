@@ -907,3 +907,19 @@
 - Related: PT-066,PT-062
 - Tags: #language
 
+### PLR-20261211-02 t_feedback [PLR-20261203-01,PLR-20261203-05,PLR-20261211-03,PT-062,PG-04,PT-073] Chad: the 0.2.0 sync rule reworded; formatting changes only in and around an edit, replacing "it may change formatting"
+
+- Date: 2026-12-11
+- Source: Chad, in session, 2026-12-11
+- Summary: Chad discussed with the session and agreed on this wording, which replaces the rule of PLR-20261203-01 and PLR-20261203-05 (a sync never changes content, the footer aside; it may change formatting): "A sync, push, or pull never replaces the whole gdoc. It carries every content edit across, md to gdoc or gdoc to md, however many round trips. It never changes text on its own, except the md2gdoc footer and markers, and changes formatting only in and around an edit. Where the other side cannot show an edit as is, such as a code block in the gdoc, a workaround carries it: a different form, same text. A content edit is just the change that happens on either the md or gdoc side before the sync, push, or pull." Why: "it may change formatting" read wider than meant, since it was the allowance for a workaround, not for changing untouched text, while "no other change" was too strict, as typing inside bold or splitting a paragraph needs formatting changes at the edit. The same day, answering the gate (PLR-20261211-03), he added "and markers", since conflict markers and the file mark are tool-written too, and said tests/test*.md are for developers, him among them.
+- Related: PT-062,PG-04,PLR-20261203-01,PLR-20261203-05
+- Action: PG-04 in goals.md, its standing question and a dated History line in chadkit/workflows/qa-gate.md reworded to match, never replacing the whole gdoc included; PT-073 records the change.
+- Tags: #design
+
+### PLR-20261211-03 t_qa [PG-04,PG-05,PT-062,PT-066,PT-073,PLR-20261211-02] QA gate, PT-073 clarified 0.2.0 goal: PG-04 left out the whole-replace clause and its "It" had no referent
+
+- Date: 2026-12-11
+- Summary: One dispatch by the name docs-gate-reviewer as judge and reviewer on claude-opus-5-5 (documentation focus), 78,139 tokens; full tier (gate paths chadkit/goals.md and chadkit/workflows/qa-gate.md); gate user-ck@c5e40d4; docs-gate user-ck@c5e40d4. Verdict before the fixes: Verification 72, task intent 78, PG-04 74, PG-05 64, Consistency 74, Score 71. 14 findings. Applied: PT-062.md stated the old rule with no dated pointer; the History of qa-gate.md had no dated line for the question change; PG-04 left out "never replaces the whole gdoc" for a reason that held for its other clauses too, now included; PG-04 opened "No push, pull or sync", leaving the next "It" without a referent; process.md: its dated history not under its Background heading, two lines without a closing period, its label rule not matching its lines; tasks.md.gdoc.json joined the commit. Put to Chad: the footer named as the only text a sync writes on its own, where conflict markers and the file mark are tool-written too; process.md says tests/test*.md are for developers where the gate file audience says for Chad. Declined: tests/test-examples.md asks "Formatting only?" under the old rule, PT-066 work in progress; process.md names files staged with PT-066 work, not yet in the tree; gate-checks.sh exempts chadkit/work/<task>/ subfolders from the prose checks, not worth a task now; 2026-12-10 quotes found in no record; "workaround" has no language.md row. The copy check fails at HEAD from user-ck, not this change.
+- Related: PT-073,PG-04,PG-05,PLR-20261211-02
+- Tags: #qa-gate
+

@@ -21,9 +21,10 @@ record.
 ## PG-04 - Markdown fidelity is proven and documented
 
 The markdown features people use most survive the round trip. Which ones do is proven by fixtures, not assumed,
-and which ones do not is written where a user looks before syncing a file. No push, pull or sync
-makes a change of its own to content on either side, the tool's footer aside, however many times a file goes there
-and back; it may change formatting.
+and which ones do not is written where a user looks before syncing a file. A push, pull or sync
+never replaces the whole gdoc and never changes text on its own on either side, the md2gdoc footer and markers
+aside, however many times an md goes there and back. It changes formatting only in and around an edit; where the
+other side cannot show an edit as is, a workaround carries it in a different form with the same text (PLR-20261211-02).
 
 ## PG-05 - Correct, current and unambiguous
 

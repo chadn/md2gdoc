@@ -46,8 +46,8 @@ Google's converter; PG-05 anyone reading the repository cold, Chad and a session
 - PG-02: Could I download this one file, run it on my machine from `--help` alone, with no access it does not need?
 - PG-03: Was this examined independently before it landed, and does the record show what the examination missed?
 - PG-04: Is what survives the round trip proven by a fixture, is what does not survive written down, and does a
-  push, pull or sync make no change of its own to content on either side, the footer aside, changing formatting at
-  most?
+  push, pull or sync leave the whole gdoc in place and change no text on its own on either side, the footer and
+  markers aside, changing formatting only in and around an edit?
 - PG-05: If I read the tree cold after this change, does anything in it, in or out of the diff, say what the change
   made false, and does each concept the change names go by language.md's name, quoted mentions aside?
 
@@ -118,9 +118,9 @@ The shared documentation focus's Local list, for this repository.
     answers what Google's converter does to one markdown feature, for the normalizer's tests and for someone reading
     a feature row's evidence.
   - [tests/test-examples.md](../../tests/test-examples.md) answers, case by case, whether what the Doc shows for a
-    markdown feature and what comes back is acceptable, for Chad marking it beside its Doc; a statement there of
-    what the tool does today is a claim about [md2gdoc.py](../../md2gdoc.py), so the requester names the
-    correctness focus as well.
+    markdown feature and what comes back is acceptable, for developers, Chad among them, marking it beside its Doc; a
+    statement there of what the tool does today is a claim about [md2gdoc.py](../../md2gdoc.py), so the requester names
+    the correctness focus as well.
   - The `--help` text in [md2gdoc.py](../../md2gdoc.py) answers how to run the tool from the terminal, for a person
     with the file alone (PG-02); it sits in a `.py` file, so it takes the focus only when a requester names it.
   - A decision record under [chadkit/decisions/](../decisions/) answers why, and what was given up, for a
@@ -160,6 +160,8 @@ PG-04's question asks since 2026-12-03 whether a sync leaves content as it was, 
 goal (PLR-20261203-05). The feature list's rows that do not meet it yet are found by PT-064's test and are PT-063's
 work where an edits-only file refuses them; the rest have no task yet, and where content ends and formatting begins
 is not yet written down ([chadkit/work/PT-062.md](../work/PT-062.md), open questions).
+Since 2026-12-11 it asks whether a sync leaves the whole gdoc in place, changes no text on its own and changes
+formatting only in and around an edit, after Chad reworded the rule (PLR-20261211-02); a whole replace today fails it.
 The linked-references check passes a file's own name since 2026-12-03 (PT-058): the footer of
 [docs/examples.md](../../docs/examples.md), the first synced file the check reads, names that file.
 The line count takes [chadkit/work/](../work/) in since 2026-12-04, and findings, a plan or a design in a work file

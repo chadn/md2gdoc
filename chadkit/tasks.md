@@ -61,7 +61,7 @@
 - [ ] PT-059 [PG-01,PG-04] Footer improvement: the label becomes the heading Read-only Footer - DO NOT EDIT BELOW, level 2 by default, a level changed to 1, 3, 4 or 5 kept by sync while the words stay; asked in PLR-20261203-01. Work file chadkit/work/PT-059.md.
 - [ ] PT-060 [PG-01,PG-04] Feature improvements: a resolved task line shown as resolved in the Doc, a blank line between two lists kept there, and what the other 0.2.0 tasks turn up; asked in PLR-20261203-01. Work file chadkit/work/PT-060.md.
 - [ ] PT-061 [PG-02] [priority:low] Second person's setup: one person other than Chad sets the tool up from the README alone, and what stopped them is recorded and fixed; the first proof of PG-02; ok in PLR-20261203-01.
-- [ ] PT-062 [PG-01,PG-04,PG-02] [needs:PT-051,PT-058,PT-059,PT-060,PT-063,PT-064,PT-065,PT-066] Release 0.2.0: the feature for a sync Chad can use on long Docs, no whole replace and no content changed either way; asked in PLR-20261203-01. Members, proposed scope and open questions in chadkit/work/PT-062.md.
+- [ ] PT-062 [PG-01,PG-04,PG-02] [needs:PT-051,PT-058,PT-059,PT-060,PT-063,PT-064,PT-065,PT-066,PT-073] Release 0.2.0: the feature for a sync Chad can use on long Docs, no whole replace and no text changed on its own; asked in PLR-20261203-01, reworded in PLR-20261211-02. Members, proposed scope and open questions in chadkit/work/PT-062.md.
 - [ ] PT-063 [PG-01,PG-04] [needs:PT-066] No whole replace: every change an edits-only file refuses is written by edits, the rows that lose content on every push are fixed (PLR-20261203-09), else its markdown source goes as plain text; ok in PLR-20261203-05. Scope in chadkit/work/PT-062.md.
 - [ ] PT-064 [PG-04,PG-01] [needs:PT-066] Content round-trip test: for every fixture, file to Doc, an edit in the Doc, and back, and the same the other way, failing when any content differs, the footer aside; ok in PLR-20261203-05. Scope in chadkit/work/PT-062.md, proposal 2.
 - [ ] PT-065 [PG-02,PG-05] [#docs] Key concepts: the few things a user reads first, starting with edits in place against the whole replace and what --edits-only means; its own doc or another's first section, linked from the README and docs/examples.md; asked in PLR-20261203-09.
@@ -72,9 +72,10 @@
 - [x] PT-070 [PG-01,PG-04] [priority:high] Resolved conflict stays resolved: after a conflict is written to the file and its markers are removed, the next sync takes what the file holds at that place and pushes it, unless the Doc changed there again; PD-004; asked in PLR-20261204-01. Completed: 2026-12-04
 - [ ] PT-071 [PG-01] [needs:PT-063] [priority:low] Merge with repeated lines: merge3() and put_back() can write or drop a line where one line repeats many times, 2 of 26,270 in a trial (chadkit/work/PT-070.md); find it, test it, fix it, after the rebuild of PT-063
 - [x] PT-072 [PG-05] [#language] Use md and gdoc: define md and gdoc correctly with Chad so the docs can be updated later; the two rows of chadkit/language.md; asked in PLR-20261211-01. Completed: 2026-12-11
+- [x] PT-073 [PG-04,PG-05] [#design] Clarified 0.2.0 Goal: Chad revisited wording to be more accurate and less ambiguous. The rule now in PT-062.md, PG-04 and its standing question; PLR-20261211-02. Completed: 2026-12-11
 
 Read-only Footer For Sync
 
-* md2gdoc sync last change: 2026-12-11 11:25am PST
+* md2gdoc sync last change: 2026-12-11 12:27pm PST
 * `chadkit/tasks.md`
 * https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk
