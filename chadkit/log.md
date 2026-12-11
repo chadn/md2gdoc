@@ -891,3 +891,19 @@
 - Related: PT-066,PT-064,PT-063,PD-005,PLR-20261209-01,PLR-20261209-02
 - Tags: #design
 
+### PLR-20261210-01 t_feedback [PT-066,PT-058,PT-062] Chad on the two example pages of 0.2.0, and a process file the session keeps
+
+- Date: 2026-12-10
+- Source: Chad, session c3d4f8f9, 2026-12-10
+- Summary: Chad's words, in order. On the page for users: 'end state docs show examples for users on how md2gdoc works. They do not ask questions. They answer the question that a user may be considering: well, how well does it sync for stuff like ..., and user can scroll thru google doc to see without having to test themselves.' Asked which page he meant: 'the user page docs/examples.md' (PT-058); he had forgotten it existed beside tests/test-examples.md. On the test page: 'I still don't know what is a good process is or what tests/test-examples.md file should be in end state.' 'My gut says users will also want to know how changes happen. So maybe there should be a section in docs/examples that have that, but note that to be out of scope for 0.2.' On 0.2.0: 'I want test cases to exist, i want examples of them in test-examples.md or similar so i can know what is working or not, and if not working great i can see if workaround is acceptable or not for me (which may be no) and for md2gdoc (which may be yes). Then for something that needs work, like understanding codeblocks and how they sync in different scenarios, we could create hundreds of test cases to see what works, and maybe only a few make it to docs/examples.md.' On the words: the two things are md and doc, never file or markdown. On process: 'I need you to maintain process, maybe even have it in a markdown file', so that a later ask that goes against an earlier one is named as such. On the session: it asserts what it invents in the same voice as what matters, so he cannot trust most of what it says. Done: chadkit/work/PT-062/process.md started, his words apart from the session's readings. His wider feedback on scannable pages is user-ck/PLR-20261210-03.
+- Related: PT-066,PT-058,PT-062
+- Tags: #roundtrip
+
+### PLR-20261211-01 t_feedback [PT-066,PT-062] Chad: the two words are md and gdoc, rows of language.md; the conflict markers to be named md and gdoc
+
+- Date: 2026-12-11
+- Source: Chad, session c3d4f8f9, 2026-12-11
+- Summary: Chad, working through the sample cases of tests/test-codeblock.md. He suggested naming the conflict markers md and gdoc in place of api-edited and hand-edited ('since the project is called md2gdoc, gdoc is understood'), and gdoc in place of doc wherever the Google Doc synced to an md is meant. He asked for a language.md row each and gave the meanings: md, a markdown file used by md2gdoc; gdoc, a Google Doc connected to an md by md2gdoc. The session's three changes, to which he said 'Agree with all': 'ending with .md' left out, since md2gdoc.py does not require it; one md or several, since a file group shares one gdoc; markdown stays the name of the format. Also agreed: Doc and file stay allowed aliases until PT-066's step 5 changes the other documents, then go to Avoid, so the language check does not fail on the tree meanwhile. Done now: the two rows, the test page, the process file. Not done: the markers' names in md2gdoc.py and the documents that name them; the sweep of Doc and file.
+- Related: PT-066,PT-062
+- Tags: #language
+
