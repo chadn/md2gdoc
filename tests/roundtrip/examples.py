@@ -1,0 +1,340 @@
+#!/usr/bin/env python3
+"""The example page tests/test-codeblock.md, written from the round-trip record and from md2gdoc's own run, never
+typed.
+
+    python3 tests/roundtrip/examples.py          # writes the page
+    python3 tests/roundtrip/examples.py --check  # exit 1 when the page is not what it would write
+
+Each case is a case of the record and one Doc edit of its raw layer, shown under the id of the two joined
+("CB-001-D01"). What the Doc showed comes from the record: the export of Google's import of the case's file and the
+export after the edit, both made on real Google by the recorder. What md2gdoc did comes from running it, as
+tests/test_writer.py `AsUsersRunIt` runs the record: `init --no-footer`, a `sync` that must be quiet, the edit and
+one `sync`, on the model of a Doc (tests/test_docmodel.py) built from the recorded `documents.get` and held to give
+the recorded export byte for byte. Where a live item of tests/roundtrip/live/ holds the same case and edit, run on
+real Google by md2gdoc itself, its answer is to be used and said; reading it is not built, so such a case stops the
+generator (`live_for`).
+
+The page is in the form Chad set by hand on 2026-12-11 (PT-066 step 4): on it the file is "md" and the Doc is
+"gdoc" (language.md). Each case shows the md, the md's text live, Google's export after the edit live (a fenced
+block's language shown as the md writes it, `as_written`), and the md after the sync; then a verdict of five words
+(`summary`, by the rule of tests/roundtrip/misses.py), md2gdoc's printed lines where the verdict is `conflict` or
+`stopped` (a long line wrapped, its rest indented four spaces), and a mark, whose text may go on over lines indented
+two spaces up to the next blank line.
+The record's "Para before/after the block." is shown as "Text before/after the block." (`shown`).
+
+What is Chad's is read from the page on disk and written again, so that writing the page again keeps it: the intro
+before the first case, each mark (one written under a case's old id, "CB-001", goes to the first case of that record
+case), and a footer a sync appended. md2gdoc runs on a temporary config directory, so nothing outside the repository
+is read or written.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import io
+import json
+import os
+import re
+import sys
+import tempfile
+import textwrap
+from pathlib import Path
+from unittest import mock
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+sys.path[:0] = [p for p in (str(ROOT), str(ROOT / "tests"), str(HERE)) if p not in sys.path]
+
+import md2gdoc  # noqa: E402
+import misses as M  # noqa: E402
+import record as rt  # noqa: E402
+import test_docmodel as D  # noqa: E402
+import test_writer as W  # noqa: E402
+
+COMMAND = "python3 tests/roundtrip/examples.py"
+FILE = "notes.md"  # the name the tool is run on, so its printed lines name no temporary folder
+LIVE_DIR = HERE / "live"
+PAGE = ROOT / "tests" / "test-codeblock.md"
+
+# The cases shown: (case, Doc edit, title). The case and the edit are the record's; the title is the only word here
+# about a case, and it does not say what Google or md2gdoc did.
+CASES = (
+    ("CB-001", "D01", "A word changed in the gdoc inside a code block with a language"),
+    ("CB-007", "D01", "A word changed in the gdoc inside code written with a four-space indent"),
+    ("CB-023", "D23", "A code block deleted in the gdoc, where the md has no empty line around the block"),
+    ("CB-001", "D03", "A line added in the gdoc inside a code block with a language"),
+    ("CB-002", "D01", "A word changed in the gdoc inside a code block with no language"),
+    ("CB-018", "D01", "A word changed in the gdoc inside a code block in a bullet item"),
+    ("CB-015", "D01", "A word changed in the gdoc inside a four-backtick code block that holds a three-backtick block"),
+)
+
+# The intro the page takes when there is no page on disk: Chad's, as he wrote it on 2026-12-11.
+INTRO = """# Code block examples
+
+Each test case below has four parts:
+
+- Part 1, Example from md (from markdown file, in a code block on gdoc to emulate raw markdown)
+- Part 2, Example from gdoc, after sync
+- Part 3, Example from gdoc, after gdoc edit
+- Part 4, Example from md after sync from gdoc, `md2gdoc sync <example.md>`
+
+Each test case has a verdict, set by the script:
+
+- `as expected` - the gdoc edit is in the md, and nothing else in the md changed
+- `md not changed` - the md did not change
+- `md unexpected` - the md changed in some way other than the gdoc edit
+- `conflict` - sync stopped for a person to choose; the md holds both versions
+- `stopped` - sync stopped with an error
+
+Your job is to "Mark" each test case
+
+- `ok` - acceptable without problems, case will not change
+- `change:  ...` - change is requested, case is reviewed
+- `problem: ...` - something weird, case is reviewed again
+- `unsure` - not sure, case is reviewed again.
+- `skip` - not important, case is not discussed again
+
+This page was generated by [tests/roundtrip/examples.py](roundtrip/examples.py), see that for more.
+
+"""
+
+# A mark: its line, and the lines after it indented two spaces, up to the next blank line.
+MARK = re.compile(r"^Mark (CB-\d{3}(?:-D\d{2})?):(.*(?:\n  .*)*)$", re.M)
+SHOWN = (("Para before the block.", "Text before the block."), ("Para after the block.", "Text after the block."))
+
+
+def page_id(cid: str, eid: str) -> str:
+    return f"{cid}-{eid}"
+
+
+# ---- the record and the run
+
+
+def _rows(cid: str):
+    """As tests/test_writer.py `user_rows`, for one case: (case, edit, side, the case's file, the import's
+    `documents.get` and export, the edit's `documents.get` and export)."""
+    c = rt.load_record(cid)
+    raw = (c.get("raw") or {}).get("observed") or {}
+    imp = raw.get("import") or {}
+    made = (D.text_of(c["input"]), D.get_of(imp["documents.get"]), D.text_of(imp["export"]))
+    for eid, e in sorted((raw.get("edits") or {}).items()):
+        if isinstance(e, dict) and "error" not in e and "documents.get" in (e.get("after") or {}):
+            yield (cid, eid, "doc", *made, D.get_of(e["after"]["documents.get"]), D.text_of(e["after"]["export"]))
+
+
+def live_for(cid: str, eid: str) -> list[str]:
+    """The live measurements that hold this case and this edit: names that end in the edit's id, of the case."""
+    found = []
+    for path in sorted(LIVE_DIR.glob("item-*.json")):
+        for name, m in json.loads(path.read_text(encoding="utf-8")).get("measurements", {}).items():
+            if isinstance(m, dict) and m.get("case") == cid and name.split()[-1] == eid:
+                found.append(f"{path.name}: {name}")
+    return found
+
+
+def edit_of(cid: str, eid: str) -> dict:
+    return rt.load_record(cid)["raw"]["observed"]["edits"][eid]["edit"]
+
+
+def _added_line(edit: dict) -> bool:
+    """The edit adds whole lines after the line that holds its `where`, by a paragraph break."""
+    return edit["op"] == "insert" and edit.get("scope") == "line_end" and edit.get("side") == "after" and \
+        edit["text"].startswith("\n")
+
+
+def said(edit: dict) -> str:
+    """The edit in plain words, from the record's data for it."""
+    if edit["op"] == "replace":
+        return f"the word `{edit['where']}` was changed to `{edit['text']}`"
+    if edit["op"] == "delete" and edit.get("scope") == "block":
+        return "the whole code block was deleted"
+    if _added_line(edit) and "\n" not in edit["text"][1:]:
+        return f"a line `{edit['text'][1:]}` was added inside the code block, after the line `{edit['where']}`"
+    raise ValueError(f"no plain words for the edit {edit['id']}: {edit['op']} {edit.get('scope')}")
+
+
+class Run:
+    """A case run through md2gdoc in a folder of its own, on the model of the Doc, with a config directory of its
+    own; the sync after the edit kept with its exit code and printed lines, and the file after it."""
+
+    def __init__(self, cid: str, eid: str):
+        row = next((r for r in _rows(cid) if r[1] == eid), None)
+        if row is None:
+            raise SystemExit(f"{cid} {eid}: no Doc edit of the raw layer applied in the record")
+        if live_for(cid, eid):
+            raise SystemExit(f"{cid} {eid}: a live item holds it ({live_for(cid, eid)}); reading it is not built")
+        _, _, _, self.file, get, self.imported, after_get, self.edited = row
+        self.gdoc_changed = not M.same_gdoc(get, after_get)
+        self.cid, self.eid, self.edit = cid, eid, edit_of(cid, eid)
+        doc, edited = D.Doc.of(get, self.imported), D.Doc.of(after_get, self.edited)
+        if doc.export() != self.imported or edited.export() != self.edited:
+            raise SystemExit(f"{cid} {eid}: the model's export is not the recorded one")
+        self.steps: list[tuple[str, int, str]] = []  # (what was run, exit code, what it printed)
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"MD2GDOC_CONFIG_DIR": tmp + "/config"}):
+            self.tmp = Path(tmp)
+            md = self.tmp / FILE
+            md.write_bytes(self.file.encode("utf-8"))
+            drive = W.CreatedDrive(doc)
+            if self._run(drive, "init", "--no-footer")[0] != 0 or drive.created != self.file or \
+                    json.loads(md2gdoc.state_path(md).read_text(encoding="utf-8"))["rules"] != md2gdoc.RULES_B:
+                raise SystemExit(f"{cid} {eid}: init did not create the Doc from the file as written")
+            if self._run(drive, "sync") != (0, f"in sync: neither {FILE} nor the Doc changed since the last sync\n"):
+                raise SystemExit(f"{cid} {eid}: the sync before the edit was not quiet")
+            self.steps.clear()
+            edited.revision = drive.doc.revision + 1
+            drive.doc = edited
+            self.code = self._run(drive, "sync")[0]
+            self.after = md.read_bytes().decode("utf-8")
+
+    def _run(self, drive, *argv) -> tuple[int, str]:
+        out = io.StringIO()
+        cwd = os.getcwd()
+        os.chdir(self.tmp)
+        try:
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+                try:
+                    code = md2gdoc.main([argv[0], FILE, *argv[1:]], drive=lambda account, scope: drive)
+                except SystemExit as e:
+                    code = e.code if isinstance(e.code, int) else 1
+                    out.write(str(e.code) + "\n")
+        finally:
+            os.chdir(cwd)
+        self.steps.append(("md2gdoc " + " ".join([argv[0], FILE, *argv[1:]]), code, out.getvalue()))
+        return code, out.getvalue()
+
+
+def summary(run: Run) -> str:
+    """The verdict, one of five words, by the rule tests/roundtrip/misses.py judges every gdoc edit by (`gdoc_edit`),
+    so the two pages cannot disagree. Its `not seen` and `no edit`, an edit Google's export did not show, are
+    `md not changed` here."""
+    verdict = M.gdoc_edit(run.imported, run.edited, run.file, run.after, run.code,
+                          gdoc_changed=run.gdoc_changed)["verdict"]
+    return "md not changed" if verdict in ("not seen", "no edit") else verdict
+
+
+# ---- the words of the page
+
+
+_OPEN = re.compile(r"^( *)(`{3,}|~{3,})(.*)$")
+
+
+def fenced(text: str) -> list[tuple[int, str]]:
+    """Each fenced block of a text, in order: the index of its opening line and its info string. A closing fence is
+    of the opening one's character, at least as long, with nothing after it; a block left open ends the text."""
+    out, close = [], None
+    for i, line in enumerate(text.split("\n")):
+        if close:
+            if re.fullmatch(rf" *{re.escape(close[0])}{{{len(close)},}} *", line):
+                close = None
+            continue
+        m = _OPEN.match(line)
+        if m and not (m.group(2)[0] == "`" and "`" in m.group(3)):
+            out.append((i, m.group(3)))
+            close = m.group(2)
+    return out
+
+
+def as_written(export: str, md: str) -> str:
+    """Google's export with each fenced block's info string shown as the md writes it, where Google's is the md's
+    as Google names it (md2gdoc.CODE_LANGUAGE: `python` is `py`). The blocks pair by order; where the two texts do not
+    hold as many fenced blocks, the export is left as it is."""
+    ours, theirs = fenced(md), fenced(export)
+    if len(ours) != len(theirs):
+        return export
+    lines = export.split("\n")
+    for (_, info), (at, google) in zip(ours, theirs):
+        if info != google and md2gdoc.CODE_LANGUAGE.get(info.strip()) == google.strip():
+            lines[at] = lines[at][:len(lines[at]) - len(google)] + info
+    return "\n".join(lines)
+
+
+def shown(text: str) -> str:
+    """The record's text as the page shows it: its sample sentences in plain words."""
+    for old, new in SHOWN:
+        text = text.replace(old, new)
+    return text
+
+
+def fence(text: str, info: str = "markdown") -> str:
+    """Text as a code block whose fence is longer than any backtick run at a line's start inside it."""
+    longest = max([len(m.group(0).lstrip(" ")) for m in re.finditer(r"^ *`+", text, re.M)] + [0])
+    ticks = "`" * max(3, longest + 1)
+    return f"{ticks}{info}\n{text.rstrip(chr(10))}\n{ticks}\n"
+
+
+def printed(run: Run) -> str:
+    lines = []
+    for command, code, out in run.steps:
+        lines.append(f"$ {command}")
+        for line in out.rstrip("\n").split("\n") if out else []:  # a long line wrapped, the rest indented
+            lines += textwrap.wrap(line, 120, subsequent_indent="    ", break_long_words=False,
+                                   break_on_hyphens=False) or [line]
+        lines.append(f"(exit code {code})")
+    return fence("\n".join(lines), "text")
+
+
+def case(cid: str, eid: str, title: str, run: Run, marks: dict) -> list[str]:
+    pid = page_id(cid, eid)
+    verdict = summary(run)
+    out = [f"## {pid} {title}", "", f"In the gdoc, {said(run.edit)}.", "",
+           "**Part 1 md:**", "", fence(shown(run.file)),
+           "**Part 2 gdoc:**", "", shown(run.file).rstrip("\n"), "",
+           "**Part 3 gdoc after edit:**", "", shown(as_written(run.edited, run.file)).rstrip("\n"), "",
+           "**Part 4 md after sync:**", "", fence(shown(run.after)),
+           f"Verdict: `{verdict}`", ""]
+    if verdict in ("conflict", "stopped"):
+        out += ["What `md2gdoc sync` printed (long lines wrapped):", "", printed(run)]
+    return out + [f"Mark {pid}:{marks.get(pid, '')}", ""]
+
+
+# ---- the page on disk
+
+
+def marks_of(text: str) -> dict:
+    """Each mark the page holds, by the case's id; a mark under a case's old id ("CB-001") is carried to the first
+    case of that record case, where that case holds no mark of its own."""
+    found = {m.group(1): m.group(2) for m in MARK.finditer(text)}
+    for old in [k for k in found if "-D" not in k]:
+        new = next((page_id(c, e) for c, e, _ in CASES if c == old), None)
+        if new and not found.get(new, "").strip():
+            found[new] = found[old]
+    return found
+
+
+def kept(path: Path) -> tuple[str, dict, list | None]:
+    """The intro, the marks and the footer a sync appended, as the page on disk holds them."""
+    if not path.exists():
+        return INTRO, {}, None
+    body, footer = md2gdoc.split_footer(path.read_text(encoding="utf-8"))
+    at = re.search(r"^## ", body, re.M)
+    return (body[:at.start()] if at else body), marks_of(body), footer
+
+
+def page(runs: list | None = None, path: Path | None = None) -> str:
+    """The page's text as the generator writes it, with what is Chad's kept from the page on disk."""
+    runs = runs or [Run(cid, eid) for cid, eid, _ in CASES]
+    intro, marks, footer = kept(path or PAGE)
+    out = []
+    for (cid, eid, title), run in zip(CASES, runs):
+        out += case(cid, eid, title, run, marks)
+    return md2gdoc.with_footer(intro + "\n".join(out).rstrip("\n") + "\n", footer)
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p.add_argument("--check", action="store_true", help="write nothing; exit 1 when the page differs")
+    args = p.parse_args(argv)
+    text = page()
+    same = PAGE.exists() and PAGE.read_text(encoding="utf-8") == text
+    if args.check:
+        print(f"{PAGE.name} is the generator's output" if same else f"differ: {PAGE.name}")
+        return 0 if same else 1
+    if not same:
+        PAGE.write_text(text, encoding="utf-8")
+    print(f"wrote: {PAGE.name}" if not same else "nothing to write")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -65,7 +65,7 @@
 - [ ] PT-063 [PG-01,PG-04] [needs:PT-066] No whole replace: every change an edits-only file refuses is written by edits, the rows that lose content on every push are fixed (PLR-20261203-09), else its markdown source goes as plain text; ok in PLR-20261203-05. Scope in chadkit/work/PT-062.md.
 - [ ] PT-064 [PG-04,PG-01] [needs:PT-066] Content round-trip test: for every fixture, file to Doc, an edit in the Doc, and back, and the same the other way, failing when any content differs, the footer aside; ok in PLR-20261203-05. Scope in chadkit/work/PT-062.md, proposal 2.
 - [ ] PT-065 [PG-02,PG-05] [#docs] Key concepts: the few things a user reads first, starting with edits in place against the whole replace and what --edits-only means; its own doc or another's first section, linked from the README and docs/examples.md; asked in PLR-20261203-09.
-- [ ] PT-066 [PG-04,PG-01,PG-03] Test examples file: one large test-examples.md synced to a Doc, each feature in it, several implementations where unsure, for Chad to mark approved, fail or maybe side by side; settles content against formatting; asked in PLR-20261203-09.
+- [ ] PT-066 [PG-04,PG-01,PG-03] Test examples file: since 2026-12-11 one table of what misses the 0.2.0 goal, for Chad to answer row by row, with pages of cases to read (PLR-20261211-04); settles content against formatting; asked in PLR-20261203-09.
 - [ ] PT-067 [PG-05,PG-03] [#qa-gate] One place for unproven: what is proven and unproven about a feature is stated once, in its docs/features.md row, and the README, --help and work files point there; the gate found the copies stale three times (PLR-20261203-04, -08 and this run).
 - [x] PT-068 [PG-01,PG-04] [priority:high] Blank-line conflict: a place both sides changed to the same lines, one with two blank lines for one, is no conflict and takes the file's; it conflicted again at every sync of a client report; asked in PLR-20261203-11. Completed: 2026-12-03
 - [ ] PT-069 [PG-02] Auto interpreter check: auto FILE WHEN refuses or warns when the interpreter it writes into the schedule cannot import the Google libraries, instead of failing in auto.log at the first run; ok in PLR-20261203-11.
@@ -73,6 +73,8 @@
 - [ ] PT-071 [PG-01] [needs:PT-063] [priority:low] Merge with repeated lines: merge3() and put_back() can write or drop a line where one line repeats many times, 2 of 26,270 in a trial (chadkit/work/PT-070.md); find it, test it, fix it, after the rebuild of PT-063
 - [x] PT-072 [PG-05] [#language] Use md and gdoc: define md and gdoc correctly with Chad so the docs can be updated later; the two rows of chadkit/language.md; asked in PLR-20261211-01. Completed: 2026-12-11
 - [x] PT-073 [PG-04,PG-05] [#design] Clarified 0.2.0 Goal: Chad revisited wording to be more accurate and less ambiguous. The rule now in PT-062.md, PG-04 and its standing question; PLR-20261211-02. Completed: 2026-12-11
+- [ ] PT-074 [PG-01] [#design] Missing footer handling: when a gdoc that had the md2gdoc footer has lost it, sync stops and says the footer is missing, with a way to put it back; after 0.2.0; asked in PLR-20261211-06.
+- [ ] PT-075 [PG-05] [#docs] Account names out of the repository: take the account handle and the second account's profile name out of the tracked files, evidence files and docs/features.md among them; old commits keep them; asked in PLR-20261211-09.
 
 Read-only Footer For Sync
 

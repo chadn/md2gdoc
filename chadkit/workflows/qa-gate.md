@@ -121,6 +121,12 @@ The shared documentation focus's Local list, for this repository.
     markdown feature and what comes back is acceptable, for developers, Chad among them, marking it beside its Doc; a
     statement there of what the tool does today is a claim about [md2gdoc.py](../../md2gdoc.py), so the requester names
     the correctness focus as well.
+  - [tests/test-misses.md](../../tests/test-misses.md) answers which kinds of edit a sync does not carry as the
+    goal of release 0.2.0 asks, for Chad deciding what the release fixes; its counts and names are claims about
+    [md2gdoc.py](../../md2gdoc.py) and the round-trip record, so the requester names the correctness focus as well.
+  - [tests/test-codeblock.md](../../tests/test-codeblock.md) answers what one edit to a code block looks like in the
+    md and in the gdoc before and after a sync, for Chad reading it when he wants; generated from real runs, so the
+    requester names the correctness focus as well.
   - The `--help` text in [md2gdoc.py](../../md2gdoc.py) answers how to run the tool from the terminal, for a person
     with the file alone (PG-02); it sits in a `.py` file, so it takes the focus only when a requester names it.
   - A decision record under [chadkit/decisions/](../decisions/) answers why, and what was given up, for a

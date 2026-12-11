@@ -1,0 +1,248 @@
+"""tests/roundtrip/misses.py on hand-made inputs: the verdict of an edit from its facts, the two readings of "reads
+as, except where the two already differed", the lines outside the edited block, and the answers the page keeps.
+Nothing here runs the record; `python3 tests/roundtrip/misses.py` does."""
+
+import re
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [p for p in (str(ROOT), str(ROOT / "tests"), str(ROOT / "tests" / "roundtrip")) if p not in sys.path]
+
+import misses as M  # noqa: E402
+
+PARAS = "Para before the block.\n\nAlpha line here.\n\nPara after the block.\n"
+
+
+def gdoc(**f):
+    base = {"exit": 0, "export_changed": True, "md_changed": True, "md_reads_as_gdoc": True, "md_same_change": True,
+            "md_outside_changed": False}
+    return {**base, **f}
+
+
+def md(**f):
+    base = {"exit": 0, "whole_replace": False, "gdoc_changed": True, "md_changed_by_sync": False,
+            "gdoc_reads_as_md": True, "gdoc_same_change": True, "gdoc_outside_changed": False}
+    return {**base, **f}
+
+
+class Verdicts(unittest.TestCase):
+    def test_a_gdoc_edit(self):
+        self.assertEqual(M.judge_gdoc(gdoc()), "as expected")
+        self.assertEqual(M.judge_gdoc(gdoc(md_reads_as_gdoc=False)), "as expected")  # either reading will do
+        self.assertEqual(M.judge_gdoc(gdoc(md_same_change=False)), "as expected")
+        self.assertEqual(M.judge_gdoc(gdoc(exit=2)), "conflict")
+        self.assertEqual(M.judge_gdoc(gdoc(exit=3)), "stopped")
+        self.assertEqual(M.judge_gdoc(gdoc(export_changed=False, md_changed=False)), "not seen")
+        self.assertEqual(M.judge_gdoc(gdoc(export_changed=False, md_changed=False, gdoc_changed_by_edit=False)),
+                         "no edit")
+        self.assertEqual(M.judge_gdoc(gdoc(export_changed=False)), "md unexpected")
+        self.assertEqual(M.judge_gdoc(gdoc(md_reads_as_gdoc=False, md_same_change=False)), "md unexpected")
+        self.assertEqual(M.judge_gdoc(gdoc(md_outside_changed=True)), "md unexpected")
+
+    def test_the_export_changed_and_the_md_did_not(self):
+        """A page break: Google's export changed, the md did not; whatever the readings say, `md not changed`."""
+        self.assertEqual(M.judge_gdoc(gdoc(md_changed=False)), "md not changed")
+        self.assertEqual(M.gdoc_edit(PARAS, PARAS + "\n---\n", PARAS, PARAS, 0)["verdict"], "md not changed")
+
+    def test_a_sync_that_leaves_the_next_one_not_quiet_is_a_miss(self):
+        self.assertEqual(M.judge_gdoc(gdoc(quiet_after=False)), "md unexpected")
+        self.assertEqual(M.judge_md(md(quiet_after=False)), "gdoc unexpected")
+        self.assertEqual(M.judge_md(md(quiet_after=False, whole_replace=True)), "whole replace")
+
+    def test_an_md_edit(self):
+        self.assertEqual(M.judge_md(md()), "as expected")
+        self.assertEqual(M.judge_md(md(whole_replace=True)), "whole replace")
+        self.assertEqual(M.judge_md(md(exit=2, whole_replace=True)), "conflict")
+        self.assertEqual(M.judge_md(md(exit=1)), "stopped")
+        self.assertEqual(M.judge_md(md(md_changed_by_sync=True)), "gdoc unexpected")
+        self.assertEqual(M.judge_md(md(gdoc_outside_changed=True)), "gdoc unexpected")
+        self.assertEqual(M.judge_md(md(gdoc_reads_as_md=False, gdoc_same_change=False, gdoc_changed=False)),
+                         "gdoc not changed")
+
+    def test_a_gdoc_that_did_not_change(self):
+        get = {"revisionId": "a", "body": {"content": [1]}}
+        self.assertTrue(M.same_gdoc(get, {**get, "revisionId": "b"}))
+        self.assertFalse(M.same_gdoc(get, {"revisionId": "a", "body": {"content": [2]}}))
+
+
+class Readings(unittest.TestCase):
+    def test_a_word_carried_is_the_same_change(self):
+        after = PARAS.replace("Alpha", "CHANGED")
+        self.assertTrue(M.same_change(PARAS, after, PARAS, after))
+        self.assertIsNone(M.reads(PARAS, PARAS, after, after))
+
+    def test_the_wrong_word_is_not(self):
+        self.assertFalse(M.same_change(PARAS, PARAS.replace("Alpha", "CHANGED"), PARAS,
+                                       PARAS.replace("Alpha", "OTHER")))
+        self.assertIsNotNone(M.reads(PARAS, PARAS, PARAS.replace("Alpha", "CHANGED"), PARAS.replace("Alpha", "OTHER")))
+
+    def test_what_already_differed_is_read_in_the_target_s_terms(self):
+        """EM-521: Google's export escapes characters the md writes bare; a word changed in the gdoc is carried into
+        the md's own line."""
+        export = "Para.\n\nAn alpha sum 2*3*4 \\= 24, spaced \\*\\* not bold \\*\\* stars.\n"
+        mine = "Para.\n\nAn alpha sum 2*3*4 = 24, spaced ** not bold ** stars.\n"
+        self.assertTrue(M.same_change(export, export.replace("alpha", "CHANGED"), mine,
+                                      mine.replace("alpha", "CHANGED")))
+
+    def test_a_word_of_a_link_whose_address_already_differed(self):
+        """LK-573: Google's export holds a link's address as `http://docs/a.md`, the md as `docs/a.md`; the word of
+        the link changed in the gdoc is carried with the md's own address."""
+        export = "Para.\n\n- [docs/alpha.md](http://docs/alpha.md): the guide\n"
+        mine = "Para.\n\n- [docs/alpha.md](docs/alpha.md): the guide\n"
+        changed = [t.replace("docs/alpha.md]", "docs/CHANGED.md]") for t in (export, mine)]
+        self.assertTrue(M.same_change(export, changed[0], mine, changed[1]))
+        self.assertFalse(M.same_change(export, changed[0], mine, changed[0].replace("http://", "https://")))
+
+    def test_a_word_in_struck_text_the_md_writes_otherwise(self):
+        """ST-002: the md's `~x~` is no strikethrough to md2gdoc, Google's export shows `~~x~~`."""
+        export, mine = "P.\n\nA ~~alpha struck~~ word.\n", "P.\n\nA ~alpha struck~ word.\n"
+        self.assertTrue(M.same_change(export, export.replace("alpha", "CHANGED"), mine,
+                                      mine.replace("alpha", "CHANGED")))
+
+    def test_a_resolved_box_the_export_shows_open(self):
+        """TL-513: two items joined; the md keeps its first item's `[-]`, which Google shows as an open box."""
+        export, mine = "P.\n\n- [ ] Alpha\n- [ ] Beta\n", "P.\n\n- [-] Alpha\n- [ ] Beta\n"
+        self.assertTrue(M.same_change(export, "P.\n\n- [ ] AlphaBeta\n", mine, "P.\n\n- [-] AlphaBeta\n"))
+
+    def test_a_difference_the_edit_made_is_not_excused(self):
+        """LI-002: the first item of a numbered list deleted; the export numbers the rest from 1, the md keeps 2."""
+        before = "P.\n\n1. Alpha\n2. Beta\n3. Gamma\n"
+        self.assertFalse(M.same_change(before, "P.\n\n1. Beta\n2. Gamma\n", before, "P.\n\n2. Beta\n3. Gamma\n"))
+        self.assertTrue(M.same_change(before, "P.\n\n1. Beta\n2. Gamma\n", before, "P.\n\n1. Beta\n2. Gamma\n"))
+
+    def test_a_new_line_the_export_styles_is_not_excused(self):
+        """EN-004: Google's export already bolds part of the line; the line it adds is bold there, plain in the md."""
+        export, mine = "P.\n\nA a**b end.**\n", "P.\n\nA a<b end.\n"
+        self.assertFalse(M.same_change(export, "P.\n\nA a**b end.**  \n**ADDED**\n", mine,
+                                       "P.\n\nA a<b end.  \nADDED\n"))
+
+
+class Outside(unittest.TestCase):
+    def test_a_change_in_the_edited_unit_alone(self):
+        self.assertFalse(M.outside(PARAS, PARAS.replace("Alpha", "CHANGED")))
+
+    def test_bytes_changed_in_a_unit_that_reads_the_same(self):
+        self.assertTrue(M.outside(PARAS, PARAS.replace("Para after the block.", "Para  after the block.")))
+        self.assertTrue(M.outside(PARAS, PARAS.replace("\n", "\r\n")))  # line ends are bytes of the md
+
+    def test_a_blank_line_added_between_two_units(self):
+        self.assertTrue(M.outside(PARAS, PARAS.replace("\n\nAlpha", "\n\n\nAlpha")))
+
+    def test_what_google_s_export_writes_by_its_own_rules(self):
+        before = "Para.\n\n1. Alpha\n2. Beta\n"
+        after = "Para.\n\n1. Alpha  \n2. ADDED  \n3. Beta\n"
+        self.assertFalse(M.outside(before, after, export=True))
+        self.assertTrue(M.outside(before, after))
+
+
+def row(case, edit, verdict, side="gdoc", kind="change a word", target="code", size=10, printed="", md_before="x\n",
+        where="alpha", export_before=""):
+    return {"case": case, "family": case[:2], "edit": edit, "kind": kind, "target": target, "side": side,
+            "verdict": verdict, "size": size,
+            "not_run": {"not run": "not run: a reason", "no edit": M.NO_EDIT}.get(verdict),
+            "printed": printed, "md_before": md_before, "where": where, "export_before": export_before}
+
+
+def whole(printed, case="CB-001", edit="F01"):
+    return row(case, edit, "whole replace", side="md", printed="a whole replace of the Doc: " + printed)
+
+
+class Groups(unittest.TestCase):
+    """Each group's rule on a hand-made missed edit, and the loud failure of one that falls in none or in two."""
+
+    CASES = {
+        "M1": whole("a request no recorded case proves on the model of a Doc"),
+        "M2": whole("hole W3: a table"),
+        "M3": whole("hole W9: the Doc's last paragraph deleted, a range to the body's end"),
+        "M4a": whole("no request writes a list's bullet or number"),
+        "M4b": whole("no request writes a code block's language"),
+        "M5": whole("the Doc's paragraphs do not read as its export's units"),
+        "M6": whole("the literal form is not built for a rule"),
+        "G1": row("CB-001", "D28", "not seen"),
+        "G2": row("TH-001", "D44", "stopped", target="document"),
+        "G3": row("PA-001", "D29", "not seen", target="paragraph"),
+        "G4": row("CB-016", "D20", "not seen", target="prose"),
+        "G5": row("HD-001", "D10", "not seen", target="heading"),
+        "G12": row("TH-001", "D42", "md not changed", target="structure"),
+        "G13": row("AL-001", "D20", "md not changed", target="prose"),
+        "G14": row("LI-002", "D05", "md unexpected", target="list item"),
+        "G6": row("TH-001", "D41", "conflict", target="structure"),
+        "G7": row("HT-001", "D03", "conflict", target="HTML block"),
+        "G8": row("HD-001", "D31", "conflict", target="heading"),
+        "G9": row("CB-505", "D01", "conflict"),
+        "G10": row("LE-536", "D01", "md unexpected", md_before="a\r\nb\nc\n"),
+        "G11": row("ST-002", "D01", "md unexpected", md_before="a\r\nb\r\n"),
+    }
+
+    def test_each_rule(self):
+        self.assertEqual(set(self.CASES), set(M.GROUP_IDS))
+        for gid, r in self.CASES.items():
+            with self.subTest(gid):
+                self.assertEqual(M.group_of_miss(r), gid)
+        self.assertEqual(M.group_of_miss(whole("the writer is not proven for a table")), "M1")
+        self.assertEqual(M.group_of_miss(row("CB-316", "D03", "md unexpected", md_before="a\rb\r")), "G10")
+        self.assertEqual(M.group_of_miss(row("LI-002", "D05", "md unexpected", target="list item",
+                                             md_before="a\r\nb\n")), "G10")
+        # MA-003: math the export shows as a code block takes G1, whatever its target says
+        math = "P.\n\n```\nalpha + 1\n```\n"
+        self.assertEqual(M.group_of_miss(row("MA-003", "D10", "not seen", target="math", export_before=math)), "G1")
+        self.assertEqual(M.group_of_miss(row("MA-001", "D29", "not seen", target="math", export_before=math)), "G1")
+        self.assertEqual(M.group_of_miss(row("MA-001", "D29", "not seen", target="math", export_before="alpha")),
+                         "G3")
+
+    def test_a_miss_in_no_group_or_in_two_stops_the_script(self):
+        with self.assertRaisesRegex(SystemExit, "falls in no group"):
+            M.group_of_miss(whole("a reason no rule names"))
+        with self.assertRaisesRegex(SystemExit, "falls in the groups M1, M6"):
+            M.group_of_miss(whole("no recorded case proves it, and the literal form is not built"))
+        with self.assertRaisesRegex(SystemExit, "falls in no group"):
+            M.group_of_miss(row("PA-001", "D02", "not seen", target="prose"))
+
+
+class ThePage(unittest.TestCase):
+    ROWS = [row("CB-001", "D10", "not seen", kind="a formatting change: bold"),
+            row("CB-002", "D10", "not seen", kind="a formatting change: bold", size=5),
+            row("CB-001", "D01", "as expected"), row("CB-003", "D01", "not run"),
+            row("EM-001", "D10", "no edit", kind="a formatting change: bold", target="emphasis"),
+            whole("hole W5 of PD-005: a table row deleted"),
+            whole("hole W2 of PD-005: the Doc's last paragraph deleted, a range to the body's end", edit="F41")]
+
+    def test_the_group_rows_on_top_and_the_detail_below(self):
+        text = M.page(self.ROWS)
+        top, detail = text.split("\n## Detail\n")
+        self.assertIn("| G1 | a style applied inside a code block: bold, italic, strikethrough, link, font, colour | "
+                      "`not seen` | 2 | CB-002-D10 | low |", top)
+        self.assertRegex(top, r"(?m)^\| M2 \| a hole the design names .* \| 1 \| a word changed \| CB-001-F01 "
+                              r"\| fix \|$")
+        self.assertRegex(top, r"(?m)^\| M3 \| .* \|  \|$")  # no answer seeded
+        self.assertNotIn("| G5 |", top)  # a group no miss falls in is not shown
+        self.assertRegex(detail, r"(?m)^\| G1 \| g-[0-9a-f]{6} \| bold applied inside a code block "
+                                 r"\(code block cases\) \| `not seen` \| 2 \| CB-002-D10 \|$")
+        self.assertIn("| gdoc edits | 3 | 1 | 2 | 2 | 2 |", text)  # run, meet, miss, `not seen`, not run
+        self.assertIn("the edit changed nothing in the gdoc (1)", text)
+        self.assertIn("> A content edit is just the change", text)  # the goal quoted as PT-062.md has it
+        self.assertIn("- `not seen`: Google's export", text)
+        self.assertNotIn("- `stopped`", text)  # the legend holds only the words the tables show
+        self.assertTrue(text.endswith(
+            "This page was generated by [tests/roundtrip/misses.py](roundtrip/misses.py), see that for more.\n"))
+        self.assertNotIn("\n- ```", text)  # no code block inside a list
+        self.assertFalse([line for line in text.split("\n") if len(line) > 120 and not line.startswith("|")])
+
+    def test_an_answer_stays_with_its_row_id(self):
+        text = M.page(self.ROWS)
+        answered = re.sub(r"(?m)^(\| G1 \|.*\|) low \|$", r"\1 accept |", text)
+        answered = re.sub(r"(?m)^(\| M3 \|.*\|)  \|$", r"\1 fix |", answered)
+        answered = re.sub(r"(?m)^(\| M2 \|.*\|) fix \|$", r"\1  |", answered)  # an answer taken out stays out
+        more = self.ROWS + [row("TH-001", "D44", "stopped", kind="delete everything in the body", target="document")]
+        again = M.page(more, answered)
+        self.assertRegex(again, r"(?m)^\| G1 \|.*\| accept \|$")
+        self.assertRegex(again, r"(?m)^\| M3 \|.*\| fix \|$")
+        self.assertRegex(again, r"(?m)^\| M2 \|.*\|  \|$")
+        self.assertRegex(again, r"(?m)^\| G2 \| everything in the gdoc deleted \| `stopped` \| 1 \|.*\| accept \|$")
+        self.assertEqual(M.page(more, again), again)  # a page written again is the same page
+
+
+if __name__ == "__main__":
+    unittest.main()

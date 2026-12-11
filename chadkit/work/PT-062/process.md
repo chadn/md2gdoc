@@ -81,3 +81,10 @@ the session's close paraphrase of them; "Known" and "Reading:" lines are the ses
 - Chad, 2026-12-10: the session does not say a thing is true unless it knows it; what it reads into his words is
   marked as its reading.
 - Chad, 2026-12-10, on who checks a case in the end: "i don't know".
+- Chad, 2026-12-11 (PLR-20261211-04): "I want to be able to give high level direction and you track the details."
+  He answers one table of what misses the goal, a row per kind of miss, `fix`, `accept` or `low`; he does not mark
+  every case. Reading: what only he can give is what the goal means where its wording does not settle it, whether a
+  workaround is acceptable to him, and how often an edit happens in his use.
+- Chad, 2026-12-11: "It's important to name things correctly, and sometimes names must evolve as we learn more about
+  differences." A case is named by the difference that decides its result: "bold applied inside a code block", not
+  "bold applied".

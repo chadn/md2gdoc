@@ -3,17 +3,17 @@
 One case per markdown feature, for Chad to mark: where does content end and formatting begin? Read it beside its Doc.
 
 - A case is a heading with an id (`TE-01` and up), the question it settles, a small example and a mark line.
-- Where the Doc could show a feature in more than one way, each candidate is a sub-case (`TE-09a`, `TE-09b`).
-- A sub-case has its own mark line and says what that candidate gives up. Several of one case may be approved.
+    - Where the Doc could show a feature in more than one way, each candidate is a sub-case (`TE-09a`, `TE-09b`).
+    - A sub-case has its own mark line and says what that candidate gives up. Several of one case may be approved.
 - To mark a case, write one word after the colon of its mark line: `approved`, `fail` or `maybe`.
-- `approved`: keep it this way. `fail`: it must not stay this way. `maybe`: not decided yet.
-- A note may follow the word on the same line, as in `Mark TE-09a: maybe - the title matters in two of my files`.
-- Write the mark in the Doc or in the file, whichever is at hand; a sync carries it to the other side.
-- Judge both directions: how the example looks in the Doc, and what the file holds after a sync.
+    - `approved`: keep it this way. `fail`: it must not stay this way. `maybe`: not decided yet.
+    - A note may follow the word on the same line, as in `Mark TE-09a: maybe - the title matters in two of my files`.
+    - Write the mark in the Doc or in the file, whichever is at hand; a sync carries it to the other side.
+    - Judge both directions: how the example looks in the Doc, and what the file holds after a sync.
 - The *Doc's form* is the Doc's text as the tool reads it back; *comes back* in a case means that form.
-- The file takes the Doc's form only for a line changed in the Doc; a mark alone leaves the example as written.
+    - The file takes the Doc's form only for a line changed in the Doc; a mark alone leaves the example as written.
 - To see it, change a word of the example's line in the Doc and sync.
-- Or run `pull --force --dry-run` on the file: it prints every difference between the two and writes nothing.
+    - Or run `pull --force --dry-run` on the file: it prints every difference between the two and writes nothing.
 - *Today* is what the tool does now. The *literal form* is the markdown source shown in the Doc as plain text.
 - A case that says *In the Doc* asks for an edit made in the Doc before it is marked.
 - An id is never renumbered, and a new case takes the next free number.
@@ -29,7 +29,7 @@ Question: do the three lower heading levels look right in the Doc? Levels 1 to 3
 
 ###### Heading six
 
-Mark TE-01:
+Mark TE-01: approved - Heading five and six are smaller than normal font size.
 
 ## TE-02 Setext headings
 
@@ -41,7 +41,7 @@ Setext level one
 Setext level two
 ----------------
 
-Mark TE-02:
+Mark TE-02: maybe - not sure i understand the ask - i do see double underline as H1 in google doc, single underline as H2.
 
 ## TE-03 Bold, italic and both
 
@@ -49,7 +49,7 @@ Question: do the three emphasis styles, and one nested in another, look right an
 
 Plain, **bold**, *italic*, ***both*** and **bold with *italic* inside**.
 
-Mark TE-03:
+Mark TE-03: approved
 
 ## TE-04 Emphasis written with underscores
 
@@ -57,7 +57,7 @@ Question: once the line is changed in the Doc, `_italic_` and `__strong__` come 
 
 Here is _underscore italic_ and __underscore strong__ in a line.
 
-Mark TE-04:
+Mark TE-04: maybe, not sure i understand ask.
 
 ## TE-05 Strikethrough
 
@@ -195,7 +195,7 @@ Question: the tool drops the backslash of `R\&D` and keeps that of `\&copy;`, so
 
 The first sync that writes the file rewrites the example in the file itself: its `R\&D` becomes `R&D`.
 
-Plain R&D and AT&T, then R\&D with a written escape, then \&copy; which is text and not the sign.
+Plain R&D and AT&T, then R&D with a written escape, then \&copy; which is text and not the sign.
 
 Mark TE-14:
 
@@ -207,7 +207,7 @@ Written as `snake\_case, \*stars\*, a \[bracket\] and 2 \+ 2`.
 
 The first sync that writes the file drops the four kinds of backslash from the example in the file itself.
 
-A line with snake\_case, \*stars\*, a \[bracket\] and 2 \+ 2 in it.
+A line with snake_case, *stars*, a [bracket] and 2 + 2 in it.
 
 Mark TE-15:
 
@@ -274,7 +274,7 @@ Written as `two spaces` and then two spaces before the line's end.
 
 The first sync that writes the file drops them in the file itself, which leaves the soft break of TE-18a.
 
-A line that ends in two spaces  
+A line that ends in two spaces
 and the line after the hard break.
 
 Mark TE-19:
@@ -498,7 +498,7 @@ Question: the colons that align a column are dropped before the push and from th
 Written with the row `| :--- | ---: |`, which the first sync that writes the file makes `| --- | --- |` there.
 
 | Left | Right |
-| :--- | ---: |
+| --- | --- |
 | a | 1 |
 
 Mark TE-33:
@@ -511,7 +511,7 @@ Question: how should a fenced code block reach the Doc so that an edit made ther
 
 Gives up: the fence lines and the language, which the Doc does not show, and the grey background.
 
-```python
+```
 def hello():
     return "world"
 ```
@@ -570,11 +570,79 @@ Shown by a fence one space in, which the tool makes no code run; it adds two spa
 
 Mark TE-34e:
 
+### TE-34f Code block: Chad test
+
+Chad notes that triple backticks that do not have space in front are bad, lose code block.
+So sync should make sure there's at least one blank space before triple backticks at start of line.
+In sublime, 1-3 spaces before backtick preserve formatting, 4 spaces lose it.
+
+
+ ```python
+ def hello():# python one space
+     return "world"  # four spaces more from previous line
+ ```
+
+  ```python
+def hello():# CHANGED python two spaces
+    return "world"  # two spaces more from previous line
+  ```
+
+   ```python
+   def hello():# python three spaces
+ return "CHANGED world"  # CHANGED one space more from previous line
+   ```
+
+    ```python
+    def hello():# python four spaces
+       return "world"  # four spaces
+    ```
+
+    ```python
+    def hello():
+       return "world"  # four spaces again
+    ```
+
+
+```python CHANGED 
+def hello():  
+    &nbsp;&nbsp;&nbsp;&nbsp;return "world" # four &nbsp; spaces
+        # four normal spaces
+    \`\`\`
+
+CHANGED empty line to text
+
+    \`\`\`python
+~~~ CHANGED
+    fenced with tildes
+    ~~~
+## other formatting CHANGED
+etc  
+    \`\`\`
+
+
+ ```bash
+def hello(): # CHANGED bash one space  
+     return "world"
+ ```
+
+ ```sql
+# CHANGED adding sql:CREATE TABLE employee(
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(30) NOT NULL,
+  profile VARCHAR(40) DEFAULT 'engineer'
+) ENGINE = InnoDB;
+  
+     return "world"
+ ```
+
+Mark TE-34f:
+
+
 ## TE-35 The language of a fence
 
 Question: is a fence's language content? The Doc cannot hold it; it comes back only from the file's own fence.
 
-```sql
+```
 select 1;
 ```
 
@@ -901,7 +969,7 @@ The literal form as plain text is written with entities, `&lt;` for `<`: a writt
 
 Gives up: the tag and the text inside it, on both sides once the line comes back.
 
-Before <script>alert(1)</script> after.
+Before <script>alert(10)</script> after.
 
 Mark TE-54a:
 
@@ -909,7 +977,7 @@ Mark TE-54a:
 
 Gives up: nothing of the text; the source shows in monospace.
 
-Before `<script>alert(1)</script>` after.
+Before `<script>alert(11)</script>` after.
 
 Mark TE-54b:
 
@@ -919,7 +987,7 @@ Gives up: the entities, once the line is changed in the Doc: it comes back as a 
 
 Not measured: what Google's import shows for the entities; the tool sends them as written.
 
-Before &lt;script&gt;alert(1)&lt;/script&gt; after.
+Before &lt;script&gt;alert(12)&lt;/script&gt; after.
 
 Mark TE-54c:
 
@@ -1056,7 +1124,7 @@ Mark TE-58:
 
 Question: a mermaid fence shows in the Doc as its source lines, not as a diagram. Good enough?
 
-```mermaid
+```
 graph TD;
     A-->B;
 ```
@@ -1127,7 +1195,7 @@ Written as `#### **A heading written all in bold**`. A heading bold in part keep
 
 The first sync that writes the file drops the stars from the example in the file itself.
 
-#### **A heading written all in bold**
+#### A heading written all in bold
 
 Mark TE-66:
 
@@ -1146,6 +1214,6 @@ Mark TE-67:
 
 Read-only Footer For Sync
 
-* md2gdoc sync last change: 2026-12-03 03:42pm PST
+* md2gdoc sync last change: 2026-12-04 01:28pm PST
 * `tests/test-examples.md`
 * https://docs.google.com/document/d/1YdndBzepUVgEv59BB0ArapvzLGhOyTlCd6EkqDsd44U/edit?usp=drivesdk

@@ -1,0 +1,913 @@
+#!/usr/bin/env python3
+"""Where a sync misses the 0.2.0 goal: every recorded edit run as a user runs it, judged by one rule, and the page
+tests/test-misses.md, one table a side of what misses the goal.
+
+    python3 tests/roundtrip/misses.py --rows PATH          # runs every edit, writes the facts, rewrites the page
+    python3 tests/roundtrip/misses.py --check --rows PATH  # writes nothing; exit 1 when the page differs
+    python3 tests/roundtrip/misses.py --no-run --rows PATH # rewrites the page from the facts in PATH
+
+Each edit is a row of tests/test_writer.py `user_rows()`, run by `user_outcome()` itself: `init --no-footer` on the
+Doc Google's import made of the case's file, a quiet `sync`, the edit (in the gdoc or in the md), a `sync`, and a
+`sync` that must be quiet, on the model of a Doc (tests/test_docmodel.py). `Watched`, a `Folder` that keeps what
+each command left, is the only thing added to that run; nothing calls Google and md2gdoc runs on a temporary config
+directory.
+
+The goal is the Updated Goal by Chad in chadkit/work/PT-062.md. An edit meets it, `as expected`, by one rule a side
+(`judge_gdoc`, `judge_md`); examples.py `summary()` takes its verdict from `gdoc_edit` too, so the two pages agree:
+
+- A gdoc edit: the edit reaches the md: the md after the sync reads as Google's export of the gdoc after the edit,
+  except where the two already differed before it, and no md line outside the edited block changed. Where the
+  export changed and the md did not, `md not changed`; where the export did not change, `not seen` if the gdoc's
+  `documents.get` changed (the revision aside), else `no edit`, counted with the edits not run.
+- An md edit: the gdoc after the sync reads as the md after the edit, except where the two already differed before
+  it; the sync wrote no whole replace, left the md as the edit left it, and changed nothing in the gdoc outside the
+  edited block.
+- On either side a sync after which the next sync is not quiet is a miss.
+
+"Reads as, except where the two already differed" holds when either of two readings of it holds, each kept as a fact:
+tests/test_writer.py `left()` (`reads`), the check the writer's own tests hold a write to, unit for unit at the level
+of md2gdoc's `held`; or `same_change`, the target side changed, unit for unit and token for token of what a reader
+reads, as the edited side changed. In `same_change` what already differed before the edit (a link's address, a
+style, an escape, a resolved box) is read in the target's terms where it stands, and so is a token that replaced one
+of those or a unit split from one; a difference the edit made (a list's new first number) is never excused. Both
+rest on md2gdoc's own reading of markdown (`units`, `reading`, `held`), so the tool partly judges itself.
+
+"No line outside the edited block changed" is `outside`: units are paired by their reading, and each pair that reads
+the same keeps its lines byte for byte, as do the lines between two such pairs. On the md edit side the lines are
+Google's export, without what the export writes by its own rules (`GOOGLE_RENDERING`), and the gdoc after the sync
+is the model's: what the model cannot hold or the export does not show (a colour, a font, a comment, a request that
+deletes text and puts the same text back) is not seen; the characters the write's requests deleted and inserted are
+kept as facts.
+
+Everything else on the page is read from the facts. On top, the rows Chad answers: `GROUPS`, each a rule on a missed
+edit's facts, with a fixed row id; every miss falls in exactly one, or the script stops. An answer in the Answer
+column is kept by its row id (`SEED` holds Chad's of 2026-12-11 for a row the page does not hold yet). Below, under
+`## Detail`, the misses grouped by the side, the edit's `kind` and `target`, the verdict and the group, named by
+`EDIT_WORDS` and `TARGET_WORDS`, each with its group's row id.
+"""
+
+from __future__ import annotations
+
+import argparse
+import collections
+import difflib
+import hashlib
+import json
+import multiprocessing
+import os
+import re
+import sys
+import tempfile
+import textwrap
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+sys.path[:0] = [p for p in (str(ROOT), str(ROOT / "tests"), str(HERE)) if p not in sys.path]
+
+import md2gdoc  # noqa: E402
+
+PAGE = ROOT / "tests" / "test-misses.md"
+COMMAND = "tests/roundtrip/misses.py"
+
+
+# ---- the run
+
+
+def _writer():
+    import test_writer as W  # noqa: PLC0415 - loads the record's test module only where a run needs it
+    return W
+
+
+def gdoc_text(drive) -> str:
+    """The gdoc as Google would export it now: the model's, or after a whole replace the markdown sent."""
+    return drive.doc.export() if drive.known else drive.sent
+
+
+class Watched:
+    """tests/test_writer.py `Folder`, keeping for each command run the md and the gdoc before and after it."""
+
+    def __new__(cls):
+        W = _writer()
+
+        class _Watched(W.Folder):
+            def __init__(self):
+                super().__init__()
+                self.steps: list[dict] = []
+
+            def run(self, drive, *argv):
+                md0 = self.md.read_bytes().decode("utf-8", "surrogatepass") if self.md.exists() else None
+                g0, calls, batches = gdoc_text(drive), len(drive.calls), len(drive.batches)
+                code, out, err = super().run(drive, *argv)
+                self.steps.append({"argv": argv, "code": code, "out": out + err, "md_before": md0,
+                                   "md_after": self.md.read_bytes().decode("utf-8", "surrogatepass"),
+                                   "gdoc_before": g0, "gdoc_after": gdoc_text(drive),
+                                   "writes": [c for c in drive.calls[calls:] if c in W.WRITES],
+                                   "batches": drive.batches[batches:]})
+                return code, out, err
+
+        return _Watched()
+
+
+def lines_changed(a: str, b: str) -> int:
+    """How many lines of `a` and of `b` differ, counted on the larger side of each change."""
+    sm = difflib.SequenceMatcher(None, a.split("\n"), b.split("\n"), autojunk=False)
+    return sum(max(i2 - i1, j2 - j1) for tag, i1, i2, j1, j2 in sm.get_opcodes() if tag != "equal")
+
+
+def _lines(text: str) -> list[str]:
+    """A text's lines with their line ends, one for each line `md2gdoc.units` counts (a BOM is not text)."""
+    text = text.removeprefix("\ufeff")
+    return re.findall(r"[^\r\n]*(?:\r\n|\r|\n)|[^\r\n]+$", text) + ([""] if not text or text[-1] in "\r\n" else [])
+
+
+GOOGLE_RENDERING = (  # what Google's export writes of a gdoc by its own rules, not by what the gdoc holds
+    (re.compile(r"\s+$"), ""),  # white space and the end at a line's end: a hard break after each tight item
+    (re.compile(r"^(\s*)\d+([.)])"), r"\g<1>1\2"),  # an ordered item's number, which the export counts itself
+)
+
+
+def rendered(line: str) -> str:
+    for pattern, by in GOOGLE_RENDERING:
+        line = pattern.sub(by, line)
+    return line
+
+
+def outside(before: str, after: str, export: bool = False) -> bool:
+    """Whether a line changed outside the edited block. Units are paired by their reading; each pair that reads the
+    same, and each run of lines between two such pairs (blank lines, and the start and end of the text), must keep
+    its lines byte for byte, line ends included. With `export`, the texts are Google's exports of a gdoc and what
+    the export writes by its own rules is left out (`GOOGLE_RENDERING`)."""
+    ub, ua = md2gdoc.units(before)[0], md2gdoc.units(after)[0]
+    lb, la = _lines(before), _lines(after)
+    if export:
+        lb, la = [rendered(x) for x in lb], [rendered(x) for x in la]
+    rb, ra = [md2gdoc.reading(u) for u in ub], [md2gdoc.reading(u) for u in ua]
+    pairs = [(i1 + k, j1 + k) for tag, i1, i2, j1, _ in md2gdoc.matcher(rb, ra).get_opcodes() if tag == "equal"
+             for k in range(i2 - i1)]
+    span = lambda u: u.get("map") or [0, 0]  # noqa: E731
+    for i, j in pairs:
+        (b0, b1), (a0, a1) = span(ub[i]), span(ua[j])
+        if lb[b0:b1] != la[a0:a1]:
+            return True
+    ends = [(-1, -1)] + pairs + [(len(ub), len(ua))]
+    for (i, j), (i2, j2) in zip(ends, ends[1:]):
+        if i2 != i + 1 or j2 != j + 1:
+            continue  # a stretch the edit changed lies between them
+        gb = (span(ub[i])[1] if i >= 0 else 0, span(ub[i2])[0] if i2 < len(ub) else len(lb))
+        ga = (span(ua[j])[1] if j >= 0 else 0, span(ua[j2])[0] if j2 < len(ua) else len(la))
+        if lb[gb[0]:gb[1]] != la[ga[0]:ga[1]]:
+            return True
+    return False
+
+
+def read_units(text: str) -> list[tuple]:
+    """What a reader reads in a text, unit by unit, as md2gdoc's closing check reads it (`units`, `reading`): each
+    unit's kind (a code block's with its language, a list's first item with the number it starts at), then its
+    words, spaces and marks with their styles and link."""
+    us = md2gdoc.units(text)[0]
+    out = []
+    for u, h in zip(us, md2gdoc.held(us)):
+        kind, tokens = md2gdoc.reading(u)
+        extra = (u.get("info") or "",) if kind[0] == "code" else (h[0][2],) if h and h[0][:1] == ("item",) else ()
+        out.append((("unit", kind, *extra), tuple(tokens)))
+    return out
+
+
+def _flat(us: list[tuple]) -> list:
+    return [x for head, tokens in us for x in (head, *tokens)]
+
+
+def _trimmed(a: list, b: list):
+    """The opcodes of a against b, the common start and end cut first, so a long text with a short change is fast."""
+    k = 0
+    while k < min(len(a), len(b)) and a[k] == b[k]:
+        k += 1
+    e = 0
+    while e < min(len(a), len(b)) - k and a[len(a) - 1 - e] == b[len(b) - 1 - e]:
+        e += 1
+    ops = [("equal", 0, k, 0, k)] if k else []
+    for tag, i1, i2, j1, j2 in md2gdoc.matcher(a[k:len(a) - e], b[k:len(b) - e]).get_opcodes():
+        ops.append((tag, i1 + k, i2 + k, j1 + k, j2 + k))
+    if e:
+        ops.append(("equal", len(a) - e, len(a), len(b) - e, len(b)))
+    return ops
+
+
+def _near(x: tuple, y: tuple) -> bool:
+    """Two units one of which the other was made from: half their words or more the same."""
+    xs, ys = [_text(t) for t in x[1]], [_text(t) for t in y[1]]
+    return x[0] == y[0] and not xs and not ys or bool(xs and ys) and md2gdoc.matcher(xs, ys).ratio() >= 0.5
+
+
+def _change(a: list[tuple], b: list[tuple]) -> tuple[list, list]:
+    """What b deleted of a and what it inserted, each in order. Where units differ, each unit of a is paired in order
+    with the next unit of b it is near (`_near`): in a pair its kind, if it changed, and the tokens that changed;
+    a unit with no pair whole."""
+    gone, new = [], []
+    for tag, i1, i2, j1, j2 in _trimmed(a, b):
+        if tag == "equal":
+            continue
+        j = j1
+        for x in a[i1:i2]:
+            k = next((k for k in range(j, j2) if _near(x, b[k])), None)
+            if k is None:
+                gone += _flat([x])
+                continue
+            new += _flat(b[j:k])
+            y, j = b[k], k + 1
+            if x[0] != y[0]:
+                gone.append(x[0])
+                new.append(y[0])
+            for t, k1, k2, l1, l2 in _trimmed(list(x[1]), list(y[1])):
+                if t != "equal":
+                    gone += x[1][k1:k2]
+                    new += y[1][l1:l2]
+        new += _flat(b[j:j2])
+    return gone, new
+
+
+def _text(t) -> str:
+    return t[0] if isinstance(t, tuple) else str(t)
+
+
+def _pair_tokens(ta: tuple, tb: tuple) -> dict:
+    """In two units paired, each token of `ta` and the token of `tb` with the same words where they stand."""
+    out = {}
+    for tag, i1, i2, j1, j2 in md2gdoc.matcher([_text(t) for t in ta], [_text(t) for t in tb]).get_opcodes():
+        if tag == "equal" or tag == "replace" and i2 - i1 == j2 - j1:
+            out.update(zip(range(i1, i2), range(j1, j2)))
+    return out
+
+
+def _in_terms(a: list[tuple], b: list[tuple]) -> list[tuple]:
+    """`a` read unit for unit in `b`'s terms where the two already differ: units paired one for one in a stretch of
+    as many units, and in a pair the kind and each token paired by its words. Positional: an item stands for the
+    item it pairs with, never for another item that looks the same."""
+    out = list(a)
+    for tag, i1, i2, j1, j2 in md2gdoc.matcher(a, b).get_opcodes():
+        if tag != "replace" or i2 - i1 != j2 - j1:
+            continue
+        for i, ((ha, ta), (hb, tb)) in enumerate(zip(a[i1:i2], b[j1:j2]), i1):
+            pairs = _pair_tokens(ta, tb)
+            out[i] = (hb, tuple(tb[pairs[k]] if k in pairs else t for k, t in enumerate(ta)))
+    return out
+
+
+def _carried(old: list, new: list, items: list) -> list:
+    """New tokens that replaced old ones, with what the old ones already differed in (a style, a link's address)
+    differing the same way: an edit made where the two sides differed keeps the target's form."""
+    drop, add, links = set(), set(), {}
+    for x, y in zip(old, new):
+        if x != y and len(x) == 3 and len(y) == 3:
+            drop |= set(x[1]) - set(y[1])
+            add |= set(y[1]) - set(x[1])
+            if x[2] != y[2]:
+                links[x[2]] = y[2]
+    if not (drop or add or links):
+        return list(items)
+    return [(t[0], frozenset((set(t[1]) - drop) | add), links.get(t[2], t[2])) if len(t) == 3 else t for t in items]
+
+
+def _edited_in_terms(a0: list[tuple], t0: list[tuple], a1: list[tuple]) -> list[tuple]:
+    """The edited side after the edit in the target's terms: what it kept of before as `t0` has it, a token that
+    replaced one as `_carried` gives it, a unit split or joined from units with their kind as `t0` has it (each item
+    that is one of before's, as `t0` has that one), and anything new as it is."""
+    out: list[tuple] = []
+    for tag, i1, i2, j1, j2 in _trimmed(a0, a1):
+        if tag == "equal":
+            out += t0[i1:i2]
+        elif tag == "replace" and i2 - i1 == j2 - j1:
+            for (ha, ta), (hn, tn), (ht, tt) in zip(a0[i1:i2], a1[j1:j2], t0[i1:i2]):
+                tokens: list = []
+                for t, k1, k2, l1, l2 in _trimmed(list(ta), list(tn)):
+                    tokens += tt[k1:k2] if t == "equal" else _carried(ta[k1:k2], tt[k1:k2], tn[l1:l2]) \
+                        if t == "replace" else tn[l1:l2]
+                out.append((ht if hn == ha else hn, tuple(tokens)))
+        else:
+            same = {}
+            for (ha, ta), (ht, tt) in zip(a0[i1:i2], t0[i1:i2]):
+                same.setdefault(ha, ht)
+                for x, y in zip(ta, tt):
+                    same.setdefault(x, y)
+            out += [(same.get(h, h), tuple(same.get(x, x) for x in ts)) for h, ts in a1[j1:j2]]
+    return out
+
+
+def same_change(edited_before: str, edited_after: str, target_before: str, target_after: str) -> bool:
+    """Whether the target side changed, as a reader reads it, as the edited side changed: the same units and tokens
+    deleted and inserted, in the same order. What already differed between the two sides before the edit is read
+    in the target's terms where it stands (`_in_terms`), and so is what the edit made of it (`_edited_in_terms`); a
+    difference the edit made is never excused."""
+    a0, a1, b0, b1 = (read_units(t) for t in (edited_before, edited_after, target_before, target_after))
+    t0 = _in_terms(a0, b0)
+    return _change(t0, _edited_in_terms(a0, t0, a1)) == _change(b0, b1)
+
+
+def reads(target_before: str, edited_before: str, edited_after: str, target_after: str) -> str | None:
+    """`left()` of tests/test_writer.py with the target side as its Doc: None when the target after the sync reads
+    as the edited side after the edit, except where the two already differed; else what is wrong."""
+    try:
+        return _writer().left(target_before, edited_before, edited_after, target_after)
+    except Exception as e:  # noqa: BLE001 - a fact, never hidden
+        return f"the comparison failed: {type(e).__name__}"
+
+
+NO_EDIT = "the edit changed nothing in the gdoc"
+
+
+def judge_gdoc(f: dict) -> str:
+    """The verdict of a gdoc edit, from its facts. `no edit` is not a miss: it is counted with the edits not run."""
+    if f["exit"] == 2:
+        return "conflict"
+    if f["exit"] != 0:
+        return "stopped"
+    if not f.get("quiet_after", True):
+        return "md unexpected"
+    if not f["export_changed"]:
+        return "md unexpected" if f["md_changed"] else "not seen" if f.get("gdoc_changed_by_edit", True) else \
+            "no edit"
+    if not f["md_changed"]:
+        return "md not changed"
+    if (f["md_reads_as_gdoc"] or f["md_same_change"]) and not f["md_outside_changed"]:
+        return "as expected"
+    return "md unexpected"
+
+
+def gdoc_edit(export: str, after: str, md0: str, md1: str, code: int, quiet: bool = True,
+              gdoc_changed: bool = True) -> dict:
+    """The facts and the verdict of a gdoc edit, from Google's export before and after the edit, the md before and
+    after the sync, the sync's exit code, whether the sync after it was quiet, and whether the edit changed the
+    gdoc at all (its `documents.get`, the revision aside). examples.py `summary()` gives its verdict by this too."""
+    f = {"exit": code, "quiet_after": quiet, "gdoc_changed_by_edit": gdoc_changed, "export_changed": export != after,
+         "md_changed": md1 != md0}
+    msg = reads(md0, export, after, md1)
+    f["md_reads_as_gdoc"], f["reads_wrong"] = msg is None, msg
+    f["md_same_change"] = same_change(export, after, md0, md1)
+    f["md_lines_changed"], f["export_lines_changed"] = lines_changed(md0, md1), lines_changed(export, after)
+    f["md_outside_changed"] = outside(md0, md1)
+    f["verdict"] = judge_gdoc(f)
+    return f
+
+
+def same_gdoc(get: dict, after_get: dict) -> bool:
+    """Two `documents.get` of a gdoc that hold the same, the revision aside."""
+    def held(g):
+        return json.dumps({k: v for k, v in g.items() if k != "revisionId"}, sort_keys=True)
+    return held(get) == held(after_get)
+
+
+def judge_md(f: dict) -> str:
+    """The verdict of an md edit, from its facts."""
+    if f["exit"] == 2:
+        return "conflict"
+    if f["exit"] != 0:
+        return "stopped"
+    if f["whole_replace"]:
+        return "whole replace"
+    if not f.get("quiet_after", True):
+        return "gdoc unexpected"
+    if (f["gdoc_reads_as_md"] or f["gdoc_same_change"]) and not f["gdoc_outside_changed"] and \
+            not f["md_changed_by_sync"]:
+        return "as expected"
+    if not f["gdoc_changed"]:
+        return "gdoc not changed"
+    return "gdoc unexpected"
+
+
+def request_chars(batches: list) -> tuple[int, int]:
+    """The characters the write's requests deleted and inserted, as UTF-16 units of the Doc."""
+    deleted = inserted = 0
+    for batch in batches:
+        for r in batch:
+            if "deleteContentRange" in r:
+                rng = r["deleteContentRange"]["range"]
+                deleted += rng["endIndex"] - rng["startIndex"]
+            if "insertText" in r:
+                inserted += len(r["insertText"]["text"].encode("utf-16-le")) // 2
+    return deleted, inserted
+
+
+def edit_of(row) -> dict:
+    import test_roundtrip as T  # noqa: PLC0415
+    c = T.RECORDS[row[0]]
+    if row[2] == "doc":
+        return c["raw"]["observed"]["edits"][row[1]]["edit"]
+    return c["tool"]["observed"]["file_edits"][row[1]]["edit"]
+
+
+def facts(row, folder) -> dict:
+    """The facts of one edit: run by `user_outcome`, read from what `Watched` kept."""
+    W = _writer()
+    cid, eid, side, file_text, _, export, _, after = row
+    e = edit_of(row)
+    f = {"case": cid, "family": cid[:2], "edit": eid, "kind": e["kind"], "target": e["target"],
+         "side": "gdoc" if side == "doc" else "md", "size": len(file_text)}
+    folder.steps = []
+    how = W.user_outcome(row, folder)
+    f["way"] = how
+    if how.startswith(("not run", "not modelled", "init", "the first sync", "crash")):
+        f.update(verdict="not run", not_run=how)
+        return f
+    s = folder.steps[2]
+    f["exit"] = s["code"]
+    f["quiet_after"] = "not quiet" not in how
+    f["printed"] = s["out"][-400:]
+    if side == "doc":
+        md0, md1 = s["md_before"], s["md_after"]
+        f["where"] = e.get("where")
+        f.update(gdoc_edit(export, after, md0, md1, s["code"], f["quiet_after"], not same_gdoc(row[4], row[6])))
+        f["gdoc_written"] = bool(s["writes"])
+        f["md_before"], f["export_before"], f["export_after"], f["md_after"] = md0, export, after, md1
+        if f["verdict"] == "no edit":
+            f["not_run"] = NO_EDIT
+    else:
+        g0, g1, md_edited = s["gdoc_before"], s["gdoc_after"], s["md_before"]
+        f["whole_replace"] = "update" in s["writes"]
+        f["gdoc_changed"] = g1 != g0
+        f["md_changed_by_sync"] = s["md_after"] != md_edited
+        # after a whole replace the gdoc is the markdown sent, which the model never read: no comparison
+        msg = reads(g0, file_text, md_edited, g1) if not f["whole_replace"] else None
+        f["gdoc_reads_as_md"] = None if f["whole_replace"] else msg is None
+        f["reads_wrong"] = msg
+        f["gdoc_same_change"] = None if f["whole_replace"] else same_change(file_text, md_edited, g0, g1)
+        f["gdoc_lines_changed"], f["md_edit_lines_changed"] = lines_changed(g0, g1), lines_changed(file_text,
+                                                                                                    md_edited)
+        f["gdoc_outside_changed"] = outside(g0, g1, export=True) if not f["whole_replace"] else None
+        f["requests_deleted"], f["requests_inserted"] = request_chars(s["batches"])
+        f["verdict"] = judge_md(f)
+        f["md_before"], f["md_edited"], f["export_before"], f["export_after"], f["md_after"] = \
+            file_text, md_edited, g0, g1, s["md_after"]
+    return f
+
+
+_FOLDER = None
+_ROWS: list = []
+
+
+def _init():
+    global _FOLDER
+    _FOLDER = Watched()
+
+
+def _one(k: int) -> dict:
+    return facts(_ROWS[k], _FOLDER)
+
+
+def run_all(only=None, jobs: int | None = None) -> list[dict]:
+    """Every row of `user_rows()`, or those whose case and edit are in `only`, in parallel processes."""
+    global _ROWS
+    W = _writer()
+    _ROWS = [r for r in W.user_rows() if only is None or (r[0], r[1]) in only or r[0] in only]
+    ctx = multiprocessing.get_context("fork")  # the workers inherit the record, loaded once
+    with ctx.Pool(jobs or os.cpu_count(), initializer=_init) as pool:
+        return pool.map(_one, range(len(_ROWS)), chunksize=8)
+
+
+# ---- the words of the page
+
+# What an edit does, by its record `kind` where one id has several kinds, else by its id. One in neither keeps its
+# `kind`.
+EDIT_WORDS = {
+    "D01": "a word changed", "D02": "a word changed", "D03": "a line added by Enter after a line",
+    "D04": "a paragraph added by Enter after a paragraph", "D05": "a line deleted",
+    "D06": "a line split in two by Enter", "D07": "a line joined to the next",
+    "D08": "a paragraph added at the start of the gdoc", "D09": "a paragraph added at the end of the gdoc",
+    "D10": "bold applied", "D11": "bold applied", "D12": "a line split in two by Shift+Enter",
+    "D13": "a line split in two by Shift+Enter", "D14": "text typed right after the code block's opening mark",
+    "D15": "text typed right before the code block's opening mark", "D16": "a line added by Enter after the last line",
+    "D17": "text typed in the middle of a line", "D18": "a paragraph deleted",
+    "D19": "a paragraph split in two by Enter", "D20": "a paragraph joined to the next",
+    "D21": "a line added by Shift+Enter after a line", "D22": "a line added by Shift+Enter after the last line",
+    "D23": "the whole code block deleted", "D25": "italic applied", "D26": "strikethrough applied",
+    "D27": "a link put on a word", "D28": "the font Roboto Mono put on a word", "D29": "red text colour applied",
+    "D30": "a paragraph made Heading 2", "D31": "a heading made normal text", "D32": "a paragraph made Title",
+    "D33": "a paragraph indented", "D34": "a paragraph made a bullet", "D35": "the bullet taken off an item",
+    "D36": "a table row inserted", "D37": "a table row deleted", "D38": "a table column inserted",
+    "D39": "a table inserted at the end", "D40": "an image inserted at the end",
+    "D41": "a footnote made at the end of a paragraph", "D42": "a page break inserted at the end",
+    "D43": "a section break inserted at the end", "D44": "everything in the gdoc deleted",
+    "D70": "a word changed, then `pull` (run here as `sync`)", "D90": "text typed on a blank line",
+    "D91": "a first line typed in an empty code block", "D92": "text typed between two code blocks back to back",
+    "delete the footnote's number in the text": "the footnote's number deleted",
+    "delete the image": "the image deleted",
+    "F01": "a word changed", "F02": "a word changed", "F03": "a line added after a line",
+    "F04": "a paragraph added after a paragraph", "F05": "a line deleted", "F06": "a line split in two",
+    "F07": "a line joined to the next", "F08": "a paragraph added at the start of the md",
+    "F09": "a paragraph added at the end of the md", "F10": "bold applied", "F11": "a line added after the last line",
+    "F12": "a line deleted", "F13": "a line split in two", "F14": "two lines of a paragraph joined",
+    "F15": "a line joined to whatever follows it", "F21": "a new code block added at the end",
+    "F22": "a whole fenced code block deleted", "F23": "an open box ticked", "F24": "a ticked box unticked",
+    "F25": "an open box made resolved", "F26": "a resolved box ticked", "F27": "a code block's language changed",
+    "F28": "one backslash escape removed", "F29": "a paragraph of markup characters added",
+    "F30": "a paragraph made a heading", "F31": "a paragraph made a list item", "F32": "a heading made one level lower",
+    "F33": "a bullet item made a numbered item", "F34": "a bullet's marker changed from - to *",
+    "F35": "the last item indented one level", "F36": "a nested item moved out one level",
+    "F37": "a line swapped with the next", "F38": "a paragraph moved to the end",
+    "F39": "a word changed in the line that holds the unit", "F40": "a word changed and a paragraph added far apart",
+    "F41": "everything in the md deleted", "F43": "two trailing spaces added to a line",
+    "F44": "the first blank line doubled", "F70": "a word changed, then `push` (run here as `sync`)",
+    "change a word of the footnote's text": "a word of the footnote's text changed",
+    "change the image's alternative text": "the image's alternative text changed",
+}
+
+# Where an edit is made, by its record `target`: the thing named, and the words before it.
+TARGET_WORDS = {
+    "code": "inside a code block", "prose": "in a plain paragraph", "heading": "in a heading",
+    "list item": "in a list item", "task item": "in a task item", "task box": "in a task item's box",
+    "table cell": "in a table cell", "quote": "in a block quote", "paragraph": "in a paragraph",
+    "text": "in a paragraph of mixed characters", "emphasis": "in italic or bold text",
+    "strikethrough": "in struck-through text", "code span": "in inline code", "link": "in a link",
+    "image": "in an image", "footnote": "in a footnote", "alert": "in an alert", "math": "in math", "HTML": "in HTML",
+    "HTML block": "in an HTML block", "HTML comment": "in an HTML comment", "inline HTML": "in inline HTML",
+    "entity": "in an entity", "escape": "in a backslash escape", "front matter": "in front matter",
+    "mark": "at a code block's edge", "document": "", "structure": "", "container": "",
+    "prose and what follows": "in a plain paragraph", "prose and the document": "",
+}
+# A family's name on the page, where its name in cases.py is not the page's word.
+FAMILY_WORDS = {"html": "HTML", "empty file": "empty md", "file group": "md group"}
+
+
+def family_words() -> dict:
+    import cases  # noqa: PLC0415
+    return {f["id"]: FAMILY_WORDS.get(name, name) for name, f in cases.FEATURES.items()}
+
+
+def named(eid: str, kind: str, target: str) -> tuple[str, str]:
+    """The edit in plain words, and where it is made, unless the edit's words already name the thing it is made in
+    (an item, a paragraph, a code block); the cases it was seen in tell the rest."""
+    what = EDIT_WORDS.get(kind) or EDIT_WORDS.get(eid) or kind
+    where = TARGET_WORDS.get(target, f"in {target}")
+    thing = re.sub(r"^(inside|in|at) (a |an )?", "", where).split(" ")[-1]
+    return what, ("" if thing and re.search(rf"\b{re.escape(thing)}\b", what) else where)
+
+
+# The order of the four groups: text typed, added or deleted; split or join; styles; inserted objects.
+STYLE_OPS = ("bold", "style", "para_style", "bullets", "no_bullets")
+STYLE_FILE = ("F10", "F27", "F30", "F31", "F32", "F33", "F34", "F35", "F36", "F23", "F24", "F25", "F26")
+
+
+def group_of(r: dict) -> int:
+    eid, kind = r["edit"], r["kind"]
+    if r["target"] == "structure":
+        return 3
+    if eid in STYLE_FILE or kind.startswith(("a formatting change", "the prose paragraph made", "the heading's",
+                                             "the bullet taken", "the prose paragraph indented")):
+        return 2
+    if re.search(r"\b(split|join)", kind):
+        return 1
+    return 0
+
+
+def key_of(side: str, kind: str, target: str, verdict: str, group: str = "") -> str:
+    return ("g-" if side == "gdoc" else "m-") + hashlib.sha1(
+        "\x1f".join((side, kind, target, verdict, group)).encode()).hexdigest()[:6]
+
+
+# ---- the groups: the rows Chad answers, each a rule on one missed edit's facts. Grouped by the session with Chad on
+# 2026-12-11; every miss falls in exactly one (`group_of_miss` fails loudly otherwise). An md edit's rule reads the
+# reason the sync printed for its whole replace (`printed`).
+
+HOLE_END = "the Doc's last paragraph deleted, a range to the body's end"
+NO_REQUEST = "no request writes"
+LIST_SHAPES = ("a list's bullet or number", "a blank line between two items")
+STYLES_DOC = ("D10", "D25", "D26", "D27", "D28", "D29")
+_FENCE = re.compile(r"^ *(`{3,}|~{3,})")
+
+
+def _crlf_mixed(md: str) -> bool:
+    """The md holds a CR, and not every line end of it is a CRLF: old-Mac line ends, or mixed ones."""
+    crlf = md.count("\r\n")
+    return "\r" in md and (md.count("\r") != crlf or md.count("\n") != crlf)
+
+
+def in_code(r: dict) -> bool:
+    """The edit's word is in a code block: its target is one, or the word stands on a line inside a fenced block of
+    Google's export before the edit (math the export shows as a code block)."""
+    if r["target"] == "code":
+        return True
+    word, close = r.get("where") or "", None
+    for line in r.get("export_before", "").split("\n"):
+        m = _FENCE.match(line)
+        if close:
+            if m and m.group(1)[0] == close[0] and len(m.group(1)) >= len(close) and not line.strip(" `~"):
+                close = None
+            elif word and word in line:
+                return True
+        elif m:
+            close = m.group(1)
+    return False
+
+
+GROUPS = (  # (row id, side, what causes it or the edit and where, the rule)
+    # M1: the sync printed that no recorded case proves a request, or that the writer is not proven
+    ("M1", "md", "md2gdoc will not send a request no recorded case has proven, and replaces the whole gdoc",
+     lambda r: "no recorded case proves" in r["printed"] or "the writer is not proven for" in r["printed"]),
+    # M2: the sync printed a hole of the design ("hole W"), but not M3's
+    ("M2", "md", "a hole the design names (PD-005, holes W2, W3, W5, W8): the first block of the gdoc, a block "
+                 "deleted between two it kept apart, a hard line break, a table or table row added or deleted, a "
+                 "nested or moved list item",
+     lambda r: "hole W" in r["printed"] and HOLE_END not in r["printed"]),
+    # M3: the sync printed the hole of the gdoc's last paragraph deleted by a range to the body's end
+    ("M3", "md", "the md edit takes away the last paragraph of the gdoc; most often everything in the md deleted",
+     lambda r: HOLE_END in r["printed"]),
+    # M4a: the sync printed that no request writes a list's bullet or number, or a blank line between two items
+    ("M4a", "md", "a list change md2gdoc has no measured request for: a bullet made a number, a marker changed, a "
+                  "blank line between two items",
+     lambda r: NO_REQUEST in r["printed"] and any(x in r["printed"] for x in LIST_SHAPES)),
+    # M4b: the sync printed that no request writes something other than M4a's
+    ("M4b", "md", "a change md2gdoc has no request for: a code block's language, white space, front matter",
+     lambda r: NO_REQUEST in r["printed"] and not any(x in r["printed"] for x in LIST_SHAPES)),
+    # M5: the sync printed that the gdoc's paragraphs do not read as its export's units
+    ("M5", "md", "the gdoc's paragraphs do not pair with its export",
+     lambda r: "do not read as its export's units" in r["printed"]),
+    # M6: the sync printed that the literal form is not built
+    ("M6", "md", "a new or moved code block, rule or quote: not built",
+     lambda r: "the literal form is not built" in r["printed"]),
+    # G1: not seen, a style applied to a word in a code block (`in_code`)
+    ("G1", "gdoc", "a style applied inside a code block: bold, italic, strikethrough, link, font, colour",
+     lambda r: r["verdict"] == "not seen" and r["edit"] in STYLES_DOC and in_code(r)),
+    # G2: stopped, everything in the gdoc deleted (D44)
+    ("G2", "gdoc", "everything in the gdoc deleted", lambda r: r["verdict"] == "stopped" and r["edit"] == "D44"),
+    # G14: md unexpected, an item deleted (D05) or its bullet taken off (D35) in a list, md's line ends not mixed
+    ("G14", "gdoc", "an item deleted from, or taken out of, a numbered list: the md keeps its old numbers",
+     lambda r: r["verdict"] == "md unexpected" and r["edit"] in ("D05", "D35") and r["target"] == "list item"
+     and not _crlf_mixed(r["md_before"])),
+    # G3: not seen, a red text colour (D29) not in a code block, or a paragraph indented (D33)
+    ("G3", "gdoc", "a red text colour outside a code block, or a paragraph indented",
+     lambda r: r["verdict"] == "not seen" and (r["edit"] == "D29" and not in_code(r) or r["edit"] == "D33")),
+    # G4: not seen, the break after a paragraph or a line deleted (D20, D07)
+    ("G4", "gdoc", "the break between a paragraph and the block after it deleted",
+     lambda r: r["verdict"] == "not seen" and r["edit"] in ("D20", "D07")),
+    # G5: not seen, any other style (D10, D25-D28) not in a code block
+    ("G5", "gdoc", "a style applied outside a code block, which changed the gdoc but not its export",
+     lambda r: r["verdict"] == "not seen" and r["edit"] in STYLES_DOC[:-1] and not in_code(r)),
+    # G6: conflict, a footnote made (D41)
+    ("G6", "gdoc", "a footnote made in the gdoc", lambda r: r["verdict"] == "conflict" and r["edit"] == "D41"),
+    # G7: conflict in an HTML or front matter case, not D41
+    ("G7", "gdoc", "an edit in or beside HTML (an HTML block, a comment, or a paragraph that holds inline HTML), or "
+                   "inside front matter",
+     lambda r: r["verdict"] == "conflict" and r["family"] in ("HT", "FM") and r["edit"] != "D41"),
+    # G8: conflict in a heading case, not D41
+    ("G8", "gdoc", "a paragraph joined to the heading after it, a heading joined to the next line, or a heading made "
+                   "normal text",
+     lambda r: r["verdict"] == "conflict" and r["family"] == "HD" and r["edit"] != "D41"),
+    # G9: every other conflict
+    ("G9", "gdoc", "a conflict because md2gdoc could not place the gdoc's change in the md: a whole code block "
+                   "deleted; text typed at the edge of an empty code block; a paragraph added after a code block left "
+                   "open; a word changed in a link; a table column inserted; a line added in a table cell; a "
+                   "footnote line deleted or joined; any edit in two code blocks of unusual form (CB-397, CB-505)",
+     lambda r: r["verdict"] == "conflict" and r["family"] not in ("HT", "FM", "HD") and r["edit"] != "D41"),
+    # G10: md unexpected, where the md before held a CR and its line ends were not all CRLF
+    ("G10", "gdoc", "any gdoc edit, where the md has mixed or old-Mac line ends",
+     lambda r: r["verdict"] == "md unexpected" and _crlf_mixed(r["md_before"])),
+    # G12: md not changed, a page break (D42) or a section break (D43) inserted
+    ("G12", "gdoc", "a page break or section break inserted",
+     lambda r: r["verdict"] == "md not changed" and r["edit"] in ("D42", "D43")),
+    # G13: every other md not changed
+    ("G13", "gdoc", "a paragraph joined to the alert or quote after it, or a table cell split in two",
+     lambda r: r["verdict"] == "md not changed" and r["edit"] not in ("D42", "D43")),
+    # G11: every other md unexpected (today EN-004-D03 alone; its name says that edit)
+    ("G11", "gdoc", "a line added after a line of escaped characters: Google's export bolds the added line, the md "
+                    "does not",
+     lambda r: r["verdict"] == "md unexpected" and not _crlf_mixed(r["md_before"])
+     and not (r["edit"] in ("D05", "D35") and r["target"] == "list item")),
+)
+GROUP_IDS = [g[0] for g in GROUPS]
+
+# Chad's answers of 2026-12-11 (log record PLR-20261211-05), written into a page that has no row of that id yet;
+# after that the page's own Answer cells win.
+SEED = {"M1": "fix", "M2": "fix", "M4a": "fix", "M4b": "low", "M5": "fix", "M6": "fix", "G1": "low", "G2": "accept",
+        "G3": "accept", "G4": "low", "G6": "low", "G7": "low", "G8": "fix", "G9": "fix",
+        "G10": "accept"}
+OUT = ("not run", "no edit")  # verdicts counted with the edits not run, never a miss
+
+
+def misses(rows: list[dict], side: str) -> list[dict]:
+    return [r for r in rows if r["side"] == side and r["verdict"] not in OUT + ("as expected",)]
+
+
+def group_of_miss(r: dict) -> str:
+    """The one group a missed edit falls in; SystemExit when it falls in none or in two."""
+    found = [gid for gid, side, _, rule in GROUPS if side == r["side"] and rule(r)]
+    if len(found) != 1:
+        raise SystemExit(f"{r['case']}-{r['edit']} ({r['side']} edit, `{r['verdict']}`) falls in "
+                         f"{'no group' if not found else 'the groups ' + ', '.join(found)}: change a rule in GROUPS")
+    return found[0]
+
+
+def table_rows(rows: list[dict], side: str) -> list[dict]:
+    """The detail rows of one side that miss the goal, grouped by edit kind, target, verdict and group."""
+    fam = family_words()
+    have = collections.defaultdict(set)  # the families in which each edit kind and target was run
+    for r in rows:
+        if r["side"] == side and r["verdict"] not in OUT:
+            have[(r["kind"], r["target"])].add(r["family"])
+    groups = collections.defaultdict(list)
+    for r in misses(rows, side):
+        groups[(r["kind"], r["target"], r["verdict"], group_of_miss(r))].append(r)
+    out = []
+    for (kind, target, verdict, gid), rs in groups.items():
+        fams = sorted({r["family"] for r in rs})
+        what, where = named(rs[0]["edit"], kind, target)
+        cases = "any case" if set(fams) == have[(kind, target)] and len(fams) > 1 else \
+            ", ".join(fam.get(f, f) for f in fams) + " cases"
+        name = " ".join(x for x in (what, where) if x) + f" ({cases})"
+        ex = min(rs, key=lambda r: (r["size"], r["case"], r["edit"]))
+        out.append({"key": key_of(side, kind, target, verdict, gid), "name": name, "verdict": verdict,
+                    "count": len(rs), "example": f"{ex['case']}-{ex['edit']}", "group": gid, "what": what,
+                    "order": group_of(rs[0])})
+    out.sort(key=lambda t: (GROUP_IDS.index(t["group"]), t["order"], -t["count"], t["name"], t["verdict"]))
+    keys = [t["key"] for t in out]
+    if len(set(keys)) != len(keys):
+        raise SystemExit("two rows share a key: make the key longer")
+    return out
+
+
+def group_rows(rows: list[dict], side: str) -> list[dict]:
+    """The rows Chad answers: one for each group of the side, in GROUPS's order, with its edits and example."""
+    members = collections.defaultdict(list)
+    for r in misses(rows, side):
+        members[group_of_miss(r)].append(r)
+    out = []
+    for gid, gside, words, _ in GROUPS:
+        rs = members.get(gid, [])
+        if gside != side or not rs:  # a group no miss falls in is not shown
+            continue
+        ex = min(rs, key=lambda r: (r["size"], r["case"], r["edit"])) if rs else None
+        kinds = collections.Counter(named(r["edit"], r["kind"], r["target"])[0] for r in rs)
+        typical = "; ".join(k for k, _ in sorted(kinds.items(), key=lambda x: (-x[1], x[0]))[:3])
+        out.append({"id": gid, "words": words, "count": len(rs), "typical": typical,
+                    "verdicts": ", ".join(f"`{v}`" for v in sorted({r["verdict"] for r in rs})),
+                    "example": f"{ex['case']}-{ex['edit']}" if ex else ""})
+    return out
+
+
+ANSWER = re.compile(r"^\| *(M\d+[ab]?|G\d+) *\|.*\|([^|\n]*)\|[ \t]*$", re.M)
+
+
+def answers_of(text: str) -> dict:
+    """The Answer cell of each group row the page on disk holds, by row id, an empty one included; the detail below
+    `## Detail` has no Answer column and is not read."""
+    top = text.split("\n## Detail", 1)[0]
+    return {m.group(1): m.group(2).strip() for m in ANSWER.finditer(top)}
+
+
+GOAL_FILE = ROOT / "chadkit" / "work" / "PT-062.md"
+RULE_GDOC = ("the edit reaches the md: the md after the sync reads as the gdoc after the edit, except where the two "
+             "already differed before it, and no md line outside the edited block changed.")
+RULE_MD = ("the gdoc after the sync reads as the md after the edit, except where the two already differed before it, "
+           "and the sync wrote no whole replace, left the md as the edit left it and changed nothing in the gdoc "
+           "outside the edited block.")
+
+
+def goal() -> list[str]:
+    """Chad's Updated Goal in chadkit/work/PT-062.md, as it stands there, quoted."""
+    text = GOAL_FILE.read_text(encoding="utf-8").split("## Updated Goal by Chad\n", 1)[1]
+    text = text.split("\nAlso see", 1)[0].strip("\n")
+    return [("> " + line).rstrip() for line in text.split("\n")]
+
+
+def counts(rows: list[dict], side: str) -> tuple[int, int, int, collections.Counter]:
+    rs = [r for r in rows if r["side"] == side]
+    run = [r for r in rs if r["verdict"] not in OUT]
+    meet = sum(r["verdict"] == "as expected" for r in run)
+    return len(run), meet, len(run) - meet, collections.Counter(r["not_run"] for r in rs if r["verdict"] in OUT)
+
+
+# Why an edit was not run, in the page's words, by what `user_outcome` returned.
+NOT_RUN_WORDS = {
+    "not modelled: the model's export is not the recorded one": "the model of the gdoc does not export what Google "
+                                                                "exported",
+    "not modelled: an image in the Doc": "an image in the gdoc, which the model does not hold",
+    "not run: a footer in the case's file, which init cuts off and the recorded import holds": "a footer in the "
+                                                                                                "case's md",
+}
+
+LEGEND = {  # each verdict word the tables may show
+    "not seen": "Google's export of the gdoc did not change with the edit, though the gdoc did, so md2gdoc had "
+                "nothing to read",
+    "md not changed": "the md did not change, though Google's export of the gdoc did",
+    "md unexpected": "the md changed otherwise than the edit, or the sync after it was not quiet",
+    "gdoc not changed": "the gdoc did not change",
+    "gdoc unexpected": "the gdoc changed otherwise than the edit, or the sync after it was not quiet",
+    "whole replace": "the sync replaced the whole gdoc",
+    "conflict": "the sync stopped for a person to choose; the md holds both versions",
+    "stopped": "the sync refused, or stopped with an error",
+}
+
+
+def _para(text: str) -> list[str]:
+    return textwrap.wrap(text, 120, break_on_hyphens=False, break_long_words=False)
+
+
+def _bullet(text: str) -> list[str]:
+    return textwrap.wrap(text, 120, initial_indent="- ", subsequent_indent="  ", break_on_hyphens=False,
+                         break_long_words=False)
+
+
+def page(rows: list[dict], old: str = "") -> str:
+    """The page's text, with each answer of the page on disk kept by its row id (`SEED` where it has none)."""
+    kept = {**SEED, **answers_of(old)}
+    reasons, table = collections.Counter(), []
+    for side in ("gdoc", "md"):
+        n, meet, miss, why = counts(rows, side)
+        reasons.update(NOT_RUN_WORDS.get(k, k) for k in why.elements())
+        unseen = sum(r["verdict"] == "not seen" for r in misses(rows, side))
+        table.append(f"| {side} edits | {n} | {meet} | {miss} | {unseen} | {sum(why.values())} |")
+    why = "; ".join(f"{k} ({v})" for k, v in sorted(reasons.items(), key=lambda x: (-x[1], x[0])))
+    out = ["# Where a sync misses the 0.2.0 goal", ""]
+    out += _para("This page is for Chad, deciding what release 0.2.0 fixes. It holds every edit of the round-trip "
+                 "record, made in the gdoc or in the md and synced with the commands a user runs, checked against "
+                 "the goal of release 0.2.0, in [chadkit/work/PT-062.md](../chadkit/work/PT-062.md):") + [""]
+    out += goal() + [""]
+    out += _para("A gdoc edit meets the goal when " + RULE_GDOC) + [""]
+    out += _para("An md edit meets the goal when " + RULE_MD) + [""]
+    out += ["What this rests on:", ""]
+    out += ["- md2gdoc runs on a model of the gdoc, created with no footer, not on Google.",
+            "- The rule uses md2gdoc's own reading of markdown, so the tool partly judges itself.",
+            "- On the md edit side it cannot see colour, font, indent or comments in the gdoc."]
+    out += _bullet(f"{sum(reasons.values())} edits were not run: {why}.")
+    out += ["- The Edits column counts how many cases the record holds, not how often a person makes that edit.", ""]
+    out += ["| Edits | Run | Meet the goal | Miss the goal | of which `not seen` | Not run |",
+            "| --- | --- | --- | --- | --- | --- |"] + table + [""]
+    out += _para("Each row below is one kind of miss. Answer it in its Answer column: `fix`, `accept` or `low`. "
+                 "Answers are Chad's, given in session 2026-12-11 (log records PLR-20261211-05 and -07 in "
+                 "[chadkit/log.md](../chadkit/log.md)); an empty cell is not answered yet. Rows are in the order the "
+                 "session guesses Chad meets them, most often first, not by count. The detail at the end lists every "
+                 "kind of missed edit under its row.") + [""]
+    shown = sorted({r["verdict"] for side in ("gdoc", "md") for r in misses(rows, side)},
+                   key=lambda w: list(LEGEND).index(w) if w in LEGEND else len(LEGEND))
+    out += ["What happened:", ""] + [x for w in shown for x in _bullet(f"`{w}`: {LEGEND.get(w, w)}")] + [""]
+    out += ["## md edits: each row is a whole replace of the gdoc", "",
+            "| Row | What causes it | Edits | Typical edit | Example | Answer |",
+            "| --- | --- | --- | --- | --- | --- |"]
+    for g in group_rows(rows, "md"):
+        out.append(f"| {g['id']} | {g['words']} | {g['count']} | {g['typical']} | {g['example']} | "
+                   f"{kept.get(g['id'], '')} |")
+    out += ["", "## gdoc edits", "", "| Row | Edit, and where | What happened | Edits | Example | Answer |",
+            "| --- | --- | --- | --- | --- | --- |"]
+    for g in group_rows(rows, "gdoc"):
+        out.append(f"| {g['id']} | {g['words']} | {g['verdicts']} | {g['count']} | {g['example']} | "
+                   f"{kept.get(g['id'], '')} |")
+    out += ["", "## Detail", ""]
+    out += _para("Each missed edit by its kind and where it happens, with the row above it falls in.") + [""]
+    for side in ("md", "gdoc"):
+        out += [f"### {side} edits", "", "| Row | Detail id | Edit, and where | What happened | Edits | Example |",
+                "| --- | --- | --- | --- | --- | --- |"]
+        for t in table_rows(rows, side):
+            out.append(f"| {t['group']} | {t['key']} | {t['name']} | `{t['verdict']}` | {t['count']} | "
+                       f"{t['example']} |")
+        out.append("")
+    out.append(f"This page was generated by [{COMMAND}](roundtrip/misses.py), see that for more.")
+    return "\n".join(out) + "\n"
+
+
+# ---- the run from the command line
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p.add_argument("--rows", type=Path, help="the facts per edit, as JSON: a run writes them there; --check and "
+                                             "--no-run read them from there when the file exists")
+    p.add_argument("--check", action="store_true", help="write nothing (no page, no facts); exit 1 when the page "
+                                                        "differs from what the facts give; runs every edit when "
+                                                        "--rows names no file")
+    p.add_argument("--only", nargs="*", help="run these cases (CB-001) or case edits (CB-001-D10) alone; the page is "
+                                             "not written")
+    p.add_argument("--no-run", action="store_true", help="rewrite the page from the facts in --rows, running nothing")
+    args = p.parse_args(argv)
+    if args.no_run and not (args.rows and args.rows.exists()):
+        p.error("--no-run reads the facts of --rows PATH, which must exist")
+    if (args.check or args.no_run) and args.rows and args.rows.exists():
+        rows = json.loads(args.rows.read_text(encoding="utf-8"))
+    else:
+        start = time.time()
+        only = None
+        if args.only:
+            only = {tuple(x.rsplit("-", 1)) if x.count("-") == 2 else x for x in args.only}
+        with tempfile.TemporaryDirectory() as tmp:
+            os.environ["MD2GDOC_CONFIG_DIR"] = tmp + "/config"  # md2gdoc reads and writes no real config
+            rows = run_all(only)
+        print(f"ran {len(rows)} edits in {time.time() - start:.0f}s")
+        if args.rows and not args.check:
+            args.rows.parent.mkdir(parents=True, exist_ok=True)
+            args.rows.write_text(json.dumps(rows, ensure_ascii=True, indent=0), encoding="utf-8")
+    old = PAGE.read_text(encoding="utf-8") if PAGE.exists() else ""
+    if args.only:
+        print("--only: the page is not written")
+        return 0
+    text = page(rows, old)
+    if args.check:
+        same = old == text
+        print(f"{PAGE.name} is the generator's output" if same else f"differ: {PAGE.name}")
+        return 0 if same else 1
+    if old != text:
+        PAGE.write_text(text, encoding="utf-8")
+    print(f"wrote: {PAGE.name}" if old != text else "nothing to write")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
