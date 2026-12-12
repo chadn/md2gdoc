@@ -7229,7 +7229,370 @@ def _cells_back(a: list[str], bare: list[str], text: str, changed: set) -> str:
     return "\n".join(x)
 
 
-def _carry_b(base: str, snapshot: str, theirs: str) -> str:
+# Two repairs of rules 2 around the carry, PT-066's plan step 4.2 (rows G8, G9 and G14 of tests/test-misses.md). The
+# carry itself is the simulation's (`OneCarry`) and stays as it is; each repair runs on what it gives.
+_URI_TAG = re.compile(r"<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^<>\s]*>|<[^<>\s@]+@[^<>\s]+>")
+_TITLED = re.compile(r"\]\((\S+)[ \t]+(\"[^\"\n]*\"|'[^'\n]*')\)")
+_NUMBER = re.compile(r"^([ \t>]*)(\d{1,9})(?=[.)])")
+_CLOSE = re.compile(r"^([ >\t]*)(?:(?:[-*+]|\d+[.)])[ \t]+)*(`{3,}|~{3,})")
+_DELIMS = re.compile(r"^[ \t>]*\|?(?:[ \t]*:?-+:?[ \t]*\|)*[ \t]*:?-+:?[ \t]*\|?[ \t]*$")  # outer pipes or none
+_OPENER = re.compile(r"^[ >\t]*(?:[-*+]|\d{1,9}[.)]|#{1,6})(?:[ \t]|$)")
+_ENTITY = re.compile(r"&(?:#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|[A-Za-z][A-Za-z0-9]{1,31});")
+_DEFINED = re.compile(r"(?m)^[ \t]{0,3}\[([^\]\n^][^\]\n]*)\]:")
+
+
+def _forms_held(region: list[str], text: str) -> bool:
+    """Whether the file's lines `region` hold a form only the file has that writing them from the Doc's reading would
+    lose without a file-only part to show it: an entity (`&nbsp;` read as a space) or a link to a reference
+    definition of the file's (written again inline, the definition left unused and its title no longer applying)."""
+    body = "\n".join(region)
+    if _ENTITY.search(body):
+        return True
+    labels = {" ".join(m.group(1).split()).lower() for m in _DEFINED.finditer(text)}
+    return any(" ".join(m.group(1).split()).lower() in labels
+               for m in re.finditer(r"\[([^\[\]\n]+)\](?!\()", body))
+
+
+def _odd_escape(text: str, at: int) -> bool:
+    """Whether the character at `at` is escaped: an odd run of backslashes right before it."""
+    k = at
+    while k and text[k - 1] == "\\":
+        k -= 1
+    return (at - k) % 2 == 1
+
+
+def _code_spans(text: str) -> list:
+    """Where the code spans of a unit's text stand: a run of backticks no backslash escapes, closed by the next run of
+    as many."""
+    runs = [m for m in re.finditer(r"`+", text) if not _odd_escape(text, m.start())]
+    out, k = [], 0
+    while k < len(runs):
+        close = next((j for j in range(k + 1, len(runs)) if len(runs[j].group(0)) == len(runs[k].group(0))), None)
+        if close is None:
+            k += 1
+            continue
+        out.append((runs[k].start(), runs[close].end()))
+        k = close + 1
+    return out
+
+
+def _note_marks(text: str) -> list:
+    """Each footnote mark of a unit's text outside a code span, in order: (where it starts, where it ends, whether it
+    is escaped, `\\[^1\\]`, its label). A mark is escaped by an odd run of backslashes before its `[`."""
+    spans, out = _code_spans(text), []
+    for m in re.finditer(r"\[\^([^\[\]\n]*?)(\\?)\]", text):  # a label holds no bracket
+        escaped = _odd_escape(text, m.start())
+        if any(a <= m.start() < b for a, b in spans) or not m.group(1) or bool(m.group(2)) != escaped:
+            continue
+        out.append((m.start() - escaped, m.end(), escaped, m.group(1)))
+    return out
+
+
+def _notes_kept(base: str, carried: str, theirs: str) -> str:
+    """The carried text with each footnote mark of a unit the carry wrote escaped or bare as the Doc's export has it:
+    the export writes a footnote's mark bare, `[^1]`, and the same characters typed as text escaped, `\\[^1\\]`,
+    while the carry, writing a unit whole from its reading, escapes every one, and the footnote would lose its mark.
+    Each unit the carry wrote is paired with the export's unit it was written from, and their marks outside code
+    spans one for one in order, the file's own label kept; where the two hold another number of marks, the unit
+    stays as the carry wrote it. Only where the reading stays as it was."""
+    if "[^" not in carried:
+        return carried
+    C, lines = units(carried)
+    N = units(theirs)[0]
+    kept = {tuple(u["src"]) for u in units(base)[0]}
+    out = list(lines)
+    for n, c in pair(C, N)[0].items():
+        if tuple(C[c]["src"]) in kept:
+            continue
+        ct = "\n".join(C[c]["src"])
+        mine, doc = _note_marks(ct), _note_marks("\n".join(N[n]["src"]))
+        if not mine or len(mine) != len(doc):
+            continue
+        new = ct
+        for (a, b, escaped, label), (_, _, want, _) in reversed(list(zip(mine, doc))):
+            if escaped != want:
+                new = new[:a] + ("\\[^%s\\]" % label if want else "[^%s]" % label) + new[b:]
+        if new != ct:
+            k = C[c]["map"][0]
+            out[k:k + len(C[c]["src"])] = new.split("\n")
+    if out == lines:
+        return carried
+    text = "\n".join(out)
+    if [u["key"] for u in units(text)[0]] != [u["key"] for u in C]:
+        return carried
+    return restore(carried, text)
+
+
+def _md_only(text: str, us, lines) -> collections.Counter:
+    """`file_only`, but an autolink or a link's address in angle brackets is no tag: the reading holds its address,
+    so the address written another way loses nothing."""
+    return collections.Counter(p[:2] for p in file_only(text, us, lines)
+                               if not (p[0] == "tag" and (_URI_TAG.fullmatch(p[1]) or "](" + p[1] in text)))
+
+
+def _trail(u) -> int:
+    """How many empty lines end a code unit's tokens."""
+    k = 0
+    while k < len(u["tokens"]) and u["tokens"][len(u["tokens"]) - 1 - k][0] == "":
+        k += 1
+    return k
+
+
+def _untrailed(u, k: int):
+    """A code unit with `k` of its ending empty lines taken off; ValueError where it has fewer."""
+    if k > _trail(u):
+        raise ValueError
+    return dict(u, tokens=u["tokens"][:len(u["tokens"]) - k])
+
+
+def _code_lines_of(u) -> list:
+    """A code unit's lines without the empty lines that end it."""
+    return texts(_untrailed(u, _trail(u))["tokens"])
+
+
+def _alike(f, s, deleted: bool) -> bool:
+    """The file's unit holds nothing its Doc's unit does not, by the reading: the same kind and tokens, a code block's
+    ending empty lines aside, which the Doc holds as an empty paragraph, and its info string, unless the Doc deleted
+    the unit, which takes the info string with it."""
+    if f["kind"] != s["kind"]:
+        return False
+    if f["kind"][0] == "code":
+        return _code_lines_of(f) == _code_lines_of(s) and \
+            (deleted or (f.get("info") or "") == (s.get("info") or ""))
+    return f["tokens"] == s["tokens"]
+
+
+def _code_framed(f, s, n):
+    """`change_code` on a code block whose tokens end in more empty lines than the file's body shows (a fence left
+    open before an empty line, CB-397) or than the file holds (an empty block the Doc holds as an empty paragraph,
+    CB-016): the empty lines are taken off all three first. None where they cannot be."""
+    try:
+        e = len(f["tokens"]) - len(code_parts(f)[1])
+        if e < 0:
+            return None
+        f, s, n = _untrailed(f, e), _untrailed(s, e), _untrailed(n, e)
+        d = _trail(s) - _trail(f)
+        if d < 0:
+            return None
+        s, n = _untrailed(s, d), _untrailed(n, min(d, _trail(n)))
+        return change_code(f, s, n)
+    except (ValueError, Conflict):
+        return None
+
+
+def _by_reading(file_text: str, last: str, new: str, stop: Conflict) -> str | None:
+    """The file with each stretch the carry stopped written from the Doc's reading, as `pull --force` writes it, where
+    that loses nothing only the file holds; None where any stretch cannot be, so the conflict stays. A stretch is
+    written so where each of the file's units in it reads as the Doc's unit it is paired with (`_alike`) and no
+    file-only part of its lines is lost, but with units the Doc deleted whole, whose words are gone from it, where
+    no stopped stretch adds a unit (CB-023): a join, a heading made text, a link's words changed, a column inserted
+    (G8, G9). A code block changed in place keeps the file's fence and frame (`_code_framed`); two units the Doc
+    joined that stand apart in the file are joined in the file's own lines where every unit between them is one the
+    Doc holds elsewhere (a footnote's text, FN-001); units added after a fence left open close it first (CB-027). The
+    file then read again must be, unit for unit, what the Doc's change asks for, else None. A rule of the design's
+    (`design`) is never undone so."""
+    if not stop.stops or any(x[5] for x in stop.stops):
+        return None
+    stopped = {x[0] for x in stop.stops}
+    for mode in MODES:
+        steps = carry(file_text, last, new, mode, set())[1][7][6]
+        (text, want), state = carry(file_text, last, new, mode, set(range(len(steps))) - stopped)
+        if {x[0] for x in state[6]} == stopped and check(file_text, text, want, state) is None:
+            break
+    else:
+        return None
+    F = state[0]
+    S, N, pairs, origin, of, spans, steps = state[7]
+    P, lines = units(text)
+    at = {fi: k for k, fi in enumerate(origin) if fi is not None}
+    was = {j: i for step, i, j in steps if step == "change" and i in pairs}
+    paired = set(pairs.values())
+    edits = {}  # P's first unit -> (P's last unit + 1, lines, the units it must read as, whether only a delete)
+    closes = set()  # P's units, a fence left open that units added after it close
+
+    def doc_lines(j1, j2, region):
+        """The Doc's units as the file's lines; None where Google's export holds a line that opens a block, bare,
+        inside a unit the reader reads as text (a nested item, LI-013 D05): which block the Doc holds is not sure."""
+        out = []
+        for j in range(j1, j2):
+            if N[j]["kind"][0] in ("para", "heading", "item") and any(_OPENER.match(x) for x in N[j]["src"][1:]):
+                return None
+            if out and N[j]["map"][0] > N[j - 1]["map"][1]:
+                out.append("")
+            f = F[pairs[was[j]]] if j in was else None
+            out += doc_side(f, S[was[j]] if j in was else None, N[j])
+        titles = {m.group(1): m.group(2) for x in region for m in _TITLED.finditer(x)}
+        out = [re.sub(r"\]\((\S+?)\)", lambda m: "](%s %s)" % (m.group(1), titles[m.group(1)])
+                      if m.group(1) in titles else m.group(0), x) for x in out]
+        delims = [x for x in region if "|" in x and _DELIMS.match(x)]
+        cells = [c.strip() for x in delims for c in x.strip(" \t>").strip("|").split("|")]
+        if delims and (len(delims) != 1 or len({(c.startswith(":"), c.endswith(":")) for c in cells}) != 1):
+            return None  # the file's columns aligned each its own way, which the Doc does not hold: which is whose
+        if delims:  # a table's delimiter row in the file's own form, its first cell's for every column
+            out = [re.sub(r":?-+:?", cells[0], x) if _DELIM_ROW.match(x.strip()) else x for x in out]
+        return out
+
+    def put(k0, edit) -> bool:
+        if k0 in edits:
+            return False
+        edits[k0] = edit
+        return True
+
+    inv = {f: i for i, f in pairs.items()}
+    for g in sorted({of[k] for k in stopped}):
+        i1, i2, j1, j2 = spans[g]
+        inside = [step for k, step in enumerate(steps) if of[k] == g]
+        if any(i not in pairs for i in range(i1, i2)):
+            return None
+        fis = [pairs[i] for i in range(i1, i2)]
+        if any(fi not in at for fi in fis):
+            return None
+        if len(inside) == 1 and inside[0][0] == "join" and len(fis) == 2 and fis[1] > fis[0] + 1:
+            _, i, j = inside[0]
+            if any(k not in at or k not in inv or i1 <= inv[k] < i2 for k in range(fis[0] + 1, fis[1])):
+                return None
+            try:
+                joined, w = join_units(F[fis[0]], F[fis[1]], S[i], S[i + 1], N[j])
+            except Conflict:
+                return None
+            if not (put(at[fis[0]], (at[fis[0]] + 1, joined, [w], False)) and
+                    put(at[fis[1]], (at[fis[1]] + 1, [], [], False))):
+                return None
+            continue
+        if fis and fis != list(range(fis[0], fis[-1] + 1)):
+            return None
+        if len(inside) == 1 and inside[0][0] == "change" and {F[fis[0]]["kind"][0], S[i1]["kind"][0],
+                                                          N[j1]["kind"][0]} == {"code"}:
+            framed = _code_framed(F[fis[0]], S[i1], N[j1])
+            if framed is not None:
+                if not put(at[fis[0]], (at[fis[0]] + 1, framed[0], [dict(framed[1], kind=F[fis[0]]["kind"])],
+                                        False)):
+                    return None
+                continue
+        if not all(_alike(F[fi], S[i], j1 == j2) for fi, i in zip(fis, range(i1, i2))):
+            return None
+        if fis:
+            k0, k1 = at[fis[0]], at[fis[-1]] + 1
+            region = lines[P[k0]["map"][0]:P[k1 - 1]["map"][1]]
+            if j1 < j2 and _forms_held(region, text):
+                return None
+            lines_of = doc_lines(j1, j2, region)
+            if lines_of is None or not put(k0, (k1, lines_of, N[j1:j2], j1 == j2)):
+                return None
+            continue
+        anchor = next((pairs[k] for k in range(i1 - 1, -1, -1) if k in pairs), None)
+        if anchor is None or anchor not in at or (anchor + 1 < len(F) and anchor + 1 not in paired):
+            return None
+        k = at[anchor] + 1
+        if P[k - 1]["kind"][0] == "code" and P[k - 1].get("fenced") and not code_parts(P[k - 1])[2]:
+            closes.add(k - 1)
+        lines_of = doc_lines(j1, j2, [])
+        if lines_of is None or not put(k, (k, lines_of, N[j1:j2], False)):
+            return None
+
+    out = list(lines)
+    for k0 in sorted(edits, reverse=True):
+        k1, new_lines, ws, _ = edits[k0]
+        a = P[k0]["map"][0] if k0 < k1 else P[k0 - 1]["map"][1]
+        b = P[k1 - 1]["map"][1] if k0 < k1 else a
+        before = next((u["kind"] for u in P[:k0] if u["map"][1] == a), None)
+        after = P[k1]["kind"] if k1 < len(P) and P[k1]["map"][0] == b else None
+        fence = []
+        if k0 == k1 and k0 - 1 in closes:  # the fence left open is closed right after its last line
+            m = _CLOSE.match(P[k0 - 1]["src"][0])
+            fence, before = [re.sub(r"\S", " ", m.group(0)[:m.start(2)]) + m.group(2)], None
+        new_lines = list(new_lines)
+        if new_lines:
+            if (fence or a and out[a - 1].strip()) and not _tight(before, ws[0]["kind"] if ws else None):
+                new_lines = [""] + new_lines
+            if b < len(out) and out[b].strip() and not _tight(ws[-1]["kind"] if ws else None, after):
+                new_lines.append("")
+        elif a and b < len(out) and out[a - 1].strip() and out[b].strip() and not _tight(before, after):
+            new_lines = [""]  # the Doc's empty line between the blocks a deleted one stood between (CB-023)
+        elif (not a or out[a - 1] == "") and b < len(out) and out[b] == "":
+            b += 1  # a deleted block takes one of its two empty lines with it
+        out[a:b] = fence + new_lines
+    expected = []
+    for k, u in enumerate(P + [None]):
+        if k in edits:
+            expected += [("new", w) for w in edits[k][2]]
+        if u is not None and not any(k0 <= k < edits[k0][0] for k0 in edits):
+            expected.append(("closed" if k in closes else "same", u))
+    result = "\n".join(out)
+    R, rlines = units(result)
+    if len(R) != len(expected):
+        return None
+    for r, (how, w) in zip(R, expected):
+        if how == "same" and (r["src"] != w["src"] or r["kind"] != w["kind"]):
+            return None
+        if how == "closed" and not (r["kind"] == w["kind"] and r.get("info") == w.get("info") and
+                                    _code_lines_of(r) == _code_lines_of(w)):
+            return None
+        if how == "new":
+            if r["kind"] != w["kind"]:
+                return None
+            if w["kind"][0] == "code":
+                if _code_lines_of(r) != _code_lines_of(w) or \
+                        (r.get("info") or "") != (w.get("info") or ""):
+                    return None
+            elif [t[:2] for t in r["tokens"]] != [t[:2] for t in w["tokens"]]:
+                return None
+    had, doc_chars = _md_only(text, P, lines), chars(N)
+    added = any(e[2] for e in edits.values())  # a delete beside units added may be half a move: nothing goes
+    for k0, (k1, _, _, deleted) in edits.items():
+        for u in P[k0:k1] if deleted and not added else ():
+            if not (chars([u]) and chars([u]) in doc_chars):  # its words gone from the Doc, not moved: as `check`
+                had -= _md_only("\n".join(u["src"]), units("\n".join(u["src"]))[0], u["src"])
+    if had - _md_only(result, R, rlines):
+        return None
+    return restore(file_text, result)
+
+
+def _renumbered(base: str, last: str, new: str, carried: str) -> str:
+    """The carried file with each numbered item's number the Doc's, where the file's number was the Doc's before the
+    change: Google numbers a list again after an item is deleted or taken out of it, and the carry keeps the file's
+    lines (G14). A list the file numbers its own way, `1.` on every item, keeps it. Where the numbers change the
+    reading in any other way, the carried file as it was."""
+    F, S, N = units(base)[0], units(last)[0], units(new)[0]
+    C, lines = units(carried)
+
+    def num(u):
+        m = _NUMBER.match(u["src"][0]) if u["kind"][:2] == ("item", "ordered") else None
+        return int(m.group(2)) if m else None
+
+    agree = {f for s, f in pair(F, S)[0].items() if num(F[f]) is not None and num(F[f]) == num(S[s])}
+    origin = pair(F, C)[0]
+    out = list(lines)
+    for n, c in pair(C, N)[0].items():
+        if origin.get(c) in agree and num(C[c]) is not None and num(N[n]) is not None and num(C[c]) != num(N[n]):
+            k = C[c]["map"][0]
+            out[k] = _NUMBER.sub(lambda m: m.group(1) + str(num(N[n])), out[k], count=1)
+    if out == lines:
+        return carried
+    text = "\n".join(out)
+    if [(u["kind"], u["tokens"]) for u in units(text)[0]] != [(u["kind"], u["tokens"]) for u in C]:
+        return carried
+    return restore(carried, text)
+
+
+def _carry_read(base: str, snapshot: str, theirs: str, alone: bool = False) -> str:
+    """`carry_checked`'s text, its footnote marks bare or escaped as the Doc's export has them (`_notes_kept`). With
+    `alone`, the file unchanged since the last sync so only the Doc changed, a stopped stretch is written from the
+    Doc's reading where nothing is lost so (`_by_reading`), and a numbered list numbered as the Doc numbers it
+    (`_renumbered`); where the file changed too, the stop stays the conflict it was, which the merge then holds to
+    the file's change (S1, S2), and the numbers stay the file's, so a renumbered line never meets the file's own
+    edit of it. The Conflict otherwise."""
+    try:
+        text = carry_checked(base, snapshot, theirs)[0]
+    except Conflict as c:
+        text = _by_reading(base, snapshot, theirs, c) if alone else None
+        if text is None:
+            raise
+    text = _notes_kept(base, text, theirs)
+    return _renumbered(base, snapshot, theirs, text) if alone else text
+
+
+def _carry_b(base: str, snapshot: str, theirs: str, alone: bool = False) -> str:
     """`carry_checked` for rules 2: the Doc's change carried into the base read bare, no cell past a table's last
     column in it (`_bare`), so the carry never hands such a cell to another row; then each table the Doc left as it
     was put back whole (`_cells_back`). Whether the Doc changed a table is read from the Doc's own two texts too: the
@@ -7240,10 +7603,12 @@ def _carry_b(base: str, snapshot: str, theirs: str) -> str:
     them: the carry may write a change of the Doc's otherwise (a table the Doc joined to the one above, whose rows the
     carry stops apart from it). A stop's `partial` and `marked` are
     put back so too, the marked text's own lines by the stop's blocks (`_stop_blocks`) or, where those are not found,
-    by a diff."""
+    by a diff. The carry is `_carry_read`'s, `alone` saying the file did not change since the last sync; with such a
+    cell, `alone` holds only where the Doc changed no table that holds one or shares its header with one, since which
+    of two tables with one header the Doc changed is not sure (F2 of the eighteenth repair's confirmation)."""
     a = base.split("\n")
     if "|" not in base or not _hidden(a):
-        return carry_checked(base, snapshot, theirs)[0]
+        return _carry_read(base, snapshot, theirs, alone)
     bare, s, x = _bare(a), snapshot.split("\n"), theirs.split("\n")
     tables, shown = _tables(a), _tables(s)
     def whole(lines: list[str]) -> tuple:
@@ -7251,8 +7616,10 @@ def _carry_b(base: str, snapshot: str, theirs: str) -> str:
     now, was = (collections.Counter(whole(t[lo:hi]) for lo, hi in _tables(t)) for t in (x, s))
     changed = {n for n, (lo, hi) in enumerate(shown) if now[whole(s[lo:hi])] != was[whole(s[lo:hi])]} \
         if len(tables) == len(shown) else set(range(len(tables)))
+    heads = {a[lo].strip() for lo, hi in tables if any(lo <= i < hi for i in _hidden(a))}
+    alone = alone and not any(a[tables[n][0]].strip() in heads for n in changed)
     try:
-        return _cells_back(a, bare, carry_checked("\n".join(bare), snapshot, theirs)[0], changed)
+        return _cells_back(a, bare, _carry_read("\n".join(bare), snapshot, theirs, alone), changed)
     except Conflict as c:
         if c.partial is not None:
             p, m = c.partial.split("\n"), c.marked.split("\n")
@@ -8495,7 +8862,7 @@ def sync_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
     stop, carried = None, base
     if doc_changed:
         try:
-            carried = _carry_b(base, snapshot, theirs)
+            carried = _carry_b(base, snapshot, theirs, alone=not file_changed)
         except Conflict as c:
             c.marked = _tightened(c.marked, theirs)
             if c.marked is None and not getattr(args, "replace", False):
@@ -8602,7 +8969,7 @@ def pull_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
     carried, whole = base, False
     if theirs != snapshot:
         try:
-            carried = _carry_b(base, snapshot, theirs)
+            carried = _carry_b(base, snapshot, theirs, alone=not changed)
         except Conflict as c:
             c.marked = _tightened(c.marked, theirs)
             if c.marked is None and not args.force:

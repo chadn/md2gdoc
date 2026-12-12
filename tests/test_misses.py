@@ -136,6 +136,39 @@ class Outside(unittest.TestCase):
         self.assertFalse(M.outside(before, after, export=True))
         self.assertTrue(M.outside(before, after))
 
+    def test_a_list_numbered_as_the_gdoc_numbers_it(self):
+        """G14: an item deleted in the gdoc, the md's list numbered again as Google's export numbers it: the list is
+        the edited block. Numbers the export does not give, or a list Google did not number again, are lines outside
+        it."""
+        before = "Para.\n\n1. Alpha\n2. Beta\n3. Gamma\n"
+        exports = ("Para.\n\n1. Alpha  \n2. Beta  \n3. Gamma", "Para.\n\n1. Beta  \n2. Gamma")
+        self.assertFalse(M.outside(before, "Para.\n\n1. Beta\n2. Gamma\n", numbers=exports))
+        self.assertTrue(M.outside(before, "Para.\n\n1. Beta\n2. Gamma\n"))  # no export, no excuse
+        self.assertTrue(M.outside(before, "Para.\n\n1. Beta\n5. Gamma\n", numbers=exports))
+        self.assertTrue(M.outside(before, "Para.\n\n1. Beta\n2.  Gamma\n", numbers=exports))  # more than the number
+
+    def test_a_list_the_edit_did_not_touch_is_outside(self):
+        """The gdoc edit in one list, the md's other list, `1.` on each item, numbered as the export numbers it: the
+        export numbered that list the same before and after, so the md's change is outside the edit."""
+        before = "1. Alpha\n1. Beta\n\nPara.\n\n- Gamma\n- Delta\n"
+        after = "1. Alpha\n2. Beta\n\nPara.\n\n- Delta\n"
+        exports = ("1. Alpha  \n2. Beta\n\nPara.\n\n- Gamma  \n- Delta", "1. Alpha  \n2. Beta\n\nPara.\n\n- Delta")
+        self.assertTrue(M.outside(before, after, numbers=exports))
+
+    def test_a_fence_left_open_that_gained_its_closing_line(self):
+        """CB-027 D09: a paragraph added after a code block the md leaves open needs the fence closed: a line added,
+        none changed. Closed with no unit added after it, it is a line outside the edit."""
+        before = "Para.\n\n```python\nalpha = 1\n"
+        after = "Para.\n\n```python\nalpha = 1\n```\n\nEND here.\n"
+        exports = ("Para.\n\n```py\nalpha = 1\n```", "Para.\n\n```py\nalpha = 1\n```\n\nEND here.")
+        self.assertFalse(M.outside(before, after, numbers=exports))
+        self.assertTrue(M.outside(before, after))
+        self.assertTrue(M.outside(before, after.replace("```python", "```python "), numbers=exports))  # and more
+        self.assertTrue(M.outside("Para.\n\n```python\nalpha = 1\n", "Para.\n\n```python\nalpha = 1\n```\n",
+                                  numbers=exports[:1] * 2))
+        two = "Para.\n\n```python\nalpha = 1\n"
+        self.assertTrue(M.outside("Top.\n\n" + two, "Top changed.\n\n" + two.replace("1\n", "1\n```\n"),
+                                  numbers=exports))  # the unit added is before the fence, not after it
 
 def row(case, edit, verdict, side="gdoc", kind="change a word", target="code", size=10, printed="", md_before="x\n",
         where="alpha", export_before=""):

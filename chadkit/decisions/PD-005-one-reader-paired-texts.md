@@ -246,6 +246,19 @@ Every comparison of lists is `difflib.SequenceMatcher` with `autojunk` off, from
 
 ### R5 - A change is carried into the file's own lines, the file is read again, and a stop is a conflict on its units
 
+**Amended 2026-12-12 (PT-066 plan step 4.2):** where only the gdoc changed since the last sync, a stretch the check
+stops is written from the gdoc's reading, in the md's own form where it can be (a link's title, a table's delimiter row,
+a fence left open closed first), when every md unit in it reads as its gdoc unit (a relative link target included, since
+the reading holds it), no file-only part is lost (a comment, a link title, an entity, a reference link, a table's
+alignment column by column) and the result reads again unit for unit; else every stopped stretch stays a conflict. Never
+where one of this rule's four rules names a stop, nor where the gdoc changed a table holding a cell past its last column
+or sharing its header with one. A numbered item takes the gdoc's number where the md's number equalled the gdoc's
+before, and only where the md did not change. Where both sides changed, a stop is a conflict as before (`_carry_read`,
+`_by_reading`, `_renumbered` in [md2gdoc.py](../../md2gdoc.py)). Why: Chad answered G8, G9 and G14 `fix` in
+[tests/test-misses.md](../../tests/test-misses.md) and marked CB-023 "no conflict when only the gdoc changed" (PT-066).
+Given up: the stretch's md form where the reading differs; LK-003-D10 (bold inside a link) is written as three adjacent
+links to one target.
+
 For each step, on the file unit paired with the Doc's, as [carry.py](../../tests/roundtrip/design/carry.py) does it:
 
 - **Changed.** The two exports' tokens are diffed and each difference is applied to the file unit's own tokens:

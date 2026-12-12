@@ -77,9 +77,10 @@ before the edit. Each file has its own footer, refreshed when that file is writt
 A sync keeps the file's own text where the Doc did not change it: the Doc's changes are carried into the file's own
 lines, so an HTML comment, which the Doc cannot hold, and the file's own line breaks and blank lines stay. A Doc change
 that cannot be carried that way (an image or a footnote added in the Doc, a change to front matter or an HTML block) is
-written to the file as a conflict, below. A change made in the file is edited into the Doc, and a whole replace sends
-the file as written. `pull --force` takes the Doc's side where both changed. On a file of rules 1 (below), the lines
-right around a Doc change take the Doc's shape, and `pull --force` writes the Doc's text as it is.
+written to the file as a conflict, below; where only the Doc changed and the file loses nothing the Doc cannot hold,
+the change is written in the Doc's form instead. A change made in the file is edited into the Doc, and a whole replace
+sends the file as written. `pull --force` takes the Doc's side where both changed. On a file of rules 1 (below), the
+lines right around a Doc change take the Doc's shape, and `pull --force` writes the Doc's text as it is.
 
 A conflict, the same line changed differently on both sides, or on a file of rules 2 a Doc change the sync cannot
 carry, is written to the file between `<<<<<<< api-edited`

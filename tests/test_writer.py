@@ -3530,10 +3530,13 @@ class AsUsersRunIt(unittest.TestCase):
     the sync after it: requests, literal, whole replace, nothing written, exit 2 a conflict, exit 3), with
     MD2GDOC_ROUNDTRIP_ALL over every edit, else a fixed sample of 300.
 
-    Over every edit, 2026-12-09: of the 2,937 Doc edits, 2,580 are carried with nothing written to the Doc, 79 are a
+    Over every edit, 2026-12-09: of the 2,937 Doc edits, 2,599 are carried with nothing written to the Doc, 60 are a
     conflict (the carry's stops: an image or a footnote made in the Doc, front matter, an HTML block, a check that
-    failed) and 73 exit 3 (the Doc emptied of words); of the 1,902 file edits with no Doc edit beside them, 1,125 go
-    by requests, 14 by the literal form, 521 by the whole replace, each announced, and 152 write nothing (before
+    failed) and 73 exit 3 (the Doc emptied of words); before PT-066 plan step 4.2 2,580 and 79: it moved 19 from a
+    conflict to nothing written, a stretch the carry stopped written from the Doc's reading (`CarriedByReading`, its
+    `MOVED` but LI-002, LI-006, LI-007 and LI-514, which were carried before and are numbered now); of the 1,902
+    file edits with no Doc edit beside them, 1,125 go by requests, 14 by the literal form, 521 by the whole replace,
+    each announced, and 152 write nothing (before
     PT-066 step 4's M5 1,106 and 540: the 19 `Record` names; before the final breaker review's repair 1,141 and 505:
     the 35 `Record` names). No crash,
     no `init` other than Google's import of the file, and every sync before the edit and after it quiet. Not run:
@@ -3543,7 +3546,7 @@ class AsUsersRunIt(unittest.TestCase):
     N = "not modelled: the model's export is not the recorded one"
     FOOTER = "not run: a footer in the case's file, which init cuts off and the recorded import holds"
     IMAGE = "not modelled: an image in the Doc"
-    ALL = {("doc", "nothing written"): 2580, ("doc", "exit 2"): 79, ("doc", "exit 3"): 73, ("doc", IMAGE): 57,
+    ALL = {("doc", "nothing written"): 2599, ("doc", "exit 2"): 60, ("doc", "exit 3"): 73, ("doc", IMAGE): 57,
            ("doc", N): 124, ("doc", FOOTER): 24, ("file", "requests"): 1125, ("file", "literal"): 14,
            ("file", "whole replace"): 521, ("file", "nothing written"): 152, ("file", IMAGE): 25, ("file", N): 50,
            ("file", FOOTER): 15}
@@ -3564,6 +3567,84 @@ class AsUsersRunIt(unittest.TestCase):
         finally:
             folder.close()
         self.assertEqual(dict(got), self.ALL if EVERYTHING else self.SAMPLE)
+
+
+class CarriedByReading(unittest.TestCase):
+    """PT-066 plan step 4.2, rows G8, G9 and G14 of tests/test-misses.md, as a user runs them (`user_outcome`): a
+    stretch the carry stops is written from the gdoc's reading where nothing only the md holds is lost so
+    (`_by_reading`), and a numbered list takes the gdoc's numbers where the md's were the gdoc's before
+    (`_renumbered`). Each of the 25 edits it moved syncs with nothing written to the gdoc, the next sync quiet, and
+    meets the goal by the page's own rule (`gdoc_edit`); some md as it then stands. Then the guards, on the carry
+    alone: what only the md holds keeps the conflict, and a list the md numbers its own way keeps its numbers."""
+
+    MOVED = {  # G14
+        "LI-002-D05", "LI-002-D35", "LI-006-D05", "LI-007-D05", "LI-514-D05", "LI-514-D35",
+        # G8
+        "HD-001-D20", "HD-001-D31", "HD-002-D07", "HD-002-D20", "HD-002-D31", "HD-515-D20",
+        # G9
+        "CB-016-D14", "CB-016-D91", "CB-023-D23", "CB-027-D09", "CB-031-D23", "CB-397-D01", "CB-397-D03",
+        "FN-001-D07", "LK-003-D01", "LK-005-D01", "LK-006-D01", "TB-001-D38", "TB-558-D38"}
+    MD = {
+        "LI-002-D05": "Para before the block.\n\n1. Beta item two\n2. Gamma item three\n\nPara after the block.\n",
+        "LI-007-D05": "Para before the block.\n\n5. Beta item two\n\nPara after the block.\n",
+        "HD-002-D07": "Para before the block.\n\n# Alpha heading herePara after the block.\n",
+        "CB-023-D23": "Para before the block.\n\nPara after the block.\n",  # the gdoc's empty line between them
+        "CB-027-D09": "Para before the block.\n\n```python\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nENDLINE here.\n",
+        "CB-397-D01": "Para before the block.\n\n- Item one holds a block:\n\n  ```python\n  CHANGED = 1\n  beta = 2\n"
+                      "  gamma = 3\n\n- Item two.\n\nPara after the block.\n",
+        "FN-001-D07": "Para before the block.\n\nA line with an alpha note[^1] in it.  \nPara after the block.\n\n"
+                      "[^1]: The beta footnote text.\n",
+        "LK-005-D01": "Para before the block.\n\nA line with CHANGED [link](https://example.com/page-one "
+                      "\"The title\") in it.\n\nPara after the block.\n",
+        "TB-001-D38": "Para before the block.\n\n| Name |  | Value |\n| --- | --- | --- |\n| alpha cell |  | one |\n"
+                      "| gamma cell |  | three |\n\nPara after the block.\n",
+    }
+
+    def test_each_edit_moved_meets_the_goal_as_users_run_it(self):
+        sys.path.insert(0, str(ROOT / "tests" / "roundtrip"))
+        import misses  # noqa: PLC0415 - the page's own rule
+        rows = [r for r in user_rows() if r[2] == "doc" and f"{r[0]}-{r[1]}" in self.MOVED]
+        self.assertEqual({f"{r[0]}-{r[1]}" for r in rows}, self.MOVED)
+        folder = Folder()
+        try:
+            for row in rows:
+                name = f"{row[0]}-{row[1]}"
+                with self.subTest(name):
+                    self.assertEqual(user_outcome(row, folder), "nothing written")
+                    md = folder.md.read_text(encoding="utf-8")
+                    self.assertEqual(misses.gdoc_edit(row[5], row[7], row[3], md, 0)["verdict"], "as expected")
+                    if name in self.MD:
+                        self.assertEqual(md, self.MD[name])
+        finally:
+            folder.close()
+
+    def test_what_only_the_md_holds_keeps_the_conflict(self):
+        heading = ("Para before the block.\n\n## Alpha heading here\n\nPara after the block.\n",
+                   "Para before the block.\n\n## **Alpha heading here**\n\nPara after the block.",
+                   "Para before the block.Alpha heading here  \nPara after the block.")
+        md2gdoc._carry_read(*heading, alone=True)  # HD-001 D20 is carried
+        with self.assertRaises(md2gdoc.Conflict):  # but not where the md changed too: the merge holds it to that
+            md2gdoc._carry_read(*heading)
+        with self.assertRaises(md2gdoc.Conflict):  # a comment in the stretch, which the gdoc does not hold
+            md2gdoc._carry_read(heading[0].replace("block.\n\n#", "block. <!-- a note -->\n\n#"), *heading[1:],
+                                alone=True)
+        with self.assertRaises(md2gdoc.Conflict):  # a link's relative target, which Google's export makes absolute,
+            # where the carry cannot write the change (LK-005's, a title on the link)
+            md2gdoc._carry_read("P.\n\nA line with [alpha link](page.md \"The title\") in it.\n",
+                                "P.\n\nA line with [alpha link](https://example.com/page.md) in it.",
+                                "P.\n\nA line with CHANGED [link](https://example.com/page.md) in it.", alone=True)
+
+    def test_a_list_numbered_its_own_way_keeps_its_numbers(self):
+        last = "P.\n\n1. Alpha  \n2. Beta  \n3. Gamma\n\nQ."
+        new = "P.\n\n1. Beta  \n2. Gamma\n\nQ."
+        self.assertEqual(md2gdoc._carry_read("P.\n\n1. Alpha\n1. Beta\n1. Gamma\n\nQ.\n", last, new, alone=True),
+                         "P.\n\n1. Beta\n1. Gamma\n\nQ.\n")
+        crlf = "P.\r\n\r\n1. Alpha\r\n2. Beta\r\n3. Gamma\r\n\r\nQ.\r\n"
+        self.assertEqual(md2gdoc._carry_read(crlf, last, new, alone=True),
+                         "P.\r\n\r\n1. Beta\r\n2. Gamma\r\n\r\nQ.\r\n")  # the md's own line ends
+        self.assertEqual(md2gdoc._carry_read(crlf, last, new),  # the md changed too: its numbers stay (the review's
+                         "P.\r\n\r\n2. Beta\r\n3. Gamma\r\n\r\nQ.\r\n")  # finding 1, `CarriedByReadingReview`)
+
 
 if __name__ == "__main__":
     unittest.main()

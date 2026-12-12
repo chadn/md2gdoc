@@ -173,30 +173,13 @@ Text after the block.
 
 **Part 4 md after sync:**
 
-````markdown
+```markdown
 Text before the block.
-<<<<<<< api-edited
-```python
-alpha = 1
-beta = 2
-gamma = 3
-```
-=======
->>>>>>> hand-edited: the carried file reads as 1 units where the change asks for 2
+
 Text after the block.
-````
-
-Verdict: `conflict`
-
-What `md2gdoc sync` printed (long lines wrapped):
-
-```text
-$ md2gdoc sync notes.md
-conflict: 1 place (the carried file reads as 1 units where the change asks for 2); wrote both versions to notes.md
-    between <<<<<<< api-edited and >>>>>>> hand-edited; nothing pushed. Remove the markers, keeping the lines you want,
-    and sync again
-(exit code 2)
 ```
+
+Verdict: `as expected`
 
 Mark CB-023-D23: change: no conflict when only the gdoc changed; the deletion should come into the md; if a conflict
   stays, the gdoc's side keeps the gdoc's empty line (session: row G9 of [tests/test-misses.md](test-misses.md))

@@ -29,7 +29,7 @@ What this rests on:
 
 | Edits | Run | Meet the goal | Miss the goal | of which `not seen` | Not run |
 | --- | --- | --- | --- | --- | --- |
-| gdoc edits | 2672 | 2062 | 610 | 395 | 265 |
+| gdoc edits | 2672 | 2087 | 585 | 395 | 265 |
 | md edits | 1812 | 1291 | 521 | 0 | 90 |
 
 Each row below is one kind of miss. Answer it in its Answer column: `fix`, `accept` or `low`. Answers are Chad's, given
@@ -67,13 +67,11 @@ What happened:
 | --- | --- | --- | --- | --- | --- |
 | G1 | a style applied inside a code block: bold, italic, strikethrough, link, font, colour | `not seen` | 293 | CB-362-D10 | low |
 | G2 | everything in the gdoc deleted | `stopped` | 73 | TH-001-D44 | accept |
-| G14 | an item deleted from, or taken out of, a numbered list: the md keeps its old numbers | `md unexpected` | 6 | LI-006-D05 | fix |
 | G3 | a red text colour outside a code block, or a paragraph indented | `not seen` | 57 | TH-001-D29 | accept |
 | G4 | the break between a paragraph and the block after it deleted | `not seen` | 45 | CB-016-D20 | low |
 | G6 | a footnote made in the gdoc | `conflict` | 21 | TH-001-D41 | low |
 | G7 | an edit in or beside HTML (an HTML block, a comment, or a paragraph that holds inline HTML), or inside front matter | `conflict` | 33 | HT-003-D20 | low |
-| G8 | a paragraph joined to the heading after it, a heading joined to the next line, or a heading made normal text | `conflict` | 6 | HD-001-D20 | fix |
-| G9 | a conflict because md2gdoc could not place the gdoc's change in the md: a whole code block deleted; text typed at the edge of an empty code block; a paragraph added after a code block left open; a word changed in a link; a table column inserted; a line added in a table cell; a footnote line deleted or joined; any edit in two code blocks of unusual form (CB-397, CB-505) | `conflict` | 19 | CB-016-D14 | fix |
+| G9 | a conflict because md2gdoc could not place the gdoc's change in the md: any edit in lines the md writes with `&nbsp;`, which Google's export writes as spaces (CB-505); a line added in a table cell beside `\|` in a code span, which the export writes bare (TB-004); a line deleted that holds a footnote the md names, `[^named]` (FN-002) | `conflict` | 6 | TB-004-D03 | fix |
 | G10 | any gdoc edit, where the md has mixed or old-Mac line ends | `md unexpected` | 8 | CB-316-D01 | accept |
 | G12 | a page break or section break inserted | `md not changed` | 42 | TH-001-D42 | accept |
 | G13 | a paragraph joined to the alert or quote after it, or a table cell split in two | `md not changed` | 6 | AL-001-D20 | low |
@@ -228,8 +226,6 @@ Each missed edit by its kind and where it happens, with the row above it falls i
 | G1 | g-77548b | strikethrough applied inside a code block (code block cases) | `not seen` | 35 | CB-027-D26 |
 | G1 | g-625f2d | bold applied in math (math cases) | `not seen` | 1 | MA-003-D10 |
 | G2 | g-115c0b | everything in the gdoc deleted (any case) | `stopped` | 73 | TH-001-D44 |
-| G14 | g-45dac1 | a line deleted in a list item (list cases) | `md unexpected` | 4 | LI-006-D05 |
-| G14 | g-549171 | the bullet taken off an item (list cases) | `md unexpected` | 2 | LI-002-D35 |
 | G3 | g-c8e155 | a paragraph indented (any case) | `not seen` | 21 | TH-001-D33 |
 | G3 | g-885905 | red text colour applied in a list item (any case) | `not seen` | 6 | FT-001-D29 |
 | G3 | g-aa9adf | red text colour applied in a heading (heading cases) | `not seen` | 3 | HD-001-D29 |
@@ -285,22 +281,12 @@ Each missed edit by its kind and where it happens, with the row above it falls i
 | G7 | g-af7983 | strikethrough applied in front matter (front matter cases) | `conflict` | 1 | FM-001-D26 |
 | G7 | g-9ab37e | the font Roboto Mono put on a word in an HTML block (HTML cases) | `conflict` | 1 | HT-001-D28 |
 | G7 | g-cfab45 | the font Roboto Mono put on a word in inline HTML (HTML cases) | `conflict` | 1 | HT-002-D28 |
-| G8 | g-77eefd | a paragraph joined to the next (heading cases) | `conflict` | 3 | HD-001-D20 |
-| G8 | g-3c4b89 | a line joined to the next in a heading (heading cases) | `conflict` | 1 | HD-002-D07 |
-| G8 | g-42c4e7 | a heading made normal text (heading cases) | `conflict` | 2 | HD-001-D31 |
-| G9 | g-17d8ed | a word changed in a link (link cases) | `conflict` | 3 | LK-003-D01 |
-| G9 | g-b1295a | a line added by Enter after a line inside a code block (code block cases) | `conflict` | 2 | CB-505-D03 |
-| G9 | g-046d85 | a word changed inside a code block (code block cases) | `conflict` | 2 | CB-505-D01 |
-| G9 | g-da0694 | the whole code block deleted (code block cases) | `conflict` | 2 | CB-023-D23 |
-| G9 | g-669bc2 | a first line typed in an empty code block at a code block's edge (code block cases) | `conflict` | 1 | CB-016-D91 |
 | G9 | g-7ae1de | a line added by Enter after a line in a table cell (table cases) | `conflict` | 1 | TB-004-D03 |
+| G9 | g-b1295a | a line added by Enter after a line inside a code block (code block cases) | `conflict` | 1 | CB-505-D03 |
 | G9 | g-64c09a | a line deleted in a footnote (footnote cases) | `conflict` | 1 | FN-002-D05 |
 | G9 | g-eadb5d | a line deleted inside a code block (code block cases) | `conflict` | 1 | CB-505-D05 |
-| G9 | g-2c3084 | a paragraph added at the end of the gdoc (code block cases) | `conflict` | 1 | CB-027-D09 |
-| G9 | g-312583 | text typed right after the code block's opening mark at a code block's edge (code block cases) | `conflict` | 1 | CB-016-D14 |
-| G9 | g-e479db | a line joined to the next in a footnote (footnote cases) | `conflict` | 1 | FN-001-D07 |
+| G9 | g-046d85 | a word changed inside a code block (code block cases) | `conflict` | 1 | CB-505-D01 |
 | G9 | g-2b90eb | bold applied inside a code block (code block cases) | `conflict` | 1 | CB-505-D10 |
-| G9 | g-c07ec7 | a table column inserted (table cases) | `conflict` | 2 | TB-558-D38 |
 | G10 | g-7ee246 | a line added by Enter after a line inside a code block (code block cases) | `md unexpected` | 2 | CB-316-D03 |
 | G10 | g-4aee4f | a word changed inside a code block (code block cases) | `md unexpected` | 2 | CB-316-D01 |
 | G10 | g-43d8e2 | a line added by Enter after a line in a paragraph of mixed characters (line endings cases) | `md unexpected` | 1 | LE-536-D03 |

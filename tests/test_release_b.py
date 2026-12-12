@@ -1128,11 +1128,16 @@ class TakeOverTurnedAround(_Folder):
     where 0.1.0 gave exit 0, the carry's stops (an image or a footnote made in the Doc, front matter, an HTML block, a
     check that failed), and 75 exit 3 where 0.1.0 gave exit 0, a Doc emptied of words, D44 each. Since stage 3c every
     state is taken over by its first sync: 22 whose first sync was not in sync stayed on rules 1 until then, and are
-    now synced by release A's paths and taken over in that same run (21 of them then exit 0, 1 exit 3). Over every
-    edit with MD2GDOC_ROUNDTRIP_ALL, else a fixed sample of 300."""
+    now synced by release A's paths and taken over in that same run (21 of them then exit 0, 1 exit 3). Since PT-066
+    plan step 4.2 (`_by_reading`), 2,447 exit 0 as with 0.1.0 and 86 are a conflict: it moved 19 from a conflict to
+    exit 0, a stretch the carry stopped written from the Doc's reading where the file changed nothing and the stretch
+    holds nothing only the file holds: CB-016 D91, CB-023 D23, CB-027 D09, CB-031 D23, CB-397 D01 and D03, FN-001
+    D07, HD-001 D20 and D31, HD-002 D07, D20 and D31, HD-515 D20, LK-003 D01 and D10, LK-005 D01, LK-006 D01, TB-001
+    D38, TB-558 D38 (in the sample LK-006 D01 and TB-558 D38). Over every edit with MD2GDOC_ROUNDTRIP_ALL, else a
+    fixed sample of 300."""
 
-    ALL = {(0, 2, 0): 2428, (0, 2, 2): 105, (0, 2, 3): 75, (2, 2, 0): 4}
-    SAMPLE = {(0, 2, 0): 280, (0, 2, 2): 11, (0, 2, 3): 9}
+    ALL = {(0, 2, 0): 2447, (0, 2, 2): 86, (0, 2, 3): 75, (2, 2, 0): 4}
+    SAMPLE = {(0, 2, 0): 282, (0, 2, 2): 9, (0, 2, 3): 9}
 
     def rows(self):
         for cid, eid, file_text, last, new, was in tool_rows(T.RECORDS):
@@ -5180,14 +5185,20 @@ class ThirteenthRepair(_Folder):
         """Item 2, the mixed fuzz's seed 7 #2588: the file unchanged, the Doc moves a table above another and edits
         it; the carry stops, and its marked text answered by the file cuts the row T40 off its table, so the stop
         went through `_with_stops`, as every stop does since the nineteenth repair: the file's side of the conflict
-        reads as the file."""
-        base = ("1. O00 gamma eps eta\n\n* L10 delta zeta\n* L11 alpha alpha\n\nP2 eta eps eps *em2* end.\n\n"
-                "* L30 gamma beta alpha alpha\n\n| a | b |\n| :---- | :---- |\n| T40 zeta | c0 |\n\n| a | b |\n"
-                "| :---- | :---- |\n| T50 theta | c0 |\n| T51 beta | c1 |\n\n* L60 zeta beta gamma\n* L61 zeta alpha\n"
-                "* L62 eta gamma\n")
-        doc = base.replace("| T40 zeta | c0 |\n\n| a | b |\n| :---- | :---- |\n| T50 theta | c0 |\n| T51 beta | c1 |",
-                           "| T50 theta | c0 |\n| T51 Dx157 | c1 |\n\n| a | b |\n| :---- | :---- |\n| T40 zeta | c0 |")
-        self.put(base, state_b(base, base))
+        reads as the file. Since PT-066 plan step 4.2 a stretch the carry stops where only the Doc changed is
+        written from the Doc's reading where it holds nothing only the file holds (`_by_reading`): the file's
+        comment in row T51, which the Doc edits, keeps the stop here; without it the sync writes the Doc's text."""
+        plain = ("1. O00 gamma eps eta\n\n* L10 delta zeta\n* L11 alpha alpha\n\nP2 eta eps eps *em2* end.\n\n"
+                 "* L30 gamma beta alpha alpha\n\n| a | b |\n| :---- | :---- |\n| T40 zeta | c0 |\n\n| a | b |\n"
+                 "| :---- | :---- |\n| T50 theta | c0 |\n| T51 beta | c1 |\n\n* L60 zeta beta gamma\n* L61 zeta alpha\n"
+                 "* L62 eta gamma\n")
+        doc = plain.replace("| T40 zeta | c0 |\n\n| a | b |\n| :---- | :---- |\n| T50 theta | c0 |\n| T51 beta | c1 |",
+                            "| T50 theta | c0 |\n| T51 Dx157 | c1 |\n\n| a | b |\n| :---- | :---- |\n| T40 zeta | c0 |")
+        self.put(plain, state_b(plain, plain))
+        self.assertEqual(self.run_cmd(ExportDrive(doc), "sync")[0], md2gdoc.EXIT_OK)
+        self.assertEqual(self.md.read_text(encoding="utf-8"), doc)
+        base = plain.replace("| T51 beta | c1 |", "| T51 beta <!-- a note --> | c1 |")
+        self.put(base, state_b(base, plain))
         code, _, _ = self.run_cmd(ExportDrive(doc), "sync")
         got = self.md.read_text(encoding="utf-8")
         self.assertEqual(code, md2gdoc.EXIT_CONFLICT)
@@ -5457,8 +5468,12 @@ class FifteenthRepair(_Folder):
     its cell, no conflict then, is gone."""
 
     # the carry's known gaps in the files the one-side fuzz's commands write (`written_fault`, the seventeenth repair)
-    GAPS = {STOP_GAPS[0]: 6}  # 8, and 30 of a stop inside a table, till the nineteenth repair
-    GAPS_ALL = {STOP_GAPS[0]: 60}  # 86, and 268 of a stop inside a table, till the nineteenth repair
+    # (6 and 60 till PT-066 plan step 4.2, `_by_reading`, which moved 87 trials of the 4,000 from a conflict to exit 0
+    # on `sync` and `pull`, each with no fault: 10 of seed 1's first 500, #169, #201, #230, #248, #256, #318, #370,
+    # #388, #446 and #477, of which #201 and #388 were a known gap; 8 and 86, and 30 and 268 of a stop inside a table,
+    # till the nineteenth repair)
+    GAPS = {STOP_GAPS[0]: 2}
+    GAPS_ALL = {STOP_GAPS[0]: 12}
 
     def shown(self, text: str) -> str:
         """`text` as a Doc exports it: no cell past a two-column table's last, the separator Google's."""
@@ -5693,7 +5708,9 @@ class SeventeenthRepair(_Folder):
 
     N = 2000 if EVERYTHING else 400
     GAPS = {STOP_GAPS[0]: 2}  # `written_fault`'s; 10, and 28 of a stop inside a table, till the nineteenth repair
-    GAPS_ALL = {STOP_GAPS[0]: 13}  # 60, and 225, till the nineteenth repair
+    # 13 till PT-066 plan step 4.2 (`_by_reading`), which moved 19 trials of the 4,000 from a conflict to exit 0 on
+    # `sync` and `pull`, each with no fault, none of them among the 400; seed 1 #431 and #986 were a known gap
+    GAPS_ALL = {STOP_GAPS[0]: 9}  # 60, and 225, till the nineteenth repair
 
     def test_a_seeded_hidden_cell_fuzz_of_whole_tables_and_swaps(self):
         """Item 1's class in the fuzz (`hidden_cell_swap_inputs`): two or three tables, the Doc deleting a whole
@@ -5928,16 +5945,23 @@ class EighteenthRepair(_Folder):
         Doc deletes the first table and swaps two rows of the second; the carry stops, its file's side holding the
         row r13 the carried stretch holds too. `sync` read that marked text against the file (`_cuts`, gone since
         the nineteenth repair) and went by `_with_stops`; `pull` wrote it as it was, r13 twice on the file's side.
-        `pull` reads it as `sync` does."""
-        base = ("- [ ] item 0\n- [ ] item 0b\n\n| h0a | h0b |\n| --- | --- |\n| r00 | v00 |\n\nPara 1 text.\n\n"
-                "| h1a | h1b |\n| --- | --- |\n| r10 | v10 |\n| r11 | v11 |\n| r12 | v12 |\n| r13 | v13 |\n\nEnd.\n")
-        doc = base.replace("| h0a | h0b |\n| --- | --- |\n| r00 | v00 |\n\n", "").replace(
+        `pull` reads it as `sync` does. Since PT-066 plan step 4.2 a stretch the carry stops where only the Doc
+        changed is written from the Doc's reading where it holds nothing only the file holds (`_by_reading`): the
+        file's comment in row r13 keeps the stop here; without it the pull writes the Doc's text."""
+        plain = ("- [ ] item 0\n- [ ] item 0b\n\n| h0a | h0b |\n| --- | --- |\n| r00 | v00 |\n\nPara 1 text.\n\n"
+                 "| h1a | h1b |\n| --- | --- |\n| r10 | v10 |\n| r11 | v11 |\n| r12 | v12 |\n| r13 | v13 |\n\nEnd.\n")
+        doc = plain.replace("| h0a | h0b |\n| --- | --- |\n| r00 | v00 |\n\n", "").replace(
             "| r10 | v10 |\n| r11 | v11 |\n| r12 | v12 |\n| r13 | v13 |",
             "| r13 | v13 |\n| r11 | v11 |\n| r12 | v12 |\n| r10 | v10 |").replace("\nEnd.", "\nAdded D.\nEnd.")
+        base = plain.replace("| r13 | v13 |", "| r13 <!-- a note --> | v13 |")
         self.assertEqual(self.faults(base, base, doc), [])
         self.put(base, state_b(base, self.shown(base)))
         code, _, _ = self.run_cmd(ExportDrive(self.shown(doc)), "pull")
         self.assertEqual((code, answered(self.md.read_text(encoding="utf-8"), 1)), (md2gdoc.EXIT_CONFLICT, base))
+        self.put(plain, state_b(plain, self.shown(plain)))
+        code, _, _ = self.run_cmd(ExportDrive(self.shown(doc)), "pull")
+        self.assertEqual((code, self.md.read_text(encoding="utf-8")),
+                         (md2gdoc.EXIT_OK, doc.replace("Added D.\nEnd.", "Added D. End.")))
 
     def test_a_table_the_doc_changed_in_a_stop(self):
         """Found by THE ORACLE's O2 in the confirmation's `my_inputs` seed 106 #529: the file adds two rows with cells
@@ -6290,6 +6314,113 @@ class KnownGapJoinDoubled(unittest.TestCase):
         self.assertEqual(got, (f"- N2i0 top\n  - N2s0 sub N2s1 sub\n  - F2a added\n<<<<<<< {md2gdoc.OURS}\n"
                                f"  - N2s1 sub\n=======\n- N2i1 top\n>>>>>>> {md2gdoc.THEIRS}\n", 1))
         self.assertEqual(answered(got[0], 1).count("N2s1"), 2)  # the gap: N2s1 twice on the file's side
+
+
+class CarriedByReadingReview(_Folder):
+    """The QA gate's review of PT-066 plan step 4.2 (`_carry_read`), each finding with its input, through `sync` or
+    `pull`: what the md holds that the gdoc does not keeps the conflict the carry stopped with, and a list the md
+    changed too keeps its numbers, as before the step; and the footnote mark the carry escaped is put back."""
+
+    def run_on(self, base: str, mine: str, doc: str, verb: str = "sync", snapshot: str | None = None) -> tuple:
+        self.put(mine, state_b(base, snapshot or base))
+        code = self.run_cmd(ExportDrive(doc), verb)[0]
+        return code, self.md.read_text(encoding="utf-8")
+
+    def test_a_list_both_sides_changed_keeps_the_file_s_numbers(self):
+        """Finding 1: the md edits item 3, the gdoc deletes item 1. Numbered as the gdoc numbers it, the line the md
+        edited would meet the renumbered one: exit 0 with the md's numbers, as before the step."""
+        base = "P.\n\n1. Alpha\n2. Beta\n3. Gamma\n\nQ.\n"
+        doc = "P.\n\n1. Beta\n2. Gamma\n\nQ.\n"
+        self.assertEqual(self.run_on(base, base.replace("3. Gamma", "3. Gamma edited"), doc),
+                         (md2gdoc.EXIT_OK, "P.\n\n2. Beta\n3. Gamma edited\n\nQ.\n"))
+
+    def test_a_table_aligned_column_by_column_keeps_the_conflict(self):
+        """Finding 2: the md aligns its columns each its own way, the gdoc inserts a column (TB-001 D38's shape): the
+        gdoc's side would write every column left, so the conflict stays, through `sync` and `pull`."""
+        table = "P.\n\n| Name | Value |\n| :--- | ---: |\n| alpha cell | one |\n\nQ.\n"
+        shown = "P.\n\n| Name | Value |\n| :---- | :---- |\n| alpha cell | one |\n\nQ.\n"
+        doc = "P.\n\n| Name |  | Value |\n| :---- | :---- | :---- |\n| alpha cell |  | one |\n\nQ.\n"
+        for verb in ("sync", "pull"):
+            with self.subTest(verb):
+                code, text = self.run_on(table, table, doc, verb, shown)
+                self.assertEqual(code, md2gdoc.EXIT_CONFLICT)
+                self.assertIn("| :--- | ---: |", text)
+
+    def test_an_entity_or_a_reference_link_keeps_the_conflict(self):
+        """Finding 4: `&nbsp;` in a stretch the gdoc joined would come back a space, so the conflict stays; and a link
+        to one of the md's reference definitions would come back inline, its definition unused (`_forms_held`)."""
+        md = "A&nbsp;b here.\n\n## Alpha heading here\n\nQ.\n"
+        code, text = self.run_on(md, md, "A b here.  \nAlpha heading here  \nQ.\n", "sync",
+                                 "A b here.\n\n## Alpha heading here\n\nQ.\n")
+        self.assertEqual((code, text.count("A&nbsp;b here.")), (md2gdoc.EXIT_CONFLICT, 1))
+        text = "A [ref link][r] here.\n\n[r]: https://example.com \"T\"\n"
+        self.assertTrue(md2gdoc._forms_held(["A [ref link][r] here."], text))
+        self.assertTrue(md2gdoc._forms_held(["A [r] here."], text))  # a shortcut reference
+        self.assertFalse(md2gdoc._forms_held(["A [ref link](https://example.com) here."], text))
+
+    def test_a_reference_link_in_a_heading_join_keeps_the_conflict(self):
+        """Finding 4 end to end: the gdoc joins the heading into the paragraph before it (HD-001 D20's shape), whose md
+        line links to the md's reference definition: written from the gdoc's reading the link would come back inline,
+        the definition left unused, so the stop stays a conflict."""
+        md = "Para [before][r] the block.\n\n## Alpha heading here\n\nPara after the block.\n\n[r]: https://x.com/\n"
+        last = "Para [before](https://x.com/) the block.\n\n## **Alpha heading here**\n\nPara after the block.\n"
+        doc = "Para [before](https://x.com/) the block.Alpha heading here  \nPara after the block.\n"
+        code, text = self.run_on(md, md, doc, "sync", last)
+        self.assertEqual((code, text.count("[before][r]"), text.count("[r]: https://x.com/")),
+                         (md2gdoc.EXIT_CONFLICT, 1, 1))
+
+    def test_a_delimiter_row_of_one_alignment_takes_the_file_s_form(self):
+        """The review's N3: cells of one alignment, `---` and `----`, are not aligned column by column: the gdoc's new
+        column is written, every cell in the md's first cell's form."""
+        table = "P.\n\n| Name | Value |\n| --- | ---- |\n| alpha cell | one |\n\nQ.\n"
+        shown = "P.\n\n| Name | Value |\n| :---- | :---- |\n| alpha cell | one |\n\nQ.\n"
+        doc = "P.\n\n| Name |  | Value |\n| :---- | :---- | :---- |\n| alpha cell |  | one |\n\nQ.\n"
+        self.assertEqual(self.run_on(table, table, doc, "sync", shown), (md2gdoc.EXIT_OK, "P.\n\n| Name |  | Value |\n"
+                                                                         "| --- | --- | --- |\n| alpha cell |  | one |"
+                                                                         "\n\nQ.\n"))
+
+    def test_a_footnote_mark_is_put_back_by_its_place(self):
+        """The review's N1, N2 and its final round: each mark is bare or escaped as the gdoc's export has it, its
+        unit's marks taken one for one in order, so a literal `\\[^1\\]` the md holds, one in a code span, or one
+        typed in the gdoc stays escaped and the real mark beside it is bare; a mark the gdoc moved (F1) and a real
+        and a literal mark the gdoc swapped (F1) are where the gdoc has them; a literal backslash before a real mark
+        (F3) and an escaped backtick before a mark (F4) are read as such."""
+        link = "see [alpha link](https://x.com/)"
+        for line, doc_line in (
+                (f"Write \\[^1\\] for a note, {link} here.[^1]", None),  # a literal and a real mark on one line
+                (f"Write `\\[^1\\]` here, {link}.[^1]", None),  # a literal in a code span
+                (f"Then {link} here.[^1]",
+                 "Then see CHANGED [link](https://x.com/) here.[^1] Type \\[^1\\] for notes."),
+                (f"See {link} here.[^1]", "See CHANGED [link](https://x.com/) here.[^1] Type \\[^1\\] for notes."),
+                (f"One {link} x[^1] tail.", "One[^1] see CHANGED [link](https://x.com/) x tail."),  # F1, moved
+                (f"A \\[^1\\] b {link} c[^1] d.",  # F1, a real and a literal mark swapped
+                 "A [^1] b see CHANGED [link](https://x.com/) c\\[^1\\] d."),
+                (f"A {link} path\\\\[^1] b.", None),  # F3: a literal backslash, then a real mark
+                (f"A \\` {link} b[^1] c \\` d.", None)):  # F4: an escaped backtick opens no code span
+            md = f"P.\n\n{line}\n\nQ.\n\n[^1]: The note.\n"
+            want = doc_line or line.replace("[alpha link]", "CHANGED [link]")
+            with self.subTest(line):
+                self.assertEqual(self.run_on(md, md, md.replace(line, want)), (md2gdoc.EXIT_OK, md.replace(line, want)))
+
+    def test_a_table_with_no_outer_pipes_keeps_its_delimiter_form(self):
+        """The review's F5: a table written without outer pipes, or with none at the end: the gdoc's new column is
+        written in the md's delimiter form, not the gdoc's `:----`, which would add left alignment."""
+        shown = "P.\n\n| Name | Value |\n| :---- | :---- |\n| alpha cell | one |\n\nQ.\n"
+        doc = "P.\n\n| Name |  | Value |\n| :---- | :---- | :---- |\n| alpha cell |  | one |\n\nQ.\n"
+        for table in ("P.\n\nName | Value\n--- | ---\nalpha cell | one\n\nQ.\n",
+                      "P.\n\n| Name | Value\n| --- | ---\n| alpha cell | one\n\nQ.\n"):
+            with self.subTest(table):
+                code, text = self.run_on(table, table, doc, "sync", shown)
+                self.assertEqual((code, text.count(":--")), (md2gdoc.EXIT_OK, 0))
+                self.assertIn("| --- | --- | --- |", text)
+
+    def test_a_footnote_mark_beside_a_link_the_gdoc_changed(self):
+        """Finding 6, before the step too: the gdoc changes a link's words in a paragraph that holds a footnote mark;
+        the carry writes the paragraph from its reading, `\\[^1\\]`, which orphaned the footnote. The mark is put
+        back (`_notes_kept`)."""
+        md = "P.\n\nA line with [alpha link](https://example.com/a) and a note[^1] here.\n\n[^1]: The note text.\n"
+        self.assertEqual(self.run_on(md, md, md.replace("[alpha link]", "CHANGED [link]")),
+                         (md2gdoc.EXIT_OK, md.replace("[alpha link]", "CHANGED [link]")))
 
 
 class KnownGapCarry(_Folder):

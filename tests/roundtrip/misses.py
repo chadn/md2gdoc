@@ -33,11 +33,14 @@ of those or a unit split from one; a difference the edit made (a list's new firs
 rest on md2gdoc's own reading of markdown (`units`, `reading`, `held`), so the tool partly judges itself.
 
 "No line outside the edited block changed" is `outside`: units are paired by their reading, and each pair that reads
-the same keeps its lines byte for byte, as do the lines between two such pairs. On the md edit side the lines are
-Google's export, without what the export writes by its own rules (`GOOGLE_RENDERING`), and the gdoc after the sync
-is the model's: what the model cannot hold or the export does not show (a colour, a font, a comment, a request that
-deletes text and puts the same text back) is not seen; the characters the write's requests deleted and inserted are
-kept as facts.
+the same keeps its lines byte for byte, as do the lines between two such pairs. On the gdoc edit side two lines are
+the edit's, since PT-066 plan step 4.2: a numbered item's number changed to the one Google's export after the edit
+gives it where it differs from the one the export before gave it, as Google numbers a list again (`_numbered_as`),
+and the closing fence of a code block the md left open, which a block added right after it needs (`_fence_closed`).
+On the md edit side the lines are Google's export, without what the export writes by its own rules
+(`GOOGLE_RENDERING`), and the gdoc after the sync is the model's: what the model cannot hold or the export does not
+show (a colour, a font, a comment, a request that deletes text and puts the same text back) is not seen; the
+characters the write's requests deleted and inserted are kept as facts.
 
 Everything else on the page is read from the facts. On top, the rows Chad answers: `GROUPS`, each a rule on a missed
 edit's facts, with a fixed row id; every miss falls in exactly one, or the script stops. An answer in the Answer
@@ -134,11 +137,53 @@ def rendered(line: str) -> str:
     return line
 
 
-def outside(before: str, after: str, export: bool = False) -> bool:
+_ITEM_NUMBER = re.compile(r"^([ \t>]*)(\d{1,9})(?=[.)])")
+
+
+def _numbered_as(u, was: list[str], now: list[str], number: int | None, before: int | None) -> bool:
+    """Whether a numbered item changed only its number, from `before`, the one Google's export of the gdoc before the
+    edit gave it, to `number`, the one its export after the edit gives it, the two differing: Google numbered the list
+    again as an item was added, deleted or taken out, so the list is the edited block, and its numbers the gdoc's
+    (G14). The reader reads none but a list's first number."""
+    if u["kind"][:2] != ("item", "ordered") or None in (number, before) or number == before or \
+            len(was) != len(now) or was[1:] != now[1:]:
+        return False
+    a, b = _ITEM_NUMBER.match(was[0]), _ITEM_NUMBER.match(now[0])
+    return bool(a and b) and int(a.group(2)) == before and int(b.group(2)) == number and \
+        _ITEM_NUMBER.sub(r"\g<1>0", was[0]) == _ITEM_NUMBER.sub(r"\g<1>0", now[0])
+
+
+def _fence_closed(ub_i, ua_j, was: list[str], now: list[str], added_after: bool) -> bool:
+    """Whether a fenced code block left open only gained its closing fence, which a block the edit put right after it
+    needs (CB-027): a line added, none changed, and the unit after it in the md one the edit added."""
+    return added_after and ub_i["kind"][0] == "code" and bool(ub_i.get("fenced")) and \
+        not md2gdoc.code_parts(ub_i)[2] and bool(md2gdoc.code_parts(ua_j)[2]) and now[:-1] == was
+
+
+def _numbers(after: list, text: str | None) -> dict:
+    """For each unit of `after`, an md, the number Google's export `text` gives the unit it reads as, paired by
+    their readings in order; empty where there is no export."""
+    if text is None:
+        return {}
+    us = md2gdoc.units(text)[0]
+    ra, re_ = [md2gdoc.reading(u) for u in after], [md2gdoc.reading(u) for u in us]
+    out = {}
+    for tag, i1, i2, j1, _ in md2gdoc.matcher(ra, re_).get_opcodes():
+        for k in range(i2 - i1) if tag == "equal" else ():
+            m = _ITEM_NUMBER.match(us[j1 + k]["src"][0]) if us[j1 + k]["kind"][:2] == ("item", "ordered") else None
+            if m:
+                out[i1 + k] = int(m.group(2))
+    return out
+
+
+def outside(before: str, after: str, export: bool = False, numbers: tuple[str, str] | None = None) -> bool:
     """Whether a line changed outside the edited block. Units are paired by their reading; each pair that reads the
     same, and each run of lines between two such pairs (blank lines, and the start and end of the text), must keep
     its lines byte for byte, line ends included. With `export`, the texts are Google's exports of a gdoc and what
-    the export writes by its own rules is left out (`GOOGLE_RENDERING`)."""
+    the export writes by its own rules is left out (`GOOGLE_RENDERING`). With `numbers`, Google's exports of the gdoc
+    before and after a gdoc edit, a numbered item of the md that changed only its number, the export's before to the
+    export's after, is the edited list's (`_numbered_as`); and a fence left open that only gained its closing line,
+    a unit the edit added right after it, is no line changed (`_fence_closed`)."""
     ub, ua = md2gdoc.units(before)[0], md2gdoc.units(after)[0]
     lb, la = _lines(before), _lines(after)
     if export:
@@ -146,10 +191,14 @@ def outside(before: str, after: str, export: bool = False) -> bool:
     rb, ra = [md2gdoc.reading(u) for u in ub], [md2gdoc.reading(u) for u in ua]
     pairs = [(i1 + k, j1 + k) for tag, i1, i2, j1, _ in md2gdoc.matcher(rb, ra).get_opcodes() if tag == "equal"
              for k in range(i2 - i1)]
+    was_numbered, numbered = (_numbers(ub, numbers[0]), _numbers(ua, numbers[1])) if numbers else ({}, {})
+    kept = {j for _, j in pairs}
     span = lambda u: u.get("map") or [0, 0]  # noqa: E731
     for i, j in pairs:
         (b0, b1), (a0, a1) = span(ub[i]), span(ua[j])
-        if lb[b0:b1] != la[a0:a1]:
+        if lb[b0:b1] != la[a0:a1] and not (numbers is not None and (
+                _numbered_as(ua[j], lb[b0:b1], la[a0:a1], numbered.get(j), was_numbered.get(i)) or
+                _fence_closed(ub[i], ua[j], lb[b0:b1], la[a0:a1], j + 1 < len(ua) and j + 1 not in kept))):
             return True
     ends = [(-1, -1)] + pairs + [(len(ub), len(ua))]
     for (i, j), (i2, j2) in zip(ends, ends[1:]):
@@ -346,7 +395,7 @@ def gdoc_edit(export: str, after: str, md0: str, md1: str, code: int, quiet: boo
     f["md_reads_as_gdoc"], f["reads_wrong"] = msg is None, msg
     f["md_same_change"] = same_change(export, after, md0, md1)
     f["md_lines_changed"], f["export_lines_changed"] = lines_changed(md0, md1), lines_changed(export, after)
-    f["md_outside_changed"] = outside(md0, md1)
+    f["md_outside_changed"] = outside(md0, md1, numbers=(export, after))
     f["verdict"] = judge_gdoc(f)
     return f
 
@@ -657,10 +706,13 @@ GROUPS = (  # (row id, side, what causes it or the edit and where, the rule)
                    "normal text",
      lambda r: r["verdict"] == "conflict" and r["family"] == "HD" and r["edit"] != "D41"),
     # G9: every other conflict
-    ("G9", "gdoc", "a conflict because md2gdoc could not place the gdoc's change in the md: a whole code block "
-                   "deleted; text typed at the edge of an empty code block; a paragraph added after a code block left "
-                   "open; a word changed in a link; a table column inserted; a line added in a table cell; a "
-                   "footnote line deleted or joined; any edit in two code blocks of unusual form (CB-397, CB-505)",
+    # (until PT-066 plan step 4.2 also a whole code block deleted, text typed at the edge of an empty code block, a
+    # paragraph added after a code block left open, a word changed in a link, a table column inserted, a footnote
+    # line joined, an edit in a code block left open in an item, CB-397; and row G8, a heading joined or made text)
+    ("G9", "gdoc", "a conflict because md2gdoc could not place the gdoc's change in the md: any edit in lines the md "
+                   "writes with `&nbsp;`, which Google's export writes as spaces (CB-505); a line added in a table "
+                   "cell beside `\\|` in a code span, which the export writes bare (TB-004); a line deleted that holds "
+                   "a footnote the md names, `[^named]` (FN-002)",
      lambda r: r["verdict"] == "conflict" and r["family"] not in ("HT", "FM", "HD") and r["edit"] != "D41"),
     # G10: md unexpected, where the md before held a CR and its line ends were not all CRLF
     ("G10", "gdoc", "any gdoc edit, where the md has mixed or old-Mac line ends",
