@@ -166,6 +166,12 @@ def holds(text: str, front_matter: bool = True) -> list:
                                                         for h in md2gdoc.held(us)]))
 
 
+def _notes_last(hs: list) -> list:
+    """`holds`' units with each footnote definition moved after the rest, in its order."""
+    note = [re.match(r"\[\^[^\]\s]+\]:", "".join(t[0] for t in r[1])) is not None and r[0][0] == "para" for r, _ in hs]
+    return [u for u, n in zip(hs, note) if not n] + [u for u, n in zip(hs, note) if n]
+
+
 def left(doc_before: str, file_before: str, file_after: str, doc_after: str) -> str | None:
     """What is wrong with the Doc after a write, compared unit for unit at the level of `held` with what the write
     should leave (the fourth repair, item 5), or None: the file's readings; and beyond them, a unit the file did not
@@ -180,8 +186,9 @@ def left(doc_before: str, file_before: str, file_after: str, doc_after: str) -> 
     before the write, one for one where they can be; a unit the file did not change, or a run of the Doc's units that
     stood for the file's unchanged ones, is the Doc's own, reading and all; one the file changed reads as the file's
     after, in the kind the Doc gave it where the file kept its kind; a run of the Doc's that stood for units the file
-    changed is the file's units after."""
-    got, after, before, doc = holds(doc_after), holds(file_after), holds(file_before), holds(doc_before)
+    changed is the file's units after. A footnote's definition stands last on each side, where Google's export
+    writes it whatever the file's order (FN-001)."""
+    got, after, before, doc = (_notes_last(holds(t)) for t in (doc_after, file_after, file_before, doc_before))
     rd, rb, ra = [r for r, _ in doc], [r for r, _ in before], [r for r, _ in after]
     one: dict = {}  # a unit of the file's before the write: the Doc's unit it stood as, one for one
     runs: dict = {}  # the first of the file's units a run of the Doc's stood for: (the end, the Doc's run)
@@ -805,16 +812,19 @@ class Fuzz(unittest.TestCase):
     # space a style spans, W11; new paragraphs after a block or first in the Doc, W2; new numbered items, W4; the
     # model's text style rules, M3), moved 4 generated and 49 recorded syncs to requests (ALL: 78 and 550, 2 of
     # them to the literal form): before it 46 and 92 (ALL: 321 and 896)
-    WAYS = {"generated literal": 1, "generated nothing written": 1, "generated requests": 50,
-            "generated whole replace": 67, "recorded literal": 3, "recorded requests": 140,
+    WAYS = {"generated literal": 1, "generated nothing written": 1, "generated requests": 51,
+            "generated whole replace": 66, "recorded literal": 3, "recorded requests": 140,
             "recorded whole replace": 163}
     # The eleventh repair moved trials 4312, 5338 and 6490 from a false exit 3 to requests; one recorded trial had
     # moved from requests to the whole replace in a pass after these totals were last run, the exit 3 hiding it.
     # The final breaker review's repair moved 1 recorded sync (ALL: 19) from requests to the whole replace: the
-    # Doc's first unit deleted, the empty paragraph after it taken too, beside a block (`FinalBreakerRepair`)
-    WAYS_ALL = {"generated literal": 3, "generated nothing written": 25, "generated requests": 399,
-                "generated whole replace": 891, "recorded literal": 31, "recorded requests": 1427,
-                "recorded whole replace": 1534}
+    # Doc's first unit deleted, the empty paragraph after it taken too, beside a block (`FinalBreakerRepair`).
+    # PT-066 step 4's M5 moved 1 generated sync (ALL: 12 generated, 12 recorded) from the whole replace to requests:
+    # each on a file with a heading right after a code block, which Google's import and `Doc.parse` put in the
+    # closing mark's paragraph, now a unit of the Doc's own (`PairedUnits`)
+    WAYS_ALL = {"generated literal": 3, "generated nothing written": 25, "generated requests": 411,
+                "generated whole replace": 879, "recorded literal": 31, "recorded requests": 1439,
+                "recorded whole replace": 1522}
 
     def test_the_fuzz(self):
         table, faults = fuzz(md2gdoc, self.N, 66)
@@ -3217,12 +3227,131 @@ def record_outcome(module, row, folder: Folder) -> str:
     return how
 
 
+class PairedUnits(unittest.TestCase):
+    """PT-066 step 4's M5: the Doc's paragraphs read as its export's units (`doc_units`, `place_units`) on Google's
+    recorded import, where they did not: a heading in a code block's closing mark's paragraph (CB-351), a paragraph
+    of a space alone (PA-569), the footnotes' texts (FN-001, FN-002) and U+FFFC typed as text (TX-566). And what
+    `plan_b` writes there: never a delete of the mark or a footnote's text."""
+
+    @staticmethod
+    def made(cid: str) -> tuple[str, dict, str]:
+        import test_roundtrip as T
+        imp = T.RECORDS[cid]["raw"]["observed"]["import"]
+        return D.text_of(T.RECORDS[cid]["input"]), D.get_of(imp["documents.get"]), D.text_of(imp["export"])
+
+    def synced(self, cid: str, old: str, new: str, file_text: str | None = None) -> tuple[str, str, str]:
+        """The way a user's sync writes `old` replaced by `new` in the case's file (or `file_text`), on the model of
+        Google's import of the case's file, as `user_outcome` runs it: the way, what it printed, the export after."""
+        f, get, export = self.made(cid)
+        text = f if file_text is None else file_text
+        drive = CreatedDrive(D.Doc.of(get, export))
+        folder = Folder()
+        self.addCleanup(folder.close)
+        folder.md.write_text(text, encoding="utf-8")
+        self.assertEqual(folder.run(drive, "init", "--no-footer")[0], 0)
+        code, out, err = folder.run(drive, "sync")
+        self.assertIn("in sync", out)
+        folder.md.write_text(text.replace(old, new), encoding="utf-8")
+        calls = len(drive.calls)
+        code, out, err = folder.run(drive, "sync")
+        return way(drive, calls, code), out + err, drive.doc.export()
+
+    def test_paired(self):
+        for cid in ("CB-351", "CB-358", "HD-551", "TX-580", "PA-569", "FN-001", "FN-002", "TX-566"):
+            with self.subTest(cid):
+                f, get, export = self.made(cid)
+                E, Du = md2gdoc.place_units(get, export)
+                self.assertEqual(len(E), len(Du))
+
+    def test_the_heading_after_the_mark(self):
+        """A code line, a new paragraph after the heading and words at the heading's end go by requests, the last as
+        the live run's M2 CB-351 measured it, both runs (`_skeleton`'s `closing shared`, SHAPES); its level, words
+        put first and its delete are the whole replace: no recorded shape covers the first, the second would take
+        the mark's style, and the delete would join the mark to the paragraph after it."""
+        f, get, export = self.made("CB-351")
+        heading = md2gdoc.doc_units(get)[2]
+        self.assertEqual((heading["kind"], heading["paras"][0]["start"]), ("heading", 56))  # the mark at 55
+        for old, new, want, says in (
+                ("beta = 2", "beta = 22", "requests", "beta = 22\n"),
+                ("## A heading\n", "## A heading\n\nNew para.\n", "requests", "## **A heading**\n\nNew para."),
+                ("A heading", "A heading more", "requests", "## **A heading more**"),
+                ("## A heading", "### A heading", "whole replace", "on a closing shared HEADING_2 paragraph"),
+                ("A heading", "The heading", "whole replace", "words put first in a heading that shares"),
+                ("## A heading\n\n", "", "whole replace", "a heading that shares a code block's closing mark deleted")):
+            with self.subTest(new):
+                how, printed, got = self.synced("CB-351", old, new)
+                self.assertEqual(how, want, printed)
+                self.assertIn(says, got if want == "requests" else printed)
+                if want == "requests":
+                    self.assertIn("\n```\n\n## **A heading", got)
+
+    def test_a_new_paragraph_before_a_heading_after_the_mark(self):
+        """`_new_before` never writes before a unit that starts past a closing mark: the mark stands first."""
+        f, get, export = self.made("CB-351")
+        nxt = {"kind": "para", "paras": [{**md2gdoc.doc_units(get)[2]["paras"][0], "named": "NORMAL_TEXT"}]}
+        with self.assertRaisesRegex(md2gdoc.Whole, "before a unit that is no plain paragraph"):
+            md2gdoc._new_before(None, 1, nxt, [], [])
+
+    def test_a_new_paragraph_after_a_paragraph_of_spaces(self):
+        """PA-569: the file's `&nbsp;` is no unit of the export, yet the Doc holds its paragraph of a space; a new
+        paragraph after it, written after the unit before, would stand before that paragraph."""
+        how, printed, got = self.synced("PA-569", "&nbsp;\n\n", "&nbsp;\n\nNew one.\n\n")
+        self.assertEqual(how, "whole replace", printed)
+        self.assertIn("pairs with none of the Doc's", printed)
+
+    def test_a_new_paragraph_after_a_unit_the_doc_holds_otherwise(self):
+        """The file's unit before the new paragraph pairs with none of the Doc's, and the Doc holds a unit there that
+        stands for none of the file's: written after the unit before, the paragraph would stand before that unit, a
+        silent misordering where the next sync says in sync (the QA gate's judge, at HEAD too). So too where the
+        file's unpaired unit holds words the Doc merged into the unit after it (HT-006's summary, HT-013's CDATA)."""
+        for cid, old, new in (
+                ("TX-586", "## Beta heading {#beta-id}\n\n", "## Beta heading {#beta-id}\n\nZq new para.\n\n"),
+                ("TL-005", "- [ ]\n- [x]\n", "- [ ]\n- [x]\n\nZq new para.\n"),
+                ("CB-311", "Para after the block.\n", "Para after the block.\n\nZq new para.\n"),
+                ("HT-006", "</summary>\n\n", "</summary>\n\nZq new para.\n\n"),
+                ("HT-013", "<!DOCTYPE html>\n", "<!DOCTYPE html>\n\nZq new para.\n")):
+            with self.subTest(cid):
+                f = self.made(cid)[0]
+                self.assertIn(old, f)
+                how, printed, got = self.synced(cid, old, new)
+                self.assertEqual(how, "whole replace", printed)
+                self.assertIn("pairs with none of the Doc's", printed)
+        how, printed, got = self.synced("HT-003", "-->\n\nPara after", "-->\n\nZq new para.\n\nPara after")
+        self.assertEqual((how, got), ("requests", "Para before the block.\n\nZq new para.\n\nPara after the block."),
+                         printed)  # an HTML comment the Doc holds nothing of: the paragraph's place is the same
+
+    def test_a_footnote_is_not_written(self):
+        how, printed, got = self.synced("FN-001", "Para before", "Para EDITED")
+        self.assertEqual(how, "requests", printed)
+        self.assertTrue(got.startswith("Para EDITED the block.") and got.endswith("[^1]: The beta footnote text."), got)
+        for old, new, says in (("The beta footnote", "The gamma footnote", "a footnote"),
+                               ("A line with an alpha note[^1] in it.\n", "", "a footnote's mark deleted")):
+            with self.subTest(says):
+                how, printed, got = self.synced("FN-001", old, new)
+                self.assertEqual(how, "whole replace", printed)
+                self.assertIn(says, printed)
+
+    def test_a_paragraph_after_the_last_unit_before_the_definitions(self):
+        """The file as a pull leaves it, the definition last: a paragraph added after the body's last one goes by
+        requests, though the Doc's unit after it is the footnote's text."""
+        f, get, export = self.made("FN-001")
+        text = f.replace("[^1]: The beta footnote text.\n\n", "") + "\n[^1]: The beta footnote text.\n"
+        how, printed, got = self.synced("FN-001", "Para after the block.\n", "Para after the block.\n\nNew para.\n",
+                                        text)
+        self.assertEqual(how, "requests", printed)
+        self.assertTrue(got.endswith("Para after the block.\n\nNew para.\n\n[^1]: The beta footnote text."), got)
+
+
 class Record(unittest.TestCase):
     """Every recorded file edit of the tool layer, synced on the model of the Doc Google's import made of the
     case's file (rules 2 as the take-over leaves it), against 0.1.0's recorded outcome. Held by (0.1.0's way, the
     writer's way) and with MD2GDOC_ROUNDTRIP_ALL over every edit, else a fixed sample of 300.
 
-    Of the 1,958, since the final breaker review's repair (`FinalBreakerRepair`): 1,131 by requests and 14 by the
+    Of the 1,958, since PT-066 step 4's M5 (`PairedUnits`): 1,150 by requests and 14 by the literal form, 541 by the
+    whole replace; it moved 19 from the whole replace to requests, the Doc's paragraphs now read as its export's
+    units: a heading in a code block's closing mark's paragraph (CB-351, CB-358, HD-551 and TX-580 F01 and F03), a
+    paragraph of a space alone (PA-569 F01, F03), a footnote's text (FN-001 F02, F04, F08, F09, F10, F12, F30, F38,
+    F40). Since the final breaker review's repair (`FinalBreakerRepair`): 1,131 by requests and 14 by the
     literal form, 560 by the whole replace; it moved 35 from requests to the whole replace, each F12 or F38, the
     file's first paragraph deleted where a code block, a quote or a table follows it: the delete now takes the empty
     paragraph after it too, which left it first in the Doc before (its fourth item), and that range beside a block's
@@ -3268,14 +3397,14 @@ class Record(unittest.TestCase):
         ('0.1.0 exit 0 requests', 'not modelled: an image in the Doc'): 8,
         ('0.1.0 exit 0 requests', "not modelled: the model's export is not the recorded one"): 4,
         ('0.1.0 exit 0 requests', 'nothing written'): 17,
-        ('0.1.0 exit 0 requests', 'requests'): 387,
-        ('0.1.0 exit 0 requests', 'whole replace'): 120,
+        ('0.1.0 exit 0 requests', 'requests'): 389,
+        ('0.1.0 exit 0 requests', 'whole replace'): 118,
         ('0.1.0 exit 0 whole replace', 'literal'): 9,
         ('0.1.0 exit 0 whole replace', 'not modelled: an image in the Doc'): 16,
         ('0.1.0 exit 0 whole replace', "not modelled: the model's export is not the recorded one"): 46,
         ('0.1.0 exit 0 whole replace', 'nothing written'): 107,
-        ('0.1.0 exit 0 whole replace', 'requests'): 721,
-        ('0.1.0 exit 0 whole replace', 'whole replace'): 388,
+        ('0.1.0 exit 0 whole replace', 'requests'): 738,
+        ('0.1.0 exit 0 whole replace', 'whole replace'): 371,
         ('0.1.0 exit 2 nothing written', 'exit 2'): 17,
         ('0.1.0 exit 2 nothing written', 'nothing written'): 2,
         ('0.1.0 exit 2 nothing written', 'requests'): 18,
@@ -3288,13 +3417,13 @@ class Record(unittest.TestCase):
         ('0.1.0 exit 0 nothing written', 'whole replace'): 2,
         ('0.1.0 exit 0 requests', 'literal'): 1,
         ('0.1.0 exit 0 requests', 'not modelled: an image in the Doc'): 3,
-        ('0.1.0 exit 0 requests', 'requests'): 65,
-        ('0.1.0 exit 0 requests', 'whole replace'): 15,
+        ('0.1.0 exit 0 requests', 'requests'): 66,
+        ('0.1.0 exit 0 requests', 'whole replace'): 14,
         ('0.1.0 exit 0 whole replace', 'not modelled: an image in the Doc'): 1,
         ('0.1.0 exit 0 whole replace', "not modelled: the model's export is not the recorded one"): 7,
         ('0.1.0 exit 0 whole replace', 'nothing written'): 16,
-        ('0.1.0 exit 0 whole replace', 'requests'): 114,
-        ('0.1.0 exit 0 whole replace', 'whole replace'): 52,
+        ('0.1.0 exit 0 whole replace', 'requests'): 118,
+        ('0.1.0 exit 0 whole replace', 'whole replace'): 48,
         ('0.1.0 exit 2 nothing written', 'exit 2'): 3,
         ('0.1.0 exit 2 nothing written', 'nothing written'): 1,
         ('0.1.0 exit 2 nothing written', 'requests'): 2,
@@ -3403,9 +3532,10 @@ class AsUsersRunIt(unittest.TestCase):
 
     Over every edit, 2026-12-09: of the 2,937 Doc edits, 2,580 are carried with nothing written to the Doc, 79 are a
     conflict (the carry's stops: an image or a footnote made in the Doc, front matter, an HTML block, a check that
-    failed) and 73 exit 3 (the Doc emptied of words); of the 1,902 file edits with no Doc edit beside them, 1,106 go
-    by requests, 14 by the literal form, 540 by the whole replace, each announced, and 152 write nothing (before the
-    final breaker review's repair 1,141 and 505: the 35 `Record` names). No crash,
+    failed) and 73 exit 3 (the Doc emptied of words); of the 1,902 file edits with no Doc edit beside them, 1,125 go
+    by requests, 14 by the literal form, 521 by the whole replace, each announced, and 152 write nothing (before
+    PT-066 step 4's M5 1,106 and 540: the 19 `Record` names; before the final breaker review's repair 1,141 and 505:
+    the 35 `Record` names). No crash,
     no `init` other than Google's import of the file, and every sync before the edit and after it quiet. Not run:
     an image in the Doc (82), a model whose export is not the recorded one (174), and a case whose file holds a
     footer (39), which `init` cuts off and the recorded import holds."""
@@ -3414,12 +3544,12 @@ class AsUsersRunIt(unittest.TestCase):
     FOOTER = "not run: a footer in the case's file, which init cuts off and the recorded import holds"
     IMAGE = "not modelled: an image in the Doc"
     ALL = {("doc", "nothing written"): 2580, ("doc", "exit 2"): 79, ("doc", "exit 3"): 73, ("doc", IMAGE): 57,
-           ("doc", N): 124, ("doc", FOOTER): 24, ("file", "requests"): 1106, ("file", "literal"): 14,
-           ("file", "whole replace"): 540, ("file", "nothing written"): 152, ("file", IMAGE): 25, ("file", N): 50,
+           ("doc", N): 124, ("doc", FOOTER): 24, ("file", "requests"): 1125, ("file", "literal"): 14,
+           ("file", "whole replace"): 521, ("file", "nothing written"): 152, ("file", IMAGE): 25, ("file", N): 50,
            ("file", FOOTER): 15}
     SAMPLE = {("doc", "nothing written"): 176, ("doc", "exit 2"): 2, ("doc", "exit 3"): 3, ("doc", IMAGE): 3,
-              ("doc", N): 10, ("doc", FOOTER): 1, ("file", "requests"): 63, ("file", "literal"): 1,
-              ("file", "whole replace"): 26, ("file", "nothing written"): 10, ("file", IMAGE): 3, ("file", N): 1,
+              ("doc", N): 10, ("doc", FOOTER): 1, ("file", "requests"): 64, ("file", "literal"): 1,
+              ("file", "whole replace"): 25, ("file", "nothing written"): 10, ("file", IMAGE): 3, ("file", N): 1,
               ("file", FOOTER): 1}
 
     def test_the_record_as_users_run_it(self):

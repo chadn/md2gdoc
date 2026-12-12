@@ -8771,6 +8771,7 @@ SHAPES = frozenset({
     ('deleteContentRange', '', 'bullet', 'text', 'edge', 'edge', 'plain'),
     ('deleteContentRange', '', 'cell', 'part', 'edge', 'plain', 'plain'),
     ('deleteContentRange', '', 'cell', 'text', 'edge', 'edge', 'plain'),
+    ('deleteContentRange', '', 'closing shared HEADING_2', 'part', 'plain', 'edge', 'plain'),
     ('deleteContentRange', '', 'code', 'paras', 'edge', 'edge', 'mark'),
     ('deleteContentRange', '', 'code', 'paras', 'edge', 'edge', 'styled'),
     ('deleteContentRange', '', 'code', 'paras', 'edge', 'plain', 'mark'),
@@ -8781,7 +8782,6 @@ SHAPES = frozenset({
     ('deleteContentRange', '', 'code', 'paras', 'styled', 'styled', 'edge'),
     ('deleteContentRange', '', 'code', 'part', 'edge', 'styled', 'styled'),
     ('deleteContentRange', '', 'code', 'part', 'mark', 'styled', 'styled'),
-    ('deleteContentRange', '', 'code', 'part', 'plain', 'edge', 'plain'),
     ('deleteContentRange', '', 'code', 'part', 'styled', 'edge', 'styled'),
     ('deleteContentRange', '', 'code', 'part', 'styled', 'styled', 'styled'),
     ('deleteContentRange', '', 'code', 'text', 'edge', 'edge', 'styled'),
@@ -8956,7 +8956,7 @@ SHAPES = frozenset({
     ('insertText', 'w', 'cell', 'inside', 'plain', 'plain', ''),
     ('insertText', 'w', 'cell', 'start', 'edge', 'edge', ''),
     ('insertText', 'w', 'cell', 'start', 'edge', 'plain', ''),
-    ('insertText', 'w', 'code', 'end', 'plain', 'edge', ''),
+    ('insertText', 'w', 'closing shared HEADING_2', 'end', 'plain', 'edge', ''),
     ('insertText', 'w', 'code', 'end', 'styled', 'edge', ''),
     ('insertText', 'w', 'code', 'inside', 'styled', 'styled', ''),
     ('insertText', 'w', 'code', 'start', 'edge', 'edge', ''),
@@ -9226,8 +9226,8 @@ def _beside(doc: dict, start: int, end: int, past_empty: bool = False) -> tuple[
 def doc_units(doc: dict) -> list[dict]:
     """The Doc's units as its `documents.get` holds them, in the order its export writes them: a code block, the
     paragraphs between two marks U+E907; a table row, its cells; a paragraph or more side by side with no empty one
-    between them, one unit, as the export joins them by a hard break; a list item; a heading; a rule. An empty
-    paragraph is none."""
+    between them, one unit, as the export joins them by a hard break; a list item; a heading, also one that shares a
+    code block's closing mark's paragraph, from the index after the mark; a rule. An empty paragraph is none."""
     paras: list[dict] = []
     _doc_paras(doc.get("body", {}).get("content", []), doc.get("lists", {}), paras)
     out, k = [], 0
@@ -9246,10 +9246,18 @@ def doc_units(doc: dict) -> list[dict]:
                     j += 1
                 j += 1
             out.append({"kind": "code", "paras": paras[k:j]})
+            closing = paras[j - 1] if k < j - 1 < len(paras) else None
+            if closing is not None and len(closing["chars"]) > 1:  # Google's import puts a heading right after a
+                # code block in the closing mark's paragraph (CB-351, CB-358, HD-551, TX-580): its words are a unit
+                # of their own, one index past the mark, the mark left to the code block (`mark`)
+                rest = {**closing, "start": closing["start"] + 1, "chars": closing["chars"][1:], "mark": True}
+                named = closing["named"]
+                out.append({"kind": "heading" if named.startswith("HEADING_") or named == "TITLE" else "para",
+                            "paras": [rest]})
             k = j
             continue
-        if not text and p["named"] == "NORMAL_TEXT" and not p["list"]:
-            k += 1
+        if not text.strip(" ") and p["named"] == "NORMAL_TEXT" and not p["list"] and not p["objects"]:
+            k += 1  # a paragraph of spaces alone too: the export's line of them is a blank line (PA-569)
             continue
         if "horizontalRule" in p["objects"]:
             out.append({"kind": "rule", "paras": [p]})
@@ -9267,7 +9275,29 @@ def doc_units(doc: dict) -> list[dict]:
             k = j
             continue
         k += 1
+    seen = []  # the footnotes' texts, which the export writes last, as definitions, in the order of their marks
+    for el in _body_elements(doc.get("body", {}).get("content", [])):
+        for e in el.get("paragraph", {}).get("elements", []):
+            fid = (e.get("footnoteReference") or {}).get("footnoteId")
+            if fid and fid not in seen:
+                seen.append(fid)
+    for fid in seen:
+        notes: list[dict] = []
+        _doc_paras([{**el, "startIndex": el.get("startIndex", 0)} for el in
+                    (doc.get("footnotes", {}).get(fid) or {}).get("content", [])], doc.get("lists", {}), notes)
+        out += [{"kind": "para", "paras": [{**q, "footnote": fid}]} for q in notes]
     return out
+
+
+def _body_elements(content: list):
+    """The body's structural elements in order, those of a table's cells in their place."""
+    for el in content:
+        if "table" in el:
+            for row in el["table"].get("tableRows", []):
+                for tc in row.get("tableCells", []):
+                    yield from _body_elements(tc.get("content", []))
+        else:
+            yield el
 
 
 def _squash(text: str) -> str:
@@ -9281,13 +9311,14 @@ def _doc_text(du: dict) -> str:
         return "\n".join(x for x in lines if not x.startswith(CODE_MARK))
     if du["kind"] == "row":
         return "".join(_squash(_plain(p["chars"])) + "|" for p in du["paras"])
-    return " ".join(_plain(p["chars"]) for p in du["paras"]).replace("\ufffc", "")  # a rule, a footnote's mark
+    return " ".join(_plain(p["chars"]).replace("\ufffc", "") if p["objects"] else _plain(p["chars"])
+                    for p in du["paras"])  # a rule, a footnote's mark; U+FFFC typed as text stays (TX-566)
 
 
 def _export_text(u: dict) -> str:
     if u["kind"][0] == "code":
         return "\n".join(t[0] for t in u["tokens"])
-    return re.sub(r"\[\^\w+\]", "", "".join(t[0] for t in u["tokens"]))
+    return re.sub(r"\[\^\w+\]", "", re.sub(r"^\[\^\w+\]:[ \t]*", "", "".join(t[0] for t in u["tokens"])))
 
 
 def place_units(doc: dict, export: str) -> tuple[list, list]:
@@ -9340,6 +9371,9 @@ def _skeleton(doc: dict) -> list[dict]:
         kind = "cell" if p["cell"] is not None else "code" if code or opens else \
             "heading" if p["named"] != "NORMAL_TEXT" else p["list"] or ("quote" if p["quote"] else
                                                                        "para" if p["chars"] else "empty")
+        if code and text.startswith(CODE_MARK) and len(text) > 1:  # a heading in the closing mark's paragraph
+            kind = f"closing shared {p['named']}"  # (CB-351): a context of its own, by its named style, proven
+            # only where the live run's M2 wrote (a HEADING_2)
         if text.startswith(CODE_MARK) and (code or CODE_MARK not in text[1:]):
             code = not code
         cls = ["mark" if c[0] in (CODE_MARK, "￼") else "link" if c[2] else "styled" if c[1] else "plain"
@@ -9815,6 +9849,7 @@ def _change(plan: _Plan, k: int, e: dict, du: dict, a: dict, cfg: dict, b: dict 
     unit must then hold: what it held beyond its words (`held`), but the file's where its kind changed, and the white
     space written."""
     ek, ak = e["kind"], a["kind"]
+    _not_a_footnote(du, "changed")
     runs = _merged_runs(e, b, a)
     tokens = _with_runs(a, runs)
     extras = plan.held[k][0] if reading(e)[0][0] == reading(a)[0][0] or held_a is None else held_a[0]
@@ -9851,6 +9886,9 @@ def _change(plan: _Plan, k: int, e: dict, du: dict, a: dict, cfg: dict, b: dict 
     if p["objects"]:
         raise Whole("footnote" if "footnoteReference" in p["objects"] else "image", "in a changed unit")
     words = _doc_edges(p, _chars_of(tokens, heading), heading)
+    if p.get("mark") and words and (not p["chars"] or words[0][0] != p["chars"][0][0]):
+        raise Whole("unproven", "words put first in a heading that shares a code block's closing mark, after the "
+                                "mark, whose style no recorded case shows them taking")
     reqs: list[dict] = []
     if ek[0] == "item" and ak[0] == "item":
         if ek[1] != ak[1] and not ({ek[1], ak[1]} <= {"bullet"}):
@@ -10042,8 +10080,8 @@ def _code(plan: _Plan, du: dict, lines: list[str]) -> None:
     paras = du["paras"]
     closing = paras[-1] if len(paras) > 1 and _plain(paras[-1]["chars"]).startswith(CODE_MARK) else None
     body = paras[:-1] if closing is not None else paras
-    if closing is None or len(paras[-1]["chars"]) > 1 and closing is not None:
-        raise Whole("W2", "a code block whose closing mark shares its paragraph")
+    if closing is None:  # a heading in the closing mark's paragraph (CB-351) is no matter: no request below
+        raise Whole("W2", "a code block whose closing mark shares its paragraph")  # reaches that paragraph
     old = [_plain(p["chars"]) for p in body]
     old[0] = old[0][1:]
     if any("\x0b" in x for x in old) or any("\n" in x for x in lines):
@@ -10090,6 +10128,7 @@ def _new_units(plan: _Plan, k: int, e: dict | None, du: dict | None, new: list[d
     (`_new_before`)."""
     held_new = held_new or [((), (), (), ())] * len(new)
     plan.added[k] = [reading(a) for a in new]
+    _not_a_footnote(du, "beside new units")
     if (du is None or du["kind"] not in ("para", "item") or du["paras"][-1]["quote"] or du["paras"][-1]["objects"]) \
             and nxt is not None and all(a["kind"][0] == "para" and not a["kind"][3] for a in new):
         return _new_before(plan, k, nxt, new, held_new)
@@ -10227,8 +10266,9 @@ def _new_before(plan: _Plan, k: int, nxt: dict, new: list[dict], held_new: list)
     of that paragraph's first character but its link (M3), so a style there they must not take is the whole replace
     (W11); a next unit of another kind, or one the file changes or deletes, is the whole replace (W2)."""
     p = nxt["paras"][0]
+    _not_a_footnote(nxt, "beside new units")
     if nxt["kind"] != "para" or p["quote"] or p["objects"] or p["list"] or p["named"] != "NORMAL_TEXT" or \
-            not p["chars"] or p["chars"][0][0] == CODE_MARK:
+            not p["chars"] or p["chars"][0][0] == CODE_MARK or p.get("mark"):  # `mark`: the mark stands before it
         raise Whole("W2", "a new paragraph after a block, before a unit that is no plain paragraph")
     plan.before_next.add(k + 1)
     expected, text, fix = [], [], []
@@ -10252,10 +10292,20 @@ def _new_before(plan: _Plan, k: int, nxt: dict, new: list[dict], held_new: list)
     plan.add(at, reqs)
 
 
+def _not_a_footnote(du: dict | None, how: str) -> None:
+    """A footnote's text, a unit of the Doc's outside its body (`doc_units`), is written by no request, nor is a
+    unit that holds a footnote's mark deleted: its text would go with it."""
+    if du is not None and du["paras"][0].get("footnote"):
+        raise Whole("footnote", f"a footnote's text {how}")
+    if du is not None and how == "deleted" and any("footnoteReference" in q["objects"] for q in du["paras"]):
+        raise Whole("footnote", "a unit that holds a footnote's mark deleted")
+
+
 def _delete(plan: _Plan, k: int, du: dict, body_end: int) -> None:
     """A unit the file deleted (R6, the delete row): its paragraphs with their breaks; a code block with both its
     marks."""
     plan.edits[k] = None
+    _not_a_footnote(du, "deleted")
     if du["kind"] == "row":
         raise Whole("W5", "a table row deleted")
     first, end = du["paras"][0], du["paras"][-1]
@@ -10263,6 +10313,8 @@ def _delete(plan: _Plan, k: int, du: dict, body_end: int) -> None:
         raise Whole("W2", "the Doc's last paragraph deleted, a range to the body's end")
     if du["kind"] == "code" and len(end["chars"]) > 1:
         raise Whole("W2", "a code block whose closing mark shares its paragraph")
+    if first.get("mark"):  # no measured delete; one to the heading's end would join the mark to the next paragraph
+        raise Whole("W2", "a heading that shares a code block's closing mark deleted (CB-351)")
     before, after = _beside(plan.doc, first["start"], end["end"])
     if du["kind"] == "code" and after == "own":
         raise Whole("W2", "a code block deleted with a code block or a heading right after it (CB-024 raw D23)")
@@ -10485,6 +10537,16 @@ def plan_b(doc: dict, export: str, before: str, after: str, cfg: dict) -> _Plan 
             _delete(plan, of[b], D[of[b]], body_end)
         if j2 > j1:
             anchor = next((of[b] for b in range(i1 - 1, -1, -1) if b in of), None) if i1 else None
+            after_anchor = 0 if anchor is None else anchor + 1
+            since = next((b for b in range(i1 - 1, -1, -1) if b in of), -1)  # the file's unit the anchor stands for
+            if i1 and i1 - 1 not in of and (after_anchor < len(E) and after_anchor not in pairs or
+                                             _spaces_after(doc, D, anchor) or
+                                             any(t[0].strip() for b in range(since + 1, i1) for t in B[b]["tokens"])):
+                # the file's unit before them is none of the Doc's units, and the Doc holds a unit there that stands
+                # for none of the file's (TX-586's heading, TL-005's list, CB-311's code block), a paragraph of
+                # spaces (PA-569), or the file's unpaired words merged into the unit after them (HT-006's summary,
+                # HT-013's CDATA): written after the unit before, they would stand before it
+                raise Whole("W2", "new units after a unit of the file's that pairs with none of the Doc's")
             if anchor is not None and anchor in plan.edits and plan.edits[anchor] is None:
                 raise Whole("W2", "a unit added beside one deleted")
             following = E[anchor + 1] if anchor is not None and anchor + 1 < len(E) else None
@@ -10526,6 +10588,19 @@ def plan_b(doc: dict, export: str, before: str, after: str, cfg: dict) -> _Plan 
                 raise Whole("W2", "an item deleted from a list with a blank line before it, which the next item "
                                   "would take")
     return plan
+
+
+def _spaces_after(doc: dict, D: list, k: int | None) -> bool:
+    """Whether a body paragraph of spaces, which `doc_units` reads as no unit, stands between the Doc's unit k (the
+    body's start where None) and its next unit."""
+    if k is not None and D[k]["paras"][0].get("footnote"):
+        return False  # a footnote's text: its indexes are the footnote's own, and the body's units all stand before it
+    start = D[k]["paras"][-1]["end"] if k is not None else 0
+    end = next((u["paras"][0]["start"] for u in D[(k if k is not None else -1) + 1:] if not u["paras"][0].get(
+        "footnote")), float("inf"))
+    paras: list[dict] = []
+    _doc_paras(doc.get("body", {}).get("content", []), doc.get("lists", {}), paras)
+    return any(p["cell"] is None and start <= p["start"] < end and _plain(p["chars"]) for p in paras)
 
 
 def _loose_lost(x: tuple, y: tuple, i: int, j: int, rb: list, ra: list) -> bool:

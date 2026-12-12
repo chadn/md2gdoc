@@ -625,6 +625,9 @@ GROUPS = (  # (row id, side, what causes it or the edit and where, the rule)
     # M6: the sync printed that the literal form is not built
     ("M6", "md", "a new or moved code block, rule or quote: not built",
      lambda r: "the literal form is not built" in r["printed"]),
+    # M7: the sync printed that no request writes a footnote (M5's until the Doc's footnote texts paired, PT-066)
+    ("M7", "md", "a footnote's mark or text changed, deleted or written beside: no request writes a footnote",
+     lambda r: "no request of the writer writes one" in r["printed"] and "a footnote" in r["printed"]),
     # G1: not seen, a style applied to a word in a code block (`in_code`)
     ("G1", "gdoc", "a style applied inside a code block: bold, italic, strikethrough, link, font, colour",
      lambda r: r["verdict"] == "not seen" and r["edit"] in STYLES_DOC and in_code(r)),
@@ -834,7 +837,8 @@ def page(rows: list[dict], old: str = "") -> str:
             "| --- | --- | --- | --- | --- | --- |"] + table + [""]
     out += _para("Each row below is one kind of miss. Answer it in its Answer column: `fix`, `accept` or `low`. "
                  "Answers are Chad's, given in session 2026-12-11 (log records PLR-20261211-05 and -07 in "
-                 "[chadkit/log.md](../chadkit/log.md)); an empty cell is not answered yet. Rows are in the order the "
+                 "[chadkit/log.md](../chadkit/log.md)), but M7's, the session's, carried from M5, which held its "
+                 "edits until 2026-12-12; an empty cell is not answered yet. Rows are in the order the "
                  "session guesses Chad meets them, most often first, not by count. The detail at the end lists every "
                  "kind of missed edit under its row.") + [""]
     shown = sorted({r["verdict"] for side in ("gdoc", "md") for r in misses(rows, side)},

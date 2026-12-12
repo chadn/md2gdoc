@@ -1,0 +1,117 @@
+---
+status: accepted
+date: 2026-12-12
+---
+
+# PD-006 - An edit that cannot be written in place rewrites the smallest block that holds it, not the whole gdoc
+
+Related: PG-04, PD-005, PT-062, PT-063, PT-066, PT-074, PLR-20261203-01, PLR-20261211-06, PLR-20261211-07,
+PLR-20261212-01
+
+## Context and problem
+
+Release 0.2.0's goal ([chadkit/work/PT-062.md](../work/PT-062.md), Updated Goal): a sync, push or pull never
+replaces the whole gdoc, and changes formatting only in and around an edit. PD-005 R6 writes an md edit, for a state
+file of rules 2, by requests, else the literal form, else the whole replace; `WHOLE` in [md2gdoc.py](../../md2gdoc.py)
+lists every reason for the last. Of the 1,812 recorded md edits run on the model of a gdoc with no footer, 540 end in
+a whole replace ([tests/test-misses.md](../../tests/test-misses.md), rows M1 to M6). A whole replace shows in the
+gdoc's version history as everything changed, so the history cannot show what the edit changed (PLR-20261203-01),
+and it moves every comment off its words.
+
+Chad's rule, PLR-20261211-06: "when an edit cannot be written in place, md2gdoc replaces the smallest block that holds
+it (the list, the table, the code block), never the whole gdoc". The footer is never deleted; a gdoc that lost its
+footer stops the sync (PT-074, after 0.2.0).
+
+Drive's markdown import, the only way Google turns markdown into a gdoc, takes a whole file, and the Docs API has no
+request that copies content from one document to another. So a block can only be rewritten by `batchUpdate` requests.
+
+## Considered options
+
+1. **Block rewrite by requests, then a refusal.** An edit is written in place where a proven request writes it; else its
+   block is rewritten by requests; else, for what no request can make (a new block, a tick), the literal form; else the
+   sync refuses, writing nothing.
+2. **Option 1 with the whole replace kept as a last resort.**
+3. **A refusal wherever the whole replace stands today** (`edits_only` for every user).
+4. **Import the block into a scratch gdoc and copy its structure across by requests.**
+
+## Decision
+
+Option 1.
+
+- Option 2 breaks the goal's first sentence, and a last resort that always works hides every hole; the session's
+  judgement is that M1 (206 edits, requests no recorded case proves) grew because nothing refused it.
+- Option 3 refuses 540 recorded edits, against "carries every content edit".
+- Option 4 still cannot make what requests cannot (a code block's marks, a ticked box, a rule), costs a Drive create
+  and trash and two reads per push, and copies the user's text into a second file. It is used once, as a check in the
+  live run of the plan: a rewritten block compared with Google's own import of it.
+
+**The order** for an md edit, a state file of rules 2: requests in place, then the *block rewrite*, then the literal
+form, then a refusal.
+
+**A block** is the smallest run of units that holds the edit: one list (every item of it), one table, one code block,
+or a run of paragraphs and headings between two units the edit leaves as they were; a heading the edit does not
+change is never inside a block. The footer, added or taken away
+by `footer` in the state file, is a block of its own at the gdoc's end. Where a block holds what one batch cannot
+write again (a ticked box, an image whose source is not `https`, a footnote, whose text needs a second batch, a
+suggestion), the block shrinks to the run that leaves it out, or the sync refuses.
+
+**The rewrite** is one `batchUpdate`, which Google applies whole or not at all, with `requiredRevisionId`, so a gdoc
+changed since the read refuses it:
+
+1. Delete the block's text from its first paragraph's start to just before its last paragraph's newline, never a
+   paragraph break at its edge. A block last in a gdoc with no footer leaves its last paragraph empty, which fixes M3
+   for the gdocs whose owner chose no footer.
+2. Insert the new text there.
+3. Set each paragraph's named style and bullets explicitly.
+4. Set each text style field explicitly, off as well as on.
+
+No other block's range reaches the footer: a range that would is a refusal. Comments anchored in the rewritten block are
+carried as `write_doc()` carries them, for that block only. PD-005's closing check (every unit read after the write)
+stays.
+
+**A refusal** is exit 3, as `_refused` makes one: it names the block and the reason, writes nothing, and leaves the
+state as it was. `misses.py` counts it as a miss, so the fix rows are driven to zero refusals, not only to zero
+whole replaces.
+
+**What stays a whole replace:**
+
+- `--replace`, which a person types.
+- `init`'s footer write, on a gdoc seconds old, "no comment, no person on it yet" (`_init_b`).
+- The take-over of a gdoc release 0.1.0 wrote (PD-005 R9), once per gdoc, announced; under `edits_only` it still
+  waits for `--replace`. Release 0.1.0 replaced the whole gdoc wherever its edit path could not write a change.
+- A state file of rules 1: release A's frozen paths, which `init` makes when the Docs API is off and which a gdoc of
+  release 0.1.0 runs until its take-over. Without the Docs API no request can be sent, so nothing else is possible.
+
+The second and third are the session's call, not Chad's; he may override. The take-over is kept against the goal's
+first sentence because a gdoc left on rules 1 has its whole replaced wherever release A's edit path cannot write a
+change, push after push; one whole replace ends that.
+
+**Each recipe is proven before it is used**, as PD-005 requires of every request: by a live run on Google (with a cap
+and a ledger of the gdocs it made and trashed, the session's terms for PLR-20261212-01), then held by the model of a
+gdoc ([tests/test_docmodel.py](../../tests/test_docmodel.py)). The session's choice, provisional until that live run
+checks it: a request's character classes are proven apart from its position, so a proven insert of letters in a code
+line proves letters in any code line. PD-005 R6 "Styles of new words" shows position decides an insert's inherited
+style; step 4 of the recipe sets every style, which is why the choice is expected to hold.
+
+**Supersedes in PD-005**, each section marked there: R6's last way, the whole replace, becomes the block rewrite and
+then a refusal; "Every whole replace" keeps only the four above; the holes table's "until then the whole replace" for
+W2, W3, W5, W6, W8 and W11 becomes "until then a refusal"; `edits_only` no longer changes how an edit is written, and
+the config file's `replace` values (`tick`, `new_block`, `footnote`, `image`) go. PD-005's "a request is sent only in a
+shape the record proves" stands, shapes proven by class apart from position, provisional until the live run.
+
+## Consequences
+
+- The plan in [chadkit/work/PT-066.md](../work/PT-066.md) "Step 4: the plan for the fix rows" builds this, offline
+  first. It decides PT-063's "No whole replace".
+- Until a block's recipe is built, an edit that today ends in a whole replace is a refusal instead; a user meets
+  more refusals during the build than before it.
+- Carried comments are written again by the user whose token runs the sync, and only open ones are carried
+  (`carry_comments`), as with the whole replace today, but only for the block.
+- A nested list, a start number and a `+` marker may have no request that writes them; until a live run proves one,
+  such an edit is a refusal, named.
+- A rewritten list next to a list with the same preset can join it (live W4, W9); the recipe must keep them apart or
+  refuse.
+- A heading the edit changes is deleted and written again, and Google gives it a new link (`headingId` cannot be
+  set by a request; the new id is expected, not measured), so a link to it breaks. This is what `edits_only` held
+  off by refusing; it now holds for the edited heading only, as against every heading with a whole replace.
+- A footer lost from a gdoc that had one is PT-074's, after 0.2.0.

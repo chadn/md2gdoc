@@ -30,12 +30,13 @@ What this rests on:
 | Edits | Run | Meet the goal | Miss the goal | of which `not seen` | Not run |
 | --- | --- | --- | --- | --- | --- |
 | gdoc edits | 2672 | 2062 | 610 | 395 | 265 |
-| md edits | 1812 | 1272 | 540 | 0 | 90 |
+| md edits | 1812 | 1291 | 521 | 0 | 90 |
 
 Each row below is one kind of miss. Answer it in its Answer column: `fix`, `accept` or `low`. Answers are Chad's, given
-in session 2026-12-11 (log records PLR-20261211-05 and -07 in [chadkit/log.md](../chadkit/log.md)); an empty cell is not
-answered yet. Rows are in the order the session guesses Chad meets them, most often first, not by count. The detail at
-the end lists every kind of missed edit under its row.
+in session 2026-12-11 (log records PLR-20261211-05 and -07 in [chadkit/log.md](../chadkit/log.md)), but M7's, the
+session's, carried from M5, which held its edits until 2026-12-12; an empty cell is not answered yet. Rows are in the
+order the session guesses Chad meets them, most often first, not by count. The detail at the end lists every kind of
+missed edit under its row.
 
 What happened:
 
@@ -51,13 +52,14 @@ What happened:
 
 | Row | What causes it | Edits | Typical edit | Example | Answer |
 | --- | --- | --- | --- | --- | --- |
-| M1 | md2gdoc will not send a request no recorded case has proven, and replaces the whole gdoc | 206 | a line added after a line; a line deleted; a word changed | TH-001-F12 | fix |
+| M1 | md2gdoc will not send a request no recorded case has proven, and replaces the whole gdoc | 210 | a line added after a line; a line deleted; a word changed | TH-001-F12 | fix |
 | M2 | a hole the design names (PD-005, holes W2, W3, W5, W8): the first block of the gdoc, a block deleted between two it kept apart, a hard line break, a table or table row added or deleted, a nested or moved list item | 140 | a line joined to whatever follows it; a line added after a line; everything in the md deleted | EF-516-F08 | fix |
 | M3 | the md edit takes away the last paragraph of the gdoc; most often everything in the md deleted | 77 | everything in the md deleted; a line joined to whatever follows it; a whole fenced code block deleted | TH-001-F41 | fix |
 | M4a | a list change md2gdoc has no measured request for: a bullet made a number, a marker changed, a blank line between two items | 19 | a bullet item made a numbered item; a bullet's marker changed from - to *; a line joined to whatever follows it | FT-001-F31 | fix |
 | M4b | a change md2gdoc has no request for: a code block's language, white space, front matter | 40 | a code block's language changed; a line joined to the next; a line added after a line | CB-027-F27 | low |
-| M5 | the gdoc's paragraphs do not pair with its export | 51 | a word changed; a line added after a line; a line deleted | HT-003-F05 | fix |
+| M5 | the gdoc's paragraphs do not pair with its export | 19 | a line added after a line; a word changed; everything in the md deleted | HT-003-F05 | fix |
 | M6 | a new or moved code block, rule or quote: not built | 7 | a new code block added at the end; a paragraph added after a paragraph | CB-024-F21 | fix |
+| M7 | a footnote's mark or text changed, deleted or written beside: no request writes a footnote | 9 | a line added after a line; a word changed; a line added after the last line | FN-001-F01 | fix |
 
 ## gdoc edits
 
@@ -87,7 +89,7 @@ Each missed edit by its kind and where it happens, with the row above it falls i
 | --- | --- | --- | --- | --- | --- |
 | M1 | m-61443e | a line added after a line inside a code block (code block cases) | `whole replace` | 42 | CB-114-F03 |
 | M1 | m-8fc7de | a line deleted in a plain paragraph (code block, code span, table, thematic break cases) | `whole replace` | 31 | TH-001-F12 |
-| M1 | m-c97487 | a paragraph of markup characters added (alert, block quote, code block, code span, emphasis, entities and escapes, front matter, footer, heading, HTML, list, link, math, paragraph, strikethrough, table, thematic break, task list, text cases) | `whole replace` | 20 | TH-001-F29 |
+| M1 | m-c97487 | a paragraph of markup characters added (any case) | `whole replace` | 21 | TH-001-F29 |
 | M1 | m-856e89 | a word changed in a link (link cases) | `whole replace` | 9 | LK-003-F01 |
 | M1 | m-fc1d01 | a line added after a line in a heading (heading cases) | `whole replace` | 8 | HD-001-F03 |
 | M1 | m-07eac0 | a line added after a line in a link (link cases) | `whole replace` | 8 | LK-003-F03 |
@@ -102,6 +104,7 @@ Each missed edit by its kind and where it happens, with the row above it falls i
 | M1 | m-445b15 | a line added after a line in italic or bold text (emphasis cases) | `whole replace` | 2 | EM-556-F03 |
 | M1 | m-f8f549 | a line added after the last line inside a code block (code block cases) | `whole replace` | 2 | CB-013-F11 |
 | M1 | m-c398c8 | a line added after a line in a backslash escape (entities and escapes cases) | `whole replace` | 1 | EN-004-F03 |
+| M1 | m-2a3515 | a line added after a line in a paragraph of mixed characters (text cases) | `whole replace` | 1 | TX-566-F03 |
 | M1 | m-753093 | a line added after a line in a task item (task list cases) | `whole replace` | 1 | TL-517-F03 |
 | M1 | m-e04ad4 | a line added after a line in an entity (entities and escapes cases) | `whole replace` | 1 | EN-001-F03 |
 | M1 | m-bc4606 | a line added after a line in math (math cases) | `whole replace` | 1 | MA-001-F03 |
@@ -110,12 +113,13 @@ Each missed edit by its kind and where it happens, with the row above it falls i
 | M1 | m-8cac13 | a line swapped with the next in a block quote (block quote cases) | `whole replace` | 1 | BQ-001-F37 |
 | M1 | m-b82d5c | a paragraph added at the end of the md (footer cases) | `whole replace` | 1 | FT-563-F09 |
 | M1 | m-81fd6d | a word changed in a backslash escape (entities and escapes cases) | `whole replace` | 1 | EN-004-F01 |
+| M1 | m-6a27df | a word changed in a paragraph of mixed characters (text cases) | `whole replace` | 1 | TX-566-F01 |
 | M1 | m-38dca3 | a word changed in a task item (task list cases) | `whole replace` | 1 | TL-517-F01 |
 | M1 | m-7df1f4 | a word changed in inline HTML (HTML cases) | `whole replace` | 1 | HT-002-F01 |
 | M1 | m-e20dac | a word changed in the line that holds the unit (code block cases) | `whole replace` | 1 | CB-019-F39 |
 | M1 | m-42573c | a line split in two inside a code block (code block cases) | `whole replace` | 7 | CB-013-F06 |
 | M1 | m-4e7735 | a line joined to the next inside a code block (code block cases) | `whole replace` | 6 | CB-012-F07 |
-| M1 | m-925c69 | a paragraph made a list item (alert, block quote, code block, code span, emphasis, entities and escapes, front matter, heading, HTML, link, math, paragraph, strikethrough, table, thematic break, text cases) | `whole replace` | 17 | TH-001-F31 |
+| M1 | m-925c69 | a paragraph made a list item (alert, block quote, code block, code span, emphasis, entities and escapes, front matter, footnote, heading, HTML, link, math, paragraph, strikethrough, table, thematic break, text cases) | `whole replace` | 18 | TH-001-F31 |
 | M1 | m-4f79ad | a ticked box unticked (task list cases) | `whole replace` | 3 | TL-001-F24 |
 | M1 | m-18c70d | a heading made one level lower (heading cases) | `whole replace` | 2 | HD-001-F32 |
 | M1 | m-fd558f | a resolved box ticked (task list cases) | `whole replace` | 1 | TL-517-F26 |
@@ -188,42 +192,30 @@ Each missed edit by its kind and where it happens, with the row above it falls i
 | M4b | m-c9540b | a line joined to the next in inline code (code span cases) | `whole replace` | 1 | CS-503-F07 |
 | M4b | m-9045f9 | a line joined to whatever follows it in a plain paragraph (code block cases) | `whole replace` | 1 | CB-030-F15 |
 | M4b | m-b0fc9e | a code block's language changed (code block cases) | `whole replace` | 27 | CB-027-F27 |
-| M5 | m-b1002d | a line added after a line inside a code block (code block cases) | `whole replace` | 4 | CB-567-F03 |
-| M5 | m-c4810b | a word changed inside a code block (code block cases) | `whole replace` | 4 | CB-567-F01 |
-| M5 | m-ec2ffc | everything in the md deleted (front matter, footnote, HTML cases) | `whole replace` | 4 | HT-003-F41 |
-| M5 | m-49b76a | a line added after a line in a footnote (footnote cases) | `whole replace` | 2 | FN-001-F03 |
-| M5 | m-530401 | a line added after a line in a paragraph (heading, paragraph cases) | `whole replace` | 2 | PA-569-F03 |
-| M5 | m-dfe7c1 | a line added after a line in a paragraph of mixed characters (text cases) | `whole replace` | 2 | TX-566-F03 |
-| M5 | m-509869 | a paragraph added at the start of the md (front matter, footnote cases) | `whole replace` | 2 | FM-001-F08 |
-| M5 | m-daf658 | a word changed in a footnote (footnote cases) | `whole replace` | 2 | FN-001-F01 |
-| M5 | m-a7735e | a word changed in a paragraph (heading, paragraph cases) | `whole replace` | 2 | PA-569-F01 |
-| M5 | m-e5650d | a word changed in a paragraph of mixed characters (text cases) | `whole replace` | 2 | TX-566-F01 |
+| M5 | m-ec2ffc | everything in the md deleted (front matter, HTML cases) | `whole replace` | 3 | HT-003-F41 |
+| M5 | m-b1002d | a line added after a line inside a code block (code block cases) | `whole replace` | 2 | CB-567-F03 |
+| M5 | m-c4810b | a word changed inside a code block (code block cases) | `whole replace` | 2 | CB-567-F01 |
 | M5 | m-9b733a | a line added after a line in HTML (HTML cases) | `whole replace` | 1 | HT-557-F03 |
 | M5 | m-95b5f3 | a line added after a line in a table cell (table cases) | `whole replace` | 1 | TB-004-F03 |
 | M5 | m-4c566c | a line added after a line in an HTML block (HTML cases) | `whole replace` | 1 | HT-006-F03 |
 | M5 | m-06af92 | a line added after a line in inline HTML (HTML cases) | `whole replace` | 1 | HT-005-F03 |
-| M5 | m-af392d | a line added after the last line in a footnote (footnote cases) | `whole replace` | 1 | FN-001-F11 |
 | M5 | m-30abe9 | a line deleted in HTML (HTML cases) | `whole replace` | 1 | HT-527-F05 |
-| M5 | m-d3c26e | a line deleted in a footnote (footnote cases) | `whole replace` | 1 | FN-001-F05 |
-| M5 | m-8d008e | a line deleted in a plain paragraph (footnote cases) | `whole replace` | 1 | FN-001-F12 |
 | M5 | m-3e2b3e | a line deleted in an HTML comment (HTML cases) | `whole replace` | 1 | HT-003-F05 |
-| M5 | m-067287 | a paragraph added after a paragraph (footnote cases) | `whole replace` | 1 | FN-001-F04 |
-| M5 | m-db0ac5 | a paragraph added at the end of the md (footnote cases) | `whole replace` | 1 | FN-001-F09 |
-| M5 | m-a85e07 | a paragraph moved to the end (footnote cases) | `whole replace` | 1 | FN-001-F38 |
-| M5 | m-87e9d5 | a paragraph of markup characters added (footnote cases) | `whole replace` | 1 | FN-001-F29 |
-| M5 | m-362e0d | a word changed and a paragraph added far apart (footnote cases) | `whole replace` | 1 | FN-001-F40 |
+| M5 | m-509869 | a paragraph added at the start of the md (front matter cases) | `whole replace` | 1 | FM-001-F08 |
 | M5 | m-c2db1d | a word changed in HTML (HTML cases) | `whole replace` | 1 | HT-557-F01 |
-| M5 | m-a513e5 | a word changed in a plain paragraph (footnote cases) | `whole replace` | 1 | FN-001-F02 |
 | M5 | m-a5821e | a word changed in a table cell (table cases) | `whole replace` | 1 | TB-004-F01 |
 | M5 | m-e88b78 | a word changed in an HTML block (HTML cases) | `whole replace` | 1 | HT-006-F01 |
 | M5 | m-e5e44a | a word changed in inline HTML (HTML cases) | `whole replace` | 1 | HT-005-F01 |
-| M5 | m-464380 | a word of the footnote's text changed (footnote cases) | `whole replace` | 1 | FN-001-F93 |
-| M5 | m-5a9387 | a line joined to whatever follows it in a plain paragraph (footnote, HTML cases) | `whole replace` | 2 | HT-003-F15 |
-| M5 | m-596778 | a paragraph made a heading (footnote cases) | `whole replace` | 1 | FN-001-F30 |
-| M5 | m-6586e6 | a paragraph made a list item (footnote cases) | `whole replace` | 1 | FN-001-F31 |
-| M5 | m-c756bf | bold applied in a plain paragraph (footnote cases) | `whole replace` | 1 | FN-001-F10 |
+| M5 | m-5a9387 | a line joined to whatever follows it in a plain paragraph (HTML cases) | `whole replace` | 1 | HT-003-F15 |
 | M6 | m-e82a3f | a new code block added at the end (code block cases) | `whole replace` | 6 | CB-024-F21 |
 | M6 | m-e55099 | a paragraph added after a paragraph (code block cases) | `whole replace` | 1 | CB-022-F04 |
+| M7 | m-ec8ae7 | a line added after a line in a footnote (footnote cases) | `whole replace` | 2 | FN-001-F03 |
+| M7 | m-096f62 | a word changed in a footnote (footnote cases) | `whole replace` | 2 | FN-001-F01 |
+| M7 | m-03f486 | a line added after the last line in a footnote (footnote cases) | `whole replace` | 1 | FN-001-F11 |
+| M7 | m-6ecc23 | a line deleted in a footnote (footnote cases) | `whole replace` | 1 | FN-001-F05 |
+| M7 | m-d87163 | a word of the footnote's text changed (footnote cases) | `whole replace` | 1 | FN-001-F93 |
+| M7 | m-3f2c47 | everything in the md deleted (footnote cases) | `whole replace` | 1 | FN-001-F41 |
+| M7 | m-8f3260 | a line joined to whatever follows it in a plain paragraph (footnote cases) | `whole replace` | 1 | FN-001-F15 |
 
 ### gdoc edits
 

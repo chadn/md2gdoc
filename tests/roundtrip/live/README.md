@@ -7703,8 +7703,7 @@ Gathered from the file:
 - M2 CB-372 a word changed, run A: md2gdoc reads the export after the last step as the file the edit gives: no;
   md2gdoc's plan_b on the Doc read before plans 2 requests.
 - M2 CB-351 a word changed, run A: md2gdoc reads the export after the last step as the file the edit gives: yes;
-  md2gdoc's plan_b on the Doc read before plans the whole replace, the Doc's paragraphs do not read as its export's
-  units (4 units in the export, 3 in the Doc).
+  md2gdoc's plan_b on the Doc read before plans 2 requests.
 
 **M2 BQ-002 a word changed** (input from cases.py, BQ-002; the two runs agree byte for byte):
 

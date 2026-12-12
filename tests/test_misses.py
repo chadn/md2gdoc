@@ -160,6 +160,7 @@ class Groups(unittest.TestCase):
         "M4b": whole("no request writes a code block's language"),
         "M5": whole("the Doc's paragraphs do not read as its export's units"),
         "M6": whole("the literal form is not built for a rule"),
+        "M7": whole("a footnote (a footnote's text changed): no request of the writer writes one"),
         "G1": row("CB-001", "D28", "not seen"),
         "G2": row("TH-001", "D44", "stopped", target="document"),
         "G3": row("PA-001", "D29", "not seen", target="paragraph"),

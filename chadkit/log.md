@@ -970,3 +970,18 @@
 - Related: PT-066,PLR-20261211-07,PLR-20261211-08
 - Tags: #roundtrip
 
+### PLR-20261212-01 t_feedback [PT-066] Chad: no stops for approval of work the goal needs; ask only when not confident of the right solution soon
+
+- Date: 2026-12-12
+- Source: Chad, session 01GfTTzsvFeJUjPnz2PbTC1V, 2026-12-12
+- Summary: To the report of PT-066 step 4 (row M3 with a footer), which ended with an Approve for a capped live run on Google to settle 27 md edits that miss the goal only with a footer, Chad said: 'Do not stop to ask me approval on stuff like this. Only stop to ask questions if you are not confident that we will arrive at correct or ideal solution soon.' Sessions do the live runs (with a cap and a ledger), the decision records and the plans the goal needs, show them in the report, and do not wait on him.
+- Related: PT-066
+- Tags: #roundtrip
+
+### PLR-20261212-02 t_qa [PD-006,PD-005,PT-066,PLR-20261212-01,PLR-20261211-06,PT-063] QA gate, PT-066 step 4: M3 with a footer, PD-006 and the plan, plan step 1 (M5); 22+7 documentation findings and 8+4+1 correctness findings, all applied or answered
+
+- Date: 2026-12-12
+- Summary: Agents qa-gate-reviewer (correctness) and docs-gate-reviewer (documentation), reviewer then judge, on claude-opus-5-5; full tier for PD-006 (a decision record), line-count tier for md2gdoc.py; gate read from the local copy; session 4b699005-a66a-4be9-8a61-2b6bf4e4e165; all offline, on the model of the gdoc. Documentation, reviewer 22: two false facts in PD-006 (a whole replace empties version history; 0.1.0 replaced the whole gdoc every push), the rules-1 whole replaces unnamed, edits_only against the take-over, the order of the ways, 'stop' clashing with language.md, terms with no row, the no-footer-by-choice case, PD-005 unmarked, done-whens, an unsourced class-apart-from-position claim, the footer script not kept; all applied. Judge 7 more: the footer as a block against 'no range reaches the footer', a heading's link lost by the block rewrite where edits_only held it off, the config file's replace values, W11, M4b in a done-when, the script's docstring, the cap and ledger as the session's terms; all applied; the take-over kept against the goal's first sentence with the reason written. Correctness, reviewer 8: a new paragraph after a spaces-only paragraph misordered silently, the footnote guard too broad, a heading sharing the closing mark checked on code-line shapes, a test asserting output never produced, a guard bypass in _new_before, a long line; fixed; 7 and 8 answered (conservative join; FN-003 still a mapping whole replace). Judge round 1, 4: the misordering class wider than spaces (TX-586, TL-005, CB-311, also at HEAD), measurements predating the last edit, a footnote anchor in _spaces_after, closing shared proven on HEADING_2 only; fixed. Judge round 2, 1: misordering after words the gdoc merged into the next paragraph (HT-006, HT-013, also at HEAD); fixed. Result: M5 51 to 19, 19 md edits from whole replace to as expected, none worse (every verdict compared, run after the last edit); new row M7, 9 footnote edits, answer fix the session's, carried from M5. Checks: 784 tests OK; MD2GDOC_ROUNDTRIP_ALL counts OK; misses.py --check passes; gate-checks.sh fails only on the shared-workflow copy check (fails at HEAD) and on chadkit/thoughts.md and tests/test-examples.md, not in this commit. No numeric scores were given by the judges. Not checked: writing at the index after a closing mark on Google beyond the live run's CB-351 (plan step 5); the 27 footer-only misses.
+- Related: PT-066,PD-006,PD-005,PLR-20261212-01,PLR-20261211-06,PT-063
+- Tags: #qa-gate
+

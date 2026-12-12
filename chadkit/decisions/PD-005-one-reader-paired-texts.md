@@ -306,6 +306,10 @@ quietly.
 
 ### R6 - A file change is written inside the Doc's element, by requests the pilot or the record measured
 
+**Amended by PD-006, 2026-12-12:** an edit no request writes in place rewrites its block by requests, then the
+literal form, then a refusal; the whole replace is no longer R6's last way
+([PD-006](PD-006-smallest-block-replace.md)).
+
 `init` and a run given `--replace` send the file as written. Every other push writes only the units the file changed
 since `local`, placed in the Doc through the pairing of R4 and planned against the `documents.get` of R1. **The
 general rule (PLR-20261207-02): wherever a change has a way to be written without a whole replace, that way is the
@@ -361,6 +365,9 @@ heading, after a code block's closing mark (a heading there shares the mark's pa
 list's items, and one first in a Doc that opens with a code block or a table (every raw import where a block is one
 paragraph, as HT-005's, HT-531's and CB-369's are not: CB-001, CB-341, TB-001, BQ-001, LI-008, CB-024, CB-411).
 After a list item the writer puts none, where the import has one: the export is the same, the Doc is not (pilot 3).
+
+**Amended by PD-006, 2026-12-12:** only `--replace`, `init`'s footer write, the take-over and a state of rules 1
+remain whole replaces ([PD-006](PD-006-smallest-block-replace.md)).
 
 **Every whole replace**: a run given `--replace`; take-over's one (R9); an option set to `replace`; a hole's default;
 an image Google refuses; `write_doc()` of [md2gdoc.py](../../md2gdoc.py) on a `Fallback` or with the Docs API off, for
@@ -482,6 +489,9 @@ in front of the item's words, behind an open box.
 
 A tick or an untick made in the Doc comes back through the export either way (TL-001 raw, hand step H8), and R5
 carries it.
+
+**Amended by PD-006, 2026-12-12:** "until then the whole replace" below reads "until then a refusal"
+([PD-006](PD-006-smallest-block-replace.md)).
 
 **Holes of the write side.** The tool layer is recorded again once md2gdoc sends by these rules, and that recording
 holds at least, each on two Docs:
@@ -614,6 +624,9 @@ reading, with the id taken from the state file. No script here measures that dif
 
 ### R9 - What is refused, what is warned, and the Docs of release 0.1.0
 
+**Amended by PD-006, 2026-12-12:** the take-over stays a whole replace, and under `edits_only` still waits for
+`--replace`; `edits_only` no longer changes how an edit is written ([PD-006](PD-006-smallest-block-replace.md)).
+
 Before any call to Google, exit 3 naming the line: U+0000 and a control character below U+0020 other than tab, LF
 and CR (TX-008, CB-309 raw). Warned at `init`: U+E907, a lone CR in code, a file of more than 10,000 paragraphs.
 
@@ -646,6 +659,9 @@ is 0.1.0's own: 0.1.0 reads 399 of the recorded Doc edits as in sync, 359 of the
 the others a page or section break, which the replace removes.
 
 ### The config file
+
+**Amended by PD-006, 2026-12-12:** the `replace` values of `tick`, `new_block`, `footnote` and `image` go; no option
+asks for a whole replace ([PD-006](PD-006-smallest-block-replace.md)).
 
 - **One file** for every synced file (PLR-20261207-03): `config.yaml` in the config directory, as `config_dir()`
   finds it. It lists every option with its default, and each other value as a commented-out line under it. A
