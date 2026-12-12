@@ -4,7 +4,10 @@
 (one UTF-16 code unit, or one element that is no text), each with its text style; and a paragraph's own style, its
 bullet, its tick. It is made from a `documents.get` (`Doc.of`), applies a `documents.batchUpdate` request list
 (`apply`), and gives a `documents.get` again (`get`) and the markdown export (`export`), for exactly the request
-kinds the writer of R6 sends.
+kinds the writer of R6 sends, and since PT-066 step 4's plan step 3 the table requests, the numbered presets and
+leading tabs, which the block rewrite of PD-006 needs (`TableRequests`, `NumberedPresets`, `LeadingTabs`). Each
+rule names its source: a recorded case, or "API reference, not measured"; leading tabs only as the live run's W3
+measured them.
 
 Its truth is the evidence. `Proof` holds it against every recorded Doc of the round-trip record's raw layer and of
 the write-side pilot: the export the model gives of each recorded `documents.get` against the export recorded with
@@ -21,7 +24,8 @@ forms, none of which differs. The fuzz and the record proof of tests/test_writer
 `documents.get` wherever the record has one, and from parse only for those kinds.
 
 What the model does not do, and so what no test built on it shows: Google's import in a whole replace, which a test
-either ends at or takes as parse's; a footnote's segment; an insert inside a surrogate pair; and every request kind
+either ends at or takes as parse's; a footnote's segment; an insert inside a surrogate pair; a delete across part
+of a table; a table in a cell or at a segment's end; a numbered glyph's export no record shows; and every request kind
 `KINDS` does not name. The counts it is proven for are in `Proof`'s constants, and every recorded case the model does
 not give is listed by kind there, so that a change of the model shows. `Proof` also holds md2gdoc.SHAPES, the request
 shapes the writer may send, to the record: each with a recorded case the model gives as Google did, none otherwise;
@@ -49,7 +53,25 @@ CODE_MARK = ""
 OBJ = "￼"  # an atom that is no text: an image, a rule, a footnote mark, a page break
 MONO = "Roboto Mono"
 KINDS = ("insertText", "deleteContentRange", "updateTextStyle", "updateParagraphStyle", "createParagraphBullets",
-         "deleteParagraphBullets")
+         "deleteParagraphBullets", "insertTable", "insertTableRow", "insertTableColumn", "deleteTableRow",
+         "deleteTableColumn")
+# The numbered presets (PT-066 step 4, plan step 3): API reference, not measured, since no recorded or live batch sends
+# one. Each its glyph types at the first three levels, repeated below them, and its glyph format at a level n
+NUMBERED_PRESET = {
+    "NUMBERED_DECIMAL_ALPHA_ROMAN": (("DECIMAL", "ALPHA", "ROMAN"), lambda n: f"%{n}."),
+    # levels 3 to 8 as Google's import of a `1)` list gives them (LI-006 raw import), which the reference does not name
+    "NUMBERED_DECIMAL_ALPHA_ROMAN_PARENS": (("DECIMAL", "ALPHA", "ROMAN"),
+                                            lambda n: f"%{n})" if n < 3 else f"(%{n})" if n < 6 else f"%{n}."),
+    "NUMBERED_DECIMAL_NESTED": (("DECIMAL",) * 3, lambda n: "".join(f"%{j}." for j in range(n + 1))),
+    "NUMBERED_UPPERALPHA_ALPHA_ROMAN": (("UPPER_ALPHA", "ALPHA", "ROMAN"), lambda n: f"%{n}."),
+    "NUMBERED_UPPERROMAN_UPPERALPHA_DECIMAL": (("UPPER_ROMAN", "UPPER_ALPHA", "DECIMAL"), lambda n: f"%{n}."),
+    "NUMBERED_ZERODECIMAL_ALPHA_ROMAN": (("ZERO_DECIMAL", "ALPHA", "ROMAN"), lambda n: f"%{n}."),
+}
+# The glyph types whose numbers the export writes as the record shows it: as decimal numbers, whatever the type
+# (`Proof.test_the_export_of_every_recorded_doc`, Google's imports of `1.` and `1)` lists nested three deep, CB-019,
+# LI-006). Another type, or a format of more than one number (NUMBERED_DECIMAL_NESTED), no export shows: `export`
+# raises Unknown for it, so no test rests on it
+EXPORTED_GLYPH_TYPES = ("DECIMAL", "ALPHA", "ROMAN")
 # A preset's glyphs at the first three levels, repeated below them; a box's none. The ones beyond the first two as the
 # live run measured them (tests/roundtrip/live, D5 (c): each preset made again over a list's items, both runs)
 PRESET_GLYPH = {"BULLET_DISC_CIRCLE_SQUARE": ("●", "○", "■"), "BULLET_CHECKBOX": None,
@@ -327,8 +349,13 @@ class Doc:
                     cells, cur, white = [], [], iter(us[k]["white"])
                     for t in us[k]["tokens"]:
                         if t[0] == "|" and "cell" in t[1]:
-                            cells.append([Para(atoms_of(cur, white, bold=not rows) + [("\n", plain(), None)],
-                                               {"namedStyleType": "NORMAL_TEXT"})])
+                            # a first-row cell's newline bold too, where the cell has words (every markdown table of
+                            # the record's imports, `Proof.test_a_header_cell_s_newline_as_google_s_import`); an
+                            # empty one's plain, as no record shows one
+                            words = atoms_of(cur, white, bold=not rows)
+                            cells.append([Para(words + [
+                                ("\n", style_key({"bold": True}) if not rows and words else plain(), None)],
+                                {"namedStyleType": "NORMAL_TEXT"})])
                             cur = []
                         else:
                             cur.append(t)
@@ -397,6 +424,25 @@ class Doc:
 
         end = walk(self.body, 1)
         return out, end
+
+    def tables(self):
+        """Every table, those in a cell too, with its start index and the list that holds it and its place there."""
+        out = []
+
+        def walk(items, at):
+            for k, el in enumerate(items):
+                if isinstance(el, Table):
+                    out.append((at, el, items, k))
+                    inner = at + 1
+                    for row in el.rows:
+                        inner += 1
+                        for cell in row:
+                            inner = walk(cell, inner + 1)
+                at += len(el)
+            return at
+
+        walk(self.body, 1)
+        return out
 
     # ---- documents.get
 
@@ -547,6 +593,23 @@ class Doc:
             raise Refused("empty range")
         if self._cut(a) or self._cut(b):  # Google's reference: "Deleting one code unit of a surrogate pair" is a 400
             raise Refused("Invalid deletion range: one code unit of a surrogate pair")
+        # A table wholly in the range goes with it, and the rest is a delete of paragraphs (TB-001 and TB-558 raw D44:
+        # every index but the last newline, a table among them). A range that takes part of a table and reaches out
+        # of it is not modelled; one inside a cell is a delete of that cell's paragraphs, as before
+        whole, removed = [], 0
+        for s, t, items, k in self.tables():
+            e = s + len(t)
+            if a <= s and e <= b:
+                if not any(s2 <= s and s + len(t) <= s2 + len(t2) for s2, t2, _, _ in whole):
+                    whole.append((s, t, items, k))
+            elif a < e and s < b and not (s < a and b < e):
+                raise Unknown("a delete across a table")
+        for s, t, items, k in reversed(whole):
+            del items[k]
+            removed += len(t)
+        b -= removed
+        if b <= a:  # the range was tables alone (API reference, not measured)
+            return
         located, end = self.located()
         hit = [(at, p, items, k) for at, p, items, k in located if at < b and a < at + len(p)]
         if not hit:
@@ -654,14 +717,33 @@ class Doc:
 
     def _createParagraphBullets(self, body):
         preset = body["bulletPreset"]
-        if preset not in PRESET_GLYPH:
+        if preset in PRESET_GLYPH:
+            glyphs = PRESET_GLYPH[preset]
+            levels = [{"glyphType": "GLYPH_TYPE_UNSPECIFIED"} if glyphs is None else {"glyphSymbol": glyphs[n % 3]}
+                      for n in range(9)]
+        elif preset in NUMBERED_PRESET:  # API reference, not measured: each level's glyph type and format as the
+            # reference's BulletGlyphPreset names them, starting at 1
+            types, fmt = NUMBERED_PRESET[preset]
+            levels = [{"glyphType": types[n % 3], "glyphFormat": fmt(n), "startNumber": 1} for n in range(9)]
+        else:
             raise Unknown("bulletPreset " + preset)
         hit = [p for _, p in self._range_paras(body["range"])]
-        if any(p.text.startswith("\t") for p in hit):  # leading tabs set the level (the reference); a tab inside
-            raise Unknown("tabs as levels")  # the words stays a tab of the item's text (live D1 (d), both runs)
-        glyphs = PRESET_GLYPH[preset]
-        levels = [{"glyphType": "GLYPH_TYPE_UNSPECIFIED"} if glyphs is None else {"glyphSymbol": glyphs[n % 3]}
-                  for n in range(9)]
+        # Leading tabs, only as the live run's W3 measured them (both runs), each range one paragraph with one tab: on
+        # an item already of a list the tab stays text of the item and its level stays (an item nested and a new item
+        # made by leading tabs: `* \tDelta item four`); on a paragraph with no bullet the tab is removed and the item
+        # is at level 0 of a new list (the pair: an item nested, a new item, an untick). The reference's "The nesting
+        # level of each paragraph will be determined by counting leading tabs" does not read as W3's level 0. Any
+        # other leading tabs (two on a paragraph, a range of more than one paragraph holding a tab) are not
+        # modelled. A tab inside the words stays a tab of the item's text (live
+        # D1 (d), both runs)
+        tabs = {}
+        for p in hit:
+            n = 0
+            while n < len(p.atoms) - 1 and p.atoms[n][0] == "\t" and p.atoms[n][2] is None:
+                n += 1
+            tabs[id(p)] = n
+        if any(tabs.values()) and (len(hit) != 1 or set(tabs.values()) != {1}):
+            raise Unknown("tabs as levels")
         old = {p.bullet[0] for p in hit if p.bullet is not None}
         if old:  # a list's preset changed: every item of it (pilot 14)
             lid = sorted(old)[0]
@@ -671,11 +753,115 @@ class Doc:
         for p in self.paras():
             if p.bullet is not None and p.bullet[0] in old:
                 p.bullet, p.ticked = (lid, p.bullet[1], p.bullet[2]), False
-        for p in hit:  # an item already of a list keeps its level (the live run's W3, an item brought out by
-            # leading tabs, both runs: the tabs gone, the item still at its level)
-            p.bullet, p.ticked = (lid, p.bullet[1] if p.bullet is not None else 0, style_key({})), False
+        for p in hit:  # an item already of a list keeps its level (the live run's W3, an item brought out to the first
+            # level by `createParagraphBullets` alone, no tab sent, both runs: the item still at its level)
+            level = p.bullet[1] if p.bullet is not None else 0
+            if p.bullet is None and tabs[id(p)]:
+                p.atoms = p.atoms[tabs[id(p)]:]
+            p.bullet, p.ticked = (lid, level, style_key({})), False
             p.style.update(indentFirstLine={"magnitude": 18, "unit": "PT"},
                            indentStart={"magnitude": 36, "unit": "PT"})
+
+    # ---- tables: insertTable, and the four requests on a table's rows and columns
+
+    def _cell_location(self, body):
+        """The table a request's `tableCellLocation` names by its start index, and the row and column of its cell."""
+        loc = body["tableCellLocation"]
+        if "segmentId" in loc["tableStartLocation"]:
+            raise Unknown("a table in a header, footer or footnote")
+        start = loc["tableStartLocation"]["index"]
+        found = [(t, items, k) for s, t, items, k in self.tables() if s == start]
+        if not found:
+            raise Refused(f"no table starts at index {start}")
+        t, items, k = found[0]
+        r, c = loc.get("rowIndex", 0), loc.get("columnIndex", 0)
+        if not (0 <= r < len(t.rows) and 0 <= c < len(t.rows[r])):
+            raise Refused("the cell is outside the table")
+        return t, items, k, r, c
+
+    @staticmethod
+    def _empty_like(cell):
+        """A new cell: one empty paragraph with the paragraph style and the newline's text style of the cell it is
+        made beside (W5 and TB-001 raw D38: a new column's cell in the first row is bold, as `Name` beside it, and
+        the words put in it are; TB-558 raw D36 and W5: a new row's cells as the row above, not bold). Of a cell of
+        more than one paragraph, its last: API reference, not measured."""
+        last = cell[-1]
+        return [Para([("\n", last.atoms[-1][1], None)],
+                     {k: v for k, v in last.style.items() if k != "headingId"})]
+
+    def _insertTableRow(self, body):
+        # below: TB-558 raw D36, and the live run's W5 (a row added and filled, both runs, two and three columns);
+        # above (`insertBelow` false): API reference, not measured
+        t, _, _, r, _ = self._cell_location(body)
+        t.rows.insert(r + 1 if body.get("insertBelow") else r, [self._empty_like(cell) for cell in t.rows[r]])
+        t.props = {**t.props, "rows": len(t.rows)}
+
+    def _insertTableColumn(self, body):
+        # right: TB-001 raw D38 (beside the first column), and W5 (right of the last, filled, both runs); left
+        # (`insertRight` false): API reference, not measured
+        t, _, _, _, c = self._cell_location(body)
+        at = c + 1 if body.get("insertRight") else c
+        for row in t.rows:
+            row.insert(at, self._empty_like(row[c]))
+        t.props = self._columns(t.props, len(t.rows[0]), lambda cols: cols.insert(at, copy.deepcopy(cols[c])))
+
+    def _deleteTableRow(self, body):
+        # TB-001 and TB-558 raw D37, and W5 (the first body row, both runs); the table deleted with its last row: API
+        # reference, not measured
+        t, items, k, r, _ = self._cell_location(body)
+        del t.rows[r]
+        if not t.rows:
+            del items[k]
+            return
+        t.props = {**t.props, "rows": len(t.rows)}
+
+    def _deleteTableColumn(self, body):
+        # W5 (the last column, both runs, two and three columns); the table deleted with its last column: API
+        # reference, not measured
+        t, items, k, _, c = self._cell_location(body)
+        for row in t.rows:
+            del row[c]
+        if not t.rows[0]:
+            del items[k]
+            return
+        t.props = self._columns(t.props, len(t.rows[0]), lambda cols: cols.pop(c))
+
+    @staticmethod
+    def _columns(props, count, change):
+        """A table's properties with its column count and its columns' properties changed; never in place, since a
+        copy of the table made before the batch shares them."""
+        out = copy.deepcopy(props)
+        cols = (out.get("tableStyle") or {}).get("tableColumnProperties")
+        if cols:
+            change(cols)
+        out["columns"] = count
+        return out
+
+    def _insertTable(self, body):
+        # At a paragraph's last index, before its newline: a newline put in there, then the table, its cells each one
+        # empty paragraph of no style (22 cases' raw D39, a table of two rows and two columns at the body's end). The
+        # reference: "A newline character will be inserted before the inserted table", the table starting one index
+        # after the location; at any other index of a paragraph, API reference, not measured. At the end of a
+        # segment, or in a cell: not modelled
+        if "location" not in body:
+            raise Unknown("insertTable at endOfSegmentLocation")
+        if "segmentId" in body["location"]:
+            raise Unknown("a table in a header, footer or footnote")
+        index, rows, cols = body["location"]["index"], body.get("rows", 0), body.get("columns", 0)
+        if rows < 1 or cols < 1:
+            raise Refused("a table of no rows or no columns")
+        _, _, items, _ = self._at(index)
+        if items is not self.body:
+            raise Unknown("a table inside a table")
+        self._held = None
+        self._insertText({"location": {"index": index}, "text": "\n"})
+        at, _, items, k = self._at(index + 1)
+        assert at == index + 1 and items is self.body
+        plain = style_key({})
+        items.insert(k, Table([[[Para([("\n", plain, None)], {"namedStyleType": "NORMAL_TEXT"})] for _ in range(cols)]
+                               for _ in range(rows)],
+                              {"rows": rows, "columns": cols, "tableStyle": {"tableColumnProperties": [
+                                  {"widthType": "EVENLY_DISTRIBUTED"} for _ in range(cols)]}}))
 
     # ---- the export
 
@@ -940,6 +1126,9 @@ def export_of(doc: Doc) -> str:
             levels = doc.lists.get(p.bullet[0], {}).get("listProperties", {}).get("nestingLevels", [{}])
             glyph = levels[min(level, len(levels) - 1)] if levels else {}
             if kind == "ordered":
+                if glyph.get("glyphType") not in EXPORTED_GLYPH_TYPES or \
+                        (glyph.get("glyphFormat") or "").count("%") > 1:
+                    raise Unknown(f"the export of {glyph.get('glyphType')} {glyph.get('glyphFormat')}")
                 key = (p.bullet[0], level)
                 counts[key] = counts.get(key, glyph.get("startNumber", 1) - 1) + 1
                 for deeper in [x for x in counts if x[0] == p.bullet[0] and x[1] > level]:
@@ -1268,13 +1457,16 @@ def record_shapes(steps, refused=()) -> tuple:
     before the list): how often the model gives the step as Google did (`same`), how often otherwise (`wrong`: its
     `documents.get`, or its export where its exporter gives the recorded Doc's export right), how often the step says
     nothing of the model (`other`: a request or a Doc it does not model, an exporter short on that Doc), and how often
-    Google refused a list of that one request (`refused`)."""
+    Google refused a list of that one request (`refused`). A list holding a kind the writer never sends (a table's,
+    PT-066 step 4's plan step 3) proves no shape: its requests after that one are read on a Doc it changed, a word put
+    in a new cell as `outside`; the same, it counts as `other`, as it did before the model took it."""
     import md2gdoc
     same, wrong, other, refusals = (collections.Counter() for _ in range(4))
     for s in steps:
         o = outcome(s)
-        into = same if o == "same" else wrong if o.startswith(("documents.get differs", "export differs: ",
-                                                                  "refused by the model")) else other
+        sendable = {k for r in s[4] for k in r} <= set(md2gdoc.WRITER_KINDS)
+        into = same if o == "same" and sendable else wrong if o.startswith((
+            "documents.get differs", "export differs: ", "refused by the model")) else other
         into.update(md2gdoc.request_shapes(s[2], s[4]))
     for cid, eid, gb, xb, reqs in refused:
         if len(reqs) == 1:
@@ -1282,11 +1474,25 @@ def record_shapes(steps, refused=()) -> tuple:
     return same, wrong, other, refusals
 
 
+# Shapes the live run proves and the writer does not send: W3's leading tabs (both runs, the model the same since
+# PT-066 step 4's plan step 3), one tab put first in one item or in one paragraph whose bullet the batch took off,
+# and the bullets made over that one paragraph. Held out of SHAPES until plan step 4 or 6 decides the writer sends
+# them: W3 measured only that one tab, which stays text of an item and is removed, the item at level 0 of a new list,
+# where the bullet was taken off; no other number of tabs or paragraphs is measured, and the model does not take one
+HELD_SHAPES = frozenset({
+    ("createParagraphBullets", "BULLET_DISC_CIRCLE_SQUARE", "para", "text", "bullet", "bullet", ""),
+    ("createParagraphBullets", "BULLET_DISC_CIRCLE_SQUARE", "para", "text", "bullet", "empty", ""),
+    ("insertText", "w tab", "bullet", "start", "edge", "plain", ""),
+    ("insertText", "w tab", "para", "start", "edge", "plain", ""),
+})
+
+
 def proven_shapes(same, wrong) -> set:
     """The shapes the writer may send (PD-005, R6, and the general rule of the writer's breaker review): of a kind the
-    writer sends, with at least one recorded case the model gives as Google did and none it gives otherwise."""
+    writer sends, with at least one recorded case the model gives as Google did and none it gives otherwise; but
+    those held (`HELD_SHAPES`)."""
     import md2gdoc
-    return {k for k in same if k not in wrong and k[0] in md2gdoc.WRITER_KINDS}
+    return {k for k in same if k not in wrong and k[0] in md2gdoc.WRITER_KINDS} - HELD_SHAPES
 
 
 def shapes_literal(shapes) -> str:
@@ -1301,7 +1507,7 @@ class Proof(unittest.TestCase):
     any row other fails here, so a rule the writer rests on cannot move unseen."""
 
     EXPORT = {"same": 3542, "other": 166, "image": 68}
-    # Of 3,171 recorded request lists, 2,860 the same; the rest by why. "As the export of the recorded Doc does":
+    # Of 3,171 recorded request lists, 2,888 the same; the rest by why. "As the export of the recorded Doc does":
     # the model's export of the recorded Doc after is not the recorded export either, so the exporter is short
     # there (quotes inside quotes or lists, BQ-002, BQ-004, BQ-005, CB-372; a list item's empty line, LI-003 D35):
     # the requests' effect is proven by the `documents.get`, the Doc's export is not, and `recorded_cases` of
@@ -1309,21 +1515,25 @@ class Proof(unittest.TestCase):
     # address Google gave the link beside (LK-001, LK-002 D27), and a box's bullet taken off and made again, kept in
     # its list by Google (pilot 12 TL-001) where the model and Google in pilot 12's two other cases give it a list
     # of its own: neither is a shape of SHAPES, so the writer sends neither. Four steps of pilot 8 are left out, an
-    # edit of another writer's being in the Doc after them (`right_after`).
+    # edit of another writer's being in the Doc after them (`right_after`). Since PT-066 step 4's plan step 3, the
+    # table requests are the model's: 20 of the 22 `insertTable` (D39) the same, IM-001's on a Doc with an image
+    # and FN-001's whose export the exporter gives short, an empty paragraph before the footnotes, as it does the
+    # recorded Doc's; `insertTableRow`, `insertTableColumn` and `deleteTableRow` (D36 to D38, TB-001 and TB-558) and
+    # the delete of a whole body that holds a table (D44, the same two) the same.
     STEPS = {
-        "same": 2860,
-        "a request kind the model does not take": 126,
+        "same": 2888,
+        "a request kind the model does not take": 98,
         "export differs, as the export of the recorded Doc does: updateTextStyle": 41,
-        "an image in the Doc": 31,
+        "an image in the Doc": 32,
         "export differs, as the export of the recorded Doc does: insertText": 30,
         "export differs, as the export of the recorded Doc does: deleteContentRange+insertText": 25,
         "export differs, as the export of the recorded Doc does: deleteContentRange": 22,
         "not modelled: updateParagraphStyle indentStart": 21,
         "not modelled: a footnote's segment": 6,
         "documents.get differs: updateTextStyle": 2,
-        "not modelled: a delete across a table": 2,
         "export differs, as the export of the recorded Doc does: createParagraphBullets": 2,
         "documents.get differs: createParagraphBullets+deleteParagraphBullets": 2,
+        "export differs, as the export of the recorded Doc does: insertTable": 1,
         "export differs, as the export of the recorded Doc does: deleteParagraphBullets": 1,
     }
     # Every request list Google refused with HTTP 400 on the Doc it was planned on, but CB-017 D07, which the
@@ -1353,18 +1563,18 @@ class Proof(unittest.TestCase):
     # empty paragraph indented between two numbered items, D7 (b); a quote beside a list, whose empty paragraph Google
     # indents and exports as `> `, M4, `KnownGapQuoteBesideList`; a quote holding a list, code or a quote, and a list
     # item's empty line, M2, D8 (b); an item brought out by the pair, W3): the `documents.get` the same; and what the
-    # model does not take: a named range (W1 (e)), table rows and columns (W5), a footnote and its segment (W8), an
-    # image (W2), leading tabs as levels (W3). W7's steps with another writer's edit in the Doc after are none.
+    # model does not take: a named range (W1 (e)), a footnote and its segment (W8), an image (W2). W7's steps with
+    # another writer's edit in the Doc after are none. Since PT-066 step 4's plan step 3, W5's table rows and columns
+    # (16 steps) and W3's leading tabs (10 steps) the same.
     LIVE_STEPS = {
-        "same": 426,
+        "same": 452,
         "documents.get differs: insertText": 2,
         "export differs, as the export of the recorded Doc does: deleteContentRange": 2,
         "export differs, as the export of the recorded Doc does: deleteContentRange+insertText": 18,
         "export differs, as the export of the recorded Doc does: deleteParagraphBullets": 2,
         "export differs, as the export of the recorded Doc does: createParagraphBullets+deleteParagraphBullets": 2,
-        "a request kind the model does not take": 23,
+        "a request kind the model does not take": 7,
         "an image in the Doc": 2,
-        "not modelled: tabs as levels": 10,
         "not modelled: a footnote's segment": 4,
     }
     # The live run's refusals: CB-024's code block deleted with the break before the next one (W2), which the model
@@ -1388,7 +1598,8 @@ class Proof(unittest.TestCase):
         takes the style of the words after it but not their link (M3); a heading's own bold taken off is said so,
         and the heading then exports with no bold (M3 on HD-005); a named style set clears a style all the
         paragraph's words hold and, leaving a heading, their bold, but keeps a style some hold (M3); an item made a
-        list again keeps its level (W3)."""
+        list again keeps its level (W3). PT-066 step 4's plan step 3: a table's rows and columns added, filled and
+        deleted (W5), and leading tabs kept as an item's text or removed from a paragraph with no bullet (W3)."""
         got = collections.Counter(outcome(s) for s in self.live_steps)
         self.assertEqual(dict(got), self.LIVE_STEPS)
         how = collections.Counter()
@@ -1425,6 +1636,34 @@ class Proof(unittest.TestCase):
         self.assertEqual(got, ["A line with alpha\tand a tab.\n"])
         counts, differ, _ = parse_proof([d for d in self.docs if d[0] in ("TX-005", "EN-001", "FM-001", "FM-004")])
         self.assertEqual(counts, {"same": 4})
+
+    def test_a_header_cell_s_newline_as_google_s_import(self):
+        """`Doc.parse` gives a table's first-row cell a bold newline, as Google's import does in every markdown table
+        of the record (88 cells, the 80 of the files parse makes a Doc of compared; HT-010's HTML table, whose two
+        are plain, and CB-416, CB-432, CB-440 and CB-456 parse makes none of), and a cell of a later row a plain one.
+        `shape` holds no newline's style, so this is held here: a new cell made beside one takes its newline's style
+        (`_empty_like`). An empty first-row cell is in no record: parse gives it a plain newline, not measured."""
+        import test_roundtrip as T
+        got = collections.Counter()
+        for cid, where, get, _ in self.docs:
+            google = [el for el in Doc.of(get).body if isinstance(el, Table)] if where == "import" else []
+            if not google:
+                continue
+            doc = Doc.parse(text_of(T.RECORDS[cid]["input"]), exact=False)
+            ours = [el for el in doc.body if isinstance(el, Table)] if doc is not None else []
+            if len(ours) != len(google):
+                got["no parse", cid] += 1
+                continue
+            for a, b in zip(google, ours):
+                for n, (ra, rb) in enumerate(zip(a.rows, b.rows)):
+                    for ca, cb in zip(ra, rb):
+                        got["header" if n == 0 else "body", ca[-1].atoms[-1][1] == cb[-1].atoms[-1][1],
+                            ca[-1].atoms[-1][1]] += 1
+        self.assertEqual({k: v for k, v in got.items() if k[0] == "header"}, {("header", True, '{"bold": true}'): 80})
+        self.assertFalse([k for k in got if k[0] == "body" and not k[1]])
+        self.assertEqual({k[1] for k in got if k[0] == "no parse"}, {"CB-416", "CB-432", "CB-440", "CB-456", "HT-010"})
+        doc = Doc.parse("| a |  |\n| --- | --- |\n| c | d |\n", exact=False)
+        self.assertEqual([cell[-1].atoms[-1][1] for cell in doc.body[1].rows[0]], ['{"bold": true}', "{}"])
 
     def test_a_code_block_s_language_as_google_names_it(self):
         """md2gdoc.CODE_LANGUAGE, by which a code block's language changed in the file is written or is no change
@@ -1484,6 +1723,10 @@ class Proof(unittest.TestCase):
         for shape in md2gdoc.SHAPES:
             self.assertGreater(same[shape], 0)
             self.assertEqual(wrong[shape], 0)
+        for shape in HELD_SHAPES:  # proven, and not sent: a change of the evidence for them shows here
+            self.assertGreater(same[shape], 0, shape)
+            self.assertEqual(wrong[shape], 0, shape)
+            self.assertNotIn(shape, md2gdoc.SHAPES)
         self.assertEqual(sorted(wrong), [
             ("createParagraphBullets", "BULLET_CHECKBOX", "para", "text", "box", "box", ""),
             ("deleteParagraphBullets", "", "box", "text", "box", "box", ""),
@@ -1598,6 +1841,269 @@ class KnownGapQuoteBesideList(unittest.TestCase):
         self.assertEqual(sorted(set(differ)), ["M4 a unit deleted, file 1", "M4 an item nested, file 1",
                                                "M4 words in a paragraph, heading, item or cell, file 1"])
         self.assertEqual(len(differ), 6)
+
+
+def _three_paragraphs(texts=("Alpha one", "Beta two", "Gamma three")) -> Doc:
+    """A Doc of `Before.` and three paragraphs after it, side by side, made by requests the record proves."""
+    doc = Doc.parse("Before.\n")
+    doc.apply([{"insertText": {"location": {"index": 8}, "text": "\n" + "\n".join(texts)}}])
+    return doc
+
+
+def _bullets(doc: Doc, preset: str) -> None:
+    """`createParagraphBullets` over every paragraph after the first."""
+    doc.apply([{"createParagraphBullets": {"range": {"startIndex": 9, "endIndex": doc.located()[1] - 1},
+                                           "bulletPreset": preset}}])
+
+
+def _table(doc: Doc, n: int = 0) -> tuple:
+    """The `n`th table of a Doc's `documents.get`: its start index and each cell's first index, row by row."""
+    el = [x for x in doc.get()["body"]["content"] if "table" in x][n]
+    return el["startIndex"], [[c["content"][0]["startIndex"] for c in r["tableCells"]]
+                              for r in el["table"]["tableRows"]]
+
+
+class TableRequests(unittest.TestCase):
+    """PT-066 step 4's plan step 3: the table requests. Each recorded one the model gives as Google did, and each the
+    record does not hold, on a made-up case, marked "API reference, not measured"."""
+
+    TABLE_KINDS = {"insertTable", "insertTableRow", "insertTableColumn", "deleteTableRow", "deleteTableColumn"}
+
+    @classmethod
+    def setUpClass(cls):
+        _, cls.steps, _ = recorded()
+        _, cls.live_steps, _ = live_shared()
+
+    def test_every_recorded_table_request(self):
+        """The record's raw layer: D36 a row below (TB-558), D37 a row deleted (TB-001, TB-558), D38 a column right
+        (TB-001, TB-558), D39 a table of two rows and two columns put at the body's end (22 cases); and the live run's
+        W5, both runs, a row added and filled, a column added and filled, the last column deleted, the first body row
+        deleted, on TB-001 and on a table of three columns: each the same `documents.get` and export but two, a Doc
+        with an image (IM-001) and one the exporter gives short as it gives the recorded Doc after (FN-001)."""
+        got, other = collections.Counter(), {}
+        for where, s in [("record", s) for s in self.steps] + [("live", s) for s in self.live_steps]:
+            kinds = {k for r in s[4] for k in r} & self.TABLE_KINDS
+            if not kinds:
+                continue
+            o = outcome(s)
+            if o == "same":
+                got.update((where, k) for k in kinds)
+            else:
+                other[(s[0], s[1])] = o
+        self.assertEqual(dict(got), {("record", "insertTable"): 20, ("record", "insertTableRow"): 2,
+                                     ("record", "deleteTableRow"): 2, ("record", "insertTableColumn"): 2,
+                                     ("live", "insertTableRow"): 4, ("live", "insertTableColumn"): 4,
+                                     ("live", "deleteTableColumn"): 4, ("live", "deleteTableRow"): 4})
+        self.assertEqual(other, {
+            ("IM-001", "D39"): "an image in the Doc",
+            ("FN-001", "D39"): "export differs, as the export of the recorded Doc does: insertTable"})
+
+    def test_a_delete_that_takes_a_whole_table(self):
+        """TB-001 and TB-558 raw D44: every index of the body but its last newline deleted, a table among them; the
+        Doc after is one empty paragraph, as Google gave it."""
+        hits = [s for s in self.steps if s[1] == "D44" and s[0] in ("TB-001", "TB-558")]
+        self.assertEqual(len(hits), 2)
+        for s in hits:
+            self.assertEqual(outcome(s), "same", s[0])
+
+    def test_a_delete_across_part_of_a_table_is_not_modelled(self):
+        """A range from a paragraph into a table, or from a cell out of it: not in the record, not modelled. Such a
+        range from the body's start reads as the same request shape as D44's whole-table delete, so its `Unknown`
+        is what keeps it out of SHAPES' proof (a step the model does not take is `other`)."""
+        doc = Doc.parse("Para one.\n\n| a | b |\n| --- | --- |\n| c | d |\n\nPara two.\n", exact=False)
+        start, cells = _table(doc)
+        with self.assertRaises(Unknown):
+            doc.apply([{"deleteContentRange": {"range": {"startIndex": 2, "endIndex": cells[0][0] + 1}}}])
+        for end in (start + 1, cells[1][1] + 1, start + len(doc.body[2]) - 1):
+            with self.assertRaises(Unknown, msg=end):
+                doc.apply([{"deleteContentRange": {"range": {"startIndex": 1, "endIndex": end}}}])
+        with self.assertRaises(Unknown):
+            doc.apply([{"deleteContentRange": {"range": {"startIndex": cells[1][1],
+                                                         "endIndex": doc.located()[1] - 2}}}])
+        doc.apply([{"deleteContentRange": {"range": {"startIndex": cells[1][0], "endIndex": cells[1][0] + 1}}}])
+        self.assertEqual(doc.export(), "Para one.\n\n| a | b |\n| :---- | :---- |\n|  | d |\n\nPara two.")
+
+    def test_a_new_table_filled(self):
+        """API reference, not measured: a table put at a paragraph's end and its cells filled in one batch, the last
+        cell first, as W5 fills a new row; each word in a new cell of no style."""
+        doc = Doc.parse("Para one.\n")
+        doc.apply([{"insertTable": {"rows": 2, "columns": 2, "location": {"index": 10}}}])
+        start, cells = _table(doc)
+        self.assertEqual(start, 11)  # one index after the location: the newline put in before it (the reference)
+        words = ["Name", "Value", "alpha", "one"]
+        doc.apply([{"insertText": {"location": {"index": i}, "text": w}}
+                   for i, w in reversed(list(zip([i for row in cells for i in row], words)))])
+        self.assertEqual(doc.export(), "Para one.\n\n| Name | Value |\n| :---- | :---- |\n| alpha | one |\n\n")
+
+    def test_a_new_table_inside_a_paragraph(self):
+        """API reference, not measured: a table put inside a paragraph's words splits the paragraph there."""
+        doc = Doc.parse("Alpha beta.\n")
+        doc.apply([{"insertTable": {"rows": 1, "columns": 1, "location": {"index": 7}}}])
+        self.assertEqual([getattr(el, "text", "table") for el in doc.body], ["Alpha \n", "table", "beta.\n"])
+        for body in ({"rows": 1, "columns": 1, "endOfSegmentLocation": {}},):
+            with self.assertRaises(Unknown):
+                doc.apply([{"insertTable": body}])
+        with self.assertRaises(Refused):
+            doc.apply([{"insertTable": {"rows": 0, "columns": 1, "location": {"index": 1}}}])
+
+    def test_a_row_above_and_a_column_left(self):
+        """API reference, not measured: `insertBelow` and `insertRight` false put the new row above and the new
+        column left of the cell named; a new column's cell in the first row takes that row's bold, as W5's did."""
+        doc = Doc.parse("Para one.\n\n| Name | Value |\n| --- | --- |\n| alpha | one |\n\nPara two.\n",
+                        exact=False)
+        start, _ = _table(doc)
+        doc.apply([{"insertTableRow": {"tableCellLocation": {"tableStartLocation": {"index": start}, "rowIndex": 1,
+                                                             "columnIndex": 0}, "insertBelow": False}}])
+        doc.apply([{"insertTableColumn": {"tableCellLocation": {"tableStartLocation": {"index": start}, "rowIndex": 0,
+                                                                "columnIndex": 0}, "insertRight": False}}])
+        _, cells = _table(doc)
+        self.assertEqual(len(cells), 3)
+        doc.apply([{"insertText": {"location": {"index": cells[0][0]}, "text": "Key"}}])
+        self.assertEqual(json.loads(doc.body[2].rows[0][0][0].atoms[0][1]), {"bold": True})
+        self.assertEqual(doc.export(), "Para one.\n\n| Key | Name | Value |\n| :---- | :---- | :---- |\n|  |  |  |\n"
+                                       "|  | alpha | one |\n\nPara two.")
+        self.assertEqual(doc.get()["body"]["content"][3]["table"]["columns"], 3)
+
+    def test_the_last_row_or_column_deleted_takes_the_table(self):
+        """API reference, not measured: "If no rows remain, the whole table is deleted"; the same of columns."""
+        for kind in ("deleteTableRow", "deleteTableColumn"):
+            doc = Doc.parse("Para one.\n\n| Name |\n| --- |\n\nPara two.\n", exact=False)
+            start, _ = _table(doc)
+            doc.apply([{kind: {"tableCellLocation": {"tableStartLocation": {"index": start}, "rowIndex": 0,
+                                                     "columnIndex": 0}}}])
+            self.assertFalse([el for el in doc.body if isinstance(el, Table)], kind)
+            self.assertEqual(doc.export(), "Para one.\n\nPara two.", kind)
+
+    def test_a_cell_named_wrong_is_refused_and_the_batch_undone(self):
+        """No table at the index, or a cell outside it: refused, and the batch's requests before it undone, the
+        table's own properties too."""
+        doc = Doc.parse("Para one.\n\n| a | b |\n| --- | --- |\n| c | d |\n\nPara two.\n", exact=False)
+        start, _ = _table(doc)
+        before = doc.get()
+        for loc in ({"index": start + 1}, {"index": start, "rowIndex": 2}, {"index": start, "columnIndex": 5}):
+            cell = {"tableStartLocation": {"index": loc["index"]}, "rowIndex": loc.get("rowIndex", 0),
+                    "columnIndex": loc.get("columnIndex", 0)}
+            with self.assertRaises(Refused):
+                doc.apply([{"insertTableColumn": {"tableCellLocation": {"tableStartLocation": {"index": start},
+                                                                        "rowIndex": 0, "columnIndex": 1},
+                                                  "insertRight": True}},
+                           {"deleteTableRow": {"tableCellLocation": cell}}])
+            self.assertEqual(doc.get(), {**before, "revisionId": doc.get()["revisionId"]})
+
+
+class NumberedPresets(unittest.TestCase):
+    """PT-066 step 4's plan step 3: the numbered presets of `createParagraphBullets`. API reference, not measured: no
+    recorded or live batch sends one. Their lists held to Google's import of a numbered list, which the record has."""
+
+    def test_the_preset_s_levels_are_google_s_import_s(self):
+        """NUMBERED_DECIMAL_ALPHA_ROMAN gives the levels Google's import gives a `1.` list (CB-019 raw import), and
+        NUMBERED_DECIMAL_ALPHA_ROMAN_PARENS those it gives a `1)` list (LI-006 raw import), all nine levels: levels
+        3 to 5 `(%3)` and 6 to 8 `%6.` are the import's, which the reference does not name for the preset."""
+        import test_roundtrip as T
+        for case, preset, depth in (("CB-019", "NUMBERED_DECIMAL_ALPHA_ROMAN", 9),
+                                    ("LI-006", "NUMBERED_DECIMAL_ALPHA_ROMAN_PARENS", 9)):
+            get = get_of(T.RECORDS[case]["raw"]["observed"]["import"]["documents.get"])
+            google = next(lst for lst in get["lists"].values()
+                          if lst["listProperties"]["nestingLevels"][0].get("glyphType") == "DECIMAL")
+            doc = _three_paragraphs()
+            _bullets(doc, preset)
+            ours = next(iter(doc.lists.values()))
+            keys = ("glyphType", "glyphFormat", "startNumber")
+            self.assertEqual([{k: lv.get(k) for k in keys} for lv in ours["listProperties"]["nestingLevels"][:depth]],
+                             [{k: lv.get(k) for k in keys} for lv in google["listProperties"]["nestingLevels"][:depth]],
+                             case)
+
+    def test_a_numbered_list_made_and_exported(self):
+        """The export of the two presets whose glyph types the record's exports show: numbers, by `.` or `)`."""
+        for preset, mark in (("NUMBERED_DECIMAL_ALPHA_ROMAN", "."), ("NUMBERED_DECIMAL_ALPHA_ROMAN_PARENS", ")")):
+            doc = _three_paragraphs()
+            _bullets(doc, preset)
+            self.assertEqual([doc.kind_of(p) for p in doc.paras()], ["para", "ordered", "ordered", "ordered"])
+            self.assertEqual(doc.export(), f"Before.\n\n1{mark} Alpha one  \n2{mark} Beta two  \n3{mark} Gamma three")
+
+    def test_a_glyph_no_export_shows_is_not_modelled(self):
+        """Each other preset is made as the reference names its levels; its export, which no record shows, raises
+        Unknown, so that no test rests on it: NUMBERED_DECIMAL_NESTED's at a nested level, `%0.%1.`, the others' at
+        any. The second item is put at level 1 in the model's own state, since no request the model takes nests it."""
+        for preset, first in (("NUMBERED_DECIMAL_NESTED", ("DECIMAL", "%0.")),
+                              ("NUMBERED_UPPERALPHA_ALPHA_ROMAN", ("UPPER_ALPHA", "%0.")),
+                              ("NUMBERED_UPPERROMAN_UPPERALPHA_DECIMAL", ("UPPER_ROMAN", "%0.")),
+                              ("NUMBERED_ZERODECIMAL_ALPHA_ROMAN", ("ZERO_DECIMAL", "%0."))):
+            doc = _three_paragraphs()
+            _bullets(doc, preset)
+            second = list(doc.paras())[2]
+            second.bullet = (second.bullet[0], 1, second.bullet[2])
+            levels = next(iter(doc.lists.values()))["listProperties"]["nestingLevels"]
+            self.assertEqual((levels[0]["glyphType"], levels[0]["glyphFormat"]), first, preset)
+            if preset == "NUMBERED_DECIMAL_NESTED":
+                self.assertEqual(levels[2]["glyphFormat"], "%0.%1.%2.")
+            with self.assertRaises(Unknown):
+                doc.export()
+        with self.assertRaises(Unknown):
+            _bullets(_three_paragraphs(), "NUMBERED_NO_SUCH_PRESET")
+
+
+class LeadingTabs(unittest.TestCase):
+    """PT-066 step 4's plan step 3: leading tabs in `createParagraphBullets`, only as the live run's W3 measured them,
+    one paragraph in the range with one tab: on an item already of a list it stays text and the level stays; on a
+    paragraph with no bullet it is removed and the item is at level 0 of a new list. Any other leading tabs are not
+    modelled (`Unknown`), so no test or proof rests on a level the reference names and no run measured."""
+
+    def test_w3_s_ten_steps(self):
+        """W3's five measurements with a tab, both runs: the same `documents.get` and export."""
+        _, live_steps, _ = live_shared()
+        tabbed = [s for s in live_steps if s[0].startswith("live W3 ") and
+                  any("\t" in r.get("insertText", {}).get("text", "") for r in s[4])]
+        self.assertEqual(len(tabbed), 10)
+        for s in tabbed:
+            self.assertEqual(outcome(s), "same", s[0])
+
+    def test_a_tab_on_an_item_stays_text(self):
+        """W3 (leading tabs, an item nested and a new item): the bullets made over the one item with a tab, the tab is
+        the item's text and its level is kept; the preset is every item's of its list (pilot 14)."""
+        doc = _three_paragraphs()
+        _bullets(doc, "BULLET_DISC_CIRCLE_SQUARE")
+        doc.apply([{"insertText": {"location": {"index": 19}, "text": "\t"}},
+                   {"createParagraphBullets": {"range": {"startIndex": 19, "endIndex": 29},
+                                               "bulletPreset": "BULLET_DISC_CIRCLE_SQUARE"}}])
+        self.assertEqual([(p.text, p.bullet and p.bullet[1]) for p in doc.paras()][1:],
+                         [("Alpha one\n", 0), ("\tBeta two\n", 0), ("Gamma three\n", 0)])
+
+    def test_one_tab_on_a_paragraph_with_no_bullet_is_removed(self):
+        """W3 (the pair: an item nested, a new item, an untick): one tab on a paragraph with no bullet is removed and
+        the item is at level 0 of a new list, as on Google, not at level 1."""
+        doc = _three_paragraphs(("Alpha one", "\tBeta two", "Gamma three"))
+        doc.apply([{"createParagraphBullets": {"range": {"startIndex": 19, "endIndex": 28},
+                                               "bulletPreset": "BULLET_DISC_CIRCLE_SQUARE"}}])
+        self.assertEqual([(p.text, p.bullet and p.bullet[1]) for p in doc.paras()][1:],
+                         [("Alpha one\n", None), ("Beta two\n", 0), ("Gamma three\n", None)])
+        self.assertEqual(doc.export(), "Before.  \nAlpha one\n\n* Beta two\n\nGamma three")
+
+    def test_other_leading_tabs_are_not_modelled(self):
+        """Not measured, so `Unknown`, the batch undone: two tabs on a paragraph, with no bullet or an item's; a
+        paragraph with a tab beside one with none; an item with a tab beside a paragraph with no bullet; two
+        paragraphs with no bullet, each with one tab; and the numbered presets the same. W3's ranges were each one
+        paragraph."""
+        for texts, preset, item_tabs in ((("Alpha one", "\t\tBeta two", "Gamma three"), "BULLET_DISC_CIRCLE_SQUARE",
+                                          ""),
+                                         (("Alpha one", "\tBeta two", "\t\tGamma three"),
+                                          "NUMBERED_DECIMAL_ALPHA_ROMAN", ""),
+                                         (("\tAlpha one", "\tBeta two", "Gamma three"), "BULLET_CHECKBOX", ""),
+                                         (("\tAlpha one", "\tBeta two", "\tGamma three"),
+                                          "BULLET_DISC_CIRCLE_SQUARE", ""),
+                                         (("Alpha one", "Beta two", "Gamma three"), "BULLET_DISC_CIRCLE_SQUARE",
+                                          "\t\t"),
+                                         (("Alpha one", "\tBeta two", "Gamma three"), "BULLET_DISC_CIRCLE_SQUARE",
+                                          "\t")):
+            doc = _three_paragraphs(texts)
+            if item_tabs:  # the first paragraph made an item by the preset alone, then its tabs put first in it
+                doc.apply([{"createParagraphBullets": {"range": {"startIndex": 9, "endIndex": 10},
+                                                       "bulletPreset": "BULLET_DISC_CIRCLE_SQUARE"}},
+                           {"insertText": {"location": {"index": 9}, "text": item_tabs}}])
+            before = doc.get()
+            with self.assertRaises(Unknown, msg=texts):
+                _bullets(doc, preset)
+            self.assertEqual(doc.get(), {**before, "revisionId": doc.get()["revisionId"]})
 
 
 if __name__ == "__main__":

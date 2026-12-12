@@ -506,6 +506,11 @@ carries it.
 **Amended by PD-006, 2026-12-12:** "until then the whole replace" below reads "until then a refusal"
 ([PD-006](PD-006-smallest-block-replace.md)).
 
+**Read again 2026-12-12, W3:** one leading tab on one paragraph with no bullet when `createParagraphBullets` runs is
+removed and the item put at level 0, not nested; a tab on an item that already has a bullet stays text (the live W3,
+both runs; W3 in the list below). Several tabs, or several paragraphs at different depths, are not measured
+([chadkit/work/PT-066.md](../work/PT-066.md), plan step 3).
+
 **Holes of the write side.** The tool layer is recorded again once md2gdoc sends by these rules, and that recording
 holds at least, each on two Docs:
 
@@ -539,7 +544,8 @@ under "As built 2026-12-09" above.
   on a Doc with none by the writer's requests: applied; its removal was not sent, the writer finding no change to
   write and md2gdoc reading no footer in that export.
 - **W3**: neither the pair nor leading tabs with `createParagraphBullets` changed an item's depth: the pair made the
-  item a list of its own at the first level, the tabs stayed as text. An item brought out: by the pair, at the first
+  item a list of its own at the first level, the tabs stayed as text (on an item that had a bullet; read again
+  2026-12-12 above, before the holes table). An item brought out: by the pair, at the first
   level in a list of its own; by `createParagraphBullets` alone, unchanged. A nested ticked item unticked by either:
   an open box at the first level. One item of a bullet list made a box: by the pair, that item alone; by
   `createParagraphBullets` alone, the whole list.
@@ -548,7 +554,7 @@ under "As built 2026-12-09" above.
   changed by md2gdoc's requests: applied.
 - **W5**: a row and a column added and filled in one batch, the last column deleted, the first body row deleted, a
   cell's words made bold, on TB-001 and a table of three columns: each applied; the model of a Doc takes none of the
-  table's structure requests.
+  table's structure requests (since 2026-12-12 it takes them, PT-066 plan step 3).
 - **W6**: a rule, a quote and a code block by the literal form after one newline and after two, and a literal code
   block holding a blank line and lines opening with a space and a tab: each applied, escaped text in the export. A
   word changed then, in the quote or in the paragraph before the rule: after two newlines, by md2gdoc's requests,

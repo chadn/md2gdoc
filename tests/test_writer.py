@@ -2153,7 +2153,8 @@ class LiveRules(unittest.TestCase):
     def test_held_as_the_whole_replace(self):
         """What stage 2b measured not safe, or the model does not hold, stays the announced whole replace: an item
         nested or brought out, a new item at another depth, a nested untick and a bullet made a box (W3, both
-        candidates); a table's rows and columns (W5: four request kinds the model does not take); a Doc holding a
+        candidates); a table's rows and columns (W5: four request kinds the writer does not send, which the model
+        gives as Google did since PT-066 step 4's plan step 3); a Doc holding a
         footnote (W8: the footnote's segment is not modelled, and the export's definitions are no unit of the
         Doc's); and a `<br>` in an item or a cell, which the reading drops between two words, so requests wrote them
         as one word and the closing check refused the write (exit 3), and Google's import makes it a hard break,
@@ -2162,8 +2163,10 @@ class LiveRules(unittest.TestCase):
             edited = D.text_of(m["runs"][0]["steps"][0]["after"]["export"]) + "\n"
             code, how, err, _ = _on_live("W3", name, edited)
             self.assertEqual((code, how), (0, "whole replace"), name)
-        self.assertTrue(all(D.outcome(s) == "a request kind the model does not take" for s in
-                            D.live_shared()[1] if s[0].startswith("live W5 ") and "made bold" not in s[0]))
+        w5 = [s for s in D.live_shared()[1] if s[0].startswith("live W5 ") and "made bold" not in s[0]]
+        self.assertEqual(len(w5), 16)
+        self.assertTrue(all(D.outcome(s) == "same" for s in w5))
+        self.assertFalse({k for s in w5 for r in s[4] for k in r if "Table" in k} & set(md2gdoc.WRITER_KINDS))
         name = "W5 TB-001 a row added and filled"
         self._whole("W5", name, D.text_of(D.live_items()["W5"]["measurements"][name]["runs"][0]["steps"][0]
                                           ["after"]["export"]).replace(":----", "---") + "\n", "W5")

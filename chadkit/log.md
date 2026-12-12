@@ -992,3 +992,10 @@
 - Related: PT-066,PD-005,PD-006,PLR-20261212-02
 - Tags: #qa-gate
 
+### PLR-20261212-04 t_qa [PD-005,PT-066,PD-006,PLR-20261212-03] QA gate, PT-066 plan step 3 (the model learns table requests, numbered presets, one leading tab): 7 findings, all applied
+
+- Date: 2026-12-12
+- Summary: Agent qa-gate-reviewer (correctness and the prose of the two record edits, reviewer) on claude-opus-5-5; gate read from the local copy; session 4b699005-a66a-4be9-8a61-2b6bf4e4e165; offline. Findings: an unmeasured several-tabs rule that a writer proof could rest on (high), now every tab case W3 did not measure raises Unknown, including several paragraphs with one tab each, which the session also took out after the fix; the prose overclaimed 'tabs do not nest' and named the wrong condition, now 'one leading tab on one paragraph with no bullet is removed, level 0; a tab on an item with a bullet stays text; the rest not measured'; PD-005 W5 and W3 lines stale, now cross-referenced; a wrong comment on W3's brought-out case; the header-cell newline bold untested, now tested against every recorded import (80 of 80) and not applied to an empty header cell; NUMBERED_DECIMAL_ALPHA_ROMAN_PARENS levels 3+ wrong, now as LI-006's import; a delete across part of a table checked to raise. IM-001 D39 added to the work file. Checks: 814 tests OK; md2gdoc.py and SHAPES unchanged; the live README regenerates identical. No judge round: each fix was the finding's own fix, checked by the session. No numeric scores.
+- Related: PT-066,PD-005,PD-006,PLR-20261212-03
+- Tags: #qa-gate
+

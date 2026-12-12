@@ -8122,7 +8122,7 @@ Gathered from the file:
 
 - **nest**: `deleteParagraphBullets` over the item, a tab put at its start, then `createParagraphBullets`
   BULLET_DISC_CIRCLE_SQUARE over it and the tab, one batch. Applied.
-  The model does not take tabs as levels.
+  The model gives the same Doc and the same export.
 
   The export:
 
@@ -8144,7 +8144,7 @@ byte):
 
 - **nest**: a tab put at the item's start, then `createParagraphBullets` BULLET_DISC_CIRCLE_SQUARE over it and the tab,
   no `deleteParagraphBullets`, one batch. Applied.
-  The model does not take tabs as levels.
+  The model gives the same Doc and the same export.
 
   The export:
 
@@ -8236,7 +8236,7 @@ byte for byte):
 
 - **new**: `insertText` of `\nDelta item new` at `Beta item two`'s end, `deleteParagraphBullets` over the new item, a
   tab put at its start, then `createParagraphBullets` BULLET_DISC_CIRCLE_SQUARE over it, one batch. Applied.
-  The model does not take tabs as levels.
+  The model gives the same Doc and the same export.
 
   The export:
 
@@ -8256,7 +8256,7 @@ agree byte for byte):
 
 - **new**: `insertText` of `\n\tDelta item new` at `Beta item two`'s end, then `createParagraphBullets`
   BULLET_DISC_CIRCLE_SQUARE over the new item and its tab, one batch. Applied.
-  The model does not take tabs as levels.
+  The model gives the same Doc and the same export.
 
   The export:
 
@@ -8310,7 +8310,7 @@ runs agree byte for byte):
 
 - **untick**: `deleteParagraphBullets`, a tab put at the item's start for its depth, then `createParagraphBullets`
   BULLET_CHECKBOX over it and the tab, one batch. Applied.
-  The model does not take tabs as levels.
+  The model gives the same Doc and the same export.
 
   The export:
 
@@ -8647,7 +8647,7 @@ Measured: 10 measurements, each on two Docs; the two runs agree in all 10. The f
 
 - **table**: `insertTableRow` below the last row, then `insertText` of each new cell's words, the last cell first, at
   the indexes an empty row's cells take, one batch. Applied.
-  The model does not take insertTableRow.
+  The model gives the same Doc and the same export.
 
   The export:
 
@@ -8668,7 +8668,7 @@ byte):
 
 - **table**: `insertTableRow` below the last row, then `insertText` of each new cell's words, the last cell first, at
   the indexes an empty row's cells take, one batch. Applied.
-  The model does not take insertTableRow.
+  The model gives the same Doc and the same export.
 
   The export:
 
@@ -8689,7 +8689,7 @@ byte):
 
 - **table**: `insertTableColumn` right of the last column, then `insertText` of each new cell's words, the last row
   first, one batch. Applied.
-  The model does not take insertTableColumn.
+  The model gives the same Doc and the same export.
 
   The export:
 
@@ -8718,7 +8718,7 @@ for byte):
 
 - **table**: `insertTableColumn` right of the last column, then `insertText` of each new cell's words, the last row
   first, one batch. Applied.
-  The model does not take insertTableColumn.
+  The model gives the same Doc and the same export.
 
   The export:
 
@@ -8745,7 +8745,7 @@ for byte):
 **W5 TB-001 the last column deleted** (input from cases.py, TB-001; the two runs agree byte for byte):
 
 - **table**: `deleteTableColumn` of the last column, one batch. Applied.
-  The model does not take deleteTableColumn.
+  The model gives the same Doc and the same export.
 
   The export:
 
@@ -8773,7 +8773,7 @@ for byte):
 byte):
 
 - **table**: `deleteTableColumn` of the last column, one batch. Applied.
-  The model does not take deleteTableColumn.
+  The model gives the same Doc and the same export.
 
   The export:
 
@@ -8800,7 +8800,7 @@ byte):
 **W5 TB-001 the first body row deleted** (input from cases.py, TB-001; the two runs agree byte for byte):
 
 - **table**: `deleteTableRow` of row 1, the first under the header, one batch. Applied.
-  The model does not take deleteTableRow.
+  The model gives the same Doc and the same export.
 
   The export:
 
@@ -8824,7 +8824,7 @@ byte):
 for byte):
 
 - **table**: `deleteTableRow` of row 1, the first under the header, one batch. Applied.
-  The model does not take deleteTableRow.
+  The model gives the same Doc and the same export.
 
   The export:
 
