@@ -171,7 +171,8 @@ Side effects:
 
 Enabled in step 2; used by every push that can edit part of the Doc instead of replacing all of it, and by the
 comment carry-over when it cannot (`documents.batchUpdate`, PT-009). It works with every setup above; without it
-the push replaces the whole Doc and reports `write: replace`, `why: docs_api`.
+a push of a file of rules 1 replaces the whole Doc and reports `write: replace`, `why: docs_api`, and a push of a
+change to a file of rules 2 is exit 1 (step 2).
 
 - `batchUpdate` accepts `drive.file`: Google's Docs API scopes page lists it as non-sensitive and recommended, so
   no scope change is needed. Confirmed 2026-10-22 with an insert on a scratch Doc under this project's client.

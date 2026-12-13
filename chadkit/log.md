@@ -999,3 +999,10 @@
 - Related: PT-066,PD-005,PD-006,PLR-20261212-03
 - Tags: #qa-gate
 
+### PLR-20261212-05 t_qa [PD-006,PT-066,PD-005,PLR-20261212-04] QA gate, PT-066 plan step 4 (the block layer of PD-006): 15 findings, all applied
+
+- Date: 2026-12-12
+- Summary: Agent qa-gate-reviewer as reviewer (correctness) and as judge (correctness and the documentation focus) on claude-opus-5-5; gate read from the local copy; session 4b699005-a66a-4be9-8a61-2b6bf4e4e165; offline. Reviewer: a list or table block grew across the footer edge (high), now both sides checked and never past the footer; --no-footer and --edits-only saved before the outcome, even on a dry run, and locked later syncs (high), now remembered only at exit 0 or 2, and a refused footer block writes the rest and keeps the gdoc's footer, PD-006 amended so; an insert place proven by an insert holding a tab, now held-out classes give no evidence; only some paragraph and text fields reset, now RESET_PARAGRAPH and RESET_TEXT, unproven so every block rewrite refuses; a heading's bold left to step 5; tick: replace refused every tick, now warns and writes the literal form; the refusal showed a shape tuple and PD jargon, now plain words; stale --help and docstrings. Judge accepted all 8 and found: a long line; features.md soft-break and loose-list rows overclaimed; PD-006 not amended for the footer; language.md and README overclaimed step 5 for a rule and a quote; the paragraph reset sent before deleteParagraphBullets, which may add indent, now after; a paraphrase quoted as the reference, now verbatim; a whole replace not asked for could reach _replace_b silently, now an error. Checks: 818 tests OK; the every-edit run 210 OK; misses.py --check passes; all 4,839 edits compared with cf60c2a: 518 md edits whole replace to refused, 3 to requests, no other verdict or output changed. No numeric scores.
+- Related: PT-066,PD-006,PD-005,PLR-20261212-04
+- Tags: #qa-gate
+

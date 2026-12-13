@@ -478,6 +478,21 @@ class _Folder(unittest.TestCase):
     def files(self) -> tuple[bytes, bytes]:
         return self.md.read_bytes(), md2gdoc.state_path(self.md).read_bytes()
 
+    def sync_written(self, drive, *more) -> tuple[int, str, str]:
+        """`sync` where its write is what PD-006 refuses until plan step 5's live run proves the block rewrite (a Doc
+        the model cannot make, an HTML block, a change no request writes in place): that refusal held to write
+        nothing, then the one way out it names, `sync --replace`, which sends the file as written, as the announced
+        whole replace did before PD-006; `replaced` says whether it did, and `refusal` holds what the refusal said.
+        For a test of the merge, not the writer."""
+        before, calls = self.files(), len(drive.calls)
+        code, out, err = self.run_cmd(drive, "sync", *more)
+        self.replaced = code == md2gdoc.EXIT_MOVED and md2gdoc.BLOCK_REFUSED in err
+        self.refusal = err if self.replaced else ""
+        if not self.replaced:
+            return code, out, err
+        self.assertEqual((self.files(), [c for c in drive.calls[calls:] if c in WRITES]), (before, []), err)
+        return self.run_cmd(drive, "sync", "--replace", *more)
+
     def again_quiet(self, drive) -> None:
         """A second sync after a command that ended exit 0: in sync, and nothing written, file, state or Doc."""
         before, calls = self.files(), len(drive.calls)
@@ -968,7 +983,7 @@ class SwitchedOn(unittest.TestCase):
             self.assertNotIn("# Tasks", state["snapshot"].split("\n"), "a snapshot of rules 2 holds the export")
 
     def test_every_command_on_both_kinds_of_state(self):
-        bad, ran = [], collections.Counter()
+        bad, ran, kept = [], collections.Counter(), []
         for rules in (md2gdoc.RULES, md2gdoc.RULES_B):
             for group in (False, True):
                 for side in ("none", "doc", "file", "both"):
@@ -984,6 +999,8 @@ class SwitchedOn(unittest.TestCase):
                             bad.append(f"{where}: crash {type(e).__name__}: {e}")
                             continue
                         ran[(rules, code)] += 1
+                        if "the gdoc's footer is left as it is" in err:  # PD-006: the footer a block of its own,
+                            kept.append((where, code))  # whose refusal leaves the gdoc's footer, the rest written
                         wrote = [c for c in self.drive.calls[calls:] if c in WRITES]
                         if "--dry-run" in argv and (self.whole(md, files), md2gdoc.state_path(md).read_bytes(),
                                                     self.doc(md)) != before:
@@ -1021,6 +1038,11 @@ class SwitchedOn(unittest.TestCase):
                                 bad.append(f"{where}: still of rules 1 after syncs that end in sync")
         self.maxDiff = None
         self.assertEqual(bad, [])
+        # `--no-footer` on a gdoc with the footer, the file changed: the footer's block, refused until the live run
+        # proves its delete, leaves the gdoc's footer as it is; the file's change is written, exit 0, the setting
+        # remembered, and the syncs after it settle and are quiet (above), none locked
+        self.assertEqual(kept, [(f"rules {md2gdoc.RULES_B}, {kind}, {side} changed, sync --no-footer", 0)
+                                for kind in ("file", "group") for side in ("file", "both")])
         self.assertGreater(ran[(md2gdoc.RULES, 3)], 0)
         self.assertGreater(ran[(md2gdoc.RULES_B, 0)], 0)
 
@@ -1372,8 +1394,9 @@ class TakeOverCutShort(_Folder):
         with no edit, a Doc edit, a file edit or both, and each command: the file is byte for byte what it was, but
         where the command finished the take-over and then carried the Doc's edit by rules 2, where it is that file
         with the Doc's edit in it; exit 0 only where nothing of either side was lost, or the loss was the announced
-        `--replace`; a stop is exit 3 with the one line, whose way out `sync --replace` then ends it; and the next
-        sync is quiet. While the mark stands `pull` and `pull --force` always refuse, exit 3."""
+        `--replace`; a stop is exit 3 with the one line, whose way out `sync --replace` then ends it; a file edit
+        alone, the take-over finished, is PD-006's refusal, exit 3, the md kept, whose way out is the same; and the
+        next sync is quiet. While the mark stands `pull` and `pull --force` always refuse, exit 3."""
         import test_cli
         ran = collections.Counter()
         for at in range(2, 9):
@@ -1389,7 +1412,9 @@ class TakeOverCutShort(_Folder):
                         file_before, doc_before = self.md.read_bytes(), drive.docs["doc-1"]
                         code, out, err = self.run_login(drive, *argv)
                         state = json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8"))
-                        ran[(argv[0] if argv != ("pull", "--force") else "pull --force", code)] += 1
+                        refused = code == md2gdoc.EXIT_MOVED and md2gdoc.BLOCK_REFUSED in err
+                        ran[(argv[0] if argv != ("pull", "--force") else "pull --force",
+                             "refused" if refused else code)] += 1
                         carried = file_before.replace(b"Some prose", b"Some PERSON prose")
                         if argv[0] in ("sync", "auto") and state["rules"] == md2gdoc.RULES_B and \
                                 "--replace" not in argv:
@@ -1399,7 +1424,13 @@ class TakeOverCutShort(_Folder):
                         if argv[0] == "pull":
                             self.assertEqual((code, state["rules"]), (md2gdoc.EXIT_MOVED, md2gdoc.RULES), err)
                             self.assertIn("pull refused: a take-over to md2gdoc's new rules was cut short", err)
-                        if code == md2gdoc.EXIT_MOVED and argv[0] != "pull":
+                        if refused:  # PD-006: the take-over finished, then the file's edit refused, the md kept; its
+                            # way out, `sync --replace` (FORM's front matter and comment do not pair with the export)
+                            self.assertEqual((state["rules"], self.md.read_bytes()), (md2gdoc.RULES_B, file_before))
+                            self.assertNotIn(md2gdoc.TAKING, state)
+                            code, out, err = self.run_login(drive, "sync", "--replace")
+                            self.assertEqual(code, 0, err)
+                        elif code == md2gdoc.EXIT_MOVED and argv[0] != "pull":
                             self.assertIn(GAP, err)
                             self.assertIn(f"`md2gdoc sync --replace {self.md}` sends the file to the Doc, overwriting "
                                           f"whatever was changed in the Doc since the interrupted run", err)
@@ -1419,10 +1450,12 @@ class TakeOverCutShort(_Folder):
                         self.again_quiet(drive)
                         self.assertNotIn(md2gdoc.TAKING,
                                          json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8")))
-        # a Doc edit in the gap always stops sync, push and auto --run; the other gaps finish
+        # a Doc edit in the gap always stops sync, push and auto --run; the other gaps finish, and the file's edit alone
+        # is then refused by PD-006
         self.assertEqual(ran[("pull", 3)] + ran[("pull --force", 3)], 2 * 7 * 4)
         self.assertEqual(ran[("sync", 3)], 7 * 2)
         self.assertEqual((ran[("push", 3)], ran[("auto", 3)]), (7 * 2, 7 * 2))
+        self.assertEqual((ran[("sync", "refused")], ran[("push", "refused")], ran[("auto", "refused")]), (7, 7, 7))
 
     def test_a_person_s_doc_edit_in_the_gap_and_comments(self):
         """A Doc word changed between a cut take-over and the next run, before the Doc's write and after it, in each
@@ -1811,7 +1844,7 @@ class Answers(_Folder):
 
     def synced(self, drive, answered: str, doc_has: str, doc_writes: bool) -> None:
         calls = len(drive.calls)
-        code, out, err = self.run_cmd(drive, "sync")
+        code, out, err = self.sync_written(drive)
         self.assertEqual((code, announced(err)), (0, ""), out)
         self.assertEqual(self.md.read_text(encoding="utf-8"), answered, "the file keeps the answer")
         self.assertIn(doc_has, drive.text)
@@ -1914,14 +1947,14 @@ class Answers(_Folder):
                         self.assertTrue(answered == doc or md2gdoc._spaced_alike(answered, doc),
                                         "the Doc's side kept reads as the Doc's text")
                     before, calls = drive.text, len(drive.calls)
-                    code, out, err = self.run_cmd(drive, "sync")
+                    code, out, err = self.sync_written(drive)
                     self.assertEqual((code, announced(err)), (0, ""))
                     self.assertEqual(self.md.read_text(encoding="utf-8"), answered)
                     writes = [c for c in drive.calls[calls:] if c in WRITES]
                     if same:
                         self.assertEqual((drive.text, writes), (before, []), "no change: the Doc as before")
-                    else:  # by requests where the model holds the Doc, by the announced whole replace where not
-                        self.assertEqual(writes, ["update"] if "a whole replace" in err else ["batch_update"])
+                    else:  # by requests where the model holds the Doc, else refused and then given --replace
+                        self.assertEqual(writes, ["update"] if self.replaced else ["batch_update"])
                     self.again_quiet(drive)
         self.put(plain.replace("Beta para.\n\n", ""), state_b(plain, plain))  # deleted on both sides: no conflict
         drive = ExportDrive(plain.replace("Beta para.\n\n", ""))
@@ -1968,7 +2001,7 @@ class Answers(_Folder):
         self.assertEqual(self.run_cmd(drive, "sync")[0], md2gdoc.EXIT_CONFLICT)
         self.md.write_text(mine, encoding="utf-8")
         drive.text = "- d a\n- d b\n- a c\n- b c D0\n- a d\n- a c\n"
-        self.assertEqual(self.run_cmd(drive, "sync")[0], 0)
+        self.assertEqual(self.sync_written(drive)[0], 0)
         self.assertEqual((self.md.read_text(encoding="utf-8"), drive.text),
                          ("- d a\n- d a\n- a c\n- b c D0\n- a d\n- d b\n- d b\n",) * 2)
         base, mine = "- c d\n- a b\n- b a\n- b c\n", "- c d F1\n- a b\n- b a\n- b c\n"
@@ -2589,7 +2622,7 @@ class ConflictLayout(_Folder):
                     if side == "file" and upper.strip() or side == "doc" and lower.strip():
                         self.assertEqual(answered, mine if side == "file" else doc, "a side kept is its text")
                     calls = len(drive.calls)
-                    code, out, err = self.run_cmd(drive, "sync")
+                    code, out, err = self.sync_written(drive)
                     self.assertEqual((code, announced(err)), (0, ""))
                     self.assertEqual(self.md.read_text(encoding="utf-8"), answered)
                     got = self.paras(answered)
@@ -2678,7 +2711,7 @@ class ConflictLayout(_Folder):
                     self.assertEqual(self.run_cmd(drive, "sync")[0], md2gdoc.EXIT_CONFLICT)
                     answered = self.answer(side)
                     calls = len(drive.calls)
-                    code, _, err = self.run_cmd(drive, "sync")
+                    code, _, err = self.sync_written(drive)
                     self.assertEqual((code, announced(err)), (0, ""))
                     self.assertEqual(self.md.read_text(encoding="utf-8"), answered)
                     writes = [c for c in drive.calls[calls:] if c in WRITES]
@@ -2748,10 +2781,10 @@ class BothAdded(_Folder):
     def sync(self, base: str, mine: str, doc: str, command: str = "sync") -> tuple[int, str]:
         self.put(mine, state_b(base, base))
         drive = ExportDrive(doc)
-        code, _, err = self.run_cmd(drive, *command.split())
+        code, _, err = self.sync_written(drive) if command == "sync" else self.run_cmd(drive, *command.split())
         got = self.md.read_text(encoding="utf-8")
         if code == 0 and command != "sync":  # a pull writes the file alone: the sync after it sends the file's units
-            self.assertEqual(self.run_cmd(drive, "sync")[0], 0)
+            self.assertEqual(self.sync_written(drive)[0], 0)
         if code == 0:
             self.again_quiet(drive)
         return code, got
@@ -2815,7 +2848,7 @@ class Joins(_Folder):
     def sync(self, base: str, mine: str, doc: str) -> tuple[int, str]:
         self.put(mine, state_b(base, base))
         drive = ExportDrive(doc)
-        code, _, err = self.run_cmd(drive, "sync")
+        code, _, err = self.sync_written(drive)
         got = self.md.read_text(encoding="utf-8")
         if code == 0:
             self.again_quiet(drive)
@@ -2854,7 +2887,8 @@ class Joins(_Folder):
         """Item 3's writer: the Doc's item stood after an empty line in its list, the file's lines hold the list
         tight; the file deletes the paragraph and the items before it. The closing check read the item as still
         after its blank line, a false exit 3; it is written by requests. And a loose item deleted whose next item
-        the file keeps, which would take its blank line, is the announced whole replace, not exit 3."""
+        the file keeps, which would take its blank line, is not written in place: since PD-006 its list's rewrite,
+        refused until the live run proves its requests, nothing written."""
         doc = "## H0 a\n\nP1 b.\n\n* L20 c\n* L21 d\n\n* Dx982 item\n\n## H3 e\n"
         self.put("## H0 a\n\n* Dx982 item\n\n## H3 e\n", state_b(doc.replace("d\n\n*", "d\n*"), doc))
         drive = ExportDrive(doc)
@@ -2865,8 +2899,9 @@ class Joins(_Folder):
         self.put("1. O20 a\n2. Dx452 item\n\n## H4 c\n", state_b(doc, doc))
         drive = ExportDrive(doc)
         code, _, err = self.run_cmd(drive, "sync")
-        self.assertEqual((code, drive.calls.count("update")), (0, 1), err)
+        self.assertEqual((code, [c for c in drive.calls if c in WRITES]), (md2gdoc.EXIT_MOVED, []), err)
         self.assertIn("an item deleted from a list with a blank line before it", err)
+        self.assertIn("The block it is in, the list of 3 items from 'O20 a', could not be rewritten", err)
 
 
 class SixthRepair(_Folder):
@@ -2876,7 +2911,7 @@ class SixthRepair(_Folder):
     def sync(self, base: str, mine: str, doc: str, state: dict | None = None) -> tuple[int, str, str, ExportDrive]:
         self.put(mine, state or state_b(base, base))
         drive = ExportDrive(doc)
-        code, _, err = self.run_cmd(drive, "sync")
+        code, _, err = self.sync_written(drive)
         got = self.md.read_text(encoding="utf-8")
         if code == 0:
             self.again_quiet(drive)
@@ -2886,8 +2921,9 @@ class SixthRepair(_Folder):
         """Item 1: two units with no blank line between, each changed by one side, were parted by `_parted`, which
         compared the readings of the pair; it pairs the units now (`_in_order`), so they stay as all three texts
         have them, and the Doc is written by requests. The last, a unit whose words all changed, is paired by its
-        place. A heading's words changed are the announced whole replace with or without the blank line (R6: no
-        recorded case proves deleteContentRange in a heading), so that one holds the merge alone."""
+        place. A heading's words changed are PD-006's refusal with or without the blank line (R6: no recorded case
+        proves deleteContentRange in a heading, nor yet the block rewrite), so that one holds the merge alone, sent
+        by --replace."""
         for base, mine, doc, want in (
                 ("Top.\n\nIntro words here:\n* a one\n* b two\n\nEnd.\n", ("words", "FX"), ("one", "DX"),
                  "Top.\n\nIntro FX here:\n* a DX\n* b two\n\nEnd.\n"),
@@ -2902,7 +2938,7 @@ class SixthRepair(_Folder):
                 if "##" not in base:
                     self.assertEqual((err, drive.calls.count("update")), ("", 0))
                 else:
-                    self.assertIn("deleteContentRange on a heading paragraph", err)
+                    self.assertIn("has not yet seen Google apply the request it would need", self.refusal)
 
     def test_both_edit_one_unit_every_line_changed(self):
         """Item 2: both sides edit one unit of two lines, each a line of its own, so no line of the merged unit is
@@ -3008,7 +3044,7 @@ class SeventhRepair(_Folder):
     def sync(self, base: str, mine: str, doc: str) -> tuple[int, str]:
         self.put(mine, state_b(base, base))
         drive = ExportDrive(doc)
-        code, _, _ = self.run_cmd(drive, "sync")
+        code, _, _ = self.sync_written(drive)
         got = self.md.read_text(encoding="utf-8")
         if code == 0:
             self.again_quiet(drive)
@@ -3558,7 +3594,7 @@ def both_run(seed: int, n: int, folder: "_Folder") -> tuple:
         drive = ExportDrive(_both_text(doc))
         try:
             with mock.patch.object(md2gdoc, "_both_added", counted):
-                code, _, err = folder.run_cmd(drive, "sync")
+                code, _, err = folder.sync_written(drive)
         except Exception as e:  # noqa: BLE001 - counted, never hidden
             faults.append((k, edits, f"{type(e).__name__}: {e}"))
             continue
@@ -3848,7 +3884,7 @@ def mixed_trial(r: random.Random, n: int, folder: "_Folder") -> tuple[str, str |
     drive = ExportDrive(doc_text)
     key = f"{fk} + {dk}{' (one place)' if same else ''}"
     try:
-        code, _, err = folder.run_cmd(drive, "sync")
+        code, _, err = folder.sync_written(drive)
     except Exception as e:  # noqa: BLE001 - counted, never hidden
         return key, f"{type(e).__name__}: {e}", None
     got = folder.md.read_text(encoding="utf-8")
@@ -4584,7 +4620,7 @@ class EighthRepair(_Folder):
     def sync(self, base: str, mine: str, doc: str) -> tuple[int, str, str]:
         self.put(mine, state_b(base, base))
         drive = ExportDrive(doc)
-        code, _, err = self.run_cmd(drive, "sync")
+        code, _, err = self.sync_written(drive)
         got = self.md.read_text(encoding="utf-8")
         if code == 0:
             self.again_quiet(drive)
@@ -4747,7 +4783,7 @@ class NinthRepair(_Folder):
 
     def synced_once(self, base: str, mine: str, doc: str) -> tuple[int, str]:
         self.put(mine, state_b(base, base))
-        code, _, err = self.run_cmd(ExportDrive(doc), "sync")
+        code, _, err = self.sync_written(ExportDrive(doc))
         return code, self.md.read_text(encoding="utf-8")
 
     def test_a_move_with_an_edit_is_one_move(self):
@@ -4939,7 +4975,7 @@ class TenthRepair(_Folder):
 
     def synced_once(self, base: str, mine: str, doc: str) -> tuple[int, str]:
         self.put(mine, state_b(base, base))
-        code, _, err = self.run_cmd(ExportDrive(doc), "sync")
+        code, _, err = self.sync_written(ExportDrive(doc))
         return code, self.md.read_text(encoding="utf-8")
 
     def test_a_to_do_list_ticked_off_on_both_sides(self):
@@ -5765,7 +5801,8 @@ def atomic_trial(folder: "_Folder", base: str, mine: str, doc: str, verbs: tuple
         if verb == "pull" and mine != base:
             continue
         folder.put(mine, state_b(base, snapshot))
-        code, _, err = folder.run_cmd(ExportDrive(export), verb)
+        drive = ExportDrive(export)
+        code, _, err = folder.sync_written(drive) if verb == "sync" else folder.run_cmd(drive, verb)
         text = folder.md.read_text(encoding="utf-8")
         codes[verb] = code
         if code not in (md2gdoc.EXIT_OK, md2gdoc.EXIT_CONFLICT):
@@ -6062,7 +6099,8 @@ class NineteenthRepair(_Folder):
         """`verb` on the Doc as Google exports it: its exit, the file written, the places it names, and the oracles'
         faults (`whole_fault`, `written_fault`, and THE ORACLE of the atomic rule)."""
         self.put(mine, state_b(base, self.shown(base)))
-        code, _, err = self.run_cmd(ExportDrive(self.shown(doc)), verb)
+        drive = ExportDrive(self.shown(doc))
+        code, _, err = self.sync_written(drive) if verb == "sync" else self.run_cmd(drive, verb)
         text = self.md.read_text(encoding="utf-8")
         places = re.search(r"conflict: (\d+) place", err)
         faults = [f for f in (whole_fault(code, text, base, mine, doc),
@@ -6438,7 +6476,8 @@ class KnownGapCarry(_Folder):
         out = []
         for verb in verbs:
             self.put(mine, state_b(base, snapshot))
-            code, _, _ = self.run_cmd(ExportDrive(export), verb)
+            drive = ExportDrive(export)
+            code, _, _ = self.sync_written(drive) if verb == "sync" else self.run_cmd(drive, verb)
             text = self.md.read_text(encoding="utf-8")
             out.append((verb, code, text, written_fault(code, text, base, mine, doc, snapshot, export)))
         return out

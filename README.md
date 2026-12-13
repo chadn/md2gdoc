@@ -59,6 +59,9 @@ kept and the footer moves back to the end. The three bare paragraphs md2gdoc wro
 no longer read as a footer: in a file or Doc that still holds them they are text, like any other line, and a write
 that adds the list footer leaves them where they stand; to remove them, delete them from the file and sync.
 `--no-footer` on `init`, `pull`, `push` or `sync` turns it off for that file, which the state file remembers.
+On a file of rules 2 (below), the footer added or taken away is a block of its own; until md2gdoc can rewrite it, the
+Doc's footer stays as it is, the rest of the change is written, and each push that writes a change says so and tries
+again.
 
 Several files can share one Doc as a file group: `init FILE MORE...` puts `FILE`'s text first and each other file's
 under a paragraph `md2gdoc file: PATH`, its file mark, with `PATH` from `FILE`'s folder. Every later command names
@@ -78,8 +81,9 @@ A sync keeps the file's own text where the Doc did not change it: the Doc's chan
 lines, so an HTML comment, which the Doc cannot hold, and the file's own line breaks and blank lines stay. A Doc change
 that cannot be carried that way (an image or a footnote added in the Doc, a change to front matter or an HTML block) is
 written to the file as a conflict, below; where only the Doc changed and the file loses nothing the Doc cannot hold,
-the change is written in the Doc's form instead. A change made in the file is edited into the Doc, and a whole replace
-sends the file as written. `pull --force` takes the Doc's side where both changed. On a file of rules 1 (below), the
+the change is written in the Doc's form instead. A change made in the file is edited into the Doc, or refused where
+it cannot be (below); `--replace` sends the file as written, a whole replace. `pull --force` takes the Doc's side
+where both changed. On a file of rules 1 (below), the
 lines right around a Doc change take the Doc's shape, and `pull --force` writes the Doc's text as it is.
 
 A conflict, the same line changed differently on both sides, or on a file of rules 2 a Doc change the sync cannot
@@ -121,9 +125,10 @@ never opens a browser, so a token that no longer refreshes ends it with exit 1, 
 neither the file nor the Doc and exits 2: `auto FILE` shows that result, and `sync FILE` by hand then writes both
 versions to the file. After a conflict, or a token that no longer refreshes, every later run changes nothing until
 you act, and nothing notifies you: check `md2gdoc auto FILE`. Google not reached is not that: the run tries once more
-after 5 seconds, then exits 1, the token kept, and the next run tries again. Like any sync, the run takes the whole
-replace of the Doc when a change needs one, unless the file is an edits-only file, which refuses it with exit 3
-(`push --edits-only`, below).
+after 5 seconds, then exits 1, the token kept, and the next run tries again. Like any sync, on a file of rules 1
+(below) the run takes the whole replace of the Doc when a change needs one, unless the file is an edits-only file,
+which refuses it with exit 3 (`push --edits-only`, below); on a file of rules 2 a change it cannot write in place is
+refused, exit 3, nothing written.
 `auto FILE --off` exits 1 and keeps the plist when launchd still holds the job 5 seconds after unloading it.
 Each run adds one line to `auto.log` in the profile's folder; a run that fails before md2gdoc starts, `uv` not
 found, is only in `auto.out`. What
@@ -149,8 +154,9 @@ reject it in the Doc first. Without the Docs API the Doc goes unchecked, with a 
 
 Exit codes: 0 done; 1 usage, setup, state file or Google error, or a read of the Doc that did not settle; 2
 conflict (also from `pull` on a file of rules 2); 3 refused, the other side changed since the last sync, a suggestion is
-pending in the Doc, a file group's file marks changed in the Doc, or an edits-only file's changes need the whole
-replace; on a file of rules 2 also: the Doc emptied of words since the last sync (`pull --force` writes the empty Doc
+pending in the Doc, a file group's file marks changed in the Doc, or, on a file of rules 1, an edits-only file's
+changes need the whole replace; on a file of rules 2 also: a change md2gdoc cannot write in place (below), the Doc
+emptied of words since the last sync (`pull --force` writes the empty Doc
 into the file, `sync --replace` the file into the Doc), Google refused the requests, or the Doc did not read as the file
 after a write (the next `sync` merges what the Doc then holds).
 
@@ -158,8 +164,15 @@ The sync rules of [PD-005](chadkit/decisions/PD-005-one-reader-paired-texts.md),
 (`TAKE_OVER` in [md2gdoc.py](md2gdoc.py)): each side is compared only with its own last text, a change made in the Doc
 is carried into the file's own lines, both sides' changes are merged with rules on units, and a writer edits inside a
 code block, a table or a list by requests whose shape the round-trip record or the live run
-([tests/roundtrip/live/README.md](tests/roundtrip/live/README.md)) proves; any other change takes the whole replace,
-announced with its reason. `init` makes a file of rules 2. A file synced by release 0.1.0 is of rules 1 and is synced
+([tests/roundtrip/live/README.md](tests/roundtrip/live/README.md)) proves; a box ticked in the file is written, by
+default, as the text `[x] ` in the Doc's item. Any other change is to be written by rewriting the smallest block
+that holds it, a list, a table, a code block or a run of paragraphs and headings
+([PD-006](chadkit/decisions/PD-006-smallest-block-replace.md)). Until a live run proves the requests such a rewrite
+sends, and for a rule or a quote until a later step builds a way to write one, md2gdoc refuses that change: exit 3,
+nothing written to the file or the Doc, the state file as it was, and the message names the block and the way out,
+`md2gdoc sync --replace FILE`, which replaces the whole Doc. On the model of a Doc, 518 of 1,812 recorded file edits
+are refused so ([tests/test-misses.md](tests/test-misses.md)).
+`init` makes a file of rules 2. A file synced by release 0.1.0 is of rules 1 and is synced
 by 0.1.0's rules, with this version's fixes to them, until a `sync`, `push` or `auto FILE --run` of it ends with both
 sides in sync; that run then writes the Doc again once from the file as written, an announced whole replace with the
 comments carried over, each written again by you naming its author; formatting made by hand in the Doc is lost and every

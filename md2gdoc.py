@@ -3904,24 +3904,35 @@ def repo_path(md: Path) -> str:
     return md.as_posix()
 
 
+def remember(args, md: Path, key: str, value) -> None:
+    """A setting a flag of this run gives, kept in the state file by `_finish` once the run ends without a refusal,
+    exit 0 or 2, even where it writes nothing else, or with the refusal the setting itself makes (`edits_only`'s,
+    `refused_replace`); never by a dry run, nor by any other run refused (exit 3), PD-006's among them, which leaves
+    the state file as it was."""
+    if state_path(md).exists() and not getattr(args, "dry_run", False):
+        args.remembered = (md, {**getattr(args, "remembered", (md, {}))[1], key: value})
+
+
 def footer_wanted(args, state: dict, md: Path | None = None) -> bool:
     """Whether this file carries the footer: off once `--no-footer` was given, which the state file remembers, from
-    that command on even when it writes nothing else."""
+    that command on even when it writes nothing else, once the command ends without a refusal (`remember`)."""
     if getattr(args, "no_footer", False) and state.get("footer", True):
         state["footer"] = False
-        if md is not None and state_path(md).exists():
-            save_state(md, state)
+        if md is not None:
+            remember(args, md, "footer", False)
     own = state_option(state, "footer", (bool,))
     return own if own is not None else CONFIG.get("footer", "true") == "true"
 
 
 def edits_only(args, state: dict, md: Path) -> bool:
-    """Whether this file's Doc is written by edits alone, a whole replace refused: on once `--edits-only` was given,
-    which the state file remembers; `--replace` lifts it for one run (PT-052)."""
+    """Whether this file's Doc is written by edits alone, a whole replace refused, but a run given --replace: on once
+    `--edits-only` was given, which the state file remembers once the command ends without a refusal (`remember`);
+    `--replace` lifts it for one run (PT-052). Since PD-006 a state of rules 2 makes a whole replace only when a run
+    is given --replace, so there `edits_only` holds back the take-over alone (`_take_over`); release A's paths, a
+    state of rules 1, refuse their whole replace by it (`_write`)."""
     if getattr(args, "edits_only", False) and not state.get("edits_only"):
         state["edits_only"] = True
-        if state_path(md).exists() and not args.dry_run:
-            save_state(md, state)
+        remember(args, md, "edits_only", True)
     own = state_option(state, "edits_only", (bool,))
     return (own if own is not None else CONFIG.get("edits_only") == "true") and not getattr(args, "replace", False)
 
@@ -4802,8 +4813,13 @@ commands:
                  lines are edited in place through the Docs API, so comments and formatting elsewhere stay:
                  inside a paragraph, a heading, a list, a table's cells and a code block's lines, a box ticked
                  in FILE shown in the Doc as an open box with the text `[x]` (`tick` in config.yaml); a change
-                 no measured request writes, as a new or moved code block, rule or quote, a footnote, an
-                 image, a table's row deleted, replaces the whole Doc, the reason said; after a write the Doc
+                 no measured request writes in place, as a new or moved code block, rule or quote, a footnote,
+                 an image, a table's row deleted, is written by rewriting the smallest block that holds it (the
+                 list, the table, the code block, the paragraphs it changed) where its requests are proven, its
+                 comments carried, else refused, exit 3, nothing written, the block and the reason said, and
+                 `--replace` named as the way out (the whole replace is made only by a run given --replace); the
+                 footer added or taken away is a block of its own, and where it cannot be written the Doc's
+                 footer is left as it is, said so, and the rest written; after a write the Doc
                  is read again and must read as FILE, else exit 3. Rules 1: a diff that ticks a box, changes a
                  `-` list's nesting, or changes, adds or removes a table, code, a quote, an image or a rule
                  replaces the whole Doc. A whole replace writes the comments
@@ -4853,9 +4869,9 @@ commands:
   auto FILE --off  remove FILE's schedule (macOS); exit 1, the plist kept, when launchd still holds the job 5
                  seconds after unloading it; a job left loaded with its plist gone is unloaded
   auto --list    every md2gdoc schedule on this machine (macOS)
-  auto FILE --run  what a schedule runs, the unattended run: as sync, the whole replace of the Doc included
-                 when a change needs one (an edits-only file refuses it, exit 3: --edits-only below), but it
-                 never opens a browser (a token
+  auto FILE --run  what a schedule runs, the unattended run: as sync, a change it cannot write refused,
+                 exit 3, nothing written (rules 1: the whole replace when a change needs one, which an
+                 edits-only file refuses, exit 3: --edits-only below), but it never opens a browser (a token
                  that is missing or that Google refuses is exit 1; any command run by hand logs in again;
                  Google not reached is one more try after 5 seconds, then exit 1 with the token kept), and
                  on a conflict it writes neither FILE nor the Doc, exit 2, until `sync FILE` by hand writes
@@ -4877,18 +4893,23 @@ commands:
                  with another Doc's link above other text, one in a fenced block, a heading for the label,
                  three bare lines
   --edits-only   on push, sync: from now on write this file's Doc by edits alone, so every heading keeps its link
-                 (#heading=...) and the Doc its outline, which a whole replace renews; a push whose changes
-                 need the whole replace is then refused, exit 3, the Doc untouched (sync has written FILE by
-                 then; the next sync tries again), and a dry run says so too; remembered in the state file
-                 as `edits_only`. --replace allows the whole replace for one run
+                 (#heading=...) and the Doc its outline, which a whole replace renews; the take-over of a
+                 Doc release 0.1.0 wrote then waits for a run given --replace; on a state file of rules 1 a
+                 push whose changes need the whole replace is refused, exit 3, the Doc untouched (sync has
+                 written FILE by then; the next sync tries again), and a dry run says so too; on rules 2
+                 every write is edits or a block's rewrite already, and only --replace makes a whole replace;
+                 remembered in the state file as `edits_only` once the run ends without a refusal (a dry run
+                 remembers nothing). --replace allows the whole replace for one run
   --version      alone, no command: md2gdoc's version, and run from its git checkout, the commit and date
   --dry-run      on any command: say what would happen, change nothing (status: local side only, no network;
-                 push and sync: with --json, `write` says edits or replace)
+                 push and sync: with --json, `write` says edits, block (a block's rewrite among them) or
+                 replace; a change the run would refuse is exit 3 there too, reason refused_block)
   --json         on any command: one JSON object on stdout and nothing else: command, file, exit, reason (a
                  fixed word: created, attached, pulled, pushed, synced, status, in_sync, nothing_to_push,
                  conflict, markers, refused_doc_changed, refused_file_changed, refused_suggestions,
                  refused_marks, refused_replace, error; taken_over; on rules 2 conflict_unmarkable,
-                 refused_doc_emptied, refused_requests, check_failed; a take-over cut short:
+                 refused_doc_emptied, refused_requests, check_failed, refused_block (a change written neither
+                 in place nor by its block's rewrite, with block, why and cause); a take-over cut short:
                  take_over_unfinished, refused_take_over_unfinished, refused_take_over_changed; from auto:
                  scheduled, schedule, no_schedule,
                  unscheduled, schedules, by_hand), message (the prose), files (a file group's, FILE
@@ -4968,8 +4989,10 @@ exit codes:
   3  refused: push when the Doc changed since the last sync, pull when FILE did (sync, or pull --force);
      sync when the Doc changed between its export and its push (run it again); pull, push, sync and
      init --doc while the Doc holds a pending suggestion (accept or reject it in the Doc); pull, sync and
-     init --doc when a file group's file marks in the Doc are not the ones expected; push and sync of an
-     edits-only file when the changes need a whole replace; not rules 1: pull and sync when the Doc was emptied
+     init --doc when a file group's file marks in the Doc are not the ones expected; rules 1: push and sync of
+     an edits-only file when the changes need a whole replace; not rules 1: push, sync and auto --run when a
+     change can be written neither in place nor by rewriting its block, nothing written, the block and the
+     reason said (`sync --replace` writes FILE to the Doc whole instead); pull and sync when the Doc was emptied
      of words since the last sync (`pull --force` writes the empty Doc into FILE, `sync --replace` FILE into the
      Doc), push and sync when Google refused the requests, and push and sync when the Doc does not read as FILE
      after the write (the state file as it was, so the next sync merges what the Doc then holds); pull, pull
@@ -5495,6 +5518,17 @@ def _finish(args, out: dict, code: int, reason: str, *, lines=(), errors=(), **f
     """Print the result and return the exit code: prose lines (stdout, then stderr), or with `--json` one object
     holding `exit`, `reason`, `message` (the prose joined) and every field a command recorded. While `_taking_over`
     holds the result (`args.held`), nothing is printed: it prints the result once, with the take-over's own lines."""
+    if getattr(args, "remembered", None) and (code in (EXIT_OK, EXIT_CONFLICT) or reason == "refused_replace"):
+        # `remember`: once, a run not refused, or refused by the setting itself (`edits_only`'s own refusal)
+        md, keys = args.remembered
+        args.remembered = None
+        try:  # the state file as the run left it, read as it stands, only these keys set
+            kept = json.loads(state_path(md).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            kept = None
+        if isinstance(kept, dict) and any(kept.get(k) != v for k, v in keys.items()):
+            state_path(md).write_text(json.dumps({**kept, **keys}, indent=2, ensure_ascii=False) + "\n",
+                                      encoding="utf-8", newline="\n")
     if (held := getattr(args, "held", None)) is not None:
         held.append((out, code, reason, list(lines), list(errors), fields))
         return code
@@ -8902,16 +8936,20 @@ def sync_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
             if how:
                 diff_doc = diff(with_footer(carried, doc_footer), with_footer(merged, footer), f"{md} (Doc)",
                                 f"{md} (merged)")
-                if how.get("write") == "replace" and how.pop("key") != "replace" and edits_only(args, state, md):
-                    return _refused(args, out, md, "sync", how["why"], written=False, diff_file=diff_file,
-                                    diff_doc=diff_doc)
-                how.pop("key", None)
+                if how.get("write") == "refused":
+                    return _refused_block(args, out, md, "sync", how["refusal"], theirs, merged, written=False,
+                                          diff_file=diff_file, diff_doc=diff_doc)
+                how.pop("key", None)  # a whole replace is --replace's alone (PD-006): `edits_only` refuses none
         return _finish(args, out, EXIT_OK, "synced", written=False, pushed=False, diff_file=diff_file,
                        diff_doc=diff_doc, **how, lines=[diff_file or f"{md} would not change",
                                                      diff_doc or "the Doc would not change"])
+    file_text = with_footer(merged, footer)
+    if file_changed and file_text != text:  # PD-006's refusal writes neither side: found before the file is written
+        how = preview_b(args, state, export, doc, carried, merged, footer)
+        if how.get("write") == "refused":
+            return _refused_block(args, out, md, "sync", how["refusal"], theirs, merged, written=False)
     if (code := _moved_b(args, out, md, state, text, "sync")) is not None:
         return code
-    file_text = with_footer(merged, footer)
     out["written"] = file_text != text and write_group(md, file_text, state)
     merged = _read_back(md, state, out["written"], file_text)
     if not file_changed:
@@ -9040,9 +9078,10 @@ def push_cmd_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
     if args.dry_run:
         changes = diff(state["local"], local, f"{md} (last sync)", f"{md} (local)")
         how = preview_b(args, state, export, doc, state["local"], local, footer)
-        if how.get("write") == "replace" and how.pop("key") != "replace" and edits_only(args, state, md):
-            return _refused(args, out, md, "push", how["why"], diff=changes)
-        how.pop("key", None)
+        if how.get("write") == "refused":
+            return _refused_block(args, out, md, "push", how["refusal"], split_footer(export, doc_id)[0], local,
+                                  diff=changes)
+        how.pop("key", None)  # a whole replace is --replace's alone (PD-006): `edits_only` refuses none
         return _finish(args, out, EXIT_OK, "pushed", pushed=False, diff=changes, **how, lines=[changes])
     try:
         return push_b(args, out, md, state, d, export, doc, state["local"], local, footer, "pushed",
@@ -9053,25 +9092,28 @@ def push_cmd_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
             "push refused: the Doc changed while writing, and nothing of the push was written; pull or sync first"])
 
 
-# ---- R6's writer (PD-005): a file's change written inside the Doc's elements, by requests a measurement shows, else
-# by the literal form, else by the whole replace. The writer reads the Doc's units twice: as its export reads them
-# (`units`), and as its `documents.get` holds them (`doc_units`), and pairs the two in order; it pairs the export's
-# units with the file's last text by the carry's own pairing (`pair`), and diffs the file's last text with the new
-# one by readings. Each change takes the first way R6's table gives for its row; a row with no measurement behind it
-# raises `Whole` with the hole's name, and the push becomes the announced whole replace. No request is sent that the
-# pilot or the record did not measure: every request kind sent is in WRITER_KINDS, and every batch's requests, each
-# read as its shape in the Doc (`request_shapes`), are of SHAPES, the shapes the record proves on the model of a Doc
-# (tests/test_docmodel.py). A change is never cut inside a character (`clusters`), and a change of what the Doc holds
+# ---- R6's writer (PD-005): a file's change written inside the Doc's elements, by requests a measurement shows, else by
+# the literal form; since PD-006 else by rewriting the smallest block that holds it, else refused, exit 3 (the block
+# layer, after `_footer_link_as_doc`), the whole replace a run given --replace alone. The writer reads the Doc's units
+# twice: as its export reads them (`units`), and as its `documents.get` holds them (`doc_units`), and pairs the two in
+# order; it pairs the export's units with the file's last text by the carry's own pairing (`pair`), and diffs the file's
+# last text with the new one by readings. Each change takes the first way R6's table gives for its row; a row with no
+# measurement behind it raises `Whole` with the hole's name, and the push goes to the block layer (`plan_blocks`). No
+# request is sent that the pilot or the record did not measure: every request kind sent is in WRITER_KINDS, and every
+# batch's requests, each read as its shape in the Doc (`request_shapes`), are of SHAPES, the shapes the record proves on
+# the model of a Doc (tests/test_docmodel.py), or since PD-006 inserts proven by their place and their classes of
+# character apart (`proven`). A change is never cut inside a character (`clusters`), and a change of what the Doc holds
 # beyond a unit's reading (`held`) is written, never passed over as no change.
 
 WRITER_KINDS = ("insertText", "deleteContentRange", "updateTextStyle", "updateParagraphStyle",
                 "createParagraphBullets", "deleteParagraphBullets")
-# Every whole replace, by its reason (PD-005, R6 "Every whole replace"): the one place they are listed. A reason
-# with `{}` names the change.
+# Every reason a change is not written in place (PD-005, R6 "Every whole replace"), each the whole replace until
+# PD-006 and its block's rewrite or a refusal since, `replace` and `take_over` alone the whole replace still: the one
+# place they are listed. A reason with `{}` names the change.
 WHOLE = {
     "replace": "a run given --replace",
     "take_over": "the take-over of a Doc release A wrote (PD-005, R9)",
-    "tick": "`tick: replace` writes a box's state by the whole replace",
+    "tick": "`tick: replace` asks the whole replace for a box's state",
     "new_block": "a new or moved code block, rule or quote ({}): the literal form is not built",
     "footnote": "a footnote ({}): no request of the writer writes one",
     "image": "an image ({}): no request of the writer writes one",
@@ -9090,8 +9132,9 @@ WHOLE = {
 # was (R6, "The batch"): the writer sends no image, the one refusal R6 answers by the whole replace.
 # The request shapes the writer sends (`request_shapes`): each proven by the record, where the model of a Doc
 # (tests/test_docmodel.py) gives at least one recorded request list holding it as Google did and none otherwise; the
-# live run's steps (tests/roundtrip/live, every run of each) count as recorded ones. A batch holding another shape is
-# the whole replace, announced (WHOLE["model"]); tests/test_docmodel.py holds this set equal to what the record and
+# live run's steps (tests/roundtrip/live, every run of each) count as recorded ones. A batch holding another shape
+# goes to the block layer (WHOLE["model"]), its insert's classes proven apart from their place since PD-006
+# (`proven`); tests/test_docmodel.py holds this set equal to what the record and
 # the live run prove and writes it again with `python3 tests/test_docmodel.py shapes`.
 SHAPES = frozenset({
     ('createParagraphBullets', 'BULLET_ARROW3D_CIRCLE_SQUARE', 'para', 'paras', 'empty', 'edge', ''),
@@ -9496,7 +9539,8 @@ STYLE_FIELDS = {"strong": ("bold", True), "em": ("italic", True), "s": ("striket
 
 
 class Whole(Exception):
-    """A change the writer writes by the whole replace: `key` of WHOLE and what it names."""
+    """A change the writer does not write in place: `key` of WHOLE and what it names; since PD-006 its block's
+    rewrite or a refusal (`plan_blocks`), but `replace`, the whole replace."""
 
     def __init__(self, key: str, what: str = ""):
         super().__init__(WHOLE[key].format(what))
@@ -9887,14 +9931,15 @@ def request_shapes(doc: dict, requests: list[dict]) -> list[tuple]:
             shift(a, -(b - a))
             continue
         last = m if m >= 0 else n
-        variant = {"updateParagraphStyle": lambda: "heading" if (body.get("paragraphStyle") or {}).get(
-            "namedStyleType", "NORMAL_TEXT") != "NORMAL_TEXT" else "normal",
+        variant = {"updateParagraphStyle": lambda: ("heading" if (body.get("paragraphStyle") or {}).get(
+            "namedStyleType", "NORMAL_TEXT") != "NORMAL_TEXT" else "normal") if body.get("fields") == "namedStyleType"
+                   else "fields " + ",".join(sorted(f.strip() for f in body["fields"].split(","))),  # PD-006's resets
                    "createParagraphBullets": lambda: body.get("bulletPreset", ""),
                    }.get(name, lambda: "")()
         out.append((name, variant, p["kind"], where, kind_at(n - 1), kind_at(last + 1), ""))
         for k in range(n, last + 1):
             q = paras[k]
-            if name == "updateParagraphStyle":
+            if name == "updateParagraphStyle" and variant in ("heading", "normal"):
                 q["kind"] = "heading" if variant == "heading" else "para" if q["kind"] == "heading" else q["kind"]
             elif name == "createParagraphBullets":
                 q["kind"] = "box" if variant == "BULLET_CHECKBOX" else "bullet"
@@ -10142,6 +10187,7 @@ class _Plan:
         self.edits: dict = {}  # export index -> (reading, held) after; None deleted
         self.added: dict = {}  # export index (-1 for the top) -> (reading, held) of each unit put after it
         self.before_next: set = set()  # export indexes new paragraphs are written before (`_new_before`)
+        self.blocks: list[dict] = []  # each block rewritten (PD-006, `_rewrite_block`): its name, range and requests
 
     def add(self, at: int, reqs: list[dict]) -> None:
         if reqs:
@@ -10856,32 +10902,74 @@ def _held_differs(a: tuple, b: tuple) -> str:
     return names.get((a[0] or b[0] or ("",))[0], "how the Doc shows the unit")
 
 
-def plan_b(doc: dict, export: str, before: str, after: str, cfg: dict) -> _Plan | None:
+class _Texts:
+    """What `plan_b` reads of the two texts and the Doc, read once for the block layer's tries (`plan_blocks`)."""
+
+    def __init__(self, doc: dict, export: str, before: str, after: str):
+        self.B, self.A = units(before)[0], units(after)[0]
+        self.rb, self.ra = [reading(u) for u in self.B], [reading(u) for u in self.A]
+        self.hb, self.ha = held(self.B), held(self.A)
+        self.ops = matcher(self.rb, self.ra).get_opcodes()
+        self.doc, self.export, self._placed = doc, export, None
+
+    def split_at(self, nb: int, na: int) -> None:
+        """Each opcode that reaches across the footer's first unit, `nb` of the Doc's and `na` of the file's, cut in
+        two there, the body's part and the footer's, so the footer is a block of its own (PD-006)."""
+        out = []
+        for tag, i1, i2, j1, j2 in self.ops:
+            if tag == "equal" or (i2 <= nb and j2 <= na) or (i1 >= nb and j1 >= na):
+                out.append((tag, i1, i2, j1, j2))
+                continue
+            for a1, a2, b1, b2 in ((i1, max(min(i2, nb), i1), j1, max(min(j2, na), j1)),
+                                   (max(i1, nb), i2, max(j1, na), j2)):
+                if a2 > a1 or b2 > b1:
+                    out.append(("replace" if a2 > a1 and b2 > b1 else "delete" if a2 > a1 else "insert",
+                                a1, a2, b1, b2))
+        self.ops = out
+
+    def placed(self) -> tuple:
+        if self._placed is None:
+            E, D = place_units(self.doc, self.export)
+            pairs, _ = pair(self.B, E)
+            self._placed = (E, D, pairs, {b: e for e, b in pairs.items()})
+        return self._placed
+
+    def held_differs(self, i: int, j: int) -> str | None:
+        """What of the Doc's own the file changed in its unit `j`, read against the Doc's unit `i` of the same place,
+        or None."""
+        x, y = self.hb[i], self.ha[j]
+        if x[0][:1] != y[0][:1] or x[0][:1] == ("align",) and len(x[0][1]) != len(y[0][1]):
+            x, y = ((), *x[1:]), ((), *y[1:])  # a unit of another kind, a column added or deleted: the change of
+            # kind or hole W5, which `_change` writes or names
+        return _held_differs(x, y) if x != y and not _loose_lost(x, y, i, j, self.rb, self.ra) else None
+
+
+def plan_b(doc: dict, export: str, before: str, after: str, cfg: dict, only: set | None = None,
+           texts: _Texts | None = None) -> _Plan | None:
     """The requests that write the file's change from `before` (the Doc's text in the file's lines, footer and all)
     to `after` into the Doc of this `documents.get` and export; None when no unit's reading changed. Raises Whole
-    where a change has no measured way."""
-    B, A = units(before)[0], units(after)[0]
-    rb, ra = [reading(u) for u in B], [reading(u) for u in A]
-    hb, ha = held(B), held(A)
-    ops = matcher(rb, ra).get_opcodes()
+    where a change has no measured way. With `only`, the changes it writes, each `(i1, i2, j1, j2)` of
+    `_changes_of`, the others left as they are in the Doc (the block layer's tries, `plan_blocks`)."""
+    t = texts or _Texts(doc, export, before, after)
+    B, A, rb, ra, ha, ops = t.B, t.A, t.rb, t.ra, t.ha, t.ops
+
+    def mine(key: tuple) -> bool:
+        return only is None or key in only
+
     for tag, i1, i2, j1, j2 in ops:  # a unit the file changed in what the Doc holds of it beyond its words
         if tag == "equal" or (tag == "replace" and i2 - i1 == j2 - j1):
             for n in range(i2 - i1):
-                x, y = hb[i1 + n], ha[j1 + n]
-                if x[0][:1] != y[0][:1] or x[0][:1] == ("align",) and len(x[0][1]) != len(y[0][1]):
-                    x, y = ((), *x[1:]), ((), *y[1:])  # a unit of another kind, a column added or deleted: the
-                    # change of kind or hole W5, which `_change` writes or names
-                if x != y and not _loose_lost(x, y, i1 + n, j1 + n, rb, ra):
-                    raise Whole("held", _held_differs(x, y))
+                if not mine((i1, i2, j1, j2) if tag != "equal" else (i1 + n, i1 + n + 1, j1 + n, j1 + n + 1)):
+                    continue
+                if (what := t.held_differs(i1 + n, j1 + n)) is not None:
+                    raise Whole("held", what)
     if rb == ra:
         return None
-    E, D = place_units(doc, export)
+    E, D, pairs, of = t.placed()
     body_end = max((el.get("endIndex", 0) for el in doc.get("body", {}).get("content", [])), default=0)
-    pairs, _ = pair(B, E)
-    of = {b: e for e, b in pairs.items()}
     plan = _Plan(E, doc)
     for tag, i1, i2, j1, j2 in ops:
-        if tag == "equal":
+        if tag == "equal" or not mine((i1, i2, j1, j2)):
             continue
         if tag == "replace" and i2 - i1 == j2 - j1:
             for n in range(i2 - i1):
@@ -11012,40 +11100,573 @@ def _footer_link_as_doc(footer: list[str] | None, doc_footer: list[str] | None, 
     return footer
 
 
+# ---- PD-006's block layer: a change the writer cannot write in place, by requests a measurement shows, is written by
+# rewriting the smallest block that holds it, one list, one table, one code block or the run of paragraphs and
+# headings it changed, in the batch with every change written in place; a block whose rewrite cannot be built, or
+# whose requests are not all proven (`proven`), is a refusal: exit 3, nothing written, the state as it was
+# (`Refusal`, `_refused_block`). The whole replace is reached by --replace alone (`_replace_b`). Every recipe below is
+# built offline on the model of a Doc (tests/test_writer.py `BlockRewrite`); plan step 5's live run proves its shapes.
+
+BLOCK_REFUSED = "cannot yet write this change to the gdoc without risking the gdoc's other content"
+
+
+class Refusal(Exception):
+    """A change written neither in place nor by its block's rewrite (PD-006): the block, why it is not rewritten, and
+    the Whole that says why the change is not written in place."""
+
+    def __init__(self, block: str, reason: str, cause: Whole, footer: bool = False, detail: str = ""):
+        super().__init__(f"{block}: {reason}")
+        self.block, self.reason, self.cause, self.footer, self.detail = block, reason, cause, footer, detail
+
+
+def _changes_of(t: _Texts) -> list[tuple]:
+    """The file's changes as `plan_b` writes them, each `(i1, i2, j1, j2)`, units `i1:i2` of the Doc's text in the
+    file's lines made the file's `j1:j2`: each opcode that is not equal, and each unit of an equal one whose reading
+    stayed and whose `held` changed (a code block's language, a list's bullet)."""
+    out = []
+    for tag, i1, i2, j1, j2 in t.ops:
+        if tag != "equal":
+            out.append((i1, i2, j1, j2))
+            continue
+        out += [(i1 + n, i1 + n + 1, j1 + n, j1 + n + 1) for n in range(i2 - i1) if t.held_differs(i1 + n, j1 + n)]
+    return out
+
+
+UNIT_NAMES = {"para": "paragraph", "heading": "heading", "item": "list item", "code": "code block", "row": "table row",
+              "rule": "rule", "html": "HTML block", "front": "front matter"}
+
+
+def _block_name(us: list[dict], new: bool) -> str:
+    """A block named for the refusal: what it holds and its first words."""
+    if not us:
+        return "a place between two units"
+    kinds = {u["kind"][0] for u in us}
+    tokens = us[0]["tokens"][:1] if us[0]["kind"][0] == "code" else us[0]["tokens"]  # a code block: its first line
+    words = " ".join("".join(t[0] for t in tokens).split())[:40]
+    first = f" from {words!r}" if words else ""
+    what = "the new " if new else "the "
+    if kinds == {"item"}:
+        return f"{what}list of {len(us)} item{'s' if len(us) > 1 else ''}{first}"
+    if kinds == {"row"}:
+        return f"{what}table of {len(us)} row{'s' if len(us) > 1 else ''}{first}"
+    if len(us) == 1:
+        return f"{what}{UNIT_NAMES.get(us[0]['kind'][0], us[0]['kind'][0])}{first}"
+    return f"{what}run of {len(us)} units{first}"
+
+
+def _smallest_blocks(t: _Texts, all_changes: list[tuple], failed: list[tuple], nb: int, na: int) -> list[list[int]]:
+    """The smallest blocks that hold the failed changes (PD-006): a change grown to every item of its list and every
+    row of its table, joined with each change it touches, no unit the file left as it was between them, so a block
+    never sits right against a change written in place; but never across the footer's first unit, `nb` of the Doc's
+    and `na` of the file's: the footer is a block of its own. A heading the file left as it was is never inside one."""
+    B = t.B
+    blocks = [list(c) for c in failed]
+
+    def touches(b, c) -> bool:
+        return c[0] <= b[1] and b[0] <= c[1] and c[2] <= b[3] and b[2] <= c[3] and \
+            (b[0] >= nb and b[2] >= na) == (c[0] >= nb and c[2] >= na)
+
+    def union(b, c) -> None:
+        b[:] = [min(b[0], c[0]), max(b[1], c[1]), min(b[2], c[2]), max(b[3], c[3])]
+
+    grown = True
+    while grown:
+        grown = False
+        for b in blocks:
+            for c in all_changes + [tuple(x) for x in blocks if x is not b]:
+                if touches(b, c) and not (c[0] >= b[0] and c[1] <= b[1] and c[2] >= b[2] and c[3] <= b[3]):
+                    union(b, c)
+                    grown = True
+            kinds = {u["kind"][0] for u in B[b[0]:b[1]] + t.A[b[2]:b[3]]}
+            footer = b[0] >= nb and b[2] >= na
+            for kind in ("item", "row"):  # one list, every item of it; one table, every row of it: a neighbour of
+                if kind not in kinds:  # that kind on both sides, never across the footer's first unit
+                    continue
+                if b[0] > 0 and b[2] > 0 and B[b[0] - 1]["kind"][0] == kind == t.A[b[2] - 1]["kind"][0] and \
+                        (not footer or (b[0] - 1 >= nb and b[2] - 1 >= na)):
+                    b[0], b[2], grown = b[0] - 1, b[2] - 1, True
+                if b[1] < len(B) and b[3] < len(t.A) and B[b[1]]["kind"][0] == kind == t.A[b[3]]["kind"][0] and \
+                        (footer or (b[1] < nb and b[3] < na)):
+                    b[1], b[3], grown = b[1] + 1, b[3] + 1, True
+        merged: list[list[int]] = []
+        for b in sorted(blocks):
+            if merged and touches(merged[-1], b):
+                union(merged[-1], b)
+                grown = True
+            else:
+                merged.append(b)
+        blocks = merged
+    return blocks
+
+
+def _import_gap(prev: dict, cur: dict) -> bool:
+    """Whether Google's import puts an empty paragraph between two units (tests/test_docmodel.py `Doc.parse`, held to
+    every recorded import): between any two, but beside a heading, after a code block and between a list's items."""
+    if prev["kind"][0] == "item" and cur["kind"][0] == "item":
+        return False
+    return not (cur["kind"][0] == "heading" or prev["kind"][0] in ("heading", "code"))
+
+
+# PD-006's rewrite, steps 3 and 4: the paragraph and text fields the writer never sets, each set back to its default by
+# a field in a request's mask with no value (the Docs API reference: "To reset a property to its default value,
+# include its field name in the field mask but leave the field itself unset"), so a block takes none from the
+# paragraph or the words its text went into. Not measured: their
+# shapes are in no record, so a block rewrite holding them is refused until plan step 5's live run proves them
+RESET_PARAGRAPH = ("alignment", "direction", "indentEnd", "indentFirstLine", "indentStart", "lineSpacing", "spaceAbove",
+                   "spaceBelow", "spacingMode")
+RESET_TEXT = ("backgroundColor", "baselineOffset", "fontSize", "foregroundColor", "smallCaps", "underline")
+LIST_PRESETS = {"*": "BULLET_DISC_CIRCLE_SQUARE", "-": DASH_PRESET, ".": "NUMBERED_DECIMAL_ALPHA_ROMAN",
+                ")": "NUMBERED_DECIMAL_ALPHA_ROMAN_PARENS", "": "BULLET_CHECKBOX"}
+
+
+def _block_paras(new: list[dict], hnew: list[tuple], refuse) -> list[dict]:
+    """The paragraphs Google's import makes of the file's units `new`, `hnew` what each holds beyond its words: each
+    its characters (character, styles, link), its named style, its list (`LIST_PRESETS`'s preset) or none; an empty
+    one where the import puts one (`_import_gap`). `refuse(reason)` for what one batch cannot write."""
+    def chars(a: dict, heading: bool) -> list[tuple]:
+        try:
+            words = _chars_of(_with_runs(a, _runs(a)), heading)
+            unwritable(_plain(words))
+            _white_written(_plain(words))
+        except Whole as w:
+            refuse(w.what or w.key)
+        return words
+
+    out: list[dict] = []
+    prev = None
+    for a, h in zip(new, hnew):
+        k = a["kind"]
+        if prev is not None and _import_gap(prev, a):
+            out.append({"chars": [], "named": "NORMAL_TEXT", "list": None})
+        if k[0] in UNIT_NAMES and k[0] not in ("para", "heading", "item", "code"):
+            refuse({"row": "it holds a table, which no request is proven to make yet",
+                    "rule": "it holds a rule, which no request makes",
+                    "html": "it holds an HTML block, which no request makes"}.get(
+                k[0], f"it holds {UNIT_NAMES[k[0]]}, which no request makes"))
+        if k[3] or (k[0] != "item" and k[4]):
+            refuse("it holds a quote or a block inside a list item, whose indent no request is proven to set")
+        if h[2]:
+            refuse("it holds an image")
+        if h[3]:
+            refuse("white space at a unit's start or end, which no request is proven to write")
+        if k[0] == "code":
+            info = h[0][1] if h[0][:1] == ("info",) else ""
+            if info != "":
+                refuse("a code block's language, which no request sets")
+            if not a["tokens"]:  # the Doc holds a code block of one empty line, which reads back as that (CB-030)
+                refuse("a code block with no line, which the gdoc can hold only as a block of one empty line")
+            lines = [t[0] for t in a["tokens"]]
+            if any("\x0b" in x or CODE_MARK in x or "\n" in x for x in lines):
+                refuse("a line break or a code mark inside a code line")
+            try:
+                unwritable("".join(lines))
+            except Whole as w:
+                refuse(w.what)
+            for n, line in enumerate(lines):
+                out.append({"chars": ([(CODE_MARK, frozenset(), None)] if n == 0 else []) +
+                            [(u, frozenset({"code"}), None) for u in _units16(line)], "named": "NORMAL_TEXT",
+                            "list": None})
+            out.append({"chars": [(CODE_MARK, frozenset(), None)], "named": "NORMAL_TEXT", "list": None})
+        elif k[0] == "heading":
+            out.append({"chars": chars(a, True), "named": f"HEADING_{int(k[1][1:])}", "list": None})
+        elif k[0] == "item":
+            if k[4] > 1:
+                refuse("a nested list, which no request is proven to write yet")
+            if k[2] not in ("", "open"):
+                refuse("a ticked box, which one batch cannot write again")
+            family, start, loose = h[0][1], h[0][2], h[0][3]
+            if loose or len(h[0]) > 4:
+                refuse("a blank line between two items, which no request is proven to write")
+            if family not in LIST_PRESETS:
+                refuse(f"a list of `{family}` items, whose bullet no preset is measured to give")
+            if start not in (None, 1):
+                refuse("a numbered list that does not start at 1, which no request sets")
+            key = (LIST_PRESETS[family], family)
+            if prev is not None and prev["kind"][0] == "item" and out and out[-1]["list"] not in (None, key):
+                refuse("two lists side by side, which Google may join")
+            out.append({"chars": chars(a, False), "named": "NORMAL_TEXT", "list": key})
+        else:
+            out.append({"chars": chars(a, False), "named": "NORMAL_TEXT", "list": None})
+        prev = a
+    return out
+
+
+def _body_paras(doc: dict) -> list[dict]:
+    paras: list[dict] = []
+    _doc_paras(doc.get("body", {}).get("content", []), doc.get("lists", {}), paras)
+    return [p for p in paras if p["cell"] is None]
+
+
+def _gap(body: list[dict], start: int, end: int) -> int:
+    """The body paragraphs that stand between two units, from index `start` to `end`: each empty, or spaces alone."""
+    return sum(1 for p in body if start <= p["start"] < end)
+
+
+def _next_start(D: list, k: int) -> float:
+    """Where the Doc's unit after unit k starts in the body; past every index where there is none (a footnote's
+    text, the Doc's units' last, has its own indexes)."""
+    if k + 1 < len(D) and not D[k + 1]["paras"][0].get("footnote"):
+        return D[k + 1]["paras"][0]["start"]
+    return float("inf")
+
+
+def _rewrite_block(plan: _Plan, t: _Texts, blk: list[int], nb: int, na: int, cause: Whole) -> None:
+    """One block rewritten by one part of the batch (PD-006, "The rewrite"): the Doc's paragraphs of the block's
+    units deleted from the first one's start to just before the last one's newline, never a paragraph break at its
+    edge; the file's units inserted there as Google's import makes them (`_block_paras`); each paragraph's named
+    style and bullets set; each text style field taken off and then put on its runs. A block with no unit of the
+    Doc's is put in after the Doc's unit before it, or first in the Doc before the one after it. The closing check
+    then holds the block's units as the file's. Raises Refusal for what one batch cannot write."""
+    b0, b1, a0, a1 = blk
+    B, A = t.B, t.A
+    E, D, pairs, of = t.placed()
+    name = _block_name(B[b0:b1], False) if b1 > b0 else _block_name(A[a0:a1], True)
+    footer = b0 >= nb and a0 >= na and (b1 > b0 or a1 > a0)  # the footer's own block
+
+    def refuse(reason: str):
+        raise Refusal(name, reason, cause, footer)
+
+    if not (b1 <= nb and a1 <= na or b0 >= nb and a0 >= na):
+        refuse("its range would reach the footer, which is a block of its own")
+    new = A[a0:a1]
+    paras = _block_paras(new, t.ha[a0:a1], refuse)
+    body = _body_paras(plan.doc)
+
+    def unit_paras(k: int) -> list[dict]:
+        du = D[k]
+        if du["kind"] == "row":
+            refuse("it holds a table, which no request is proven to rewrite yet")
+        for p in du["paras"]:
+            if p.get("footnote") or "footnoteReference" in p["objects"]:
+                refuse("it holds a footnote, whose text one batch cannot write again")
+            if [x for x in p["objects"] if x != "horizontalRule"]:
+                refuse("it holds an image")
+            if p["quote"]:
+                refuse("it holds a quote, whose indent no request is proven to set")
+        return du["paras"]
+
+    before_u = A[a0 - 1] if a0 > 0 else None
+    after_u = A[a1] if a1 < len(A) else None
+    if b1 > b0:
+        es = [of.get(b) for b in range(b0, b1)]
+        if None in es or es != list(range(es[0], es[0] + len(es))):
+            refuse("the gdoc does not hold its units as the md does, one for one and in order")
+        e0, e1 = es[0], es[-1]
+        for k in (e0 - 1, e1 + 1):
+            if 0 <= k < len(E) and k not in pairs:
+                refuse("a unit of the gdoc beside it stands for none of the md's")
+        if any(_cut(E, of[b], t.rb[b]) for b in range(b0, b1)):
+            refuse("the gdoc holds a unit of it in two, the rest beside it, which the rewrite would leave")
+        for k in range(e0, e1 + 1):
+            unit_paras(k)
+            if E[k]["kind"][0] == "item" and E[k]["kind"][2] not in ("", "open") and \
+                    any(reading(a) == reading(E[k]) for a in new):
+                refuse("a ticked box, which one batch cannot write again")
+        first, last = D[e0]["paras"][0], D[e1]["paras"][-1]
+        if D[e1]["kind"] == "code" and len(last["chars"]) > 1:
+            refuse("its code block's closing mark shares a paragraph with the heading after it")
+        prev_end = D[e0 - 1]["paras"][-1]["end"] if e0 > 0 else 0
+        gap_before, gap_after = _gap(body, prev_end, first["start"]), _gap(body, last["end"], _next_start(D, e1))
+        lead = before_u is not None and bool(paras) and gap_before == 0 and _import_gap(before_u, new[0])
+        trail = after_u is not None and bool(paras) and gap_after == 0 and _import_gap(new[-1], after_u)
+        mode, at, anchor, gone = "replace", first["start"], e1, range(e0, e1 + 1)
+    else:  # no unit of the Doc's in it: new units alone
+        e = of.get(b0 - 1) if b0 > 0 else None
+        nk = e + 1 if e is not None else 0  # the Doc's unit after them
+        if b0 > 0 and e is None or b0 < len(B) and of.get(b0) != nk:
+            refuse("the gdoc does not hold the units around it as the md does")
+        gone = range(0)
+        if e is not None and not D[e]["paras"][-1].get("footnote") and D[e]["paras"][-1]["cell"] is None:
+            p = unit_paras(e)[-1]  # after the unit before them, at its last paragraph's end
+            if D[e]["kind"] == "code" and len(p["chars"]) > 1:
+                refuse("the code block before it shares its closing mark's paragraph with a heading")
+            lead = _import_gap(before_u, new[0])
+            trail = after_u is not None and _gap(body, p["end"], _next_start(D, e)) == 0 and \
+                _import_gap(new[-1], after_u)
+            mode, at, anchor = "after", p["end"] - 1, e
+        elif nk < len(D) and after_u is not None and b0 < nb and not D[nk]["paras"][0].get("footnote"):
+            q = unit_paras(nk)[0]  # first in the Doc, or after a table: before the unit after them
+            if q.get("mark") or q["cell"] is not None or q["chars"][:1] and q["chars"][0][0] == CODE_MARK:
+                refuse("no paragraph of the gdoc stands beside it that a block may write at")
+            lead = before_u is not None and _import_gap(before_u, new[0])
+            trail = _import_gap(new[-1], after_u)
+            mode, at, anchor = "before", q["start"], (e if e is not None else -1)
+        else:
+            refuse("no paragraph of the gdoc stands beside it that a block may write at")
+    empty = {"chars": [], "named": "NORMAL_TEXT", "list": None}
+    paras = ([empty] if lead else []) + paras + ([empty] if trail else [])
+    if not paras:  # every unit of the block deleted: its last paragraph left empty, made a plain one (M3)
+        paras = [empty]
+    # The text: the paragraphs joined by newlines; where it goes, and where its first paragraph then starts
+    text: list[str] = []
+    offs = []
+    for n, p in enumerate(paras):
+        if n:
+            text.append("\n")
+        offs.append(len(text))
+        text += [c[0] for c in p["chars"]]
+    reqs: list[dict] = []
+    if mode == "replace":
+        end = D[e1]["paras"][-1]["end"] - 1
+        if end > at:
+            reqs.append({"deleteContentRange": {"range": {"startIndex": at, "endIndex": end}}})
+        if text:
+            reqs.append({"insertText": {"location": {"index": at}, "text": _plain(text)}})
+        base, lo, hi = at, at, D[e1]["paras"][-1]["end"]
+    elif mode == "after":
+        reqs.append({"insertText": {"location": {"index": at}, "text": _plain(["\n"] + text)}})
+        base, lo, hi = at + 1, at, at
+    else:
+        reqs.append({"insertText": {"location": {"index": at}, "text": _plain(text + ["\n"])}})
+        base, lo, hi = at, at, at
+    spans = [(base + o, p) for o, p in zip(offs, paras)]  # each paragraph's start after the insert
+    whole = {"startIndex": spans[0][0], "endIndex": spans[-1][0] + len(spans[-1][1]["chars"]) + 1}
+    for s, p in spans:  # 3: each paragraph's named style; every other paragraph field the writer never sets back to
+        reqs.append({"updateParagraphStyle": {"range": {"startIndex": s, "endIndex": s + len(p["chars"]) + 1},
+                                              "paragraphStyle": {"namedStyleType": p["named"]},
+                                              "fields": "namedStyleType"}})
+    # its bullets: taken off every new paragraph, which took the bullet of the one the text went into, then made
+    # afresh for each run of one list's items, so no list of the Doc's is given the run's preset (a footer after a
+    # list: its items were the body's list's)
+    reqs.append({"deleteParagraphBullets": {"range": dict(whole)}})
+    # after it, since the reference says it keeps a nesting level as indent at each paragraph's start
+    reqs.append({"updateParagraphStyle": {"range": dict(whole), "paragraphStyle": {},  # its default, a field in the
+                                          "fields": ",".join(RESET_PARAGRAPH)}})  # mask with no value (`RESET_...`)
+    k = 0
+    while k < len(spans):
+        j = k + 1
+        while j < len(spans) and spans[j][1]["list"] == spans[k][1]["list"]:
+            j += 1
+        lst = spans[k][1]["list"]
+        if lst:
+            reqs.append({"createParagraphBullets": {"range": {
+                "startIndex": spans[k][0], "endIndex": spans[j - 1][0] + len(spans[j - 1][1]["chars"]) + 1},
+                "bulletPreset": lst[0]}})
+        k = j
+    for name_, (field, style) in UNSTYLE_FIELDS.items():  # 4: each field taken off its words, a heading's bold left
+        # to the heading's named style, which Google's import leaves it to (the export writes it so); one request a
+        # run of paragraphs, the empty ones between them in it
+        kept = [not (name_ == "strong" and p["named"] != "NORMAL_TEXT") for _, p in spans]
+        k = 0
+        while k < len(spans):
+            if not (kept[k] and spans[k][1]["chars"]):
+                k += 1
+                continue
+            j = k
+            while j + 1 < len(spans) and kept[j + 1]:
+                j += 1
+            while not spans[j][1]["chars"]:
+                j -= 1
+            reqs.append({"updateTextStyle": {"range": {"startIndex": spans[k][0], "endIndex": spans[j][0] + len(
+                spans[j][1]["chars"])}, "textStyle": dict(style), "fields": field}})
+            k = j + 1
+    if whole["endIndex"] - 1 > whole["startIndex"]:  # and every text field the writer never sets, back to its
+        reqs.append({"updateTextStyle": {"range": {"startIndex": whole["startIndex"],  # default, over all its text
+                                                   "endIndex": whole["endIndex"] - 1},
+                                         "textStyle": {}, "fields": ",".join(RESET_TEXT)}})
+    for s, p in spans:  # and put on its runs
+        reqs += _style_requests(s, p["chars"])
+    for k in gone:
+        plan.edits[k] = None
+    plan.added[anchor] = [*plan.added.get(anchor, []),
+                          *[(reading(a), (h[0], h[1], (), ())) for a, h in zip(new, t.ha[a0:a1])]]
+    plan.add(at, reqs)
+    plan.blocks.append({"name": name, "range": (lo, hi), "requests": reqs, "cause": cause, "footer": footer})
+
+
+def plan_blocks(doc: dict, export: str, before: str, after: str, cfg: dict, why: Whole,
+                footers: tuple[bool, bool]) -> _Plan:
+    """The file's change written by PD-006's order, where `plan_b` raised `why` for it as a whole: each change written
+    in place where it alone can be, by proven requests; the others, each with every change it touches, by the
+    rewrite of the smallest block that holds them (`_smallest_blocks`, `_rewrite_block`); all in one batch, whose
+    requests must all be proven (`proven`). Raises Refusal where a block cannot be rewritten or its requests are
+    not proven; the footer, added or taken away (`footers`, the Doc's and the file's), is a block of its own."""
+    t = _Texts(doc, export, before, after)
+    try:
+        E, D, pairs, of = t.placed()
+    except Whole as w:
+        raise Refusal("the gdoc", "md2gdoc cannot tell which of the gdoc's paragraphs hold the edit", w) from None
+    nb, na = len(t.B) - 4 * footers[0], len(t.A) - 4 * footers[1]
+    t.split_at(nb, na)
+    every = _changes_of(t)
+    if not every:
+        raise Refusal("the gdoc", "md2gdoc finds no unit of the md's that changed, so no block to rewrite", why)
+    failed: dict = {}
+    for c in every:
+        if footers[0] != footers[1] and (c[1] > nb or c[3] > na or c[0] >= nb and c[2] >= na):
+            failed[c] = why  # the footer created or taken away: its block, never requests in place
+            continue
+        try:
+            part = plan_b(doc, export, before, after, cfg, only={c}, texts=t)
+            if part is not None:
+                unproven(doc, part.requests())
+        except Whole as w:
+            failed[c] = w
+    if not failed:  # each change alone goes in place, together they do not: each by its block
+        failed = {c: why for c in every}
+    while True:
+        blocks = _smallest_blocks(t, every, list(failed), nb, na)
+        inside = {c for c in every for b in blocks if b[0] <= c[0] and c[1] <= b[1] and b[2] <= c[2] and c[3] <= b[3]}
+        rest = {c for c in every if c not in inside}
+        try:
+            plan = plan_b(doc, export, before, after, cfg, only=rest, texts=t) if rest else None
+        except Whole as w:
+            failed.update({c: w for c in rest})
+            continue
+        break
+    plan = plan if plan is not None else _Plan(E, doc)
+    for b in blocks:  # why its changes are not written in place: the plan's own first reason, `why`, where one block
+        # holds them all, as the whole replace said it before PD-006; else the block's first change's
+        cause = why if len(blocks) == 1 else next((failed[c] for c in every if c in failed and b[0] <= c[0] and
+                                                   c[1] <= b[1] and b[2] <= c[2] and c[3] <= b[3]), why)
+        _rewrite_block(plan, t, b, nb, na, cause)
+    reqs = plan.requests()
+    for n, shape in enumerate(request_shapes(doc, reqs)):
+        if proven(shape):
+            continue
+        owner = next((b for b in plan.blocks if any(r is reqs[n] for r in b["requests"])), None)
+        name, what, kind, where, before_, after_, over = shape
+        said = f"{name} {what} on a {kind} paragraph, {where}, between {before_} and {after_}".replace(
+            "  ", " ").replace("\n", "\\n")
+        if owner is None:
+            raise Refusal("the changes written in place beside it", "in one batch with the rewrite, a request of "
+                          "theirs is one md2gdoc has not yet seen Google apply in that place", why, detail=said)
+        raise Refusal(owner["name"], "its rewrite needs a request md2gdoc has not yet seen Google apply in that place",
+                      owner["cause"], owner["footer"], detail=said)
+    return plan
+
+
+def _block_comments(d, doc_id: str, blocks: list[dict]) -> list[dict]:
+    """The open comments anchored in a block the batch rewrites (`anchored_comments`), which `carry_comments` writes
+    again at their words once the block is written, as `write_doc()` carries every comment over a whole replace."""
+    resp = d.get_doc(doc_id, comments=True)
+    anchors = resp["tabs"][0]["documentTab"].get("commentAnchors", {})
+    inside = set()
+    for c in resp.get("comments", []):
+        r = ((anchors.get(c.get("anchorId", "")) or {}).get("ranges") or [None])[0]
+        if r and any(lo <= r["startIndex"] < max(hi, lo + 1) for lo, hi in (b["range"] for b in blocks)):
+            inside.add(c["commentId"])
+    return [c for c in anchored_comments(resp) if c["id"] in inside]
+
+
+def plain_cause(w: Whole) -> str:
+    """Why a change is not written in place, in words a person reads: WHOLE's, but a request's shape, which `--json`
+    gives (`shape`), left out."""
+    if w.key == "model" and " paragraph, " in w.what and "between" in w.what:
+        return "md2gdoc has not yet seen Google apply the request it would need there"
+    return str(w).replace(" of PD-005: ", ": ")
+
+
+def _refused_block(args, out: dict, md: Path, verb: str, r: Refusal, doc_text: str, after: str, **fields) -> int:
+    """PD-006's refusal: exit 3, nothing written, the state as it was. In words a person reads: that md2gdoc cannot
+    yet write the change without risking the gdoc's other content, the block named by its first words and why it is
+    not rewritten, the one way out, a run given --replace (`_replace_b`), with what that drops of the Doc's
+    (`_white_lost`, of the Doc's body `doc_text` against the file's `after`), and, last, why the change is not
+    written in place (`plain_cause`), which tests/roundtrip/misses.py groups by. `--json` adds the request's shape."""
+    return _finish(args, out, EXIT_MOVED, "refused_block", pushed=False, block=r.block, why=r.reason,
+                   cause=str(r.cause), **({"shape": r.detail} if r.detail else {}), **fields, errors=[
+                       f"{verb} refused: md2gdoc {BLOCK_REFUSED}. The block it is in, {r.block}, could not be "
+                       f"rewritten either: {r.reason}. Nothing was written and {state_path(md).name} is as it was; "
+                       f"`md2gdoc {verb} --replace {md}` writes the whole md to the gdoc instead, its comments "
+                       f"carried{_white_lost(doc_text, after)}. Not in place: {plain_cause(r.cause)}"])
+
+
 def preview_b(args, state: dict, export: str, doc: dict | None, before: str, after: str, footer) -> dict:
     """What `push_b` would do, for a dry run: the same plan, nothing sent. Empty where nothing is written."""
     doc_id = state["doc_id"]
     doc_footer = split_footer(export, doc_id)[1]
     try:
-        plan = _planned(args, state, export, doc, with_footer(before, doc_footer),
-                        with_footer(after, _footer_link_as_doc(footer, doc_footer, state.get("link"))),
-                        doc_footer, footer)
+        plan, kept = _planned(args, state, export, doc, with_footer(before, doc_footer),
+                              with_footer(after, _footer_link_as_doc(footer, doc_footer, state.get("link"))),
+                              doc_footer, footer, after)
     except Whole as w:
         return {"write": "replace", "why": str(w), "key": w.key}
-    return {} if plan is None else {"write": "edits", "requests": len(plan.requests())}
+    except Refusal as r:  # popped by the caller, which refuses as the push would (`_refused_block`)
+        return {"write": "refused", "refusal": r}
+    said = {"footer_kept": kept} if kept else {}
+    if plan is None:
+        return said
+    return {"write": "block" if plan.blocks else "edits", "requests": len(plan.requests()), **said,
+            **({"blocks": [b["name"] for b in plan.blocks]} if plan.blocks else {})}
 
 
 def _planned(args, state: dict, export: str, doc: dict | None, old_full: str, new_full: str, doc_footer,
-             footer) -> _Plan | None:
+             footer, after: str) -> tuple[_Plan | None, str]:
+    """The plan of a push, and what it says of a footer it leaves as the Doc has it: the footer added or taken away
+    (`footer` against `doc_footer`) is a block of its own (PD-006), and where its rewrite is refused the rest of the
+    change is planned with the Doc's footer as it is, so that the refusal of one block that the file's own text
+    does not hold never stops every later push (the file `after`, its body)."""
     if getattr(args, "replace", False):
         raise Whole("replace")
     a, b = units(old_full)[0], units(new_full)[0]
     if [reading(u) for u in a] == [reading(u) for u in b] and held(a) == held(b):
-        return None  # a change no Doc shows: the file's own form (`held`)
+        return None, ""  # a change no Doc shows: the file's own form (`held`)
     if doc is None:
         raise SystemExit(f"md2gdoc: {NO_DOCS_API}; a state of rules 2 writes the Doc by its requests")
-    if (doc_footer is None) != (footer is None):
-        raise Whole("W2", "the footer created or removed")
-    plan = plan_b(doc, export, old_full, new_full, settings(args, state))
-    if plan is not None:
-        unproven(doc, plan.requests())
-    return plan
+    cfg = settings(args, state)
+    if cfg.get("tick") == "replace":  # not built since PD-006 (`TICK_REPLACE`): said once a run, the literal written
+        if "tick: replace" not in _WARNED:
+            _WARNED.add("tick: replace")
+            print(f"md2gdoc: tick: replace {TICK_REPLACE}", file=sys.stderr)
+        cfg = {**cfg, "tick": "literal"}
+    try:
+        if (doc_footer is None) != (footer is None):
+            raise Whole("W2", "the footer created or removed")
+        plan = plan_b(doc, export, old_full, new_full, cfg)
+        if plan is not None:
+            unproven(doc, plan.requests())
+        return plan, ""
+    except Whole as w:  # PD-006: the block rewrite, else a refusal (`Refusal`)
+        try:
+            return plan_blocks(doc, export, old_full, new_full, cfg, w,
+                               (doc_footer is not None, footer is not None)), ""
+        except Refusal as r:
+            if not r.footer or (doc_footer is None) == (footer is None):
+                raise
+            plan, _ = _planned(args, state, export, doc, old_full, with_footer(after, doc_footer), doc_footer,
+                               doc_footer, after)
+            return plan, (f"the gdoc's footer is left as it is, {'with no footer' if doc_footer is None else 'not '
+                          'taken away'}: md2gdoc cannot yet {'add' if doc_footer is None else 'take away'} the "
+                          f"footer without risking the gdoc's other content ({r.reason}); every later push tries "
+                          f"again")
+
+
+def _insert_parts(what: str) -> tuple[str, frozenset]:
+    """An insert's shape text (`_insert_text`) as its newlines and words, and the classes of character it names."""
+    text, _, classes = what.partition(" ")
+    return text, frozenset(classes.split(",")) if classes else frozenset()
+
+
+# PD-006, the session's choice, provisional until plan step 5's live run checks it: an insert's character classes are
+# proven apart from its place. An insert's shape is proven where SHAPES holds it, or where SHAPES holds its place (the
+# shape with no class named: kind, newlines and words, where in the paragraph, what stands beside it) and each class
+# it names in an insert into a paragraph of the same kind, wherever there; a proven insert of letters in a code line
+# proves letters in any code line. Held out of the split, each still proven only in its own place: a tab, which
+# first in a paragraph is a nesting level to `createParagraphBullets` (the live run's W3), and a line break, U+000B,
+# which is a break of the paragraph's lines to the export (W8); a control character is in no recorded insert at all.
+# The evidence for a place or a class comes only from inserts that hold none of them (gate round 1, finding 3: the
+# place of `\nw+\n\nw+` at a paragraph's end was in SHAPES only by an insert that held a tab).
+PLACED_CLASSES = frozenset({"tab", "line break", "control"})
+_SPLIT_INSERTS = [k for k in SHAPES if k[0] == "insertText" and not _insert_parts(k[1])[1] & PLACED_CLASSES]
+INSERT_PLACES = frozenset((k[0], _insert_parts(k[1])[0]) + k[2:] for k in _SPLIT_INSERTS)
+INSERT_CLASSES = frozenset((k[2], c) for k in _SPLIT_INSERTS for c in _insert_parts(k[1])[1])
+
+
+def proven(shape: tuple) -> bool:
+    """Whether a request shape is proven: in SHAPES, or an insert proven by its place and its classes apart."""
+    if shape in SHAPES:
+        return True
+    if shape[0] != "insertText":
+        return False
+    text, classes = _insert_parts(shape[1])
+    return not classes & PLACED_CLASSES and (shape[0], text) + shape[2:] in INSERT_PLACES and \
+        all((shape[2], c) in INSERT_CLASSES for c in classes)
 
 
 def unproven(doc: dict, requests: list[dict]) -> None:
-    """Raises Whole("model") for a batch holding a request whose shape no recorded case proves (SHAPES)."""
+    """Raises Whole("model") for a batch holding a request whose shape no recorded case proves (`proven`)."""
     for shape in request_shapes(doc, requests):
-        if shape in SHAPES:
+        if proven(shape):
             continue
         name, what, kind, where, before, after, over = shape
         if name == "updateTextStyle" and what == "link on" and "link" in (before, after, over):
@@ -11058,8 +11679,10 @@ def unproven(doc: dict, requests: list[dict]) -> None:
 def push_b(args, out: dict, md: Path, state: dict, d, export: str, doc: dict | None, before: str, after: str,
            footer, verb: str, quiet: str) -> int:
     """The file's change from `before`, the file's body the Doc now shows, to `after` written to the Doc on a state of
-    rules 2 by R6's writer (PD-005): the requests `plan_b` gives, in one batch carrying the settled read's revision,
-    or the announced whole replace (`_replace_b`) where it raises Whole. Then the closing check: the Doc read again
+    rules 2 by R6's writer (PD-005): the requests `plan_b` gives, and since PD-006 the block rewrites `plan_blocks`
+    gives where it raises Whole, in one batch carrying the settled read's revision, the comments of a rewritten block
+    carried after it; PD-006's refusal where a block is not rewritten (`_refused_block`); the whole replace
+    (`_replace_b`) for a run given --replace alone. Then the closing check: the Doc read again
     by the settled read, and its reading must be, unit for unit, the Doc's before with the written units the file's;
     else exit 3, the state as it was, the unit named. A batch Google refuses as planned on an older revision raises
     Stale, which the command answers by beginning again (R1, the retry rule); one refused for anything else is exit 3
@@ -11068,11 +11691,17 @@ def push_b(args, out: dict, md: Path, state: dict, d, export: str, doc: dict | N
     doc_id = state["doc_id"]
     doc_footer = split_footer(export, doc_id)[1]
     try:
-        plan = _planned(args, state, export, doc, with_footer(before, doc_footer),
-                        with_footer(after, _footer_link_as_doc(footer, doc_footer, state.get("link"))),
-                        doc_footer, footer)
-    except Whole as w:
+        plan, kept = _planned(args, state, export, doc, with_footer(before, doc_footer),
+                              with_footer(after, _footer_link_as_doc(footer, doc_footer, state.get("link"))),
+                              doc_footer, footer, after)
+    except Whole as w:  # --replace alone (PD-006)
+        if w.key != "replace":  # never a whole replace the person did not ask for
+            raise RuntimeError(f"a whole replace not asked for: {w}") from w
         return _replace_b(args, out, md, state, d, export, after, footer, w, verb)
+    except Refusal as r:
+        return _refused_block(args, out, md, verb[:-2], r, split_footer(export, doc_id)[0], after)
+    if kept:
+        announce(args, out, kept)
     if plan is None:
         state.update(version=d.version(doc_id), snapshot=split_footer(export, doc_id)[0], local=after)
         state.pop(PENDING, None)
@@ -11080,6 +11709,7 @@ def push_b(args, out: dict, md: Path, state: dict, d, export: str, doc: dict | N
         return _finish(args, out, EXIT_OK, "nothing_to_push" if verb == "pushed" else verb, pushed=False,
                        version=state["version"], lines=[quiet])
     reqs = plan.requests()
+    comments = _block_comments(d, doc_id, plan.blocks) if plan.blocks else []
     try:
         reply = d.batch_update(doc_id, reqs, doc.get("revisionId"))
     except Exception as e:
@@ -11095,10 +11725,13 @@ def push_b(args, out: dict, md: Path, state: dict, d, export: str, doc: dict | N
     _, new_export, after_doc = read_doc(args, out, d, doc_id, None, (
         f"the Doc was written and {state_path(md).name} was not, so the next sync reads both sides as changed and "
         f"merges them; run sync"))
-    how = f"{len(reqs)} requests"
+    # The comments anchored in a rewritten block, carried after the read, so that its revision is the batch's own
+    moved = carry_comments(d, doc_id, comments) if comments else {}
+    how = f"{len(reqs)} requests" + "".join(f", a block rewrite of {b['name']}" for b in plan.blocks) + _carried(moved)
+    write = "block" if plan.blocks else "edits"
     if made and after_doc is not None and after_doc.get("revisionId") != made:
-        return _finish(args, out, EXIT_OK, verb, pushed=True, state_moved=False, write="edits", requests=len(reqs),
-                       lines=[f"{verb} {state['link']} by {how}"], errors=[
+        return _finish(args, out, EXIT_OK, verb, pushed=True, state_moved=False, write=write, requests=len(reqs),
+                       **moved, lines=[f"{verb} {state['link']} by {how}"], errors=[*_uncarried(moved),
                            f"the Doc changed again right after this write, by another writer: "
                            f"{state_path(md).name} keeps the last sync's texts, so the next sync merges that change"])
     # Every unit, written or not, at the level of `held`: its reading and what the Doc holds beyond it, white space
@@ -11112,15 +11745,17 @@ def push_b(args, out: dict, md: Path, state: dict, d, export: str, doc: dict | N
         words = "".join(t[0] for t in unit[1])[:60]
         what = f" ({_held_differs(got[k][1], want[k][1])})" if k < min(len(got), len(want)) and \
             got[k][0] == want[k][0] else ""
-        return _finish(args, out, EXIT_MOVED, "check_failed", pushed=True, write="edits", requests=len(reqs),
-                       errors=[f"{verb[:-2]}: the Doc does not read as the file after the write: unit {k + 1}, "
-                               f"{unit[0][0]} {words!r}{what}; {state_path(md).name} is as it was, so the next sync "
-                               f"merges what the Doc now holds"])
+        return _finish(args, out, EXIT_MOVED, "check_failed", pushed=True, write=write, requests=len(reqs),
+                       **moved, errors=[*_uncarried(moved), f"{verb[:-2]}: the Doc does not read as the file after "
+                                        f"the write: unit {k + 1}, {unit[0][0]} {words!r}{what}; "
+                                        f"{state_path(md).name} is as it was, so the next sync merges what the Doc "
+                                        f"now holds"])
     state.update(version=d.version(doc_id), snapshot=split_footer(new_export, doc_id)[0], local=after)
     state.pop(PENDING, None)  # a new base: what a conflict left to resolve was resolved against the old one
     save_state(md, state)
     return _finish(args, out, EXIT_OK, verb, pushed=True, doc_id=doc_id, link=state["link"], version=state["version"],
-                   write="edits", requests=len(reqs), lines=[f"{verb} {state['link']} by {how}"])
+                   write=write, requests=len(reqs), **moved, lines=[f"{verb} {state['link']} by {how}"],
+                   errors=_uncarried(moved))
 
 
 def announce(args, out: dict, line: str) -> None:
@@ -11132,9 +11767,10 @@ def announce(args, out: dict, line: str) -> None:
 
 
 def _white_lost(doc_text: str, after: str) -> str:
-    """The announcement's word on the tabs and non-breaking spaces a whole replace drops: those the Doc holds beyond
-    the file's. The carry reads each as a space, so the file never held one a person typed in the Doc (PT-066 step
-    3, release B part 2a, the fifth repair, item 6; tests/test_writer.py KnownGapDocWhite). Counted unit by unit,
+    """The word on the tabs and non-breaking spaces a whole replace drops, in PD-006's refusal, which names the whole
+    replace as its way out (`_refused_block`): those the Doc holds beyond the file's. The carry reads each as a
+    space, so the file never held one a person typed in the Doc (PT-066 step 3, release B part 2a, the fifth repair,
+    item 6; tests/test_writer.py KnownGapDocWhite). Counted unit by unit,
     each of the Doc's units against the file's at its place (`_in_order`), so that one the file holds in another unit
     hides none the Doc holds (the sixth repair, item 5); a unit the file has none at, its delete, drops none."""
     theirs, mine = units(doc_text)[0], units(after)[0]
@@ -11146,20 +11782,15 @@ def _white_lost(doc_text: str, after: str) -> str:
 
 def _replace_b(args, out: dict, md: Path, state: dict, d, export: str, after: str, footer, why: Whole,
                verb: str) -> int:
-    """The whole replace of a state of rules 2 (PD-005, R6, "Every whole replace"): the file as written sent by
-    `files.update`, announced with its reason before it is sent but on a run given --replace, refused under
-    `edits_only`, and only while one more export equals the settled read; the comments carried over as `write_doc`
-    carries them. Then the settled read is the snapshot; what Google's import made otherwise than the file is said."""
+    """The whole replace of a state of rules 2 (PD-005, R6, "Every whole replace"), since PD-006 reached by a run
+    given --replace alone, which says nothing before it is sent: the file as written sent by `files.update`, only
+    while one more export equals the settled read; the comments carried over as `write_doc` carries them. Then the
+    settled read is the snapshot; what Google's import made otherwise than the file is said."""
     doc_id = state["doc_id"]
-    if why.key != "replace" and edits_only(args, state, md):
-        return _refused(args, out, md, verb[:-2], str(why))
     if d.export(doc_id) != export:
         return _finish(args, out, EXIT_MOVED, "refused_doc_changed", pushed=False, errors=[
             f"{verb[:-2]} refused: the Doc changed while writing; run it again"])
     comments = anchored_comments(d.get_doc(doc_id, comments=True))
-    if why.key != "replace":
-        announce(args, out, f"a whole replace of the Doc: {why}{_carrying(comments)}"
-                            f"{_white_lost(split_footer(export, doc_id)[0], after)}")
     sent = with_footer(after, footer)
     d.update(doc_id, sent)
     moved = carry_comments(d, doc_id, comments)
@@ -11198,10 +11829,13 @@ OPTIONS = {  # name: (the values it takes, None for any of its kind; its default
 GAP_RANGE = (2.0, 60.0)  # R1 measured 2 seconds; more than a minute a try, five tries, is no read a person waits for
 # Options PD-005's config table names that this release does not offer: each would change nothing, since the writer
 # has no request for what it chooses between, so a line setting one is a warning and is not read.
+# `tick: replace` asked the whole replace for a box's state, which since PD-006 a run given --replace alone makes: not
+# built, so the literal form is written; the value stays in OPTIONS, whose text the live run's config file records
+TICK_REPLACE = "is not built (a whole replace is made only by a run given --replace); the literal form is written"
 NOT_BUILT = {
-    "new_block": "the literal form of a new code block, rule or quote is not built: each is the whole replace",
-    "footnote": "no request of the writer writes a footnote: each is the whole replace",
-    "image": "no request of the writer writes an image: each is the whole replace",
+    "new_block": "the literal form of a new code block, rule or quote is not built: each is refused",
+    "footnote": "no request of the writer writes a footnote: each is refused",
+    "image": "no request of the writer writes an image: each is refused",
 }
 
 
@@ -12091,9 +12725,11 @@ def main(argv: list[str] | None = None, drive=connect, scheduler=Scheduler) -> i
                            help="no footer naming the other side at the end of the file and the Doc; remembered")
         if name in ("push", "sync"):
             p.add_argument("--edits-only", action="store_true",
-                           help="write the Doc by edits alone and refuse a whole replace; remembered")
+                           help="write the Doc by edits alone: rules 1 refuses a whole replace, rules 2 holds back the "
+                                "take-over until --replace; remembered")
             p.add_argument("--replace", action="store_true",
-                           help="allow a whole replace this once, for a file that is edits-only")
+                           help="write FILE to the Doc whole this once, its comments carried: the way out of a "
+                                "refusal, and for an edits-only file the whole replace it refuses")
         p.set_defaults(fn=fn)
     p = sub.add_parser("auto", help="a schedule for an unattended run: install, show, remove, list")
     p.add_argument("file", nargs="?", help="the markdown file; a file group's lead file")

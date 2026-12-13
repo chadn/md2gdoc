@@ -55,6 +55,10 @@ MONO = "Roboto Mono"
 KINDS = ("insertText", "deleteContentRange", "updateTextStyle", "updateParagraphStyle", "createParagraphBullets",
          "deleteParagraphBullets", "insertTable", "insertTableRow", "insertTableColumn", "deleteTableRow",
          "deleteTableColumn")
+# The paragraph fields a request may set back to their default by naming them in its mask with no value (PT-066 step
+# 4, plan step 4, PD-006's block rewrite): API reference, not measured
+RESET_PARAGRAPH = frozenset({"alignment", "direction", "indentEnd", "indentFirstLine", "indentStart", "lineSpacing",
+                             "spaceAbove", "spaceBelow", "spacingMode"})
 # The numbered presets (PT-066 step 4, plan step 3): API reference, not measured, since no recorded or live batch sends
 # one. Each its glyph types at the first three levels, repeated below them, and its glyph format at a level n
 NUMBERED_PRESET = {
@@ -687,6 +691,14 @@ class Doc:
 
     def _updateParagraphStyle(self, body):
         fields = [f.strip() for f in body["fields"].split(",")]
+        if fields != ["namedStyleType"] and set(fields) <= RESET_PARAGRAPH and \
+                not set(fields) & set(body.get("paragraphStyle") or {}):
+            # API reference, not measured: a field in the mask with no value is set back to its default, here none
+            # of the paragraph's own (PD-006's block rewrite resets them; no record sends it, so no shape is proven)
+            for _, p in self._range_paras(body["range"]):
+                for f in fields:
+                    p.style.pop(f, None)
+            return
         if fields != ["namedStyleType"]:
             raise Unknown("updateParagraphStyle " + body["fields"])
         named = body["paragraphStyle"]["namedStyleType"]

@@ -65,6 +65,10 @@ changed since the read refuses it:
 3. Set each paragraph's named style and bullets explicitly.
 4. Set each text style field explicitly, off as well as on.
 
+**Amended 2026-12-12, as built (PT-066 plan step 4):** a footer block whose rewrite is refused does not refuse the
+sync: the rest of the change is written, the gdoc's footer is left as it is, and each push that writes a change warns
+and tries again; refusing would stop every sync of a file whose config or state file says `footer: false`.
+
 No other block's range reaches the footer: a range that would is a refusal. Comments anchored in the rewritten block are
 carried as `write_doc()` carries them, for that block only. PD-005's closing check (every unit read after the write)
 stays.

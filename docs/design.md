@@ -284,9 +284,9 @@ how far the current state has got; where the two differ, the end state wins and 
   span, so a `_` in it is never italics, and the Doc's link. Split off both sides before the compare and the merge,
   written after: the file's at every write of the file, with a new time when a body changed; the Doc's only when
   the Doc is written for a change it would show, never for the footer alone, since a Doc-only change, a comment-only
-  edit or an attached Doc would then write the Doc, by the whole replace where a line forces it, with the comments
-  that costs. A footer is recognized by one rule (PD-005, R8; `split_footer()`, `_footer_at()`): the label on a line
-  of its own and three `*`, `-` or `+` items under it, the first opening with the mark, in two cases only. Its link
+  edit or an attached Doc would then write the Doc, by the whole replace where a line forces it (rules 1), with the
+  comments that costs. A footer is recognized by one rule (PD-005, R8; `split_footer()`, `_footer_at()`): the label on a
+  line of its own and three `*`, `-` or `+` items under it, the first opening with the mark, in two cases only. Its link
   is this Doc's own: then wherever it stands, the last such. Or it is a paragraph and a list at the margin, outside
   code and outside an HTML comment (`_code_lines()`), the third item holding a link, with nothing under it but list
   items right under its list: again the last such. Any other text of that shape is body: three bare paragraphs as
@@ -297,8 +297,10 @@ how far the current state has got; where the two differ, the end state wins and 
   footer by edits after the create; the attach writes the file's only, and the Doc gets one with its first push for
   a change. The three paragraphs from before PT-047 were converted by one whole replace (`list`) until release A
   (PD-005); they are now text on both sides. `--no-footer` on a writing
-  command sets `footer: false` in the state file at once; the file loses its
-  footer at its next write, the Doc at its next write for a change.
+  command sets `footer: false` in the state file once the run ends without a refusal; the file loses its
+  footer at its next write, the Doc at its next write for a change. On a state of rules 2 the footer taken away is a
+  block of its own (PD-006); while its rewrite is refused, the rest of the change is written, the Doc's footer is left
+  as it is, and every later push warns and tries again (`_planned`).
 
 - File group (PT-044, [PD-003](../chadkit/decisions/PD-003-file-group-one-joined-text.md)): several files for one Doc,
   named at `init FILE MORE...`. The state file is the lead file's alone and lists the others under `files`, each by
@@ -388,8 +390,12 @@ how far the current state has got; where the two differ, the end state wins and 
   2026-12-09: a state of
   rules 2 is read by one reader of markdown, the Doc's change carried into the file's own lines (`carry_checked()`),
   both sides merged by `merge_b()`, and the file's change written by R6's writer (`plan_b()`, `push_b()`), which
-  sends only request shapes the round-trip record or the live run proves and takes the announced whole replace
-  otherwise (`_replace_b()`, its reasons in `WHOLE`). `init` makes a state of rules 2 (`_init_b()`, `_attach_b()`).
+  sends only request shapes the round-trip record or the live run proves; a change it cannot write in place, its
+  reasons in `WHOLE`, goes to the block layer of [PD-006](../chadkit/decisions/PD-006-smallest-block-replace.md)
+  (`plan_blocks()`, `_rewrite_block()`), which rewrites the smallest block that holds it, else refuses, exit 3,
+  nothing written on either side (`_refused_block()`); every block rewrite is refused until the live run of PT-066's
+  plan step 5 proves its request shapes. The whole replace (`_replace_b()`) is a run given `--replace` alone.
+  `init` makes a state of rules 2 (`_init_b()`, `_attach_b()`).
   A state of rules 1 syncs by the paths above until a `sync` or `push` of them, `auto FILE --run` included, ends at
   exit 0 with both sides in sync; that run then takes it over (`_taking_over()`, `_take_over()`): one announced whole
   replace from the file as written, the comments carried over, and the state becomes rules 2. `pull`, `status`, a

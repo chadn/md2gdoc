@@ -30,7 +30,7 @@ What this rests on:
 | Edits | Run | Meet the goal | Miss the goal | of which `not seen` | Not run |
 | --- | --- | --- | --- | --- | --- |
 | gdoc edits | 2672 | 2087 | 585 | 395 | 265 |
-| md edits | 1812 | 1291 | 521 | 0 | 90 |
+| md edits | 1812 | 1294 | 518 | 0 | 90 |
 
 Each row below is one kind of miss. Answer it in its Answer column: `fix`, `accept` or `low`. Answers are Chad's, given
 in session 2026-12-11 (log records PLR-20261211-05 and -07 in [chadkit/log.md](../chadkit/log.md)), but M7's, the
@@ -44,22 +44,24 @@ What happened:
   read
 - `md not changed`: the md did not change, though Google's export of the gdoc did
 - `md unexpected`: the md changed otherwise than the edit, or the sync after it was not quiet
-- `whole replace`: the sync replaced the whole gdoc
 - `conflict`: the sync stopped for a person to choose; the md holds both versions
+- `refused`: the sync refused the edit and wrote nothing: md2gdoc wrote it neither in place nor by rewriting the block
+  that holds it (PD-006), most often because the rewrite's requests are not proven until the live run of PT-066's plan
+  step 5
 - `stopped`: the sync refused, or stopped with an error
 
-## md edits: each row is a whole replace of the gdoc
+## md edits: each row is why an edit is not written in place
 
-| Row | What causes it | Edits | Typical edit | Example | Answer |
-| --- | --- | --- | --- | --- | --- |
-| M1 | md2gdoc will not send a request no recorded case has proven, and replaces the whole gdoc | 210 | a line added after a line; a line deleted; a word changed | TH-001-F12 | fix |
-| M2 | a hole the design names (PD-005, holes W2, W3, W5, W8): the first block of the gdoc, a block deleted between two it kept apart, a hard line break, a table or table row added or deleted, a nested or moved list item | 140 | a line joined to whatever follows it; a line added after a line; everything in the md deleted | EF-516-F08 | fix |
-| M3 | the md edit takes away the last paragraph of the gdoc; most often everything in the md deleted | 77 | everything in the md deleted; a line joined to whatever follows it; a whole fenced code block deleted | TH-001-F41 | fix |
-| M4a | a list change md2gdoc has no measured request for: a bullet made a number, a marker changed, a blank line between two items | 19 | a bullet item made a numbered item; a bullet's marker changed from - to *; a line joined to whatever follows it | FT-001-F31 | fix |
-| M4b | a change md2gdoc has no request for: a code block's language, white space, front matter | 40 | a code block's language changed; a line joined to the next; a line added after a line | CB-027-F27 | low |
-| M5 | the gdoc's paragraphs do not pair with its export | 19 | a line added after a line; a word changed; everything in the md deleted | HT-003-F05 | fix |
-| M6 | a new or moved code block, rule or quote: not built | 7 | a new code block added at the end; a paragraph added after a paragraph | CB-024-F21 | fix |
-| M7 | a footnote's mark or text changed, deleted or written beside: no request writes a footnote | 9 | a line added after a line; a word changed; a line added after the last line | FN-001-F01 | fix |
+| Row | What causes it | What happened | Edits | Typical edit | Example | Answer |
+| --- | --- | --- | --- | --- | --- | --- |
+| M1 | md2gdoc will not send a request no recorded case has proven, and refuses the edit | `refused` | 207 | a line added after a line; a line deleted; a word changed | TH-001-F12 | fix |
+| M2 | a hole the design names (PD-005, holes W2, W3, W5, W8): the first block of the gdoc, a block deleted between two it kept apart, a hard line break, a table or table row added or deleted, a nested or moved list item | `refused` | 140 | a line joined to whatever follows it; a line added after a line; everything in the md deleted | EF-516-F08 | fix |
+| M3 | the md edit takes away the last paragraph of the gdoc; most often everything in the md deleted | `refused` | 77 | everything in the md deleted; a line joined to whatever follows it; a whole fenced code block deleted | TH-001-F41 | fix |
+| M4a | a list change md2gdoc has no measured request for: a bullet made a number, a marker changed, a blank line between two items | `refused` | 19 | a bullet item made a numbered item; a bullet's marker changed from - to *; a line joined to whatever follows it | FT-001-F31 | fix |
+| M4b | a change md2gdoc has no request for: a code block's language, white space, front matter | `refused` | 40 | a code block's language changed; a line joined to the next; a line added after a line | CB-027-F27 | low |
+| M5 | the gdoc's paragraphs do not pair with its export | `refused` | 19 | a line added after a line; a word changed; everything in the md deleted | HT-003-F05 | fix |
+| M6 | a new or moved code block, rule or quote: not built | `refused` | 7 | a new code block added at the end; a paragraph added after a paragraph | CB-024-F21 | fix |
+| M7 | a footnote's mark or text changed, deleted or written beside: no request writes a footnote | `refused` | 9 | a line added after a line; a word changed; a line added after the last line | FN-001-F01 | fix |
 
 ## gdoc edits
 
@@ -85,135 +87,134 @@ Each missed edit by its kind and where it happens, with the row above it falls i
 
 | Row | Detail id | Edit, and where | What happened | Edits | Example |
 | --- | --- | --- | --- | --- | --- |
-| M1 | m-61443e | a line added after a line inside a code block (code block cases) | `whole replace` | 42 | CB-114-F03 |
-| M1 | m-8fc7de | a line deleted in a plain paragraph (code block, code span, table, thematic break cases) | `whole replace` | 31 | TH-001-F12 |
-| M1 | m-c97487 | a paragraph of markup characters added (any case) | `whole replace` | 21 | TH-001-F29 |
-| M1 | m-856e89 | a word changed in a link (link cases) | `whole replace` | 9 | LK-003-F01 |
-| M1 | m-fc1d01 | a line added after a line in a heading (heading cases) | `whole replace` | 8 | HD-001-F03 |
-| M1 | m-07eac0 | a line added after a line in a link (link cases) | `whole replace` | 8 | LK-003-F03 |
-| M1 | m-5c3efb | a line deleted inside a code block (code block cases) | `whole replace` | 7 | CB-014-F05 |
-| M1 | m-b5e308 | a word changed in inline code (code span cases) | `whole replace` | 5 | CS-001-F01 |
-| M1 | m-8f820d | a word changed in italic or bold text (emphasis cases) | `whole replace` | 5 | EM-556-F01 |
-| M1 | m-0908ad | a line swapped with the next inside a code block (code block cases) | `whole replace` | 4 | CB-012-F37 |
-| M1 | m-65aeb9 | a paragraph moved to the end (code block, table, thematic break cases) | `whole replace` | 4 | TH-001-F38 |
-| M1 | m-a0a7e4 | a line added after a line in inline code (code span cases) | `whole replace` | 3 | CS-004-F03 |
-| M1 | m-eb7a28 | a line added after a line in struck-through text (strikethrough cases) | `whole replace` | 3 | ST-002-F03 |
-| M1 | m-2a219a | a word changed in struck-through text (strikethrough cases) | `whole replace` | 3 | ST-002-F01 |
-| M1 | m-445b15 | a line added after a line in italic or bold text (emphasis cases) | `whole replace` | 2 | EM-556-F03 |
-| M1 | m-f8f549 | a line added after the last line inside a code block (code block cases) | `whole replace` | 2 | CB-013-F11 |
-| M1 | m-c398c8 | a line added after a line in a backslash escape (entities and escapes cases) | `whole replace` | 1 | EN-004-F03 |
-| M1 | m-2a3515 | a line added after a line in a paragraph of mixed characters (text cases) | `whole replace` | 1 | TX-566-F03 |
-| M1 | m-753093 | a line added after a line in a task item (task list cases) | `whole replace` | 1 | TL-517-F03 |
-| M1 | m-e04ad4 | a line added after a line in an entity (entities and escapes cases) | `whole replace` | 1 | EN-001-F03 |
-| M1 | m-bc4606 | a line added after a line in math (math cases) | `whole replace` | 1 | MA-001-F03 |
-| M1 | m-0f82e9 | a line added after the last line in a heading (heading cases) | `whole replace` | 1 | HD-002-F11 |
-| M1 | m-5341f6 | a line deleted in a list item (list cases) | `whole replace` | 1 | LI-512-F05 |
-| M1 | m-8cac13 | a line swapped with the next in a block quote (block quote cases) | `whole replace` | 1 | BQ-001-F37 |
-| M1 | m-b82d5c | a paragraph added at the end of the md (footer cases) | `whole replace` | 1 | FT-563-F09 |
-| M1 | m-81fd6d | a word changed in a backslash escape (entities and escapes cases) | `whole replace` | 1 | EN-004-F01 |
-| M1 | m-6a27df | a word changed in a paragraph of mixed characters (text cases) | `whole replace` | 1 | TX-566-F01 |
-| M1 | m-38dca3 | a word changed in a task item (task list cases) | `whole replace` | 1 | TL-517-F01 |
-| M1 | m-7df1f4 | a word changed in inline HTML (HTML cases) | `whole replace` | 1 | HT-002-F01 |
-| M1 | m-e20dac | a word changed in the line that holds the unit (code block cases) | `whole replace` | 1 | CB-019-F39 |
-| M1 | m-42573c | a line split in two inside a code block (code block cases) | `whole replace` | 7 | CB-013-F06 |
-| M1 | m-4e7735 | a line joined to the next inside a code block (code block cases) | `whole replace` | 6 | CB-012-F07 |
-| M1 | m-925c69 | a paragraph made a list item (alert, block quote, code block, code span, emphasis, entities and escapes, front matter, footnote, heading, HTML, link, math, paragraph, strikethrough, table, thematic break, text cases) | `whole replace` | 18 | TH-001-F31 |
-| M1 | m-4f79ad | a ticked box unticked (task list cases) | `whole replace` | 3 | TL-001-F24 |
-| M1 | m-18c70d | a heading made one level lower (heading cases) | `whole replace` | 2 | HD-001-F32 |
-| M1 | m-fd558f | a resolved box ticked (task list cases) | `whole replace` | 1 | TL-517-F26 |
-| M1 | m-2e2cc7 | an open box made resolved (task list cases) | `whole replace` | 1 | TL-517-F25 |
-| M1 | m-9f3498 | an open box ticked (task list cases) | `whole replace` | 1 | TL-517-F23 |
-| M2 | m-9bdafa | everything in the md deleted (code block, footer, heading, list, table, task list cases) | `whole replace` | 15 | CB-024-F41 |
-| M2 | m-8a1129 | a line added after a line in a table cell (table cases) | `whole replace` | 7 | TB-558-F03 |
-| M2 | m-06c542 | a paragraph added at the start of the md (code block, empty md, heading, HTML cases) | `whole replace` | 6 | EF-516-F08 |
-| M2 | m-5f145d | a paragraph added at the end of the md (code block, empty md, table cases) | `whole replace` | 5 | EF-516-F09 |
-| M2 | m-9e66f8 | a line swapped with the next in a list item (any case) | `whole replace` | 4 | FT-001-F37 |
-| M2 | m-bb17fb | a line added after a line in a heading (heading cases) | `whole replace` | 3 | HD-560-F03 |
-| M2 | m-58991a | a line added after a line in a list item (list cases) | `whole replace` | 2 | LI-015-F03 |
-| M2 | m-48f653 | a line added after a line in a paragraph (paragraph cases) | `whole replace` | 2 | PA-003-F03 |
-| M2 | m-a37944 | a line added after a line in a task item (task list cases) | `whole replace` | 2 | TL-004-F03 |
-| M2 | m-1e91f3 | a line added after a line in inline code (code span cases) | `whole replace` | 2 | CS-503-F03 |
-| M2 | m-eca07b | a line added after the last line in a table cell (table cases) | `whole replace` | 2 | TB-558-F11 |
-| M2 | m-f033e6 | a line deleted in a heading (heading cases) | `whole replace` | 2 | HD-001-F05 |
-| M2 | m-abdbb6 | a line deleted in a table cell (table cases) | `whole replace` | 2 | TB-558-F05 |
-| M2 | m-bf8847 | a line swapped with the next in a table cell (table cases) | `whole replace` | 2 | TB-558-F37 |
-| M2 | m-fb6edb | a line swapped with the next in a task item (task list cases) | `whole replace` | 2 | TL-001-F37 |
-| M2 | m-d880de | a whole fenced code block deleted (code block cases) | `whole replace` | 2 | CB-024-F22 |
-| M2 | m-f17b0e | a word changed in a paragraph (paragraph cases) | `whole replace` | 2 | PA-003-F01 |
-| M2 | m-c613ff | a line added after a line in HTML (HTML cases) | `whole replace` | 1 | HT-527-F03 |
-| M2 | m-fc1420 | a line added after a line in a backslash escape (entities and escapes cases) | `whole replace` | 1 | EN-007-F03 |
-| M2 | m-50ce0f | a line added after a line in an HTML comment (HTML cases) | `whole replace` | 1 | HT-003-F03 |
-| M2 | m-23710f | a line added after the last line in a paragraph (paragraph cases) | `whole replace` | 1 | PA-002-F11 |
-| M2 | m-1c19dd | a line added after the last line in inline code (code span cases) | `whole replace` | 1 | CS-503-F11 |
-| M2 | m-0e4b07 | a line deleted in a list item (list cases) | `whole replace` | 1 | LI-003-F05 |
-| M2 | m-f30ce2 | a line deleted in an HTML block (HTML cases) | `whole replace` | 1 | HT-001-F05 |
-| M2 | m-b73d8e | a line deleted in inline code (code span cases) | `whole replace` | 1 | CS-503-F05 |
-| M2 | m-2820d9 | a line deleted inside a code block (code block cases) | `whole replace` | 1 | CB-017-F05 |
-| M2 | m-249401 | a line swapped with the next in a heading (heading cases) | `whole replace` | 1 | HD-002-F37 |
-| M2 | m-1a9aa9 | a line swapped with the next in inline code (code span cases) | `whole replace` | 1 | CS-503-F37 |
-| M2 | m-efa6ce | a paragraph added after a paragraph (code block cases) | `whole replace` | 1 | CB-032-F04 |
-| M2 | m-c95678 | a paragraph moved to the end (front matter cases) | `whole replace` | 1 | FM-001-F38 |
-| M2 | m-e42d1f | a word changed in a backslash escape (entities and escapes cases) | `whole replace` | 1 | EN-007-F01 |
-| M2 | m-1b2bbb | a word changed in inline code (code span cases) | `whole replace` | 1 | CS-503-F01 |
-| M2 | m-f915e8 | a line joined to whatever follows it in a plain paragraph (code block, code span, emphasis, entities and escapes, footer, heading, HTML, list, link, math, paragraph, strikethrough, table, thematic break, task list, text cases) | `whole replace` | 42 | TH-001-F15 |
-| M2 | m-0105a2 | a line joined to the next in a list item (any case) | `whole replace` | 4 | FT-001-F07 |
-| M2 | m-091f00 | a line joined to the next in a table cell (table cases) | `whole replace` | 2 | TB-558-F07 |
-| M2 | m-6c6023 | a line joined to the next in a task item (task list cases) | `whole replace` | 2 | TL-001-F07 |
-| M2 | m-e12200 | a line split in two in a heading (heading cases) | `whole replace` | 2 | HD-001-F06 |
-| M2 | m-803efb | a line split in two in a table cell (table cases) | `whole replace` | 2 | TB-558-F06 |
-| M2 | m-027e4e | a line joined to the next in a heading (heading cases) | `whole replace` | 1 | HD-002-F07 |
-| M2 | m-999fe5 | the last item indented one level (any case) | `whole replace` | 4 | FT-001-F35 |
-| M2 | m-a3b7ca | the last item indented one level (task list cases) | `whole replace` | 2 | TL-001-F35 |
-| M2 | m-cbfa5d | a nested item moved out one level (list cases) | `whole replace` | 1 | LI-512-F36 |
-| M2 | m-710c20 | a ticked box unticked (task list cases) | `whole replace` | 1 | TL-002-F24 |
-| M3 | m-dc7be1 | everything in the md deleted (alert, block quote, code block, code span, emphasis, entities and escapes, footer, HTML, list, link, math, paragraph, strikethrough, thematic break, text cases) | `whole replace` | 54 | TH-001-F41 |
-| M3 | m-1725e4 | a whole fenced code block deleted (code block cases) | `whole replace` | 2 | CB-030-F22 |
-| M3 | m-075253 | a line deleted in a plain paragraph (code block cases) | `whole replace` | 1 | CB-029-F12 |
-| M3 | m-7fa2e7 | a line joined to whatever follows it in a plain paragraph (code block, front matter, HTML cases) | `whole replace` | 20 | CB-016-F15 |
-| M4a | m-8fdcaf | a line added after a line in a list item (list cases) | `whole replace` | 2 | LI-014-F03 |
-| M4a | m-34ee3c | a line deleted in a list item (list cases) | `whole replace` | 2 | LI-002-F05 |
-| M4a | m-e9954b | a line swapped with the next in a list item (list cases) | `whole replace` | 1 | LI-002-F37 |
-| M4a | m-b561d1 | a line joined to whatever follows it in a plain paragraph (code block, list cases) | `whole replace` | 3 | CB-019-F15 |
-| M4a | m-42a222 | a bullet item made a numbered item (any case) | `whole replace` | 4 | FT-001-F33 |
-| M4a | m-26dffd | a bullet's marker changed from - to * in a list item (any case) | `whole replace` | 4 | FT-001-F34 |
-| M4a | m-634969 | a paragraph made a list item (footer, list, task list cases) | `whole replace` | 3 | FT-001-F31 |
-| M4b | m-1c350d | a line added after a line in a paragraph of mixed characters (text cases) | `whole replace` | 1 | TX-002-F03 |
-| M4b | m-918da6 | a line added after a line in front matter (front matter cases) | `whole replace` | 1 | FM-001-F03 |
-| M4b | m-71c368 | a line added after the last line in front matter (front matter cases) | `whole replace` | 1 | FM-001-F11 |
-| M4b | m-486e87 | a line deleted in front matter (front matter cases) | `whole replace` | 1 | FM-001-F05 |
-| M4b | m-bea8a4 | a line swapped with the next in front matter (front matter cases) | `whole replace` | 1 | FM-001-F37 |
-| M4b | m-2cf632 | a word changed in front matter (front matter cases) | `whole replace` | 1 | FM-001-F01 |
-| M4b | m-86e464 | a line split in two in inline code (code span cases) | `whole replace` | 2 | CS-001-F06 |
-| M4b | m-857bf5 | a line joined to the next in a list item (list cases) | `whole replace` | 1 | LI-512-F07 |
-| M4b | m-1779e1 | a line joined to the next in a paragraph (paragraph cases) | `whole replace` | 1 | PA-002-F07 |
-| M4b | m-fa6a6e | a line joined to the next in front matter (front matter cases) | `whole replace` | 1 | FM-001-F07 |
-| M4b | m-c9540b | a line joined to the next in inline code (code span cases) | `whole replace` | 1 | CS-503-F07 |
-| M4b | m-9045f9 | a line joined to whatever follows it in a plain paragraph (code block cases) | `whole replace` | 1 | CB-030-F15 |
-| M4b | m-b0fc9e | a code block's language changed (code block cases) | `whole replace` | 27 | CB-027-F27 |
-| M5 | m-ec2ffc | everything in the md deleted (front matter, HTML cases) | `whole replace` | 3 | HT-003-F41 |
-| M5 | m-b1002d | a line added after a line inside a code block (code block cases) | `whole replace` | 2 | CB-567-F03 |
-| M5 | m-c4810b | a word changed inside a code block (code block cases) | `whole replace` | 2 | CB-567-F01 |
-| M5 | m-9b733a | a line added after a line in HTML (HTML cases) | `whole replace` | 1 | HT-557-F03 |
-| M5 | m-95b5f3 | a line added after a line in a table cell (table cases) | `whole replace` | 1 | TB-004-F03 |
-| M5 | m-4c566c | a line added after a line in an HTML block (HTML cases) | `whole replace` | 1 | HT-006-F03 |
-| M5 | m-06af92 | a line added after a line in inline HTML (HTML cases) | `whole replace` | 1 | HT-005-F03 |
-| M5 | m-30abe9 | a line deleted in HTML (HTML cases) | `whole replace` | 1 | HT-527-F05 |
-| M5 | m-3e2b3e | a line deleted in an HTML comment (HTML cases) | `whole replace` | 1 | HT-003-F05 |
-| M5 | m-509869 | a paragraph added at the start of the md (front matter cases) | `whole replace` | 1 | FM-001-F08 |
-| M5 | m-c2db1d | a word changed in HTML (HTML cases) | `whole replace` | 1 | HT-557-F01 |
-| M5 | m-a5821e | a word changed in a table cell (table cases) | `whole replace` | 1 | TB-004-F01 |
-| M5 | m-e88b78 | a word changed in an HTML block (HTML cases) | `whole replace` | 1 | HT-006-F01 |
-| M5 | m-e5e44a | a word changed in inline HTML (HTML cases) | `whole replace` | 1 | HT-005-F01 |
-| M5 | m-5a9387 | a line joined to whatever follows it in a plain paragraph (HTML cases) | `whole replace` | 1 | HT-003-F15 |
-| M6 | m-e82a3f | a new code block added at the end (code block cases) | `whole replace` | 6 | CB-024-F21 |
-| M6 | m-e55099 | a paragraph added after a paragraph (code block cases) | `whole replace` | 1 | CB-022-F04 |
-| M7 | m-ec8ae7 | a line added after a line in a footnote (footnote cases) | `whole replace` | 2 | FN-001-F03 |
-| M7 | m-096f62 | a word changed in a footnote (footnote cases) | `whole replace` | 2 | FN-001-F01 |
-| M7 | m-03f486 | a line added after the last line in a footnote (footnote cases) | `whole replace` | 1 | FN-001-F11 |
-| M7 | m-6ecc23 | a line deleted in a footnote (footnote cases) | `whole replace` | 1 | FN-001-F05 |
-| M7 | m-d87163 | a word of the footnote's text changed (footnote cases) | `whole replace` | 1 | FN-001-F93 |
-| M7 | m-3f2c47 | everything in the md deleted (footnote cases) | `whole replace` | 1 | FN-001-F41 |
-| M7 | m-8f3260 | a line joined to whatever follows it in a plain paragraph (footnote cases) | `whole replace` | 1 | FN-001-F15 |
+| M1 | m-6bf8c8 | a line added after a line inside a code block (code block cases) | `refused` | 42 | CB-114-F03 |
+| M1 | m-c295b1 | a line deleted in a plain paragraph (code block, code span, table, thematic break cases) | `refused` | 31 | TH-001-F12 |
+| M1 | m-f82eb8 | a paragraph of markup characters added (any case) | `refused` | 21 | TH-001-F29 |
+| M1 | m-081f0e | a word changed in a link (link cases) | `refused` | 9 | LK-003-F01 |
+| M1 | m-aa6e8d | a line added after a line in a link (link cases) | `refused` | 8 | LK-003-F03 |
+| M1 | m-10599a | a line deleted inside a code block (code block cases) | `refused` | 7 | CB-014-F05 |
+| M1 | m-9e9b00 | a line added after a line in a heading (heading cases) | `refused` | 6 | HD-001-F03 |
+| M1 | m-98526b | a word changed in inline code (code span cases) | `refused` | 5 | CS-001-F01 |
+| M1 | m-5e84a0 | a word changed in italic or bold text (emphasis cases) | `refused` | 5 | EM-556-F01 |
+| M1 | m-385c32 | a line swapped with the next inside a code block (code block cases) | `refused` | 4 | CB-012-F37 |
+| M1 | m-518bc5 | a paragraph moved to the end (code block, table, thematic break cases) | `refused` | 4 | TH-001-F38 |
+| M1 | m-ea0b2d | a line added after a line in inline code (code span cases) | `refused` | 3 | CS-004-F03 |
+| M1 | m-9329c8 | a line added after a line in struck-through text (strikethrough cases) | `refused` | 3 | ST-002-F03 |
+| M1 | m-285ca8 | a word changed in struck-through text (strikethrough cases) | `refused` | 3 | ST-002-F01 |
+| M1 | m-5c72b2 | a line added after a line in italic or bold text (emphasis cases) | `refused` | 2 | EM-556-F03 |
+| M1 | m-152b1c | a line added after the last line inside a code block (code block cases) | `refused` | 2 | CB-013-F11 |
+| M1 | m-353f3a | a line added after a line in a backslash escape (entities and escapes cases) | `refused` | 1 | EN-004-F03 |
+| M1 | m-e84c30 | a line added after a line in a paragraph of mixed characters (text cases) | `refused` | 1 | TX-566-F03 |
+| M1 | m-444ae3 | a line added after a line in a task item (task list cases) | `refused` | 1 | TL-517-F03 |
+| M1 | m-798251 | a line added after a line in an entity (entities and escapes cases) | `refused` | 1 | EN-001-F03 |
+| M1 | m-289f59 | a line added after a line in math (math cases) | `refused` | 1 | MA-001-F03 |
+| M1 | m-76432e | a line deleted in a list item (list cases) | `refused` | 1 | LI-512-F05 |
+| M1 | m-03e801 | a line swapped with the next in a block quote (block quote cases) | `refused` | 1 | BQ-001-F37 |
+| M1 | m-c58ba0 | a paragraph added at the end of the md (footer cases) | `refused` | 1 | FT-563-F09 |
+| M1 | m-e0f8ab | a word changed in a backslash escape (entities and escapes cases) | `refused` | 1 | EN-004-F01 |
+| M1 | m-7bd116 | a word changed in a paragraph of mixed characters (text cases) | `refused` | 1 | TX-566-F01 |
+| M1 | m-4b96d6 | a word changed in a task item (task list cases) | `refused` | 1 | TL-517-F01 |
+| M1 | m-98b0fd | a word changed in inline HTML (HTML cases) | `refused` | 1 | HT-002-F01 |
+| M1 | m-d2cdbb | a word changed in the line that holds the unit (code block cases) | `refused` | 1 | CB-019-F39 |
+| M1 | m-24db35 | a line split in two inside a code block (code block cases) | `refused` | 7 | CB-013-F06 |
+| M1 | m-068a49 | a line joined to the next inside a code block (code block cases) | `refused` | 6 | CB-012-F07 |
+| M1 | m-e296eb | a paragraph made a list item (alert, block quote, code block, code span, emphasis, entities and escapes, front matter, footnote, heading, HTML, link, math, paragraph, strikethrough, table, thematic break, text cases) | `refused` | 18 | TH-001-F31 |
+| M1 | m-46a53d | a ticked box unticked (task list cases) | `refused` | 3 | TL-001-F24 |
+| M1 | m-6b2244 | a heading made one level lower (heading cases) | `refused` | 2 | HD-001-F32 |
+| M1 | m-0aaa7d | a resolved box ticked (task list cases) | `refused` | 1 | TL-517-F26 |
+| M1 | m-a04da1 | an open box made resolved (task list cases) | `refused` | 1 | TL-517-F25 |
+| M1 | m-719880 | an open box ticked (task list cases) | `refused` | 1 | TL-517-F23 |
+| M2 | m-94c821 | everything in the md deleted (code block, footer, heading, list, table, task list cases) | `refused` | 15 | CB-024-F41 |
+| M2 | m-c3e5ed | a line added after a line in a table cell (table cases) | `refused` | 7 | TB-558-F03 |
+| M2 | m-12798b | a paragraph added at the start of the md (code block, empty md, heading, HTML cases) | `refused` | 6 | EF-516-F08 |
+| M2 | m-ae2730 | a paragraph added at the end of the md (code block, empty md, table cases) | `refused` | 5 | EF-516-F09 |
+| M2 | m-27ddac | a line swapped with the next in a list item (any case) | `refused` | 4 | FT-001-F37 |
+| M2 | m-b3673d | a line added after a line in a heading (heading cases) | `refused` | 3 | HD-560-F03 |
+| M2 | m-d8cfcb | a line added after a line in a list item (list cases) | `refused` | 2 | LI-015-F03 |
+| M2 | m-15574f | a line added after a line in a paragraph (paragraph cases) | `refused` | 2 | PA-003-F03 |
+| M2 | m-97298a | a line added after a line in a task item (task list cases) | `refused` | 2 | TL-004-F03 |
+| M2 | m-b36ec9 | a line added after a line in inline code (code span cases) | `refused` | 2 | CS-503-F03 |
+| M2 | m-dbf2f3 | a line added after the last line in a table cell (table cases) | `refused` | 2 | TB-558-F11 |
+| M2 | m-aa125e | a line deleted in a heading (heading cases) | `refused` | 2 | HD-001-F05 |
+| M2 | m-0a0eb9 | a line deleted in a table cell (table cases) | `refused` | 2 | TB-558-F05 |
+| M2 | m-f8f647 | a line swapped with the next in a table cell (table cases) | `refused` | 2 | TB-558-F37 |
+| M2 | m-29ac3b | a line swapped with the next in a task item (task list cases) | `refused` | 2 | TL-001-F37 |
+| M2 | m-b9f9f3 | a whole fenced code block deleted (code block cases) | `refused` | 2 | CB-024-F22 |
+| M2 | m-20ece9 | a word changed in a paragraph (paragraph cases) | `refused` | 2 | PA-003-F01 |
+| M2 | m-0e3ee6 | a line added after a line in HTML (HTML cases) | `refused` | 1 | HT-527-F03 |
+| M2 | m-ae5d3c | a line added after a line in a backslash escape (entities and escapes cases) | `refused` | 1 | EN-007-F03 |
+| M2 | m-f58cad | a line added after a line in an HTML comment (HTML cases) | `refused` | 1 | HT-003-F03 |
+| M2 | m-0ec62e | a line added after the last line in a paragraph (paragraph cases) | `refused` | 1 | PA-002-F11 |
+| M2 | m-d7d382 | a line added after the last line in inline code (code span cases) | `refused` | 1 | CS-503-F11 |
+| M2 | m-fbb638 | a line deleted in a list item (list cases) | `refused` | 1 | LI-003-F05 |
+| M2 | m-aa4127 | a line deleted in an HTML block (HTML cases) | `refused` | 1 | HT-001-F05 |
+| M2 | m-5c0973 | a line deleted in inline code (code span cases) | `refused` | 1 | CS-503-F05 |
+| M2 | m-fb1166 | a line deleted inside a code block (code block cases) | `refused` | 1 | CB-017-F05 |
+| M2 | m-26ac3f | a line swapped with the next in a heading (heading cases) | `refused` | 1 | HD-002-F37 |
+| M2 | m-18e651 | a line swapped with the next in inline code (code span cases) | `refused` | 1 | CS-503-F37 |
+| M2 | m-150a05 | a paragraph added after a paragraph (code block cases) | `refused` | 1 | CB-032-F04 |
+| M2 | m-c9bbb7 | a paragraph moved to the end (front matter cases) | `refused` | 1 | FM-001-F38 |
+| M2 | m-c1ba0d | a word changed in a backslash escape (entities and escapes cases) | `refused` | 1 | EN-007-F01 |
+| M2 | m-603cc5 | a word changed in inline code (code span cases) | `refused` | 1 | CS-503-F01 |
+| M2 | m-363eb5 | a line joined to whatever follows it in a plain paragraph (code block, code span, emphasis, entities and escapes, footer, heading, HTML, list, link, math, paragraph, strikethrough, table, thematic break, task list, text cases) | `refused` | 42 | TH-001-F15 |
+| M2 | m-399cf0 | a line joined to the next in a list item (any case) | `refused` | 4 | FT-001-F07 |
+| M2 | m-b7346a | a line joined to the next in a table cell (table cases) | `refused` | 2 | TB-558-F07 |
+| M2 | m-5d9230 | a line joined to the next in a task item (task list cases) | `refused` | 2 | TL-001-F07 |
+| M2 | m-63c837 | a line split in two in a heading (heading cases) | `refused` | 2 | HD-001-F06 |
+| M2 | m-35873c | a line split in two in a table cell (table cases) | `refused` | 2 | TB-558-F06 |
+| M2 | m-8423a9 | a line joined to the next in a heading (heading cases) | `refused` | 1 | HD-002-F07 |
+| M2 | m-93207c | the last item indented one level (any case) | `refused` | 4 | FT-001-F35 |
+| M2 | m-b78b80 | the last item indented one level (task list cases) | `refused` | 2 | TL-001-F35 |
+| M2 | m-9b3fc8 | a nested item moved out one level (list cases) | `refused` | 1 | LI-512-F36 |
+| M2 | m-cb142c | a ticked box unticked (task list cases) | `refused` | 1 | TL-002-F24 |
+| M3 | m-c74c79 | everything in the md deleted (alert, block quote, code block, code span, emphasis, entities and escapes, footer, HTML, list, link, math, paragraph, strikethrough, thematic break, text cases) | `refused` | 54 | TH-001-F41 |
+| M3 | m-e891f5 | a whole fenced code block deleted (code block cases) | `refused` | 2 | CB-030-F22 |
+| M3 | m-06c466 | a line deleted in a plain paragraph (code block cases) | `refused` | 1 | CB-029-F12 |
+| M3 | m-490330 | a line joined to whatever follows it in a plain paragraph (code block, front matter, HTML cases) | `refused` | 20 | CB-016-F15 |
+| M4a | m-8b7603 | a line added after a line in a list item (list cases) | `refused` | 2 | LI-014-F03 |
+| M4a | m-4bc9f6 | a line deleted in a list item (list cases) | `refused` | 2 | LI-002-F05 |
+| M4a | m-94b237 | a line swapped with the next in a list item (list cases) | `refused` | 1 | LI-002-F37 |
+| M4a | m-13f4af | a line joined to whatever follows it in a plain paragraph (code block, list cases) | `refused` | 3 | CB-019-F15 |
+| M4a | m-cbfe99 | a bullet item made a numbered item (any case) | `refused` | 4 | FT-001-F33 |
+| M4a | m-8a35e0 | a bullet's marker changed from - to * in a list item (any case) | `refused` | 4 | FT-001-F34 |
+| M4a | m-030767 | a paragraph made a list item (footer, list, task list cases) | `refused` | 3 | FT-001-F31 |
+| M4b | m-53bef4 | a line added after a line in a paragraph of mixed characters (text cases) | `refused` | 1 | TX-002-F03 |
+| M4b | m-4bc607 | a line added after a line in front matter (front matter cases) | `refused` | 1 | FM-001-F03 |
+| M4b | m-176605 | a line added after the last line in front matter (front matter cases) | `refused` | 1 | FM-001-F11 |
+| M4b | m-b50618 | a line deleted in front matter (front matter cases) | `refused` | 1 | FM-001-F05 |
+| M4b | m-6e29a0 | a line swapped with the next in front matter (front matter cases) | `refused` | 1 | FM-001-F37 |
+| M4b | m-a5d9a0 | a word changed in front matter (front matter cases) | `refused` | 1 | FM-001-F01 |
+| M4b | m-e51139 | a line split in two in inline code (code span cases) | `refused` | 2 | CS-001-F06 |
+| M4b | m-92b842 | a line joined to the next in a list item (list cases) | `refused` | 1 | LI-512-F07 |
+| M4b | m-f30e54 | a line joined to the next in a paragraph (paragraph cases) | `refused` | 1 | PA-002-F07 |
+| M4b | m-b30956 | a line joined to the next in front matter (front matter cases) | `refused` | 1 | FM-001-F07 |
+| M4b | m-61fe80 | a line joined to the next in inline code (code span cases) | `refused` | 1 | CS-503-F07 |
+| M4b | m-83d9ad | a line joined to whatever follows it in a plain paragraph (code block cases) | `refused` | 1 | CB-030-F15 |
+| M4b | m-9dc96a | a code block's language changed (code block cases) | `refused` | 27 | CB-027-F27 |
+| M5 | m-9b8019 | everything in the md deleted (front matter, HTML cases) | `refused` | 3 | HT-003-F41 |
+| M5 | m-91a237 | a line added after a line inside a code block (code block cases) | `refused` | 2 | CB-567-F03 |
+| M5 | m-19054e | a word changed inside a code block (code block cases) | `refused` | 2 | CB-567-F01 |
+| M5 | m-9bad81 | a line added after a line in HTML (HTML cases) | `refused` | 1 | HT-557-F03 |
+| M5 | m-e1a09c | a line added after a line in a table cell (table cases) | `refused` | 1 | TB-004-F03 |
+| M5 | m-ef7b29 | a line added after a line in an HTML block (HTML cases) | `refused` | 1 | HT-006-F03 |
+| M5 | m-2f9e18 | a line added after a line in inline HTML (HTML cases) | `refused` | 1 | HT-005-F03 |
+| M5 | m-5b844c | a line deleted in HTML (HTML cases) | `refused` | 1 | HT-527-F05 |
+| M5 | m-8d5d44 | a line deleted in an HTML comment (HTML cases) | `refused` | 1 | HT-003-F05 |
+| M5 | m-a0ea56 | a paragraph added at the start of the md (front matter cases) | `refused` | 1 | FM-001-F08 |
+| M5 | m-a6af85 | a word changed in HTML (HTML cases) | `refused` | 1 | HT-557-F01 |
+| M5 | m-44b58e | a word changed in a table cell (table cases) | `refused` | 1 | TB-004-F01 |
+| M5 | m-fe7cc6 | a word changed in an HTML block (HTML cases) | `refused` | 1 | HT-006-F01 |
+| M5 | m-687e78 | a word changed in inline HTML (HTML cases) | `refused` | 1 | HT-005-F01 |
+| M5 | m-98fa41 | a line joined to whatever follows it in a plain paragraph (HTML cases) | `refused` | 1 | HT-003-F15 |
+| M6 | m-d4ab0c | a new code block added at the end (code block cases) | `refused` | 6 | CB-024-F21 |
+| M6 | m-2becbd | a paragraph added after a paragraph (code block cases) | `refused` | 1 | CB-022-F04 |
+| M7 | m-b8af15 | a line added after a line in a footnote (footnote cases) | `refused` | 2 | FN-001-F03 |
+| M7 | m-33c865 | a word changed in a footnote (footnote cases) | `refused` | 2 | FN-001-F01 |
+| M7 | m-faa20d | a line added after the last line in a footnote (footnote cases) | `refused` | 1 | FN-001-F11 |
+| M7 | m-87c315 | a line deleted in a footnote (footnote cases) | `refused` | 1 | FN-001-F05 |
+| M7 | m-7721c6 | a word of the footnote's text changed (footnote cases) | `refused` | 1 | FN-001-F93 |
+| M7 | m-e70fbb | everything in the md deleted (footnote cases) | `refused` | 1 | FN-001-F41 |
+| M7 | m-699b1d | a line joined to whatever follows it in a plain paragraph (footnote cases) | `refused` | 1 | FN-001-F15 |
 
 ### gdoc edits
 

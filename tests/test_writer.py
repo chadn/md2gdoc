@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import collections
 import contextlib
+import functools
 import io
 import json
 import os
@@ -287,6 +288,18 @@ class Folder:
 
     def state(self) -> dict:
         return json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8"))
+
+
+def exit_of(how: str) -> tuple[int, str]:
+    """The exit a sync written the way `how` ends with: PD-006's refusal exit 3, any other way 0."""
+    return (md2gdoc.EXIT_MOVED if how == "refused" else 0), how
+
+
+def block_way(how: str, out: str, err: str) -> str:
+    """`way`, with PD-006's two: a batch that rewrote a block, `block rewrite`, and its refusal, `refused`."""
+    if how == "requests" and "a block rewrite of" in out:
+        return "block rewrite"
+    return "refused" if how == "exit 3" and md2gdoc.BLOCK_REFUSED in err else how
 
 
 def way(drive: ModelDrive, calls: int, code) -> str:
@@ -728,12 +741,12 @@ def trial(module, r: random.Random, rows: tuple, folder: Folder, source: str = "
             return names, "not applicable", []
     drive = ModelDrive(doc)
     folder.put(edited, text, snapshot, footer=md2gdoc.split_footer(text, "doc-1")[1] is not None)
-    faults = []
+    faults, files = [], folder.files()
     try:
         code, out, err = folder.run(drive, "sync")
     except Exception as e:  # noqa: BLE001 - counted, never hidden
         return names, "crash", [f"{type(e).__name__}: {e}"]
-    how = way(drive, 0, code)
+    how = block_way(way(drive, 0, code), out, err)
     if code == 0 and how != "whole replace":
         if folder.md.read_bytes().decode("utf-8", "surrogatepass") != edited:
             faults.append("the file was written")
@@ -759,10 +772,12 @@ def trial(module, r: random.Random, rows: tuple, folder: Folder, source: str = "
             code4, out4, _ = folder.run(drive, "sync")
             if code4 != 0 or "in sync" not in out4 or folder.files() != before:
                 faults.append("the sync after the carried Doc edit was not quiet")
+    elif how == "refused":  # PD-006's refusal: nothing sent to the Doc, the file and the state as they were
+        if [c for c in drive.calls if c in WRITES] or folder.files() != files:
+            faults.append(f"a refusal wrote: {drive.calls}")
     elif code == 0:
-        if "a whole replace of the Doc: " not in err:
-            faults.append("a whole replace not announced")
-    else:  # a file's change alone, on a Doc the model holds: no conflict, no refusal, no failed check is right
+        faults.append("a whole replace, which a run given --replace alone sends since PD-006")
+    else:  # a file's change alone, on a Doc the model holds: no conflict, no failed check is right
         faults.append(f"exit {code}: {err[:120]}")
     return names, how, faults
 
@@ -794,9 +809,10 @@ def fuzz(module, n: int, seed: int, pairs: bool = True, rows: tuple | None = Non
 
 class Fuzz(unittest.TestCase):
     """The seeded fuzz. Its totals by the way each sync wrote are held, so that a change of the writer that moves a
-    row from one way to another shows; with MD2GDOC_WRITER_TABLE set it prints the table by row. Every whole replace
-    is a hole of PD-005 or a part not built, each named in WHOLE in md2gdoc.py: they are the measure of what is
-    left. A trial whose edit finds no place in its file is not counted."""
+    row from one way to another shows; with MD2GDOC_WRITER_TABLE set it prints the table by row. Every refusal of
+    PD-006 is a hole of PD-005 or a part not built, each named in WHOLE in md2gdoc.py, then the block's reason: they
+    are the measure of what is left; no sync is a whole replace. A trial whose edit finds no place in its file is not
+    counted."""
 
     N = 7000 if EVERYTHING else 700
     # By the Doc a sync starts from: a recorded case's (its file, Google's import of it), or a generated file's
@@ -812,19 +828,20 @@ class Fuzz(unittest.TestCase):
     # space a style spans, W11; new paragraphs after a block or first in the Doc, W2; new numbered items, W4; the
     # model's text style rules, M3), moved 4 generated and 49 recorded syncs to requests (ALL: 78 and 550, 2 of
     # them to the literal form): before it 46 and 92 (ALL: 321 and 896)
-    WAYS = {"generated literal": 1, "generated nothing written": 1, "generated requests": 51,
-            "generated whole replace": 66, "recorded literal": 3, "recorded requests": 140,
-            "recorded whole replace": 163}
+    WAYS = {"generated literal": 1, "generated nothing written": 1, "generated refused": 60, "generated requests": 57,
+            "recorded literal": 3, "recorded refused": 161, "recorded requests": 142}
     # The eleventh repair moved trials 4312, 5338 and 6490 from a false exit 3 to requests; one recorded trial had
     # moved from requests to the whole replace in a pass after these totals were last run, the exit 3 hiding it.
     # The final breaker review's repair moved 1 recorded sync (ALL: 19) from requests to the whole replace: the
     # Doc's first unit deleted, the empty paragraph after it taken too, beside a block (`FinalBreakerRepair`).
     # PT-066 step 4's M5 moved 1 generated sync (ALL: 12 generated, 12 recorded) from the whole replace to requests:
     # each on a file with a heading right after a code block, which Google's import and `Doc.parse` put in the
-    # closing mark's paragraph, now a unit of the Doc's own (`PairedUnits`)
-    WAYS_ALL = {"generated literal": 3, "generated nothing written": 25, "generated requests": 411,
-                "generated whole replace": 879, "recorded literal": 31, "recorded requests": 1439,
-                "recorded whole replace": 1522}
+    # closing mark's paragraph, now a unit of the Doc's own (`PairedUnits`). PT-066 step 4's plan step 4 (PD-006)
+    # made every whole replace a refusal, and its split of an insert's classes from its place moved 6 generated and 2
+    # recorded syncs from the whole replace to requests: before it 51 and 140 by requests, 66 and 163 whole replace
+    # (ALL: 92 generated and 48 recorded; before it 411 and 1,439, 879 and 1,522)
+    WAYS_ALL = {"generated literal": 3, "generated nothing written": 25, "generated refused": 787,
+                "generated requests": 503, "recorded literal": 31, "recorded refused": 1474, "recorded requests": 1487}
 
     def test_the_fuzz(self):
         table, faults = fuzz(md2gdoc, self.N, 66)
@@ -848,7 +865,8 @@ class Fuzz(unittest.TestCase):
 
 def print_table(table: dict) -> None:
     if os.environ.get("MD2GDOC_WRITER_TABLE"):
-        ways = ("requests", "literal", "whole replace", "nothing written", "exit 2", "exit 3", "crash")
+        ways = ("requests", "literal", "block rewrite", "refused", "whole replace", "nothing written", "exit 2",
+                "exit 3", "crash")
         print("\n" + " | ".join(["source", "row"] + list(ways)))
         for key in sorted(table):
             print(" | ".join(list(key) + [str(table[key].get(w, 0)) for w in ways]))
@@ -943,11 +961,12 @@ class Watching(ModelDrive):
 
 
 def rule_announcement(m) -> list[str]:
-    """Each whole replace but a run given --replace is said, with its reason, before it is sent; under `edits_only`
-    it is exit 3, nothing written; a run given --replace sends the file as written and says nothing first."""
+    """PD-006: a change no request writes in place and no proven block rewrite writes is refused, exit 3, nothing
+    sent, its reason said, with or without `edits_only`, which no longer changes how an edit is written; the whole
+    replace is a run given --replace alone, which sends the file as written and says nothing first."""
     bad = []
-    for argv, edits_only, said, code_wanted in ((("sync",), False, True, 0), (("sync",), True, False, 3),
-                                                (("sync", "--replace"), True, False, 0), (("push",), False, True, 0)):
+    for argv, edits_only, said, code_wanted in ((("sync",), False, False, 3), (("sync",), True, False, 3),
+                                                (("sync", "--replace"), True, False, 0), (("push",), False, False, 3)):
         f = Folder(m)
         try:
             doc = D.Doc.parse(PARAS)
@@ -961,8 +980,9 @@ def rule_announcement(m) -> list[str]:
                 bad.append(f"{argv}: announced before the write is {not said}")
             elif code == 0 and drive.sent != edited:
                 bad.append(f"{argv}: the whole replace did not send the file as written")
-            elif code == 3 and "update" in drive.calls:
-                bad.append("a whole replace sent under edits_only")
+            elif code == 3 and ([c for c in drive.calls if c in WRITES] or "hole W2" not in err or
+                                 m.BLOCK_REFUSED not in err):
+                bad.append(f"{argv} edits_only={edits_only}: not PD-006's refusal: {drive.calls} {err[:120]}")
         finally:
             f.close()
     return bad
@@ -1020,8 +1040,8 @@ def rule_dry_run(m) -> list[str]:
 
 
 def rule_inherited(m) -> list[str]:
-    """New words beside a style they must not take (R6, "Styles of new words"; EM-001 raw D01): the whole replace,
-    announced, never a word written bold that the file has plain."""
+    """New words beside a style they must not take (R6, "Styles of new words"; EM-001 raw D01): PD-006's refusal,
+    nothing written, never a word written bold that the file has plain."""
     bad = []
     text = "Alpha **bold** tail.\n\nBeta para.\n"
     for edited in ("Alpha **bold** NEW tail.\n\nBeta para.\n", "Alpha **bold**ly tail.\n\nBeta para.\n",
@@ -1032,9 +1052,9 @@ def rule_inherited(m) -> list[str]:
             drive = ModelDrive(doc)
             f.put(edited, text, doc.export())
             code, out, err = f.run(drive, "sync")
-            if code != 0:
+            if code != 0 and block_way(way(drive, 0, code), out, err) != "refused":
                 bad.append(f"{edited!r}: exit {code} {err[:100]}")
-            elif drive.known and holds(drive.doc.export()) != holds(edited):
+            elif code == 0 and drive.known and holds(drive.doc.export()) != holds(edited):
                 bad.append(f"{edited!r}: the Doc does not read as the file")
         finally:
             f.close()
@@ -1075,7 +1095,8 @@ def synced(m, before: str, after: str, *argv, drive_class=None, **state) -> tupl
         drive = (drive_class or ModelDrive)(doc)
         f.put(after, before, doc.export(), **state)
         code, out, err = f.run(drive, *(argv or ("sync",)))
-        return code, way(drive, 0, code), err, drive, f.md.read_bytes().decode("utf-8", "surrogatepass")
+        return code, block_way(way(drive, 0, code), out, err), err, drive, f.md.read_bytes().decode("utf-8",
+                                                                                                    "surrogatepass")
     finally:
         f.close()
 
@@ -1083,16 +1104,16 @@ def synced(m, before: str, after: str, *argv, drive_class=None, **state) -> tupl
 def rule_new_before(m) -> list[str]:
     """New paragraphs after a heading, a code block, a quote or a rule, and first in the Doc, by one insert of their
     words and the empty paragraph after at the start of the paragraph after (the live run's W2, both runs): by
-    requests, the Doc as the file. Two new paragraphs there, which no run sent in one insert, the whole replace."""
+    requests, the Doc as the file. Two new paragraphs there, which no run sent in one insert, PD-006's refusal."""
     bad = []
     for block in ("## **Beta heading**", "```\nbeta = 1\n```", "> Beta quote.", "---", ""):
         before = "Alpha para.\n\n" + (block + "\n\n" if block else "") + "Gamma para.\n"
-        for new, want in (("Delta new words.\n\n", "requests"), ("Delta one.\n\nEpsilon two.\n\n", "whole replace")):
+        for new, want in (("Delta new words.\n\n", "requests"), ("Delta one.\n\nEpsilon two.\n\n", "refused")):
             after = before.replace("Alpha para.\n\n", "") if not block else before.replace("Gamma", new + "Gamma")
             if not block:
                 after = new + before
             code, how, err, drive, _ = synced(m, before, after)
-            if (code, how) != (0, want) or want == "requests" and holds(drive.doc.export()) != holds(after):
+            if (code, how) != exit_of(want) or want == "requests" and holds(drive.doc.export()) != holds(after):
                 bad.append(f"{block!r} {new!r}: exit {code}, {how}: {err[:120]}")
     return bad
 
@@ -1151,8 +1172,8 @@ def rule_clusters(m) -> list[str]:
     """A change never cuts a character of several UTF-16 units or code points (CLUSTER_CASES, at every place of
     CLUSTER_PLACES in every unit of CLUSTER_UNITS): the requests planned are exactly the delete of the range written
     out by hand and the insert of its code points, so a surrogate pair is never cut (Google refuses it) and the words
-    written are whole characters; and synced, the Doc reads as the file wherever the sync wrote by requests, and a
-    whole replace is announced."""
+    written are whole characters; and synced, the Doc reads as the file wherever the sync wrote by requests, and
+    where it did not, PD-006's refusal says so."""
     bad = []
     for what, old, new, (a, b), put in CLUSTER_CASES:
         for name, unit in CLUSTER_UNITS.items():
@@ -1171,8 +1192,8 @@ def rule_clusters(m) -> list[str]:
                     bad.append(f"{what}, {place!r} in {name}: planned {got}")
                     continue
                 code, how, err, drive, _ = synced(m, before, after)
-                if code != 0 or how == "requests" and holds(drive.doc.export()) != holds(after) or \
-                        how == "whole replace" and "a whole replace of the Doc: " not in err:
+                if (code, how) not in ((0, "requests"), exit_of("refused")) or \
+                        how == "requests" and holds(drive.doc.export()) != holds(after):
                     bad.append(f"{what}, {place!r} in {name}: exit {code}, {how}: {err[:100]}")
     return bad
 
@@ -1193,8 +1214,8 @@ def rule_untick(m) -> list[str]:
     """A real tick unticked in the file: R6's pair, the bullet taken off and made again over the item's words, one
     batch, which gives the item a list of its own (the live run's C5, every one of its four, both runs: read here
     from tests/roundtrip/live/item-C5.json). By requests for the first item of a list, the last and a list of one
-    (`SHAPES`); the announced whole replace for one between two boxes, whose shapes pilot 12 saw Google give
-    otherwise once (it kept the item in its list); a nested one is hole W3's."""
+    (`SHAPES`); PD-006's refusal for one between two boxes, whose shapes pilot 12 saw Google give otherwise once
+    (it kept the item in its list), and for a nested one, hole W3's: its list's rewrite holds a nested item."""
     bad = []
     for name in D.live_items()["C5"]["measurements"]:
         for was, now in zip(_live_lists("C5", name, before=True), _live_lists("C5", name)):
@@ -1205,23 +1226,22 @@ def rule_untick(m) -> list[str]:
                                ("Alpha para.\n\n- [ ] Open one  \n- [x] Ticked two\n\nEnd para.\n", "requests", ""),
                                ("Alpha para.\n\n- [x] Ticked one\n\nEnd para.\n", "requests", ""),
                                ("Alpha para.\n\n- [ ] Open one  \n- [x] Ticked two  \n- [ ] Open three\n\nEnd "
-                                "para.\n", "whole replace", "deleteParagraphBullets on a box paragraph, text, "
-                                "between box and box"),
-                               ("Alpha para.\n\n- [ ] Top one  \n  - [x] Nested two\n\nEnd para.\n", "whole replace",
+                                "para.\n", "refused", "has not yet seen Google apply the request it would need"),
+                               ("Alpha para.\n\n- [ ] Top one  \n  - [x] Nested two\n\nEnd para.\n", "refused",
                                 "hole W3")):
         after = before.replace("[x]", "[ ]")
         code, how, err, drive, _ = synced(m, before, after)
-        if (code, how) != (0, want) or says not in err or \
+        if (code, how) != exit_of(want) or says not in err or \
                 want == "requests" and holds(drive.doc.export()) != holds(after):
             bad.append(f"an untick ({want}, {says}): exit {code}, {how}: {err[:120]}")
-    # A real tick that also shows the tool's literal, unticked: hole W1, the whole replace
+    # A real tick that also shows the tool's literal, unticked: hole W1, PD-006's refusal (its list holds a tick)
     local = "Alpha para.\n\n- [x] Ticked one  \n- [ ] Open two\n\nEnd para.\n"
     f = Folder(m)
     try:
         drive = ModelDrive(D.Doc.parse("Alpha para.\n\n- [x] \\[x\\] Ticked one  \n- [ ] Open two\n\nEnd para.\n"))
         f.put(local.replace("[x]", "[ ]"), local, drive.doc.export())
         code, out, err = f.run(drive, "sync")
-        if (code, way(drive, 0, code)) != (0, "whole replace") or "hole W1" not in err:
+        if (code, block_way(way(drive, 0, code), out, err)) != exit_of("refused") or "hole W1" not in err:
             bad.append(f"an untick beside the tool's literal: exit {code}, {way(drive, 0, code)}: {err[:120]}")
     finally:
         f.close()
@@ -1233,15 +1253,15 @@ def rule_new_lists(m) -> list[str]:
     tests/roundtrip/live/item-D5.json: one list of the items, every run): `insertText` of two newlines and its items,
     then one `createParagraphBullets` over all of them (stage 1 of the live run found the writer bulleting the first
     alone); `*` items by BULLET_DISC_CIRCLE_SQUARE, one to three of them, `-` items by DASH_PRESET, which D5 (c)
-    measured giving `-` for two and three (one is a shape no case proves: the whole replace); `+` items have no preset
-    measured to give `+` (`held`). A new box list goes by requests (pilot 14)."""
+    measured giving `-` for two and three (one is a shape no case proves: PD-006's refusal); `+` items have no
+    preset measured to give `+` (`held`), the refusal too. A new box list goes by requests (pilot 14)."""
     bad = []
     for name in ("D5 (a) one item", "D5 (b) two items", "D5 (b) three items"):
         for run in _live_lists("D5", name):
             if len({x[1] for x in run}) != 1 or not 1 <= len(run) <= 3:
                 bad.append(f"live {name}: the lists made are {run}")
-    for after, want, says in ((PARAS + "\n- Delta item four\n", "whole replace",
-                               "createParagraphBullets BULLET_ARROW_DIAMOND_DISC on a para paragraph, text"),
+    for after, want, says in ((PARAS + "\n- Delta item four\n", "refused",
+                               "has not yet seen Google apply the request it would need"),
                               (PARAS + "\n- Delta item four  \n- Epsilon item five\n", "requests", ""),
                               (PARAS + "\n- Delta item four  \n- Epsilon item five  \n- Zeta item six\n", "requests",
                                ""),
@@ -1249,11 +1269,11 @@ def rule_new_lists(m) -> list[str]:
                               (PARAS + "\n* Delta item four  \n* Epsilon item five\n", "requests", ""),
                               (PARAS + "\n* Delta item four  \n* Epsilon item five  \n* Zeta item six\n", "requests",
                                ""),
-                              (PARAS + "\n+ Delta item four  \n+ Epsilon item five\n", "whole replace",
+                              (PARAS + "\n+ Delta item four  \n+ Epsilon item five\n", "refused",
                                "a new list of `+` items"),
                               (PARAS + "\n- [ ] Delta task four\n", "requests", "")):
         code, how, err, drive, _ = synced(m, PARAS, after)
-        if (code, how) != (0, want) or says not in err or \
+        if (code, how) != exit_of(want) or says not in err or \
                 want == "requests" and holds(drive.doc.export()) != holds(after):
             bad.append(f"{after[len(PARAS):]!r}: exit {code}, {how}: {err[:120]}")
         elif want == "requests" and len({p.bullet[0] for p in drive.doc.paras() if p.bullet}) != 1:
@@ -1263,8 +1283,9 @@ def rule_new_lists(m) -> list[str]:
 
 def rule_front_matter(m) -> list[str]:
     """Front matter, which Google's import reads as markdown (FM-001 raw: `---`, then a heading of its lines), is
-    held by the Doc: a change of it goes by the announced whole replace. On the recorded Doc of FM-001's import, each
-    of FM-001's recorded file edits synced, the Doc made by the whole replace as Google's import makes it
+    held by the Doc: a change of it is PD-006's refusal, nothing written, whose way out, `sync --replace`, sends the
+    file. On the recorded Doc of FM-001's import, each of FM-001's recorded file edits synced, the Doc made by that
+    whole replace as Google's import makes it
     (`ImportingDrive`, `Doc.parse` held to FM-001's import): the Doc then reads as the file read as Google reads it,
     with no word that it reads otherwise; a second sync writes nothing; a word changed in a paragraph of the Doc is
     carried into the file with no conflict; and the sync after that is quiet."""
@@ -1286,14 +1307,17 @@ def rule_front_matter(m) -> list[str]:
             drive = ImportingDrive(D.Doc.of(D.get_of(imp["documents.get"]), D.text_of(imp["export"])))
             f.put(edited, text, D.text_of(imp["export"]))
             code, out, err = f.run(drive, "sync")
-            how = way(drive, 0, code)
+            how = block_way(way(drive, 0, code), out, err)
             first = m.units(edited)[0][0]  # the front matter, read as the markdown it is to Google's import
             changed = first["kind"] != ("front",) or google(first["src"]) != front
             fronts += changed and first["kind"] == ("front",)
-            if code != 0 or changed and (how != "whole replace" or "a whole replace of the Doc" not in err or
-                                         first["kind"] == ("front",) and "the front matter" not in err):
+            if changed and (code, how) != exit_of("refused") or code not in (0, 3) or code == 3 and (
+                    how != "refused" or changed and first["kind"] == ("front",) and "the front matter" not in err):
                 bad.append(f"{eid}: exit {code}, {how}: {err[:100]}")
                 continue
+            if how == "refused":  # a change of the front matter, or any other where the Doc's paragraphs do not
+                code, out, err = f.run(drive, "sync", "--replace")  # read as its export's units: its way out
+                how = way(drive, 0, code)
             if how == "whole replace" and "reads otherwise" in err or \
                     holds(drive.doc.export()) != holds(edited, front_matter=False):
                 bad.append(f"{eid}: the Doc does not read as the file after the write")
@@ -1327,15 +1351,27 @@ def _commented(drive):
 
 
 def rule_comments(m) -> list[str]:
-    """The comments over every whole replace of a state of rules 2 (sync and push, each announced and each given
-    --replace) and over R9's take-over (TAKE_OVER on): each comment on words the Doc still holds written again at
+    """The comments over every whole replace of a state of rules 2 (sync and push given --replace, the one way to it
+    since PD-006) and over R9's take-over (TAKE_OVER on): each comment on words the Doc still holds written again at
     them by the profile's user, its replies after it, the old one deleted where Google lets it (Ann's is not: it
     stays, with no anchor); a comment on words the file changed, or on none, stays in the list with no anchor; the
-    announcement says the comments are carried, and the line after the write says how many were and were not, with
-    the words of each one not placed, as release A's `_write` says it."""
+    line after the write says how many were and were not, with the words of each one not placed, as release A's
+    `_write` says it. The same sync and push not given --replace are PD-006's refusal: every comment as it was."""
     bad = []
     edited = "# A new first heading\n\n" + PARAS.replace("Alpha", "Omega")  # hole W2, and Alpha's words gone
-    for argv in (("sync",), ("sync", "--replace"), ("push",), ("push", "--replace"), ("take-over",)):
+    for argv in (("sync",), ("push",)):
+        f = Folder(m)
+        try:
+            drive = ImportingDrive(D.Doc.parse(PARAS))
+            _commented(drive)
+            was = json.dumps(drive.comments)
+            f.put(edited, PARAS, drive.doc.export())
+            code, out, err = f.run(drive, *argv)
+            if (code, [c for c in drive.calls if c in WRITES], json.dumps(drive.comments)) != (3, [], was):
+                bad.append(f"{argv}: exit {code}, not PD-006's refusal with every comment as it was: {err[:150]}")
+        finally:
+            f.close()
+    for argv in (("sync", "--replace"), ("push", "--replace"), ("take-over",)):
         f = Folder(m)
         on = mock.patch.object(m, "TAKE_OVER", True)
         on.start()
@@ -1365,9 +1401,6 @@ def rule_comments(m) -> list[str]:
                     left != [("Ann", "why alpha?"), ("Ann", "why beta?"), ("Cy", "on the whole Doc")]:
                 bad.append(f"{argv}: exit {code}, the comments after: {new} and {left}: {said[:150]}")
                 continue
-            if argv[-1] != "--replace" and "its 4 open comments are written again where their words still stand" \
-                    not in err:
-                bad.append(f"{argv}: the announcement does not say the comments are carried: {err[:150]}")
             if f"{carried} comments carried, {len(unplaced)} not placed (on words the Doc no longer holds, or on " \
                     f"none)" not in said or \
                     f"{len(unplaced)} comments could not be carried; they stay in the Doc's comment list without an " \
@@ -1384,7 +1417,7 @@ def rule_link_beside(m) -> list[str]:
     link's words the new address once (LK-001 raw D27), where the model does not; the live run's C6 put a link on
     words one space after a link and changed a link's address over its whole words, and Google gave each link its
     own (read here from tests/roundtrip/live/item-C6.json, both runs), as the model does: both by requests. A link
-    put on part of another link, the shape of D27, stays the announced whole replace."""
+    put on part of another link, the shape of D27, is not written in place: PD-006's refusal until the live run."""
     bad = []
     one, two = "https://example.com/page-one", "https://example.com/page-two"
     for name, want in (("C6 a link one space from a link", [one, two]),
@@ -1404,14 +1437,14 @@ def rule_link_beside(m) -> list[str]:
                                 ("A line with [alpha link](https://example.com/one) in it.\n",
                                  "A line with [alpha](https://example.com/one) [link](https://example.com/two) in "
                                  "it.\n",
-                                 "whole replace"),
+                                 "refused"),
                                 # in a heading no case put a link one space from another: LK-001 raw D27's shape
                                 ("## **Head alpha [link](https://example.com/one) end**\n",
                                  "## **Head [alpha](https://example.com/two) [link](https://example.com/one) end**\n",
-                                 "whole replace")):
+                                 "refused")):
         before, after = "Para one.\n\n" + before, "Para one.\n\n" + after
         code, how, err, drive, _ = synced(m, before, after)
-        if (code, how) != (0, want) or want == "requests" and holds(drive.doc.export()) != holds(after) or \
+        if (code, how) != exit_of(want) or want == "requests" and holds(drive.doc.export()) != holds(after) or \
                 "## " in after and "LK-001 raw D27" not in err:
             bad.append(f"{after!r}: exit {code}, {how}: {err[:120]}")
     return bad
@@ -1449,8 +1482,8 @@ HELD = (  # (the file before, after, whether the Doc holds the change: the raw l
 
 def rule_held(m) -> list[str]:
     """A file change the reading does not see is "nothing to push" only where the Doc could not show it: each the
-    record's raw layer shows Google's export of the two forms differing on is written, by the whole replace where no
-    request writes it, announced as such; the others write nothing. End to end for a code block's language."""
+    record's raw layer shows Google's export of the two forms differing on is written, and where no request writes
+    it in place, PD-006's refusal says so; the others write nothing. End to end for a code block's language."""
     bad = []
     for before, after, holds in HELD:
         try:
@@ -1462,23 +1495,23 @@ def rule_held(m) -> list[str]:
             bad.append(f"{before!r} to {after!r}: {'written' if got else 'nothing'}")
     before = "Alpha para.\n\n```py\nx = 1\n```\n\nEnd para.\n"
     code, how, err, drive, _ = synced(m, before, before.replace("py", "js"))
-    if (code, how) != (0, "whole replace") or "a code block's language" not in err:
+    if (code, how) != exit_of("refused") or "a code block's language" not in err:
         bad.append(f"a code block's language: exit {code}, {how}: {err[:100]}")
     # A new item the insert would make an item of the list before it with none of the file's blank line or bullet
     before = "Alpha para.\n\n- One item  \n- Two item\n\nEnd para.\n"
     for put, says in (("+ Three item", "a list's bullet or number"), ("\n- Three item", "a blank line between")):
         code, how, err, drive, _ = synced(m, before, before.replace("Two item\n", f"Two item\n{put}\n"))
-        if (code, how) != (0, "whole replace") or says not in err:
+        if (code, how) != exit_of("refused") or says not in err:
             bad.append(f"a new item {put!r}: exit {code}, {how}: {err[:100]}")
     return bad
 
 
 # White space and the characters the reading folds, drops or keeps, each decided by the raw layer (PT-066 step 3,
 # release B part 2a, the second repair, item 2): (what, the line before, after, the way, the evidence). `held`: the
-# Doc holds it and no request writes it, so the announced whole replace; `unproven`: a character no case shows
-# Google keeping, the announced whole replace (b2-live.txt names each to measure); `nothing`: the Doc cannot show
-# it; `requests`: in the reading, written by requests; `model`: in the reading, but of a class of character no
-# recorded insert holds, the announced whole replace (md2gdoc.py `_insert_classes`).
+# Doc holds it and no request writes it in place; `unproven`: a character no case shows Google keeping (b2-live.txt
+# names each to measure); `nothing`: the Doc cannot show it; `requests`: in the reading, written by requests;
+# `model`: in the reading, but of a class of character no recorded insert holds (md2gdoc.py `_insert_classes`). Each
+# of `held`, `unproven` and `model` is PD-006's refusal until the live run, then sent by --replace.
 TAB, NBSP = "\t", "\u00a0"
 WHITE = (
     ("a tab made a space", f"Mid{TAB}word.", "Mid word.", "held", "TX-002 raw: a tab in a line kept"),
@@ -1524,8 +1557,9 @@ WHITE = (
 
 def rule_white(m) -> list[str]:
     """Each line of WHITE, between two paragraphs, synced on the model: the way it is written, and for a change the
-    Doc holds, the whole replace announced with what it writes, after which the Doc, as Google's import makes it
-    (`ImportingDrive`), holds the file's white space and the next sync writes nothing."""
+    Doc holds, PD-006's refusal naming what it writes, then the way out it names, `sync --replace`, after which the
+    Doc, as Google's import makes it (`ImportingDrive`), holds the file's white space and the next sync writes
+    nothing."""
     bad = []
     for what, old, new, want, _ in WHITE:
         before, after = ((x[:1] if x[:1] == "\ufeff" else "") + "Alpha para.\n\n" + x.removeprefix("\ufeff") +
@@ -1543,11 +1577,14 @@ def rule_white(m) -> list[str]:
             drive = ImportingDrive(D.Doc.parse(before))
             f.put(after, before, drive.doc.export())
             code, out, err = f.run(drive, "sync")
-            how = way(drive, 0, code)
+            how = block_way(way(drive, 0, code), out, err)
             says = {"held": "white space the reading folds", "unproven": "a character no recorded case shows",
-                    "model": "a request no recorded case proves", "requests": ""}[want]
-            if (code, how) != (0, "requests" if want == "requests" else "whole replace") or says not in err:
+                    "model": "has not yet seen Google apply the request", "requests": ""}[want]
+            if (code, how) != exit_of("requests" if want == "requests" else "refused") or says not in err:
                 bad.append(f"{what}: exit {code}, {how}: {err[:120]}")
+                continue
+            if how == "refused" and f.run(drive, "sync", "--replace")[0] != 0:
+                bad.append(f"{what}: sync --replace after the refusal")
                 continue
             # At held's level where the model's import keeps the run (a tab, U+00A0, spaces); any other it makes one
             # space, which no case measures (b2-live.txt, D1): there the Doc is Google's, read as the file
@@ -1710,10 +1747,10 @@ def rule_held_kept(m) -> list[str]:
         if (code, how) != (0, "requests") or holds(drive.doc.export()) != holds(after):
             bad.append(f"a new paragraph {put!r}: exit {code}, {how}: {err[:100]}")
     # Another space character, which D1 (a) shows the import keeping but no insert put in: the class `space` of
-    # SHAPES is U+2003's alone, so WRITTEN_WHITE says which, and the rest is the whole replace
+    # SHAPES is U+2003's alone, so WRITTEN_WHITE says which, and the rest is PD-006's refusal
     after = PARAS + "\nNew\u2002para four.\n"
     code, how, err, drive, _ = synced(m, PARAS, after)
-    if (code, how) != (0, "whole replace") or "U+2002 in the white space written" not in err:
+    if (code, how) != exit_of("refused") or "U+2002 in the white space written" not in err:
         bad.append(f"a new paragraph with U+2002: exit {code}, {how}: {err[:100]}")
     for run in D.live_items()["D1"]["measurements"]["D1 (d) the classes as a new paragraph and a new item"]["runs"]:
         held_ = ["".join(e.get("textRun", {}).get("content", "") for e in el["paragraph"]["elements"])
@@ -1867,10 +1904,10 @@ class Left(unittest.TestCase):
         self.assertIn("does not read as the write should leave it",
                       left(doc, mine, mine.replace("Alpha", "Zeta"), wrong) or "")
 
-    def test_a_unit_the_doc_holds_in_two_is_the_whole_replace(self):
+    def test_a_unit_the_doc_holds_in_two_is_refused(self):
         """HT-557's Doc, a paragraph Google's import cut in two at a line break: a change of the file's paragraph is
-        the announced whole replace (`_cut`), where requests wrote it into the first part and left the second, the
-        Doc then holding its last words twice."""
+        not written in place (`_cut`), where requests wrote it into the first part and left the second, the Doc then
+        holding its last words twice; since PD-006 it is refused, nothing written."""
         mine = "Para.\n\nAlpha line one<br>\nbeta line two\n\nEnd.\n"
         for edit in (("Alpha", "Zeta"), ("Alpha line one<br>\nbeta line two\n\n", "")):
             with self.subTest(edit=edit):
@@ -1880,7 +1917,7 @@ class Left(unittest.TestCase):
                     drive = ModelDrive(doc)
                     f.put(mine.replace(*edit), mine, doc.export())
                     code, out, err = f.run(drive, "sync")
-                    self.assertEqual((code, way(drive, 0, code)), (0, "whole replace"), err)
+                    self.assertEqual((code, block_way(way(drive, 0, code), out, err)), exit_of("refused"), err)
                     self.assertIn("the Doc holds in two or more", err)
                 finally:
                     f.close()
@@ -1890,7 +1927,8 @@ class Left(unittest.TestCase):
         behaved otherwise. This one does, and shows the check wrong: the rest of the cut paragraph reads as the
         file's next paragraph, so `pair` pairs the two and the cut went unseen; requests wrote the file's change
         into the first part and left the rest, the Doc then holding "beta line two" twice where the file holds it
-        once, at exit 0. A neighbour of the Doc's paired or not is the rest now: the announced whole replace."""
+        once, at exit 0. A neighbour of the Doc's paired or not is the rest now: not in place, and since PD-006 not
+        by the paragraph's block either (`_rewrite_block`): refused."""
         mine = "Para.\n\nAlpha line one<br>\nbeta line two\n\nbeta line two\n"
         f = Folder()
         try:
@@ -1898,7 +1936,7 @@ class Left(unittest.TestCase):
             drive = ModelDrive(doc)
             f.put(mine.replace("Alpha", "Zeta"), mine, doc.export())
             code, out, err = f.run(drive, "sync")
-            self.assertEqual((code, way(drive, 0, code)), (0, "whole replace"), err)
+            self.assertEqual((code, block_way(way(drive, 0, code), out, err)), exit_of("refused"), err)
             self.assertIn("the Doc holds in two or more", err)
         finally:
             f.close()
@@ -1914,7 +1952,7 @@ def _on_live(item: str, name: str, edited: str, run: int = 0):
     try:
         f.put(edited, D.text_of(m["input"]), D.text_of(read["export"]))
         code, out, err = f.run(drive, "sync")
-        return code, way(drive, 0, code), err, drive
+        return code, block_way(way(drive, 0, code), out, err), err, drive
     finally:
         f.close()
 
@@ -1932,7 +1970,7 @@ class LiveRules(unittest.TestCase):
         """D7 (a): `P.`, `a` and `b` deleted, the loose item `c` after them: Google left `c` a list of its own with
         no empty line, as the model and the closing check have it; the writer deletes them by requests, and its Doc
         is Google's. D7 (b): a loose item deleted, the next stands behind its empty paragraph, the export's blank
-        line the Doc's whatever the file says: the whole replace (`plan_b`'s last rule)."""
+        line the Doc's whatever the file says: not in place (`plan_b`'s last rule), PD-006's refusal."""
         m = D.live_items()["D7"]["measurements"]["D7 (a) P., a and b deleted"]
         edited = D.text_of(m["input"]).replace("P.\n\n* a\n* b\n\n", "")
         for k, run in enumerate(m["runs"]):
@@ -1947,14 +1985,14 @@ class LiveRules(unittest.TestCase):
             self.assertEqual(D.text_of(run["steps"][0]["after"]["export"]).split("\n")[-3:], ["     ", "     ", "2. c"])
         for edited in (D.text_of(m["input"]).replace("1. b\n", ""), D.text_of(m["input"]).replace("\n\n1. b", "")):
             code, how, err, _ = _on_live("D7", "D7 (b) b deleted", edited)
-            self.assertEqual((code, how), (0, "whole replace"))
+            self.assertEqual((code, how), exit_of("refused"))
             self.assertIn("blank line", err)
 
     def test_d8_a_blank_line_between_a_bullet_and_a_box(self):
         """D8 (a): Google's import keeps a blank line between a bullet and a box of one file character, an empty
         paragraph the export writes as an indented blank line (files 1, 3, 4, 5), and none where the file has none
-        (file 2). No request was measured writing it, so its change alone is the announced whole replace, as D8b
-        ran it, both runs of every file (`held`'s "apart")."""
+        (file 2). No request was measured writing it, so its change alone was the announced whole replace, as D8b
+        ran it, both runs of every file (`held`'s "apart"), and is PD-006's refusal since."""
         ms = D.live_items()["D8"]["measurements"]
         for n in range(1, 6):
             for run in ms[f"D8 (a) {n}"]["runs"]:
@@ -1968,7 +2006,7 @@ class LiveRules(unittest.TestCase):
         name = "D8 (b) 1 the blank line taken out"
         edited = D.text_of(D.live_items()["D8b"]["measurements"][name]["runs"][0]["steps"][0]["file_before"])
         code, how, err, _ = _on_live("D8b", name, edited)
-        self.assertEqual((code, how), (0, "whole replace"))
+        self.assertEqual((code, how), exit_of("refused"))
         self.assertIn("a blank line between two items", err)
 
     def test_d6_white_space_first_or_last_in_a_new_unit(self):
@@ -1976,16 +2014,16 @@ class LiveRules(unittest.TestCase):
         quote is kept and exported as it stands, as the model gives it; D6 (b): Google's import makes a non-breaking
         space there a plain one and drops a tab and two spaces. The export of such white space reads back in forms
         the closing check does not hold for every unit (a heading's two last spaces after its `**`, an item's two
-        first ones in its marker), so a new unit with it stays the announced whole replace (`held`), the coarser
-        rule, whose import then holds none of it as the file has it: the reading drops it, so nothing of the file's
-        reading is lost."""
+        first ones in its marker), so a new unit with it is not written in place (`held`), the coarser rule: PD-006's
+        refusal; a whole replace, given --replace, makes Google's import of it, which holds none of it as the file
+        has it: the reading drops it, so nothing of the file's reading is lost."""
         for run in D.live_items()["D6"]["measurements"]["D6 (b) imported"]["runs"]:
             got = _paragraphs(run["before"])
             for words in (" Alpha para words.\n", "Beta heading words\n", "Gamma item words \n",
                           "Quote words here.\n"):
                 self.assertIn(words, got)
         code, how, err, _, _ = synced(md2gdoc, PARAS, PARAS + "\n\u00a0New para four.\n")
-        self.assertEqual((code, how), (0, "whole replace"))
+        self.assertEqual((code, how), exit_of("refused"))
         self.assertIn("white space at a unit's start or end", err)
 
     def test_d1_the_white_space_google_keeps(self):
@@ -2040,9 +2078,11 @@ class LiveRules(unittest.TestCase):
             if requests:
                 self.assertEqual(drive.batches[0], step["requests"], name)
 
-    def _whole(self, item: str, name: str, edited: str, why: str) -> None:
+    def _refused(self, item: str, name: str, edited: str, why: str) -> None:
+        """PD-006's refusal, which since PT-066's plan step 4 stands where the announced whole replace stood, its
+        reason `why` said."""
         code, how, err, _ = _on_live(item, name, edited)
-        self.assertEqual((code, how), (0, "whole replace"), f"{name}: {err}")
+        self.assertEqual((code, how), exit_of("refused"), f"{name}: {err}")
         self.assertIn(why, err, name)
 
     def test_m1_the_writer_s_combinations(self):
@@ -2063,38 +2103,39 @@ class LiveRules(unittest.TestCase):
     def test_w2_new_paragraphs_after_a_block_or_first(self):
         """W2: a new paragraph after a heading, a code block, a table, a quote and a rule, and one first in the Doc,
         each by one insert of its words and the empty paragraph after it at the start of the paragraph after, both
-        runs, the Doc Google's (`_new_before`). Kept the whole replace: a heading made a paragraph (the run's Doc read
-        otherwise than the file after it), CB-024's code block deleted (Google refused the batch, both runs), the
-        Doc's last paragraph deleted, and a paragraph after an image, which the model does not hold."""
+        runs, the Doc Google's (`_new_before`). Not in place, PD-006's refusal since: a heading made a paragraph (the
+        run's Doc read otherwise than the file after it), CB-024's code block deleted (Google refused the batch, both
+        runs), the Doc's last paragraph deleted, and a paragraph after an image, which the model does not hold."""
         ms = D.live_items()["W2"]["measurements"]
         for name in ms:
             if name.startswith(("W2 a new paragraph after a", "W2 a paragraph first")) and "image" not in name:
                 self._same_as_google("W2", name)
-        self._whole("W2", "W2 a heading made a paragraph, HD-001",
+        self._refused("W2", "W2 a heading made a paragraph, HD-001",
                     D.text_of(ms["W2 a heading made a paragraph, HD-001"]["file_after"]), "a heading made a paragraph")
         name = "W2 a code block deleted that a code block follows, CB-024"
         self.assertTrue(all("error" in run["steps"][0] for run in ms[name]["runs"]))
-        self._whole("W2", name, D.text_of(ms[name]["file_after"]), "CB-024 raw D23")
+        self._refused("W2", name, D.text_of(ms[name]["file_after"]), "CB-024 raw D23")
         name = "W2 the Doc's last paragraph deleted, PA-001"
-        self._whole("W2", name, D.text_of(ms[name]["file_after"]), "the Doc's last paragraph deleted")
+        self._refused("W2", name, D.text_of(ms[name]["file_after"]), "the Doc's last paragraph deleted")
         name = "W2 a new paragraph after an image, IM-001"
         code, how, _, _ = _on_live("W2", name, D.text_of(ms[name]["file_after"]))
-        self.assertEqual((code, how), (0, "whole replace"))
+        self.assertEqual((code, how), exit_of("refused"))
         # a new paragraph before one the file changes too, and two new paragraphs in one insert, which no run sent:
-        # the whole replace
+        # the refusal
         name = "W2 a new paragraph after a heading, HD-001"
         after = D.text_of(ms[name]["file_after"])
-        self._whole("W2", name, after.replace("Para after the block.", "Para after the blok."), "hole W2")
-        self._whole("W2", name, after.replace("Delta para words.", "Delta para words.\n\nOmega words."),
-                    "a request no recorded case proves")
+        self._refused("W2", name, after.replace("Para after the block.", "Para after the blok."), "hole W2")
+        self._refused("W2", name, after.replace("Delta para words.", "Delta para words.\n\nOmega words."),
+                    "has not yet seen Google apply the request")
 
-    def test_w2_the_footer_created_or_removed_is_the_whole_replace(self):
+    def test_w2_the_footer_created_or_removed_is_left_as_the_gdoc_has_it(self):
         """W2, the footer created on a Doc with none (item 4 of stage 3b): the requests plan_b planned before stage 3a
         made one list of the first item alone, and the link line, written as plain words, exports escaped
         (`https\\:`), so md2gdoc read no footer after it and its removal planned nothing, both runs. Stage 3a's one
         list of every new item mends the first; the second would need a link put on words no run measured. So the
-        footer created and the footer removed stay the announced whole replace (`_planned`), whose import makes the
-        footer Google's own."""
+        footer created and the footer removed were the announced whole replace (`_planned`), and are since PD-006
+        the footer's block, refused until the live run proves its rewrite: the gdoc's footer left as it is, said
+        so, and the rest of the change written (gate round 1)."""
         m = D.live_items()["W2"]["measurements"]["W2 the footer created on a Doc with none, then removed, PA-001"]
         for run in m["runs"]:
             export = D.text_of(run["steps"][0]["after"]["export"])
@@ -2114,9 +2155,10 @@ class LiveRules(unittest.TestCase):
                     drive = ModelDrive(D.Doc.parse(local, exact=False))
                 f.put(local.replace("Alpha", "Omega") if not state else text.replace("Alpha", "Omega"), local,
                       drive.doc.export(), footer=footer)
-                code, out, err = f.run(drive, "sync")
-                self.assertEqual((code, way(drive, 0, code)), (0, "whole replace"), err)
-                self.assertIn("the footer created or removed", err)
+                code, out, err = f.run(drive, "sync")  # the footer's block refused (gate round 1): the gdoc's footer
+                self.assertEqual((code, way(drive, 0, code)), (0, "requests"), err)  # left as it is, the rest written
+                self.assertIn("the gdoc's footer is left as it is", err)
+                self.assertIn("Omega", drive.doc.export())
             finally:
                 f.close()
 
@@ -2128,14 +2170,14 @@ class LiveRules(unittest.TestCase):
         for name, m in D.live_items()["W4"]["measurements"].items():
             self._same_as_google("W4", name, requests="before the last" not in name)
         name = "W4 LI-002 a new item at the end"  # a new numbered list: not measured
-        self._whole("W4", name, D.text_of(D.live_items()["W4"]["measurements"][name]["input"]) +
+        self._refused("W4", name, D.text_of(D.live_items()["W4"]["measurements"][name]["input"]) +
                     "\n1. A new list.\n", "a new numbered item")
 
     def test_w11_a_style_or_a_link_taken_off(self):
         """W11: bold, italic, strikethrough, the code font and a link taken off words not just inserted, each by the
         one `updateTextStyle` the run sent, both runs, Google's Doc after it. Taken off new words put in their run,
-        Google's Doc too where the plan's shapes are proven, else the announced whole replace (`unproven`): the
-        writer's smallest change keeps a letter the run's word replaced, a shape no run sent."""
+        Google's Doc too where the plan's shapes are proven, else PD-006's refusal (`unproven`): the writer's
+        smallest change keeps a letter the run's word replaced, a shape no run sent."""
         for name in D.live_items()["W11"]["measurements"]:
             if "not just inserted" in name:
                 self._same_as_google("W11", name)
@@ -2143,44 +2185,44 @@ class LiveRules(unittest.TestCase):
                 m = D.live_items()["W11"]["measurements"][name]
                 code, how, err, drive = _on_live("W11", name, D.text_of(m["runs"][0]["steps"][0]["after"]["export"])
                                                  + "\n")
-                self.assertEqual(code, 0, err)
                 if how == "requests":
+                    self.assertEqual(code, 0, err)
                     self.assertEqual(drive.doc.export(), D.text_of(m["runs"][0]["steps"][0]["after"]["export"]))
                 else:
-                    self.assertEqual(how, "whole replace")
-                    self.assertIn("a request no recorded case proves", err)
+                    self.assertEqual((code, how), exit_of("refused"), err)
+                    self.assertIn("has not yet seen Google apply the request", err)
 
-    def test_held_as_the_whole_replace(self):
-        """What stage 2b measured not safe, or the model does not hold, stays the announced whole replace: an item
-        nested or brought out, a new item at another depth, a nested untick and a bullet made a box (W3, both
+    def test_held_refused(self):
+        """What stage 2b measured not safe, or the model does not hold, is not written in place, PD-006's refusal: an
+        item nested or brought out, a new item at another depth, a nested untick and a bullet made a box (W3, both
         candidates); a table's rows and columns (W5: four request kinds the writer does not send, which the model
-        gives as Google did since PT-066 step 4's plan step 3); a Doc holding a
-        footnote (W8: the footnote's segment is not modelled, and the export's definitions are no unit of the
-        Doc's); and a `<br>` in an item or a cell, which the reading drops between two words, so requests wrote them
-        as one word and the closing check refused the write (exit 3), and Google's import makes it a hard break,
-        which its export of a cell writes as a raw U+000B (W8, both runs)."""
+        gives as Google did since PT-066 step 4's plan step 3); a Doc holding a footnote (W8: the footnote's segment
+        is not modelled, and the export's definitions are no unit of the Doc's); and a `<br>` in an item or a cell,
+        which the reading drops between two words, so requests wrote them as one word and the closing check refused
+        the write (exit 3), and Google's import makes it a hard break, which its export of a cell writes as a raw
+        U+000B (W8, both runs)."""
         for name, m in D.live_items()["W3"]["measurements"].items():
             edited = D.text_of(m["runs"][0]["steps"][0]["after"]["export"]) + "\n"
             code, how, err, _ = _on_live("W3", name, edited)
-            self.assertEqual((code, how), (0, "whole replace"), name)
+            self.assertEqual((code, how), exit_of("refused"), name)
         w5 = [s for s in D.live_shared()[1] if s[0].startswith("live W5 ") and "made bold" not in s[0]]
         self.assertEqual(len(w5), 16)
         self.assertTrue(all(D.outcome(s) == "same" for s in w5))
         self.assertFalse({k for s in w5 for r in s[4] for k in r if "Table" in k} & set(md2gdoc.WRITER_KINDS))
         name = "W5 TB-001 a row added and filled"
-        self._whole("W5", name, D.text_of(D.live_items()["W5"]["measurements"][name]["runs"][0]["steps"][0]
+        self._refused("W5", name, D.text_of(D.live_items()["W5"]["measurements"][name]["runs"][0]["steps"][0]
                                           ["after"]["export"]).replace(":----", "---") + "\n", "W5")
         for name in ("W8 a footnote's words changed, FN-001", "W8 a footnote deleted without its paragraph, FN-001"):
             m = D.live_items()["W8"]["measurements"][name]
             code, how, _, _ = _on_live("W8", name, D.text_of(m["runs"][0]["steps"][0]["after"]["export"]) + "\n")
-            self.assertEqual((code, how), (0, "whole replace"), name)
+            self.assertEqual((code, how), exit_of("refused"), name)
         m = D.live_items()["W8"]["measurements"]["W8 a hard break in a cell, TB-001"]
         for run in m["runs"]:
             self.assertIn("| alpha cell\x0bsecond line | one |", D.text_of(run["steps"][0]["after"]["export"]))
-        self._whole("W8", "W8 a hard break in a cell, TB-001",
+        self._refused("W8", "W8 a hard break in a cell, TB-001",
                     D.text_of(m["input"]).replace("alpha cell |", "alpha cell<br>second line |"), "a hard break")
         m = D.live_items()["W8"]["measurements"]["W8 a hard break in an item, LI-001"]
-        self._whole("W8", "W8 a hard break in an item, LI-001",
+        self._refused("W8", "W8 a hard break in an item, LI-001",
                     D.text_of(m["input"]).replace("Alpha item one", "Alpha item one<br>second line"), "a hard break")
 
 
@@ -2212,7 +2254,8 @@ class KnownGapHeadingBold(unittest.TestCase):
 class KnownGapDocWhite(unittest.TestCase):
     """Known gap, pinned: a tab or a non-breaking space a person types in the Doc is not carried into the file. The
     reading folds it into a space, so the carry sees no change; the Doc keeps it (`rule_doc_white`), the file keeps
-    its space; a whole replace drops it, and its announcement says so. When it is fixed, this test fails and goes."""
+    its space; a whole replace drops it, and PD-006's refusal, which names the whole replace as its way out, says
+    so. When it is fixed, this test fails and goes."""
 
     def test_a_tab_typed_in_the_doc_stays_out_of_the_file(self):
         text = "Alpha beta gamma.\n\nPara two words.\n"
@@ -2230,12 +2273,12 @@ class KnownGapDocWhite(unittest.TestCase):
             finally:
                 f.close()
 
-    def test_a_whole_replace_drops_it_and_says_so(self):
+    def test_a_whole_replace_drops_it_and_the_refusal_says_so(self):
         """The fifth repair, item 6: a non-breaking space a person typed first or last in a heading, which the
-        model's paragraphs read otherwise than its export's units, so a file edit of the heading is the whole
-        replace (34 of the confirmation review's 240 edge probes), sends the file's heading without it; the
-        announcement says how many such characters the Doc holds beyond the file. A Doc without them says nothing
-        of it."""
+        model's paragraphs read otherwise than its export's units, so a file edit of the heading is not written in
+        place (34 of the confirmation review's 240 edge probes): PD-006's refusal, which says how many such
+        characters the Doc holds beyond the file, which its way out, `sync --replace`, drops; that sends the file's
+        heading without it. A Doc without them says nothing of it."""
         for ws, side, says in ((NBSP, "start", 1), (NBSP, "end", 1), (TAB, "start", 1), (None, None, 0)):
             f = Folder()
             try:
@@ -2247,10 +2290,10 @@ class KnownGapDocWhite(unittest.TestCase):
                     after = after.replace("Mid word one.", "Mid word one.\n\n```\nnew\n```")  # a new code block
                     f.md.write_text(after, encoding="utf-8")
                 code, out, err = f.run(drive, "sync")
-                self.assertEqual((code, way(drive, 0, code)), (0, "whole replace"), err)
-                line = next(x for x in err.splitlines() if x.startswith("a whole replace of the Doc: "))
-                self.assertEqual(line.endswith("; the Doc holds 1 tab or non-breaking space character more than the "
-                                               "file, which it drops"), bool(says), line)
+                self.assertEqual((code, block_way(way(drive, 0, code), out, err)), exit_of("refused"), err)
+                self.assertEqual("; the Doc holds 1 tab or non-breaking space character more than the file, which it "
+                                 "drops. Not in place: " in err, bool(says), err)
+                self.assertEqual(f.run(drive, "sync", "--replace")[0], 0)
                 self.assertEqual(drive.sent, after)
                 self.assertNotIn(ws or NBSP, drive.sent)
             finally:
@@ -2266,7 +2309,7 @@ class KnownGapDocWhite(unittest.TestCase):
             after = EDGE_DOC.replace("Head one", "Zfirst one", 1).replace("Mid word one.", f"Mid{TAB}word one.")
             f.put(after, EDGE_DOC, doc.export())
             code, out, err = f.run(drive, "sync")
-            self.assertEqual((code, way(drive, 0, code)), (0, "whole replace"), err)
+            self.assertEqual((code, block_way(way(drive, 0, code), out, err)), exit_of("refused"), err)
             self.assertIn("; the Doc holds 1 tab or non-breaking space character more than the file, which it drops",
                           err)
         finally:
@@ -2277,9 +2320,9 @@ class KnownGapDocTab(unittest.TestCase):
     """Known gap, pinned: a tab a person types first in a Doc paragraph is read as an indented code block, since
     Google's export writes it as it stands (`\tAlpha`, which markdown reads as code). Typed since the last sync, the
     sync is a conflict, "the Doc changed what kind of block the unit is", the Doc's side the line with its tab; typed
-    before it, a file edit in that paragraph is the announced whole replace, the Doc's paragraphs reading otherwise
-    than its export's units (a code against a para), which writes the file's line without the tab. When it is fixed,
-    this test fails and goes."""
+    before it, a file edit in that paragraph is not written in place, the Doc's paragraphs reading otherwise than
+    its export's units (a code against a para): PD-006's refusal, whose way out, `sync --replace`, writes the file's
+    line without the tab. When it is fixed, this test fails and goes."""
 
     TEXT = "Alpha beta gamma.\n\nPara two words.\n"
 
@@ -2303,8 +2346,9 @@ class KnownGapDocTab(unittest.TestCase):
             drive = ModelDrive(_edged(self.TEXT, "Alpha", TAB, "start"))
             f.put(self.TEXT.replace("beta", "zeta"), self.TEXT, drive.doc.export())
             code, out, err = f.run(drive, "sync")
-            self.assertEqual((code, way(drive, 0, code)), (0, "whole replace"), err)
+            self.assertEqual((code, block_way(way(drive, 0, code), out, err)), exit_of("refused"), err)
             self.assertIn("(a code against a para)", err)
+            self.assertEqual(f.run(drive, "sync", "--replace")[0], 0)
             self.assertEqual(drive.sent, self.TEXT.replace("beta", "zeta"))
         finally:
             f.close()
@@ -2394,8 +2438,9 @@ class PersonDrive(ModelDrive):
 
 def rule_replace_guard(m) -> list[str]:
     """Before every whole replace one more export must equal the settled read (R1); a person's edit made between
-    the read and the write is never overwritten, on every path that replaces: exit 3, nothing sent; the next sync
-    carries the edit into the file."""
+    the read and the write is never overwritten, on every path that replaces, a run given --replace since PD-006:
+    exit 3, nothing sent; the next sync carries the edit into the file. A change no request writes in place, run
+    without --replace, is PD-006's refusal before any write: exit 3, nothing sent."""
     bad = []
     hole = "# A new first heading\n\n" + PARAS  # hole W2: a heading first in the Doc
     for argv, edited in ((("sync",), hole), (("sync", "--replace"), PARAS.replace("Alpha", "Omega")),
@@ -2407,10 +2452,11 @@ def rule_replace_guard(m) -> list[str]:
             f.put(edited, PARAS, doc.export())
             before = md2gdoc.state_path(f.md).read_bytes()
             code, out, err = f.run(drive, *argv)
-            if code != 3 or "update" in drive.calls or md2gdoc.state_path(f.md).read_bytes() != before:
-                bad.append(f"{argv}: exit {code}, {drive.calls.count('update')} replaces")
+            if code != 3 or "update" in drive.calls or md2gdoc.state_path(f.md).read_bytes() != before or \
+                    (md2gdoc.BLOCK_REFUSED in err) != (argv[-1] != "--replace"):
+                bad.append(f"{argv}: exit {code}, {drive.calls.count('update')} replaces: {err[:100]}")
                 continue
-            if argv[0] == "sync":
+            if argv == ("sync", "--replace"):
                 drive.at = 0  # nobody types now
                 code, out, err = f.run(drive, *argv)
                 if code != 0 or "Person" not in f.md.read_text(encoding="utf-8") or getattr(drive, "overwritten", 0):
@@ -2433,27 +2479,28 @@ def rule_two_places(m) -> list[str]:
 
 
 def rule_columns(m) -> list[str]:
-    """A column added to a table: hole W5, the announced whole replace, never the first cells of each row written."""
+    """A column added to a table: hole W5, PD-006's refusal (its table's rewrite is not built), never the first cells
+    of each row written."""
     before = "Alpha para.\n\n| a | b |\n| :---- | :---- |\n| c | d |\n\nEnd para.\n"
     after = "Alpha para.\n\n| a | b | x |\n| :---- | :---- | :---- |\n| c | d | y |\n\nEnd para.\n"
     code, how, err, drive, _ = synced(m, before, after)
-    if (code, how) != (0, "whole replace") or "hole W5" not in err:
+    if (code, how) != exit_of("refused") or "hole W5" not in err:
         return [f"a column added: exit {code}, {how}: {err[:100]}"]
     return []
 
 
 def rule_kept_apart(m) -> list[str]:
     """A unit deleted between two paragraphs, or two items, that it kept apart (a heading has no empty paragraph
-    beside it, so the two would join by a hard break): hole W2, announced; and a new paragraph after bold words,
-    which would take their bold (R6, "Styles of new words"): hole W11, announced. Each whole replace says its own
-    reason, so a guard that another one shadows still shows."""
+    beside it, so the two would join by a hard break): hole W2; and a new paragraph after bold words, which would
+    take their bold (R6, "Styles of new words"): hole W11; each PD-006's refusal until the live run, which says its
+    own reason, so a guard that another one shadows still shows."""
     bad = []
     for before, after, says in (
             ("Alpha para one.\n\n# **Head**\n\nBeta para two.\n", "Alpha para one.\n\nBeta para two.\n", "hole W2"),
             ("Alpha para **one**\n\nBeta para two.\n", "Alpha para **one**\n\nNew para.\n\nBeta para two.\n",
              "hole W11")):
         code, how, err, drive, _ = synced(m, before, after)
-        if (code, how) != (0, "whole replace") or says not in err:
+        if (code, how) != exit_of("refused") or says not in err:
             bad.append(f"{after!r}: exit {code}, {how}: {err[:120]}")
     return bad
 
@@ -2464,8 +2511,9 @@ def rule_kind_beside_list(m) -> list[str]:
     (`_exported_mark`). Before the eleventh repair the first was a false exit 3 (fuzz trials 4312, 5338 and 6490 of
     the every-case run), and the second exit 0 with the file read loose and the Doc tight; from the eleventh repair
     they went by requests. Since the final breaker review's repair, which found a box after a box list one empty
-    paragraph away a false exit 3 (`FinalBreakerRepair`), no measurement covers a list that near, so it is the
-    announced whole replace, the Doc then as the file at the level of `held`. What the closing check expects of such
+    paragraph away a false exit 3 (`FinalBreakerRepair`), no measurement covers a list that near, so it was the
+    announced whole replace, and since PD-006 its block's rewrite: refused, nothing written. What the closing check
+    expects of such
     a Doc, which the model of a Doc cannot parse, is held directly: a plan with no change expects each unit of its
     export as it reads, the box loose after a `-` list, as the export writes both `-`."""
     bad = []
@@ -2475,8 +2523,8 @@ def rule_kind_beside_list(m) -> list[str]:
         before = f"Alpha para.\n\n{items}\n\nDelta para.\n"
         after = before.replace("Delta para.", made + "Delta para.")
         code, how, err, drive, _ = synced(m, before, after)
-        if (code, how) != (0, "whole replace") or "a paragraph made an item beside a list it would join" not in err \
-                or holds(drive.doc.export() if drive.known else drive.sent) != holds(after):
+        if (code, how) != exit_of("refused") or "a paragraph made an item beside a list it would join" not in err \
+                or [c for c in drive.calls if c in WRITES]:
             bad.append(f"{after!r}: exit {code}, {how}: {err[:120]}")
     for export in ("Alpha para.\n\n- Beta item  \n- Gamma item\n\n- [ ] Delta para.",
                    "Alpha para.\n\n* Beta item  \n* Gamma item\n\n- [ ] Delta para."):
@@ -2520,6 +2568,193 @@ def rule_footer_link(m) -> list[str]:
     return bad
 
 
+# ---- PD-006's block layer (PT-066 step 4, plan step 4): a change no request writes in place is written by rewriting
+# the smallest block that holds it, in one batch, else refused, exit 3, nothing written; the whole replace is reached by
+# --replace alone. Its recipes' shapes are not proven until plan step 5's live run, so a sync of each case below is a
+# refusal; with every shape taken as proven (`_shapes_taken`), the same sync shows the recipe on the model of a Doc
+
+BLOCK_CASES = (  # (what, the file and the Doc before, the file after): each written in place by no request
+    ("a list's bullet changed (M4a)", "Alpha para.\n\n- **one** item\n- two item\n\nOmega para.\n",
+     "Alpha para.\n\n* **one** item\n* two item\n\nOmega para.\n"),
+    ("the gdoc's last paragraph deleted (M3)", "Alpha para.\n\nBeta para.\n", "Alpha para.\n"),
+    ("a heading made a paragraph (W2)", "# Alpha head\n\nBeta para.\n", "Alpha head\n\nBeta para.\n"),
+    ("a new code block (M6)", "Alpha para.\n\nOmega para.\n", "Alpha para.\n\n```\nx = 1\n```\n\nOmega para.\n"),
+    ("everything deleted", "Alpha para.\n\n- one item\n", ""),
+)
+
+
+def _shapes_taken(m):
+    """Every request shape taken as proven, as plan step 5's live run is to prove the block rewrite's: not a proof,
+    a look at what the recipe writes on the model."""
+    return mock.patch.object(m, "proven", lambda shape: True)
+
+
+def rule_block_rewrite(m) -> list[str]:
+    """Each of BLOCK_CASES, with every shape taken as proven, is one batch that rewrites its block: exit 0, said as a
+    block rewrite, the Doc then reads as the file at the level of `held`, and the next sync is quiet; the batch sets
+    back every paragraph and text field the writer never sets (gate round 1, finding 4: RESET_PARAGRAPH, and
+    RESET_TEXT over a block that holds text)."""
+    bad = []
+    for what, before, after in BLOCK_CASES:
+        f = Folder(m)
+        try:
+            with _shapes_taken(m):
+                drive = ModelDrive(D.Doc.parse(before, exact=False))
+                f.put(after, before, drive.doc.export())
+                code, out, err = f.run(drive, "sync")
+                again = f.run(drive, "sync") if code == 0 else (None, "", "")
+            sent = [next(iter(r.values())).get("fields") for r in (drive.batches or [[]])[0]]
+            if (code, way(drive, 0, code)) != (0, "requests") or "a block rewrite of" not in out or \
+                    holds(drive.doc.export()) != holds(after) or again[0] != 0 or "in sync" not in again[1] or \
+                    ",".join(m.RESET_PARAGRAPH) not in sent or (",".join(m.RESET_TEXT) in sent) == ("deleted" in what):
+                bad.append(f"{what}: exit {code}, {way(drive, 0, code)}: {(out + err)[:160]}; then {again[1][:60]}")
+        finally:
+            f.close()
+    return bad
+
+
+def rule_block_refused(m) -> list[str]:
+    """Each of BLOCK_CASES as it stands, its rewrite's shapes not proven: PD-006's refusal, exit 3, the block and the
+    reason named in plain words, no request's shape and no decision's id (gate round 1, finding 7), nothing sent to
+    the Doc, the file and the state as they were."""
+    bad = []
+    for what, before, after in BLOCK_CASES:
+        f = Folder(m)
+        try:
+            drive = ModelDrive(D.Doc.parse(before, exact=False))
+            f.put(after, before, drive.doc.export())
+            files = f.files()
+            code, out, err = f.run(drive, "sync")
+            if code != 3 or m.BLOCK_REFUSED not in err or "has not yet seen Google apply in that place" not in err or \
+                    "PD-00" in err or " paragraph, " in err or \
+                    [c for c in drive.calls if c in WRITES] or f.files() != files:
+                bad.append(f"{what}: exit {code}, {drive.calls}: {(out + err)[:160]}")
+        finally:
+            f.close()
+    return bad
+
+
+def rule_block_comments(m) -> list[str]:
+    """The comments anchored in a block its rewrite deletes, every shape taken as proven, are carried as
+    `write_doc()` carries them over a whole replace, for that block only: one on the heading made a paragraph is
+    written again at its words, one on the paragraph after it is left as it was."""
+    before, after = "# Alpha head\n\nBeta para.\n", "Alpha head\n\nBeta para.\n"
+    f = Folder(m)
+    try:
+        with _shapes_taken(m):
+            drive = ModelDrive(D.Doc.parse(before, exact=False))
+            drive.comment("Alpha head", "why alpha?", author="Ann")
+            drive.comment("Beta", "why beta?", author="Ann")
+            f.put(after, before, drive.doc.export())
+            code, out, err = f.run(drive, "sync")
+        mine = [(c["anchored"], c["content"]) for c in drive.comments if c["author"] == "token user"]
+        if code != 0 or "a block rewrite of the heading from 'Alpha head', 1 comments carried" not in out or \
+                mine != [("Alpha head", "why alpha?\n\n(carried over a sync; by Ann)")] or \
+                sorted(c["content"] for c in drive.comments if c["author"] == "Ann") != ["why alpha?", "why beta?"]:
+            return [f"exit {code}, the comments after: {drive.comments}: {(out + err)[:160]}"]
+    finally:
+        f.close()
+    return []
+
+
+def rule_refusal_writes_neither_side(m) -> list[str]:
+    """The gdoc changed too: PD-006's refusal comes before the md is written with the gdoc's change carried, so it
+    writes neither side, the state as it was."""
+    _, before, after = BLOCK_CASES[0]
+    f = Folder(m)
+    try:
+        drive = ModelDrive(D.Doc.parse(before.replace("Omega para.", "Omega para changed."), exact=False))
+        f.put(after, before, D.Doc.parse(before, exact=False).export())
+        files = f.files()
+        code, out, err = f.run(drive, "sync")
+        if (code, f.files(), [c for c in drive.calls if c in WRITES]) != (3, files, []) or m.BLOCK_REFUSED not in err:
+            return [f"exit {code}, {drive.calls}: {err[:160]}"]
+    finally:
+        f.close()
+    return []
+
+
+def rule_footer_block(m) -> list[str]:
+    """The footer added or taken away, which goes to the gdoc with its next write for a change, beside a body that
+    ends in a paragraph, a list or a task list (gate round 1, finding 1: a list grew into the footer's block): with
+    every shape taken as proven, written by its own block after the gdoc's last unit, the change in place beside it,
+    the body's list untouched; as it stands, its block refused, the gdoc's footer left as it is and said so, the
+    body's change written, exit 0, and the next sync quiet, so no later sync is locked (finding 2)."""
+    bad = []
+    link = "https://docs.google.com/document/d/doc-1/edit"
+    for body in ("Alpha para.\n\nBeta para.\n", "Alpha para.\n\n- one item\n- Beta item\n",
+                 "Alpha para.\n\n- [ ] one task\n- [ ] Beta task\n"):
+        for added, taken in ((True, True), (True, False), (False, True), (False, False)):
+            f = Folder(m)
+            try:
+                footer = m.footer_now(f.md, link)
+                doc_text = body if added else m.with_footer(body, footer)
+                drive = ModelDrive(D.Doc.parse(doc_text, exact=False))
+                after = body.replace("Beta", "Gamma")
+                f.put(after, doc_text, drive.doc.export(), footer=added)
+                with _shapes_taken(m) if taken else contextlib.nullcontext():
+                    code, out, err = f.run(drive, "sync")
+                got, got_footer = m.split_footer(drive.doc.export(), "doc-1")
+                files, calls = f.files(), len(drive.calls)
+                again = f.run(drive, "sync")
+                said = ("a block rewrite of the " + ("new " if added else "") + "run of 4 units from 'Read-only "
+                        "Footer For Sync'") in out if taken else "the gdoc's footer is left as it is" in err
+                if code != 0 or holds(got) != holds(after) or not said or \
+                        (got_footer is not None) != (added if taken else not added) or again[0] != 0 or \
+                        f.files() != files or [c for c in drive.calls[calls:] if c in WRITES]:
+                    bad.append(f"{body!r} added={added} taken={taken}: exit {code}: {(out + err)[:160]}")
+            finally:
+                f.close()
+    return bad
+
+
+def rule_remembered(m) -> list[str]:
+    """Gate round 1, finding 2: `--no-footer` and `--edits-only` are kept in the state file once the run ends
+    without a refusal; a dry run, and a run PD-006 refuses, leave the state file as it was."""
+    bad = []
+    _, before, after = BLOCK_CASES[2]  # a heading made a paragraph: refused
+    f = Folder(m)
+    try:
+        for argv in (("sync", "--no-footer"), ("sync", "--edits-only"), ("sync", "--no-footer", "--dry-run"),
+                     ("sync", "--edits-only", "--dry-run")):
+            drive = ModelDrive(D.Doc.parse(before, exact=False))
+            f.put(after, before, drive.doc.export(), footer=True)
+            state = f.state()
+            code, out, err = f.run(drive, *argv)
+            if (code, f.state()) != (3, state):
+                bad.append(f"{argv}: exit {code}, the state file changed: {err[:100]}")
+        drive = ModelDrive(D.Doc.parse(PARAS))
+        f.put(PARAS.replace("Alpha", "Omega"), PARAS, drive.doc.export(), footer=True)
+        state = f.state()
+        if (f.run(drive, "sync", "--edits-only", "--no-footer", "--dry-run")[0], f.state()) != (0, state):
+            bad.append("a dry run kept a setting")
+        code = f.run(drive, "sync", "--edits-only", "--no-footer")[0]
+        if (code, f.state().get("footer"), f.state().get("edits_only")) != (0, False, True):
+            bad.append(f"a run that ended exit {code} did not keep its settings")
+    finally:
+        f.close()
+    return bad
+
+
+def rule_insert_classes(m) -> list[str]:
+    """PD-006's split, provisional until the live run: an insert's character classes proven apart from its place,
+    in a paragraph of the kind that proves them; a tab and a line break only in their own place."""
+    bad = []
+    for shape, want in ((("insertText", "w letter", "para", "start", "edge", "plain", ""), True),  # SHAPES: `w` there,
+                        (("insertText", "w letter,nbsp", "bullet", "start", "edge", "plain", ""), True),  # letters
+                        (("insertText", "w letter", "code", "inside", "styled", "styled", ""), False),  # in a para
+                        (("insertText", "w tab", "bullet", "start", "edge", "plain", ""), False),  # a tab: its place
+                        (("insertText", "w line break", "para", "start", "edge", "plain", ""), False),
+                        (("insertText", "w letter", "para", "start", "edge", "edge", "x"), False),  # no such place
+                        (("insertText", "\n\nw letter", "para", "end", "plain", "edge", ""), True),  # SHAPES itself
+                        # a place proven only by an insert that held a tab is no place for others (gate round 1)
+                        (("insertText", "\nw+\n\nw+", "para", "end", "plain", "edge", ""), False),
+                        (("insertText", "\nw+\n\nw+ letter", "para", "end", "plain", "edge", ""), False)):
+        if m.proven(shape) != want:
+            bad.append(f"{shape}: proven {not want}")
+    return bad
+
+
 RULES = {"the styles of new words": rule_inherited, "units kept apart": rule_kept_apart, "a Doc emptied": rule_emptied,
          "the retry": rule_retry,
          "the closing check": rule_closing_check, "the announcement": rule_announcement, "a refusal": rule_refusals,
@@ -2532,7 +2767,11 @@ RULES = {"the styles of new words": rule_inherited, "units kept apart": rule_kep
          "what the Doc holds, checked after the write": rule_held_checked,
          "white space the Doc holds and the file does not": rule_doc_white,
          "several places in one batch": rule_two_places, "a unit's kind changed beside a list": rule_kind_beside_list,
-         "the footer's own link": rule_footer_link, "new paragraphs after a block": rule_new_before}
+         "the footer's own link": rule_footer_link, "new paragraphs after a block": rule_new_before,
+         "a block refused": rule_block_refused, "a block rewritten": rule_block_rewrite,
+         "a block's comments": rule_block_comments, "a refusal writes neither side": rule_refusal_writes_neither_side,
+         "an insert's classes apart from its place": rule_insert_classes, "the footer's block": rule_footer_block,
+         "a setting remembered": rule_remembered}
 
 
 class Rules(unittest.TestCase):
@@ -2576,9 +2815,8 @@ PLANTS = {
     "no shape guard": ("        unproven(doc, plan.requests())\n", "        pass\n"),
     "a link one space from another not seen": ('                over.add("link")', "                pass"),
     "what the Doc holds not checked": (
-        "                if x != y and not _loose_lost(x, y, i1 + n, j1 + n, rb, ra):\n"
-        "                    raise Whole(",
-        "                if False:\n                    raise Whole("),
+        "        return _held_differs(x, y) if x != y and not _loose_lost(",
+        "        return None if x != y and not _loose_lost("),
     "a blank line lost before an item kept, with an item before it": (
         '    return (i == 0 or j == 0 or rb[i - 1] != ra[j - 1]) and (j == 0 or ra[j - 1][0][0] != "item")',
         "    return True"),
@@ -2593,9 +2831,6 @@ PLANTS = {
                                                "    if False:\n        return _finish("),
     "the batch from the first place to the last": ("key=lambda x: (-x[0], x[1])", "key=lambda x: (x[0], x[1])"),
     "no closing check": ("    if got != want:\n", "    if False:\n"),
-    "no announcement": ('        announce(args, out, f"a whole replace of the Doc: {why}{_carrying(comments)}"\n'
-                        '                            f"{_white_lost(split_footer(export, doc_id)[0], after)}")',
-                        "        pass"),
     "no retry": ("            raise Stale() from e", '            return _finish(args, out, EXIT_MOVED, "stale")'),
     "no revision sent": ('reply = d.batch_update(doc_id, reqs, doc.get("revisionId"))',
                          'reply = d.batch_update(doc_id, reqs, None)'),
@@ -2629,6 +2864,34 @@ PLANTS = {
     "a style taken off put on": ('"strong": ("bold", {"bold": False})', '"strong": ("bold", {"bold": True})'),
     "new paragraphs written after the unit after a block": ('    at = p["start"]\n    reqs = [{"insertText"',
                                                             '    at = p["end"]\n    reqs = [{"insertText"'),
+    # PT-066 step 4's plan step 4 (PD-006): the block layer, its recipe, its refusal and the split of an insert's
+    # classes from its place. No plant takes the style requests that take each field off a block's words: the model
+    # clears a style every word of a paragraph holds when its named style is set (pilot 3), and a block's words take
+    # one style from the insert, so on the model they change nothing; whether Google needs them is the live run's
+    "a block's requests not held to the shapes": ("        if proven(shape):\n            continue\n        owner",
+                                                  "        if True:\n            continue\n        owner"),
+    "a block's last paragraph break deleted": ('        end = D[e1]["paras"][-1]["end"] - 1\n',
+                                               '        end = D[e1]["paras"][-1]["end"]\n'),
+    "a block's named styles not set": ("    for s, p in spans:  # 3: each paragraph's named style",
+                                       "    for s, p in spans[:0]:  # 3: each paragraph's named style"),
+    "a block's list not made": ("        if lst:\n            reqs.append({\"createParagraphBullets\"",
+                                "        if False:\n            reqs.append({\"createParagraphBullets\""),
+    "a block's comments not carried": ("    comments = _block_comments(d, doc_id, plan.blocks) if plan.blocks else []",
+                                       "    comments = []"),
+    "a refusal found after the md is written": ("    if file_changed and file_text != text:  # PD-006's refusal",
+                                                "    if False:  # PD-006's refusal"),
+    "a tab proven apart from its place": ('PLACED_CLASSES = frozenset({"tab", "line break", "control"})',
+                                          'PLACED_CLASSES = frozenset({"line break", "control"})'),
+    "a place proven by an insert that held a tab": ("and not _insert_parts(k[1])[1] & PLACED_CLASSES]", "]"),
+    # gate round 1: a list grown across the footer's first unit; a setting kept by a run refused or a dry run
+    "a list grown into the footer's block": ("                        (not footer or (b[0] - 1 >= nb and b[2] - 1 >= "
+                                             "na)):", "                        True:"),
+    "a setting kept whatever the run's end": ('    if getattr(args, "remembered", None) and (code in (EXIT_OK, '
+                                              'EXIT_CONFLICT) or reason == "refused_replace"):',
+                                              '    if getattr(args, "remembered", None):'),
+    "a dry run keeps a setting": ('    if state_path(md).exists() and not getattr(args, "dry_run", False):\n'
+                                  '        args.remembered',
+                                  '    if state_path(md).exists():\n        args.remembered'),
 }
 
 
@@ -2789,10 +3052,11 @@ class Config(unittest.TestCase):
         self.assertEqual((md2gdoc.footer_wanted(run, {}), md2gdoc.edits_only(run, {}, md),
                           md2gdoc.settings(run, {})["tick"]), (True, False, "literal"))
 
-    def test_footer_false_replaces_once_then_writes_by_requests(self):
-        """`footer: false` with a file and a Doc that hold the footer: the first file edit takes it out of both by
-        one announced whole replace (hole W2: a footer removed has no measured way); each edit after goes by
-        requests; with no footer on either side, every edit by requests."""
+    def test_footer_false_writes_by_requests_and_keeps_the_gdoc_s_footer(self):
+        """`footer: false` with a file and a Doc that hold the footer: the footer is a block of its own (PD-006),
+        whose delete no live run has proven yet (hole W2: a footer removed has no measured way), so each file edit
+        goes by requests, the gdoc's footer left as it is and said so, the file's taken out; with no footer on
+        either side, every edit by requests."""
         link = "https://docs.google.com/document/d/doc-1/edit"
         f = Folder()
         try:
@@ -2811,11 +3075,12 @@ class Config(unittest.TestCase):
                         f.md.write_text(f.md.read_text(encoding="utf-8").replace(was, word, 1), encoding="utf-8")
                     calls = len(drive.calls)
                     code, out, err = f.run(drive, "sync")
+                    ways.append(block_way(way(drive, calls, code), out, err))
                     self.assertEqual(code, 0, err)
-                    ways.append(way(drive, calls, code))
-            self.assertEqual(ways, ["whole replace", "requests", "requests"])
+                    self.assertIn("the gdoc's footer is left as it is, not taken away", err)
+            self.assertEqual(ways, ["requests", "requests", "requests"])
             self.assertIsNone(md2gdoc.split_footer(f.md.read_text(encoding="utf-8"), "doc-1")[1])
-            self.assertIsNone(md2gdoc.split_footer(drive.doc.export(), "doc-1")[1])
+            self.assertIsNotNone(md2gdoc.split_footer(drive.doc.export(), "doc-1")[1])
         finally:
             f.close()
         f = Folder()  # and with no footer on either side, every edit by requests
@@ -2839,17 +3104,21 @@ class Config(unittest.TestCase):
         finally:
             f.close()
 
-    def test_tick_replace_writes_a_tick_by_the_whole_replace(self):
+    def test_tick_replace_is_not_built(self):
+        """`tick: replace` is not built since PD-006 (gate round 1, finding 6): read as the option it is, it is said
+        once a run where the writer would use it, and the literal form is written, as `tick: literal` writes it."""
         text = "Alpha para.\n\n- [ ] Beta task  \n- [ ] Gamma task\n\nEnd para.\n"
-        for tick, how in (("literal", "literal"), ("replace", "whole replace")):
+        for tick in ("literal", "replace"):
             with self.subTest(tick=tick):
                 f = Folder()
                 try:
+                    md2gdoc._WARNED.discard("tick: replace")
                     doc = D.Doc.parse(text)
                     drive = ModelDrive(doc)
                     f.put(text.replace("[ ] Beta", "[x] Beta"), text, doc.export(), tick=tick)
                     code, out, err = f.run(drive, "sync")
-                    self.assertEqual((code, way(drive, 0, code)), (0, how), err)
+                    self.assertEqual((code, way(drive, 0, code)), (0, "literal"), err)
+                    self.assertEqual("tick: replace is not built" in err, tick == "replace", err)
                 finally:
                     f.close()
 
@@ -2897,7 +3166,8 @@ class AfterAWholeReplace(unittest.TestCase):
     """After a whole replace whose Doc reads otherwise than the file, which is a warning and not exit 3 (Google's
     import is not the file, and the state then holds each side as it is): the next sync finds neither side changed
     and writes nothing, never a second replace, and a Doc edit made after is carried into the file, the file's own
-    form of the unit Google read otherwise kept."""
+    form of the unit Google read otherwise kept. Since PD-006 the whole replace is the refusal's way out, a sync
+    given --replace."""
 
     def test_no_loop_and_no_doc_edit_lost(self):
         text = "Alpha [see](other.md) one.\n\nBeta para two.\n\nGamma para three.\n"
@@ -2908,6 +3178,8 @@ class AfterAWholeReplace(unittest.TestCase):
             drive = ImportingDrive(doc)
             f.put(edited, text, doc.export())
             code, out, err = f.run(drive, "sync")
+            self.assertEqual((code, block_way(way(drive, 0, code), out, err)), exit_of("refused"), err)
+            code, out, err = f.run(drive, "sync", "--replace")
             self.assertEqual((code, way(drive, 0, code)), (0, "whole replace"), err)
             self.assertIn("reads otherwise than the file", err)  # the link's `http://`, said
             for _ in range(2):
@@ -3035,7 +3307,7 @@ class FinalBreakerRepair(unittest.TestCase):
         for n in range(2 if argv == ("sync",) else 1):
             calls = len(drive.calls)
             code, out, err = f.run(drive, *argv)
-            ways.append((code, way(drive, calls, code), out + err))
+            ways.append((code, block_way(way(drive, calls, code), out, err), out + err))
         return ways, f, drive
 
     def assert_read_as_file(self, f: Folder, drive: ImportingDrive) -> None:
@@ -3070,7 +3342,8 @@ class FinalBreakerRepair(unittest.TestCase):
     def test_2_a_paragraph_made_an_item_one_empty_paragraph_from_a_list(self):
         """c3 G1, G2, G3, G5 and c2 E3: no measurement covers a paragraph made an item with a list one empty
         paragraph away, which the export then joins to it; the W2 guard looks past the empty paragraph
-        (`_beside`, `past_empty`), and it is the announced whole replace."""
+        (`_beside`, `past_empty`), and it is not written in place: PD-006's refusal, each sync alike, nothing
+        written, whose way out, `sync --replace`, then writes the file."""
         star = "* wicker velvet  \n* yarrow tundra"
         box = "- [ ] wicker velvet  \n- [ ] yarrow tundra"
         for name, text, edited in (
@@ -3086,10 +3359,10 @@ class FinalBreakerRepair(unittest.TestCase):
                  f"Top para.\n\n* zenith nimbus quartz tundra  \n{star}\n\ntundra marrow.\n")):
             with self.subTest(name):
                 ways, f, drive = self.sync_twice(text, edited)
-                self.assertEqual(ways[0][:2], (0, "whole replace"), ways)
+                self.assertEqual([w[:2] for w in ways], [exit_of("refused")] * 2, ways)
                 self.assertIn("a paragraph made an item beside a list it would join", ways[0][2])
                 self.assertEqual(f.md.read_text(encoding="utf-8"), edited)
-                self.assertEqual(ways[1][:2], (0, "nothing written"), ways)
+                self.assertEqual(f.run(drive, "sync", "--replace")[0], 0)
                 self.assert_read_as_file(f, drive)
 
     def test_3_shapes_no_request_order_is_measured_for(self):
@@ -3097,7 +3370,8 @@ class FinalBreakerRepair(unittest.TestCase):
         it); c5 J1: a heading and the code block after it deleted together (the paragraphs around them joined), and
         c4 I and I2, the same with a paragraph put in before them (the new paragraph joined the one after); c2
         F3: two links of one address side by side (the Doc holds one link, one word), with other changes in the
-        batch. Each was exit 3 and then a conflict; each is now the announced whole replace."""
+        batch. Each was exit 3 and then a conflict; each was then the announced whole replace, and is PD-006's
+        refusal since, each sync alike, nothing written."""
         for name, text, edited, why in (
                 ("A", "Alpha para.\n\ntundra velvet.\n", "Alpha para.\n\nZqfile oxbow **tundra** velvet.\n",
                  "words put first in a paragraph whose first word kept gains or loses a style or link"),
@@ -3125,10 +3399,9 @@ class FinalBreakerRepair(unittest.TestCase):
                  "two words side by side of one style and link, which the Doc holds as one word")):
             with self.subTest(name):
                 ways, f, drive = self.sync_twice(text, edited)
-                self.assertEqual(ways[0][:2], (0, "whole replace"), ways)
+                self.assertEqual([w[:2] for w in ways], [exit_of("refused")] * 2, ways)
                 self.assertIn(why, ways[0][2])
                 self.assertEqual(f.md.read_text(encoding="utf-8"), edited)
-                self.assertEqual(ways[1][:2], (0, "nothing written"), ways)
         # what still goes by requests beside them: a paragraph and the code block after it (J3), a code block alone
         for text in ("Alpha para.\n\nMid para.\n\n```py\number = 0\n```\n\nOmega para.\n",
                      "Alpha para.\n\n```py\number = 0\n```\n\nOmega para.\n"):
@@ -3223,8 +3496,8 @@ def record_outcome(module, row, folder: Folder) -> str:
         code, out, err = folder.run(drive, "sync")
     except Exception as e:  # noqa: BLE001 - counted, never hidden
         return f"crash {type(e).__name__}"
-    how = way(drive, 0, code)
-    if how in ("requests", "literal") and code == 0:
+    how = block_way(way(drive, 0, code), out, err)
+    if how in ("requests", "literal", "block rewrite") and code == 0:
         if left(export, file_text, folder.md.read_text(encoding="utf-8"), drive.doc.export()):
             return how + ", the Doc not as the file"
     return how
@@ -3257,7 +3530,7 @@ class PairedUnits(unittest.TestCase):
         folder.md.write_text(text.replace(old, new), encoding="utf-8")
         calls = len(drive.calls)
         code, out, err = folder.run(drive, "sync")
-        return way(drive, calls, code), out + err, drive.doc.export()
+        return block_way(way(drive, calls, code), out, err), out + err, drive.doc.export()
 
     def test_paired(self):
         for cid in ("CB-351", "CB-358", "HD-551", "TX-580", "PA-569", "FN-001", "FN-002", "TX-566"):
@@ -3269,8 +3542,8 @@ class PairedUnits(unittest.TestCase):
     def test_the_heading_after_the_mark(self):
         """A code line, a new paragraph after the heading and words at the heading's end go by requests, the last as
         the live run's M2 CB-351 measured it, both runs (`_skeleton`'s `closing shared`, SHAPES); its level, words
-        put first and its delete are the whole replace: no recorded shape covers the first, the second would take
-        the mark's style, and the delete would join the mark to the paragraph after it."""
+        put first and its delete are not written in place, PD-006's refusal: no recorded shape covers the first, the
+        second would take the mark's style, and the delete would join the mark to the paragraph after it."""
         f, get, export = self.made("CB-351")
         heading = md2gdoc.doc_units(get)[2]
         self.assertEqual((heading["kind"], heading["paras"][0]["start"]), ("heading", 56))  # the mark at 55
@@ -3278,9 +3551,9 @@ class PairedUnits(unittest.TestCase):
                 ("beta = 2", "beta = 22", "requests", "beta = 22\n"),
                 ("## A heading\n", "## A heading\n\nNew para.\n", "requests", "## **A heading**\n\nNew para."),
                 ("A heading", "A heading more", "requests", "## **A heading more**"),
-                ("## A heading", "### A heading", "whole replace", "on a closing shared HEADING_2 paragraph"),
-                ("A heading", "The heading", "whole replace", "words put first in a heading that shares"),
-                ("## A heading\n\n", "", "whole replace", "a heading that shares a code block's closing mark deleted")):
+                ("## A heading", "### A heading", "refused", "has not yet seen Google apply the request"),
+                ("A heading", "The heading", "refused", "words put first in a heading that shares"),
+                ("## A heading\n\n", "", "refused", "a heading that shares a code block's closing mark deleted")):
             with self.subTest(new):
                 how, printed, got = self.synced("CB-351", old, new)
                 self.assertEqual(how, want, printed)
@@ -3299,7 +3572,7 @@ class PairedUnits(unittest.TestCase):
         """PA-569: the file's `&nbsp;` is no unit of the export, yet the Doc holds its paragraph of a space; a new
         paragraph after it, written after the unit before, would stand before that paragraph."""
         how, printed, got = self.synced("PA-569", "&nbsp;\n\n", "&nbsp;\n\nNew one.\n\n")
-        self.assertEqual(how, "whole replace", printed)
+        self.assertEqual(how, "refused", printed)
         self.assertIn("pairs with none of the Doc's", printed)
 
     def test_a_new_paragraph_after_a_unit_the_doc_holds_otherwise(self):
@@ -3317,7 +3590,7 @@ class PairedUnits(unittest.TestCase):
                 f = self.made(cid)[0]
                 self.assertIn(old, f)
                 how, printed, got = self.synced(cid, old, new)
-                self.assertEqual(how, "whole replace", printed)
+                self.assertEqual(how, "refused", printed)
                 self.assertIn("pairs with none of the Doc's", printed)
         how, printed, got = self.synced("HT-003", "-->\n\nPara after", "-->\n\nZq new para.\n\nPara after")
         self.assertEqual((how, got), ("requests", "Para before the block.\n\nZq new para.\n\nPara after the block."),
@@ -3331,7 +3604,7 @@ class PairedUnits(unittest.TestCase):
                                ("A line with an alpha note[^1] in it.\n", "", "a footnote's mark deleted")):
             with self.subTest(says):
                 how, printed, got = self.synced("FN-001", old, new)
-                self.assertEqual(how, "whole replace", printed)
+                self.assertEqual(how, "refused", printed)
                 self.assertIn(says, printed)
 
     def test_a_paragraph_after_the_last_unit_before_the_definitions(self):
@@ -3350,15 +3623,17 @@ class Record(unittest.TestCase):
     case's file (rules 2 as the take-over leaves it), against 0.1.0's recorded outcome. Held by (0.1.0's way, the
     writer's way) and with MD2GDOC_ROUNDTRIP_ALL over every edit, else a fixed sample of 300.
 
-    Of the 1,958, since PT-066 step 4's M5 (`PairedUnits`): 1,150 by requests and 14 by the literal form, 541 by the
-    whole replace; it moved 19 from the whole replace to requests, the Doc's paragraphs now read as its export's
-    units: a heading in a code block's closing mark's paragraph (CB-351, CB-358, HD-551 and TX-580 F01 and F03), a
-    paragraph of a space alone (PA-569 F01, F03), a footnote's text (FN-001 F02, F04, F08, F09, F10, F12, F30, F38,
-    F40). Since the final breaker review's repair (`FinalBreakerRepair`): 1,131 by requests and 14 by the
-    literal form, 560 by the whole replace; it moved 35 from requests to the whole replace, each F12 or F38, the
-    file's first paragraph deleted where a code block, a quote or a table follows it: the delete now takes the empty
-    paragraph after it too, which left it first in the Doc before (its fourth item), and that range beside a block's
-    mark is a shape no recorded case proves.
+    Of the 1,958, since PT-066 step 4's plan step 4 (PD-006, `BlockLayer`): 1,153 by requests, 14 by the literal form,
+    538 refused, none by the whole replace: every whole replace is a refusal, but 3 that go by requests, inserts whose
+    classes of character are proven apart from their place (`proven`: HD-002 F03 and F11, HD-004 F03). Since PT-066 step
+    4's M5 (`PairedUnits`): 1,150 by requests and 14 by the literal form, 541 by the whole replace; it moved 19 from the
+    whole replace to requests, the Doc's paragraphs now read as its export's units: a heading in a code block's closing
+    mark's paragraph (CB-351, CB-358, HD-551 and TX-580 F01 and F03), a paragraph of a space alone (PA-569 F01, F03), a
+    footnote's text (FN-001 F02, F04, F08, F09, F10, F12, F30, F38, F40). Since the final breaker review's repair
+    (`FinalBreakerRepair`): 1,131 by requests and 14 by the literal form, 560 by the whole replace; it moved 35 from
+    requests to the whole replace, each F12 or F38, the file's first paragraph deleted where a code block, a quote or a
+    table follows it: the delete now takes the empty paragraph after it too, which left it first in the Doc before (its
+    fourth item), and that range beside a block's mark is a shape no recorded case proves.
     Since stage 3b (the live run's stage 2b made rules: the shapes it proves, a style or a link taken
     off by requests and a space a style spans kept so, W11; new paragraphs after a block or first, W2; new numbered
     items, W4; a `<br>` the reading drops the whole replace): 1,166 by requests and 14 by the literal form, 525 by the
@@ -3395,45 +3670,47 @@ class Record(unittest.TestCase):
         ('0.1.0 exit 0 nothing written', 'not modelled: an image in the Doc'): 1,
         ('0.1.0 exit 0 nothing written', 'nothing written'): 35,
         ('0.1.0 exit 0 nothing written', 'requests'): 5,
-        ('0.1.0 exit 0 nothing written', 'whole replace'): 15,
+        ('0.1.0 exit 0 nothing written', 'refused'): 15,
         ('0.1.0 exit 0 requests', 'literal'): 5,
         ('0.1.0 exit 0 requests', 'not modelled: an image in the Doc'): 8,
         ('0.1.0 exit 0 requests', "not modelled: the model's export is not the recorded one"): 4,
         ('0.1.0 exit 0 requests', 'nothing written'): 17,
+        ('0.1.0 exit 0 requests', 'refused'): 118,
         ('0.1.0 exit 0 requests', 'requests'): 389,
-        ('0.1.0 exit 0 requests', 'whole replace'): 118,
         ('0.1.0 exit 0 whole replace', 'literal'): 9,
         ('0.1.0 exit 0 whole replace', 'not modelled: an image in the Doc'): 16,
         ('0.1.0 exit 0 whole replace', "not modelled: the model's export is not the recorded one"): 46,
         ('0.1.0 exit 0 whole replace', 'nothing written'): 107,
-        ('0.1.0 exit 0 whole replace', 'requests'): 738,
-        ('0.1.0 exit 0 whole replace', 'whole replace'): 371,
+        ('0.1.0 exit 0 whole replace', 'refused'): 368,
+        ('0.1.0 exit 0 whole replace', 'requests'): 741,
         ('0.1.0 exit 2 nothing written', 'exit 2'): 17,
         ('0.1.0 exit 2 nothing written', 'nothing written'): 2,
+        ('0.1.0 exit 2 nothing written', 'refused'): 37,
         ('0.1.0 exit 2 nothing written', 'requests'): 18,
-        ('0.1.0 exit 2 nothing written', 'whole replace'): 37,
     }
     SAMPLE = {
         ('0.1.0 exit 0 nothing written', 'not modelled: an image in the Doc'): 1,
         ('0.1.0 exit 0 nothing written', 'nothing written'): 11,
         ('0.1.0 exit 0 nothing written', 'requests'): 1,
-        ('0.1.0 exit 0 nothing written', 'whole replace'): 2,
+        ('0.1.0 exit 0 nothing written', 'refused'): 2,
         ('0.1.0 exit 0 requests', 'literal'): 1,
         ('0.1.0 exit 0 requests', 'not modelled: an image in the Doc'): 3,
+        ('0.1.0 exit 0 requests', 'refused'): 14,
         ('0.1.0 exit 0 requests', 'requests'): 66,
-        ('0.1.0 exit 0 requests', 'whole replace'): 14,
         ('0.1.0 exit 0 whole replace', 'not modelled: an image in the Doc'): 1,
         ('0.1.0 exit 0 whole replace', "not modelled: the model's export is not the recorded one"): 7,
         ('0.1.0 exit 0 whole replace', 'nothing written'): 16,
+        ('0.1.0 exit 0 whole replace', 'refused'): 48,
         ('0.1.0 exit 0 whole replace', 'requests'): 118,
-        ('0.1.0 exit 0 whole replace', 'whole replace'): 48,
         ('0.1.0 exit 2 nothing written', 'exit 2'): 3,
         ('0.1.0 exit 2 nothing written', 'nothing written'): 1,
+        ('0.1.0 exit 2 nothing written', 'refused'): 5,
         ('0.1.0 exit 2 nothing written', 'requests'): 2,
-        ('0.1.0 exit 2 nothing written', 'whole replace'): 5,
     }
 
-    def test_the_record(self):
+    @staticmethod
+    @functools.lru_cache(maxsize=None)
+    def outcomes() -> dict:
         rows = list(record_rows())
         if not EVERYTHING:
             rows = random.Random(66).sample(rows, 300)
@@ -3444,7 +3721,15 @@ class Record(unittest.TestCase):
                 got[(f"0.1.0 exit {row[8][0]} {row[8][1]}", record_outcome(md2gdoc, row, folder))] += 1
         finally:
             folder.close()
-        self.assertEqual(dict(got), self.ALL if EVERYTHING else self.SAMPLE)
+        return dict(got)
+
+    def test_the_record(self):
+        self.assertEqual(self.outcomes(), self.ALL if EVERYTHING else self.SAMPLE)
+
+    def test_no_sync_calls_the_whole_replace(self):
+        """PT-066 plan step 4's done-when (PD-006): no sync of the record calls the whole replace, `files.update`;
+        each edit is written in place, by its block's rewrite, or refused."""
+        self.assertEqual([k for k in self.outcomes() if "whole replace" in k[1]], [])
 
 
 
@@ -3513,7 +3798,7 @@ def user_outcome(row, folder: Folder) -> str:
             folder.md.write_bytes(after.encode("utf-8", "surrogatepass"))
         calls = len(drive.calls)
         code, out, err = folder.run(drive, "sync")
-        how = way(drive, calls, code)
+        how = block_way(way(drive, calls, code), out, err)
         if code == 0:
             before, calls = folder.files(), len(drive.calls)
             code, out, err = folder.run(drive, "sync")
@@ -3530,7 +3815,8 @@ class AsUsersRunIt(unittest.TestCase):
     creates the Doc from the file as written, here the Doc the raw layer recorded of the case's file (`--no-footer`,
     as that import has none); a `sync`, which must be quiet; the edit, a Doc edit of the raw layer made on that Doc or
     a file edit of the tool layer; a `sync`; and a `sync`, which must be quiet. Held by (the edit's side, the way of
-    the sync after it: requests, literal, whole replace, nothing written, exit 2 a conflict, exit 3), with
+    the sync after it: requests, literal, block rewrite, refused, whole replace, nothing written, exit 2 a conflict,
+    exit 3), with
     MD2GDOC_ROUNDTRIP_ALL over every edit, else a fixed sample of 300.
 
     Over every edit, 2026-12-09: of the 2,937 Doc edits, 2,599 are carried with nothing written to the Doc, 60 are a
@@ -3538,8 +3824,9 @@ class AsUsersRunIt(unittest.TestCase):
     failed) and 73 exit 3 (the Doc emptied of words); before PT-066 plan step 4.2 2,580 and 79: it moved 19 from a
     conflict to nothing written, a stretch the carry stopped written from the Doc's reading (`CarriedByReading`, its
     `MOVED` but LI-002, LI-006, LI-007 and LI-514, which were carried before and are numbered now); of the 1,902
-    file edits with no Doc edit beside them, 1,125 go by requests, 14 by the literal form, 521 by the whole replace,
-    each announced, and 152 write nothing (before
+    file edits with no Doc edit beside them, 1,128 go by requests, 14 by the literal form, 518 are PD-006's refusal,
+    none the whole replace, and 152 write nothing (before PT-066 step 4's plan step 4 1,125 by requests and 521 by
+    the whole replace, each announced: the 3 `Record` names moved to requests, the rest refused; before
     PT-066 step 4's M5 1,106 and 540: the 19 `Record` names; before the final breaker review's repair 1,141 and 505:
     the 35 `Record` names). No crash,
     no `init` other than Google's import of the file, and every sync before the edit and after it quiet. Not run:
@@ -3550,15 +3837,17 @@ class AsUsersRunIt(unittest.TestCase):
     FOOTER = "not run: a footer in the case's file, which init cuts off and the recorded import holds"
     IMAGE = "not modelled: an image in the Doc"
     ALL = {("doc", "nothing written"): 2599, ("doc", "exit 2"): 60, ("doc", "exit 3"): 73, ("doc", IMAGE): 57,
-           ("doc", N): 124, ("doc", FOOTER): 24, ("file", "requests"): 1125, ("file", "literal"): 14,
-           ("file", "whole replace"): 521, ("file", "nothing written"): 152, ("file", IMAGE): 25, ("file", N): 50,
+           ("doc", N): 124, ("doc", FOOTER): 24, ("file", "requests"): 1128, ("file", "literal"): 14,
+           ("file", "refused"): 518, ("file", "nothing written"): 152, ("file", IMAGE): 25, ("file", N): 50,
            ("file", FOOTER): 15}
     SAMPLE = {("doc", "nothing written"): 176, ("doc", "exit 2"): 2, ("doc", "exit 3"): 3, ("doc", IMAGE): 3,
               ("doc", N): 10, ("doc", FOOTER): 1, ("file", "requests"): 64, ("file", "literal"): 1,
-              ("file", "whole replace"): 25, ("file", "nothing written"): 10, ("file", IMAGE): 3, ("file", N): 1,
+              ("file", "refused"): 25, ("file", "nothing written"): 10, ("file", IMAGE): 3, ("file", N): 1,
               ("file", FOOTER): 1}
 
-    def test_the_record_as_users_run_it(self):
+    @staticmethod
+    @functools.lru_cache(maxsize=None)
+    def outcomes() -> dict:
         rows = list(user_rows())
         if not EVERYTHING:
             rows = random.Random(66).sample(rows, 300)
@@ -3569,7 +3858,44 @@ class AsUsersRunIt(unittest.TestCase):
                 got[(row[2], user_outcome(row, folder))] += 1
         finally:
             folder.close()
-        self.assertEqual(dict(got), self.ALL if EVERYTHING else self.SAMPLE)
+        return dict(got)
+
+    def test_the_record_as_users_run_it(self):
+        self.assertEqual(self.outcomes(), self.ALL if EVERYTHING else self.SAMPLE)
+
+    def test_no_sync_calls_the_whole_replace(self):
+        """PT-066 plan step 4's done-when (PD-006), as a user runs the record: no sync calls the whole replace."""
+        self.assertEqual([k for k in self.outcomes() if "whole replace" in k[1]], [])
+
+
+class BlockLayer(unittest.TestCase):
+    """PD-006 as PT-066's plan step 4 builds it, beside its rules (`a block refused`, `a block rewritten`, `a block's
+    comments`, `a refusal writes neither side`, `the footer's block`, `a setting remembered`): a dry run says the
+    refusal; the whole replace reached by --replace alone."""
+
+    def setUp(self):
+        self.f = Folder()
+        self.addCleanup(self.f.close)
+
+    def test_a_dry_run_says_the_refusal(self):
+        _, before, after = BLOCK_CASES[0]
+        for argv in (("sync", "--dry-run"), ("push", "--dry-run")):
+            drive = ModelDrive(D.Doc.parse(before, exact=False))
+            self.f.put(after, before, drive.doc.export())
+            files = self.f.files()
+            code, out, err = self.f.run(drive, *argv, "--json")
+            said = json.loads(out)
+            self.assertEqual((code, said["reason"], self.f.files()), (3, "refused_block", files), argv)
+            self.assertEqual(said["block"], "the list of 2 items from 'one item'")
+
+    def test_only_replace_sends_the_whole_replace(self):
+        for what, before, after in BLOCK_CASES:
+            for argv, sent in ((("sync",), False), (("sync", "--replace"), True), (("push",), False),
+                               (("push", "--replace"), True)):
+                drive = ModelDrive(D.Doc.parse(before, exact=False))
+                self.f.put(after, before, drive.doc.export())
+                code, out, err = self.f.run(drive, *argv)
+                self.assertEqual((code, "update" in drive.calls), (0 if sent else 3, sent), (what, argv, err))
 
 
 class CarriedByReading(unittest.TestCase):

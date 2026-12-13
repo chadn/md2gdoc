@@ -21,7 +21,8 @@ The goal is the Updated Goal by Chad in chadkit/work/PT-062.md. An edit meets it
   `documents.get` changed (the revision aside), else `no edit`, counted with the edits not run.
 - An md edit: the gdoc after the sync reads as the md after the edit, except where the two already differed before
   it; the sync wrote no whole replace, left the md as the edit left it, and changed nothing in the gdoc outside the
-  edited block.
+  edited block. A sync that refused the edit, PD-006's refusal (exit 3, nothing written: the edit written neither in
+  place nor by rewriting its block), is `refused` (`refusal`, from all the sync printed), a miss.
 - On either side a sync after which the next sync is not quiet is a miss.
 
 "Reads as, except where the two already differed" holds when either of two readings of it holds, each kept as a fact:
@@ -407,12 +408,19 @@ def same_gdoc(get: dict, after_get: dict) -> bool:
     return held(get) == held(after_get)
 
 
+def refusal(printed: str) -> str | None:
+    """PD-006's refusal as the sync printed it, the block and why it is not rewritten, else None."""
+    m = re.search(rf"{re.escape(md2gdoc.BLOCK_REFUSED)}\. The block it is in, (.*?), could not be rewritten either: "
+                  rf"(.*?)\. Nothing was written", printed, re.S)
+    return f"{m.group(1)}: {m.group(2)}" if m else None
+
+
 def judge_md(f: dict) -> str:
     """The verdict of an md edit, from its facts."""
     if f["exit"] == 2:
         return "conflict"
     if f["exit"] != 0:
-        return "stopped"
+        return "refused" if f.get("refusal") else "stopped"
     if f["whole_replace"]:
         return "whole replace"
     if not f.get("quiet_after", True):
@@ -463,6 +471,7 @@ def facts(row, folder) -> dict:
     f["exit"] = s["code"]
     f["quiet_after"] = "not quiet" not in how
     f["printed"] = s["out"][-400:]
+    f["refusal"] = refusal(s["out"])
     if side == "doc":
         md0, md1 = s["md_before"], s["md_after"]
         f["where"] = e.get("where")
@@ -616,7 +625,8 @@ def key_of(side: str, kind: str, target: str, verdict: str, group: str = "") -> 
 
 # ---- the groups: the rows Chad answers, each a rule on one missed edit's facts. Grouped by the session with Chad on
 # 2026-12-11; every miss falls in exactly one (`group_of_miss` fails loudly otherwise). An md edit's rule reads the
-# reason the sync printed for its whole replace (`printed`).
+# reason the sync printed for its whole replace (`printed`), since PD-006 the reason its refusal gives the edit is not
+# written in place, the same words, last in what it prints.
 
 HOLE_END = "the Doc's last paragraph deleted, a range to the body's end"
 NO_REQUEST = "no request writes"
@@ -650,9 +660,11 @@ def in_code(r: dict) -> bool:
 
 
 GROUPS = (  # (row id, side, what causes it or the edit and where, the rule)
-    # M1: the sync printed that no recorded case proves a request, or that the writer is not proven
-    ("M1", "md", "md2gdoc will not send a request no recorded case has proven, and replaces the whole gdoc",
-     lambda r: "no recorded case proves" in r["printed"] or "the writer is not proven for" in r["printed"]),
+    # M1: the sync printed that no recorded case proves a request (since gate round 1 of plan step 4, in plain words:
+    # md2gdoc has not yet seen Google apply it), or that the writer is not proven
+    ("M1", "md", "md2gdoc will not send a request no recorded case has proven, and refuses the edit",
+     lambda r: any(x in r["printed"] for x in ("no recorded case proves", "the writer is not proven for",
+                                               "has not yet seen Google apply the request it would need there"))),
     # M2: the sync printed a hole of the design ("hole W"), but not M3's
     ("M2", "md", "a hole the design names (PD-005, holes W2, W3, W5, W8): the first block of the gdoc, a block "
                  "deleted between two it kept apart, a hard line break, a table or table row added or deleted, a "
@@ -849,6 +861,9 @@ LEGEND = {  # each verdict word the tables may show
     "gdoc unexpected": "the gdoc changed otherwise than the edit, or the sync after it was not quiet",
     "whole replace": "the sync replaced the whole gdoc",
     "conflict": "the sync stopped for a person to choose; the md holds both versions",
+    "refused": "the sync refused the edit and wrote nothing: md2gdoc wrote it neither in place nor by rewriting the "
+               "block that holds it (PD-006), most often because the rewrite's requests are not proven until the "
+               "live run of PT-066's plan step 5",
     "stopped": "the sync refused, or stopped with an error",
 }
 
@@ -896,11 +911,11 @@ def page(rows: list[dict], old: str = "") -> str:
     shown = sorted({r["verdict"] for side in ("gdoc", "md") for r in misses(rows, side)},
                    key=lambda w: list(LEGEND).index(w) if w in LEGEND else len(LEGEND))
     out += ["What happened:", ""] + [x for w in shown for x in _bullet(f"`{w}`: {LEGEND.get(w, w)}")] + [""]
-    out += ["## md edits: each row is a whole replace of the gdoc", "",
-            "| Row | What causes it | Edits | Typical edit | Example | Answer |",
-            "| --- | --- | --- | --- | --- | --- |"]
+    out += ["## md edits: each row is why an edit is not written in place", "",
+            "| Row | What causes it | What happened | Edits | Typical edit | Example | Answer |",
+            "| --- | --- | --- | --- | --- | --- | --- |"]
     for g in group_rows(rows, "md"):
-        out.append(f"| {g['id']} | {g['words']} | {g['count']} | {g['typical']} | {g['example']} | "
+        out.append(f"| {g['id']} | {g['words']} | {g['verdicts']} | {g['count']} | {g['typical']} | {g['example']} | "
                    f"{kept.get(g['id'], '')} |")
     out += ["", "## gdoc edits", "", "| Row | Edit, and where | What happened | Edits | Example | Answer |",
             "| --- | --- | --- | --- | --- | --- |"]
