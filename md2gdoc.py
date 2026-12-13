@@ -11474,6 +11474,13 @@ def _rewrite_block(plan: _Plan, t: _Texts, blk: list[int], nb: int, na: int, cau
     plan.blocks.append({"name": name, "range": (lo, hi), "requests": reqs, "cause": cause, "footer": footer})
 
 
+# A test's switch, not an option: nothing in md2gdoc sets it and no command line, environment variable or config file
+# reaches it. tests/roundtrip/live.py turns it off for the live run of PT-066's plan step 5 alone, in its own process,
+# so a block rewrite's batch is sent as planned and Google's answer measured; on, a block rewrite holding a request
+# `proven` does not hold is refused, as every user's run is.
+BLOCK_GUARD = True
+
+
 def plan_blocks(doc: dict, export: str, before: str, after: str, cfg: dict, why: Whole,
                 footers: tuple[bool, bool]) -> _Plan:
     """The file's change written by PD-006's order, where `plan_b` raised `why` for it as a whole: each change written
@@ -11525,6 +11532,8 @@ def plan_blocks(doc: dict, export: str, before: str, after: str, cfg: dict, why:
         if proven(shape):
             continue
         owner = next((b for b in plan.blocks if any(r is reqs[n] for r in b["requests"])), None)
+        if owner is not None and not BLOCK_GUARD:  # a live measurement's batch, never a user's run (`BLOCK_GUARD`)
+            continue
         name, what, kind, where, before_, after_, over = shape
         said = f"{name} {what} on a {kind} paragraph, {where}, between {before_} and {after_}".replace(
             "  ", " ").replace("\n", "\\n")

@@ -86,6 +86,10 @@ class TestLiveFiles(unittest.TestCase):
                     continue
                 if "no_place" in step:
                     continue
+                if "after_skipped" in step:  # stage 4: a quiet sync that sent nothing, the read before it standing
+                    self.assertTrue(planned["steps"][run["steps"].index(step)].get("skip_quiet_read"))
+                    self.assertEqual((step["command"]["exit"], step["command"]["sent"]), (0, []))
+                    continue
                 self.assertTrue(rt.is_text(step["after"]["export"]), step["step"])
                 if step["kind"] == "sync":
                     self.assertIn("exit", step["command"])
@@ -204,6 +208,50 @@ class TestLiveRecorder(unittest.TestCase):
         self.assertEqual(stage3[:13], ["M1", "M3", "C4", "M2", "W11", "W3", "W4", "W5", "W2", "W9", "W6", "W8",
                                        "W7"])  # the order of worth: a run stops at an item's end
 
+    def test_stage_4_fits_its_limit_and_its_caps(self):
+        stage4 = [item for item, spec in live.ITEMS.items() if spec["stage"] == 4]
+        self.assertEqual(stage4, ["B1", "B2", "B3", "B4", "B5", "B7", "B8"])
+        for item in stage4:
+            self.assertEqual(sum(len(live.runs_of(m)) for m in PLANNED[item]), live.ITEMS[item]["docs"], item)
+        self.assertLessEqual(sum(live.ITEMS[item]["docs"] for item in stage4), live.STAGE_MOST[4])
+        self.assertLessEqual(live.STAGE_MOST[4], live.CAPS["gdocs"])
+        self.assertLessEqual(64 + live.STAGE_MOST[2] + live.STAGE_MOST[3] + live.STAGE_MOST[4], live.CEILING)
+        self.assertEqual(live.CAPS, {"gdocs": 150, "calls": 1000})
+
+    def test_stage_4_ran_under_its_caps_and_left_no_gdoc_out_of_the_trash(self):
+        if "B1" not in STORED:
+            self.skipTest("stage 4 not measured yet")
+        led = json.loads((FOLDER / live.STATUS_FILE).read_text(encoding="utf-8"))["stage_4_ledger"]
+        self.assertEqual(led["caps"], live.CAPS)
+        self.assertLessEqual(led["calls"], led["caps"]["calls"])
+        self.assertEqual(sum(led["calls_by_name"].values()), led["calls"])
+        self.assertLessEqual(led["gdocs_made"], led["caps"]["gdocs"])
+        self.assertEqual(led["gdocs_trashed"], led["gdocs_made"])
+        self.assertEqual(led["gdocs_in_the_trash_by_a_drive_get"], led["gdocs_made"])
+        self.assertEqual(led["calls_by_name"]["files.get (trashed)"], led["gdocs_made"])
+
+    def test_stage_4_keeps_the_shapes_it_sent_and_b8_its_b1(self):
+        for item, rec in STORED.items():
+            if live.ITEMS[item]["stage"] < 4:
+                continue
+            for name, m in rec["measurements"].items():
+                with self.subTest(item=item, measurement=name):
+                    states = [(s, b) for s, b, _ in pilot.states(m["runs"][0]) if live.batch_of(s)]
+                    stored = dict((step, [tuple(x) for x in xs]) for step, xs in m["shapes_not_proven_when_sent"])
+                    self.assertEqual(list(stored), [s["step"] for s, _ in states])
+                    for s, before in states:
+                        # every shape kept is one the step's batch holds, once; every one it holds and did not keep
+                        # is proven today, as it was when sent, since SHAPES only grows
+                        shapes = md2gdoc.request_shapes(before["documents.get"], live.batch_of(s))
+                        kept = stored[s["step"]]
+                        self.assertEqual(len(kept), len(set(kept)))
+                        self.assertLessEqual(set(kept), set(shapes))
+                        self.assertTrue(all(md2gdoc.proven(x) for x in set(shapes) - set(kept)), s["step"])
+        if "B8" in STORED and "B1" in STORED:
+            targets = {m["file_after"]["text"] for m in STORED["B1"]["measurements"].values() if "file_after" in m}
+            for name, m in STORED["B8"]["measurements"].items():
+                self.assertIn(m["input"]["text"], targets, name)
+
     def test_two_runs_compare_comments_sorted_from_stage_3(self):
         a = {"run": "A", "steps": [{"comments": [{"content": "one"}, {"content": "two"}]}]}
         b = {"run": "B", "steps": [{"comments": [{"content": "two"}, {"content": "one"}]}]}
@@ -278,6 +326,86 @@ class TestLiveRecorder(unittest.TestCase):
                         self.assertTrue(m["steps"][0]["plan"](d, d))
                     finally:
                         live.CURRENT["export"] = None
+
+
+class _FakeCapped(live.Capped, live.FakeRecorder):
+    """The capped recorder of stage 4 against pilot.py's fake."""
+
+
+class TestStage4Caps(unittest.TestCase):
+    """Stage 4's caps and ledger against the fake: a call past the cap is never sent, the trash of every gdoc made
+    always is, and the ledger is never in the repository or in md2gdoc's config directory."""
+
+    def test_the_cap_of_calls_stops_the_run_and_every_gdoc_is_trashed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env, folder, wait, gap, quiet = _isolated(tmp)
+            with env, folder, wait, gap, quiet:
+                led = Path(tmp) / "led.json"
+                live._ledger_change(led, lambda x: x["caps"].update(calls=120))
+                with patch.object(_FakeCapped, "ledger", led):
+                    rec = _FakeCapped()
+                    rec.limit = 150
+                    with self.assertRaises(rt.Stop):
+                        live.record(rec, ["B1"], False)
+                    rec.sweep_all()
+                got = live._ledger_read(led)
+                self.assertLessEqual(got["calls"], 120)
+                self.assertEqual(sum(got["by_call"].values()), got["calls"])
+                self.assertTrue(got["gdocs"])
+                self.assertTrue(all(g["trashed"] for g in got["gdocs"].values()))
+                self.assertEqual(got["creates_sent"], len(got["gdocs"]))
+
+    def test_the_gate_keeps_back_a_call_for_each_trash_and_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            led = Path(tmp) / "led.json"
+            live._ledger_change(led, lambda x: (x["caps"].update(calls=10, gdocs=2), x.update(calls=4),
+                                                x["gdocs"].update({"a": {"trashed": None}, "b": {"trashed": None}})))
+            # kept back: two to trash, two to check, three to list by name: 4 + 7 = 11 > 10
+            with self.assertRaises(rt.Stop):
+                live.gate(led, "files.export")
+            live.gate(led, "files.update (trash)")
+            live.gate(led, "files.get (trashed)")
+            self.assertEqual(live._ledger_read(led)["calls"], 6)
+            live._ledger_change(led, lambda x: x["caps"].update(calls=100))
+            live.gate(led, "files.create")
+            live.gate(led, "files.create")
+            with self.assertRaises(rt.Stop):
+                live.gate(led, "files.create")
+            self.assertEqual(live._ledger_read(led)["creates_sent"], 2)
+
+    def test_the_ledger_is_outside_the_repository_and_the_config_directory(self):
+        keep = rt.pool_dir
+        try:
+            for bad in (live.ROOT / "x" / "led.json", md2gdoc.config_dir() / "led.json"):
+                with self.assertRaises(SystemExit):
+                    live.capped_pool(bad)
+            with self.assertRaises(SystemExit):
+                live.main(["run", "--stage", "4", "--limit", "10"])
+        finally:
+            rt.pool_dir = keep
+
+
+class TestTheBlockGuard(unittest.TestCase):
+    """The block rewrite's guard of `proven` is on in every user's run: nothing in md2gdoc turns it off, and only
+    live.py's stage 4 does, in its own process, for its measurement alone."""
+
+    def test_it_is_on_and_md2gdoc_sets_it_nowhere(self):
+        self.assertIs(md2gdoc.BLOCK_GUARD, True)
+        source = re.sub(r"#.*", "", (live.ROOT / "md2gdoc.py").read_text(encoding="utf-8"))  # the code alone
+        self.assertEqual(len(re.findall(r"\bBLOCK_GUARD\s*=(?!=)", source)), 1)
+        self.assertEqual(len(re.findall(r"BLOCK_GUARD", source)), 2)  # its definition and the one place it is read
+
+    def test_off_it_lets_the_rewrite_be_planned_and_is_put_back(self):
+        imp = rt.load_record("CB-023", share=True)["raw"]["observed"]["import"]
+        before, after = live._case("CB-023"), live.recorded("CB-023", "F22")
+        why = md2gdoc.Whole("model", "test")
+        with self.assertRaises(md2gdoc.Refusal):
+            md2gdoc.plan_blocks(imp["documents.get"], imp["export"]["text"], before, after, {}, why, (False, False))
+        with live.unguarded():
+            plan = md2gdoc.plan_blocks(imp["documents.get"], imp["export"]["text"], before, after, {}, why,
+                                       (False, False))
+        self.assertTrue(plan.blocks)
+        self.assertIs(md2gdoc.BLOCK_GUARD, True)
 
 
 class TestTheConfigDirectory(unittest.TestCase):

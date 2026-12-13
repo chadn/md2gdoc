@@ -1006,3 +1006,10 @@
 - Related: PT-066,PD-006,PD-005,PLR-20261212-04
 - Tags: #qa-gate
 
+### PLR-20261212-06 t_qa [PT-066,PD-006,PLR-20261212-01,PLR-20261212-05] QA gate, PT-066 plan step 5 (the live run of the block rewrite): 16 findings, all applied
+
+- Date: 2026-12-12
+- Summary: Agent qa-gate-reviewer as reviewer and as judge (correctness and the work file's prose) on claude-opus-5-5; gate read from the local copy; session 4b699005-a66a-4be9-8a61-2b6bf4e4e165. The run: 60 gdocs of 150, 803 calls of 1,000, every gdoc trashed and found in the trash (ledger outside the repository, checked by the session). Reviewer: '52 shapes proven' counted a single match (high), now three groups by measurement, 29 matched in every measurement, 23 in some, 46 in none, step 6 may take the first only; step 5 partial and its gaps given with their true reasons, not the cap; PROOF_STAGES held out the model's known errors silently, now named, and step 6 removes it; B8 compared a refused batch; PA-001 claimed closing-checked; BLOCK_GUARD could stay off after a failure; steps counted as measurements; a test compared a value with itself; Doc for gdoc. Judge accepted all 9 and found: the wrong mechanism for U+E907 (Google drops the mark and every later range shifts; refused where a shifted range reaches the body's end, indices checked); RESET_TEXT does change a bullet's text style, which the summary and the model missed; step 6's line incomplete; Doc in stage-4 strings (the recorder's own step wording in item-B1 rewritten, nothing observed); an uncited import claim; CB-024's extra paragraph misplaced; 6 first-group shapes rest only on forced or hand batches, now marked. Checks: 826 tests OK; live.py readme --check passes. No numeric scores.
+- Related: PT-066,PD-006,PLR-20261212-01,PLR-20261212-05
+- Tags: #qa-gate
+
