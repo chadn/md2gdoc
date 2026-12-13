@@ -65,6 +65,14 @@ changed since the read refuses it:
 3. Set each paragraph's named style and bullets explicitly.
 4. Set each text style field explicitly, off as well as on.
 
+**Amended 2026-12-12, by the live run (PT-066 plan steps 5 and 6):** Google drops U+E907 from `insertText`, so no
+request makes a code block. A code block in a block keeps the gdoc's two marks and has its lines written between them
+(PD-005 R6); a new code block or a changed language is a refusal until the literal form is built. A block deleted
+whole also deletes the empty paragraphs around it that Google's import of the md would not hold, the one place a
+paragraph break at a block's edge is deleted; where no such delete gives the import's count (between two code
+blocks, before a heading, a first unit deleted ahead of a paragraph) it is a refusal; a block last in a gdoc keeps
+one empty last paragraph, as above.
+
 **Amended 2026-12-12, as built (PT-066 plan step 4):** a footer block whose rewrite is refused does not refuse the
 sync: the rest of the change is written, the gdoc's footer is left as it is, and each push that writes a change warns
 and tries again; refusing would stop every sync of a file whose config or state file says `footer: false`.

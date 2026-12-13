@@ -671,7 +671,8 @@ GROUPS = (  # (row id, side, what causes it or the edit and where, the rule)
                  "nested or moved list item",
      lambda r: "hole W" in r["printed"] and HOLE_END not in r["printed"]),
     # M3: the sync printed the hole of the gdoc's last paragraph deleted by a range to the body's end
-    ("M3", "md", "the md edit takes away the last paragraph of the gdoc; most often everything in the md deleted",
+    ("M3", "md", "the md edit takes away the last paragraph of the gdoc; most often a line joined to the last "
+                 "line after it, then everything in the md deleted",
      lambda r: HOLE_END in r["printed"]),
     # M4a: the sync printed that no request writes a list's bullet or number, or a blank line between two items
     ("M4a", "md", "a list change md2gdoc has no measured request for: a bullet made a number, a marker changed, a "
@@ -862,8 +863,8 @@ LEGEND = {  # each verdict word the tables may show
     "whole replace": "the sync replaced the whole gdoc",
     "conflict": "the sync stopped for a person to choose; the md holds both versions",
     "refused": "the sync refused the edit and wrote nothing: md2gdoc wrote it neither in place nor by rewriting the "
-               "block that holds it (PD-006), most often because the rewrite's requests are not proven until the "
-               "live run of PT-066's plan step 5",
+               "block that holds it (PD-006), most often because the rewrite needs a request no recorded or live "
+               "case proves yet",
     "stopped": "the sync refused, or stopped with an error",
 }
 

@@ -2127,6 +2127,11 @@ def _mdi_strikethrough(state: _MdInline, silent: bool) -> bool:
     total = length
     if length < 2:
         return False
+    if length > 2:  # three tildes or more are text, as Google's import keeps them (EM-521 raw and the live run's B8,
+        # `~~~tildes~~~`), and as GFM's strikethrough is one or two; markdown-it strikes the pair inside them
+        state.push("text", "", 0).content = "~" * length
+        state.pos += total
+        return True
     if length % 2:
         state.push("text", "", 0).content = "~"
         length -= 1
@@ -2551,17 +2556,20 @@ BREAK = "\n"
 
 
 def _inline(node):
-    """The tokens of one inline node, the file-only parts found in it, and the white space each space token reads:
-    a run as the file has it, a soft break as a newline (the writer's `held`)."""
-    out, styles, links, only, raw = [], [], [None], [], []
+    """The tokens of one inline node, the file-only parts found in it, the white space each space token reads: a run
+    as the file has it, a soft break as a newline (the writer's `held`); and for each space token, the styles and the
+    link of the one span it stands inside, `(styles, link)` (`_import_spaces`), which no reading holds."""
+    out, styles, links, only, raw, inside = [], [], [None], [], [], []
 
     def add(text, extra=()):
         for m in WORD.finditer(text):
             t = m.group(0)
             if t.isspace():
                 out.append((" ", NONE, None))
+                inside.append((frozenset(styles + list(extra)), links[-1]))
             else:
                 out.append((t, frozenset(styles + list(extra)), links[-1]))
+                inside.append(None)
             raw.append(t)
 
     for ch in node.children or []:
@@ -2572,9 +2580,11 @@ def _inline(node):
             add(ch.content, ["code"])
         elif t == "softbreak":
             out.append((" ", NONE, None))
+            inside.append((frozenset(styles), links[-1]))
             raw.append("\n")
         elif t == "hardbreak":
             out.append((BREAK, NONE, None))
+            inside.append(None)
             raw.append(BREAK)
         elif t == "html_inline":
             only.append(ch.content)
@@ -2585,6 +2595,7 @@ def _inline(node):
                 styles.remove(TAGS[m.group(2)])
         elif t == "image":
             out.append(("￼", frozenset(["image"]), None))
+            inside.append(None)
             raw.append("￼")
             add(ch.content, ["image"])
         elif t == "link_open":
@@ -2595,21 +2606,27 @@ def _inline(node):
             styles.append(t[:-5])
         elif t.endswith("_close") and t[:-6] in styles:
             styles.remove(t[:-6])
-    res, runs = [], []
-    for x, r in zip(out, raw):
+    res, runs, ins = [], [], []
+    for x, r, n in zip(out, raw, inside):
         if x[0] == " " and (not res or res[-1][0] in (" ", BREAK)):
             if res and res[-1][0] == " ":
                 runs[-1] += r  # two runs side by side read as one space: the white space is both
+                if ins[-1] != n:  # inside one span only where both are
+                    ins[-1] = (frozenset(), None)
             continue
         if x[0] == BREAK and res and res[-1][0] == " ":
             res.pop()
             runs.pop()
+            ins.pop()
         res.append(x)
         runs.append(r)
+        ins.append(n)
     while res and res[-1][0] in (" ", BREAK):
         res.pop()
         runs.pop()
-    return res, only, tuple(r for x, r in zip(res, runs) if x[0] == " ")
+        ins.pop()
+    return res, only, tuple(r for x, r in zip(res, runs) if x[0] == " "), \
+        tuple(n for x, n in zip(res, ins) if x[0] == " ")
 
 
 def units(text: str, front_matter: bool = True):
@@ -2640,21 +2657,23 @@ def units(text: str, front_matter: bool = True):
         elif ty in ("bullet_list_close", "ordered_list_close", "blockquote_close", "list_item_close"):
             stack.pop()
         elif ty == "tr_open":
-            j, cells, white = i + 1, [], ()
+            j, cells, white, spans = i + 1, [], (), ()
             while toks[j].type != "tr_close":
                 if toks[j].type == "inline":
-                    tk, _, ws = _inline(toks[j])
+                    tk, _, ws, sp = _inline(toks[j])
                     cells += tk + [("|", frozenset(["cell"]), None)]
                     white += ws
+                    spans += sp
                 j += 1
             m = list(t.map)
             if toks[i - 1].type == "thead_open":
                 m[1] += 1
-            out.append({"kind": ("row", "", "", quote, depth), "map": m, "tokens": cells, "only": [], "white": white})
+            out.append({"kind": ("row", "", "", quote, depth), "map": m, "tokens": cells, "only": [], "white": white,
+                        "spans": spans})
             i = j
         elif ty in ("paragraph_open", "heading_open"):
             node = toks[i + 1]
-            tk, only, white = _inline(node)
+            tk, only, white, spans = _inline(node)
             if ty == "heading_open":
                 tk = [(x, s - {"strong"}, k) for x, s, k in tk]  # Google shows every heading in bold
                 kind = ("heading", t.tag, "", quote, depth)
@@ -2672,12 +2691,13 @@ def units(text: str, front_matter: bool = True):
                     while k < len(tk) and tk[k][0] == " ":
                         k += 1
                     white = white[sum(1 for x in tk[:k] if x[0] == " "):]
+                    spans = spans[len(spans) - len(white):] if white else ()
                     tk = tk[k:]
                 kind = ("item", lists[-1][:-5] if lists else "", box, quote, depth)
             else:
                 kind = ("para", "", "", quote, depth)
             first = False
-            out.append({"kind": kind, "map": list(t.map), "tokens": tk, "only": only, "white": white})
+            out.append({"kind": kind, "map": list(t.map), "tokens": tk, "only": only, "white": white, "spans": spans})
             if ty == "paragraph_open" and depth and kind[0] == "item" and kind[2] and said:
                 out[-1]["said"] = said
             i += 2
@@ -6035,6 +6055,11 @@ def _sync(args, drive) -> int:
         return _finish(args, out, EXIT_CONFLICT, "markers", errors=[
             f"sync refused: {who(md, state)} holds conflict markers from the last sync; resolve them first"])
     if state.get("rules") == RULES_B:
+        # the group's files as the run found them, before any write of its, what a refusal puts back, whatever
+        # attempt of the retry rule wrote them; the bytes the run last left in each (`lineage`), and the files a
+        # person changed between two of its writes (`tainted`), which it never puts back (`_put_back`)
+        args.found = {p: p.read_bytes() for p in group_paths(md, state) if p.is_file()}
+        args.lineage, args.tainted = dict(args.found), set()
         for attempt in range(RETRIES + 1):  # PD-005, R1, the retry rule: a stale revision begins it again
             try:
                 return sync_b(args, drive, md, state, out, text)
@@ -8946,11 +8971,12 @@ def sync_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
     file_text = with_footer(merged, footer)
     if file_changed and file_text != text:  # PD-006's refusal writes neither side: found before the file is written
         how = preview_b(args, state, export, doc, carried, merged, footer)
-        if how.get("write") == "refused":
-            return _refused_block(args, out, md, "sync", how["refusal"], theirs, merged, written=False)
+        if how.get("write") == "refused":  # an earlier attempt's write of the file put back (`_put_back`)
+            return _refused_block(args, out, md, "sync", how["refusal"], theirs, merged, written=False,
+                                  left=_put_back(args)())
     if (code := _moved_b(args, out, md, state, text, "sync")) is not None:
         return code
-    out["written"] = file_text != text and write_group(md, file_text, state)
+    out["written"] = file_text != text and _write_tracked(args, md, file_text, state)
     merged = _read_back(md, state, out["written"], file_text)
     if not file_changed:
         state.update(version=version, snapshot=theirs, local=merged)
@@ -8959,7 +8985,43 @@ def sync_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
         return _finish(args, out, EXIT_OK, "synced", pushed=False, version=version,
                        lines=[f"synced {state['link']}: pulled, nothing to push"])
     return push_b(args, out, md, state, d, export, doc, carried, merged, footer, "synced",
-                  f"synced {state['link']}: pulled, nothing to push")
+                  f"synced {state['link']}: pulled, nothing to push",
+                  undo=_put_back(args))
+
+
+def _write_tracked(args, md: Path, text: str, state: dict) -> bool:
+    """`write_group`, keeping for `_put_back` the bytes this run left in each file (`args.lineage`), and marking a
+    file whose bytes before the write were not the run's own, a person's save between two attempts, `tainted`."""
+    paths = group_paths(md, state)
+    before = {p: p.read_bytes() if p.is_file() else None for p in paths}
+    wrote = write_group(md, text, state)
+    lineage, tainted = getattr(args, "lineage", None), getattr(args, "tainted", None)
+    if lineage is not None and tainted is not None:
+        for p in paths:
+            if before[p] != lineage.get(p):
+                tainted.add(p)
+            lineage[p] = p.read_bytes() if p.is_file() else None
+    return wrote
+
+
+def _put_back(args):
+    """For a refusal after this run wrote the group's files (Google's 400 in `push_b`, or PD-006's refusal on a later
+    attempt of the retry rule): each file put back byte for byte as the run found it (`args.found`), where it still
+    holds exactly what the run last wrote and no person changed it between the run's writes; any other file the run
+    wrote is left as it stands, a person's save in it kept. Returns the files left so, which the message names."""
+    def undo() -> list[Path]:
+        left = []
+        found, lineage = getattr(args, "found", None) or {}, getattr(args, "lineage", None) or {}
+        for p, b in found.items():
+            now = p.read_bytes() if p.is_file() else None
+            if now == b:
+                continue
+            if p in getattr(args, "tainted", set()) or now != lineage.get(p):
+                left.append(p)
+            else:
+                p.write_bytes(b)
+        return left
+    return undo
 
 
 def _read_back(md: Path, state: dict, written: bool, file_text: str) -> str:
@@ -9139,6 +9201,8 @@ WHOLE = {
 SHAPES = frozenset({
     ('createParagraphBullets', 'BULLET_ARROW3D_CIRCLE_SQUARE', 'para', 'paras', 'empty', 'edge', ''),
     ('createParagraphBullets', 'BULLET_ARROW_DIAMOND_DISC', 'para', 'paras', 'empty', 'edge', ''),
+    ('createParagraphBullets', 'BULLET_ARROW_DIAMOND_DISC', 'para', 'paras', 'empty', 'empty', ''),
+    ('createParagraphBullets', 'BULLET_ARROW_DIAMOND_DISC', 'para', 'text', 'edge', 'empty', ''),
     ('createParagraphBullets', 'BULLET_CHECKBOX', 'bullet', 'paras', 'empty', 'empty', ''),
     ('createParagraphBullets', 'BULLET_CHECKBOX', 'bullet', 'text', 'bullet', 'bullet', ''),
     ('createParagraphBullets', 'BULLET_CHECKBOX', 'bullet', 'text', 'empty', 'bullet', ''),
@@ -9235,6 +9299,7 @@ SHAPES = frozenset({
     ('deleteContentRange', '', 'para', 'part', 'plain', 'plain', 'styled'),
     ('deleteContentRange', '', 'para', 'part', 'plain', 'styled', 'styled'),
     ('deleteContentRange', '', 'para', 'part', 'styled', 'styled', 'plain'),
+    ('deleteContentRange', '', 'para', 'text', 'edge', 'edge', 'link'),
     ('deleteContentRange', '', 'para', 'text', 'edge', 'edge', 'plain'),
     ('deleteContentRange', '', 'quote', 'paras', 'edge', 'edge', 'mark'),
     ('deleteContentRange', '', 'quote', 'paras', 'edge', 'edge', 'plain'),
@@ -9248,11 +9313,18 @@ SHAPES = frozenset({
     ('deleteParagraphBullets', '', 'box', 'text', 'empty', 'box', ''),
     ('deleteParagraphBullets', '', 'box', 'text', 'empty', 'empty', ''),
     ('deleteParagraphBullets', '', 'bullet', 'paras', 'empty', 'edge', ''),
+    ('deleteParagraphBullets', '', 'bullet', 'paras', 'empty', 'empty', ''),
     ('deleteParagraphBullets', '', 'bullet', 'part', 'empty', 'bullet', ''),
     ('deleteParagraphBullets', '', 'bullet', 'text', 'bullet', 'bullet', ''),
     ('deleteParagraphBullets', '', 'bullet', 'text', 'bullet', 'empty', ''),
+    ('deleteParagraphBullets', '', 'code', 'text', 'empty', 'code', ''),
+    ('deleteParagraphBullets', '', 'empty', 'paras', 'para', 'empty', ''),
     ('deleteParagraphBullets', '', 'ordered', 'part', 'empty', 'empty', ''),
     ('deleteParagraphBullets', '', 'ordered', 'part', 'empty', 'ordered', ''),
+    ('deleteParagraphBullets', '', 'para', 'text', 'edge', 'edge', ''),
+    ('deleteParagraphBullets', '', 'para', 'text', 'edge', 'empty', ''),
+    ('deleteParagraphBullets', '', 'para', 'text', 'empty', 'edge', ''),
+    ('deleteParagraphBullets', '', 'para', 'text', 'empty', 'empty', ''),
     ('insertText', '\n', 'box', 'inside', 'plain', 'plain', ''),
     ('insertText', '\n', 'bullet', 'inside', 'plain', 'plain', ''),
     ('insertText', '\n', 'cell', 'inside', 'plain', 'plain', ''),
@@ -9325,6 +9397,7 @@ SHAPES = frozenset({
     ('insertText', 'w line break', 'code', 'end', 'styled', 'edge', ''),
     ('insertText', 'w line break', 'code', 'inside', 'styled', 'styled', ''),
     ('insertText', 'w line break', 'ordered', 'inside', 'plain', 'plain', ''),
+    ('insertText', 'w line break', 'para', 'end', 'plain', 'edge', ''),
     ('insertText', 'w line break', 'para', 'inside', 'link', 'link', ''),
     ('insertText', 'w line break', 'para', 'inside', 'plain', 'plain', ''),
     ('insertText', 'w line break', 'para', 'inside', 'styled', 'styled', ''),
@@ -9403,6 +9476,19 @@ SHAPES = frozenset({
     ('insertText', 'w\n', 'para', 'start', 'edge', 'plain', ''),
     ('insertText', 'w\n', 'quote', 'start', 'edge', 'plain', ''),
     ('insertText', 'w\n\n', 'para', 'start', 'edge', 'plain', ''),
+    ('insertText', 'w\nw+', 'bullet', 'start', 'edge', 'edge', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'code', 'text', 'empty', 'code', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'empty', 'paras', 'para', 'empty', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'para', 'text', 'edge', 'edge', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'para', 'text', 'edge', 'empty', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'para', 'text', 'empty', 'edge', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'para', 'text', 'empty', 'empty', ''),
     ('updateParagraphStyle', 'heading', 'heading', 'text', 'code', 'edge', ''),
     ('updateParagraphStyle', 'heading', 'heading', 'text', 'heading', 'edge', ''),
     ('updateParagraphStyle', 'heading', 'para', 'text', 'code', 'edge', ''),
@@ -9412,15 +9498,26 @@ SHAPES = frozenset({
     ('updateParagraphStyle', 'heading', 'para', 'text', 'heading', 'edge', ''),
     ('updateParagraphStyle', 'heading', 'para', 'text', 'heading', 'empty', ''),
     ('updateParagraphStyle', 'normal', 'box', 'text', 'box', 'empty', ''),
+    ('updateParagraphStyle', 'normal', 'bullet', 'text', 'bullet', 'bullet', ''),
     ('updateParagraphStyle', 'normal', 'bullet', 'text', 'bullet', 'empty', ''),
+    ('updateParagraphStyle', 'normal', 'bullet', 'text', 'empty', 'bullet', ''),
     ('updateParagraphStyle', 'normal', 'code', 'text', 'code', 'code', ''),
     ('updateParagraphStyle', 'normal', 'heading', 'part', 'edge', 'para', ''),
     ('updateParagraphStyle', 'normal', 'heading', 'part', 'para', 'para', ''),
     ('updateParagraphStyle', 'normal', 'heading', 'text', 'empty', 'empty', ''),
     ('updateParagraphStyle', 'normal', 'heading', 'text', 'heading', 'para', ''),
     ('updateParagraphStyle', 'normal', 'heading', 'text', 'para', 'para', ''),
+    ('updateParagraphStyle', 'normal', 'para', 'text', 'edge', 'edge', ''),
+    ('updateParagraphStyle', 'normal', 'para', 'text', 'empty', 'edge', ''),
     ('updateParagraphStyle', 'normal', 'para', 'text', 'empty', 'empty', ''),
     ('updateParagraphStyle', 'normal', 'para', 'text', 'para', 'empty', ''),
+    ('updateTextStyle', 'backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,'
+     'underline off', 'bullet', 'text', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,'
+     'underline off', 'para', 'paras', 'edge', 'edge', 'styled'),
+    ('updateTextStyle', 'backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,'
+     'underline off', 'para', 'text', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'bold off', 'heading', 'text', 'edge', 'edge', 'plain'),
     ('updateTextStyle', 'bold off', 'heading', 'text', 'edge', 'edge', 'styled'),
     ('updateTextStyle', 'bold off', 'para', 'part', 'plain', 'plain', 'styled'),
     ('updateTextStyle', 'bold off', 'para', 'part', 'plain', 'styled', 'plain'),
@@ -9490,6 +9587,7 @@ SHAPES = frozenset({
     ('updateTextStyle', 'link on', 'ordered', 'part', 'edge', 'plain', 'plain'),
     ('updateTextStyle', 'link on', 'para', 'part', 'edge', 'plain', 'plain'),
     ('updateTextStyle', 'link on', 'para', 'part', 'edge', 'styled', 'styled'),
+    ('updateTextStyle', 'link on', 'para', 'part', 'plain', 'edge', 'plain'),
     ('updateTextStyle', 'link on', 'para', 'part', 'plain', 'plain', 'link'),
     ('updateTextStyle', 'link on', 'para', 'part', 'plain', 'plain', 'plain'),
     ('updateTextStyle', 'link on', 'para', 'part', 'plain', 'styled', 'styled'),
@@ -9796,9 +9894,9 @@ def _skeleton(doc: dict) -> list[dict]:
 # The punctuation and symbols the recorded inserts hold, every insertText of the record's raw layer and of the
 # write-side pilot: with ASCII letters and digits, single spaces and newlines, the characters an insert's shape does
 # not name (`_insert_classes`); and those of the live run's inserts the model gives as Google did (D1 (c) and (d):
-# `, ; : ! ? ' " ( ) /`, `€` and `©`). tests/test_docmodel.py derives it from both again (`insert_punctuation`) and
-# holds it equal.
-INSERT_PUNCTUATION = frozenset("#*+-.=>[]_`!\"'(),/:;?©€")
+# `, ; : ! ? ' " ( ) /`, `€` and `©`; stage 4's B1, `&` and `\` in AL-001 F29's new paragraph and `~` in EM-521 F01's,
+# both runs). tests/test_docmodel.py derives it from both again (`insert_punctuation`) and holds it equal.
+INSERT_PUNCTUATION = frozenset("#&*+-.=>[\\]_`!\"'(),/:;?~©€")
 
 
 def _insert_classes(t: str) -> str:
@@ -9951,10 +10049,15 @@ def request_shapes(doc: dict, requests: list[dict]) -> list[tuple]:
 WORDLIKE = re.compile(r"[^\W_]+")
 
 
-def _chars_of(tokens, heading: bool) -> list[tuple]:
-    """A unit's words as the Doc holds them: (character, styles, link) per UTF-16 unit."""
+def _chars_of(tokens, heading: bool, breaks: bool = False) -> list[tuple]:
+    """A unit's words as the Doc holds them: (character, styles, link) per UTF-16 unit. With `breaks`, the block
+    rewrite's, a hard break as U+000B, which Google's import makes of one and `insertText` keeps (the live run's B1
+    PA-001, both runs), where `proven` then holds the insert's place; else hole W8."""
     out = []
     for n, (text, styles, link) in enumerate(tokens):
+        if text == BREAK and breaks:
+            out.append(("\x0b", frozenset(), None))
+            continue
         if text == BREAK:
             raise Whole("W8", "a hard break in a unit")
         if n and WORDLIKE.fullmatch(text) and WORDLIKE.fullmatch(tokens[n - 1][0]) and \
@@ -9969,6 +10072,30 @@ def _chars_of(tokens, heading: bool) -> list[tuple]:
             raise Whole("unproven", "a code span with another style")
         for u in _units16(text):
             out.append((u, styles, link))
+    return out
+
+
+def _import_spaces(u: dict) -> list[tuple]:
+    """A unit's tokens with each space inside one span of the file's, a style's or a link's, given that span's style
+    and link, as Google's import gives it (EM-001, ST-001, TX-523 raw; the live run's B8 LK-001 F03, where the block
+    rewrite left the space inside `[alpha link](...)` unlinked and the export wrote two links): the styles both words
+    beside it hold of those open around it (`_inline`'s `spans`), the link where both words hold it. A space between
+    two spans, `**a** **b**` or `[a](u) [b](u)`, is as it was, plain: no record measured it otherwise (gate round 1
+    of PT-066 plan step 6, finding 3); and so is a space at a unit's edge."""
+    tokens, spans = list(u["tokens"]), list(u.get("spans") or ())
+    out, k = list(tokens), 0
+    for n, (text, _, _) in enumerate(tokens):
+        if text != " ":
+            continue
+        span = spans[k] if k < len(spans) else None
+        k += 1
+        before = next((x for x in reversed(tokens[:n]) if x[0] != " "), None)
+        after = next((x for x in tokens[n + 1:] if x[0] != " "), None)
+        if span is None or before is None or after is None:
+            continue
+        styles = frozenset(span[0]) & frozenset(before[1]) & frozenset(after[1])
+        link = span[1] if span[1] is not None and before[2] == after[2] == span[1] else None
+        out[n] = (text, styles, link)
     return out
 
 
@@ -10188,6 +10315,9 @@ class _Plan:
         self.added: dict = {}  # export index (-1 for the top) -> (reading, held) of each unit put after it
         self.before_next: set = set()  # export indexes new paragraphs are written before (`_new_before`)
         self.blocks: list[dict] = []  # each block rewritten (PD-006, `_rewrite_block`): its name, range and requests
+        # a code block a rewrite keeps, its lines written in place (`_rewrite_around_code`): named by a refusal, as a
+        # block is, but no block rewrite, so its comments stay where they are, as `_change`'s in place do
+        self.kept_code: list[dict] = []
 
     def add(self, at: int, reqs: list[dict]) -> None:
         if reqs:
@@ -10431,8 +10561,9 @@ def _with_runs(u: dict, runs: list[str]) -> list[tuple]:
     if re.search(r"(?i)<br\s*/?>", "".join(u.get("src") or ())) and \
             not any(re.search(r"(?i)<br", t[0]) for t in u["tokens"]):
         raise Whole("W8", "a hard break in a unit")
-    it = iter(runs)
-    return [(next(it, " "), s, link) if t == " " else (t, s, link) for t, s, link in u["tokens"]]
+    it = iter(runs)  # a space inside one span takes its style and link, as Google's import gives it, in place and in
+    # a block's rewrite alike (`_import_spaces`)
+    return [(next(it, " "), s, link) if t == " " else (t, s, link) for t, s, link in _import_spaces(u)]
 
 
 def _merged_runs(e: dict | None, b: dict | None, a: dict) -> list[str]:
@@ -11210,8 +11341,10 @@ def _import_gap(prev: dict, cur: dict) -> bool:
 # PD-006's rewrite, steps 3 and 4: the paragraph and text fields the writer never sets, each set back to its default by
 # a field in a request's mask with no value (the Docs API reference: "To reset a property to its default value,
 # include its field name in the field mask but leave the field itself unset"), so a block takes none from the
-# paragraph or the words its text went into. Not measured: their
-# shapes are in no record, so a block rewrite holding them is refused until plan step 5's live run proves them
+# paragraph or the words its text went into. Measured by the live run's stage 4 (B1, B2, B4, both runs): RESET_TEXT
+# changes no word's style and gives an item's bullet `{"underline": false}`; RESET_PARAGRAPH takes a list's indent off
+# an item that keeps its bullet. SHAPES holds the shapes of theirs that matched in every measurement then
+# (tests/test_docmodel.py `STAGE_4_PROVEN`); a block rewrite holding another is refused
 RESET_PARAGRAPH = ("alignment", "direction", "indentEnd", "indentFirstLine", "indentStart", "lineSpacing", "spaceAbove",
                    "spaceBelow", "spacingMode")
 RESET_TEXT = ("backgroundColor", "baselineOffset", "fontSize", "foregroundColor", "smallCaps", "underline")
@@ -11225,9 +11358,11 @@ def _block_paras(new: list[dict], hnew: list[tuple], refuse) -> list[dict]:
     one where the import puts one (`_import_gap`). `refuse(reason)` for what one batch cannot write."""
     def chars(a: dict, heading: bool) -> list[tuple]:
         try:
-            words = _chars_of(_with_runs(a, _runs(a)), heading)
-            unwritable(_plain(words))
-            _white_written(_plain(words))
+            words = _chars_of(_with_runs(a, _runs(a)), heading, True)
+            # a hard break's U+000B, which Google keeps from an insert (the live run's B1 PA-001 and W8, both runs),
+            # only where `proven` holds its place (a line break is a class proven in its place alone)
+            unwritable(_plain(words).replace("\x0b", ""))
+            _white_written(_plain(words).replace("\x0b", ""))
         except Whole as w:
             refuse(w.what or w.key)
         return words
@@ -11249,24 +11384,8 @@ def _block_paras(new: list[dict], hnew: list[tuple], refuse) -> list[dict]:
             refuse("it holds an image")
         if h[3]:
             refuse("white space at a unit's start or end, which no request is proven to write")
-        if k[0] == "code":
-            info = h[0][1] if h[0][:1] == ("info",) else ""
-            if info != "":
-                refuse("a code block's language, which no request sets")
-            if not a["tokens"]:  # the Doc holds a code block of one empty line, which reads back as that (CB-030)
-                refuse("a code block with no line, which the gdoc can hold only as a block of one empty line")
-            lines = [t[0] for t in a["tokens"]]
-            if any("\x0b" in x or CODE_MARK in x or "\n" in x for x in lines):
-                refuse("a line break or a code mark inside a code line")
-            try:
-                unwritable("".join(lines))
-            except Whole as w:
-                refuse(w.what)
-            for n, line in enumerate(lines):
-                out.append({"chars": ([(CODE_MARK, frozenset(), None)] if n == 0 else []) +
-                            [(u, frozenset({"code"}), None) for u in _units16(line)], "named": "NORMAL_TEXT",
-                            "list": None})
-            out.append({"chars": [(CODE_MARK, frozenset(), None)], "named": "NORMAL_TEXT", "list": None})
+        if k[0] == "code":  # never reached from `_rewrite_block`, which keeps the gdoc's code blocks
+            refuse(NEW_CODE_BLOCK)  # (`_rewrite_around_code`): no request makes one
         elif k[0] == "heading":
             out.append({"chars": chars(a, True), "named": f"HEADING_{int(k[1][1:])}", "list": None})
         elif k[0] == "item":
@@ -11310,6 +11429,65 @@ def _next_start(D: list, k: int) -> float:
     return float("inf")
 
 
+# Google drops the code mark U+E907 that `insertText` carries (the live run's B1: CB-001 F15 and F21, CB-028 F03, both
+# runs; TX-566 raw, its import), so no request makes a code block: a new one waits for the literal form (PT-066's plan
+# step 7)
+NEW_CODE_BLOCK = ("a new code block, which no request makes: Google drops the code mark U+E907 an insert carries, "
+                  "so the block would be lost")
+
+
+def _rewrite_around_code(plan: _Plan, t: _Texts, blk: list[int], nb: int, na: int, cause: Whole, refuse) -> None:
+    """A block whose file side holds a code block rewritten without making one (`NEW_CODE_BLOCK`): each of the file's
+    code blocks keeps one of the gdoc's, its two marks left where they stand and the lines between them written as R6
+    writes a code block's lines in place (`_code`), and each run of units between two of them, or between one and the
+    block's edge, rewritten as a block of its own (`_rewrite_block`). The file's code blocks are paired with the gdoc's
+    of the block in order, those that read the same first; a code block of the gdoc's left over is deleted whole with
+    its run, which the rewrite does (B1 CB-023, CB-024); a code block of the file's left over, or one whose language
+    the file changed, is refused."""
+    b0, b1, a0, a1 = blk
+    B, A = t.B, t.A
+    E, D, pairs, of = t.placed()
+    cb = [b for b in range(b0, b1) if B[b]["kind"][0] == "code"]
+    ca = [a for a in range(a0, a1) if A[a]["kind"][0] == "code"]
+    matched: list[tuple[int, int]] = []
+    for tag, i1, i2, j1, j2 in matcher([t.rb[b] for b in cb], [t.ra[a] for a in ca]).get_opcodes():
+        if tag == "equal":  # the same lines: the same block, its language changed or not
+            matched += [(cb[i1 + n], ca[j1 + n]) for n in range(j2 - j1)]
+        elif tag == "replace" and i2 - i1 == j2 - j1:
+            for n in range(j2 - j1):  # other lines in the same place: the same block where its language is the
+                if t.held_differs(cb[i1 + n], ca[j1 + n]) is not None:  # same; lines and language both other, a
+                    refuse(NEW_CODE_BLOCK)  # new block (CB-001 F15: a paragraph joined to the fence after it)
+                matched.append((cb[i1 + n], ca[j1 + n]))
+        elif j2 > j1:
+            refuse(NEW_CODE_BLOCK)
+    if b1 > b0:
+        es = [of.get(b) for b in range(b0, b1)]
+        if None in es or es != list(range(es[0], es[0] + len(es))):
+            refuse("the gdoc does not hold its units as the md does, one for one and in order")
+    at_b, at_a = b0, a0
+    for b, a in matched + [(b1, a1)]:
+        if b > at_b or a > at_a:  # the run before this code block, as a block of its own
+            _rewrite_block(plan, t, [at_b, b, at_a, a], nb, na, cause)
+        if b < b1:
+            if t.held_differs(b, a) is not None:
+                refuse("a code block's language changed, which no request sets")
+            k = of[b]
+            if _cut(E, k, t.rb[b]):
+                refuse("the gdoc holds a unit of it in two, the rest beside it, which the rewrite would leave")
+            if t.rb[b] != t.ra[a]:
+                plan.edits[k] = ((E[k]["kind"], reading(A[a])[1]), plan.held[k])
+                n = len(plan.parts)
+                try:
+                    _code(plan, D[k], [x[0] for x in A[a]["tokens"]])
+                except Whole as w:
+                    refuse(w.what or str(w))
+                reqs = [r for part in plan.parts[n:] for r in part[2]]
+                p0 = D[k]["paras"]
+                plan.kept_code.append({"name": _block_name([B[b]], False), "range": (p0[0]["start"], p0[-1]["end"]),
+                                       "requests": reqs, "cause": cause, "footer": b0 >= nb and a0 >= na})
+        at_b, at_a = b + 1, a + 1
+
+
 def _rewrite_block(plan: _Plan, t: _Texts, blk: list[int], nb: int, na: int, cause: Whole) -> None:
     """One block rewritten by one part of the batch (PD-006, "The rewrite"): the Doc's paragraphs of the block's
     units deleted from the first one's start to just before the last one's newline, never a paragraph break at its
@@ -11328,6 +11506,8 @@ def _rewrite_block(plan: _Plan, t: _Texts, blk: list[int], nb: int, na: int, cau
 
     if not (b1 <= nb and a1 <= na or b0 >= nb and a0 >= na):
         refuse("its range would reach the footer, which is a block of its own")
+    if any(A[a]["kind"][0] == "code" for a in range(a0, a1)):
+        return _rewrite_around_code(plan, t, blk, nb, na, cause, refuse)
     new = A[a0:a1]
     paras = _block_paras(new, t.ha[a0:a1], refuse)
     body = _body_paras(plan.doc)
@@ -11395,8 +11575,28 @@ def _rewrite_block(plan: _Plan, t: _Texts, blk: list[int], nb: int, na: int, cau
             refuse("no paragraph of the gdoc stands beside it that a block may write at")
     empty = {"chars": [], "named": "NORMAL_TEXT", "list": None}
     paras = ([empty] if lead else []) + paras + ([empty] if trail else [])
+    end_at = None
     if not paras:  # every unit of the block deleted: its last paragraph left empty, made a plain one (M3)
         paras = [empty]
+        if mode == "replace":  # and where the gdoc holds empty paragraphs beside it, the delete takes as many of
+            # them as Google's import would not hold, those before it and then those after it, so the emptied one
+            # stands for them (the live run's B8 CB-024 F22: a code block deleted first in the gdoc, before a code
+            # block, left two empty paragraphs where the import of the file has one). `want`: the import's empty
+            # paragraphs between the units beside the block, one first in a gdoc that opens with a code block or a
+            # table; a block last in the gdoc leaves its emptied paragraph, the gdoc's last, which no delete takes
+            # (PD-006, M3). Where the count cannot be met, the import holding none between two code blocks or before
+            # a heading, the rewrite is refused, not left with an empty paragraph the import does not hold (gate
+            # round 1 of plan step 6, finding 4)
+            want = 1 if after_u is None else int(after_u["kind"][0] in ("code", "row")) if before_u is None else \
+                int(_import_gap(before_u, after_u))
+            back = min(gap_before, max(gap_before + 1 + gap_after - want, 0))
+            fwd = min(gap_after, max(gap_before + 1 + gap_after - want - back, 0))
+            if gap_before + 1 + gap_after - back - fwd != want:
+                refuse("deleting it whole would leave an empty paragraph Google's import of the md does not hold")
+            if back:
+                at = [p for p in body if prev_end <= p["start"] < first["start"]][-back]["start"]
+            if fwd:
+                end_at = [p for p in body if last["end"] <= p["start"] < _next_start(D, e1)][fwd - 1]["end"] - 1
     # The text: the paragraphs joined by newlines; where it goes, and where its first paragraph then starts
     text: list[str] = []
     offs = []
@@ -11407,12 +11607,12 @@ def _rewrite_block(plan: _Plan, t: _Texts, blk: list[int], nb: int, na: int, cau
         text += [c[0] for c in p["chars"]]
     reqs: list[dict] = []
     if mode == "replace":
-        end = D[e1]["paras"][-1]["end"] - 1
+        end = D[e1]["paras"][-1]["end"] - 1 if end_at is None else end_at
         if end > at:
             reqs.append({"deleteContentRange": {"range": {"startIndex": at, "endIndex": end}}})
         if text:
             reqs.append({"insertText": {"location": {"index": at}, "text": _plain(text)}})
-        base, lo, hi = at, at, D[e1]["paras"][-1]["end"]
+        base, lo, hi = at, at, end + 1
     elif mode == "after":
         reqs.append({"insertText": {"location": {"index": at}, "text": _plain(["\n"] + text)}})
         base, lo, hi = at + 1, at, at
@@ -11528,10 +11728,12 @@ def plan_blocks(doc: dict, export: str, before: str, after: str, cfg: dict, why:
                                                    c[1] <= b[1] and b[2] <= c[2] and c[3] <= b[3]), why)
         _rewrite_block(plan, t, b, nb, na, cause)
     reqs = plan.requests()
+    if _code_mark_sent(reqs):  # never sent, whatever `BLOCK_GUARD` says (`NEW_CODE_BLOCK`)
+        raise Refusal(plan.blocks[0]["name"] if plan.blocks else "the gdoc", NEW_CODE_BLOCK, why)
     for n, shape in enumerate(request_shapes(doc, reqs)):
         if proven(shape):
             continue
-        owner = next((b for b in plan.blocks if any(r is reqs[n] for r in b["requests"])), None)
+        owner = next((b for b in plan.blocks + plan.kept_code if any(r is reqs[n] for r in b["requests"])), None)
         if owner is not None and not BLOCK_GUARD:  # a live measurement's batch, never a user's run (`BLOCK_GUARD`)
             continue
         name, what, kind, where, before_, after_, over = shape
@@ -11566,16 +11768,27 @@ def plain_cause(w: Whole) -> str:
     return str(w).replace(" of PD-005: ", ": ")
 
 
-def _refused_block(args, out: dict, md: Path, verb: str, r: Refusal, doc_text: str, after: str, **fields) -> int:
+def _left_said(left: list[Path]) -> str:
+    """The words for files a refusal could not put back (`_put_back`): written by this run, changed since."""
+    names = ", ".join(str(p) for p in left)
+    return (f"nothing was written to the gdoc; {names} {'was' if len(left) == 1 else 'were'} written by this run "
+            f"with the gdoc's change and changed since, so left as {'it stands' if len(left) == 1 else 'they stand'}")
+
+
+def _refused_block(args, out: dict, md: Path, verb: str, r: Refusal, doc_text: str, after: str,
+                   left: list | None = None, **fields) -> int:
     """PD-006's refusal: exit 3, nothing written, the state as it was. In words a person reads: that md2gdoc cannot
     yet write the change without risking the gdoc's other content, the block named by its first words and why it is
     not rewritten, the one way out, a run given --replace (`_replace_b`), with what that drops of the Doc's
     (`_white_lost`, of the Doc's body `doc_text` against the file's `after`), and, last, why the change is not
     written in place (`plain_cause`), which tests/roundtrip/misses.py groups by. `--json` adds the request's shape."""
+    if left:
+        fields["written"] = True
+    said = (_left_said(left)[0].upper() + _left_said(left)[1:]) if left else "Nothing was written"
     return _finish(args, out, EXIT_MOVED, "refused_block", pushed=False, block=r.block, why=r.reason,
                    cause=str(r.cause), **({"shape": r.detail} if r.detail else {}), **fields, errors=[
                        f"{verb} refused: md2gdoc {BLOCK_REFUSED}. The block it is in, {r.block}, could not be "
-                       f"rewritten either: {r.reason}. Nothing was written and {state_path(md).name} is as it was; "
+                       f"rewritten either: {r.reason}. {said} and {state_path(md).name} is as it was; "
                        f"`md2gdoc {verb} --replace {md}` writes the whole md to the gdoc instead, its comments "
                        f"carried{_white_lost(doc_text, after)}. Not in place: {plain_cause(r.cause)}"])
 
@@ -11646,8 +11859,9 @@ def _insert_parts(what: str) -> tuple[str, frozenset]:
     return text, frozenset(classes.split(",")) if classes else frozenset()
 
 
-# PD-006, the session's choice, provisional until plan step 5's live run checks it: an insert's character classes are
-# proven apart from its place. An insert's shape is proven where SHAPES holds it, or where SHAPES holds its place (the
+# PD-006, the session's choice, still provisional: an insert's character classes are proven apart from its place.
+# Plan step 5's live run did not test it apart: each insert it sent was measured in its own place. An insert's shape
+# is proven where SHAPES holds it, or where SHAPES holds its place (the
 # shape with no class named: kind, newlines and words, where in the paragraph, what stands beside it) and each class
 # it names in an insert into a paragraph of the same kind, wherever there; a proven insert of letters in a code line
 # proves letters in any code line. Held out of the split, each still proven only in its own place: a tab, which
@@ -11672,8 +11886,16 @@ def proven(shape: tuple) -> bool:
         all((shape[2], c) in INSERT_CLASSES for c in classes)
 
 
+def _code_mark_sent(requests: list[dict]) -> bool:
+    """Whether a batch puts in the code mark U+E907, which Google drops from an insert (`NEW_CODE_BLOCK`)."""
+    return any(CODE_MARK in r.get("insertText", {}).get("text", "") for r in requests)
+
+
 def unproven(doc: dict, requests: list[dict]) -> None:
-    """Raises Whole("model") for a batch holding a request whose shape no recorded case proves (`proven`)."""
+    """Raises Whole("model") for a batch holding a request whose shape no recorded case proves (`proven`), or one
+    that puts in the code mark U+E907 (`_code_mark_sent`)."""
+    if _code_mark_sent(requests):
+        raise Whole("model", "the code mark U+E907 put in, which Google drops from an insert (the live run's B1)")
     for shape in request_shapes(doc, requests):
         if proven(shape):
             continue
@@ -11686,7 +11908,7 @@ def unproven(doc: dict, requests: list[dict]) -> None:
 
 
 def push_b(args, out: dict, md: Path, state: dict, d, export: str, doc: dict | None, before: str, after: str,
-           footer, verb: str, quiet: str) -> int:
+           footer, verb: str, quiet: str, undo=None) -> int:
     """The file's change from `before`, the file's body the Doc now shows, to `after` written to the Doc on a state of
     rules 2 by R6's writer (PD-005): the requests `plan_b` gives, and since PD-006 the block rewrites `plan_blocks`
     gives where it raises Whole, in one batch carrying the settled read's revision, the comments of a rewritten block
@@ -11695,8 +11917,8 @@ def push_b(args, out: dict, md: Path, state: dict, d, export: str, doc: dict | N
     by the settled read, and its reading must be, unit for unit, the Doc's before with the written units the file's;
     else exit 3, the state as it was, the unit named. A batch Google refuses as planned on an older revision raises
     Stale, which the command answers by beginning again (R1, the retry rule); one refused for anything else is exit 3
-    naming its first request. The state then holds `after` and the read after the write, unless another writer wrote
-    between (R2)."""
+    naming its first request, the file put back by `undo` (`_put_back`) where a sync wrote it first. The state then
+    holds `after` and the read after the write, unless another writer wrote between (R2)."""
     doc_id = state["doc_id"]
     doc_footer = split_footer(export, doc_id)[1]
     try:
@@ -11707,8 +11929,9 @@ def push_b(args, out: dict, md: Path, state: dict, d, export: str, doc: dict | N
         if w.key != "replace":  # never a whole replace the person did not ask for
             raise RuntimeError(f"a whole replace not asked for: {w}") from w
         return _replace_b(args, out, md, state, d, export, after, footer, w, verb)
-    except Refusal as r:
-        return _refused_block(args, out, md, verb[:-2], r, split_footer(export, doc_id)[0], after)
+    except Refusal as r:  # on a later attempt of the retry rule, after an earlier one wrote the file: put back
+        return _refused_block(args, out, md, verb[:-2], r, split_footer(export, doc_id)[0], after,
+                              left=undo() if undo is not None else None)
     if kept:
         announce(args, out, kept)
     if plan is None:
@@ -11725,10 +11948,15 @@ def push_b(args, out: dict, md: Path, state: dict, d, export: str, doc: dict | N
         status = getattr(getattr(e, "resp", None), "status", None) or getattr(e, "status", None)
         if stale_revision(status, str(e)):
             raise Stale() from e
-        if status == 400:
+        if status == 400:  # Google applies a batch whole or not at all: nothing of it is in the Doc; and the file,
+            # where a sync wrote it before the batch (`undo`), is put back, so neither side is written and the next
+            # run, with nothing changed, plans the same batch and is refused the same way, never in a loop here
+            left = undo() if undo is not None else []
+            out["written"] = bool(left)
             return _finish(args, out, EXIT_MOVED, "refused_requests", pushed=False, errors=[
                 f"{verb[:-2]} refused: Google refused the requests ({str(e)[:200]}); the first was "
-                f"{json.dumps(reqs[0])[:200]}; nothing was written, {state_path(md).name} is as it was"])
+                f"{json.dumps(reqs[0])[:200]}; " + (_left_said(left) if left else "nothing was written") +
+                f", {state_path(md).name} is as it was"])
         raise
     made = ((reply or {}).get("writeControl") or {}).get("requiredRevisionId") if isinstance(reply, dict) else None
     _, new_export, after_doc = read_doc(args, out, d, doc_id, None, (

@@ -165,13 +165,15 @@ The sync rules of [PD-005](chadkit/decisions/PD-005-one-reader-paired-texts.md),
 is carried into the file's own lines, both sides' changes are merged with rules on units, and a writer edits inside a
 code block, a table or a list by requests whose shape the round-trip record or the live run
 ([tests/roundtrip/live/README.md](tests/roundtrip/live/README.md)) proves; a box ticked in the file is written, by
-default, as the text `[x] ` in the Doc's item. Any other change is to be written by rewriting the smallest block
+default, as the text `[x] ` in the Doc's item. Any other change is written by rewriting the smallest block
 that holds it, a list, a table, a code block or a run of paragraphs and headings
-([PD-006](chadkit/decisions/PD-006-smallest-block-replace.md)). Until a live run proves the requests such a rewrite
-sends, and for a rule or a quote until a later step builds a way to write one, md2gdoc refuses that change: exit 3,
+([PD-006](chadkit/decisions/PD-006-smallest-block-replace.md)), by requests proven the same way; a code block in that
+block keeps the Doc's code block, its lines written inside it. Where the rewrite needs a request not yet proven, would
+make a new code block or change a code block's language, or holds a table, a rule or a quote, md2gdoc refuses that
+change: exit 3,
 nothing written to the file or the Doc, the state file as it was, and the message names the block and the way out,
-`md2gdoc sync --replace FILE`, which replaces the whole Doc. On the model of a Doc, 518 of 1,812 recorded file edits
-are refused so ([tests/test-misses.md](tests/test-misses.md)).
+`md2gdoc sync --replace FILE`, which replaces the whole Doc. On the model of a Doc, 392 of 1,812 recorded file edits
+are refused ([tests/test-misses.md](tests/test-misses.md)).
 `init` makes a file of rules 2. A file synced by release 0.1.0 is of rules 1 and is synced
 by 0.1.0's rules, with this version's fixes to them, until a `sync`, `push` or `auto FILE --run` of it ends with both
 sides in sync; that run then writes the Doc again once from the file as written, an announced whole replace with the

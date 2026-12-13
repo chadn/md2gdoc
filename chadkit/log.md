@@ -1013,3 +1013,10 @@
 - Related: PT-066,PD-006,PLR-20261212-01,PLR-20261212-05
 - Tags: #qa-gate
 
+### PLR-20261212-07 t_qa [PD-006,PT-066,PLR-20261212-06] QA gate, PT-066 plan step 6 (what the live run proved): 17 findings, all applied
+
+- Date: 2026-12-12
+- Summary: Agent qa-gate-reviewer as reviewer (correctness) and as judge (correctness and the documentation focus) on claude-opus-5-5; gate read from the local copy; session 4b699005-a66a-4be9-8a61-2b6bf4e4e165; offline. Reviewer: a kept code block's comments deleted and written again (medium), now written in place without the comment carry; the link-space fix in the block path only and _import_spaces beyond its evidence (two spans), now a space inside one span only, in both writers and the model's import; the CB-024 delete covered the measured case only, now down to the import's count or refused; the model's indents and bullet style unchecked, now 176 of 179 bullet steps held; the escaped-dot and font-off rules broader than measured, narrowed; the md put back wrongly after a stale retry; a paragraph joined to a fence named a changed language; KNOWN_CONFLICTS too wide. Judge accepted all and found: a long line; _put_back could overwrite a person's save (medium), now only a file still holding this run's write; a refusal after a stale retry said nothing was written, now put back or said; the live README's 67 matched shapes read as admitted, now each says whether SHAPES holds it; misses wording waiting on a done run, M3's 'most often' wrong; stale texts; PD-006's amendment missing a refusal case; step 6's line not saying what stays. Rule changed: PD-006's 'never a paragraph break at its edge' has an exception, amended. Checks: 851 tests OK; the every-edit run 211 OK; misses.py --check and live.py readme --check pass; all 4,839 edits compared with plan step 4's run: 126 md edits refused to as expected, nothing worse. No numeric scores.
+- Related: PT-066,PD-006,PLR-20261212-06
+- Tags: #qa-gate
+

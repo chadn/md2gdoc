@@ -479,7 +479,7 @@ class _Folder(unittest.TestCase):
         return self.md.read_bytes(), md2gdoc.state_path(self.md).read_bytes()
 
     def sync_written(self, drive, *more) -> tuple[int, str, str]:
-        """`sync` where its write is what PD-006 refuses until plan step 5's live run proves the block rewrite (a Doc
+        """`sync` where its write is what PD-006 refuses while no recorded or live case proves the block rewrite (a Doc
         the model cannot make, an HTML block, a change no request writes in place): that refusal held to write
         nothing, then the one way out it names, `sync --replace`, which sends the file as written, as the announced
         whole replace did before PD-006; `replaced` says whether it did, and `refusal` holds what the refusal said.
@@ -2888,7 +2888,8 @@ class Joins(_Folder):
         tight; the file deletes the paragraph and the items before it. The closing check read the item as still
         after its blank line, a false exit 3; it is written by requests. And a loose item deleted whose next item
         the file keeps, which would take its blank line, is not written in place: since PD-006 its list's rewrite,
-        refused until the live run proves its requests, nothing written."""
+        refused while it needs a request no recorded or live case proves (`STAGE_4_UNSETTLED`'s, a numbered list's),
+        nothing written."""
         doc = "## H0 a\n\nP1 b.\n\n* L20 c\n* L21 d\n\n* Dx982 item\n\n## H3 e\n"
         self.put("## H0 a\n\n* Dx982 item\n\n## H3 e\n", state_b(doc.replace("d\n\n*", "d\n*"), doc))
         drive = ExportDrive(doc)

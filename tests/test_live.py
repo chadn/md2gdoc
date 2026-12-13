@@ -30,6 +30,21 @@ PLANNED = {item: live.measurements(item) for item in live.ITEMS}
 STORED = {item: rec for item, rec in ITEMS.items() if rec is not None}
 
 
+def _insert_today(kept: tuple, shapes: list) -> tuple:
+    """A shape kept when sent, as `request_shapes` reads it today: an insert of the batch's whose shape differs only
+    in naming fewer of the classes `punctuation` and `symbol` (INSERT_PUNCTUATION grew since, PT-066 plan step 6);
+    any other as it was."""
+    if kept[0] != "insertText":
+        return kept
+    text, classes = md2gdoc._insert_parts(kept[1])
+    for x in shapes:
+        t2, c2 = md2gdoc._insert_parts(x[1])
+        if x[0] == "insertText" and x[2:] == kept[2:] and t2 == text and c2 <= classes and \
+                classes - c2 <= {"punctuation", "symbol"}:
+            return x
+    return kept
+
+
 class TestLiveFiles(unittest.TestCase):
     def test_every_item_file_is_whole(self):
         for item, rec in STORED.items():
@@ -241,12 +256,15 @@ class TestLiveRecorder(unittest.TestCase):
                     self.assertEqual(list(stored), [s["step"] for s, _ in states])
                     for s, before in states:
                         # every shape kept is one the step's batch holds, once; every one it holds and did not keep
-                        # is proven today, as it was when sent, since SHAPES only grows
+                        # is proven today, as it was when sent, since SHAPES only grows. An insert's shape is read
+                        # with the classes INSERT_PUNCTUATION then named: plan step 6 added `&`, `\` and `~` to it,
+                        # so an insert that holds one names fewer classes today (`_insert_today`)
                         shapes = md2gdoc.request_shapes(before["documents.get"], live.batch_of(s))
                         kept = stored[s["step"]]
                         self.assertEqual(len(kept), len(set(kept)))
-                        self.assertLessEqual(set(kept), set(shapes))
-                        self.assertTrue(all(md2gdoc.proven(x) for x in set(shapes) - set(kept)), s["step"])
+                        self.assertLessEqual({_insert_today(x, shapes) for x in kept}, set(shapes))
+                        self.assertTrue(all(md2gdoc.proven(x) for x in set(shapes) - {_insert_today(x, shapes)
+                                                                                   for x in kept}), s["step"])
         if "B8" in STORED and "B1" in STORED:
             targets = {m["file_after"]["text"] for m in STORED["B1"]["measurements"].values() if "file_after" in m}
             for name, m in STORED["B8"]["measurements"].items():
@@ -311,9 +329,16 @@ class TestLiveRecorder(unittest.TestCase):
                 self.assertEqual(live.docs_counted()["created"], 1)
                 self.assertEqual((live.alive(), rec.named()), ({}, []))
 
+    # B1's measurements whose edit md2gdoc writes otherwise since PT-066 plan step 6, which made them: in place, by
+    # proven requests (EM-521's `~~~` read as text; AL-001's `&` and `\` in INSERT_PUNCTUATION; LK-001 F03; CB-028's
+    # lines written between the marks the code block keeps), or refused (CB-001 F21, a new code block)
+    WRITTEN_OTHERWISE = {"B1 EM-521 F01": "in place", "B1 AL-001 F29": "in place", "B1 LK-001 F03": "in place",
+                         "B1 CB-028 F03": "in place", "B1 CB-001 F21": md2gdoc.NEW_CODE_BLOCK}
+
     def test_every_first_step_plans_on_google_s_recorded_import(self):
         """The plans run on the Doc Google's import made of each case (the record's raw layer), as the live run
-        meets it; the fake's Doc is no Google Doc, so there md2gdoc's plan_b finds no place."""
+        meets it; the fake's Doc is no Google Doc, so there md2gdoc's plan_b finds no place. Those of
+        WRITTEN_OTHERWISE find none there either, and say why."""
         for item, ms in PLANNED.items():
             for m in ms:
                 if not m["case"] or not m["steps"] or m.get("kind") == "product":
@@ -323,7 +348,13 @@ class TestLiveRecorder(unittest.TestCase):
                     d = pilot.Doc(imp["documents.get"])
                     live.CURRENT["export"] = imp["export"]["text"]
                     try:
-                        self.assertTrue(m["steps"][0]["plan"](d, d))
+                        otherwise = self.WRITTEN_OTHERWISE.get(m["name"].split(",")[0])
+                        if otherwise:
+                            with self.assertRaises(live.NoPlace) as said:
+                                m["steps"][0]["plan"](d, d)
+                            self.assertIn(otherwise, str(said.exception))
+                        else:
+                            self.assertTrue(m["steps"][0]["plan"](d, d))
                     finally:
                         live.CURRENT["export"] = None
 
@@ -406,6 +437,79 @@ class TestTheBlockGuard(unittest.TestCase):
                                        (False, False))
         self.assertTrue(plan.blocks)
         self.assertIs(md2gdoc.BLOCK_GUARD, True)
+
+
+class TestStage4ShapesSaid(unittest.TestCase):
+    def test_each_shape_says_whether_shapes_holds_it(self):
+        """The judge of plan step 6, finding 4: the README's stage 4 section, grouped by the model as fixed, says of
+        each of its 98 shapes whether `SHAPES` holds it: the 29 of plan step 5's first group (27 as sent, 2 naming
+        fewer classes), and not the other 69, held out by `STAGE_4_UNSETTLED`."""
+        import collections
+        said = collections.Counter(live._admitted(sh) for group in live.shape_groups(
+            {n: m for item, rec in STORED.items() if live.ITEMS[item]["stage"] >= 4
+             for n, m in rec["measurements"].items()}).values() for sh in group)
+        self.assertEqual(sorted(said.values()), [2, 27, 69])
+        self.assertEqual(said["in `SHAPES`"], 27)
+        self.assertEqual(sum(v for k, v in said.items() if "STAGE_4_UNSETTLED" in k), 69)
+
+
+class TestNoWordOfARunToCome(unittest.TestCase):
+    def test_plan_step_5_s_run_is_said_as_done(self):
+        """The judge of PT-066 plan step 6, finding 6: no comment or docstring of md2gdoc or its tests waits for plan
+        step 5's live run, which is done (its answers in tests/roundtrip/live)."""
+        stale = re.compile(r"until (plan step 5's live run|the live run (proves|checks|of PT-066's plan step 5))")
+        for path in [live.ROOT / "md2gdoc.py", *sorted((live.ROOT / "tests").rglob("*.py"))]:
+            with self.subTest(path=path.name):
+                self.assertEqual(stale.findall(path.read_text(encoding="utf-8")), [])
+
+
+class TestTheRewriteAsGoogleImportsIt(unittest.TestCase):
+    """PT-066 plan step 6: B8 imported each of B1's edited files by Google; md2gdoc's batch for the same edit, planned
+    on B1's gdoc as read (run A) with the block rewrite forced where the edit goes in place and the guard off, applied
+    by the model of a gdoc, which gives B1's batches as Google did (tests/test_docmodel.py, `StageFour`), gives
+    Google's import's gdoc and export. Fixed by plan step 6, each from its recorded case: EM-521 F01's `~~~tildes~~~`,
+    which the rewrite struck through, kept as text (the reader, `_mdi_strikethrough`); LK-001 F03's space inside
+    `[alpha link](...)`, which the rewrite left unlinked, linked (`_import_spaces`); CB-024 F22's code block deleted
+    first in the gdoc, which left an extra empty paragraph (`_rewrite_block`). AL-001 F31's export is the model's
+    exporter's gap beside a quote (`KnownGapQuoteBesideList`): the gdoc the same. CB-001 F15 and F21 are refused."""
+
+    REFUSED = {"CB-001 F15": md2gdoc.NEW_CODE_BLOCK,  # the md's code block holds `Para after the block.`, with no
+               "CB-001 F21": md2gdoc.NEW_CODE_BLOCK}  # language: a block of its own (gate round 1, finding 9)
+
+    def test_each_rewrite_against_google_s_import(self):
+        import test_docmodel as D
+        b1 = {n.split(",")[0][3:]: m for n, m in ITEMS["B1"]["measurements"].items()}
+        seen = set()
+        for name, m8 in ITEMS["B8"]["measurements"].items():
+            key = name.split(",")[0][3:]
+            m = b1[key]
+            run = m["runs"][0]
+            get, export = D.get_of(run["before"]["documents.get"]), D.text_of(run["before"]["export"])
+            before, after = D.text_of(m["input"]), D.text_of(m["file_after"])
+            imp = m8["runs"][0]["before"]
+            for force in (False, True):
+                with self.subTest(key, force=force), live.unguarded():
+                    try:
+                        plan = md2gdoc.plan_b(get, export, before, after, {})
+                        md2gdoc.unproven(get, plan.requests())
+                        if force:
+                            raise md2gdoc.Whole("model", "the block rewrite forced")
+                    except md2gdoc.Whole as w:
+                        if key in self.REFUSED:
+                            with self.assertRaises(md2gdoc.Refusal) as said:
+                                md2gdoc.plan_blocks(get, export, before, after, {}, w, (False, False))
+                            self.assertEqual(said.exception.reason, self.REFUSED[key])
+                            seen.add(key)
+                            continue
+                        plan = md2gdoc.plan_blocks(get, export, before, after, {}, w, (False, False))
+                    doc = D.Doc.of(get, export)
+                    doc.apply(plan.requests())
+                    self.assertEqual(D.shape(doc.get()), D.shape(D.get_of(imp["documents.get"])))
+                    if key != "AL-001 F31":
+                        self.assertEqual(doc.export(), D.text_of(imp["export"]))
+                    seen.add(key)
+        self.assertEqual(len(seen), 14)
+        self.assertIn("EM-521 F01", seen)
 
 
 class TestTheConfigDirectory(unittest.TestCase):

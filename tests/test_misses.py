@@ -278,5 +278,22 @@ class ThePage(unittest.TestCase):
         self.assertEqual(M.page(more, again), again)  # a page written again is the same page
 
 
+class TheWordsAreTrue(unittest.TestCase):
+    def test_the_page_says_what_is_now_true(self):
+        """The judge of PT-066 plan step 6, finding 5: the page, as the generator wrote it, names no live run as still
+        to come, and a row that says what happens "most often" names its largest detail row."""
+        text = (Path(__file__).resolve().parent / "test-misses.md").read_text(encoding="utf-8")
+        self.assertNotIn("until the live run", text)
+        self.assertIn("no recorded or live case proves yet", text)
+        for line in text.split("\n"):
+            m = re.match(r"^\| (M\d+\w?|G\d+) \| [^|]*most often ([^,;|]+?) ?[,;|]", line)
+            if not m:
+                continue
+            details = [re.split(r" \| ", d) for d in text.split("\n")
+                       if d.startswith(f"| {m.group(1)} | ") and re.match(r"^\| \S+ \| [mg]-[0-9a-f]{6} \|", d)]
+            largest = max(details, key=lambda d: int(d[4]))
+            self.assertTrue(largest[2].startswith(m.group(2).split(" to ")[0]), (m.group(1), largest[2]))
+
+
 if __name__ == "__main__":
     unittest.main()

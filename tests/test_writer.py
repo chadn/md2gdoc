@@ -136,6 +136,9 @@ class ModelDrive:
 
     def batch_update(self, doc_id, requests, revision_id=None):
         self.calls.append("batch_update")
+        # no batch of md2gdoc's puts in the code mark, which Google drops from an insert (PT-066 plan step 6): held
+        # here on every run the tests make on the model, the record's every edit among them
+        assert not md2gdoc._code_mark_sent(requests), "a batch put in U+E907"
         if revision_id and revision_id != f"rev-{self.doc.revision}":
             raise HttpError(400, "The required revision ID 'X' does not match the latest revision.")
         try:
@@ -715,6 +718,20 @@ def edited_by(r: random.Random, text: str, rows: tuple) -> str | None:
     return None if edited == text else edited
 
 
+# Recorded cases where a Doc edit made after the write is a conflict by design, not carried: the md holds what the
+# gdoc does not in the unit the edit lands in, which R5's carry keeps by a conflict (`_carry_read`, "what only the md
+# holds keeps the conflict"). Found by the fuzz of the kind row at PT-066 plan step 6, whose admitting EM-521 and
+# ST-004 to `recorded_cases` moved its draws; the same trial (its seed, given this list of cases) faults the same at
+# 32fc1ed, run in a worktree of it. Only that conflict is accepted: one, its markers around the row named
+KNOWN_CONFLICTS = {"TB-007": "| one | two | extra |"}  # the md's row with a third cell the gdoc's two columns lack
+
+
+def _known_conflict(md: str, line: str) -> bool:
+    """Whether the md holds one conflict, its markers around `line` on the md's side (`KNOWN_CONFLICTS`)."""
+    m = re.fullmatch(r"(?s)(.*?)<<<<<<< [^\n]*\n(.*?)\n=======\n(.*?)\n>>>>>>> [^\n]*\n(.*)", md)
+    return m is not None and line in m.group(2).split("\n") and "<<<<<<<" not in m.group(1) + m.group(4)
+
+
 def trial(module, r: random.Random, rows: tuple, folder: Folder, source: str = "generated") -> tuple[str, str, list]:
     """One file, one edit or more, synced on the model; what went wrong, if anything, is in the list. The file and
     its Doc are a recorded case's, its file and the `documents.get` and export Google's import gave (`recorded`), the
@@ -763,6 +780,9 @@ def trial(module, r: random.Random, rows: tuple, folder: Folder, source: str = "
             doc_before = drive.doc.export()
             drive.doc.apply(reqs)
             code3, _, err3 = folder.run(drive, "sync")
+            if code3 == 2 and source == "recorded" and cid in KNOWN_CONFLICTS and _known_conflict(
+                    folder.md.read_text(encoding="utf-8"), KNOWN_CONFLICTS[cid]):
+                return names, how, faults  # the carry's conflict, as designed there (`KNOWN_CONFLICTS`)
             if code3 != 0 or "Edited" not in folder.md.read_text(encoding="utf-8"):
                 faults.append(f"a Doc edit made next was not carried: exit {code3} {err3[:80]}")
             elif left(doc_before, edited, folder.md.read_text(encoding="utf-8"), drive.doc.export()):
@@ -829,7 +849,7 @@ class Fuzz(unittest.TestCase):
     # model's text style rules, M3), moved 4 generated and 49 recorded syncs to requests (ALL: 78 and 550, 2 of
     # them to the literal form): before it 46 and 92 (ALL: 321 and 896)
     WAYS = {"generated literal": 1, "generated nothing written": 1, "generated refused": 60, "generated requests": 57,
-            "recorded literal": 3, "recorded refused": 161, "recorded requests": 142}
+            "recorded literal": 3, "recorded refused": 159, "recorded requests": 143}
     # The eleventh repair moved trials 4312, 5338 and 6490 from a false exit 3 to requests; one recorded trial had
     # moved from requests to the whole replace in a pass after these totals were last run, the exit 3 hiding it.
     # The final breaker review's repair moved 1 recorded sync (ALL: 19) from requests to the whole replace: the
@@ -839,9 +859,12 @@ class Fuzz(unittest.TestCase):
     # closing mark's paragraph, now a unit of the Doc's own (`PairedUnits`). PT-066 step 4's plan step 4 (PD-006)
     # made every whole replace a refusal, and its split of an insert's classes from its place moved 6 generated and 2
     # recorded syncs from the whole replace to requests: before it 51 and 140 by requests, 66 and 163 whole replace
-    # (ALL: 92 generated and 48 recorded; before it 411 and 1,439, 879 and 1,522)
+    # (ALL: 92 generated and 48 recorded; before it 411 and 1,439, 879 and 1,522). PT-066 plan step 6 (stage 4's
+    # shapes, EM-521 and ST-004 read as Google's import and so two more of `recorded_cases`, which moves the draws of
+    # the recorded trials) moved recorded ones: 161 refused and 142 by requests before it (ALL: 31 literal, 1,474
+    # refused, 1,487 by requests)
     WAYS_ALL = {"generated literal": 3, "generated nothing written": 25, "generated refused": 787,
-                "generated requests": 503, "recorded literal": 31, "recorded refused": 1474, "recorded requests": 1487}
+                "generated requests": 503, "recorded literal": 30, "recorded refused": 1463, "recorded requests": 1495}
 
     def test_the_fuzz(self):
         table, faults = fuzz(md2gdoc, self.N, 66)
@@ -856,6 +879,15 @@ class Fuzz(unittest.TestCase):
     # 700 trials reached none of the three false exit 3 the every-case run found (the eleventh repair), so the row
     # runs on its own as well, one trial of three on a generated file, seeded apart from the run above
     KIND_N = 800
+
+    def test_only_the_named_conflict_is_known(self):
+        """`KNOWN_CONFLICTS` accepts one conflict whose md side holds the named row, and no other (gate round 1)."""
+        row = KNOWN_CONFLICTS["TB-007"]
+        md = f"P.\n\n<<<<<<< api-edited\n| Name | Value |\n{row}\n=======\n| Name | Edited |\n>>>>>>> hand-edited\n"
+        self.assertTrue(_known_conflict(md, row))
+        self.assertFalse(_known_conflict(md.replace(row, "| one | two |"), row))  # another conflict
+        self.assertFalse(_known_conflict(md + md, row))  # two
+        self.assertFalse(_known_conflict("P.\n" + row + "\n", row))  # none
 
     def test_a_unit_s_kind_changed(self):
         table, faults = fuzz(md2gdoc, self.KIND_N, 11, pairs=False, rows=("a unit's kind changed",))
@@ -2134,8 +2166,8 @@ class LiveRules(unittest.TestCase):
         (`https\\:`), so md2gdoc read no footer after it and its removal planned nothing, both runs. Stage 3a's one
         list of every new item mends the first; the second would need a link put on words no run measured. So the
         footer created and the footer removed were the announced whole replace (`_planned`), and are since PD-006
-        the footer's block, refused until the live run proves its rewrite: the gdoc's footer left as it is, said
-        so, and the rest of the change written (gate round 1)."""
+        the footer's block, refused while its rewrite needs a request no run proves: the gdoc's footer left as it is,
+        said so, and the rest of the change written (gate round 1)."""
         m = D.live_items()["W2"]["measurements"]["W2 the footer created on a Doc with none, then removed, PA-001"]
         for run in m["runs"]:
             export = D.text_of(run["steps"][0]["after"]["export"])
@@ -2570,17 +2602,23 @@ def rule_footer_link(m) -> list[str]:
 
 # ---- PD-006's block layer (PT-066 step 4, plan step 4): a change no request writes in place is written by rewriting
 # the smallest block that holds it, in one batch, else refused, exit 3, nothing written; the whole replace is reached by
-# --replace alone. Its recipes' shapes are not proven until plan step 5's live run, so a sync of each case below is a
-# refusal; with every shape taken as proven (`_shapes_taken`), the same sync shows the recipe on the model of a Doc
+# --replace alone. Of its recipes' shapes, SHAPES holds only those plan step 5's live run matched in every measurement
+# (`STAGE_4_PROVEN`), so a sync of each case below but `BLOCK_PROVEN`'s is a refusal; with every shape taken as proven
+# (`_shapes_taken`), the same sync shows the recipe on the model of a Doc
 
 BLOCK_CASES = (  # (what, the file and the Doc before, the file after): each written in place by no request
     ("a list's bullet changed (M4a)", "Alpha para.\n\n- **one** item\n- two item\n\nOmega para.\n",
      "Alpha para.\n\n* **one** item\n* two item\n\nOmega para.\n"),
     ("the gdoc's last paragraph deleted (M3)", "Alpha para.\n\nBeta para.\n", "Alpha para.\n"),
     ("a heading made a paragraph (W2)", "# Alpha head\n\nBeta para.\n", "Alpha head\n\nBeta para.\n"),
-    ("a new code block (M6)", "Alpha para.\n\nOmega para.\n", "Alpha para.\n\n```\nx = 1\n```\n\nOmega para.\n"),
     ("everything deleted", "Alpha para.\n\n- one item\n", ""),
 )
+# Of BLOCK_CASES, those whose rewrite's shapes are all proven since PT-066 plan step 6 (stage 4's B1 CB-001 F41):
+# written by the block rewrite as they stand
+BLOCK_PROVEN = {"everything deleted"}
+# A new code block, which no request makes since Google drops the code mark from an insert (PT-066 plan step 6,
+# `NEW_CODE_BLOCK`): refused, every shape taken as proven or not
+NEW_CODE = ("a new code block (M6)", "Alpha para.\n\nOmega para.\n", "Alpha para.\n\n```\nx = 1\n```\n\nOmega para.\n")
 
 
 def _shapes_taken(m):
@@ -2616,16 +2654,23 @@ def rule_block_rewrite(m) -> list[str]:
 def rule_block_refused(m) -> list[str]:
     """Each of BLOCK_CASES as it stands, its rewrite's shapes not proven: PD-006's refusal, exit 3, the block and the
     reason named in plain words, no request's shape and no decision's id (gate round 1, finding 7), nothing sent to
-    the Doc, the file and the state as they were."""
+    the Doc, the file and the state as they were; those of BLOCK_PROVEN written by the block rewrite. A new code block
+    (NEW_CODE) refused the same way, its reason `NEW_CODE_BLOCK`, every shape taken as proven or not."""
     bad = []
-    for what, before, after in BLOCK_CASES:
+    for (what, before, after), taken in [(c, False) for c in BLOCK_CASES] + [(NEW_CODE, False), (NEW_CODE, True)]:
         f = Folder(m)
         try:
             drive = ModelDrive(D.Doc.parse(before, exact=False))
             f.put(after, before, drive.doc.export())
             files = f.files()
-            code, out, err = f.run(drive, "sync")
-            if code != 3 or m.BLOCK_REFUSED not in err or "has not yet seen Google apply in that place" not in err or \
+            with _shapes_taken(m) if taken else contextlib.nullcontext():
+                code, out, err = f.run(drive, "sync")
+            if what in BLOCK_PROVEN:
+                if code != 0 or "a block rewrite of" not in out or holds(drive.doc.export()) != holds(after):
+                    bad.append(f"{what}: exit {code}, {drive.calls}: {(out + err)[:160]}")
+                continue
+            reason = m.NEW_CODE_BLOCK if what == NEW_CODE[0] else "has not yet seen Google apply in that place"
+            if code != 3 or m.BLOCK_REFUSED not in err or reason not in err or \
                     "PD-00" in err or " paragraph, " in err or \
                     [c for c in drive.calls if c in WRITES] or f.files() != files:
                 bad.append(f"{what}: exit {code}, {drive.calls}: {(out + err)[:160]}")
@@ -2666,9 +2711,13 @@ def rule_refusal_writes_neither_side(m) -> list[str]:
         drive = ModelDrive(D.Doc.parse(before.replace("Omega para.", "Omega para changed."), exact=False))
         f.put(after, before, D.Doc.parse(before, exact=False).export())
         files = f.files()
-        code, out, err = f.run(drive, "sync")
-        if (code, f.files(), [c for c in drive.calls if c in WRITES]) != (3, files, []) or m.BLOCK_REFUSED not in err:
-            return [f"exit {code}, {drive.calls}: {err[:160]}"]
+        wrote = []  # the md never written, not only put back after (`_put_back`): the refusal found first
+        real = m.write_md
+        with mock.patch.object(m, "write_md", lambda *a, **k: (wrote.append(a[0]), real(*a, **k))[1]):
+            code, out, err = f.run(drive, "sync")
+        if (code, f.files(), [c for c in drive.calls if c in WRITES], wrote) != (3, files, [], []) or \
+                m.BLOCK_REFUSED not in err:
+            return [f"exit {code}, {drive.calls}, md written {len(wrote)}: {err[:160]}"]
     finally:
         f.close()
     return []
@@ -2870,8 +2919,9 @@ PLANTS = {
     # one style from the insert, so on the model they change nothing; whether Google needs them is the live run's
     "a block's requests not held to the shapes": ("        if proven(shape):\n            continue\n        owner",
                                                   "        if True:\n            continue\n        owner"),
-    "a block's last paragraph break deleted": ('        end = D[e1]["paras"][-1]["end"] - 1\n',
-                                               '        end = D[e1]["paras"][-1]["end"]\n'),
+    "a block's last paragraph break deleted": (
+        '        end = D[e1]["paras"][-1]["end"] - 1 if end_at is None else end_at\n',
+        '        end = D[e1]["paras"][-1]["end"] if end_at is None else end_at\n'),
     "a block's named styles not set": ("    for s, p in spans:  # 3: each paragraph's named style",
                                        "    for s, p in spans[:0]:  # 3: each paragraph's named style"),
     "a block's list not made": ("        if lst:\n            reqs.append({\"createParagraphBullets\"",
@@ -3623,11 +3673,19 @@ class Record(unittest.TestCase):
     case's file (rules 2 as the take-over leaves it), against 0.1.0's recorded outcome. Held by (0.1.0's way, the
     writer's way) and with MD2GDOC_ROUNDTRIP_ALL over every edit, else a fixed sample of 300.
 
-    Of the 1,958, since PT-066 step 4's plan step 4 (PD-006, `BlockLayer`): 1,153 by requests, 14 by the literal form,
-    538 refused, none by the whole replace: every whole replace is a refusal, but 3 that go by requests, inserts whose
-    classes of character are proven apart from their place (`proven`: HD-002 F03 and F11, HD-004 F03). Since PT-066 step
-    4's M5 (`PairedUnits`): 1,150 by requests and 14 by the literal form, 541 by the whole replace; it moved 19 from the
-    whole replace to requests, the Doc's paragraphs now read as its export's units: a heading in a code block's closing
+    Of the 1,958, since PT-066 plan step 6 (the live run's stage 4 in the proof; SHAPES and INSERT_PUNCTUATION grown by
+    its first group of shapes, `STAGE_4_PROVEN`; and its gate round 1, a space inside one span written with its link,
+    which moved LK-007 F03): 1,218 by requests, 61 by a block rewrite, 14 by the literal form, 412 refused; it moved
+    126 from refused, LK-007 F03 to requests, and 125 before its gate round 1: 61 to a block rewrite, everything
+    deleted (the emptied paragraph made a plain one, B1 CB-001 F41), and 64 to requests, a new paragraph of marks
+    (21), a paragraph made a list item (16), a code block's lines (21) and a line after a link, an emphasis or an
+    entity line (8), inserts and styles now in SHAPES or of characters now in INSERT_PUNCTUATION (`&`, `\\`, `~`).
+    Since PT-066 step 4's plan step 4 (PD-006, `BlockLayer`): 1,153 by requests, 14 by the literal form, 538
+    refused, none by the whole replace: every whole
+    replace is a refusal, but 3 that go by requests, inserts whose classes of character are proven apart from their
+    place (`proven`: HD-002 F03 and F11, HD-004 F03). Since PT-066 step 4's M5 (`PairedUnits`): 1,150 by requests
+    and 14 by the literal form, 541 by the whole replace; it moved 19 from the whole replace to requests, the Doc's
+    paragraphs now read as its export's units: a heading in a code block's closing
     mark's paragraph (CB-351, CB-358, HD-551 and TX-580 F01 and F03), a paragraph of a space alone (PA-569 F01, F03), a
     footnote's text (FN-001 F02, F04, F08, F09, F10, F12, F30, F38, F40). Since the final breaker review's repair
     (`FinalBreakerRepair`): 1,131 by requests and 14 by the literal form, 560 by the whole replace; it moved 35 from
@@ -3674,18 +3732,21 @@ class Record(unittest.TestCase):
         ('0.1.0 exit 0 requests', 'literal'): 5,
         ('0.1.0 exit 0 requests', 'not modelled: an image in the Doc'): 8,
         ('0.1.0 exit 0 requests', "not modelled: the model's export is not the recorded one"): 4,
+        ('0.1.0 exit 0 requests', 'block rewrite'): 20,
         ('0.1.0 exit 0 requests', 'nothing written'): 17,
-        ('0.1.0 exit 0 requests', 'refused'): 118,
+        ('0.1.0 exit 0 requests', 'refused'): 98,
         ('0.1.0 exit 0 requests', 'requests'): 389,
+        ('0.1.0 exit 0 whole replace', 'block rewrite'): 23,
         ('0.1.0 exit 0 whole replace', 'literal'): 9,
         ('0.1.0 exit 0 whole replace', 'not modelled: an image in the Doc'): 16,
         ('0.1.0 exit 0 whole replace', "not modelled: the model's export is not the recorded one"): 46,
         ('0.1.0 exit 0 whole replace', 'nothing written'): 107,
-        ('0.1.0 exit 0 whole replace', 'refused'): 368,
-        ('0.1.0 exit 0 whole replace', 'requests'): 741,
+        ('0.1.0 exit 0 whole replace', 'refused'): 280,
+        ('0.1.0 exit 0 whole replace', 'requests'): 806,
+        ('0.1.0 exit 2 nothing written', 'block rewrite'): 18,
         ('0.1.0 exit 2 nothing written', 'exit 2'): 17,
         ('0.1.0 exit 2 nothing written', 'nothing written'): 2,
-        ('0.1.0 exit 2 nothing written', 'refused'): 37,
+        ('0.1.0 exit 2 nothing written', 'refused'): 19,
         ('0.1.0 exit 2 nothing written', 'requests'): 18,
     }
     SAMPLE = {
@@ -3695,16 +3756,19 @@ class Record(unittest.TestCase):
         ('0.1.0 exit 0 nothing written', 'refused'): 2,
         ('0.1.0 exit 0 requests', 'literal'): 1,
         ('0.1.0 exit 0 requests', 'not modelled: an image in the Doc'): 3,
-        ('0.1.0 exit 0 requests', 'refused'): 14,
+        ('0.1.0 exit 0 requests', 'block rewrite'): 2,
+        ('0.1.0 exit 0 requests', 'refused'): 12,
         ('0.1.0 exit 0 requests', 'requests'): 66,
+        ('0.1.0 exit 0 whole replace', 'block rewrite'): 5,
         ('0.1.0 exit 0 whole replace', 'not modelled: an image in the Doc'): 1,
         ('0.1.0 exit 0 whole replace', "not modelled: the model's export is not the recorded one"): 7,
         ('0.1.0 exit 0 whole replace', 'nothing written'): 16,
-        ('0.1.0 exit 0 whole replace', 'refused'): 48,
-        ('0.1.0 exit 0 whole replace', 'requests'): 118,
+        ('0.1.0 exit 0 whole replace', 'refused'): 38,
+        ('0.1.0 exit 0 whole replace', 'requests'): 123,
+        ('0.1.0 exit 2 nothing written', 'block rewrite'): 2,
         ('0.1.0 exit 2 nothing written', 'exit 2'): 3,
         ('0.1.0 exit 2 nothing written', 'nothing written'): 1,
-        ('0.1.0 exit 2 nothing written', 'refused'): 5,
+        ('0.1.0 exit 2 nothing written', 'refused'): 3,
         ('0.1.0 exit 2 nothing written', 'requests'): 2,
     }
 
@@ -3824,8 +3888,10 @@ class AsUsersRunIt(unittest.TestCase):
     failed) and 73 exit 3 (the Doc emptied of words); before PT-066 plan step 4.2 2,580 and 79: it moved 19 from a
     conflict to nothing written, a stretch the carry stopped written from the Doc's reading (`CarriedByReading`, its
     `MOVED` but LI-002, LI-006, LI-007 and LI-514, which were carried before and are numbered now); of the 1,902
-    file edits with no Doc edit beside them, 1,128 go by requests, 14 by the literal form, 518 are PD-006's refusal,
-    none the whole replace, and 152 write nothing (before PT-066 step 4's plan step 4 1,125 by requests and 521 by
+    file edits with no Doc edit beside them, 1,193 go by requests, 61 by a block rewrite, 14 by the literal form, 392
+    are PD-006's refusal, none the whole replace, and 152 write nothing (before PT-066 plan step 6 1,128 by requests
+    and 518 refused: it moved 126, each the `Record` names, rows M1, M2 and M3 of tests/test-misses.md; before PT-066
+    step 4's plan step 4 1,125 by requests and 521 by
     the whole replace, each announced: the 3 `Record` names moved to requests, the rest refused; before
     PT-066 step 4's M5 1,106 and 540: the 19 `Record` names; before the final breaker review's repair 1,141 and 505:
     the 35 `Record` names). No crash,
@@ -3837,13 +3903,13 @@ class AsUsersRunIt(unittest.TestCase):
     FOOTER = "not run: a footer in the case's file, which init cuts off and the recorded import holds"
     IMAGE = "not modelled: an image in the Doc"
     ALL = {("doc", "nothing written"): 2599, ("doc", "exit 2"): 60, ("doc", "exit 3"): 73, ("doc", IMAGE): 57,
-           ("doc", N): 124, ("doc", FOOTER): 24, ("file", "requests"): 1128, ("file", "literal"): 14,
-           ("file", "refused"): 518, ("file", "nothing written"): 152, ("file", IMAGE): 25, ("file", N): 50,
-           ("file", FOOTER): 15}
+           ("doc", N): 124, ("doc", FOOTER): 24, ("file", "requests"): 1193, ("file", "block rewrite"): 61,
+           ("file", "literal"): 14, ("file", "refused"): 392, ("file", "nothing written"): 152, ("file", IMAGE): 25,
+           ("file", N): 50, ("file", FOOTER): 15}
     SAMPLE = {("doc", "nothing written"): 176, ("doc", "exit 2"): 2, ("doc", "exit 3"): 3, ("doc", IMAGE): 3,
-              ("doc", N): 10, ("doc", FOOTER): 1, ("file", "requests"): 64, ("file", "literal"): 1,
-              ("file", "refused"): 25, ("file", "nothing written"): 10, ("file", IMAGE): 3, ("file", N): 1,
-              ("file", FOOTER): 1}
+              ("doc", N): 10, ("doc", FOOTER): 1, ("file", "requests"): 68, ("file", "block rewrite"): 1,
+              ("file", "literal"): 1, ("file", "refused"): 20, ("file", "nothing written"): 10, ("file", IMAGE): 3,
+              ("file", N): 1, ("file", FOOTER): 1}
 
     @staticmethod
     @functools.lru_cache(maxsize=None)
@@ -3889,13 +3955,297 @@ class BlockLayer(unittest.TestCase):
             self.assertEqual(said["block"], "the list of 2 items from 'one item'")
 
     def test_only_replace_sends_the_whole_replace(self):
-        for what, before, after in BLOCK_CASES:
+        for what, before, after in BLOCK_CASES + (NEW_CODE,):
             for argv, sent in ((("sync",), False), (("sync", "--replace"), True), (("push",), False),
                                (("push", "--replace"), True)):
                 drive = ModelDrive(D.Doc.parse(before, exact=False))
                 self.f.put(after, before, drive.doc.export())
                 code, out, err = self.f.run(drive, *argv)
-                self.assertEqual((code, "update" in drive.calls), (0 if sent else 3, sent), (what, argv, err))
+                self.assertEqual((code, "update" in drive.calls), (0 if sent or what in BLOCK_PROVEN else 3, sent),
+                                 (what, argv, err))
+
+
+class CodeKept(unittest.TestCase):
+    """PT-066 plan step 6: Google drops the code mark U+E907 an insert carries (the live run's B1), so the block
+    rewrite never makes a code block: a block holding one of the file's keeps the gdoc's, its marks where they stand
+    and its lines written between them as R6 writes them (`_rewrite_around_code`); a new code block is refused
+    (`NEW_CODE_BLOCK`); and no batch puts the mark in (`_code_mark_sent`, held on every run by `ModelDrive`)."""
+
+    BEFORE = "Para before the block.\n\n```python\nalpha = 1\nbeta = 2\n```\n\nPara after the block.\n"
+
+    def plan(self, after: str):
+        doc = D.Doc.parse(self.BEFORE, exact=False)
+        with mock.patch.object(md2gdoc, "BLOCK_GUARD", False):  # the recipe itself, its shapes aside
+            return doc, md2gdoc.plan_blocks(doc.get(), doc.export(), self.BEFORE, after, {},
+                                            md2gdoc.Whole("model", "a test"), (False, False))
+
+    def test_a_code_block_s_lines_written_between_its_marks(self):
+        after = self.BEFORE.replace("Para before", "Para CHANGED").replace("alpha = 1\n", "alpha = 1\nADDED = 3\n")
+        doc, plan = self.plan(after)
+        self.assertEqual([b["name"] for b in plan.kept_code], ["the code block from 'alpha = 1'"])
+        self.assertFalse(md2gdoc._code_mark_sent(plan.requests()))
+        doc.apply(plan.requests())
+        self.assertEqual(doc.export(), after.rstrip("\n"))  # the language kept with the marks
+        read = md2gdoc.units(doc.export())[0]
+        self.assertEqual(list(zip([md2gdoc.reading(u) for u in read], md2gdoc.held(read))), plan.expected())
+
+    def test_a_kept_code_block_s_comments_stay(self):
+        """Gate round 1 of plan step 6, finding 1: the code block a rewrite keeps is written in place, as `_change`
+        writes one, so a comment on its lines is left where it is, never deleted and written again, and the output
+        names only the block rewritten; a refusal still names the code block (`kept_code`)."""
+        before = "# Alpha head\n\n```\nalpha = 1\nbeta = 2\n```\n\nOmega para.\n"
+        after = "Alpha head\n\n```\nalpha = 1\nCHANGED = 2\n```\n\nOmega para.\n"
+        f = Folder()
+        self.addCleanup(f.close)
+        with _shapes_taken(md2gdoc):
+            drive = ModelDrive(D.Doc.parse(before, exact=False))
+            drive.comment("alpha = 1", "why alpha?", author="Ann")
+            f.put(after, before, drive.doc.export())
+            code, out, err = f.run(drive, "sync")
+        self.assertEqual(code, 0, err)
+        self.assertIn("a block rewrite of the heading from 'Alpha head'", out)
+        self.assertNotIn("code block", out)
+        self.assertEqual(drive.comments, [{"id": "c1", "author": "Ann", "content": "why alpha?",
+                                           "anchored": "alpha = 1", "replies": []}])
+        self.assertFalse({"insert_comment", "delete_comment", "reply"} & set(drive.calls))
+        doc = D.Doc.parse(before, exact=False)
+        with mock.patch.object(md2gdoc, "BLOCK_GUARD", True), \
+                mock.patch.object(md2gdoc, "proven", lambda shape: shape[2] != "code"):
+            with self.assertRaises(md2gdoc.Refusal) as said:
+                md2gdoc.plan_blocks(doc.get(), doc.export(), before, after, {}, md2gdoc.Whole("model", "a test"),
+                                    (False, False))
+        self.assertEqual(said.exception.block, "the code block from 'alpha = 1'")
+
+    def test_a_new_code_block_is_refused(self):
+        for after in (self.BEFORE + "\n```\nnew = 1\n```\n",
+                      self.BEFORE.replace("Para after the block.", "Para after.\n\n```\nnew = 1\n```")):
+            with self.assertRaises(md2gdoc.Refusal) as said:
+                self.plan(after)
+            self.assertEqual(said.exception.reason, md2gdoc.NEW_CODE_BLOCK)
+
+    def test_a_language_changed_is_named_so_and_a_new_block_too(self):
+        """Gate round 1 of plan step 6, finding 9: the md's code blocks are paired with the gdoc's by their lines; one
+        whose lines are the same and whose language changed is refused as that, one whose lines and language both
+        differ is a new block (`NEW_CODE_BLOCK`), not a language changed (CB-001 F15)."""
+        for after, reason in ((self.BEFORE.replace("```python", "```js").replace("Para before", "Para CHANGED"),
+                               "a code block's language changed, which no request sets"),
+                              (self.BEFORE.replace("```python\nalpha = 1\nbeta = 2", "```js\nother = 9"),
+                               md2gdoc.NEW_CODE_BLOCK)):
+            with self.assertRaises(md2gdoc.Refusal) as said:
+                self.plan(after)
+            self.assertEqual(said.exception.reason, reason, after)
+
+    def test_no_batch_puts_the_mark_in(self):
+        doc = D.Doc.parse("Mid word.\n")
+        with self.assertRaises(md2gdoc.Whole):
+            md2gdoc.unproven(doc.get(), [{"insertText": {"location": {"index": 5}, "text": "a\ue907b"}}])
+        with self.assertRaises(md2gdoc.Refusal) as said:
+            md2gdoc._block_paras(md2gdoc.units("```\nx = 1\n```\n")[0], md2gdoc.held(md2gdoc.units(
+                "```\nx = 1\n```\n")[0]), lambda why: (_ for _ in ()).throw(md2gdoc.Refusal("b", why,
+                                                                                         md2gdoc.Whole("model"))))
+        self.assertEqual(said.exception.reason, md2gdoc.NEW_CODE_BLOCK)
+
+
+class DeletedWhole(unittest.TestCase):
+    """Gate round 1 of plan step 6, finding 4: a block deleted whole leaves the empty paragraphs Google's import of the
+    md holds between the units beside it (`Doc.parse`), its delete taking the gdoc's empty paragraphs before it and
+    after it (the live run's B8 CB-024 F22); where the import holds none, two code blocks or a heading beside, or the
+    gdoc's first unit deleted before a paragraph, it is refused, every shape taken as proven; a block last in the gdoc
+    leaves the gdoc's last paragraph empty (PD-006, M3)."""
+
+    SAME = (("a middle paragraph", "A para.\n\nB para.\n\nC para.\n", "A para.\n\nC para.\n"),
+            ("CB-024's code block first", "```\na = 1\n```\n```\nc = 1\n```\n", "```\nc = 1\n```\n"),
+            ("everything", "A para.\n\nB para.\n", ""))
+    REFUSED = (("a paragraph between two code blocks", "```\na = 1\n```\n\nB para.\n\n```\nc = 1\n```\n",
+                "```\na = 1\n```\n\n```\nc = 1\n```\n"),
+               ("a paragraph before a heading", "A para.\n\nB para.\n\n# Head\n", "A para.\n\n# Head\n"),
+               ("the first paragraph", "A para.\n\nB para.\n", "B para.\n"))
+
+    def plan(self, before, after):
+        doc = D.Doc.parse(before, exact=False)
+        with mock.patch.object(md2gdoc, "BLOCK_GUARD", False):
+            plan = md2gdoc.plan_blocks(doc.get(), doc.export(), before, after, {}, md2gdoc.Whole("model", "a test"),
+                                       (False, False))
+        doc.apply(plan.requests())
+        return [p.text for p in doc.paras()]
+
+    def test_the_import_s_empty_paragraphs(self):
+        for what, before, after in self.SAME:
+            self.assertEqual(self.plan(before, after), [p.text for p in D.Doc.parse(after, exact=False).paras()]
+                             if after else ["\n"], what)
+        for what, before, after in self.REFUSED:
+            with self.assertRaises(md2gdoc.Refusal, msg=what) as said:
+                self.plan(before, after)
+            self.assertIn("would leave an empty paragraph Google's import of the md does not hold",
+                          said.exception.reason)
+        self.assertEqual(self.plan("A para.\n\nB para.\n", "A para.\n"), ["A para.\n", "\n"])  # M3
+
+
+class SpacesInSpans(unittest.TestCase):
+    """Gate round 1 of plan step 6, findings 2 and 3: a space inside one span of the file's, a style's or a link's,
+    takes it, as Google's import gives it (EM-001, ST-001, TX-523 raw; the live run's B8 LK-001 F03), and a space
+    between two spans is plain, as no record shows otherwise (CB-395 and CS-008 raw show it plain between two code
+    spans); the writer in place and the block rewrite alike, each held to `Doc.parse`, the model of Google's import,
+    which `Proof.test_parse_is_google_s_import` holds to the record."""
+
+    CASES = ("[alpha link](https://x.com) end", "[a](https://x.com) [b](https://x.com) end", "**a** **b** end",
+             "**a b** end", "*one* *two* end", "~~one two~~ end")
+
+    def test_both_writers_as_google_s_import(self):
+        before = "Alpha.\n"
+        for words in self.CASES:
+            after = f"Alpha.\n\n{words}\n"
+            google = [p.atoms for p in D.Doc.parse(after, exact=False).paras()]
+            for how in ("in place", "rewrite"):
+                with self.subTest(words, how=how):
+                    doc = D.Doc.parse(before)
+                    if how == "in place":
+                        plan = md2gdoc.plan_b(doc.get(), doc.export(), before, after, {})
+                    else:
+                        with mock.patch.object(md2gdoc, "BLOCK_GUARD", False):
+                            plan = md2gdoc.plan_blocks(doc.get(), doc.export(), before, after, {},
+                                                       md2gdoc.Whole("model", "a test"), (False, False))
+                    doc.apply(plan.requests())
+                    self.assertEqual([p.atoms for p in doc.paras()], google)
+        self.assertEqual(D.Doc.parse("Alpha.\n\n[alpha link](https://x.com) end\n").export(),
+                         "Alpha.\n\n[alpha link](https://x.com) end")
+        self.assertEqual(D.Doc.parse("Alpha.\n\n[a](https://x.com) [b](https://x.com) end\n", exact=False).export(),
+                         "Alpha.\n\n[a](https://x.com) [b](https://x.com) end")
+        spaces = [t for t in md2gdoc._import_spaces(md2gdoc.units("[a](https://x.com) [b](https://x.com)\n")[0][0])
+                  if t[0] == " "]
+        self.assertEqual(spaces, [(" ", frozenset(), None)])
+
+
+class RefusedByGoogle(unittest.TestCase):
+    """A batch Google refuses for what it holds (the live run's B1 CB-001 F15, before plan step 6: exit 3, and the
+    second sync sent the same batch and was refused again): exit 3 and nothing written on either side, the file put
+    back where the sync had carried the gdoc's change into it before the batch; the next sync, nothing having
+    changed, plans the same batch and is refused the same way, one batch a run, never a loop. PT-066 plan step 6's
+    decision: a refusal stays a refusal while nothing changed; marking it in the state so the next run sends nothing
+    would write the state on a refusal, which PD-006's refusal never does, and the batch Google refuses whole costs
+    one call and writes nothing."""
+
+    def test_after_a_stale_revision_the_file_as_the_run_found_it(self):
+        """Gate round 1 of plan step 6, finding 8: the first batch refused as stale (R1: the run begins again, reading
+        the file its first attempt wrote, the gdoc's change carried into it), the second refused for what it holds:
+        the file is put back byte for byte as the run found it, not as the first attempt left it."""
+        text = "Alpha one.\r\n\r\nBeta two.\r\n\r\nGamma three.\r\n"
+        doc = D.Doc.parse(text.replace("\r\n", "\n"))
+        snapshot = doc.export()
+        doc.apply([{"deleteContentRange": {"range": {"startIndex": 1, "endIndex": 6}}},
+                   {"insertText": {"location": {"index": 1}, "text": "Delta"}}])
+        drive = ModelDrive(doc)
+        said = iter(("The required revision ID 'X' does not match the latest revision.",
+                     "Invalid requests[0].insertText: refused for the test"))
+
+        def refused(doc_id, requests, revision_id=None):
+            drive.calls.append("batch_update")
+            raise HttpError(400, next(said))
+        drive.batch_update = refused
+        f = Folder()
+        self.addCleanup(f.close)
+        f.put(text.replace("Gamma", "Omega"), text, snapshot)
+        files = f.files()
+        code, out, err = f.run(drive, "sync", "--json")
+        self.assertEqual((code, json.loads(out)["reason"], json.loads(out)["written"]), (3, "refused_requests", False))
+        self.assertEqual((f.files(), drive.calls.count("batch_update")), (files, 2))
+
+    def scene(self, said, between=None):
+        """A sync whose gdoc and md both changed, the gdoc's change carried into the md before the batch; each batch
+        refused with the next of `said`, `between(folder)` run as it is refused, a person's save."""
+        text = "Alpha one.\n\nBeta two.\n\nGamma three.\n"
+        doc = D.Doc.parse(text)
+        snapshot = doc.export()
+        doc.apply([{"deleteContentRange": {"range": {"startIndex": 1, "endIndex": 6}}},
+                   {"insertText": {"location": {"index": 1}, "text": "Delta"}}])
+        drive = ModelDrive(doc)
+        f = Folder()
+        self.addCleanup(f.close)
+        said = iter(said)
+
+        def refused(doc_id, requests, revision_id=None):
+            drive.calls.append("batch_update")
+            if between:
+                between(f)
+            raise HttpError(400, next(said))
+        drive.batch_update = refused
+        f.put(text.replace("Gamma", "Omega"), text, snapshot)
+        return f, drive
+
+    STALE = "The required revision ID 'X' does not match the latest revision."
+
+    def test_a_person_s_save_is_never_put_back(self):
+        """The judge of plan step 6, finding 2: a file a person saved after md2gdoc wrote it, before Google's 400
+        (case one), or between two attempts of the retry rule (case two, the second attempt reading and writing it
+        again), is left as it stands, and the message says it was written and changed since."""
+        def save(f):
+            f.md.write_bytes(f.md.read_bytes().replace(b"Beta", b"A person's word"))
+        for said, between in ((["refused for the test"], save),
+                              ([self.STALE, "refused for the test"], lambda f, n=iter((1, 0)): next(n) and save(f))):
+            f, drive = self.scene(said, between)
+            state = f.files()[1]
+            code, out, err = f.run(drive, "sync", "--json")
+            got = json.loads(out)
+            self.assertEqual((code, got["reason"], got["written"]), (3, "refused_requests", True))
+            self.assertIn("A person's word", f.md.read_text(encoding="utf-8"))
+            self.assertIn("changed since, so left as it stands", got["message"])
+            self.assertEqual(f.files()[1], state)
+
+    def test_a_refusal_after_a_stale_retry_puts_the_file_back(self):
+        """The judge of plan step 6, finding 3: the first attempt wrote the md and its batch was stale; the second is
+        PD-006's refusal before any write: the md put back as the run found it, "Nothing was written" true; and where
+        a person saved it between the two, left as it stands and said so."""
+        for between in (None, lambda f: f.md.write_bytes(f.md.read_bytes().replace(b"Beta", b"A person's word"))):
+            f, drive = self.scene([self.STALE], between)
+            files = f.files()
+            real, calls = md2gdoc._planned, []
+
+            def planned(*a, **k):  # the second attempt's plan refused, as PD-006 refuses one
+                calls.append(1)
+                if len(calls) <= 2:  # the first attempt's, its preview's and its push's
+                    return real(*a, **k)
+                raise md2gdoc.Refusal("the paragraph", "a test", md2gdoc.Whole("model", "a test"))
+            with mock.patch.object(md2gdoc, "_planned", planned):
+                code, out, err = f.run(drive, "sync", "--json")
+            got = json.loads(out)
+            self.assertEqual((code, got["reason"], drive.calls.count("batch_update")), (3, "refused_block", 1))
+            if between is None:
+                self.assertEqual((f.files(), got["written"]), (files, False))
+                self.assertIn("Nothing was written and", got["message"])
+            else:
+                self.assertIn("A person's word", f.md.read_text(encoding="utf-8"))
+                self.assertEqual((got["written"], f.files()[1]), (True, files[1]))
+                self.assertIn("changed since, so left as it stands", got["message"])
+
+    def test_neither_side_written_and_the_next_sync_the_same(self):
+        text = "Alpha one.\n\nBeta two.\n\nGamma three.\n"
+        doc = D.Doc.parse(text)
+        snapshot = doc.export()
+        doc.apply([{"deleteContentRange": {"range": {"startIndex": 1, "endIndex": 6}}},
+                   {"insertText": {"location": {"index": 1}, "text": "Delta"}}])  # the gdoc's edit
+        drive = ModelDrive(doc)
+        refuse = types.SimpleNamespace(n=0)
+
+        def refused(doc_id, requests, revision_id=None):
+            drive.calls.append("batch_update")
+            refuse.n += 1
+            raise HttpError(400, "Invalid requests[0].insertText: refused for the test")
+        drive.batch_update = refused
+        f = Folder()
+        self.addCleanup(f.close)
+        edited = text.replace("Gamma", "Omega")  # the md's edit
+        f.put(edited, text, snapshot)
+        files, revision = f.files(), doc.revision
+        for n in (1, 2):
+            code, out, err = f.run(drive, "sync", "--json")
+            said = json.loads(out)
+            self.assertEqual((code, said["reason"], said["written"]), (3, "refused_requests", False))
+            self.assertEqual((f.files(), doc.revision, refuse.n), (files, revision, n))
+        drive.batch_update = types.MethodType(ModelDrive.batch_update, drive)  # Google takes it: both edits written
+        code, out, err = f.run(drive, "sync")
+        self.assertEqual(code, 0, err)
+        self.assertEqual(f.md.read_text(encoding="utf-8"), "Delta one.\n\nBeta two.\n\nOmega three.\n")
+        self.assertEqual(drive.doc.export(), "Delta one.\n\nBeta two.\n\nOmega three.")
 
 
 class CarriedByReading(unittest.TestCase):

@@ -393,8 +393,11 @@ how far the current state has got; where the two differ, the end state wins and 
   sends only request shapes the round-trip record or the live run proves; a change it cannot write in place, its
   reasons in `WHOLE`, goes to the block layer of [PD-006](../chadkit/decisions/PD-006-smallest-block-replace.md)
   (`plan_blocks()`, `_rewrite_block()`), which rewrites the smallest block that holds it, else refuses, exit 3,
-  nothing written on either side (`_refused_block()`); every block rewrite is refused until the live run of PT-066's
-  plan step 5 proves its request shapes. The whole replace (`_replace_b()`) is a run given `--replace` alone.
+  nothing written on either side (`_refused_block()`); a rewrite is sent where `proven()` holds every request shape it
+  needs, 29 shapes from stage 4 of the live run among them ([PT-066](../chadkit/work/PT-066.md), plan step 6), and
+  keeps the Doc's code blocks, their lines written between their two marks (`_rewrite_around_code()`), since Google
+  drops the code mark from an insert; a new code block, a changed code language, a table, a rule or a quote is
+  refused. The whole replace (`_replace_b()`) is a run given `--replace` alone.
   `init` makes a state of rules 2 (`_init_b()`, `_attach_b()`).
   A state of rules 1 syncs by the paths above until a `sync` or `push` of them, `auto FILE --run` included, ends at
   exit 0 with both sides in sync; that run then takes it over (`_taking_over()`, `_take_over()`): one announced whole

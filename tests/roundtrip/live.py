@@ -3349,6 +3349,18 @@ def by_hand(name: str) -> bool:
     return name.split()[0] in ("B2", "B3", "B4", "B5") or name.startswith("B1 PA-001")
 
 
+def _admitted(sh: tuple) -> str:
+    """Whether md2gdoc's SHAPES holds a stage 4 shape, and why not where it does not (PT-066 plan step 6)."""
+    import test_docmodel as DM  # the proof's own lists
+    if sh in md2gdoc.SHAPES:
+        return "in `SHAPES`"
+    if sh in DM.STAGE_4_PROVEN:
+        return "in `SHAPES` naming fewer classes, its characters now in `INSERT_PUNCTUATION`"
+    if sh in DM.STAGE_4_UNSETTLED:
+        return "not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`)"
+    return "not in `SHAPES`"
+
+
 def shapes_section(recs: dict) -> list[str]:
     """Stage 4's request shapes over every item of it, in the three groups of `shape_groups`."""
     ms = {name: m for item, rec in recs.items() if rec and ITEMS[item]["stage"] >= 4
@@ -3362,7 +3374,14 @@ def shapes_section(recs: dict) -> list[str]:
                       "sent the shape, the two runs agree byte for byte and the model of a gdoc gives run A's gdoc "
                       "and export after the step. A measurement marked *broken* had a batch Google refused or one "
                       "md2gdoc's closing check failed. A shape sent only by hand or in a forced rewrite (B2 to B5, "
-                      "B1's hard break) is said so.")]
+                      "B1's hard break) is said so."), "",
+           pilot.fill("Each is grouped by the model of a gdoc as it is now, which PT-066's plan step 6 fixed to "
+                      "Google's answers in these same measurements (a heading's bold, leading tabs, U+E907 dropped). "
+                      "Plan step 6 admitted to `SHAPES` only the 29 shapes plan step 5's report (32fc1ed) found "
+                      "matched in every measurement, before the model was fitted to them "
+                      "([tests/test_docmodel.py](../../test_docmodel.py) `STAGE_4_PROVEN`); the other 69 stay out "
+                      "(`STAGE_4_UNSETTLED`) until a live run matches each in every measurement, whatever group "
+                      "they stand in below. Each shape says which.")]
     for group, shapes in groups.items():
         out += ["", pilot.fill(f"**{group[0].upper() + group[1:]}**: {len(shapes)} shapes."), ""]
         for sh, where in sorted(shapes.items(), key=lambda kv: (-len(kv[1]), kv[0])):
@@ -3377,6 +3396,7 @@ def shapes_section(recs: dict) -> list[str]:
             if all(by_hand(n) for n in where):
                 said += "; sent only in batches md2gdoc does not plan for the edit (by hand or forced): " + "; ".join(
                     where)
+            said += "; " + _admitted(sh)
             out.append(pilot.fill(said + ".", "- ", "  "))
     return out
 
