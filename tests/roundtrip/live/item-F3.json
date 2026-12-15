@@ -1,0 +1,282 @@
+{
+ "format":1,
+ "item":"F3",
+ "stage":6,
+ "title":"the green of a code span at a paragraph's end",
+ "asked":"The one request shape nine refused md edits wait for, `foregroundColor` on over a code span last in its paragraph, sent by md2gdoc's own `sync` with the guard of the block rewrite off for the run alone.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "F3 gdoc 1, CS-003 and 3 more":{
+   "case":null,
+   "input":"$e7bf17",
+   "input_from":"cases.py, CS-003, CS-004, CS-503, CB-031, joined by a blank line each",
+   "planned":[
+    {"step":"$59d554","what":"$391644","kind":"sync"},
+    {"step":"$84cd8f","what":"$de2609","kind":"sync"}
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-15T13:41:24Z","route":"files.create","before":"$6be14c","_id_shape":{"underscore_beside_dash":false,"underscores":0,"dashes":1},"file_before":"$e7bf17","state_before":"$d59e70","steps":"$16e315"},
+    {"run":"B","_at":"2026-12-15T13:41:44Z","route":"files.create","before":"$6be14c","_id_shape":{"underscore_beside_dash":false,"underscores":1,"dashes":1},"file_before":"$e7bf17","state_before":"$d59e70","steps":"$16e315"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":null,
+   "offline":null,
+   "shapes_not_proven_when_sent":[["$59d554",[["updateTextStyle","foregroundColor on","para","part","plain","edge","plain"]]]]
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "0211a0":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "080409":{
+   "startIndex":0,
+   "endIndex":2,
+   "paragraph":{
+    "elements":["$e65b6b",{"startIndex":1,"endIndex":2,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":"$a3615c"
+   }
+  },
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "0a76b2":{"startIndex":0,"endIndex":12,"textRun":{"content":"A line with ","textStyle":{}}},
+  "0b492d":{"startIndex":114,"endIndex":137},
+  "0dcd87":{"content":" and ","textStyle":{}},
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "164626":"trailing spaces on lines (count): 15 (2), 16 (2)",
+  "16e315":[
+   {
+    "step":"$59d554",
+    "what":"$391644",
+    "kind":"sync",
+    "file_before":"$bf31ee",
+    "gdoc_as_last_read":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 38 requests, a block rewrite of the paragraph from 'A line with alpha and two and in it.', a block rewrite of the paragraph from 'alpha = 1', a block rewrite of the paragraph from 'alpha = 1 beta = 2 gamma = 3'\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":[{"deleteContentRange":{"range":{"startIndex":249,"endIndex":263}}},{"deleteContentRange":{"range":{"startIndex":225,"endIndex":248}}},{"insertText":{"location":{"index":223},"text":"\n\nPara before the block.span line one"}},{"updateTextStyle":{"range":{"startIndex":247,"endIndex":260},"textStyle":"$f1a12d","fields":"weightedFontFamily"}},{"deleteContentRange":{"range":{"startIndex":172,"endIndex":200}}},{"insertText":{"location":{"index":172},"text":"CHANGED = 1\u000bbeta = 2\u000bgamma = 3"}},{"updateTextStyle":{"range":"$4cdcc7","textStyle":{"bold":false},"fields":"bold"}},{"updateTextStyle":{"range":"$4cdcc7","textStyle":{"italic":false},"fields":"italic"}},{"updateTextStyle":{"range":"$4cdcc7","textStyle":{"strikethrough":false},"fields":"strikethrough"}},{"updateTextStyle":{"range":"$4cdcc7","textStyle":{},"fields":"weightedFontFamily"}},{"updateTextStyle":{"range":"$4cdcc7","textStyle":{},"fields":"link"}},{"updateTextStyle":{"range":"$4cdcc7","textStyle":{},"fields":"$de43b4"}},{"updateTextStyle":{"range":"$a9c107","textStyle":"$33268f","fields":"foregroundColor"}},{"updateTextStyle":{"range":"$78a19d","textStyle":"$33268f","fields":"foregroundColor"}},{"updateTextStyle":{"range":"$6341a8","textStyle":"$33268f","fields":"foregroundColor"}},{"updateTextStyle":{"range":"$a9c107","textStyle":"$f1a12d","fields":"weightedFontFamily"}},{"updateTextStyle":{"range":"$78a19d","textStyle":"$f1a12d","fields":"weightedFontFamily"}},{"updateTextStyle":{"range":"$6341a8","textStyle":"$f1a12d","fields":"weightedFontFamily"}},{"deleteContentRange":{"range":"$5cb3ce"}},{"insertText":{"location":{"index":114},"text":"alpha = 1 ADDEDLINE = 9"}},{"updateTextStyle":{"range":"$0b492d","textStyle":{"bold":false},"fields":"bold"}},{"updateTextStyle":{"range":"$0b492d","textStyle":{"italic":false},"fields":"italic"}},{"updateTextStyle":{"range":"$0b492d","textStyle":{"strikethrough":false},"fields":"strikethrough"}},{"updateTextStyle":{"range":"$0b492d","textStyle":{},"fields":"weightedFontFamily"}},{"updateTextStyle":{"range":"$0b492d","textStyle":{},"fields":"link"}},{"updateTextStyle":{"range":"$0b492d","textStyle":{},"fields":"$de43b4"}},{"updateTextStyle":{"range":"$5cb3ce","textStyle":"$33268f","fields":"foregroundColor"}},{"updateTextStyle":{"range":"$e10e77","textStyle":"$33268f","fields":"foregroundColor"}},{"updateTextStyle":{"range":"$5cb3ce","textStyle":"$f1a12d","fields":"weightedFontFamily"}},{"updateTextStyle":{"range":"$e10e77","textStyle":"$f1a12d","fields":"weightedFontFamily"}},{"deleteContentRange":{"range":{"startIndex":25,"endIndex":65}}},{"insertText":{"location":{"index":25},"text":"A line with alpha and  two  and   in it. ADDEDLINE more"}},{"updateTextStyle":{"range":{"startIndex":37,"endIndex":42},"textStyle":"$33268f","fields":"foregroundColor"}},{"updateTextStyle":{"range":{"startIndex":48,"endIndex":51},"textStyle":"$33268f","fields":"foregroundColor"}},{"updateTextStyle":{"range":{"startIndex":76,"endIndex":80},"textStyle":"$33268f","fields":"foregroundColor"}},{"updateTextStyle":{"range":{"startIndex":37,"endIndex":42},"textStyle":"$f1a12d","fields":"weightedFontFamily"}},{"updateTextStyle":{"range":{"startIndex":48,"endIndex":51},"textStyle":"$f1a12d","fields":"weightedFontFamily"}},{"updateTextStyle":{"range":{"startIndex":76,"endIndex":80},"textStyle":"$f1a12d","fields":"weightedFontFamily"}}],"requiredRevisionId":"REVISION_ID"},"reply":{"replies":"$c4f7c6","writeControl":{"requiredRevisionId":"REVISION_ID"},"documentId":"$281919","suggestionResponses":"$c4f7c6","commentUpdateState":"NO_UPDATES_REQUESTED"}}],"_reads":["export","get_doc","export","version","get_doc (comments)","export","get_doc","export","version"]},
+    "way":"requests",
+    "closing_check":"passed",
+    "after":"$8e732e",
+    "file_after":"$bf31ee",
+    "state_after":"$7cd59b",
+    "reads_as_file":true
+   },
+   {
+    "step":"$84cd8f",
+    "what":"$de2609",
+    "kind":"sync",
+    "file_before":"$bf31ee",
+    "gdoc_as_last_read":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"in sync: neither case.md nor the Doc changed since the last sync\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[],"_reads":["export","get_doc","export","version"]},
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$8e732e",
+    "file_after":"$bf31ee",
+    "state_after":"$7cd59b",
+    "reads_as_file":true,
+    "quiet":true
+   }
+  ],
+  "1c9c00":{"startIndex":0,"endIndex":9,"textRun":{"content":"alpha = 1","textStyle":"$45f38d"}},
+  "281919":"00000000000000000000000000000000000000000000",
+  "299888":{
+   "text":"Para before the block.\n\nA line with `alpha` and  `two`  and   in it.\n\nPara after the block.\n\nPara before the block.\n\n`alpha = 1`\n\nPara after the block.\n\nPara before the block.\n\n`alpha = 1`  \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.\n\nPara before the block.\n\n`span line one`\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n`span line two`\n\nPara after the block.",
+   "odd":"$5ace1e"
+  },
+  "3168f9":{"fontFamily":"Roboto Mono","weight":400},
+  "33268f":{"foregroundColor":"$7186f8"},
+  "391644":"the record's md edits made together: F03 of CS-003 (add a line after a code span line); F03 of CS-004 (add a line after a code span line); F01 of CS-503 (change a word); F15 of CB-031 (join a prose line to the next line that holds text, whatever it is: a fence opener, a code line, a list item); then `md2gdoc sync`",
+  "42208d":{
+   "foregroundColor":{"color":{"rgbColor":{"red":0.77254903,"green":0.13333334,"blue":0.12156863}}},
+   "fontSize":{"magnitude":9,"unit":"PT"},
+   "weightedFontFamily":"$3168f9"
+  },
+  "45f38d":{"foregroundColor":"$7186f8","weightedFontFamily":"$3168f9"},
+  "4cdcc7":{"startIndex":172,"endIndex":202},
+  "4dad61":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spaceAbove":{"unit":"PT"},
+   "spaceBelow":{"unit":"PT"}
+  },
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "59d554":"CS-003 F03 CS-004 F03 CS-503 F01 CB-031 F15",
+  "5ace1e":["$164626","no newline at the end"],
+  "5cb3ce":{"startIndex":114,"endIndex":123},
+  "5e2c40":{
+   "text":"Para before the block.\n\nA line with `alpha` and  `two`  and   in it. ADDEDLINE `more`\n\nPara after the block.\n\nPara before the block.\n\n`alpha = 1` `ADDEDLINE = 9`\n\nPara after the block.\n\nPara before the block.\n\n`CHANGED = 1`  \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.\n\nPara before the block.`span line one`\n\n```py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\n`span line two`\n\nPara after the block.",
+   "odd":"$5ace1e"
+  },
+  "6341a8":{"startIndex":193,"endIndex":202},
+  "63477e":{"startIndex":12,"endIndex":17,"textRun":{"content":"alpha","textStyle":"$45f38d"}},
+  "64c868":{"content":"\u000b","textStyle":{}},
+  "6be14c":{
+   "export":"$299888",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":41,"paragraph":{"elements":["$0a76b2","$63477e",{"startIndex":17,"endIndex":22,"textRun":"$0dcd87"},{"startIndex":22,"endIndex":27,"textRun":{"content":" two ","textStyle":"$45f38d"}},{"startIndex":27,"endIndex":32,"textRun":"$0dcd87"},{"startIndex":32,"endIndex":33,"textRun":{"content":" ","textStyle":"$45f38d"}},{"startIndex":33,"endIndex":41,"textRun":{"content":" in it.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$f01395","$0211a0","$f01395","$73a9d8","$f01395",{"startIndex":0,"endIndex":10,"paragraph":{"elements":["$1c9c00",{"startIndex":9,"endIndex":10,"textRun":{"content":"\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$f01395","$0211a0","$f01395","$73a9d8","$f01395",{"startIndex":0,"endIndex":29,"paragraph":{"elements":["$1c9c00",{"startIndex":9,"endIndex":10,"textRun":"$64c868"},{"startIndex":10,"endIndex":18,"textRun":"$9f0ac8"},{"startIndex":18,"endIndex":19,"textRun":"$64c868"},{"startIndex":19,"endIndex":28,"textRun":{"content":"gamma = 3","textStyle":"$45f38d"}},{"startIndex":28,"endIndex":29,"textRun":{"content":"\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$f01395","$0211a0","$f01395","$73a9d8","$f01395",{"startIndex":0,"endIndex":14,"paragraph":{"elements":[{"startIndex":0,"endIndex":13,"textRun":{"content":"span line one","textStyle":"$45f38d"}},"$80180f"],"paragraphStyle":"$09c686"}},"$f01395","$7db0b9","$9d27e2","$b1a04a","$080409","$ea8c04","$f01395","$0211a0"]}
+   },
+   "_settle":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "6f01d0":"https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk",
+  "7186f8":{"color":{"rgbColor":{"red":0.09411765,"green":0.5019608,"blue":0.21960784}}},
+  "73a9d8":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "78a19d":{"startIndex":184,"endIndex":192},
+  "78e7b1":{"foregroundColor":"$daccfa","fontSize":{"magnitude":9,"unit":"PT"},"weightedFontFamily":"$3168f9"},
+  "7cd59b":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$5e2c40",
+   "local":"$bf31ee",
+   "rules":2,
+   "footer":false
+  },
+  "7db0b9":{
+   "startIndex":0,
+   "endIndex":11,
+   "paragraph":{
+    "elements":["$e65b6b",{"startIndex":1,"endIndex":9,"textRun":{"content":"alpha = ","textStyle":"$78e7b1"}},{"startIndex":9,"endIndex":11,"textRun":{"content":"1\n","textStyle":"$42208d"}}],
+    "paragraphStyle":"$4dad61"
+   }
+  },
+  "80180f":{"startIndex":13,"endIndex":14,"textRun":{"content":"\n","textStyle":{}}},
+  "84cd8f":"CS-003 F03 CS-004 F03 CS-503 F01 CB-031 F15, again",
+  "8e732e":{
+   "export":"$5e2c40",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":56,"paragraph":{"elements":["$0a76b2","$63477e",{"startIndex":17,"endIndex":23,"textRun":{"content":" and  ","textStyle":{}}},{"startIndex":23,"endIndex":26,"textRun":{"content":"two","textStyle":"$45f38d"}},{"startIndex":26,"endIndex":51,"textRun":{"content":"  and   in it. ADDEDLINE ","textStyle":{}}},{"startIndex":51,"endIndex":56,"textRun":{"content":"more\n","textStyle":"$45f38d"}}],"paragraphStyle":"$09c686"}},"$f01395","$0211a0","$f01395","$73a9d8","$f01395",{"startIndex":0,"endIndex":24,"paragraph":{"elements":["$1c9c00",{"startIndex":9,"endIndex":10,"textRun":{"content":" ","textStyle":{}}},{"startIndex":10,"endIndex":24,"textRun":{"content":"ADDEDLINE = 9\n","textStyle":"$45f38d"}}],"paragraphStyle":"$09c686"}},"$f01395","$0211a0","$f01395","$73a9d8","$f01395",{"startIndex":0,"endIndex":31,"paragraph":{"elements":[{"startIndex":0,"endIndex":11,"textRun":{"content":"CHANGED = 1","textStyle":"$45f38d"}},{"startIndex":11,"endIndex":12,"textRun":"$64c868"},{"startIndex":12,"endIndex":20,"textRun":"$9f0ac8"},{"startIndex":20,"endIndex":21,"textRun":"$64c868"},{"startIndex":21,"endIndex":31,"textRun":{"content":"gamma = 3\n","textStyle":"$45f38d"}}],"paragraphStyle":"$09c686"}},"$f01395","$0211a0",{"startIndex":0,"endIndex":1,"paragraph":{"elements":"$c84773","paragraphStyle":"$09c686"}},{"startIndex":0,"endIndex":36,"paragraph":{"elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para before the block.","textStyle":{}}},{"startIndex":22,"endIndex":36,"textRun":{"content":"span line one\n","textStyle":{"weightedFontFamily":"$3168f9"}}}],"paragraphStyle":"$09c686"}},"$f01395","$f01395","$f01395","$7db0b9","$9d27e2","$b1a04a","$080409","$ea8c04","$f01395","$0211a0"]}
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "9d27e2":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":7,"textRun":{"content":"beta = ","textStyle":"$78e7b1"}},{"startIndex":7,"endIndex":9,"textRun":{"content":"2\n","textStyle":"$42208d"}}],
+    "paragraphStyle":"$4dad61"
+   }
+  },
+  "9f0ac8":{"content":"beta = 2","textStyle":"$45f38d"},
+  "a3615c":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spaceAbove":{"unit":"PT"},
+   "spaceBelow":{"unit":"PT"},
+   "indentFirstLine":{"unit":"PT"},
+   "indentStart":{"unit":"PT"}
+  },
+  "a9c107":{"startIndex":172,"endIndex":183},
+  "b1a04a":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":8,"textRun":{"content":"gamma = ","textStyle":"$78e7b1"}},{"startIndex":8,"endIndex":10,"textRun":{"content":"3\n","textStyle":"$42208d"}}],
+    "paragraphStyle":"$4dad61"
+   }
+  },
+  "bf31ee":{
+   "text":"Para before the block.\n\nA line with ` alpha ` and `  two  ` and ` ` in it.\nADDEDLINE `more`\n\nPara after the block.\n\nPara before the block.\n\n`alpha = 1`\n`ADDEDLINE = 9`\n\nPara after the block.\n\nPara before the block.\n\n`CHANGED = 1`  \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.\n\nPara before the block.`span line one`\n```python\nalpha = 1\nbeta = 2\ngamma = 3\n```\n`span line two`\n\nPara after the block.\n",
+   "odd":["trailing spaces on lines (count): 17 (2), 18 (2)"]
+  },
+  "c4f7c6":[
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "c84773":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+  "d59e70":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$299888",
+   "local":"$e7bf17",
+   "rules":2,
+   "footer":false
+  },
+  "daccfa":{"color":{"rgbColor":{"red":0.21568628,"green":0.2784314,"blue":0.30980393}}},
+  "de2609":"`md2gdoc sync` again at once: it must say in sync and send nothing",
+  "de43b4":"backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline",
+  "e10e77":{"startIndex":124,"endIndex":137},
+  "e65b6b":{
+   "startIndex":0,
+   "endIndex":1,
+   "textRun":{"content":"\ue907","textStyle":{"foregroundColor":"$daccfa"}}
+  },
+  "e7bf17":{
+   "text":"Para before the block.\n\nA line with ` alpha ` and `  two  ` and ` ` in it.\n\nPara after the block.\n\nPara before the block.\n\n`alpha = 1`\n\nPara after the block.\n\nPara before the block.\n\n`alpha = 1`  \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.\n\nPara before the block.\n\n`span line one`\n```python\nalpha = 1\nbeta = 2\ngamma = 3\n```\n`span line two`\n\nPara after the block.\n",
+   "odd":["$164626"]
+  },
+  "ea8c04":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":13,"textRun":{"content":"span line two","textStyle":"$45f38d"}},"$80180f"],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "f01395":{"startIndex":0,"endIndex":1,"paragraph":{"elements":"$c84773","paragraphStyle":"$a3615c"}},
+  "f1a12d":{"weightedFontFamily":{"fontFamily":"Roboto Mono"}}
+ }
+}

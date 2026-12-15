@@ -5,6 +5,8 @@ they do not and where; nothing in the folder reads as an id or an address; the R
 files. The recorder itself is run against pilot.py's fake of Google, which proves its code paths run, that it trashes
 what it creates and that its ledger refuses a Doc past its ceiling or its stage's limit, and nothing about Google."""
 
+import contextlib
+import io
 import json
 import re
 import sys
@@ -279,6 +281,61 @@ class TestLiveRecorder(unittest.TestCase):
             if len(files) == len(steps) == 1:
                 self.assertEqual(m["target"], live.recorded(*edits[0]))
         self.assertEqual([m["markdown"] for m in PLANNED["E3"]], [m["target"] for m in PLANNED["E2"]])
+
+    def test_stage_6_fits_its_limit_and_its_caps(self):
+        stage6 = [item for item, spec in live.ITEMS.items() if spec["stage"] == 6]
+        self.assertEqual(stage6, ["F1", "F2", "F3"])
+        for item in stage6:
+            self.assertEqual(sum(len(live.runs_of(m)) for m in PLANNED[item]), live.ITEMS[item]["docs"], item)
+            for m in PLANNED[item]:  # the guard of the block rewrite off for the code span's green alone
+                self.assertEqual(bool(m.get("unguarded")), item == "F3", m["name"])
+        self.assertLessEqual(sum(live.ITEMS[item]["docs"] for item in stage6), live.STAGE_MOST[6])
+        self.assertLessEqual(live.STAGE_MOST[6], live.CAPS["gdocs"])
+
+    def test_stage_6_on_the_model_writes_and_refuses_as_planned(self):
+        """Each sync of stage 6 run by md2gdoc on the model of a gdoc: one planned to write is exit 0 with one batch,
+        the gdoc every field the model's and holding the md, the sync after it quiet; one planned to refuse is exit 3
+        with nothing sent, the md and the state file as they were."""
+        # not `print` patched, as elsewhere: what md2gdoc prints says whether the sync was quiet
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            got = live.dry(Path(tmp), ["F1", "F2", "F3"])
+        self.assertEqual((got["failed"], got["alive"], got["left"]), (0, {}, []))
+        self.assertLessEqual(got["calls"] + 3, live.CAPS["calls"])
+        for item, rec in got["items"].items():
+            for m in PLANNED[item]:
+                run = rec["measurements"][m["name"]]["runs"][0]
+                for planned, (step, before, after) in zip(m["steps"], pilot.states(run), strict=True):
+                    with self.subTest(measurement=m["name"], step=step["step"]):
+                        self.assertNotIn("no_place", step)
+                        if planned["kind"] == "doc edit":
+                            self.assertIn("reply", step)
+                        elif planned["writes"]:
+                            self.assertEqual(step["command"]["exit"], 0)
+                            self.assertEqual(live.model_fields(before, step), [])
+                            self.assertEqual(live.step_wrong(after["export"]["text"], step["file_before"]["text"]), [])
+                        elif planned["expect"] == "quiet":
+                            self.assertTrue(step["quiet"] and step["gdoc_as_last_read"])
+                        else:
+                            self.assertEqual((step["command"]["exit"], step["command"]["sent"]), (3, []))
+                            self.assertTrue(step["nothing_changed"])
+
+    def test_stage_6_ran_under_its_caps_and_left_no_gdoc_out_of_the_trash(self):
+        if "F1" not in STORED:
+            self.skipTest("stage 6 not measured yet")
+        status = json.loads((FOLDER / live.STATUS_FILE).read_text(encoding="utf-8"))
+        led = status["stage_6_ledger"]
+        self.assertEqual(led["caps"], live.CAPS)
+        self.assertLessEqual(led["calls"], led["caps"]["calls"])
+        self.assertEqual(sum(led["calls_by_name"].values()), led["calls"])
+        self.assertEqual(led["gdocs_made"], status["docs_by_stage"]["6"])
+        self.assertEqual(led["gdocs_trashed"], led["gdocs_made"])
+        self.assertEqual(led["gdocs_in_the_trash_by_a_drive_get"], led["gdocs_made"])
+
+    def test_every_stage_is_in_the_proof(self):
+        """Each item's file of the folder, the third live run's (stage 6) too, is in tests/test_docmodel.py's
+        evidence."""
+        import test_docmodel
+        self.assertEqual(set(test_docmodel.live_items()), set(STORED))
 
     def test_two_edits_of_the_same_lines_are_refused(self):
         self.assertEqual(live.edited("PA-001", ()), cases.BY_ID["PA-001"]["markdown"])

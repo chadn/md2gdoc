@@ -32,7 +32,7 @@ What this rests on:
 | Edits | Run | Meet the goal | Miss the goal | of which `not seen` | Not run |
 | --- | --- | --- | --- | --- | --- |
 | gdoc edits | 2672 | 2087 | 585 | 395 | 265 |
-| md edits | 1812 | 1611 | 201 | 0 | 90 |
+| md edits | 1812 | 1619 | 193 | 0 | 90 |
 
 Each row below is one kind of miss. Answer it in its Answer column: `fix`, `accept` or `low`. Answers are Chad's, given
 in session 2026-12-11 (log records PLR-20261211-05 and -07 in [chadkit/log.md](../chadkit/log.md)), but M7's, the
@@ -55,8 +55,8 @@ What happened:
 
 | Row | What causes it | What happened | Edits | Typical edit | Example | Answer |
 | --- | --- | --- | --- | --- | --- | --- |
-| M1 | md2gdoc will not send a request no recorded case has proven, and refuses the edit | `refused` | 28 | a line added after a line; a word changed; a ticked box unticked | TH-001-F12 | fix |
-| M2 | a hole the design names (PD-005, holes W2, W3, W5, W8): the first block of the gdoc, a block deleted between two it kept apart, a hard line break, a table or table row added or deleted, a nested or moved list item | `refused` | 75 | a line joined to whatever follows it; a line added after a line; a line deleted | EF-516-F08 | fix |
+| M1 | md2gdoc will not send a request no recorded case has proven, and refuses the edit | `refused` | 26 | a line added after a line; a word changed; a ticked box unticked | TH-001-F12 | fix |
+| M2 | a hole the design names (PD-005, holes W2, W3, W5, W8): the first block of the gdoc, a block deleted between two it kept apart, a hard line break, a table or table row added or deleted, a nested or moved list item | `refused` | 69 | a line joined to whatever follows it; a line added after a line; a line deleted | EF-516-F08 | fix |
 | M3 | the md edit takes away the last paragraph of the gdoc; most often a line joined to the last line after it, then everything in the md deleted | `refused` | 16 | a line joined to whatever follows it; everything in the md deleted | CB-017-F15 | fix |
 | M4a | a list change md2gdoc has no measured request for: a bullet made a number, a marker changed, a blank line between two items | `refused` | 15 | a line joined to whatever follows it; a paragraph made a list item; a bullet item made a numbered item | FT-001-F31 | fix |
 | M4b | a change md2gdoc has no request for: a code block's language, white space, front matter | `refused` | 37 | a code block's language changed; a line joined to the next; a line added after a line | CB-027-F27 | low |
@@ -89,7 +89,6 @@ Each missed edit by its kind and where it happens, with the row above it falls i
 | Row | Detail id | Edit, and where | What happened | Edits | Example |
 | --- | --- | --- | --- | --- | --- |
 | M1 | m-6bf8c8 | a line added after a line inside a code block (code block cases) | `refused` | 3 | CB-302-F03 |
-| M1 | m-ea0b2d | a line added after a line in inline code (code span cases) | `refused` | 2 | CS-004-F03 |
 | M1 | m-353f3a | a line added after a line in a backslash escape (entities and escapes cases) | `refused` | 1 | EN-004-F03 |
 | M1 | m-aa6e8d | a line added after a line in a link (link cases) | `refused` | 1 | LK-573-F03 |
 | M1 | m-e84c30 | a line added after a line in a paragraph of mixed characters (text cases) | `refused` | 1 | TX-566-F03 |
@@ -122,16 +121,12 @@ Each missed edit by its kind and where it happens, with the row above it falls i
 | M2 | m-0e3ee6 | a line added after a line in HTML (HTML cases) | `refused` | 1 | HT-527-F03 |
 | M2 | m-d8cfcb | a line added after a line in a list item (list cases) | `refused` | 1 | LI-003-F03 |
 | M2 | m-f58cad | a line added after a line in an HTML comment (HTML cases) | `refused` | 1 | HT-003-F03 |
-| M2 | m-b36ec9 | a line added after a line in inline code (code span cases) | `refused` | 1 | CS-503-F03 |
 | M2 | m-fbb638 | a line deleted in a list item (list cases) | `refused` | 1 | LI-003-F05 |
 | M2 | m-bbd100 | a line deleted in a plain paragraph (code block cases) | `refused` | 1 | CB-022-F12 |
 | M2 | m-aa4127 | a line deleted in an HTML block (HTML cases) | `refused` | 1 | HT-001-F05 |
-| M2 | m-5c0973 | a line deleted in inline code (code span cases) | `refused` | 1 | CS-503-F05 |
 | M2 | m-fb1166 | a line deleted inside a code block (code block cases) | `refused` | 1 | CB-017-F05 |
-| M2 | m-18e651 | a line swapped with the next in inline code (code span cases) | `refused` | 1 | CS-503-F37 |
 | M2 | m-c9bbb7 | a paragraph moved to the end (front matter cases) | `refused` | 1 | FM-001-F38 |
-| M2 | m-603cc5 | a word changed in inline code (code span cases) | `refused` | 1 | CS-503-F01 |
-| M2 | m-363eb5 | a line joined to whatever follows it in a plain paragraph (code block, code span, heading, HTML, list, table, task list, text cases) | `refused` | 21 | HD-001-F15 |
+| M2 | m-363eb5 | a line joined to whatever follows it in a plain paragraph (code block, heading, HTML, list, table, task list, text cases) | `refused` | 19 | HD-001-F15 |
 | M2 | m-b7346a | a line joined to the next in a table cell (table cases) | `refused` | 2 | TB-558-F07 |
 | M2 | m-35873c | a line split in two in a table cell (table cases) | `refused` | 2 | TB-558-F06 |
 | M2 | m-399cf0 | a line joined to the next in a list item (list cases) | `refused` | 1 | LI-003-F07 |

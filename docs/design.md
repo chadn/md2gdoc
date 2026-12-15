@@ -394,12 +394,13 @@ how far the current state has got; where the two differ, the end state wins and 
   reasons in `WHOLE`, goes to the block layer of [PD-006](../chadkit/decisions/PD-006-smallest-block-replace.md)
   (`plan_blocks()`, `_rewrite_block()`), which rewrites the smallest block that holds it, else refuses, exit 3,
   nothing written on either side (`_refused_block()`); a rewrite is sent where `proven()` holds every request shape it
-  needs, those of stages 4 and 5 of the live run admitted by one rule (`stage_rule()` in
+  needs, those of stages 4 to 6 of the live run admitted by one rule (`stage_rule()` in
   [tests/test_docmodel.py](../tests/test_docmodel.py); [PT-066](../chadkit/work/PT-066.md), plan step 6), and
   keeps the Doc's code blocks, their lines written between their two marks (`_rewrite_around_code()`), since Google
   drops the code mark from an insert; a flat list's changed items are rewritten inside their list
-  (`_rewrite_items()`), and a colour a person set is put back (`_put_colors()`); every batch, in place or a
-  rewrite, passes one check before it is sent, which refuses it where it would lose or spread formatting a person set
+  (`_rewrite_items()`), and a colour a person set is put back (`_put_colors()`), a code
+  span's green in place too (`_span_colors()`); every batch, in place or a rewrite, passes one check
+  before it is sent, which refuses it where it would lose or spread formatting a person set
   (`checked()`, `_formatting_lost()`); a new code block, rule or quote right after a plain paragraph of one line, its
   lines of `LITERAL_CHARS` alone, is written as its lines in plain text, the literal form (`_new_literal()`), and read
   back as its block where `local` holds it (`_literal_at()`); a new code block, rule or quote elsewhere, a changed

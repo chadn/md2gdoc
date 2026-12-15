@@ -9563,6 +9563,7 @@ SHAPES = frozenset({
     ('insertText', 'w astral,format', 'para', 'end', 'plain', 'edge', ''),
     ('insertText', 'w astral,format', 'para', 'inside', 'plain', 'plain', ''),
     ('insertText', 'w format', 'bullet', 'end', 'plain', 'edge', ''),
+    ('insertText', 'w format', 'code', 'end', 'styled', 'edge', ''),
     ('insertText', 'w format', 'code', 'start', 'edge', 'edge', ''),
     ('insertText', 'w format', 'para', 'end', 'plain', 'edge', ''),
     ('insertText', 'w format', 'para', 'inside', 'plain', 'plain', ''),
@@ -9601,11 +9602,13 @@ SHAPES = frozenset({
     ('insertText', 'w space', 'para', 'inside', 'plain', 'plain', ''),
     ('insertText', 'w spaces', 'bullet', 'end', 'plain', 'edge', ''),
     ('insertText', 'w spaces', 'bullet', 'start', 'edge', 'plain', ''),
+    ('insertText', 'w spaces', 'code', 'end', 'styled', 'edge', ''),
     ('insertText', 'w spaces', 'code', 'start', 'edge', 'edge', ''),
     ('insertText', 'w spaces', 'code', 'start', 'mark', 'edge', ''),
     ('insertText', 'w spaces', 'heading', 'end', 'plain', 'edge', ''),
     ('insertText', 'w spaces', 'para', 'end', 'plain', 'edge', ''),
     ('insertText', 'w spaces', 'para', 'inside', 'plain', 'plain', ''),
+    ('insertText', 'w spaces', 'para', 'start', 'edge', 'edge', ''),
     ('insertText', 'w spaces', 'quote', 'end', 'plain', 'edge', ''),
     ('insertText', 'w tab', 'bullet', 'end', 'plain', 'edge', ''),
     ('insertText', 'w tab', 'cell', 'end', 'plain', 'edge', ''),
@@ -9828,6 +9831,7 @@ SHAPES = frozenset({
     ('updateTextStyle', 'foregroundColor on', 'ordered', 'part', 'edge', 'plain', 'plain'),
     ('updateTextStyle', 'foregroundColor on', 'para', 'part', 'edge', 'plain', 'plain'),
     ('updateTextStyle', 'foregroundColor on', 'para', 'part', 'edge', 'styled', 'styled'),
+    ('updateTextStyle', 'foregroundColor on', 'para', 'part', 'plain', 'edge', 'plain'),
     ('updateTextStyle', 'foregroundColor on', 'para', 'part', 'plain', 'link', 'link'),
     ('updateTextStyle', 'foregroundColor on', 'para', 'part', 'plain', 'plain', 'plain'),
     ('updateTextStyle', 'foregroundColor on', 'para', 'part', 'plain', 'styled', 'styled'),
@@ -11672,6 +11676,8 @@ def plan_b(doc: dict, export: str, before: str, after: str, cfg: dict, only: set
             if plan.added.get(j) or j >= 0 and E[j]["kind"][0] == "item":
                 raise Whole("W2", "an item deleted from a list with a blank line before it, which the next item "
                                   "would take")
+    if only is None:  # with `only`, the block layer does, over its whole batch
+        _span_colors(doc, plan)
     return plan
 
 
@@ -11735,7 +11741,7 @@ def _footer_link_as_doc(footer: list[str] | None, doc_footer: list[str] | None, 
 # headings it changed, in the batch with every change written in place; a block whose rewrite cannot be built, or
 # whose requests are not all proven (`proven`), is a refusal: exit 3, nothing written, the state as it was
 # (`Refusal`, `_refused_block`). The whole replace is reached by --replace alone (`_replace_b`). Every recipe below is
-# built offline on the model of a Doc (tests/test_writer.py `rule_block_rewrite`); the live run's stages 4 and 5 prove
+# built offline on the model of a Doc (tests/test_writer.py `rule_block_rewrite`); the live run's stages 4 to 6 prove
 # its shapes (tests/test_docmodel.py `stage_rule`). What the edit did not touch keeps what a person set on it, or the
 # block is refused (`_formatting_lost`). A rewrite still loses what only the gdoc shows: the zero space and
 # indent Google's import gives an empty paragraph between two blocks, where one stands inside the block; and, of a list
@@ -11929,14 +11935,14 @@ KEPT_FIELDS = {"backgroundColor": "a highlight", "baselineOffset": "a raised or 
 def _set_by_hand(ts: dict) -> dict:
     """The fields of words' text style that neither the file nor Google's import of it gives: a person's, set in the
     gdoc. Not among them: bold, italic, strikethrough, a link and the code font, which the reading holds; a link's own
-    blue and underline; a code span's own green."""
+    blue and underline; a code span's green, which stays on words whose code font a write took off."""
     out = {k: v for k, v in ts.items() if k in KEPT_FIELDS and v not in (None, False, {}, "NONE")}
     if (ts.get("weightedFontFamily") or {}).get("fontFamily") == _MONO["fontFamily"]:
         out.pop("weightedFontFamily", None)
     if ts.get("link"):
         out.pop("underline", None)
     color = ts.get("foregroundColor")
-    if color and color != (LINK_COLOR if ts.get("link") else CODE_COLOR if "weightedFontFamily" in ts else None):
+    if color and color not in (CODE_COLOR, LINK_COLOR if ts.get("link") else None):
         out["foregroundColor"] = color
     return out
 
@@ -12011,9 +12017,9 @@ def _put_colors(old: list[dict], paras: list[dict]) -> None:
             pairs += zip(words[i1:i2], new[j1:j2])
         else:
             left, put = left + words[i1:i2], put + new[j1:j2]
-    for w in left:  # one moved
-        if [x[0] for x in left].count(w[0]) == 1 == [x[0] for x in put].count(w[0]):
-            pairs.append((w, next(x for x in put if x[0] == w[0])))
+    gone, come = (collections.Counter(x[0] for x in side) for side in (left, put))
+    place = {x[0]: x for x in put}
+    pairs += [(w, place[w[0]]) for w in left if gone[w[0]] == 1 == come[w[0]]]  # one moved
     for (was, chars), (now, p, i, j) in pairs:
         own = [_set_by_hand(ts).get("foregroundColor") for _, ts in chars]
         if was != now:
@@ -12027,7 +12033,8 @@ def _put_colors(old: list[dict], paras: list[dict]) -> None:
         found = _words_at(p["chars"])
         for (_, j, _), (i, _, _) in zip(found, found[1:]):
             c = p["colors"][j - 1]
-            if i > j and c and c == p["colors"][i] and c != CODE_COLOR:
+            if i > j and c == p["colors"][i] != CODE_COLOR and (
+                    c or all("code" in x[1] for x in p["chars"][j - 1:i + 1])):  # or of one span that has none
                 p["colors"][j:i] = [c] * (i - j)
 
 
@@ -12180,6 +12187,81 @@ class _Sent:
                             "named": "NORMAL_TEXT"} for r in range(body["rows"]) for c in range(body["columns"])]
 
 
+def _span_colors(doc: dict, plan: "_Plan") -> None:
+    """The green of the code spans a plan writes in place, as a block's rewrite gives it: each code font put on words
+    that have no colour has before it the green `_put_colors` gives them, read against the Doc's paragraphs the batch
+    changes, so a span the Doc held without its green stays without. One whose shape is not proven there is left out:
+    the span is written without it, never refused for it. And each code font taken off takes its green with it, by the
+    reset of the paragraph's whole text a rewrite sends (stage 4's B2), where that takes nothing else off and its shape
+    is proven; else the words stay green, as Google leaves them (no batch measured has taken a colour alone off part of
+    a paragraph). A block's own requests have theirs (`_rewrite_block`)."""
+    ours = {id(r) for b in plan.blocks for r in b["requests"]}
+    if not any(id(r) not in ours and (_puts_code(r) or _takes_code(r)) for _, _, reqs in plan.parts for r in reqs):
+        return
+    every = plan.requests()
+    stay = {was for p in _Sent(doc).apply(every).paras for _, _, was in p["all"]}
+    sent, greens, resets = _Sent(doc), {}, {}  # by the font's request, its colours
+    for r in every:
+        if id(r) not in ours and _puts_code(r):
+            rng = r["updateTextStyle"]["range"]
+            for p in sent._hit(rng["startIndex"], rng["endIndex"]):
+                if _in_code_block(sent.paras, p):
+                    continue
+                here = [rng["startIndex"] <= p["start"] + n < rng["endIndex"] for n in range(len(p["all"]) - 1)]
+                ids = {was for _, _, was in p["all"]}
+                para = {"chars": [(u, {"code"} if in_ or _is_code(ts) else set(), (ts.get("link") or {}).get("url"))
+                                  for (u, ts, _), in_ in zip(p["all"], here)]}
+                _put_colors([q for q in sent.was if any(was not in stay or was in ids for _, _, was in q["all"])],
+                            [para])
+                greens.setdefault(id(r), []).extend(_color_requests(p["start"], [
+                    c if in_ and c == CODE_COLOR and not ts.get("foregroundColor") else None
+                    for c, in_, (_, ts, _) in zip(para["colors"], here, p["all"])]))
+        sent.apply([r])
+        if id(r) not in ours and _takes_code(r):
+            rng = r["updateTextStyle"]["range"]
+            for p in sent._hit(rng["startIndex"], rng["endIndex"]):
+                styles = [ts for _, ts, _ in p["all"][:-1]]
+                if any(ts.get("foregroundColor") for ts in styles) and all(
+                        ts.get(f) in (None, False, "NONE", {}) or f == "foregroundColor" and ts[f] == CODE_COLOR
+                        for ts in styles for f in RESET_TEXT):
+                    resets.setdefault(id(r), []).append({"updateTextStyle": {
+                        "range": {"startIndex": p["start"], "endIndex": p["start"] + len(styles)}, "textStyle": {},
+                        "fields": ",".join(RESET_TEXT)}})
+    for _, _, reqs in plan.parts:
+        reqs[:] = [x for r in reqs for x in (*greens.get(id(r), ()), r, *resets.get(id(r), ()))]
+    put = {id(x) for xs in (*greens.values(), *resets.values()) for x in xs}
+    every = plan.requests()
+    bad = {id(r) for r, shape in zip(every, request_shapes(doc, every)) if id(r) in put and not proven(shape)}
+    for _, _, reqs in plan.parts if bad else ():
+        reqs[:] = [r for r in reqs if id(r) not in bad]
+
+
+def _is_code(ts: dict) -> bool:
+    return (ts.get("weightedFontFamily") or {}).get("fontFamily") == _MONO["fontFamily"]
+
+
+def _takes_code(r: dict) -> bool:
+    """Whether a request takes the code font, or any, off words."""
+    body = r.get("updateTextStyle") or {}
+    return body.get("fields") == "weightedFontFamily" and not body.get("textStyle")
+
+
+def _puts_code(r: dict) -> bool:
+    """Whether a request puts the code font on words."""
+    return _is_code((r.get("updateTextStyle") or {}).get("textStyle") or {})
+
+
+def _in_code_block(paras: list[dict], p: dict) -> bool:
+    """Whether a paragraph is a line of a code block: one opens at a code mark, to the paragraph of the next."""
+    code = False
+    for q in paras:
+        opens = q["all"][0][0] == CODE_MARK
+        if q is p:
+            return code or opens
+        code = code != opens
+    return False
+
+
 def _between_spaces(chars: list) -> list[tuple[int, int, str]]:
     """The runs between white space, each (its start, its end, its text): words with the punctuation they carry, so a
     full stop alone is no sign that two texts are at the same place."""
@@ -12243,7 +12325,8 @@ def _formatting_lost(doc: dict, requests: list[dict]) -> str | None:
     block its font, size, colours and paragraph fields are Google's, the rest a person's (`_set_in_code`).
     And nothing a person set spreads: a word that stood in the Doc plain, once, is plain still; a paragraph has no
     field that none of those its words came from had; a paragraph of new words alone has only what a formatted one it
-    stands for had, or all the text beside it shares (`shared`), as a person expects in a gdoc of one font or spacing.
+    stands for had, or most of the characters of the body text beside it have, headings skipped (`shared`), as a person
+    expects in a gdoc of one font or spacing.
     Not a loss: words put in beside formatted ones of one paragraph, or a paragraph joined to a formatted one, taking
     the formatting, as in the editor; a code span's green; white space's own formatting. Not seen: a formatted word
     both moved and corrected, read as deleted; which of several words alike is which, where their places do not say."""
@@ -12419,22 +12502,30 @@ def _formatting_lost(doc: dict, requests: list[dict]) -> str | None:
                 places[0] not in owed and any(new[places[0]]["hand"]):
             return said(new[places[0]], ", which a word beside it would take")
     # a paragraph none of whose words stayed: it may have what the text around it shares, as a person expects of a new
-    # one: the paragraphs before and after it both, the one there is at the gdoc's end, or an item's whole list
+    # one: the body paragraphs before and after it both, the one there is at the gdoc's end, or an item's whole list.
+    # A heading has a look of its own, and one md2gdoc put in has none of the gdoc's font: it says nothing of body text
     paras = [p for p in sent.paras if id(p) in words_of]
     fresh = {id(p) for p in paras if not any(was is not None for _, _, was in p["all"][:-1])}
     known = {id(p) for p in paras if not p["code"]} - fresh  # a code block's own font and size say nothing
 
     def shared(p: dict) -> tuple[dict, dict]:
         n = next(n for n, x in enumerate(paras) if x is p)
-        near, items = [], []
+        sides, items = [], []
         for side in (paras[:n][::-1], paras[n + 1:]):
-            near += [x for x in side if id(x) in known][:1]
+            side = [x for x in side if id(x) in known]
+            sides.append(([x for x in side if x["named"] == "NORMAL_TEXT" or p["named"] != "NORMAL_TEXT"], side))
             items += [x for x in itertools.takewhile(lambda x: x["item"] and x["item"] == p["item"], side)
                       if id(x) in known]
-        near = items or near
-        hands = [h for x in near for k in words_of[id(x)] for c, h in zip(new[k]["at"], new[k]["hand"])
-                 if c[0] != "\ufffc" and  # nor a code span's, or a footnote's number
-                 (c[1].get("weightedFontFamily") or {}).get("fontFamily") != _MONO["fontFamily"]]
+        # where headings alone stand on one side, the other side's next paragraph speaks for it
+        near = items or [x for (body, _), (other, all_) in zip(sides, sides[::-1])
+                         for x in body[:1 + (bool(all_) and not other)]]
+        hands = []  # each with what most of its characters have, a code span's and a footnote's number aside: words
+        for x in near:  # a rewrite put in it have none
+            own = [h for k in words_of[id(x)] for c, h in zip(new[k]["at"], new[k]["hand"])
+                   if c[0] != "\ufffc" and not _is_code(c[1])]
+            runs = [[h, len(list(g))] for h, g in itertools.groupby(own)]
+            hands += [{f: v for h, _ in runs for f, v in h.items()
+                       if sum(n for y, n in runs if y.get(f) == v) * 2 > len(own)}] if own else []
         ps = [new[words_of[id(x)][0]]["para"] for x in near if not x["cell"]]
         return tuple({f: v for f, v in (x[0] if x else {}).items() if all(y.get(f) == v for y in x)}
                      for x in (hands, ps))
@@ -13063,6 +13154,7 @@ def plan_blocks(doc: dict, export: str, before: str, after: str, cfg: dict, why:
         cause = why if len(blocks) == 1 else next((failed[c] for c in every if c in failed and b[0] <= c[0] and
                                                    c[1] <= b[1] and b[2] <= c[2] and c[3] <= b[3]), why)
         _rewrite_block(plan, t, b, nb, na, cause)
+    _span_colors(doc, plan)
     reqs = plan.requests()
     if plan.wordless():
         raise Refusal(plan.blocks[0]["name"] if plan.blocks else "the gdoc", "it would hold a unit with no words, or "

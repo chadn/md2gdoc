@@ -55,6 +55,18 @@ and `KEPT_CHARACTERS` is the next stage's to say.
   is now passed. The model has since been fixed to these answers (PT-066 plan step 6's remainder): when the run was
   made it raised on `nested`, `loose`, `quotes` and `numbered inside a bullet` of E2, applied the batch Google refused
   (`CB-001 F12, in place`) and wrote each `=` of HD-002 F05's line escaped; every other step it gave as Google did.
+- **Stage 6**, the third live run, under the same caps and a ledger of its own: F1 to F3, md2gdoc's own `sync` in
+  every measurement, each batch as a whole against the model of a gdoc. F1's edits were picked by
+  [live7_select.py](../../../chadkit/work/PT-066/live7_select.py): of the recorded md edits md2gdoc refused before the
+  second live run's shapes were admitted and writes since, one for each distinct sequence of request shapes, and one
+  `sync` sends up to sixteen of them, each in another case's part of the file. In F2 a person's formatting is a batch
+  of Docs API requests, made before the first edit. In F3 alone the guard of the block rewrite is off. The gdoc
+  before and after each `sync` is what md2gdoc's own settled reads of that command gave, `documents.get` between two
+  equal exports, so no read of the recorder's stands beside it; the second `sync` reads it once more, and *the gdoc as
+  last read* says it had the same revision and export. After a refusal the md is put back as it was before the second
+  `sync`. *Every field the same* compares each paragraph style, bullet, list, table and text style field and the
+  export; a row's and a cell's own style and the number format of a list the batch made, for which the model holds no
+  rule, are left out, but a table the batch left has its rows' and cells' styles compared with those before.
 - **The requests** are those the list words; where it leaves a choice, the requests md2gdoc's writer plans
   (`plan_b`, on the Doc as read, with no guard of `SHAPES`), and the step's own words say so. A step that names
   only where the batch before it was refused is not sent where that batch was applied.
@@ -75,8 +87,8 @@ the export and of the Doc's paragraphs as the pilot's README shows them. Run A i
 
 ## What was measured
 
-269 measurements over 45 items, 234 of them each on two Docs and 35 on one. The two runs agree byte for byte in 231 of
-the 234. 528 Docs were created, of the ceiling of 700, and every one was trashed as its run ended; at the end Drive
+283 measurements over 48 items, 248 of them each on two Docs and 35 on one. The two runs agree byte for byte in 245 of
+the 248. 556 Docs were created, of the ceiling of 700, and every one was trashed as its run ended; at the end Drive
 listed none under this script's name outside the trash.
 
 | Item | What | Measurements | Runs agree | Docs |
@@ -126,6 +138,9 @@ listed none under this script's name outside the trash.
 | E2 | recipes no batch exists for, by hand | 3 | 3 | 6 |
 | E3 | each recipe's md imported by Google | 3 | one run each | 3 |
 | E4 | the literal form: beside it, in it, other marks, before the footer | 3 | 3 | 6 |
+| F1 | the md edits newly written, by md2gdoc's own sync | 9 | 9 | 18 |
+| F2 | an edit of a gdoc a person formatted by hand | 4 | 4 | 8 |
+| F3 | the green of a code span at a paragraph's end | 1 | 1 | 2 |
 
 Not measured, and why:
 
@@ -134,6 +149,10 @@ Not measured, and why:
   read 2026-12-14) lists 53 requests of `documents.batchUpdate`, as its reference does
   (https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request), and no request, style or
   element in it has a field for a code block or a programming language.
+- Not measured in stage 6, for the cap of calls: 18 of the 99 distinct batches of the newly written edits, each of which
+  needs a gdoc of its one case, since another case beside it changes its batch (`live7_select.py` prints them: CB-507
+  F03, F05, F06, F07 and F15, LI-512 F05 and F36, and one edit each of CB-007, CB-016, CB-024, CB-032, CB-144, CB-508,
+  CB-509, CS-003, EN-001, ST-002 and TB-001); the picks stage 5 left; formatting typed or set in a browser.
 - Not measured in stage 5: 33 of the picks that would each unblock one refused edit, or two, left for the cap of calls
   (`live6_select.py --after 2000` prints those left); one gdoc of eight picks was measured on both its Docs and lost,
   the run being stopped between its end and the writing of its file, and three of its picks were not made again (BQ-001
@@ -13166,6 +13185,1969 @@ it, its link FT-562's; the two runs agree byte for byte):
   ```text
   - "qq = 1\n"
   + "qq = 2\n"
+  ```
+
+
+## F1: the md edits newly written, by md2gdoc's own sync
+
+Asked: Whether md2gdoc's own `sync`, every guard on, leaves the gdoc and the export the model says, for the recorded md
+edits it writes since the second live run's shapes were admitted: one edit for each distinct sequence of request shapes
+the cap leaves room for, chosen by [live7_select.py](../../../chadkit/work/PT-066/live7_select.py), several in one sync;
+and the kinds of batch no recorded edit holds.
+
+Measured: 9 measurements, each on two gdocs; the two runs agree in all 9. The file is [item-F1.json](item-F1.json).
+
+Gathered from the file:
+
+- F1 gdoc 1, CB-288 and 19 more, run A:
+  `CB-231 F03 CB-232 F03 CB-284 F03 CS-503 F11 CB-286 F03 CB-291 F03 CB-306 F03 CB-290 F03 CB-304 F03 CB-305 F03 CB-114 
+  F03 CB-289 F03 CS-504 F03 CB-282 F03 CB-009 F06 CB-012 F06`:
+  exit 0, 309 requests, closing check passed; against the model every field the same; the gdoc holds the md: yes;
+  changed where the edit did not reach: the syntax colour of words of a code block the edit left.
+  `CB-231 F03 CB-232 F03 CB-284 F03 CS-503 F11 CB-286 F03 CB-291 F03 CB-306 F03 CB-290 F03 CB-304 F03 CB-305 F03 CB-114 
+  F03 CB-289 F03 CS-504 F03 CB-282 F03 CB-009 F06 CB-012 F06, again`:
+  quiet yes, the gdoc as last read yes. `CB-014 F06 CB-002 F15 CB-011 F05 CB-288 F03`: exit 0, 29 requests, closing
+  check passed; against the model every field the same; the gdoc holds the md: yes; changed where the edit did not
+  reach: the syntax colour of words of a code block the edit left. `CB-014 F06 CB-002 F15 CB-011 F05 CB-288 F03, again`:
+  quiet yes, the gdoc as last read yes.
+- F1 gdoc 2, FT-001 and 19 more, run A:
+  `CB-009 F03 CB-012 F03 CB-014 F03 CB-011 F07 CB-293 F03 CS-002 F01 ST-003 F01 CB-013 F06 CB-134 F03 FT-001 F15 HD-001 
+  F06 HD-002 F05 LI-002 F07 TL-001 F07 CS-001 F01 EM-001 F01`:
+  exit 0, 88 requests, closing check passed; against the model every field the same; the gdoc holds the md: yes; changed
+  where the edit did not reach: bullet glyph "-" to "\u2794"; bullet textStyle {} to {"underline": false}; the syntax
+  colour of words of a code block the edit left.
+  `CB-009 F03 CB-012 F03 CB-014 F03 CB-011 F07 CB-293 F03 CS-002 F01 ST-003 F01 CB-013 F06 CB-134 F03 FT-001 F15 HD-001 
+  F06 HD-002 F05 LI-002 F07 TL-001 F07 CS-001 F01 EM-001 F01, again`:
+  quiet yes, the gdoc as last read yes. `LK-559 F01 CB-202 F03 EM-556 F01 EN-007 F01 CB-013 F11`: exit 0, 15 requests,
+  closing check passed; against the model every field the same; the gdoc holds the md: yes.
+  `LK-559 F01 CB-202 F03 EM-556 F01 EN-007 F01 CB-013 F11, again`: quiet yes, the gdoc as last read yes.
+- F1 gdoc 3, CB-031 and 14 more, run A:
+  `CB-009 F05 CB-012 F05 CB-014 F05 CB-011 F37 CB-013 F03 CS-001 F15 FT-001 F33 LI-001 F34 HD-539 F03 LK-001 F01 ST-001 
+  F01 CB-023 F22 CB-024 F22 CB-031 F12`:
+  exit 0, 52 requests, closing check passed; against the model every field the same; the gdoc holds the md: yes; changed
+  where the edit did not reach: bullet glyph "-" to "DECIMAL"; bullet glyph "-" to "\u25cf"; bullet textStyle {} to
+  {"underline": false}; the syntax colour of words of a code block the edit left.
+  `CB-009 F05 CB-012 F05 CB-014 F05 CB-011 F37 CB-013 F03 CS-001 F15 FT-001 F33 LI-001 F34 HD-539 F03 LK-001 F01 ST-001 
+  F01 CB-023 F22 CB-024 F22 CB-031 F12, again`:
+  quiet yes, the gdoc as last read yes. `CB-001 F38`: exit 0, 2 requests, closing check passed; against the model every
+  field the same; the gdoc holds the md: yes. `CB-001 F38, again`: quiet yes, the gdoc as last read yes.
+- F1 gdoc 4, EM-001 and 8 more, run A:
+  `CB-009 F07 CB-012 F37 EM-001 F15 FT-001 F07 HD-001 F03 HD-003 F03 HD-005 F03 HD-560 F03`: exit 0, 24 requests,
+  closing check passed; against the model every field the same; the gdoc holds the md: yes; changed where the edit did
+  not reach: the syntax colour of words of a code block the edit left.
+  `CB-009 F07 CB-012 F37 EM-001 F15 FT-001 F07 HD-001 F03 HD-003 F03 HD-005 F03 HD-560 F03, again`: quiet yes, the gdoc
+  as last read yes. `LI-001 F37`: exit 0, 2 requests, closing check passed; against the model every field the same; the
+  gdoc holds the md: yes. `LI-001 F37, again`: quiet yes, the gdoc as last read yes.
+- F1 gdoc 5, LI-002 and 10 more, run A:
+  `LI-002 F15 EN-002 F15 HD-578 F03 LI-015 F03 PA-002 F01 ST-001 F03 CB-001 F12 CB-029 F12 HD-515 F32 MA-001 F03`: exit
+  0, 19 requests, closing check passed; against the model every field the same; the gdoc holds the md: yes; changed
+  where the edit did not reach: bullet glyph "DECIMAL" to "-".
+  `LI-002 F15 EN-002 F15 HD-578 F03 LI-015 F03 PA-002 F01 ST-001 F03 CB-001 F12 CB-029 F12 HD-515 F32 MA-001 F03, 
+  again`:
+  quiet yes, the gdoc as last read yes. `HD-001 F05`: exit 0, 2 requests, closing check passed; against the model every
+  field the same; the gdoc holds the md: yes. `HD-001 F05, again`: quiet yes, the gdoc as last read yes.
+- F1 gdoc 6, LK-001 and 2 more, run A: `LK-001 F15 PA-002 F07 HD-515 F41`: exit 0, 6 requests, closing check passed;
+  against the model every field the same; the gdoc holds the md: yes. `LK-001 F15 PA-002 F07 HD-515 F41, again`: quiet
+  yes, the gdoc as last read yes.
+- F1 gdoc 7, ST-001 and 1 more, run A: `ST-001 F15 PA-002 F15`: exit 0, 5 requests, closing check passed; against the
+  model every field the same; the gdoc holds the md: yes. `ST-001 F15 PA-002 F15, again`: quiet yes, the gdoc as last
+  read yes.
+- F1 kinds no recorded edit holds, run A: `table, break, first item, literal`: exit 0, 16 requests, closing check
+  passed; against the model every field the same; the gdoc holds the md: yes; changed where the edit did not reach:
+  bullet glyph "-" to "\u25cf"; bullet textStyle {} to {"underline": false}. `table, break, first item, literal, again`:
+  quiet yes, the gdoc as last read yes. `beside the literal, table deleted`: exit 0, 8 requests, closing check passed;
+  against the model every field the same; the gdoc holds the md: yes; changed where the edit did not reach: bullet glyph
+  "-" to "DECIMAL"; bullet textStyle {} to {"underline": false}. `beside the literal, table deleted, again`: quiet yes,
+  the gdoc as last read yes.
+- F1 a delete before a table, run A: `before and after`: exit 0, 2 requests, closing check passed; against the model
+  every field the same; the gdoc holds the md: yes. `before and after, again`: quiet yes, the gdoc as last read yes.
+
+**F1 gdoc 1, CB-288 and 19 more** (input from cases.py, CB-288, CB-011, CB-231, CB-232, CB-284, CS-503, CB-286, CB-291,
+CB-306, CB-290, CB-304, CB-305, CB-114, CB-289, CS-504, CB-282, CB-009, CB-012, CB-014, CB-002, joined by a blank line
+each; the two runs agree byte for byte):
+
+- **CB-231 F03 CB-232 F03 CB-284 F03 CS-503 F11 CB-286 F03 CB-291 F03 CB-306 F03 CB-290 F03 CB-304 F03 CB-305 F03 CB-114
+  F03 CB-289 F03 CS-504 F03 CB-282 F03 CB-009 F06 CB-012 F06**: the record's md edits made together: F03 of CB-231 (add
+  a line after a code line); F03 of CB-232 (add a line after a code line); F03 of CB-284 (add a line after a code line);
+  F11 of CS-503 (a line after the last code span line that holds text); F03 of CB-286 (add a line after a code line);
+  F03 of CB-291 (add a line after a code line); F03 of CB-306 (add a line after a code line); F03 of CB-290 (add a line
+  after a code line); F03 of CB-304 (add a line after a code line); F03 of CB-305 (add a line after a code line); F03 of
+  CB-114 (add a line after a code line); F03 of CB-289 (add a line after a code line); F03 of CS-504 (add a line after a
+  code span line); F03 of CB-282 (add a line after a code line); F06 of CB-009 (split a code line in two); F06 of CB-012
+  (split a code line in two); then `md2gdoc sync`. Exit 0; the way: requests; 309 requests in 1 batch; the closing
+  check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 309 requests, a block rewrite of the paragraph from 'alpha = 1 beta = 2 gamma = 3', a block rewrite of the paragraph from 'alpha = 1', a block rewrite of the paragraph from 'alpha = 1'
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + ADDEDLINE = 9
+  + ADDEDLINE = 9
+  + ADDEDLINE = 9
+  + LASTADDED = 9
+  + ADDEDLINE = 9
+  + ADDEDLINE = 9
+  + ADDEDLINE = 9
+  + ADDEDLINE = 9
+  + ADDEDLINE = 9
+  + ADDEDLINE = 9
+  + ADDEDLINE = 9
+  + ADDEDLINE = 9
+  + ADDEDLINE = 9
+  + ADDEDLINE = 9
+  - alpha = 1
+  + alpha
+  +  = 1
+  - alpha = 1
+  + alpha
+  +  = 1
+  ```
+
+  The export:
+
+  ```text
+  + ADDEDLINE = 9
+  + ADDEDLINE = 9
+  + ADDEDLINE = 9
+  - `gamma = 3`
+  + `gamma = 3` LASTADDED \= 9
+  + ADDEDLINE = 9
+  + ADDEDLINE = 9
+  + ADDEDLINE = 9
+  + ADDEDLINE = 9
+  + ADDEDLINE = 9
+  + ADDEDLINE = 9
+  - `alpha = 1`
+  + `alpha = 1` ADDEDLINE \= 9
+  + ADDEDLINE = 9
+  - `alpha = 1`
+  + `alpha = 1`  
+  + ADDEDLINE \= 9
+  + ADDEDLINE = 9
+  - alpha = 1
+  + alpha
+  +  = 1
+  - alpha = 1
+  + alpha
+  +  = 1
+  ```
+
+- **CB-231 F03 CB-232 F03 CB-284 F03 CS-503 F11 CB-286 F03 CB-291 F03 CB-306 F03 CB-290 F03 CB-304 F03 CB-305 F03 CB-114
+  F03 CB-289 F03 CS-504 F03 CB-282 F03 CB-009 F06 CB-012 F06, again**: `md2gdoc sync` again at once: it must say in sync
+  and send nothing. Exit 0; the way: nothing written; the closing check: not run: no requests sent; the gdoc reads as 
+  the
+  file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **CB-014 F06 CB-002 F15 CB-011 F05 CB-288 F03**: the record's md edits made together: F06 of CB-014 (split a code line
+  in two); F15 of CB-002 (join a prose line to the next line that holds text, whatever it is: a fence opener, a code
+  line, a list item); F05 of CB-011 (delete a code line); F03 of CB-288 (add a line after a code line); then
+  `md2gdoc sync`. Exit 0; the way: requests; 29 requests in 1 batch; the closing check: passed; the gdoc reads as the
+  file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 29 requests, a block rewrite of the paragraph from 'Para before the block.', a block rewrite of the paragraph from 'Para after the block.'
+  ```
+
+  The edit made in the file:
+
+  ````text
+  + ADDEDLINE = 9
+  - alpha = 1
+  - alpha = 1
+  + alpha
+  +  = 1
+  - Para before the block.
+  - 
+  - ```
+  + Para before the block.```
+  ````
+
+  The export:
+
+  ````text
+  + ADDEDLINE = 9
+  - alpha = 1
+  - alpha = 1
+  + alpha
+  +  = 1
+  - Para before the block.
+  + Para before the block.\`\`\` alpha \= 1 beta \= 2 gamma \= 3
+  - ```
+  - alpha = 1
+  - beta = 2
+  - gamma = 3
+  + ```
+  + 
+  + 
+  ````
+
+- **CB-014 F06 CB-002 F15 CB-011 F05 CB-288 F03, again**: `md2gdoc sync` again at once: it must say in sync and send
+  nothing. Exit 0; the way: nothing written; the closing check: not run: no requests sent; the gdoc reads as the file
+  after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+**F1 gdoc 2, FT-001 and 19 more** (input from cases.py, FT-001, CB-009, CB-012, CB-014, CB-011, CB-293, CS-002, ST-003,
+CB-013, CB-134, HD-001, HD-002, LI-002, TL-001, CS-001, EM-001, LK-559, CB-202, EM-556, EN-007, joined by a blank line
+each; the two runs agree byte for byte):
+
+- **CB-009 F03 CB-012 F03 CB-014 F03 CB-011 F07 CB-293 F03 CS-002 F01 ST-003 F01 CB-013 F06 CB-134 F03 FT-001 F15 HD-001
+  F06 HD-002 F05 LI-002 F07 TL-001 F07 CS-001 F01 EM-001 F01**: the record's md edits made together: F03 of CB-009 (add
+  a line after a code line); F03 of CB-012 (add a line after a code line); F03 of CB-014 (add a line after a code line);
+  F07 of CB-011 (join a code line to the next line, which holds text and is no fence line); F03 of CB-293 (add a line
+  after a code line); F01 of CS-002 (change a word); F01 of ST-003 (change a word); F06 of CB-013 (split a code line in
+  two); F03 of CB-134 (add a line after a code line); F15 of FT-001 (join a prose line to the next line that holds text,
+  whatever it is: a fence opener, a code line, a list item); F06 of HD-001 (split a heading line in two); F05 of HD-002
+  (delete a heading line); F07 of LI-002 (join a list item line to the next line, which holds text and is no fence
+  line); F07 of TL-001 (join a task item line to the next line, which holds text and is no fence line); F01 of CS-001
+  (change a word); F01 of EM-001 (change a word); then `md2gdoc sync`. Exit 0; the way: requests; 88 requests in 1
+  batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 88 requests, a block rewrite of the run of 3 units from 'Para before the block.', a block rewrite of the paragraph from 'A line with alpha`tick and two``ticks in', a block rewrite of the paragraph from 'A line with alpha bold struck and bold s', a block rewrite of the heading from 'Alpha heading here', a block rewrite of the heading from 'Alpha heading here', a block rewrite of the list of 3 items from 'Alpha item one', a block rewrite of the list of 3 items from 'Alpha task one', a block rewrite of the paragraph from 'A line with alpha code in it.', a block rewrite of the paragraph from 'A line with alpha bold and beta italic w'
+  ```
+
+  The edit made in the file:
+
+  ````text
+  - Para before the block.
+  - 
+  - - Alpha item one
+  + Para before the block.- Alpha item one
+  + ADDEDLINE = 9
+  + ADDEDLINE = 9
+  + ADDEDLINE = 9
+  - alpha = 1
+  - beta = 2  
+  + alpha = 1beta = 2  
+  + ADDEDLINE = 9
+  - A line with `` alpha`tick `` and ``` two``ticks ``` in it.
+  + A line with `` CHANGED`tick `` and ``` two``ticks ``` in it.
+  - A line with ~~alpha **bold** struck~~ and **bold ~~struck~~ bold** words.
+  + A line with ~~CHANGED **bold** struck~~ and **bold ~~struck~~ bold** words.
+  - alpha = 1
+  + alpha
+  +  = 1
+  +       ADDEDLINE = 9
+  - ## Alpha heading here
+  + ## Alpha
+  +  heading here
+  - Alpha heading here
+  - 1. Alpha item one
+  - 2. Beta item two
+  + 1. Alpha item one2. Beta item two
+  - - [ ] Alpha task one
+  - - [x] Beta task two
+  + - [ ] Alpha task one- [x] Beta task two
+  - A line with `alpha code` in it.
+  + A line with `CHANGED code` in it.
+  - A line with **alpha bold** and *beta italic* words.
+  + A line with **CHANGED bold** and *beta italic* words.
+  ````
+
+  The export:
+
+  ````text
+  - Para before the block.
+  + Para before the block.- Alpha item one
+  - - Alpha item one  
+  + ADDEDLINE = 9
+  + ADDEDLINE = 9
+  + ADDEDLINE = 9
+  - alpha = 1
+  - beta = 2  
+  + alpha = 1beta = 2  
+  + ADDEDLINE = 9
+  - A line with ``alpha`tick`` and ```two``ticks``` in it.
+  + A line with ``CHANGED`tick`` and ```two``ticks``` in it.
+  - A line with ~~alpha **bold** struck~~ and **bold ~~struck~~ bold** words.
+  + A line with ~~CHANGED **bold** struck~~ and **bold ~~struck~~ bold** words.
+  - alpha = 1
+  + alpha
+  +  = 1
+  +     ADDEDLINE = 9
+  - ## **Alpha heading here**
+  + ## **Alpha**
+  + 
+  + heading here
+  - # **Alpha heading here**
+  + \==================
+  - 1. Alpha item one  
+  - 2. Beta item two  
+  - 3. Gamma item three
+  + 1. Alpha item one2. Beta item two  
+  + 2. Gamma item three
+  - - [ ] Alpha task one  
+  - - [x] Beta task two  
+  + - [ ] Alpha task one- \[x\] Beta task two  
+  - A line with `alpha code` in it.
+  + A line with `CHANGED code` in it.
+  - A line with **alpha bold** and *beta italic* words.
+  + A line with **CHANGED bold** and *beta italic* words.
+  ````
+
+- **CB-009 F03 CB-012 F03 CB-014 F03 CB-011 F07 CB-293 F03 CS-002 F01 ST-003 F01 CB-013 F06 CB-134 F03 FT-001 F15 HD-001
+  F06 HD-002 F05 LI-002 F07 TL-001 F07 CS-001 F01 EM-001 F01, again**: `md2gdoc sync` again at once: it must say in sync
+  and send nothing. Exit 0; the way: nothing written; the closing check: not run: no requests sent; the gdoc reads as 
+  the
+  file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **LK-559 F01 CB-202 F03 EM-556 F01 EN-007 F01 CB-013 F11**: the record's md edits made together: F01 of LK-559 (change
+  a word); F03 of CB-202 (add a line after a code line); F01 of EM-556 (change a word); F01 of EN-007 (change a word);
+  F11 of CB-013 (a line after the last code line that holds text); then `md2gdoc sync`. Exit 0; the way: requests; 15
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 15 requests, a block rewrite of the paragraph from 'A line with alpha ref and beta ref in it', a block rewrite of the paragraph from 'A line with alpha bold wrapped here in i', a block rewrite of the paragraph from 'A back\\slash before a letter, two \\ of t'
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + LASTADDED = 9
+  - A line with [alpha ref][r1] and [beta ref][r2] in it.
+  + A line with [CHANGED ref][r1] and [beta ref][r2] in it.
+  +     ADDEDLINE = 9
+  - A line with **alpha bold
+  + A line with **CHANGED bold
+  - A back\slash before a letter, two \\ of them, \\*not escaped star\\*, and one at the end\
+  + A back\slash before a CHANGED, two \\ of them, \\*not escaped star\\*, and one at the end\
+  ```
+
+  The export:
+
+  ```text
+  + LASTADDED = 9
+  - A line with [alpha ref](https://example.com/page-one) and [beta ref](https://example.com/page-two) in it.
+  + A line with [CHANGED ref](https://example.com/page-one) and [beta ref](https://example.com/page-two) in it.
+  +     ADDEDLINE = 9
+  - A line with **alpha bold wrapped here** in it.
+  + A line with **CHANGED bold wrapped here** in it.
+  - A back\\slash before a letter, two \\ of them, \\*not escaped star\\*, and one at the end  
+  + A back\\slash before a CHANGED, two \\ of them, \\*not escaped star\\*, and one at the end  
+  ```
+
+- **LK-559 F01 CB-202 F03 EM-556 F01 EN-007 F01 CB-013 F11, again**: `md2gdoc sync` again at once: it must say in sync
+  and send nothing. Exit 0; the way: nothing written; the closing check: not run: no requests sent; the gdoc reads as 
+  the
+  file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+**F1 gdoc 3, CB-031 and 14 more** (input from cases.py, CB-031, CB-024, CS-001, CB-009, CB-012, CB-014, CB-011, CB-013,
+FT-001, LI-001, HD-539, LK-001, ST-001, CB-001, CB-023, joined by a blank line each; the two runs agree byte for byte):
+
+- **CB-009 F05 CB-012 F05 CB-014 F05 CB-011 F37 CB-013 F03 CS-001 F15 FT-001 F33 LI-001 F34 HD-539 F03 LK-001 F01 ST-001
+  F01 CB-023 F22 CB-024 F22 CB-031 F12**: the record's md edits made together: F05 of CB-009 (delete a code line); F05
+  of CB-012 (delete a code line); F05 of CB-014 (delete a code line); F37 of CB-011 (a code line and the line after it
+  change places); F03 of CB-013 (add a line after a code line); F15 of CS-001 (join a prose line to the next line that
+  holds text, whatever it is: a fence opener, a code line, a list item); F33 of FT-001 (a bullet item made an ordered
+  item); F34 of LI-001 (a bullet's marker changed from - to *); F03 of HD-539 (add a line after a heading line); F01 of
+  LK-001 (change a word); F01 of ST-001 (change a word); F22 of CB-023 (delete a whole fenced block, its fence lines
+  included); F22 of CB-024 (delete a whole fenced block, its fence lines included); F12 of CB-031 (delete a prose line);
+  then `md2gdoc sync`. Exit 0; the way: requests; 52 requests in 1 batch; the closing check: passed; the gdoc reads as
+  the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 52 requests, a block rewrite of the code block from 'alpha = 1', a block rewrite of the run of 2 units from 'Para before the block.', a block rewrite of the list of 2 items from 'Alpha item one', a block rewrite of the list of 3 items from 'Alpha item one', a block rewrite of the new paragraph from 'ADDEDLINE = 9', a block rewrite of the paragraph from 'A line with alpha link in it.', a block rewrite of the paragraph from 'A line with alpha struck words.', a block rewrite of the run of 3 units from 'Para before the block.'
+  ```
+
+  The edit made in the file:
+
+  ````text
+  - Para before the block.
+  - 
+  - ```python
+  - alpha = 1
+  - beta = 2
+  - ```
+  - Para before the block.
+  - 
+  - A line with `alpha code` in it.
+  + Para before the block.A line with `alpha code` in it.
+  - alpha = 1
+  - alpha = 1
+  - alpha = 1
+  + beta = 2  
+  - beta = 2  
+  + ADDEDLINE = 9
+  - - Alpha item one
+  + 1. Alpha item one
+  - - Alpha item one
+  + * Alpha item one
+  + ADDEDLINE = 9
+  - A line with [alpha link](https://example.com/page-one) in it.
+  + A line with [CHANGED link](https://example.com/page-one) in it.
+  - A line with ~~alpha struck~~ words.
+  + A line with ~~CHANGED struck~~ words.
+  - ```python
+  - alpha = 1
+  - beta = 2
+  - gamma = 3
+  - ```
+  ````
+
+  The export:
+
+  ````text
+  - Para before the block.
+  - 
+  - ```py
+  - alpha = 1
+  - beta = 2
+  - ```
+  - 
+  - Para before the block.
+  - 
+  - A line with `alpha code` in it.
+  + Para before the block.A line with `alpha code` in it.
+  - alpha = 1
+  - alpha = 1
+  - alpha = 1
+  + beta = 2  
+  - beta = 2  
+  + ADDEDLINE = 9
+  - - Alpha item one  
+  + 1. Alpha item one  
+  - - Alpha item one  
+  + * Alpha item one  
+  + ADDEDLINE \= 9
+  + 
+  - A line with [alpha link](https://example.com/page-one) in it.
+  + A line with [CHANGED link](https://example.com/page-one) in it.
+  - A line with ~~alpha struck~~ words.
+  + A line with ~~CHANGED struck~~ words.
+  - Para before the block.
+  - 
+  - ```py
+  - alpha = 1
+  - beta = 2
+  - gamma = 3
+  - ```
+  - 
+  - Para after the block.
+  + Para before the block. Para after the block.
+  ````
+
+- **CB-009 F05 CB-012 F05 CB-014 F05 CB-011 F37 CB-013 F03 CS-001 F15 FT-001 F33 LI-001 F34 HD-539 F03 LK-001 F01 ST-001
+  F01 CB-023 F22 CB-024 F22 CB-031 F12, again**: `md2gdoc sync` again at once: it must say in sync and send nothing.
+  Exit 0; the way: nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes;
+  quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **CB-001 F38**: the record's md edits made together: F38 of CB-001 (the prose paragraph moved to the end of the
+  content); then `md2gdoc sync`. Exit 0; the way: requests; 2 requests in 1 batch; the closing check: passed; the gdoc
+  reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 2 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Para before the block.
+  - 
+  + 
+  + Para before the block.
+  ```
+
+  The export:
+
+  ```text
+  - Para before the block.
+  - 
+  + Para before the block.
+  + 
+  ```
+
+- **CB-001 F38, again**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing
+  written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+**F1 gdoc 4, EM-001 and 8 more** (input from cases.py, EM-001, CB-009, CB-012, FT-001, LI-001, HD-001, HD-003, HD-005,
+HD-560, joined by a blank line each; the two runs agree byte for byte):
+
+- **CB-009 F07 CB-012 F37 EM-001 F15 FT-001 F07 HD-001 F03 HD-003 F03 HD-005 F03 HD-560 F03**: the record's md edits
+  made together: F07 of CB-009 (join a code line to the next line, which holds text and is no fence line); F37 of CB-012
+  (a code line and the line after it change places); F15 of EM-001 (join a prose line to the next line that holds text,
+  whatever it is: a fence opener, a code line, a list item); F07 of FT-001 (join a list item line to the next line,
+  which holds text and is no fence line); F03 of HD-001 (add a line after a heading line); F03 of HD-003 (add a line
+  after a heading line); F03 of HD-005 (add a line after a heading line); F03 of HD-560 (add a line after a heading
+  line); then `md2gdoc sync`. Exit 0; the way: requests; 24 requests in 1 batch; the closing check: passed; the gdoc
+  reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 24 requests, a block rewrite of the run of 2 units from 'Para before the block.', a block rewrite of the list of 2 items from 'Alpha item one', a block rewrite of the new paragraph from 'ADDEDLINE = 9'
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Para before the block.
+  - 
+  - A line with **alpha bold** and *beta italic* words.
+  + Para before the block.A line with **alpha bold** and *beta italic* words.
+  - alpha = 1
+  - # not a heading *star* _under_ [link](url) `tick`
+  + alpha = 1# not a heading *star* _under_ [link](url) `tick`
+  + 	beta = 2
+  - 	beta = 2
+  - - Alpha item one
+  - - Gamma item three
+  + - Alpha item one- Gamma item three
+  + ## ADDEDLINE heading
+  + ### ADDEDLINE heading
+  + ## ADDEDLINE heading
+  + ADDEDLINE = 9
+  ```
+
+  The export:
+
+  ```text
+  - Para before the block.
+  - 
+  - A line with **alpha bold** and *beta italic* words.
+  + Para before the block.A line with **alpha bold** and *beta italic* words.
+  - alpha = 1
+  - # not a heading *star* _under_ [link](url) `tick`
+  + alpha = 1# not a heading *star* _under_ [link](url) `tick`
+  + 	beta = 2
+  - 	beta = 2
+  - - Alpha item one  
+  - - Gamma item three
+  + - Alpha item one- Gamma item three
+  + ## **ADDEDLINE heading**
+  + 
+  + 
+  + ### **ADDEDLINE heading**
+  + ## **ADDEDLINE heading**
+  + 
+  + 
+  + ADDEDLINE \= 9
+  ```
+
+- **CB-009 F07 CB-012 F37 EM-001 F15 FT-001 F07 HD-001 F03 HD-003 F03 HD-005 F03 HD-560 F03, again**: `md2gdoc sync`
+  again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the closing check: not run: no
+  requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **LI-001 F37**: the record's md edits made together: F37 of LI-001 (a list item line and the line after it change
+  places); then `md2gdoc sync`. Exit 0; the way: requests; 2 requests in 1 batch; the closing check: passed; the gdoc
+  reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 2 requests, a block rewrite of the list of 3 items from 'Alpha item one'
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + - Beta item two
+  - - Beta item two
+  ```
+
+  The export:
+
+  ```text
+  + - Beta item two  
+  - - Beta item two  
+  ```
+
+- **LI-001 F37, again**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing
+  written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+**F1 gdoc 5, LI-002 and 10 more** (input from cases.py, LI-002, EN-002, HD-001, HD-578, LI-015, PA-002, ST-001, CB-001,
+CB-029, HD-515, MA-001, joined by a blank line each; the two runs agree byte for byte):
+
+- **LI-002 F15 EN-002 F15 HD-578 F03 LI-015 F03 PA-002 F01 ST-001 F03 CB-001 F12 CB-029 F12 HD-515 F32 MA-001 F03**: the
+  record's md edits made together: F15 of LI-002 (join a prose line to the next line that holds text, whatever it is: a
+  fence opener, a code line, a list item); F15 of EN-002 (join a prose line to the next line that holds text, whatever
+  it is: a fence opener, a code line, a list item); F03 of HD-578 (add a line after a heading line); F03 of LI-015 (add
+  a line after a list item line); F01 of PA-002 (change a word); F03 of ST-001 (add a line after a strikethrough line);
+  F12 of CB-001 (delete a prose line); F12 of CB-029 (delete a prose line); F32 of HD-515 (a heading's level changed:
+  one more number sign); F03 of MA-001 (add a line after a math line); then `md2gdoc sync`. Exit 0; the way: requests;
+  19 requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 19 requests, a block rewrite of the run of 4 units from 'Para before the block.', a block rewrite of the new paragraph from 'ADDEDLINE = 9', a block rewrite of the list of 2 items from 'Alpha item one continues with no indent', a block rewrite of the paragraph from 'Alpha line one beta line two'
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Para before the block.
+  - 
+  - 1. Alpha item one
+  + Para before the block.1. Alpha item one
+  - Para before the block.
+  - 
+  - A line with alpha \*star\* \_under\_ \# \[x\] \\ \` end.
+  + Para before the block.A line with alpha \*star\* \_under\_ \# \[x\] \\ \` end.
+  + ADDEDLINE = 9
+  + - ADDEDLINE item
+  - Alpha line one  
+  + CHANGED line one  
+  + ADDEDLINE ~~more~~
+  - 
+  - Para before the block.
+  - Para after the block.
+  - 
+  - ## Beta section
+  + ### Beta section
+  + ADDEDLINE $x^2$
+  ```
+
+  The export:
+
+  ```text
+  - Para before the block.
+  - 
+  - 1. Alpha item one  
+  - 2. Beta item two  
+  - 3. Gamma item three
+  + Para before the block.1. Alpha item one 2\. Beta item two 3\. Gamma item three
+  - Para before the block.
+  - 
+  - A line with alpha \*star\* \_under\_ \# \[x\] \\ \` end.
+  + Para before the block.A line with alpha \*star\* \_under\_ \# \[x\] \\ \` end.
+  + ADDEDLINE \= 9
+  + 
+  - - Alpha item one continues with no indent  
+  + - Alpha item one  
+  + - ADDEDLINE item continues with no indent  
+  - Alpha line one  
+  + CHANGED line one  
+  - A line with ~~alpha struck~~ words.
+  + A line with ~~alpha struck~~ words. ADDEDLINE ~~more~~
+  - 
+  - Para before the block.
+  - Para after the block.
+  - 
+  - ## **Beta section**
+  + ### **Beta section**
+  - A line with \$\\sqrt{3x-1}+(1+x)^2\$ alpha math in it.
+  + A line with \$\\sqrt{3x-1}+(1+x)^2\$ alpha math in it. ADDEDLINE \$x^2\$
+  ```
+
+- **LI-002 F15 EN-002 F15 HD-578 F03 LI-015 F03 PA-002 F01 ST-001 F03 CB-001 F12 CB-029 F12 HD-515 F32 MA-001 F03,
+  again**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **HD-001 F05**: the record's md edits made together: F05 of HD-001 (delete a heading line); then `md2gdoc sync`. Exit
+  0; the way: requests; 2 requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 2 requests, a block rewrite of the heading from 'Alpha heading here'
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - ## Alpha heading here
+  ```
+
+  The export:
+
+  ```text
+  - 
+  - ## **Alpha heading here**
+  ```
+
+- **HD-001 F05, again**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing
+  written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+**F1 gdoc 6, LK-001 and 2 more** (input from cases.py, LK-001, PA-002, HD-515, joined by a blank line each; the two runs
+agree byte for byte):
+
+- **LK-001 F15 PA-002 F07 HD-515 F41**: the record's md edits made together: F15 of LK-001 (join a prose line to the
+  next line that holds text, whatever it is: a fence opener, a code line, a list item); F07 of PA-002 (join a paragraph
+  line to the next line, which holds text and is no fence line); F41 of HD-515 (delete everything); then `md2gdoc sync`.
+  Exit 0; the way: requests; 6 requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 6 requests, a block rewrite of the run of 2 units from 'Para before the block.', a block rewrite of the paragraph from 'Alpha line one beta line two', a block rewrite of the run of 4 units from 'Alpha title here'
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Para before the block.
+  - 
+  - A line with [alpha link](https://example.com/page-one) in it.
+  + Para before the block.A line with [alpha link](https://example.com/page-one) in it.
+  - Alpha line one  
+  - beta line two
+  + Alpha line one  beta line two
+  - # Alpha title here
+  - Para before the block.
+  - ## Beta section
+  - 
+  - Para after the block.
+  - 
+  ```
+
+  The export:
+
+  ```text
+  - Para before the block.
+  - 
+  - A line with [alpha link](https://example.com/page-one) in it.
+  + Para before the block.A line with [alpha link](https://example.com/page-one) in it.
+  - Alpha line one  
+  - beta line two
+  + Alpha line one  beta line two
+  - Para after the block.
+  + Para after the block.  
+  - # **Alpha title here**
+  - 
+  - Para before the block.
+  - 
+  - ## **Beta section**
+  - 
+  - Para after the block.
+  ```
+
+- **LK-001 F15 PA-002 F07 HD-515 F41, again**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit
+  0; the way: nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes;
+  quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+**F1 gdoc 7, ST-001 and 1 more** (input from cases.py, ST-001, PA-002, joined by a blank line each; the two runs agree
+byte for byte):
+
+- **ST-001 F15 PA-002 F15**: the record's md edits made together: F15 of ST-001 (join a prose line to the next line that
+  holds text, whatever it is: a fence opener, a code line, a list item); F15 of PA-002 (join a prose line to the next
+  line that holds text, whatever it is: a fence opener, a code line, a list item); then `md2gdoc sync`. Exit 0; the way:
+  requests; 5 requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 5 requests, a block rewrite of the run of 2 units from 'Para before the block.', a block rewrite of the run of 2 units from 'Para before the block.'
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Para before the block.
+  - 
+  - A line with ~~alpha struck~~ words.
+  + Para before the block.A line with ~~alpha struck~~ words.
+  - Para before the block.
+  - 
+  - Alpha line one  
+  + Para before the block.Alpha line one  
+  ```
+
+  The export:
+
+  ```text
+  - Para before the block.
+  - 
+  - A line with ~~alpha struck~~ words.
+  + Para before the block.A line with ~~alpha struck~~ words.
+  - Para before the block.
+  - 
+  - Alpha line one  
+  + Para before the block.Alpha line one  
+  ```
+
+- **ST-001 F15 PA-002 F15, again**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way:
+  nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+**F1 kinds no recorded edit holds** (input from live.py; the two runs agree byte for byte):
+
+- **table, break, first item, literal**: a table put in between two paragraphs, a hard break in one, a word changed in a
+  paragraph of two code spans, a list's first item made `*`, and a code block put in after a paragraph; then
+  `md2gdoc sync`. Exit 0; the way: requests; 16 requests in 1 batch; the closing check: passed; the gdoc reads as the
+  file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 16 requests, a block rewrite of the new table of 2 rows from 'Name|Two words|', a block rewrite of the list of 3 items from 'Gamma item one', a block rewrite of the paragraph from 'Iota para words.'
+  ```
+
+  The edit made in the file:
+
+  ````text
+  + 
+  + | Name | Two words |
+  + | --- | --- |
+  + | c d | **e f** |
+  - - Gamma item one
+  + * Gamma item one
+  - Iota para words.
+  + Iota para\
+  + words.
+  - The `kappa` line
+  + One `kappa` line
+  + ```python
+  + qq = 1
+  + ```
+  + 
+  ````
+
+  The export:
+
+  ```text
+  + 
+  + | Name | Two words |
+  + | :---- | :---- |
+  + | c d | **e f** |
+  - - Gamma item one  
+  + * Gamma item one  
+  - Iota para words.
+  + Iota para  
+  + words.
+  - The `kappa` line and `lambda` too.
+  + One `kappa` line and `lambda` too.
+  - Tau para words.
+  + Tau para words.  
+  + \`\`\`python  
+  + qq \= 1  
+  + \`\`\`
+  ```
+
+- **table, break, first item, literal, again**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit
+  0; the way: nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: no; 
+  quiet:
+  yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **beside the literal, table deleted**: a word of the literal's line and of its paragraph changed, a list's first item
+  made `1.`, and the table deleted; then `md2gdoc sync`. Exit 0; the way: requests; 8 requests in 1 batch; the closing
+  check: passed; the gdoc reads as the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 8 requests, a block rewrite of the table of 2 rows from 'Name|Two words|', a block rewrite of the list of 2 items from 'Phi item one'
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - 
+  - | Name | Two words |
+  - | --- | --- |
+  - | c d | **e f** |
+  - Tau para words.
+  + Tau para there.
+  - qq = 1
+  + qq = 2
+  - - Phi item one
+  + 1. Phi item one
+  ```
+
+  The export:
+
+  ```text
+  - 
+  - | Name | Two words |
+  - | :---- | :---- |
+  - | c d | **e f** |
+  - Tau para words.  
+  + Tau para there.  
+  - qq \= 1  
+  + qq \= 2  
+  - - Phi item one  
+  + 1. Phi item one  
+  ```
+
+- **beside the literal, table deleted, again**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit
+  0; the way: nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: no; 
+  quiet:
+  yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+**F1 a delete before a table** (input from live.py; the two runs agree byte for byte):
+
+- **before and after**: the gdoc's first paragraph, before a table, and the one after the table deleted; then
+  `md2gdoc sync`. Exit 0; the way: requests; 2 requests in 1 batch; the closing check: passed; the gdoc reads as the 
+  file
+  after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 2 requests, a block rewrite of the paragraph from 'Alpha para words.'
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Alpha para words.
+  - 
+  - 
+  - Beta para words.
+  ```
+
+  The export:
+
+  ```text
+  - Alpha para words.
+  + 
+  - Beta para words.
+  - 
+  ```
+
+- **before and after, again**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way:
+  nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+## F2: an edit of a gdoc a person formatted by hand
+
+Asked: Whether an md edit synced to a gdoc whose words and paragraphs a person formatted leaves every formatting field
+the model says: beside the formatting, over a coloured word, a new paragraph and item in a gdoc of one formatting, a
+block rewritten beside a formatted paragraph; and whether a refusal leaves the gdoc, the md and the state file as they
+were.
+
+Measured: 4 measurements, each on two gdocs; the two runs agree in all 4. The file is [item-F2.json](item-F2.json).
+
+Gathered from the file:
+
+- F2 words and paragraphs formatted by hand, run A: `formatting`: applied. `beside it, over a colour`: exit 0, 6
+  requests, closing check passed; against the model every field the same; the gdoc holds the md: yes.
+  `beside it, over a colour, again`: quiet yes, the gdoc as last read yes. `blocks beside it`: exit 0, 7 requests,
+  closing check passed; against the model every field the same; the gdoc holds the md: yes. `blocks beside it, again`:
+  quiet yes, the gdoc as last read yes. `new after centred`: exit 0, 3 requests, closing check passed; against the model
+  every field the same; the gdoc holds the md: yes. `new after centred, again`: quiet yes, the gdoc as last read yes.
+  `break in sized`: exit 3, nothing sent, the md and the state file as they were. `break in sized, again`: quiet yes,
+  the gdoc as last read yes. `break in highlighted`: exit 3, nothing sent, the md and the state file as they were.
+  `break in highlighted, again`: quiet yes, the gdoc as last read yes. `centred moved`: exit 3, nothing sent, the md and
+  the state file as they were. `centred moved, again`: quiet yes, the gdoc as last read yes. `formatted one deleted`:
+  exit 0, 2 requests, closing check passed; against the model every field the same; the gdoc holds the md: yes.
+  `formatted one deleted, again`: quiet yes, the gdoc as last read yes.
+- F2 a gdoc of one font, run A: `formatting`: applied. `new texts`: exit 0, 3 requests, closing check passed; against
+  the model every field the same; the gdoc holds the md: yes. `new texts, again`: quiet yes, the gdoc as last read yes.
+  `heading and last`: exit 0, 5 requests, closing check passed; against the model every field the same; the gdoc holds
+  the md: yes. `heading and last, again`: quiet yes, the gdoc as last read yes. `heading's first word`: exit 3, nothing
+  sent, the md and the state file as they were. `heading's first word, again`: quiet yes, the gdoc as last read yes.
+  `line after a break`: exit 3, nothing sent, the md and the state file as they were. `line after a break, again`: quiet
+  yes, the gdoc as last read yes.
+- F2 a gdoc of a font, a size, a colour, a line spacing, centred, run A: `formatting`: applied. `new texts`: exit 0, 3
+  requests, closing check passed; against the model every field the same; the gdoc holds the md: yes.
+  `new texts, again`: quiet yes, the gdoc as last read yes. `heading and last`: exit 0, 5 requests, closing check
+  passed; against the model every field the same; the gdoc holds the md: yes. `heading and last, again`: quiet yes, the
+  gdoc as last read yes. `heading's first word`: exit 3, nothing sent, the md and the state file as they were.
+  `heading's first word, again`: quiet yes, the gdoc as last read yes.
+- F2 words formatted in a heading, a table, code and items, run A: `formatting`: applied. `beside each`: exit 0, 11
+  requests, closing check passed; against the model every field the same; the gdoc holds the md: yes.
+  `beside each, again`: quiet yes, the gdoc as last read yes.
+
+**F2 words and paragraphs formatted by hand** (input from live.py; the two runs agree byte for byte):
+
+- **formatting**: standing for a person's formatting in the editor, by gdocs API requests, one batch: `beta` 
+highlighted,
+  `zeta eta` in Georgia, `theta` and `sigma` red, `Sized words` 18 PT, `Item two` highlighted, a paragraph centred and
+  one at line spacing 200. Applied.
+- **beside it, over a colour**: a word changed after the highlighted one, a word put in right after the phrase in
+  another font, the red word replaced, and a word put in the centred and in the spaced paragraph; then `md2gdoc sync`.
+  Exit 0; the way: requests; 6 requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 6 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Alpha beta gamma delta words.
+  + Alpha beta gamut delta words.
+  - Epsilon zeta eta theta words.
+  + Epsilon zeta eta new omega words.
+  - Centred line of words here.
+  + Centred line of some words here.
+  - Spaced paragraph of plain text.
+  + Spaced paragraph of some plain text.
+  ```
+
+  The export:
+
+  ```text
+  - Alpha beta gamma delta words.
+  + Alpha beta gamut delta words.
+  - Epsilon zeta eta theta words.
+  + Epsilon zeta eta new omega words.
+  - Centred line of words here.
+  + Centred line of some words here.
+  - Spaced paragraph of plain text.
+  + Spaced paragraph of some plain text.
+  ```
+
+- **beside it, over a colour, again**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the
+  way: nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **blocks beside it**: the second line of the paragraph after the centred one changed, two items after the highlighted
+  one exchanged, and a red word replaced with the line after it; then `md2gdoc sync`. Exit 0; the way: requests; 7
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 7 requests, a block rewrite of the paragraph from 'Iota kappa lambda words second line of i', a block rewrite of the paragraph from 'Rho sigma tau words last line of it.'
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - second line of it.
+  + second line of this.
+  + - Item four here
+  - - Item four here
+  - Rho sigma tau words  
+  - last line of it.
+  + Rho sagma tau words  
+  + final line of it.
+  ```
+
+  The export:
+
+  ```text
+  - second line of it.
+  + second line of this.
+  - - Item three here  
+  - - Item four here
+  + - Item four here  
+  + - Item three here
+  - Rho sigma tau words  
+  - last line of it.
+  + Rho sagma tau words  
+  + final line of it.
+  ```
+
+- **blocks beside it, again**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way:
+  nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **new after centred**: the highlighted word corrected, and a paragraph put in after the centred one; then
+  `md2gdoc sync`. Exit 0; the way: requests; 3 requests in 1 batch; the closing check: passed; the gdoc reads as the 
+  file
+  after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests, a block rewrite of the new paragraph from 'New one after it.'
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Alpha beta gamut delta words.
+  + Alpha betta gamut delta words.
+  + 
+  + New one after it.
+  ```
+
+  The export:
+
+  ```text
+  - Alpha beta gamut delta words.
+  + Alpha betta gamut delta words.
+  + 
+  + New one after it.
+  ```
+
+- **new after centred, again**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way:
+  nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **break in sized**: a hard break put in the paragraph of the larger words; then `md2gdoc sync`, which should refuse.
+  Exit 3; the way: exit 3 (sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's
+  other content. The block it is in, the paragraph from 'Sized words stand in this one.', could not be rewritten either:
+  the write would lose formatting set in the gdoc, which no request is proven to put back the); the closing check: not
+  run: no requests sent; the gdoc reads as the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The block it 
+      is in, the paragraph from 'Sized words stand in this one.', could not be rewritten either: the write would lose 
+      formatting set in the gdoc, which no request is proven to put back there ('Sized': a font size). Nothing was 
+      written and case.md.gdoc.json is as it was; `md2gdoc sync --replace case.md` writes the whole md to the gdoc 
+      instead, its comments carried. Not in place: hole W8: a hard break in a unit
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Sized words stand in this one.
+  + Sized words stand  
+  + in this one.
+  ```
+
+- **break in sized, again**: `md2gdoc sync` again at once, the md put back: it must say in sync and send nothing. Exit
+  0; the way: nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes;
+  quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Sized words stand  
+  - in this one.
+  + Sized words stand in this one.
+  ```
+
+- **break in highlighted**: a hard break put in the paragraph of the highlighted word; then `md2gdoc sync`, which should
+  refuse. Exit 3; the way: exit 3 (sync refused: md2gdoc cannot yet write this change to the gdoc without risking the
+  gdoc's other content. The block it is in, the paragraph from 'Alpha betta gamut delta words.', could not be rewritten
+  either: the write would lose formatting set in the gdoc, which no request is proven to put back the); the closing
+  check: not run: no requests sent; the gdoc reads as the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The block it 
+      is in, the paragraph from 'Alpha betta gamut delta words.', could not be rewritten either: the write would lose 
+      formatting set in the gdoc, which no request is proven to put back there ('betta': a highlight). Nothing was 
+      written and case.md.gdoc.json is as it was; `md2gdoc sync --replace case.md` writes the whole md to the gdoc 
+      instead, its comments carried. Not in place: hole W8: a hard break in a unit
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Alpha betta gamut delta words.
+  + Alpha betta gamut  
+  + delta words.
+  ```
+
+- **break in highlighted, again**: `md2gdoc sync` again at once, the md put back: it must say in sync and send nothing.
+  Exit 0; the way: nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes;
+  quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Alpha betta gamut  
+  - delta words.
+  + Alpha betta gamut delta words.
+  ```
+
+- **centred moved**: the centred paragraph moved to the md's end; then `md2gdoc sync`, which should refuse. Exit 3; the
+  way: exit 3 (sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content.
+  The block it is in, the paragraph from 'Centred line of some words here.', could not be rewritten either: its rewrite
+  needs a request md2gdoc has not yet seen Google apply in that place. Nothing ); the closing check: not run: no
+  requests sent; the gdoc reads as the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The block it 
+      is in, the paragraph from 'Centred line of some words here.', could not be rewritten either: its rewrite needs a 
+      request md2gdoc has not yet seen Google apply in that place. Nothing was written and case.md.gdoc.json is as it 
+      was; `md2gdoc sync --replace case.md` writes the whole md to the gdoc instead, its comments carried. Not in place:
+       formatting set in the gdoc that the write would lose ('Centred': alignment set on its paragraph)
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - 
+  - Centred line of some words here.
+  + Centred line of some words here.
+  + 
+  ```
+
+- **centred moved, again**: `md2gdoc sync` again at once, the md put back: it must say in sync and send nothing. Exit 0;
+  the way: nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet:
+  yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + 
+  + Centred line of some words here.
+  - Centred line of some words here.
+  - 
+  ```
+
+- **formatted one deleted**: the paragraph of the highlighted word deleted, and a word put in after the larger ones;
+  then `md2gdoc sync`. Exit 0; the way: requests; 2 requests in 1 batch; the closing check: passed; the gdoc reads as 
+  the
+  file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 2 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - 
+  - Alpha betta gamut delta words.
+  - Sized words stand in this one.
+  + Sized words all stand in this one.
+  ```
+
+  The export:
+
+  ```text
+  - 
+  - Alpha betta gamut delta words.
+  - Sized words stand in this one.
+  + Sized words all stand in this one.
+  ```
+
+- **formatted one deleted, again**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way:
+  nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+**F2 a gdoc of one font** (input from live.py; the two runs agree byte for byte):
+
+- **formatting**: standing for a person's formatting in the editor, by gdocs API requests, one batch: all its text in
+  Georgia. Applied.
+
+  The export:
+
+  ```text
+  - ## **Scope of the work**
+  + ## Scope of the work
+  ```
+
+- **new texts**: a paragraph put in, an item put in and a word put in the heading; then `md2gdoc sync`. Exit 0; the way:
+  requests; 3 requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - ## Scope of the work
+  + ## Scope of all the work
+  + New words stand here.
+  + 
+  + - new thing
+  ```
+
+  The export:
+
+  ```text
+  - ## Scope of the work
+  + ## Scope of all the work
+  + New words stand here.
+  + 
+  + - new thing  
+  ```
+
+- **new texts, again**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing
+  written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **heading and last**: a heading put in, an item put last, a word put in a paragraph, and a paragraph put in at the
+  gdoc's end; then `md2gdoc sync`. Exit 0; the way: requests; 5 requests in 1 batch; the closing check: passed; the gdoc
+  reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 5 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - We ship on Friday morning.
+  + We all ship on Friday morning.
+  + 
+  + ## Added heading
+  + - last thing
+  + Last words here.
+  + 
+  ```
+
+  The export:
+
+  ```text
+  - We ship on Friday morning.
+  + We all ship on Friday morning.
+  + 
+  + ## **Added heading**
+  - - three things
+  + - three things  
+  + - last thing
+  + 
+  + Last words here.
+  ```
+
+- **heading and last, again**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way:
+  nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **heading's first word**: a heading's first word changed; then `md2gdoc sync`, which should refuse. Exit 3; the way:
+  exit 3 (sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The
+  block it is in, the heading from 'Scope of all the work', could not be rewritten either: the write would lose
+  formatting set in the gdoc, which no request is proven to put back there ('Scope'); the closing check: not run: no
+  requests sent; the gdoc reads as the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The block it 
+      is in, the heading from 'Scope of all the work', could not be rewritten either: the write would lose formatting 
+      set in the gdoc, which no request is proven to put back there ('Scope': a font). Nothing was written and 
+      case.md.gdoc.json is as it was; `md2gdoc sync --replace case.md` writes the whole md to the gdoc instead, its 
+      comments carried. Not in place: formatting set in the gdoc that the write would lose ('Scope': a font)
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - ## Scope of all the work
+  + ## Range of all the work
+  ```
+
+- **heading's first word, again**: `md2gdoc sync` again at once, the md put back: it must say in sync and send nothing.
+  Exit 0; the way: nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes;
+  quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - ## Range of all the work
+  + ## Scope of all the work
+  ```
+
+- **line after a break**: a word changed in the second line of a paragraph of two; then `md2gdoc sync`, which should
+  refuse. Exit 3; the way: exit 3 (sync refused: md2gdoc cannot yet write this change to the gdoc without risking the
+  gdoc's other content. The block it is in, the paragraph from 'Iota kappa words second line of it.', could not be
+  rewritten either: the write would lose formatting set in the gdoc, which no request is proven to put bac); the closing
+  check: not run: no requests sent; the gdoc reads as the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The block it 
+      is in, the paragraph from 'Iota kappa words second line of it.', could not be rewritten either: the write would 
+      lose formatting set in the gdoc, which no request is proven to put back there ('Iota': a font). Nothing was 
+      written and case.md.gdoc.json is as it was; `md2gdoc sync --replace case.md` writes the whole md to the gdoc 
+      instead, its comments carried. Not in place: hole W8: a hard break in a unit
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - second line of it.
+  + second line of this.
+  ```
+
+- **line after a break, again**: `md2gdoc sync` again at once, the md put back: it must say in sync and send nothing.
+  Exit 0; the way: nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes;
+  quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - second line of this.
+  + second line of it.
+  ```
+
+
+**F2 a gdoc of a font, a size, a colour, a line spacing, centred** (input from live.py; the two runs agree byte for
+byte):
+
+- **formatting**: standing for a person's formatting in the editor, by gdocs API requests, one batch: all its text in
+  Georgia, 18 PT and red, every paragraph centred at line spacing 150. Applied.
+
+  The export:
+
+  ```text
+  - ## **Scope of the work**
+  + ## Scope of the work
+  ```
+
+- **new texts**: a paragraph put in, an item put in and a word put in the heading; then `md2gdoc sync`. Exit 0; the way:
+  requests; 3 requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - ## Scope of the work
+  + ## Scope of all the work
+  + New words stand here.
+  + 
+  + - new thing
+  ```
+
+  The export:
+
+  ```text
+  - ## Scope of the work
+  + ## Scope of all the work
+  + New words stand here.
+  + 
+  + - new thing  
+  ```
+
+- **new texts, again**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing
+  written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **heading and last**: a heading put in, an item put last, a word put in a paragraph, and a paragraph put in at the
+  gdoc's end; then `md2gdoc sync`. Exit 0; the way: requests; 5 requests in 1 batch; the closing check: passed; the gdoc
+  reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 5 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - We ship on Friday morning.
+  + We all ship on Friday morning.
+  + 
+  + ## Added heading
+  + - last thing
+  + Last words here.
+  + 
+  ```
+
+  The export:
+
+  ```text
+  - We ship on Friday morning.
+  + We all ship on Friday morning.
+  + 
+  + ## **Added heading**
+  - - three things
+  + - three things  
+  + - last thing
+  + 
+  + Last words here.
+  ```
+
+- **heading and last, again**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way:
+  nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **heading's first word**: a heading's first word changed; then `md2gdoc sync`, which should refuse. Exit 3; the way:
+  exit 3 (sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The
+  block it is in, the heading from 'Scope of all the work', could not be rewritten either: its rewrite needs a request
+  md2gdoc has not yet seen Google apply in that place. Nothing was written a); the closing check: not run: no requests
+  sent; the gdoc reads as the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The block it 
+      is in, the heading from 'Scope of all the work', could not be rewritten either: its rewrite needs a request 
+      md2gdoc has not yet seen Google apply in that place. Nothing was written and case.md.gdoc.json is as it was; 
+      `md2gdoc sync --replace case.md` writes the whole md to the gdoc instead, its comments carried. Not in place: 
+      formatting set in the gdoc that the write would lose ('Scope': a colour)
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - ## Scope of all the work
+  + ## Range of all the work
+  ```
+
+- **heading's first word, again**: `md2gdoc sync` again at once, the md put back: it must say in sync and send nothing.
+  Exit 0; the way: nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes;
+  quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - ## Range of all the work
+  + ## Scope of all the work
+  ```
+
+
+**F2 words formatted in a heading, a table, code and items** (input from live.py; the two runs agree byte for byte):
+
+- **formatting**: standing for a person's formatting in the editor, by gdocs API requests, one batch: `heading`,
+  `second beta` and `Item one here` red; `cell one`, `alpha` in the code block, a paragraph's first word and another's
+  last highlighted. Applied.
+- **beside each**: one edit beside each: a word put in after the heading's red one, a word changed in the line above the
+  red words, a word put in the cell, the code block's other line changed, a word changed in the item after the red one
+  and an item put in last, a word put in before the paragraph's first word and one after the other's last; then
+  `md2gdoc sync`. Exit 0; the way: requests; 11 requests in 1 batch; the closing check: passed; the gdoc reads as the
+  file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 11 requests, a block rewrite of the paragraph from 'Beta first line second beta line.', a block rewrite of the list of 2 items from 'Item one here'
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - ## Alpha heading words
+  + ## Alpha heading new words
+  - Beta first line  
+  + Beta prime line  
+  - | cell one | two |
+  + | cell one more | two |
+  - y = beta
+  + y = gamma
+  - - Item two here
+  + - Item deux here
+  + - Item last
+  - Epsilon starts this one.
+  + New Epsilon starts this one.
+  - This one ends in zeta
+  + This one ends in zeta end
+  ```
+
+  The export:
+
+  ```text
+  - ## **Alpha heading words**
+  + ## **Alpha heading new words**
+  - Beta first line  
+  + Beta prime line  
+  - | cell one | two |
+  + | cell one more | two |
+  - y = beta
+  + y = gamma
+  - - Item two here
+  + - Item deux here  
+  + - Item last
+  - Epsilon starts this one.
+  + New Epsilon starts this one.
+  - This one ends in zeta
+  + This one ends in zeta end
+  ```
+
+- **beside each, again**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing
+  written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+## F3: the green of a code span at a paragraph's end
+
+Asked: The one request shape nine refused md edits wait for, `foregroundColor` on over a code span last in its
+paragraph, sent by md2gdoc's own `sync` with the guard of the block rewrite off for the run alone.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-F3.json](item-F3.json).
+
+Gathered from the file:
+
+- F3 gdoc 1, CS-003 and 3 more, run A: `CS-003 F03 CS-004 F03 CS-503 F01 CB-031 F15`: exit 0, 38 requests, closing check
+  passed; against the model every field the same; the gdoc holds the md: yes; changed where the edit did not reach:
+  words foregroundColor {"color": {"rgbColor": {"blue": 0.21960784, "green": 0.5019608, "red": 0.09411765}}} to null.
+  `CS-003 F03 CS-004 F03 CS-503 F01 CB-031 F15, again`: quiet yes, the gdoc as last read yes.
+
+**F3 gdoc 1, CS-003 and 3 more** (input from cases.py, CS-003, CS-004, CS-503, CB-031, joined by a blank line each; the
+two runs agree byte for byte):
+
+- **CS-003 F03 CS-004 F03 CS-503 F01 CB-031 F15**: the record's md edits made together: F03 of CS-003 (add a line after
+  a code span line); F03 of CS-004 (add a line after a code span line); F01 of CS-503 (change a word); F15 of CB-031
+  (join a prose line to the next line that holds text, whatever it is: a fence opener, a code line, a list item); then
+  `md2gdoc sync`. Exit 0; the way: requests; 38 requests in 1 batch; the closing check: passed; the gdoc reads as the
+  file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 38 requests, a block rewrite of the paragraph from 'A line with alpha and two and in it.', a block rewrite of the paragraph from 'alpha = 1', a block rewrite of the paragraph from 'alpha = 1 beta = 2 gamma = 3'
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + ADDEDLINE `more`
+  + `ADDEDLINE = 9`
+  - `alpha = 1`  
+  + `CHANGED = 1`  
+  - Para before the block.
+  - 
+  - `span line one`
+  + Para before the block.`span line one`
+  ```
+
+  The export:
+
+  ```text
+  - A line with `alpha` and  `two`  and   in it.
+  + A line with `alpha` and  `two`  and   in it. ADDEDLINE `more`
+  - `alpha = 1`
+  + `alpha = 1` `ADDEDLINE = 9`
+  - `alpha = 1`  
+  + `CHANGED = 1`  
+  - Para before the block.
+  - 
+  - `span line one`
+  + Para before the block.`span line one`
+  ```
+
+- **CS-003 F03 CS-004 F03 CS-503 F01 CB-031 F15, again**: `md2gdoc sync` again at once: it must say in sync and send
+  nothing. Exit 0; the way: nothing written; the closing check: not run: no requests sent; the gdoc reads as the file
+  after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
   ```
 
 

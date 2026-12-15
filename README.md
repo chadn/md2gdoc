@@ -186,13 +186,16 @@ out, `md2gdoc sync --replace FILE`, which replaces the whole Doc. Refused today:
 - a change that needs a request not yet proven.
 
 Words typed in the file beside or over formatted ones can take their formatting, as in the Docs editor, and so does a
-paragraph joined to a formatted one. A new paragraph or list item takes formatting that all the text beside it shares,
-such as one font for the whole Doc, or that the one paragraph or item before it has at the end of the Doc or of a list.
+paragraph joined to a formatted one. A new paragraph or list item takes formatting that most of the body text beside it
+has, headings aside, such as one font for the whole Doc, or that the one paragraph or item before it has at the end of
+the Doc or of a list: after a last paragraph that is mostly highlighted, the new one is highlighted whole. A new heading
+does not take the Doc's font, size or colour. A word whose backticks are taken off can stay green, and a paragraph that
+is one code span alone can come out without the green. Text a person coloured in exactly the green of code can lose it.
 Formatting can still be lost or land on other words, with no warning, where a word or paragraph is both moved and
 changed in one edit, where the formatted word is one of several equal words (`the`), or where a piece is split off a
 formatted paragraph. Formatting on white space alone, or on a paragraph inside a table cell, is not checked.
 
-On the model of a Doc, 201 of 1,812 recorded file edits are refused ([tests/test-misses.md](tests/test-misses.md)).
+On the model of a Doc, 193 of 1,812 recorded file edits are refused ([tests/test-misses.md](tests/test-misses.md)).
 `init` makes a file of rules 2. A file synced by release 0.1.0 is of rules 1 and is synced
 by 0.1.0's rules, with this version's fixes to them, until a `sync`, `push` or `auto FILE --run` of it ends with both
 sides in sync; that run then writes the Doc again once from the file as written, an announced whole replace with the

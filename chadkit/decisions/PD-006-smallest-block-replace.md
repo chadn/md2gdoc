@@ -86,17 +86,22 @@ beside the hard breaks that join it to its paragraph is measured (hole W6).
   (`_formatting_lost`); nothing is sent that did not pass it. A word or paragraph with formatting a person set counts as
   deleted only where that is sure: nothing is put in at its place and its text is in nothing the batch puts in. Else
   every place it may stand has its formatting, or the write is a refusal, since the goal allows a change of formatting
-  only in and around an edit. A new paragraph or item that would take such formatting is a refusal too, unless all the
-  text beside it shares it, as in a gdoc of one font. In a code block only the font, the size, the colours and the
-  paragraph's own style are Google's; a highlight there is a person's.
+  only in and around an edit. A new paragraph or item that would take such formatting is a refusal too, unless most
+  of the body text beside it has it, headings aside, as in a gdoc of one font. In a code block only the font, the
+  size, the colours and the paragraph's own style are Google's; a highlight there is a person's.
   Limits, where two texts cannot tell: a formatted word both moved and changed in one edit reads as deleted, and a
   plain paragraph moved and changed can take formatting; which of several equal words is which, where their places do
   not say. And by choice: a paragraph's formatting is followed only to where most of its words went, so a small piece
-  split off may lose it; at the gdoc's end, or beside a list's one item, a new one may take its one neighbour's.
+  split off may lose it; at the gdoc's end, or beside a list's one item, a new one may take its one neighbour's. A new
+  heading in a gdoc of one font, size or colour is written without it, not refused (the third live run). A new
+  paragraph takes what most of the characters beside it have: between a title and centred lines it is centred, though
+  body text follows further down, and beside mostly highlighted paragraphs or items it is highlighted whole.
 - In a rewrite a colour is put back, and passes to the one word that replaces the coloured one, as in place; a
   highlight, a size, a font or a paragraph's formatting has no request proven to put it back. A code span written again
-  gets the green Google's import gives. Words typed beside or over formatted ones may take their formatting, as in the
-  editor.
+  gets the green Google's import gives, in place too, but for a span that is its paragraph's whole text, whose request
+  is not proven; it goes when the code font is taken off, in place only where the reset takes nothing else off. That
+  green is never read as a colour a person set, so a person's own use of exactly it can be lost or spread. Words typed
+  beside or over formatted ones may take their formatting, as in the editor.
 - Steps 3 and 4 of the rewrite leave out a request that would change nothing: a named style, a bullet, an indent or a
   word's style the paragraph written into does not have.
 - A table is made between two plain paragraphs, its cells of plain or bold words, and deleted whole; any other

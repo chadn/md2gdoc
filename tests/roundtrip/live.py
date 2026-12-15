@@ -29,14 +29,17 @@ answer, the way it took, the file and the settled read after it kept. The produc
 one holding a copy of the profile's token; the real one is read for the token alone (`product_env`, `guard`), and
 the recorder itself connects through such a copy too, so a refreshed token is never written back.
 
-Stages 4 and 5 run under caps of gdocs and calls, in a ledger the command line names (`Capped`): stage 4 measures the
+Stage 6 syncs md2gdoc's own newly written edits, and edits of a gdoc a person formatted by hand, reading each gdoc by
+the reads md2gdoc makes itself (`own_reads_step`).
+
+Stages 4 to 6 run under caps of gdocs and calls, in a ledger the command line names (`Capped`): stage 4 measures the
 block rewrite, stage 5 the batches of the md edits still refused, as md2gdoc plans them, recipes written by hand and
-the literal form. tests/test_docmodel.py holds both in its proof, a shape of theirs admitted by `stage_rule`.
+the literal form. tests/test_docmodel.py holds the three in its proof, a shape of theirs admitted by `stage_rule`.
 
   uv run --script tests/roundtrip/live.py token
   python3 tests/roundtrip/live.py dry [--item ID ...]
-  uv run --script tests/roundtrip/live.py run --stage 1..5 --limit N [--item ID ...] [--again] [--ledger PATH]
-  uv run --script tests/roundtrip/live.py verify --stage 4|5 --ledger PATH
+  uv run --script tests/roundtrip/live.py run --stage 1..6 --limit N [--item ID ...] [--again] [--ledger PATH]
+  uv run --script tests/roundtrip/live.py verify --stage 4|5|6 --ledger PATH
   uv run --script tests/roundtrip/live.py leftover | sweep
   python3 tests/roundtrip/live.py status | readme [--check]
 """
@@ -84,7 +87,7 @@ DOC_NAME = NAME + " {}"
 # no further Doc is created. The ids of the Docs not yet trashed are kept beside it.
 LEDGER, ALIVE = "docs-step-3-live.json", "live-docs-alive.json"
 CEILING = 700
-STAGE_MOST = {1: 80, 2: 130, 3: 240, 4: 150, 5: 150}  # the most a stage's `--limit` may be
+STAGE_MOST = {1: 80, 2: 130, 3: 240, 4: 150, 5: 150, 6: 150}  # the most a stage's `--limit` may be
 # Stage 4 (PT-066 plan step 5) runs under the session's terms of PLR-20261212-01 besides: at most CAPS gdocs and calls
 # to Google, every call counted (each try of it) in a ledger the command line names, outside the repository, which
 # lists every gdoc made, when, and when it was trashed; the run stops before a call that would pass a cap, keeping a
@@ -2391,6 +2394,344 @@ STAGE_5 = {  # in the order of worth the brief gives
 ITEMS.update(STAGE_5)
 
 
+# ---- stage 6: whether the gdoc md2gdoc leaves at exit 0 is the model's (PT-066, step 4, the third live run)
+
+def own_syncs(*syncs: tuple) -> list[dict]:
+    """The steps of syncs with every guard on, each (name, what, edit, the record's edits it makes, written or not):
+    the edit made in the md and `md2gdoc sync`, then a second sync, which must be quiet. After a sync that wrote
+    nothing the md is put back first, so the second also shows the gdoc as it was."""
+    out = []
+    for name, what, edit, edits, writes in syncs:
+        out += [{**sync_step(name, f"{what}; then `md2gdoc sync`" + ("" if writes else ", which should refuse"), edit),
+                 "edits": edits, "writes": writes},
+                {**sync_step(f"{name}, again", "`md2gdoc sync` again at once" + (
+                    "" if writes else ", the md put back") + ": it must say in sync and send nothing",
+                    expect="quiet"), "edits": (), "writes": False}]
+    return out
+
+
+def OWN_P(name: str, markdown: str, source: str, steps: list[dict], **more) -> dict:
+    """A product run whose gdoc is read by md2gdoc's own settled reads alone (`own_reads_step`)."""
+    return {**P(name, markdown, source, steps, seen=_seen_of(markdown) or None), "own_reads": True, **more}
+
+
+def _swaps(*pairs: tuple[str, str]):
+    """Each first place of `old` in the md made `new`, one after another."""
+    def edit(text: str) -> str:
+        for old, new in pairs:
+            text = _swap(old, new)(text)
+        return text
+    return edit
+
+
+def _records(files: tuple, edits: tuple):
+    """The md of these cases with the record's `edits` made besides those synced so far (`CURRENT["done"]`)."""
+    return lambda text: joined(files, [*CURRENT["done"], *edits])
+
+
+# (cases, syncs), each sync the record's md edits made together, as chadkit/work/PT-066/live7_select.py printed them:
+# the gdocs of several cases, 81 of the 99 distinct batches; the other 18, each in a gdoc of its one case, are
+# past the cap
+F1_GDOCS = (
+    (('CB-288', 'CB-011', 'CB-231', 'CB-232', 'CB-284', 'CS-503', 'CB-286', 'CB-291', 'CB-306', 'CB-290', 'CB-304',
+     'CB-305', 'CB-114', 'CB-289', 'CS-504', 'CB-282', 'CB-009', 'CB-012', 'CB-014', 'CB-002'), ((('CB-231', 'F03'),
+     ('CB-232', 'F03'), ('CB-284', 'F03'), ('CS-503', 'F11'), ('CB-286', 'F03'), ('CB-291', 'F03'), ('CB-306', 'F03'),
+     ('CB-290', 'F03'), ('CB-304', 'F03'), ('CB-305', 'F03'), ('CB-114', 'F03'), ('CB-289', 'F03'), ('CS-504', 'F03'),
+     ('CB-282', 'F03'), ('CB-009', 'F06'), ('CB-012', 'F06')), (('CB-014', 'F06'), ('CB-002', 'F15'), ('CB-011', 'F05'),
+     ('CB-288', 'F03')))),
+    (('FT-001', 'CB-009', 'CB-012', 'CB-014', 'CB-011', 'CB-293', 'CS-002', 'ST-003', 'CB-013', 'CB-134', 'HD-001',
+     'HD-002', 'LI-002', 'TL-001', 'CS-001', 'EM-001', 'LK-559', 'CB-202', 'EM-556', 'EN-007'), ((('CB-009', 'F03'),
+     ('CB-012', 'F03'), ('CB-014', 'F03'), ('CB-011', 'F07'), ('CB-293', 'F03'), ('CS-002', 'F01'), ('ST-003', 'F01'),
+     ('CB-013', 'F06'), ('CB-134', 'F03'), ('FT-001', 'F15'), ('HD-001', 'F06'), ('HD-002', 'F05'), ('LI-002', 'F07'),
+     ('TL-001', 'F07'), ('CS-001', 'F01'), ('EM-001', 'F01')), (('LK-559', 'F01'), ('CB-202', 'F03'), ('EM-556', 'F01'),
+     ('EN-007', 'F01'), ('CB-013', 'F11')))),
+    (('CB-031', 'CB-024', 'CS-001', 'CB-009', 'CB-012', 'CB-014', 'CB-011', 'CB-013', 'FT-001', 'LI-001', 'HD-539',
+     'LK-001', 'ST-001', 'CB-001', 'CB-023'), ((('CB-009', 'F05'), ('CB-012', 'F05'), ('CB-014', 'F05'), ('CB-011',
+     'F37'), ('CB-013', 'F03'), ('CS-001', 'F15'), ('FT-001', 'F33'), ('LI-001', 'F34'), ('HD-539', 'F03'), ('LK-001',
+     'F01'), ('ST-001', 'F01'), ('CB-023', 'F22'), ('CB-024', 'F22'), ('CB-031', 'F12')), (('CB-001', 'F38'),))),
+    (('EM-001', 'CB-009', 'CB-012', 'FT-001', 'LI-001', 'HD-001', 'HD-003', 'HD-005', 'HD-560'), ((('CB-009', 'F07'),
+     ('CB-012', 'F37'), ('EM-001', 'F15'), ('FT-001', 'F07'), ('HD-001', 'F03'), ('HD-003', 'F03'), ('HD-005', 'F03'),
+     ('HD-560', 'F03')), (('LI-001', 'F37'),))),
+    (('LI-002', 'EN-002', 'HD-001', 'HD-578', 'LI-015', 'PA-002', 'ST-001', 'CB-001', 'CB-029', 'HD-515', 'MA-001'),
+     ((('LI-002', 'F15'), ('EN-002', 'F15'), ('HD-578', 'F03'), ('LI-015', 'F03'), ('PA-002', 'F01'), ('ST-001', 'F03'),
+     ('CB-001', 'F12'), ('CB-029', 'F12'), ('HD-515', 'F32'), ('MA-001', 'F03')), (('HD-001', 'F05'),))),
+    (('LK-001', 'PA-002', 'HD-515'), ((('LK-001', 'F15'), ('PA-002', 'F07'), ('HD-515', 'F41')),)),
+    (('ST-001', 'PA-002'), ((('ST-001', 'F15'), ('PA-002', 'F15')),)),
+)
+
+
+def _from_record(title: str, gdocs: tuple, **more) -> list[dict]:
+    out = []
+    for n, (files, syncs) in enumerate(gdocs, 1):
+        out.append(OWN_P(
+            f"{title} {n}, {files[0]}" + (f" and {len(files) - 1} more" if len(files) > 1 else ""), joined(files, []),
+            "cases.py, " + ", ".join(files) + (", joined by a blank line each" if len(files) > 1 else ""), own_syncs(*(
+                (" ".join(f"{c} {e}" for c, e in edits), "the record's md edits made together: " + "; ".join(
+                    f"{e} of {c} ({_kind_of(c, e)})" for c, e in edits), _records(files, edits), edits, True)
+                for edits in syncs)), case=files[0] if len(files) == 1 else None, **more))
+    return out
+
+
+F1_TABLE = "| Name | Two words |\n| --- | --- |\n| c d | **e f** |\n\n"
+F1_OWN = """Para before the block.
+
+Alpha para words.
+
+Beta para words.
+
+Mid para words.
+
+- Gamma item one
+- Delta item two
+- Eta item three
+
+Theta para words.
+
+Iota para words.
+
+Mu para words.
+
+The `kappa` line
+and `lambda` too.
+
+Last of the prose.
+
+1. Rho item one
+2. Sigma item two
+
+Tau para words.
+
+Upsilon para words.
+
+- Phi item one
+- Chi item two
+
+Para after the block.
+"""
+F1_FIRST = "Alpha para words.\n\n" + F1_TABLE + "Beta para words.\n\nGamma para words.\n\nPara after the block.\n"
+
+
+def item_f1() -> list[dict]:
+    own = OWN_P("F1 kinds no recorded edit holds", F1_OWN, OWN, own_syncs(
+        ("table, break, first item, literal", "a table put in between two paragraphs, a hard break in one, a word "
+         "changed in a paragraph of two code spans, a list's first item made `*`, and a code block put in after a "
+         "paragraph", _swaps(
+             ("Beta para words.", F1_TABLE + "Beta para words."), ("Iota para words.", "Iota para\\\nwords."),
+             ("The `kappa` line", "One `kappa` line"), ("- Gamma", "* Gamma"),
+             ("Tau para words.", "Tau para words.\n\n```python\nqq = 1\n```")), (), True),
+        ("beside the literal, table deleted", "a word of the literal's line and of its paragraph changed, a list's "
+         "first item made `1.`, and the table deleted", _swaps(
+             ("qq = 1", "qq = 2"), ("Tau para words.", "Tau para there."), ("- Phi", "1. Phi"), (F1_TABLE, "")), (),
+         True)))
+    first = OWN_P("F1 a delete before a table", F1_FIRST, OWN, own_syncs(
+        ("before and after", "the gdoc's first paragraph, before a table, and the one after the table deleted", _swaps(
+            ("Alpha para words.\n\n", ""), ("Beta para words.\n\n", "")), (), True)))
+    return [*_from_record("F1 gdoc", F1_GDOCS), own, first]
+
+
+YELLOW, RED = ({"color": {"rgbColor": c}} for c in ({"red": 1, "green": 1}, {"red": 1}))
+GEORGIA = {"weightedFontFamily": {"fontFamily": "Georgia", "weight": 400}}
+SIZED = {"fontSize": {"magnitude": 18, "unit": "PT"}}
+
+
+def dressed(*words_: tuple[str, dict], paras: tuple = (), whole: dict | None = None, every: dict | None = None):
+    """One batch that formats a gdoc as a person would by hand: `whole` over all its text and `every` over all its
+    paragraphs, then each of `words_` (its text, its style) and of `paras` (a needle, its paragraph's style)."""
+    def plan(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+        end = d.doc["body"]["content"][-1]["endIndex"]
+        return ([styled(1, end, whole)] if whole else []) + ([paragraph_style(1, end, every)] if every else []) + \
+            [styled(d.start(n), d.end(n), style) for n, style in words_] + \
+            [paragraph_style(d.para(n)[0], d.para(n)[2], style) for n, style in paras]
+    return plan
+
+
+F2_WORDS = """Para before the block.
+
+Alpha beta gamma delta words.
+
+Epsilon zeta eta theta words.
+
+Centred line of words here.
+
+Iota kappa lambda words  
+second line of it.
+
+Spaced paragraph of plain text.
+
+Sized words stand in this one.
+
+- Item one here
+- Item two here
+- Item three here
+- Item four here
+
+Between them all.
+
+Rho sigma tau words  
+last line of it.
+
+Para after the block.
+"""
+F2_WHOLE = """Para before the block.
+
+## Scope of the work
+
+Lead words of it.
+
+We ship on Friday morning.
+
+- one thing
+- two things
+- three things
+
+Iota kappa words  
+second line of it.
+
+Draft only words.
+
+Para after the block.
+"""
+F2_PLACES = """Para before the block.
+
+## Alpha heading words
+
+Sep one here.
+
+Beta first line  
+second beta line.
+
+Sep two here.
+
+| Name | Value |
+| --- | --- |
+| cell one | two |
+
+Sep three here.
+
+```
+x = alpha
+y = beta
+```
+
+Sep four here.
+
+- Item one here
+- Item two here
+
+Sep five here.
+
+Epsilon starts this one.
+
+Sep six here.
+
+This one ends in zeta
+
+Para after the block.
+"""
+WHOLE_IN = (
+    ("new texts", "a paragraph put in, an item put in and a word put in the heading", _swaps(
+        ("Friday morning.", "Friday morning.\n\nNew words stand here."), ("- two", "- new thing\n- two"),
+        ("of the work", "of all the work")), (), True),
+    ("heading and last", "a heading put in, an item put last, a word put in a paragraph, and a paragraph put in at the "
+     "gdoc's end", _swaps(
+         ("stand here.", "stand here.\n\n## Added heading"), ("- three things", "- three things\n- last thing"),
+         ("We ship", "We all ship"), ("Para after the block.", "Para after the block.\n\nLast words here.")), (),
+     True))
+WHOLE_REFUSED = (
+    ("heading's first word", "a heading's first word changed", _swap("Scope", "Range"), (), False),
+    ("line after a break", "a word changed in the second line of a paragraph of two", _swap(
+        "second line of it", "second line of this"), (), False))
+
+
+def item_f2() -> list[dict]:
+    by_hand_ = "standing for a person's formatting in the editor, by Docs API requests, one batch: "
+    words_ = OWN_P("F2 words and paragraphs formatted by hand", F2_WORDS, OWN, [
+        doc_step("formatting", by_hand_ + "`beta` highlighted, `zeta eta` in Georgia, `theta` and `sigma` red, `Sized "
+                 "words` 18 PT, `Item two` highlighted, a paragraph centred and one at line spacing 200", dressed(
+                     ("beta", {"backgroundColor": YELLOW}), ("zeta eta", GEORGIA), ("theta", {"foregroundColor": RED}),
+                     ("sigma", {"foregroundColor": RED}), ("Sized words", SIZED), (
+                         "Item two", {"backgroundColor": YELLOW}), paras=(
+                             ("Centred line", {"alignment": "CENTER"}), ("Spaced paragraph", {"lineSpacing": 200})))),
+        *own_syncs(
+            ("beside it, over a colour", "a word changed after the highlighted one, a word put in right after the "
+             "phrase in another font, the red word replaced, and a word put in the centred and in the spaced paragraph",
+             _swaps(("gamma", "gamut"), ("zeta eta", "zeta eta new"), ("theta", "omega"), ("line of words", (
+                 "line of some words")), ("of plain", "of some plain")), (), True),
+            ("blocks beside it", "the second line of the paragraph after the centred one changed, two items after "
+             "the highlighted one exchanged, and a red word replaced with the line after it", _swaps(
+                 ("second line of it", "second line of this"), (
+                     "- Item three here\n- Item four here", "- Item four here\n- Item three here"), (
+                         "sigma tau words  \nlast", "sagma tau words  \nfinal")), (), True),
+            ("new after centred", "the highlighted word corrected, and a paragraph put in after the centred one",
+             _swaps(("beta", "betta"), ("some words here.", "some words here.\n\nNew one after it.")), (), True),
+            ("break in sized", "a hard break put in the paragraph of the larger words", _swap(
+                "stand in", "stand  \nin"), (), False),
+            ("break in highlighted", "a hard break put in the paragraph of the highlighted word", _swap(
+                "gamut delta", "gamut  \ndelta"), (), False),
+            ("centred moved", "the centred paragraph moved to the md's end", _swaps(
+                ("Centred line of some words here.\n\n", ""), ("Para after the block.", (
+                    "Para after the block.\n\nCentred line of some words here."))), (), False),
+            ("formatted one deleted", "the paragraph of the highlighted word deleted, and a word put in after the "
+             "larger ones", _swaps(("Alpha betta gamut delta words.\n\n", ""), ("words stand", "words all stand")), (),
+             True))])
+    out = [words_]
+    for name, what, whole, every, refused in (
+            ("one font", "all its text in Georgia", GEORGIA, None, WHOLE_REFUSED),
+            ("a font, a size, a colour, a line spacing, centred", "all its text in Georgia, 18 PT and red, every "
+             "paragraph centred at line spacing 150", {**GEORGIA, **SIZED, "foregroundColor": RED},
+             {"lineSpacing": 150, "alignment": "CENTER"}, WHOLE_REFUSED[:1])):
+        out.append(OWN_P(f"F2 a gdoc of {name}", F2_WHOLE, OWN, [
+            doc_step("formatting", by_hand_ + what, dressed(whole=whole, every=every)),
+            *own_syncs(*WHOLE_IN, *refused)]))
+    out.append(OWN_P("F2 words formatted in a heading, a table, code and items", F2_PLACES, OWN, [
+        doc_step("formatting", by_hand_ + "`heading`, `second beta` and `Item one here` red; `cell one`, `alpha` in "
+                 "the code block, a paragraph's first word and another's last highlighted", dressed(*(
+                     (text, {"foregroundColor": RED}) for text in ("heading", "second beta", "Item one here")), *(
+                         (text, {"backgroundColor": YELLOW}) for text in ("cell one", "alpha", "Epsilon", "zeta")))),
+        *own_syncs(("beside each", "one edit beside each: a word put in after the heading's red one, a word changed in "
+                    "the line above the red words, a word put in the cell, the code block's other line changed, a "
+                    "word changed in the item after the red one and an item put in last, a word put in before the "
+                    "paragraph's first word and one after the other's last", _swaps(
+                        ("heading words", "heading new words"), ("Beta first", "Beta prime"),
+                        ("cell one", "cell one more"), ("y = beta", "y = gamma"),
+                        ("Item two here", "Item deux here\n- Item last"), ("Epsilon starts", "New Epsilon starts"),
+                        ("in zeta", "in zeta end")), (), True))]))
+    return out
+
+
+F3_GDOCS = (
+    (("CS-003", "CS-004", "CS-503", "CB-031"), (
+        (("CS-003", "F03"), ("CS-004", "F03"), ("CS-503", "F01"), ("CB-031", "F15")),)),
+)
+
+
+def item_f3() -> list[dict]:
+    return _from_record("F3 gdoc", F3_GDOCS, unguarded=True)
+
+
+def _s6(title: str, make, docs: int, asked: str, **more) -> dict:
+    return {"stage": 6, "title": title, "make": make, "docs": docs, "asked": asked, **more}
+
+
+STAGE_6 = {  # in the order of worth the brief gives
+    "F1": _s6("the md edits newly written, by md2gdoc's own sync", item_f1, 2 * (len(F1_GDOCS) + 2),
+              "Whether md2gdoc's own `sync`, every guard on, leaves the gdoc and the export the model says, for the "
+              "recorded md edits it writes since the second live run's shapes were admitted: one edit for each "
+              "distinct sequence of request shapes the cap leaves room for, chosen by "
+              "chadkit/work/PT-066/live7_select.py, several in one sync; and the kinds of batch no recorded edit "
+              "holds."),
+    "F2": _s6("an edit of a gdoc a person formatted by hand", item_f2, 8,
+              "Whether an md edit synced to a gdoc whose words and paragraphs a person formatted leaves every "
+              "formatting field the model says: beside the formatting, over a coloured word, a new paragraph and item "
+              "in a gdoc of one formatting, a block rewritten beside a formatted paragraph; and whether a refusal "
+              "leaves the gdoc, the md and the state file as they were."),
+    "F3": _s6("the green of a code span at a paragraph's end", item_f3, 2 * len(F3_GDOCS),
+              "The one request shape nine refused md edits wait for, `foregroundColor` on over a code span last in its "
+              "paragraph, sent by md2gdoc's own `sync` with the guard of the block rewrite off for the run alone."),
+}
+ITEMS.update(STAGE_6)
+
+
 def measurements(item: str) -> list[dict]:
     return ITEMS[item]["make"]()
 
@@ -2556,7 +2897,7 @@ def gate(path: Path, name: str) -> None:
 
 
 class Capped(Recorder):
-    """The recorder of stages 4 and 5: every try of every call counted in its ledger before it is sent, every
+    """The recorder of stages 4 to 6: every try of every call counted in its ledger before it is sent, every
     gdoc listed there with when it was made and trashed."""
 
     ledger: Path | None = None
@@ -2595,7 +2936,8 @@ class Capped(Recorder):
 def estimate(m: dict) -> int:
     """The calls a measurement may take, from this script's own counts against the fake, with room for a read that
     takes a round more: a product run's two commands, else a read of four calls and a write for each step."""
-    per = 32 if m.get("kind") == "product" else 7 + 7 * len(m["steps"])
+    per = 7 + sum(1 if s["kind"] == "doc edit" else 4 if s["expect"] == "quiet" else 10 for s in m["steps"]) if \
+        m.get("own_reads") else 32 if m.get("kind") == "product" else 7 + 7 * len(m["steps"])
     return per * len(runs_of(m))
 
 
@@ -2662,6 +3004,53 @@ class FakeRecorder(Recorder, pilot.FakeLive):
                          lambda: self.d.batch_update(doc_id, requests, None), True)
 
 
+class ModelDrives(FakeProductDrive):
+    """Google as the model of a gdoc (tests/test_docmodel.py) has it, for stage 6's dry run: each gdoc made of a case's
+    file is Google's recorded import of it, any other the model's import."""
+
+    def __init__(self):
+        super().__init__()
+        self.docs: dict = {}
+
+    def create(self, name: str, markdown: str, folder) -> dict:
+        W, D = _writer_tests()
+        made = super().create(name, markdown, folder)
+        cid = next((c for c, case in cases_mod.BY_ID.items() if _lf(case["markdown"]) == markdown), None)
+        imp = ((rt.load_record(cid, share=True) or {}).get("raw", {}) if cid else {}).get("observed", {}).get("import")
+        doc = D.Doc.of(D.get_of(imp["documents.get"]), D.text_of(imp["export"])) if imp else \
+            D.Doc.parse(markdown, exact=False)
+        self.docs[made["doc_id"]] = W.ModelDrive(doc)
+        return made
+
+    def export(self, doc_id: str) -> str:
+        return self.docs[doc_id].export(doc_id)
+
+    def get_doc(self, doc_id: str, comments: bool = False) -> dict:
+        return self.docs[doc_id].get_doc(doc_id, comments)
+
+    def version(self, doc_id: str) -> int:
+        return self.docs[doc_id].version(doc_id)
+
+    def batch_update(self, doc_id: str, requests: list[dict], revision_id: str | None = None) -> dict:
+        drive = self.docs[doc_id]
+        own = [r["updateParagraphStyle"] for r in requests if set(r.get("updateParagraphStyle", {}).get(
+            "paragraphStyle", {})) & {"alignment", "lineSpacing"}]
+        for body in own:  # formatting by hand that the model's `apply` does not take, and md2gdoc never sends
+            for _, para in drive.doc._range_paras(body["range"]):
+                para.style.update(body["paragraphStyle"])
+        return drive.batch_update(doc_id, [r for r in requests if r.get("updateParagraphStyle") not in own],
+                                  revision_id)
+
+
+class ModelRecorder(FakeRecorder):
+    """The recorder against the model of a gdoc."""
+
+    def __init__(self):
+        super().__init__()
+        self.d = ModelDrives()
+        self.d.api = pilot._FakeFiles(self.d)
+
+
 # ---- the product's own run: its folder, its config directory, its Drive, its commands
 
 class ConfigGuard(rt.Stop):
@@ -2692,6 +3081,7 @@ class Run:
         self.doc_id: str | None = None
         self.sent: list = []
         self.reads: list = []
+        self.raw: list = []  # what md2gdoc read and wrote in the command, in order, unmasked (`own_reads_step`)
         self.passing: list = []
         self.clock = CLOCK.format(0)
         self.first: pilot.Doc | None = None
@@ -2751,7 +3141,9 @@ class ProductDrive:
         return made
 
     def export(self, doc_id):
-        return self._do("export", {}, lambda: self.d.export(doc_id))
+        got = self._do("export", {}, lambda: self.d.export(doc_id))
+        self.ctx.raw.append(("export", got))
+        return got
 
     def update(self, doc_id, markdown):
         return self._do("update", {"markdown": rt.T(markdown)}, lambda: self.d.update(doc_id, markdown), True,
@@ -2763,6 +3155,8 @@ class ProductDrive:
     def get_doc(self, doc_id, comments=False):
         got = self._do("get_doc" + (" (comments)" if comments else ""), {}, lambda: self.d.get_doc(doc_id, comments))
         learn_people(self.ctx.masker, got)
+        if not comments:
+            self.ctx.raw.append(("get", got))
         return got
 
     def batch_update(self, doc_id, requests, revision_id=None):
@@ -2771,6 +3165,7 @@ class ProductDrive:
             self._meddle(doc_id, meddle, "between md2gdoc's settled read and its batch")
         got = self._do("batch_update", {"requests": requests, "requiredRevisionId": revision_id},
                        lambda: self.d.batch_update(doc_id, requests, revision_id), True)
+        self.ctx.raw.append(("batch", None))
         if meddle and meddle[0] == "after" and not self.ctx.meddled:
             self._meddle(doc_id, meddle, "right after md2gdoc's batch")
         return got
@@ -2849,7 +3244,7 @@ def product(ctx: Run, argv: list[str], take_over: bool = True) -> dict:
     """One md2gdoc command as its command line runs it: exit code, what it printed, what it sent. A message raised
     as SystemExit and a Google error are exit 1 with the line on stderr, as `cli` makes them; any other exception is
     the product crashing, kept as `crash`. A token Google refuses stops the whole run."""
-    ctx.sent, ctx.reads, ctx.passing = [], [], []
+    ctx.sent, ctx.reads, ctx.passing, ctx.raw = [], [], [], []
     out, err = io.StringIO(), io.StringIO()
     crash, code = None, None
     with product_env(ctx, argv, take_over) as factory:
@@ -2963,8 +3358,90 @@ def _state(ctx: Run) -> dict:
     return json.loads(md2gdoc.state_path(ctx.md).read_text(encoding="utf-8"))
 
 
+def settled_reads(raw: list) -> tuple[list[dict], list[dict]]:
+    """md2gdoc's settled reads in one command, those before its batch and those after it: each a `documents.get`
+    between two equal exports, as `read_doc` takes them."""
+    out: tuple = ([], [])
+    for k in range(len(raw) - 2):
+        (a, first), (b, doc), (c, second) = raw[k:k + 3]
+        if (a, b, c) == ("export", "get", "export") and first == second:
+            out[any(x == "batch" for x, _ in raw[:k])].append({"doc": doc, "export": first})
+    return out
+
+
+def own_reads_step(ctx: Run, step: dict, state: dict) -> tuple[dict, dict]:
+    """One step of stage 6: a sync, the gdoc before and after it as md2gdoc's own settled reads of that command gave it,
+    which spares the recorder's under the cap of calls; or a batch of formatting, whose read after is the next sync's
+    first. A sync that wrote the gdoc and did not end at exit 0 ends the run's steps: the md and the gdoc then differ in
+    a way no edit asked for."""
+    masker, doc_id = ctx.masker, ctx.doc_id
+    entry: dict = {"step": step["name"], "what": step["what"], "kind": step["kind"]}
+    if state.get("broken"):
+        entry["no_place"] = "not run: " + state["broken"]
+        return entry, state
+
+    def stored(read: dict) -> dict:
+        return {"export": rt.T(masker.text(read["export"])), "documents.get": rt.slim_doc(read["doc"], masker),
+                "_settle": "md2gdoc's own settled read"}
+
+    if step["kind"] == "doc edit":
+        reqs = step["plan"](pilot.Doc(state["doc"]), ctx.first)
+        revision = pilot.send(ctx.live, doc_id, reqs, state["doc"].get("revisionId"), entry, masker)
+        entry = masker.mask(entry)
+        return entry, {**state, "unread": entry, "revision": revision}
+    state_file = md2gdoc.state_path(ctx.md)
+    synced = ctx.text()
+    try:
+        if step["edit"] is None and state.get("no_edit"):
+            raise ValueError("the sync before it was not run")
+        edited = step["edit"](synced) if step["edit"] is not None else synced
+    except ValueError as e:  # an edit of what an edit before it, refused or failed, was to write
+        entry["no_place"] = f"not run: {e}"
+        return entry, {**state, "no_edit": True}
+    ctx.md.write_bytes(edited.encode("utf-8", "surrogateescape"))
+    before = (ctx.md.read_bytes(), state_file.read_bytes())
+    entry["file_before"] = rt.T(masker.text(edited))
+    cmd = product(ctx, [*step["argv"][:1], ctx.md.name])
+    reads = settled_reads(ctx.raw)
+    if not reads[0]:
+        raise rt.Unfinished(f"md2gdoc's `sync` of the step {step['name']!r} took no settled read")
+    first = reads[0][-1]
+    if "unread" in state:
+        state["unread"]["after"] = stored(first)
+    else:  # nobody wrote since the read before, so the gdoc must be that one to its revision
+        entry["gdoc_as_last_read"] = first["doc"].get("revisionId") == state["doc"].get("revisionId") and \
+            first["export"] == state["export"]
+    wrote = any(x == "batch" for x, _ in ctx.raw)
+    if wrote and not reads[1]:
+        raise rt.Unfinished(f"md2gdoc's `sync` of the step {step['name']!r} took no settled read after its batch")
+    new = reads[1][-1] if wrote else first
+    entry["command"] = cmd
+    entry["way"], why = way_of(cmd)
+    if why:
+        entry["why"] = why
+    entry["closing_check"] = closing_check(cmd)
+    entry["after"] = stored(new)
+    text = ctx.text()
+    entry["file_after"] = rt.T(masker.text(text))
+    entry["state_after"] = rt.stored_state(ctx.md, masker)
+    entry["reads_as_file"] = reads_as(new["export"], text, doc_id)
+    same = (ctx.md.read_bytes(), state_file.read_bytes()) == before
+    if step["expect"] == "quiet":
+        entry["quiet"] = cmd["exit"] == 0 and "in sync" in cmd["stdout"]["text"] and not cmd["sent"] and same
+    elif not wrote:
+        entry["nothing_changed"] = same
+        ctx.md.write_bytes(synced.encode("utf-8", "surrogateescape"))
+    elif cmd["exit"] == 0:
+        CURRENT["done"] = [*CURRENT["done"], *step["edits"]]
+    if wrote and cmd["exit"] != 0:
+        return entry, {**new, "broken": f"`{step['name']}` wrote the gdoc and ended with exit {cmd['exit']}"}
+    return entry, new
+
+
 def product_step(ctx: Run, step: dict, state: dict) -> tuple[dict, dict]:
     """One step of a product run, and the settled read after it where it touched Google."""
+    if ctx.m.get("own_reads"):
+        return own_reads_step(ctx, step, state)
     live, masker, doc_id = ctx.live, ctx.masker, ctx.doc_id
     entry: dict = {"step": step["name"], "what": step["what"], "kind": step["kind"]}
     kind = step["kind"]
@@ -3097,7 +3574,7 @@ def run_product(live: Recorder, item: str, m: dict, run: str) -> dict:
         out["file_before"] = rt.T(ctx.masker.text(ctx.text()))
         out["state_before"] = rt.stored_state(ctx.md, ctx.masker)
         out["steps"] = []
-        ctx.first = pilot.Doc(state["doc"])
+        ctx.first, CURRENT["done"] = pilot.Doc(state["doc"]), []
         for n, step in enumerate(m["steps"], 1):
             ctx.clock = CLOCK.format(n)
             entry, state = product_step(ctx, step, state)
@@ -3460,7 +3937,7 @@ def cmd_run(args) -> int:
         raise SystemExit(f"live.py: --limit for stage {args.stage} is 1 to {most}")
     items = _items(args)
     if args.stage >= 4 and not args.ledger:
-        raise SystemExit("live.py: stages 4 and 5 run with --ledger PATH, outside the repository")
+        raise SystemExit("live.py: stages 4 to 6 run with --ledger PATH, outside the repository")
     ledger = capped_pool(Path(args.ledger)) if args.stage >= 4 else None
     rt.one_recorder()
     for sig in (signal.SIGTERM, signal.SIGHUP):
@@ -3549,17 +4026,18 @@ def dry(folder: Path, items: list[str] | None = None) -> dict:
     LIVE_DIR, pilot.LATER, rt.GAP = folder / "live", 0, 0
     os.environ["MD2GDOC_CONFIG_DIR"] = str(folder / "config")
     items = items or list(ITEMS)
-    live = FakeRecorder()
-    live.limit = max(STAGE_MOST.values())
+    live, model = FakeRecorder(), ModelRecorder()
+    live.limit = model.limit = max(STAGE_MOST.values())
     sleep = time.sleep
     time.sleep = lambda seconds: None  # md2gdoc's own read gap, which a product run's config file sets
     try:
-        failed = record(live, items, False)
+        failed = record(live, [item for item in items if ITEMS[item]["stage"] < 6], False) + \
+            record(model, [item for item in items if ITEMS[item]["stage"] >= 6], False)
         live.sweep_all()
-        save_status(live.named(), {ITEMS[item]["stage"]: live.limit for item in items})
+        save_status(live.named() + model.named(), {ITEMS[item]["stage"]: live.limit for item in items})
         return {"failed": failed, "items": {item: load_item(item) for item in items},
-                "status": _json(LIVE_DIR / STATUS_FILE, {}), "alive": alive(), "left": live.named(),
-                "created": docs_counted()["created"]}
+                "status": _json(LIVE_DIR / STATUS_FILE, {}), "alive": alive(), "left": live.named() + model.named(),
+                "calls": sum(model.calls.values()), "created": docs_counted()["created"]}
     finally:
         time.sleep = sleep
         LIVE_DIR, pilot.LATER, rt.GAP = keep[:3]
@@ -3720,6 +4198,8 @@ def observed(item: str, rec: dict) -> list[str]:
         out += observed_4(item, ms)
     if ITEMS[item]["stage"] == 5:
         out += observed_5(item, ms)
+    if ITEMS[item]["stage"] == 6:
+        out += observed_6(item, ms)
     return out
 
 
@@ -4138,6 +4618,75 @@ def gdoc_differences(ours: dict, google: dict) -> list[str]:
     return out
 
 
+def joined_runs(get: dict) -> dict:
+    """The gdoc with each two runs side by side of one text style made one: Google splits a run in places the model
+    does not, which shows nothing."""
+    get = copy.deepcopy(get)
+    for p in every_paragraph(get):
+        out: list = []
+        for e in p["elements"]:
+            run, last = e.get("textRun"), out[-1].get("textRun") if out else None
+            if run and last and run.get("textStyle", {}) == last.get("textStyle", {}):
+                last["content"] += run["content"]
+            else:
+                out.append(e)
+        p["elements"][:] = out
+    return get
+
+
+def _tables(get: dict) -> list[dict]:
+    return [el["table"] for el in get["body"]["content"] if "table" in el]
+
+
+def _unmodelled(before: dict, ours: dict, google: dict) -> list[str]:
+    """Takes out of two gdocs the fields the model of one holds no rule for, a row's and a cell's own style and the
+    number format of a list the batch made, and gives what the batch changed of the first two in a table it left: the
+    gdoc before against the one after, both Google's."""
+    def cells(table: dict) -> list:
+        return [(row.get("tableRowStyle"), [c.get("tableCellStyle") for c in row["tableCells"]])
+                for row in table["tableRows"]]
+
+    def words_(table: dict) -> str:
+        return "|".join(_ptext(p) for p in every_paragraph({"body": {"content": [{"table": table}]}}))
+
+    was = {words_(t): cells(t) for t in _tables(before)}
+    out = [f"the styles of the rows and cells of a table the batch left: `{words_(t)[:40]}`" for t in _tables(google)
+           if words_(t) in was and was[words_(t)] != cells(t)]
+    for get in (ours, google):
+        for table in _tables(get):
+            for row in table["tableRows"]:
+                row.pop("tableRowStyle", None)
+                for c in row["tableCells"]:
+                    c.pop("tableCellStyle", None)
+    levels = [[get["lists"][p["bullet"]["listId"]]["listProperties"]["nestingLevels"][
+        p["bullet"].get("nestingLevel", 0)] if p.get("bullet") else {} for p in every_paragraph(get)]
+              for get in (ours, google)]
+    for mine, theirs in zip(*levels):
+        for k in {"glyphFormat", "startNumber"} - set(mine):
+            theirs.pop(k, None)
+    return out
+
+
+def model_fields(before: dict, step: dict) -> list[str] | None:
+    """Every field in which the gdoc and the export after a step's batch are not the model's, the model's value first,
+    the batch applied to the gdoc read before it; empty where all agree, None where the step sent none or the model
+    does not take it."""
+    tdm = _model()
+    reqs = batch_of(step)
+    if not reqs or "after" not in step:
+        return None
+    try:
+        d = tdm.Doc.of(before["documents.get"], before["export"]["text"])
+        d.apply(reqs)
+    except (tdm.Refused, tdm.Unknown):
+        return None
+    export = step["after"]["export"]["text"]
+    said = [] if d.export() == export else ["the export: " + " ".join(pilot.changed(d.export().split("\n"),
+                                                                                    export.split("\n")))]
+    ours, google = joined_runs(d.get()), joined_runs(step["after"]["documents.get"])
+    return _unmodelled(before["documents.get"], ours, google) + gdoc_differences(ours, google) + said
+
+
 def _against_recipe(m: dict) -> str:
     """Google's import of the file against the gdoc E2's requests left of the same file, run A of each: the
     paragraphs, styles and lists and the export (the model's `shape`), then every field that differs."""
@@ -4183,6 +4732,44 @@ def observed_5(item: str, ms: dict) -> list[str]:
             said.append(f"`{step['step']}`: " + ("no batch: " + step["no_place"] if "no_place" in step else
                                                  "; ".join(answer)))
         out.append(re.sub(r"\bDoc\b", "gdoc", f"{name}, run A: " + ". ".join(said) + "."))
+    return out
+
+
+def observed_6(item: str, ms: dict) -> list[str]:
+    """Stage 6: of each sync its exit, the gdoc after it against the model's field by field, whether the gdoc holds the
+    md, what the write changed that the edit did not reach (tests/test_writer.py `fields_lost`), the second sync; and
+    of a refusal whether anything changed."""
+    W, _ = _writer_tests()
+    out = []
+    for name, m in ms.items():
+        run, said = m["runs"][0], []
+        for step, before, after in pilot.states(run):
+            if "no_place" in step:
+                said.append(f"`{step['step']}`: {step['no_place']}")
+            elif step["kind"] == "doc edit":
+                said.append(f"`{step['step']}`: " + ("refused by Google" if "error" in step else "applied"))
+            elif "quiet" in step:
+                said.append(f"`{step['step']}`: quiet {'yes' if step['quiet'] else 'NO'}, the gdoc as last read "
+                            f"{'yes' if step.get('gdoc_as_last_read') else 'NO'}")
+            elif not batch_of(step):
+                said.append(f"`{step['step']}`: exit {step['command']['exit']}, nothing sent, the md and the state "
+                            f"file {'as they were' if step['nothing_changed'] else 'CHANGED'}")
+            else:
+                fields = model_fields(before, step)
+                wrong = step_wrong(after["export"]["text"], step["file_before"]["text"])
+                gone = W.fields_lost(before["documents.get"], after["documents.get"])
+                lost = sorted({f"{x[0]} {x[1]} {x[2]} to {x[3]}" for x in gone if x[:2] != ("code", "foregroundColor")})
+                if len(gone) > len(lost):
+                    lost.append("the syntax colour of words of a code block the edit left")
+                said.append(
+                    f"`{step['step']}`: exit {step['command']['exit']}, {len(batch_of(step))} requests, closing check "
+                    f"{step['closing_check']}; against the model " + (
+                        "not computed, the model does not take the batch" if fields is None else
+                        "every field the same" if not fields else "DIFFERS, the model's value first: " + "; ".join(
+                            fields)) + "; the gdoc holds the md: " + (
+                                "yes" if not wrong else "NO, wrong at " + ", ".join(f"`{w[0]}`" for w in wrong[:4])) +
+                    ("; changed where the edit did not reach: " + "; ".join(lost) if lost else ""))
+        out.append(f"{name}, run A: " + ". ".join(said) + ".")
     return out
 
 
@@ -4243,6 +4830,18 @@ and `KEPT_CHARACTERS` is the next stage's to say.
   is now passed. The model has since been fixed to these answers (PT-066 plan step 6's remainder): when the run was
   made it raised on `nested`, `loose`, `quotes` and `numbered inside a bullet` of E2, applied the batch Google refused
   (`CB-001 F12, in place`) and wrote each `=` of HD-002 F05's line escaped; every other step it gave as Google did.
+- **Stage 6**, the third live run, under the same caps and a ledger of its own: F1 to F3, md2gdoc's own `sync` in
+  every measurement, each batch as a whole against the model of a gdoc. F1's edits were picked by
+  [live7_select.py](../../../chadkit/work/PT-066/live7_select.py): of the recorded md edits md2gdoc refused before the
+  second live run's shapes were admitted and writes since, one for each distinct sequence of request shapes, and one
+  `sync` sends up to sixteen of them, each in another case's part of the file. In F2 a person's formatting is a batch
+  of Docs API requests, made before the first edit. In F3 alone the guard of the block rewrite is off. The gdoc
+  before and after each `sync` is what md2gdoc's own settled reads of that command gave, `documents.get` between two
+  equal exports, so no read of the recorder's stands beside it; the second `sync` reads it once more, and *the gdoc as
+  last read* says it had the same revision and export. After a refusal the md is put back as it was before the second
+  `sync`. *Every field the same* compares each paragraph style, bullet, list, table and text style field and the
+  export; a row's and a cell's own style and the number format of a list the batch made, for which the model holds no
+  rule, are left out, but a table the batch left has its rows' and cells' styles compared with those before.
 - **The requests** are those the list words; where it leaves a choice, the requests md2gdoc's writer plans
   (`plan_b`, on the Doc as read, with no guard of `SHAPES`), and the step's own words say so. A step that names
   only where the batch before it was refused is not sent where that batch was applied.
@@ -4268,6 +4867,11 @@ NOT_MEASURED = (
     "revision 20261209, read 2026-12-14) lists 53 requests of `documents.batchUpdate`, as its reference does "
     "(https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request), and no request, style or "
     "element in it has a field for a code block or a programming language.",
+    "Not measured in stage 6, for the cap of calls: 18 of the 99 distinct batches of the newly written edits, each of "
+    "which needs a gdoc of its one case, since another case beside it changes its batch (`live7_select.py` prints "
+    "them: CB-507 F03, F05, F06, F07 and F15, LI-512 F05 and F36, and one edit each of CB-007, CB-016, CB-024, CB-032, "
+    "CB-144, CB-508, CB-509, CS-003, EN-001, ST-002 and TB-001); the picks stage 5 left; formatting typed or set in a "
+    "browser.",
     "Not measured in stage 5: 33 of the picks that would each unblock one refused edit, or two, left for the cap of "
     "calls (`live6_select.py --after 2000` prints those left); one gdoc of eight picks was measured on both its Docs "
     "and lost, the run being stopped between its end and the writing of its file, and three of its picks were not "
@@ -4535,7 +5139,7 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--stage", type=int, required=True)
             p.add_argument("--limit", type=int, required=True)
             p.add_argument("--again", action="store_true")
-            p.add_argument("--ledger", help="stages 4 and 5: the ledger of the run's caps, outside the repository")
+            p.add_argument("--ledger", help="stages 4 to 6: the ledger of the run's caps, outside the repository")
     p = sub.add_parser("verify")
     p.add_argument("--ledger", required=True)
     p.add_argument("--stage", type=int, required=True, choices=[n for n in STAGE_MOST if n >= 4])

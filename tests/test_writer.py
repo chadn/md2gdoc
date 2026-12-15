@@ -902,10 +902,11 @@ class Fuzz(unittest.TestCase):
     # plain paragraph, `rule_literal_block`) moved 3 recorded syncs from refused to the literal form (ALL: 52). Its
     # step 6's remainder (the second live run's shapes by their rule, tests/test_docmodel.py `stage_rule`) moved 4
     # generated and 33 recorded syncs from refused to a block rewrite and 5 recorded ones to requests (ALL: 37, 332 and
-    # 33, and 2 to the literal form)
+    # 33, and 2 to the literal form). The third live run's green at a paragraph's end moved 1 recorded sync of ALL from
+    # refused to a block rewrite
     WAYS_ALL = {"generated block rewrite": 37, "generated literal": 3, "generated nothing written": 25,
-                "generated refused": 750, "generated requests": 503, "recorded block rewrite": 332,
-                "recorded literal": 84, "recorded refused": 1044, "recorded requests": 1528}
+                "generated refused": 750, "generated requests": 503, "recorded block rewrite": 333,
+                "recorded literal": 84, "recorded refused": 1043, "recorded requests": 1528}
 
     def test_the_fuzz(self):
         table, faults = fuzz(md2gdoc, self.N, 66)
@@ -2154,7 +2155,11 @@ class LiveRules(unittest.TestCase):
             last = [s for s in run["steps"] if "after" in s][-1 if "file_after" in m else 0]
             self.assertEqual(drive.doc.export(), D.text_of(last["after"]["export"]), name)
             if requests:
-                self.assertEqual(drive.batches[0], step["requests"], name)
+                sent = list(drive.batches[0])
+                if "weightedFontFamily taken off" in name:  # since the third live run, the span's green goes after it
+                    reset = sent.pop()["updateTextStyle"]
+                    self.assertEqual((reset["textStyle"], reset["fields"]), ({}, ",".join(md2gdoc.RESET_TEXT)), name)
+                self.assertEqual(sent, step["requests"], name)
 
     def _refused(self, item: str, name: str, edited: str, why: str) -> None:
         """PD-006's refusal, which since PT-066's plan step 4 stands where the announced whole replace stood, its
@@ -3110,8 +3115,8 @@ def _own(ts: dict) -> dict:
     out = {k: ts[k] for k in WORD_FIELDS if _shown(ts.get(k))}
     if (out.get("weightedFontFamily") or {}).get("fontFamily") == D.MONO:
         out.pop("weightedFontFamily")
-        if out.get("foregroundColor") == D.CODE_GREEN:
-            out.pop("foregroundColor")
+    if out.get("foregroundColor") == D.CODE_GREEN:  # on code, or left on words an earlier write took the font off
+        out.pop("foregroundColor")
     if ts.get("link"):
         out.pop("underline", None)
         if out.get("foregroundColor") == D.LINK_BLUE:
@@ -3208,7 +3213,8 @@ def fields_lost(doc_before: dict, doc_after: dict) -> set:
         differ("bullet", b0, b1)
         for (u, g), (_, h) in zip(c0, c1):
             if taken:
-                differ("words", _own(g), _own(h), list(_own(g)))
+                g, h = person(where == "code", g), person(where == "code", h)
+                differ("words", g, h, list(g))
             else:
                 kept("code" if where == "code" else "newline" if u == "\n" else "words", g, h)
                 if where == "code" and u != "\n":
@@ -3271,17 +3277,26 @@ def fields_lost(doc_before: dict, doc_after: dict) -> set:
                     all(own(1, n)[1].get(x) == v for x, v in paragraph.items()) for n in here):
                 differ("paragraph", paragraph, {})
     def around(n: int) -> tuple[dict, dict]:
-        """What all the text beside a new paragraph shares, which a person expects it to have: of the nearest
-        paragraph before it and after it that say something and are no code, or of its list's other items."""
+        """What the text beside a new paragraph shares, most of each paragraph's characters, which a person expects it
+        to have: of the nearest
+        paragraph before it and after it that say something and are no code, or of its list's other items. A heading
+        says nothing of body text: where headings alone stand on a side, the second paragraph of the other."""
         sides = [[j for j in side if re.search(r"\w", texts[1][j]) and f1[j][3] != "code" and not all(
             k in rest for k, w in enumerate(words[1]) if w[1] == j)] for side in (range(n - 1, -1, -1), range(
                 n + 1, len(f1)))]
         near = []
         for side in (range(n - 1, -1, -1), range(n + 1, len(f1))) if f1[n][1] else ():
             near += [j for j in itertools.takewhile(lambda j: f1[j][1], side) if any(j in x for x in sides)]
-        near = near or [j for side in sides for j in side[:1]]
-        hands = [_own(ts) for j in near for u, ts in f1[j][2] if u.strip() and u != "\ufffc" and (
-            ts.get("weightedFontFamily") or {}).get("fontFamily") != D.MONO]
+        head = [f1[j][0].get("namedStyleType", "NORMAL_TEXT") != "NORMAL_TEXT" for j in range(len(f1))]
+        body = [[j for j in side if head[n] or not head[j]] for side in sides]
+        near = near or [j for k in (0, 1) for j in body[k][:2 if sides[1 - k] and not body[1 - k] else 1]]
+        hands = []
+        for j in near:
+            each = [_own(ts) for u, ts in f1[j][2] if u.strip() and u != "\ufffc" and (
+                ts.get("weightedFontFamily") or {}).get("fontFamily") != D.MONO]
+            if each:
+                hands.append({x: v for d in each for x, v in d.items() if sum(e.get(x) == v for e in each) * 2 > len(
+                    each)})
         lines = [f1[j][0] for j in near if not f1[j][3]]
         return tuple({x: v for x, v in (ds[0] if ds else {}).items() if all(d.get(x) == v for d in ds)}
                      for ds in (hands, lines))
@@ -3422,9 +3437,8 @@ FIELD_CASES = (  # (what a person set, on which word, its text style, its paragr
     # what the paragraph the new text stands in holds, which no reset takes off
     ("a shaded paragraph deleted after one edited", "delta", {}, {"shading": {"backgroundColor": _RED}},
      "Alpha beta\n\nGamma delta\n", ("beta\n\nGamma delta", "more beta"), False),
-    # a span last in its paragraph: its green is a request in a place no case proves
     ("nothing, before a code span last in its paragraph", "line", {}, {}, FIELD_SPANS.replace(" too.", ""),
-     ("The", "One"), False),
+     ("The", "One"), True),  # its green by the third live run (F3)
     ("nothing, beside a list's first item made a number", "two", {}, {}, FIELD_LIST, ("- one", "1. one"), True))
 
 
@@ -3477,6 +3491,8 @@ SECOND_CASES = (  # the gate's third round, as PLACE_CASES: None for a block's r
      "requests"),
     ("two words corrected, the first red", "Alpha", {"foregroundColor": _RED}, {}, FIELD_TWO, (
         "Alpha beta.\n\nGamma", "Alphas beta.\n\nDelta"), "requests"),
+    ("a code span made plain beside a highlighted word", "gamma", _HIGH, {}, "Alpha `beta` gamma.\n\nEnd.\n", (
+        "`beta`", "beta"), "requests"),
     ("a new item after a highlighted last one", "two", _HIGH, {}, FIELD_ITEMS, ("two", "two\n- three"), None),
 )
 PLACE_CASES = (  # (what, the word, its text style, its paragraph's, the md, the edit, how): what a write in place
@@ -3550,6 +3566,98 @@ def rule_fields(m) -> list[str]:
         if not plan.blocks or plan.passed != plan.requests() or \
                 greens != ("alphagamma" if "gamma" in after else "alphabeta"):
             bad.append(f"the green of each code span: {greens!r}")
+    return bad
+
+
+SPAN_JOINED = "Para before.\n\n`span one`\n\nMid `span two` text.\n\nPara after.\n"
+SPAN_CASES = (  # (what, the edit, the words of code spans green after, those without)
+    ("a span joined to the paragraph before it", (".\n\n`span one`", ".`span one`"), "span one|span two", ""),
+    ("a span moved", ("`span one`\n\nMid `span two` text.\n\nPara after.",
+                      "Mid `span two` text.\n\nPara after `span one`."), "span one|span two", ""),
+    ("a new span in a paragraph", ("Para after", "Para `new` after"), "span one|span two|new", ""),
+    ("a new span at a paragraph's end", ("after.", "after `new`"), "span one|span two|new", ""),
+    ("a new paragraph opening with a span", ("Para after", "`new` words.\n\nPara after"), "span one|span two|new", ""),
+    ("a kept word made a span", ("Para after", "`Para` after"), "span one|span two|Para", ""),
+    ("a span changed", ("span two", "span three"), "span one|span three", ""),
+    ("a paragraph of one new span, its green's shape not proven", ("Para after.", "`new`\n\nPara after."),
+     "span one|span two", "new"))
+
+
+def rule_spans(m) -> list[str]:
+    """PT-066 plan step 6's remainder, the third live run (F3, CB-031 F15): a code span a write in place puts in or
+    keeps has the green Google's import gives one, as a block rewrite's has; one the gdoc held without it has none; and
+    where no request is proven to give it the span is written without it, not refused."""
+    bad = []
+    for what, edit, green, plain in SPAN_CASES:
+        for bare in (False, True):  # with `span one` as an earlier write left it, without its green
+            doc = D.Doc.parse(SPAN_JOINED, exact=False)
+            for p in doc.paras() if bare else ():
+                if p.text.startswith("span one"):
+                    p.atoms[:] = [(u, D.style_key({k: v for k, v in D._style(ts).items() if k != "foregroundColor"}), o)
+                                  for u, ts, o in p.atoms]
+            how, lost = written_fields(SPAN_JOINED, doc.get(), doc.export(), SPAN_JOINED.replace(*edit), m)
+            if how == "refused":
+                bad.append(f"{what}: refused")
+                continue
+            doc.apply(planned(m, SPAN_JOINED, doc.get(), doc.export(), SPAN_JOINED.replace(*edit)).requests())
+            runs: tuple = ([], [])
+            for p in doc.paras():
+                for code, g in itertools.groupby(p.atoms, key=lambda a: (
+                        (D._style(a[1]).get("weightedFontFamily") or {}).get("fontFamily") == D.MONO and a[0] != "\n",
+                        D._style(a[1]).get("foregroundColor") == D.CODE_GREEN)):
+                    if code[0]:
+                        runs[not code[1]].append("".join(a[0] for a in g))
+            want = [[w for w in x.split("|") if w] for x in (green, plain)]
+            if bare:
+                want = [[w for w in want[0] if w != "span one"], want[1] + ["span one"]]
+            if lost or [sorted(x) for x in runs] != [sorted(x) for x in want]:
+                bad.append(f"{what}{', one span bare' if bare else ''}: {how}, green {runs[0]}, not {runs[1]}, "
+                           f"{sorted(lost)[:2]}")
+    return bad
+
+
+SECOND_TEXT = "# Title\n\nAlpha beta.\n\nGamma delta.\n\n## Sub\n\nLast one.\n"
+SECOND_HEAD = SECOND_TEXT.replace("Gamma delta.", "## New head\n\nGamma delta.")
+SPAN_OFF = "Alpha `beta` gamma.\n\nMid `one` and `two` here.\n\nEnd.\n"
+
+
+def rule_second(m) -> list[str]:
+    """The gate of the third live run's build: a second sync of the gdoc md2gdoc itself left. A heading put in a gdoc
+    of one formatting has none of it, so it says nothing of the body text a person puts in beside it next; and the
+    green a span leaves on its words is no person's colour: the span made again is written, and the green goes with
+    the code font where the paragraph's whole text can be reset, which no other colour or span in it stops."""
+    bad = []
+
+    def synced(doc: D.Doc, before: str, after: str, what: str) -> bool:
+        how, lost = written_fields(before, doc.get(), doc.export(), after, m)
+        lost = {x for x in lost if x[0] != "newline"}
+        if how == "refused" or "rejected" in how or lost:
+            bad.append(f"{what}: {how}, {sorted(lost)[:2]}")
+            return False
+        doc.apply(planned(m, before, doc.get(), doc.export(), after).requests())
+        return True
+
+    for name, (fields, style) in UNIFORM.items():
+        for where, put in (("under", ("## New head\n\n", "## New head\n\nFresh words.\n\n")),
+                           ("before", ("## New head", "Fresh words.\n\n## New head"))):
+            base = D.Doc.parse(SECOND_TEXT, exact=False)
+            doc = uniform(base.get(), base.export(), fields, style)
+            if synced(doc, SECOND_TEXT, SECOND_HEAD, f"{name}, a new heading"):
+                synced(doc, SECOND_HEAD, SECOND_HEAD.replace(*put), f"{name}, a paragraph {where} the new heading")
+    # a highlight on the first paragraph alone, under the title: what is put in between takes none of it
+    doc = _formatted(SECOND_TEXT, "Alpha beta.", {"backgroundColor": _RED}, {})
+    how, lost = written_fields(SECOND_TEXT, doc.get(), doc.export(), SECOND_TEXT.replace("Alpha", "New.\n\nAlpha"), m)
+    if lost:
+        bad.append(f"a paragraph between the title and a highlighted one: {how}, {sorted(lost)[:2]}")
+    for word, green in (("beta", "onetwo"), ("one", "betaonetwo")):  # with another span beside it the green stays
+        doc = D.Doc.parse(SPAN_OFF, exact=False)
+        plain = SPAN_OFF.replace(f"`{word}`", word)
+        if synced(doc, SPAN_OFF, plain, f"`{word}` made plain"):
+            got = "".join(u for p in doc.paras() for u, ts, _ in p.atoms
+                          if D._style(ts).get("foregroundColor") == D.CODE_GREEN)
+            if got != green:
+                bad.append(f"`{word}` made plain: green on {got}")
+            synced(doc, plain, SPAN_OFF, f"`{word}` made plain, then code again")
     return bad
 
 
@@ -3845,7 +3953,9 @@ RULES = {"the styles of new words": rule_inherited, "units kept apart": rule_kep
          "a block's comments": rule_block_comments, "a refusal writes neither side": rule_refusal_writes_neither_side,
          "an insert's classes apart from its place": rule_insert_classes, "the footer's block": rule_footer_block,
          "a setting remembered": rule_remembered, "a block's literal form": rule_literal_block,
-         "what the edit did not reach, field by field": rule_fields, "a table made and deleted": rule_tables,
+         "what the edit did not reach, field by field": rule_fields,
+         "the green of a code span written in place": rule_spans,
+         "a second sync of the gdoc the first left": rule_second, "a table made and deleted": rule_tables,
          "a list's first item made another list": rule_first_item}
 
 
@@ -3993,6 +4103,20 @@ PLANTS = {
     "a code span written again without its green": (
         '        p["colors"] = [CODE_COLOR if "code" in c[1] and c[2] is None else None for c in p["chars"]]',
         '        p["colors"] = [None for c in p["chars"]]'),
+    "a code span written in place without its green": ("    if only is None:  # with `only`",
+                                                      "    if False:  # with `only`"),
+    "a code span given a green it had not": (
+        '            elif was == now and "code" in chars[n][0][1] and', '            elif False and'),
+    "a code span's green left on plain words for a person's colour": (
+        "    if color and color not in (CODE_COLOR, LINK_COLOR", "    if color and color not in (None, LINK_COLOR"),
+    "a code span's green left where a reset is proven": (
+        "        if id(r) not in ours and _takes_code(r):\n", "        if False:\n"),
+    "a reset that takes a person's formatting too": (
+        'if any(ts.get("foregroundColor") for ts in styles) and all(', "if True or all("),
+    "a heading that speaks for body text": (
+        'if x["named"] == "NORMAL_TEXT" or p["named"] != "NORMAL_TEXT"], side))', "], side))"),
+    "a code span's green sent where it is not proven": (
+        "id(r) in put and not proven(shape)}", "id(r) in put and False}"),
     "a colour a person set dropped": ('                p["colors"][i + n] = c\n', "                pass\n"),
     "the check of lost formatting left out": ("    if lost := _formatting_lost(doc, reqs):", "    if lost := None:"),
     "the check not run over a block's rewrite": ("        formatting_kept(doc, plan, reqs)\n    except Whole as w:",
@@ -4761,7 +4885,9 @@ class Record(unittest.TestCase):
     case's file (rules 2 as the take-over leaves it), against 0.1.0's recorded outcome. Held by (0.1.0's way, the
     writer's way) and with MD2GDOC_ROUNDTRIP_ALL over every edit, else a fixed sample of 300.
 
-    Of the 1,958, since the second live run's shapes were admitted by their rule (PT-066 plan step 6's remainder,
+    Of the 1,958, since the third live run proved the green of a code span at a paragraph's end: 1,275 by requests,
+    200 by a block rewrite, 209 refused, 8 fewer.
+    Since the second live run's shapes were admitted by their rule (PT-066 plan step 6's remainder,
     tests/test_docmodel.py `stage_rule`), a list's items are rewritten inside their list, a table is deleted, and a
     list's first item made another list: 1,275 by requests, 192 by a block rewrite, 19 by the literal form, 217
     refused, 188 fewer. Since PT-066 plan step 7 (a new code block, rule or quote in its literal form where pilot 9
@@ -4832,12 +4958,12 @@ class Record(unittest.TestCase):
         ('0.1.0 exit 0 requests', 'nothing written'): 17,
         ('0.1.0 exit 0 requests', 'refused'): 42,
         ('0.1.0 exit 0 requests', 'requests'): 398,
-        ('0.1.0 exit 0 whole replace', 'block rewrite'): 102,
+        ('0.1.0 exit 0 whole replace', 'block rewrite'): 110,
         ('0.1.0 exit 0 whole replace', 'literal'): 14,
         ('0.1.0 exit 0 whole replace', 'not modelled: an image in the Doc'): 16,
         ('0.1.0 exit 0 whole replace', "not modelled: the model's export is not the recorded one"): 46,
         ('0.1.0 exit 0 whole replace', 'nothing written'): 109,
-        ('0.1.0 exit 0 whole replace', 'refused'): 146,
+        ('0.1.0 exit 0 whole replace', 'refused'): 138,
         ('0.1.0 exit 0 whole replace', 'requests'): 854,
         ('0.1.0 exit 2 nothing written', 'block rewrite'): 23,
         ('0.1.0 exit 2 nothing written', 'exit 2'): 17,
@@ -4855,11 +4981,11 @@ class Record(unittest.TestCase):
         ('0.1.0 exit 0 requests', 'block rewrite'): 7,
         ('0.1.0 exit 0 requests', 'refused'): 6,
         ('0.1.0 exit 0 requests', 'requests'): 67,
-        ('0.1.0 exit 0 whole replace', 'block rewrite'): 17,
+        ('0.1.0 exit 0 whole replace', 'block rewrite'): 18,
         ('0.1.0 exit 0 whole replace', 'not modelled: an image in the Doc'): 1,
         ('0.1.0 exit 0 whole replace', "not modelled: the model's export is not the recorded one"): 7,
         ('0.1.0 exit 0 whole replace', 'nothing written'): 16,
-        ('0.1.0 exit 0 whole replace', 'refused'): 22,
+        ('0.1.0 exit 0 whole replace', 'refused'): 21,
         ('0.1.0 exit 0 whole replace', 'requests'): 127,
         ('0.1.0 exit 2 nothing written', 'block rewrite'): 2,
         ('0.1.0 exit 2 nothing written', 'exit 2'): 3,
@@ -4984,8 +5110,9 @@ class AsUsersRunIt(unittest.TestCase):
     failed) and 73 exit 3 (the Doc emptied of words); before PT-066 plan step 4.2 2,580 and 79: it moved 19 from a
     conflict to nothing written, a stretch the carry stopped written from the Doc's reading (`CarriedByReading`, its
     `MOVED` but LI-002, LI-006, LI-007 and LI-514, which were carried before and are numbered now); of the 1,902
-    file edits with no Doc edit beside them, 1,249 go by requests, 189 by a block rewrite, 19 by the literal form, 201
-    are PD-006's refusal, none the whole replace, and 154 write nothing (before the second live run's shapes were
+    file edits with no Doc edit beside them, 1,249 go by requests, 197 by a block rewrite, 19 by the literal form, 193
+    are PD-006's refusal, none the whole replace, and 154 write nothing (before the third live run's shapes 189 and
+    201: it moved 8 code spans at a paragraph's end; before the second live run's shapes were
     admitted, PT-066 plan step 6's remainder, 1,193, 61 and 385: it moved 184 from refused, each meeting the goal of
     tests/test-misses.md; before a line break in a code span was read as a soft break 387 and 152; before PT-066 plan
     step 7 14 by the literal form and 392 refused: it moved 5, a new code block after a plain paragraph, each the
@@ -5004,8 +5131,8 @@ class AsUsersRunIt(unittest.TestCase):
     FOOTER = "not run: a footer in the case's file, which init cuts off and the recorded import holds"
     IMAGE = "not modelled: an image in the Doc"
     ALL = {("doc", "nothing written"): 2599, ("doc", "exit 2"): 60, ("doc", "exit 3"): 73, ("doc", IMAGE): 57,
-           ("doc", N): 124, ("doc", FOOTER): 24, ("file", "requests"): 1249, ("file", "block rewrite"): 189,
-           ("file", "literal"): 19, ("file", "refused"): 201, ("file", "nothing written"): 154, ("file", IMAGE): 25,
+           ("doc", N): 124, ("doc", FOOTER): 24, ("file", "requests"): 1249, ("file", "block rewrite"): 197,
+           ("file", "literal"): 19, ("file", "refused"): 193, ("file", "nothing written"): 154, ("file", IMAGE): 25,
            ("file", N): 50, ("file", FOOTER): 15}
     SAMPLE = {("doc", "nothing written"): 176, ("doc", "exit 2"): 2, ("doc", "exit 3"): 3, ("doc", IMAGE): 3,
               ("doc", N): 10, ("doc", FOOTER): 1, ("file", "requests"): 70, ("file", "block rewrite"): 9,
@@ -5075,6 +5202,106 @@ def not_uniform(doc: D.Doc, fields: dict, style: dict) -> list[str]:
     return out
 
 
+def second_edits(before: str, after: str) -> dict[str, str]:
+    """What a person does next in a file whose edit `before` to `after` is synced: it undone; a paragraph put in right
+    after the unit it changed; one word of that unit changed. Only those that read as just that (`units`)."""
+    out, lines = {"undone": before}, after.split("\n")
+    changed = [(j1, j2) for tag, _, _, j1, j2 in difflib.SequenceMatcher(
+        None, before.split("\n"), lines, autojunk=False).get_opcodes() if tag != "equal"]
+    was = [md2gdoc.reading(u) for u in md2gdoc.units(after)[0]]
+    end = max(changed[-1][1], 1) if changed else len(lines)
+
+    def one(text: str, put: int) -> bool:
+        now = [md2gdoc.reading(u) for u in md2gdoc.units(text)[0]]
+        ops = [x for x in difflib.SequenceMatcher(None, was, now, autojunk=False).get_opcodes() if x[0] != "equal"]
+        return len(ops) == 1 and (ops[0][2] - ops[0][1], ops[0][4] - ops[0][3]) == (1 - put, 1)
+
+    for k in range(end, len(lines) + 1):  # the first place after it where a paragraph stands by itself
+        text = "\n".join([*lines[:k], *([""] if k and lines[k - 1].strip() else []), "Second words here.",
+                          *([""] if k < len(lines) and lines[k].strip() else []), *lines[k:]])
+        text += "" if text.endswith("\n") else "\n"
+        if (k == len(lines) or not lines[k - 1].strip() or not lines[k].strip()) and one(text, 1):
+            out["a paragraph after it"] = text
+            break
+    for j in (j for j1, j2 in changed for j in range(j1, j2)):
+        for w in re.finditer(r"(?<![\w/:.#&])[A-Za-z]{3,}(?![\w/:])", lines[j]):
+            text = "\n".join([*lines[:j], lines[j][:w.start()] + "Secondly" + lines[j][w.end():], *lines[j + 1:]])
+            if one(text, 0):
+                return {**out, "a word of it changed": text}
+    return out
+
+
+def second_syncs(m, rows, changed=lambda get, export: (get, export)) -> tuple[dict, list]:
+    """Each recorded md edit `m` writes, then each of `second_edits` on the gdoc that left: how many written, refused
+    and wrong (Google refuses it, the closing check would, or the gdoc lost what the edit did not reach, `fields_lost`),
+    by the second edit; and each with its way, and why where it is not written. `changed`: the gdoc each starts from."""
+    ways: dict = collections.defaultdict(collections.Counter)
+    out = []
+    for cid, eid, side, before, get, export, _, after in rows:
+        if side != "file" or "inlineObjects" in get or any(
+                md2gdoc.split_footer(t, "doc-1")[1] is not None for t in (before, after)) or \
+                D.Doc.of(get, export).export() != export:
+            continue
+        before, after = (t.replace("\r\n", "\n").replace("\r", "\n") for t in (before, after))
+        get, export = changed(get, export)
+        plan = planned(m, before, get, export, after)
+        if not isinstance(plan, m._Plan):
+            continue
+        doc = D.Doc.of(get, export)
+        try:
+            doc.apply(plan.requests())
+            left = doc.get(), doc.export()
+        except (D.Refused, D.Unknown):
+            continue
+        for what, text in second_edits(before, after).items():
+            try:
+                how, lost = written_fields(after, *left, text, m)
+                lost = {x[:2] for x in lost if x[0] not in ("newline", "code") and x[:2] not in BULLET_OWN}
+                why = "rejected by the closing check" if "rejected" in how else f"loses {sorted(lost)}" if lost else ""
+            except (D.Refused, D.Unknown) as e:
+                how, why = "requests", f"Google: {e}"
+            way = "wrong" if why else {"refused": "refused", "nothing written": "nothing to write"}.get(how, "written")
+            ways[what][way] += 1
+            if way == "refused":
+                r = planned(m, after, *left, text)
+                why = f"{r.reason} | {r.cause}" if hasattr(r, "cause") else r.reason
+            out.append((cid, eid, what, way, why))
+    return {k: dict(v) for k, v in ways.items()}, out
+
+
+class SecondSync(unittest.TestCase):
+    """Every recorded md edit md2gdoc writes, then three more edits of its file, each on the gdoc that write left
+    (`second_edits`): nothing wrong at exit 0, and as many written as are. With MD2GDOC_ROUNDTRIP_ALL each edit, in
+    the gdoc as Google's import gives it and in one of one font; else one edit of twelve."""
+
+    def test_a_second_edit_on_the_gdoc_the_first_left(self):
+        rows = list(user_rows())
+        got = {}
+        fields, style = UNIFORM["a font"]
+
+        def font(get, export):
+            doc = uniform(get, export, fields, style)
+            return doc.get(), doc.export()
+
+        for what, changed in (("as imported", lambda get, export: (get, export)), ("one font", font)):
+            got[what], out = second_syncs(md2gdoc, rows if EVERYTHING else rows[::12], changed)
+            self.assertEqual([x for x in out if x[3] == "wrong"][:3], [], what)
+        self.assertEqual(got, self.ALL if EVERYTHING else self.SAMPLE)
+
+    SAMPLE = {"as imported": {"undone": {"written": 100, "refused": 28},
+                              "a paragraph after it": {"written": 103, "refused": 24},
+                              "a word of it changed": {"written": 110}},
+              "one font": {"undone": {"written": 94, "refused": 28},
+                           "a paragraph after it": {"written": 99, "refused": 22},
+                           "a word of it changed": {"written": 104}}}
+    ALL = {"as imported": {"undone": {"written": 1138, "refused": 327},
+                           "a paragraph after it": {"written": 1131, "refused": 312},
+                           "a word of it changed": {"written": 1231, "refused": 3}},
+           "one font": {"undone": {"written": 1037, "refused": 313},
+                        "a paragraph after it": {"written": 1034, "refused": 298},
+                        "a word of it changed": {"written": 1120, "refused": 2}}}
+
+
 class Uniform(unittest.TestCase):
     """The gate's third round: in a gdoc a person gave one font, size, colour, line spacing or justification over all
     its text, every recorded md edit md2gdoc writes in place in the gdoc without it is written in place there too, a
@@ -5126,10 +5353,10 @@ class Uniform(unittest.TestCase):
         self.assertEqual(faults, {})
         self.assertEqual(ways, self.WAYS_ALL if EVERYTHING else self.WAYS)
 
-    WAYS = {"a font, a size and a colour": {"written": 1341, "nothing to write": 154, "refused": 317},
+    WAYS = {"a font, a size and a colour": {"written": 1347, "nothing to write": 154, "refused": 311},
             "a line spacing, justified": {"written": 1375, "nothing to write": 154, "refused": 283}}
     WAYS_ALL = {what: {"written": w, "nothing to write": 154, "refused": 1658 - w} for what, w in (
-        ("a font", 1345), ("a size", 1344), ("a colour", 1345), ("a line spacing", 1375), ("justified", 1375))}
+        ("a font", 1350), ("a size", 1350), ("a colour", 1362), ("a line spacing", 1375), ("justified", 1375))}
 
 
 class Fields(unittest.TestCase):
@@ -5144,12 +5371,11 @@ class Fields(unittest.TestCase):
     # By a block rewrite: a list taken off and made again, since a paragraph beside it joined it or its kind changed
     # with it, gets its preset's arrow for `-` (or, F33 and F34, its first item alone, whose character the edit
     # changed), a bullet that says it is not underlined and, where it was loose, the spacing of a tight one. In place,
-    # each older than the block's rewrite: a code span moved, its green left off; an untick's bullet
+    # older than the block's rewrite: an untick's bullet
     KNOWN = {("CB-018", "F15"): GLYPH | {("paragraph", "spacingMode")}, ("CB-507", "F15"): GLYPH | {
                  ("paragraph", "spacingMode")}, ("FT-001", "F15"): GLYPH, ("FT-001", "F33"): GLYPH,
              ("FT-001", "F34"): GLYPH, ("LI-001", "F33"): GLYPH, ("LI-001", "F34"): GLYPH, ("LI-512", "F36"): GLYPH,
-             ("LI-002", "F07"): BULLET, ("TL-001", "F07"): BULLET, ("TL-513", "F24"): BULLET,
-             ("CB-031", "F22"): {("words", "foregroundColor")}}
+             ("LI-002", "F07"): BULLET, ("TL-001", "F07"): BULLET, ("TL-513", "F24"): BULLET}
     # The edits of a code block's lines that leave another syntax colour on a word they kept: `_code` writes the lines
     # one by one in their places, so a line put in, taken out or moved gives the words of those after it the colours
     # of the line that stood there. Older than the block's rewrite; not known is whether Google colours them again
@@ -5176,13 +5402,28 @@ class Fields(unittest.TestCase):
                 got[(cid, eid)] = {x[:2] for x in lost if x[0] != "code"}
         self.assertEqual(got, self.KNOWN)
         self.assertEqual(syntax, self.SYNTAX)
-        self.assertEqual(dict(ways), {"requests": 1268, "block rewrite": 189, "refused": 201, "nothing written": 154})
+        self.assertEqual(dict(ways), {"requests": 1268, "block rewrite": 197, "refused": 193, "nothing written": 154})
 
     N = 40000 if EVERYTHING else 5000
-    WAYS = {"a code span's green": 4, "block rewrite": 411, "block rewrite, in place beside it": 2, "none": 366,
-            "refused": 3263, "refused for formatting": 360, "requests": 598}
-    WAYS_ALL = {"a code span's green": 45, "block rewrite": 3202, "block rewrite, in place beside it": 7, "none": 2683,
-                "refused": 26272, "refused for formatting": 3035, "requests": 4801}
+    WAYS = {"a code span's green": 0, "block rewrite": 453, "none": 366, "refused": 3210,
+            "refused for formatting": 373, "requests": 598}
+    WAYS_ALL = {"a code span's green": 9, "block rewrite": 3485, "none": 2683, "refused": 25881,
+                "refused for formatting": 3147, "requests": 4804}
+
+    def test_the_joined_span_of_the_third_live_run(self):
+        """F3: md2gdoc wrote CB-031 F15, a span joined to the paragraph before it, in place beside three block rewrites
+        with the code font and no green. On the gdoc Google held then, the batch planned now gives it."""
+        m, = D.live_items()["F3"]["measurements"].values()
+        sent = next(s for s in D.live_shared()[1] if s[0].startswith("live F3 "))
+        md = D.text_of(m["runs"][0]["steps"][0]["file_before"])
+        plan = planned(md2gdoc, D.text_of(m["input"]), sent[2], sent[3], md)
+        self.assertEqual(len(plan.blocks), 3)
+        for batch, green in ((sent[4], ""), (plan.requests(), "span line one")):
+            doc = D.Doc.of(sent[2], sent[3])
+            doc.apply(batch)
+            p, = (p for p in doc.paras() if p.text.startswith("Para before the block.span line one"))
+            self.assertEqual("".join(u for u, ts, _ in p.atoms if D._style(ts).get(
+                "foregroundColor") == D.CODE_GREEN).rstrip("\n"), green)
 
     def test_the_batch_read_as_the_model_reads_it(self):
         """`_Sent`, on which the check rests, against the Doc Google left after every recorded and live batch of the
@@ -5223,11 +5464,12 @@ class Fields(unittest.TestCase):
         border, a space before, kept with the next), then one to three edits of the file (`person_file`: units
         deleted, put in, moved, joined and split, words changed beside them). No block rewrite loses or spreads one,
         and no write in place, the one check passing both; no batch of any path leaves what the closing check would
-        reject or Google refuses; and each passed the check, which read it as the model does. Left, and counted: a
-        code span's green, which a new or moved span written in place does not get."""
+        reject or Google refuses; and each passed the check, which read it as the model does. Left, and counted: the
+        green of a code span that is all its paragraph's text, a request no case proves there (`_span_colors`)."""
         ways, faults = person_fuzz(md2gdoc, self.N, 66)
         green = json.dumps(D.CODE_GREEN, sort_keys=True)
         self.assertEqual([f for f in faults if f[0] not in ("requests", "block rewrite, in place beside it") or
+                          not re.search(r"(?m)^`[^`\n]*`$", f[4]) or
                           {x[:3] for x in f[1]} != {("words", "foregroundColor", green)}][:3], [])
         ways["a code span's green"] = len(faults)
         self.assertEqual(dict(ways), self.WAYS_ALL if EVERYTHING else self.WAYS)
