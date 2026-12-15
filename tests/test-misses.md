@@ -22,6 +22,8 @@ What this rests on:
 
 - md2gdoc runs on a model of the gdoc, created with no footer, not on Google.
 - The rule uses md2gdoc's own reading of markdown, so the tool partly judges itself.
+- A code block, rule or quote md2gdoc writes in its literal form, its lines as plain text, is read as that block where
+  the md holds it, as md2gdoc itself reads it back.
 - On the md edit side it cannot see colour, font, indent or comments in the gdoc.
 - 355 edits were not run: the model of the gdoc does not export what Google exported (174); an image in the gdoc, which
   the model does not hold (82); the edit changed nothing in the gdoc (60); a footer in the case's md (39).
@@ -30,7 +32,7 @@ What this rests on:
 | Edits | Run | Meet the goal | Miss the goal | of which `not seen` | Not run |
 | --- | --- | --- | --- | --- | --- |
 | gdoc edits | 2672 | 2087 | 585 | 395 | 265 |
-| md edits | 1812 | 1420 | 392 | 0 | 90 |
+| md edits | 1812 | 1425 | 387 | 0 | 90 |
 
 Each row below is one kind of miss. Answer it in its Answer column: `fix`, `accept` or `low`. Answers are Chad's, given
 in session 2026-12-11 (log records PLR-20261211-05 and -07 in [chadkit/log.md](../chadkit/log.md)), but M7's, the
@@ -59,7 +61,7 @@ What happened:
 | M4a | a list change md2gdoc has no measured request for: a bullet made a number, a marker changed, a blank line between two items | `refused` | 19 | a bullet item made a numbered item; a bullet's marker changed from - to *; a line joined to whatever follows it | FT-001-F31 | fix |
 | M4b | a change md2gdoc has no request for: a code block's language, white space, front matter | `refused` | 40 | a code block's language changed; a line joined to the next; a line added after a line | CB-027-F27 | low |
 | M5 | the gdoc's paragraphs do not pair with its export | `refused` | 19 | a line added after a line; a word changed; everything in the md deleted | HT-003-F05 | fix |
-| M6 | a new or moved code block, rule or quote: not built | `refused` | 7 | a new code block added at the end; a paragraph added after a paragraph | CB-024-F21 | fix |
+| M6 | a new or moved code block, rule or quote where no literal form of it is measured | `refused` | 2 | a new code block added at the end; a paragraph added after a paragraph | CB-024-F21 | fix |
 | M7 | a footnote's mark or text changed, deleted or written beside: no request writes a footnote | `refused` | 9 | a line added after a line; a word changed; a line added after the last line | FN-001-F01 | fix |
 
 ## gdoc edits
@@ -203,7 +205,7 @@ Each missed edit by its kind and where it happens, with the row above it falls i
 | M5 | m-fe7cc6 | a word changed in an HTML block (HTML cases) | `refused` | 1 | HT-006-F01 |
 | M5 | m-687e78 | a word changed in inline HTML (HTML cases) | `refused` | 1 | HT-005-F01 |
 | M5 | m-98fa41 | a line joined to whatever follows it in a plain paragraph (HTML cases) | `refused` | 1 | HT-003-F15 |
-| M6 | m-d4ab0c | a new code block added at the end (code block cases) | `refused` | 6 | CB-024-F21 |
+| M6 | m-d4ab0c | a new code block added at the end (code block cases) | `refused` | 1 | CB-024-F21 |
 | M6 | m-2becbd | a paragraph added after a paragraph (code block cases) | `refused` | 1 | CB-022-F04 |
 | M7 | m-b8af15 | a line added after a line in a footnote (footnote cases) | `refused` | 2 | FN-001-F03 |
 | M7 | m-33c865 | a word changed in a footnote (footnote cases) | `refused` | 2 | FN-001-F01 |

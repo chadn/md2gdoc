@@ -396,8 +396,11 @@ how far the current state has got; where the two differ, the end state wins and 
   nothing written on either side (`_refused_block()`); a rewrite is sent where `proven()` holds every request shape it
   needs, 29 shapes from stage 4 of the live run among them ([PT-066](../chadkit/work/PT-066.md), plan step 6), and
   keeps the Doc's code blocks, their lines written between their two marks (`_rewrite_around_code()`), since Google
-  drops the code mark from an insert; a new code block, a changed code language, a table, a rule or a quote is
-  refused. The whole replace (`_replace_b()`) is a run given `--replace` alone.
+  drops the code mark from an insert; a new code block, rule or quote right after a plain paragraph of one line, its
+  lines of `LITERAL_CHARS` alone, is written as its lines in plain text, the literal form (`_new_literal()`), and read
+  back as its block where `local` holds it (`_literal_at()`); a new code block, rule or quote elsewhere, a changed
+  code language, or a rewrite of a block holding a table, a rule or a quote is refused.
+  The whole replace (`_replace_b()`) is a run given `--replace` alone.
   `init` makes a state of rules 2 (`_init_b()`, `_attach_b()`).
   A state of rules 1 syncs by the paths above until a `sync` or `push` of them, `auto FILE --run` included, ends at
   exit 0 with both sides in sync; that run then takes it over (`_taking_over()`, `_take_over()`): one announced whole

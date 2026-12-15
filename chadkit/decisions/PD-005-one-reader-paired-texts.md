@@ -352,7 +352,7 @@ way**. "pilot 3" is row 3 of [the pilot recording](../../tests/roundtrip/pilot/R
 | `[ ]` made `[-]`; `[-]` made `[x]` or `[ ]` | The literal form, `[-] ` at the item's start; from a real tick, after the untick. Where the item shows the tool's literal already, its one letter is changed, or its four characters deleted for `[ ]`: never a second literal before the first | `- [ ] \[-\] text` (pilot 6); the letter changed is a change of words (pilot 12) | literal; whole replace, which shows an open box and no sign |
 | A table: a cell's words; a row deleted | The cell as words above; `deleteTableRow` | The words; the row gone (TB-001 raw D01, D37) | requests. As built 2026-12-08: a row deleted is the whole replace (`W5`) |
 | A table: a row, a column or a table added; a column deleted | `insertTableRow`, `insertTableColumn` and `insertTable` give empty cells (TB-001 raw D36, D38, D39); filling them in the same batch, and deleting a column, are not measured | - | whole replace; hole W5 |
-| A new code block, rule or quote; a paragraph made a quote or a code block | No request makes one (the request list, read 2026-12-07). The literal form, after one newline behind a plain paragraph: its source lines as paragraphs, or the marks put in as words, never a mark U+E907. Elsewhere, after two newlines, or for a block W6 names, no measured literal | Escaped text, never the block, joined to the paragraph before by hard breaks: ``\`\`\`python``, `qq \= 1`, `\---`, `\> text` (pilot 9); plain lines joined by hard breaks, six in pilot 11 | literal; whole replace, hole W6, where no literal is measured. Not built 2026-12-08: the whole replace (`new_block`) |
+| A new code block, rule or quote; a paragraph made a quote or a code block | No request makes one (the request list, read 2026-12-07). The literal form, after one newline behind a plain paragraph: its source lines as paragraphs, or the marks put in as words, never a mark U+E907. Elsewhere, after two newlines, or for a block W6 names, no measured literal | Escaped text, never the block, joined to the paragraph before by hard breaks: ``\`\`\`python``, `qq \= 1`, `\---`, `\> text` (pilot 9); plain lines joined by hard breaks, six in pilot 11 | literal; whole replace, hole W6, where no literal is measured. Not built 2026-12-08: the whole replace (`new_block`). Built 2026-12-12 after a plain paragraph of one line, as measured; elsewhere refused (PT-066 plan step 7) |
 | A new footnote | `createFootnote`, then `insertText` at index 1 of the segment its reply's `footnoteId` names, a second batch | `[^1]` and `[^1]:  text`, numbered by its place; the first batch alone leaves `[^1]:` empty (pilot 4, pilot 10) | requests; whole replace. Not built 2026-12-08: the whole replace (`footnote`) |
 | A footnote's words changed; a footnote deleted; a hard break in an item or a cell | No measured way: only a new footnote's text was written, a footnote went only with its whole paragraph (pilot 10), and a newline in an item is a new item (pilot 3) | - | whole replace; hole W8 |
 | An image | An address that opens `https://`: `insertInlineImage`; Google downloads it, and the tool makes no call to decide whether it can. Its answer to an address it cannot download is not measured (hole W8); a refusal is taken as pilot 8's, nothing of the batch in the Doc, and the push becomes the whole replace, whose import writes such an image as its line of text (IM-003, IM-571 raw). Any other address: no measured way | `![][image1]` and a `data:` address line: the alt text is not written, the request having no field for it (pilot 5) | requests for `https://`; whole replace otherwise, which keeps the alt text. Not built 2026-12-08: every image the whole replace (`image`) |
@@ -424,6 +424,20 @@ one it writes; a difference is exit 3, `check_failed`. Run on the model of a Doc
 2026-12-09: run on Google in each step of the live run's product runs that sent requests, each step's verdict in
 [tests/roundtrip/live/README.md](../../tests/roundtrip/live/README.md).
 
+**Amended 2026-12-12, as built (PT-066 plan step 7): a literal block is read back as its block** where `local` holds
+the plain paragraph and that block side by side and the Doc's paragraph reads as the paragraph with the block's lines
+joined by hard breaks, its escapes taken off, matched in order, and `local` holds no unit with that text itself; a
+person's own such text stays words, as for the tick (`_literal_at`). The carry, the writer's pairing and the closing
+check all read it so, so a person's edit of the literal's words, in its characters, is carried into the md's block;
+an edit that leaves no such block (its closing fence deleted), a style or a link on its words, or a character outside
+`LITERAL_CHARS` is a conflict, and the next sync is quiet. Written only as pilot 9 and W6
+measured it: one insert of a newline and the lines at the end of a plain paragraph of one line, no style or link at its
+end, an empty paragraph or the body's end after it, the paragraph unchanged in the same sync, each line of characters a
+measured export gave back (`LITERAL_CHARS`); anywhere else `new_block`, which PD-006's block layer refuses. A request
+beside or inside a literal stays hole W6, refused, so once written the
+literal and its paragraph take no md edit but by `--replace` until W6 is measured. On the model only: the reading back
+and a person's edits of a literal have not run on Google.
+
 **As built, 2026-12-08.** The writer is `plan_b`, `push_b` and `_replace_b` in [md2gdoc.py](../../md2gdoc.py), proven
 offline on the model of a Doc in [tests/test_docmodel.py](../../tests/test_docmodel.py), whose `Proof` holds it to the
 record's and the pilot's recorded Docs, and by [tests/test_writer.py](../../tests/test_writer.py); nothing of it has
@@ -447,7 +461,8 @@ build made a rule more exact than the text above:
   space at a unit's start or end. A change of one of these that no request writes is the whole replace (`held`).
 - **Rows of the table not built as written**, each the announced whole replace today: an image (`image`: no request
   of the writer writes one); a new footnote (`footnote`); a table row deleted (`W5`); a new or moved code block, rule
-  or quote (`new_block`: the literal form of a block is not built); an untick of a real tick (`model`: pilot 12 kept
+  or quote (`new_block`: the literal form of a block was not built until 2026-12-12, when it was built after a
+  plain paragraph, PT-066 plan step 7); an untick of a real tick (`model`: pilot 12 kept
   the item in its list once and made a list of its own twice), and of a nested item (`W3`); a new bullet list the
   file writes with `-` or `+` (`held`: `createParagraphBullets` gives `*`, pilot 14). Words added at the end
   of an item, a heading or a quote, and a code block rewritten line by line, go by requests only where their shape is

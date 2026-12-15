@@ -192,7 +192,7 @@ class Groups(unittest.TestCase):
         "M4a": whole("no request writes a list's bullet or number"),
         "M4b": whole("no request writes a code block's language"),
         "M5": whole("the Doc's paragraphs do not read as its export's units"),
-        "M6": whole("the literal form is not built for a rule"),
+        "M6": whole("a rule: no literal form of it is measured there"),
         "M7": whole("a footnote (a footnote's text changed): no request of the writer writes one"),
         "G1": row("CB-001", "D28", "not seen"),
         "G2": row("TH-001", "D44", "stopped", target="document"),
@@ -230,7 +230,7 @@ class Groups(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "falls in no group"):
             M.group_of_miss(whole("a reason no rule names"))
         with self.assertRaisesRegex(SystemExit, "falls in the groups M1, M6"):
-            M.group_of_miss(whole("no recorded case proves it, and the literal form is not built"))
+            M.group_of_miss(whole("no recorded case proves it, and no literal form of it is measured there"))
         with self.assertRaisesRegex(SystemExit, "falls in no group"):
             M.group_of_miss(row("PA-001", "D02", "not seen", target="prose"))
 

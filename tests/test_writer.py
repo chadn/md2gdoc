@@ -191,8 +191,12 @@ def left(doc_before: str, file_before: str, file_after: str, doc_after: str) -> 
     stood for the file's unchanged ones, is the Doc's own, reading and all; one the file changed reads as the file's
     after, in the kind the Doc gave it where the file kept its kind; a run of the Doc's that stood for units the file
     changed is the file's units after. A footnote's definition stands last on each side, where Google's export
-    writes it whatever the file's order (FN-001)."""
-    got, after, before, doc = (_notes_last(holds(t)) for t in (doc_after, file_after, file_before, doc_before))
+    writes it whatever the file's order (FN-001). A block the Doc holds in the tool's literal form is read as the
+    file's paragraph and block where the file holds them, as md2gdoc reads it (`as_blocks`, PD-005 R6)."""
+    got, after, before, doc = (_notes_last(holds(t)) for t in (md2gdoc.as_blocks(doc_after, file_after), file_after,
+                                                               file_before, md2gdoc.as_blocks(doc_before, file_before)))
+    literal = {md2gdoc.reading(x[1]) for x in md2gdoc._literal_at(md2gdoc.units(file_before)[0],
+                                                                  md2gdoc.units(doc_before)[0]).values()}
     rd, rb, ra = [r for r, _ in doc], [r for r, _ in before], [r for r, _ in after]
     one: dict = {}  # a unit of the file's before the write: the Doc's unit it stood as, one for one
     runs: dict = {}  # the first of the file's units a run of the Doc's stood for: (the end, the Doc's run)
@@ -220,6 +224,10 @@ def left(doc_before: str, file_before: str, file_after: str, doc_after: str) -> 
                     # D7 (a)): the Doc's, tight as the file's
                     rd_, e = doc[one[i]]
                     want.append((rd_, (after[j][1][0], *e[1:])))
+                elif i in one and doc[one[i]][0] in literal and doc[one[i]][1] == before[i][1] != after[j][1]:
+                    # a block the Doc held in the tool's literal form, as the file held it, whose language a person
+                    # changed in the Doc and the sync carried, its reading kept: the file's now (PT-066 step 7)
+                    want.append((doc[one[i]][0], after[j][1]))
                 elif i in one:
                     want.append(doc[one[i]])
                 elif i in runs and all(x in kept for x in range(i, runs[i][0])):
@@ -305,6 +313,21 @@ def block_way(how: str, out: str, err: str) -> str:
     return "refused" if how == "exit 3" and md2gdoc.BLOCK_REFUSED in err else how
 
 
+def _block_literal(r: dict, batch: list[dict]) -> bool:
+    """Whether a request is a block's literal form as `_new_literal` writes it (PD-005 R6): an insert of a newline,
+    then the lines of one code block, rule or quote, its literal form whole, and no request after it in the batch
+    acting on the paragraphs it makes, as a new paragraph of the same words (`---` after an item, its bullet taken
+    off) has; the requests before it act at later places of the Doc as read (R6, "The batch")."""
+    text = r.get("insertText", {}).get("text", "")
+    us = md2gdoc.units(text[1:] + "\n")[0] if text.startswith("\n") else []
+    if len(us) != 1 or md2gdoc.literal_lines(us[0]) != text[1:].split("\n"):
+        return False
+    lo = r["insertText"]["location"]["index"]
+    hi = lo + len(text.encode("utf-16-le")) // 2
+    return not any(lo < (x.get("range") or {}).get("startIndex", -1) <= hi
+                   for q in batch[next(k for k, q in enumerate(batch) if q is r) + 1:] for x in q.values())
+
+
 def way(drive: ModelDrive, calls: int, code) -> str:
     """How a sync wrote the Doc: by requests, the literal form among them, the whole replace, or not at all."""
     made = drive.calls[calls:]
@@ -315,7 +338,8 @@ def way(drive: ModelDrive, calls: int, code) -> str:
     if "batch_update" in made:
         last = drive.batches[-1] if drive.batches else []
         literal = any(re.match(r"^\[[x-]\] $", r.get("insertText", {}).get("text", "")) or
-                      re.search(r"\n\[[x-]\] ", r.get("insertText", {}).get("text", "")) for r in last)
+                      re.search(r"\n\[[x-]\] ", r.get("insertText", {}).get("text", "")) or
+                      _block_literal(r, last) for r in last)
         return "literal" if literal else "requests"
     return "nothing written"
 
@@ -849,7 +873,7 @@ class Fuzz(unittest.TestCase):
     # model's text style rules, M3), moved 4 generated and 49 recorded syncs to requests (ALL: 78 and 550, 2 of
     # them to the literal form): before it 46 and 92 (ALL: 321 and 896)
     WAYS = {"generated literal": 1, "generated nothing written": 1, "generated refused": 60, "generated requests": 57,
-            "recorded literal": 3, "recorded refused": 159, "recorded requests": 143}
+            "recorded literal": 6, "recorded refused": 156, "recorded requests": 143}
     # The eleventh repair moved trials 4312, 5338 and 6490 from a false exit 3 to requests; one recorded trial had
     # moved from requests to the whole replace in a pass after these totals were last run, the exit 3 hiding it.
     # The final breaker review's repair moved 1 recorded sync (ALL: 19) from requests to the whole replace: the
@@ -862,9 +886,10 @@ class Fuzz(unittest.TestCase):
     # (ALL: 92 generated and 48 recorded; before it 411 and 1,439, 879 and 1,522). PT-066 plan step 6 (stage 4's
     # shapes, EM-521 and ST-004 read as Google's import and so two more of `recorded_cases`, which moves the draws of
     # the recorded trials) moved recorded ones: 161 refused and 142 by requests before it (ALL: 31 literal, 1,474
-    # refused, 1,487 by requests)
+    # refused, 1,487 by requests). PT-066 plan step 7 (a new code block, rule or quote in its literal form after a
+    # plain paragraph, `rule_literal_block`) moved 3 recorded syncs from refused to the literal form (ALL: 52)
     WAYS_ALL = {"generated literal": 3, "generated nothing written": 25, "generated refused": 787,
-                "generated requests": 503, "recorded literal": 30, "recorded refused": 1463, "recorded requests": 1495}
+                "generated requests": 503, "recorded literal": 82, "recorded refused": 1411, "recorded requests": 1495}
 
     def test_the_fuzz(self):
         table, faults = fuzz(md2gdoc, self.N, 66)
@@ -2617,8 +2642,10 @@ BLOCK_CASES = (  # (what, the file and the Doc before, the file after): each wri
 # written by the block rewrite as they stand
 BLOCK_PROVEN = {"everything deleted"}
 # A new code block, which no request makes since Google drops the code mark from an insert (PT-066 plan step 6,
-# `NEW_CODE_BLOCK`): refused, every shape taken as proven or not
-NEW_CODE = ("a new code block (M6)", "Alpha para.\n\nOmega para.\n", "Alpha para.\n\n```\nx = 1\n```\n\nOmega para.\n")
+# `NEW_CODE_BLOCK`): refused, every shape taken as proven or not; after a heading, where no literal form is measured
+# (PT-066 plan step 7: after a plain paragraph it is written in its literal form, `rule_literal_block`)
+NEW_CODE = ("a new code block (M6)", "# Alpha head\n\nOmega para.\n",
+            "# Alpha head\n\n```\nx = 1\n```\n\nOmega para.\n")
 
 
 def _shapes_taken(m):
@@ -2674,6 +2701,172 @@ def rule_block_refused(m) -> list[str]:
                     "PD-00" in err or " paragraph, " in err or \
                     [c for c in drive.calls if c in WRITES] or f.files() != files:
                 bad.append(f"{what}: exit {code}, {drive.calls}: {(out + err)[:160]}")
+        finally:
+            f.close()
+    return bad
+
+
+# PT-066 plan step 7: a new code block, rule or quote in its literal form (PD-005 R6, `_new_literal`): its source lines
+# as paragraphs of text, by one insert at the end of the plain paragraph before it, where pilot 9 and the live run's W6
+# measured it; read back as the md's block where the md holds it (`_literal_at`). Each export as W6 and pilot 9 gave it
+LITERAL_BEFORE = "Para before the block.\n\nPara after the block.\n"
+LITERAL_CASES = (  # (what, the md after, the export after the sync)
+    ("a code block before a paragraph", "Para before the block.\n\n```python\nqq = 1\n```\n\nPara after the block.\n",
+     "Para before the block.  \n\\`\\`\\`python  \nqq \\= 1  \n\\`\\`\\`\n\nPara after the block."),
+    ("a rule last", LITERAL_BEFORE + "\n---\n", "Para before the block.\n\nPara after the block.  \n\\---"),
+    ("a quote last", LITERAL_BEFORE + "\n> Delta quote words\n",
+     "Para before the block.\n\nPara after the block.  \n\\> Delta quote words"),
+)
+LITERAL_REFUSED = (  # (what, the md before, the md after): no literal form measured there, so PD-006's refusal
+    ("after a heading", "# Alpha head\n\nOmega para.\n", "# Alpha head\n\n---\n\nOmega para.\n"),
+    ("after a code block", "Alpha para.\n\n```\nx = 1\n```\n", "Alpha para.\n\n```\nx = 1\n```\n\n---\n"),
+    ("after a style it would take", "Alpha **bold**\n", "Alpha **bold**\n\n---\n"),
+    ("after a paragraph of two lines", "Alpha  \nbeta.\n", "Alpha  \nbeta.\n\n---\n"),
+    ("a code block holding a blank line", "Alpha para.\n", "Alpha para.\n\n```\nx = 1\n\ny = 2\n```\n"),
+    ("a code line opening with a space", "Alpha para.\n", "Alpha para.\n\n```\n x = 1\n```\n"),
+    ("a fence of tildes", "Alpha para.\n", "Alpha para.\n\n~~~\nx = 1\n~~~\n"),
+    ("a quote two deep", "Alpha para.\n", "Alpha para.\n\n> > deep\n"),
+    ("two blocks at once", "Alpha para.\n", "Alpha para.\n\n---\n\n> two\n"),
+    ("a rule spelled `***`, never measured", "Alpha para.\n", "Alpha para.\n\n***\n"),
+    ("a code line holding a mark pilot 9 and 11 did not measure", "Alpha para.\n", "Alpha para.\n\n```\nf(x)\n```\n"),
+)
+# A person's edit inside the code block's literal that no longer reads as the md's block, a style or a link on its
+# words among them (the gate's review of plan step 7, finding 1): a conflict, the edit on its gdoc side
+LITERAL_STOPPED = (  # (what, the edit: a style's field and value on `1` of `qq = 1`, or text typed; the edit's mark)
+    ("bold put on a word", ("bold", {"bold": True}), "**1**"),
+    ("italic put on a word", ("italic", {"italic": True}), "*1*"),
+    ("strikethrough put on a word", ("strikethrough", {"strikethrough": True}), "~~1~~"),
+    ("a link put on a word", ("link", {"link": {"url": "https://example.com/"}}), "[1](https://example.com/)"),
+    ("`{` typed in a code line", ("qq = 1", "qq = {1"), "{1"),
+    ("a blank line put in", ("qq = 1", "qq = 1\n"), "qq \\= 1\n\n"),
+    ("the empty paragraph after it deleted", ("```\n\nPara after", "```\nPara after"), "\\`\\`\\`  \nPara after"),
+    ("a line typed after the fence", ("```\n\nPara after", "```\nmore words\n\nPara after"), "more words"),
+)
+# Requests beside the literal, which W6 never measured (finding 2): refused, hole W6
+LITERAL_BESIDE = (("a paragraph put in before the joined paragraph", "# Head\n\nNew words.\n\nPara before.\n"),
+                  ("the unit right before the joined paragraph deleted", "Para before.\n"))
+
+
+def _gdoc_typed(drive, old: str, new: str) -> None:
+    """A person's edit in the gdoc: `old`, text of the body, the first place it stands, made `new`."""
+    paras = drive.doc.located()[0]
+    at = paras[0][0] + "".join(p.text for _, p, _, _ in paras).index(old)
+    drive.doc.apply([{"deleteContentRange": {"range": {"startIndex": at, "endIndex": at + len(old)}}}] +
+                    ([{"insertText": {"location": {"index": at}, "text": new}}] if new else []))
+    drive.doc.revision += 1
+
+
+def rule_literal_block(m) -> list[str]:
+    """PT-066 plan step 7 (M6). Each of LITERAL_CASES: one insert, said as the literal form, the export as measured,
+    the gdoc read as the md (`left`), the md not written, the next sync quiet. Then, from the code block's: a person's
+    edit of a code line in the gdoc carried into the md's code block, the next sync quiet; the closing fence deleted
+    there a conflict whose gdoc side holds the person's lines; the literal deleted there the md's block deleted; a code
+    line changed in the md PD-006's refusal naming hole W6, nothing written; a paragraph changed elsewhere in the md
+    written by requests, the literal left as it was. The literal typed by a person where the md holds no block is
+    carried as text. Each of LITERAL_STOPPED, a gdoc edit inside the literal that no longer reads as the md's block (a
+    style or a link on its words never does): a conflict holding the edit on its gdoc side and the md's block on its
+    own. Each of LITERAL_BESIDE, an md edit that would send a request beside the literal: refused, hole W6. Each of
+    LITERAL_REFUSED: PD-006's refusal naming no literal form measured there."""
+    bad = []
+    for what, after, export in LITERAL_CASES:
+        code, how, err, drive, md = synced(m, LITERAL_BEFORE, after)
+        sent = drive.batches[-1] if drive.batches else []
+        if (code, how, md, [next(iter(r)) for r in sent]) != (0, "literal", after, ["insertText"]) or \
+                drive.doc.export() != export or left(D.Doc.parse(LITERAL_BEFORE).export(), LITERAL_BEFORE, after,
+                                                     drive.doc.export()):
+            bad.append(f"{what}: exit {code}, {how}, {drive.doc.export()!r}: {err[:120]}")
+    after = LITERAL_CASES[0][1]
+    for what, edit, want in (
+            ("a code line edited in the gdoc", ("qq = 1", "qq = 2"), (0, after.replace("qq = 1", "qq = 2"))),
+            ("the closing fence deleted in the gdoc", ("qq = 1\n```", "qq = 1"), (2, None)),
+            ("the literal deleted in the gdoc", ("\n```python\nqq = 1\n```", ""), (0, LITERAL_BEFORE)),
+            ("a code line changed in the md", "qq = 3", (3, None)),
+            ("a paragraph changed elsewhere in the md", "Para AFTER", (0, None))):
+        f = Folder(m)
+        try:
+            drive = ModelDrive(D.Doc.parse(LITERAL_BEFORE))
+            f.put(after, LITERAL_BEFORE, drive.doc.export())
+            f.run(drive, "sync")
+            written = drive.doc.export()
+            if isinstance(edit, tuple):
+                _gdoc_typed(drive, *edit)
+            else:
+                f.md.write_text(after.replace("qq = 1" if "qq" in edit else "Para after", edit), encoding="utf-8")
+            files, calls = f.files(), len(drive.calls)
+            code, out, err = f.run(drive, "sync")
+            text = f.md.read_text(encoding="utf-8")
+            again = f.run(drive, "sync") if code == 0 else (0, "in sync", "")
+            if code != want[0] or want[1] is not None and text != want[1] or "in sync" not in again[1]:
+                bad.append(f"{what}: exit {code}, {text!r}: {(out + err)[:160]}; then {again[1][:60]}")
+            elif code == 2 and ("qq \\= 1" not in text.split("=======")[-1] or "```python" not in text):
+                bad.append(f"{what}: the conflict lost a side: {text!r}")
+            elif code == 3 and ("hole W6" not in err or m.BLOCK_REFUSED not in err or f.files() != files or
+                                [c for c in drive.calls[calls:] if c in WRITES]):
+                bad.append(f"{what}: {err[:200]}")
+            elif what.endswith("elsewhere in the md") and drive.doc.export() != written.replace("Para after",
+                                                                                               "Para AFTER"):
+                bad.append(f"{what}: {drive.doc.export()!r}")
+        finally:
+            f.close()
+    f = Folder(m)
+    try:  # a person's own text: the literal typed where the md holds no block is words, carried as words
+        drive = ModelDrive(D.Doc.parse(LITERAL_BEFORE))
+        f.put(LITERAL_BEFORE, LITERAL_BEFORE, drive.doc.export())
+        _gdoc_typed(drive, "after the block.", "after the block.\n```python\nqq = 1\n```")
+        code, out, err = f.run(drive, "sync")
+        text = f.md.read_text(encoding="utf-8")
+        if code != 0 or [u["kind"][0] for u in m.units(text)[0]] != ["para", "para"] or "qq" not in text or \
+                "in sync" not in f.run(drive, "sync")[1]:
+            bad.append(f"the literal typed by a person: exit {code}, {text!r}: {err[:120]}")
+    finally:
+        f.close()
+    for what, edit, mark in LITERAL_STOPPED:
+        f = Folder(m)
+        try:
+            drive = ModelDrive(D.Doc.parse(LITERAL_BEFORE))
+            f.put(after, LITERAL_BEFORE, drive.doc.export())
+            f.run(drive, "sync")
+            if isinstance(edit[1], dict):
+                paras = drive.doc.located()[0]
+                at = paras[0][0] + "".join(p.text for _, p, _, _ in paras).index("qq = 1") + 5
+                drive.doc.apply([{"updateTextStyle": {"range": {"startIndex": at, "endIndex": at + 1},
+                                                      "textStyle": edit[1], "fields": edit[0]}}])
+                drive.doc.revision += 1
+                if m._literal_at(m.units(after)[0], m.units(drive.doc.export())[0]):
+                    bad.append(f"{what}: read as the md's block")
+            else:
+                _gdoc_typed(drive, *edit)
+            code, out, err = f.run(drive, "sync")
+            text = f.md.read_text(encoding="utf-8")
+            if code != 2 or mark not in text.split("=======")[-1] or "```python\nqq = 1\n```" not in text:
+                bad.append(f"{what}: exit {code}, {text!r}: {err[:120]}")
+        finally:
+            f.close()
+    lit = "# Head\n\nPara before.\n\n```python\nqq = 1\n```\n"
+    for what, edited in LITERAL_BESIDE:
+        f = Folder(m)
+        try:
+            drive = ModelDrive(D.Doc.parse("# Head\n\nPara before.\n", exact=False))
+            f.put(lit, "# Head\n\nPara before.\n", drive.doc.export())
+            f.run(drive, "sync")
+            f.md.write_text(lit.replace("# Head\n\nPara before.\n", edited), encoding="utf-8")
+            files, calls = f.files(), len(drive.calls)
+            code, out, err = f.run(drive, "sync")
+            if code != 3 or "hole W6" not in err or f.files() != files or [c for c in drive.calls[calls:]
+                                                                            if c in WRITES]:
+                bad.append(f"{what}: exit {code}: {(out + err)[-160:]}")
+        finally:
+            f.close()
+    for what, before, after in LITERAL_REFUSED:
+        f = Folder(m)
+        try:
+            drive = ModelDrive(D.Doc.parse(before, exact=False))
+            f.put(after, before, drive.doc.export())
+            files = f.files()
+            code, out, err = f.run(drive, "sync")
+            if code != 3 or m.BLOCK_REFUSED not in err or "no literal form of it is measured there" not in err or \
+                    [c for c in drive.calls if c in WRITES] or f.files() != files:
+                bad.append(f"{what}: exit {code}, {drive.calls}: {(out + err)[-200:]}")
         finally:
             f.close()
     return bad
@@ -2820,7 +3013,7 @@ RULES = {"the styles of new words": rule_inherited, "units kept apart": rule_kep
          "a block refused": rule_block_refused, "a block rewritten": rule_block_rewrite,
          "a block's comments": rule_block_comments, "a refusal writes neither side": rule_refusal_writes_neither_side,
          "an insert's classes apart from its place": rule_insert_classes, "the footer's block": rule_footer_block,
-         "a setting remembered": rule_remembered}
+         "a setting remembered": rule_remembered, "a block's literal form": rule_literal_block}
 
 
 class Rules(unittest.TestCase):
@@ -2942,6 +3135,25 @@ PLANTS = {
     "a dry run keeps a setting": ('    if state_path(md).exists() and not getattr(args, "dry_run", False):\n'
                                   '        args.remembered',
                                   '    if state_path(md).exists():\n        args.remembered'),
+    # PT-066 plan step 7: a block's literal form, written where it is measured and read back as the md's block
+    "the closing check blind to a block's literal form": (
+        "    read = read_literals(units(after)[0], units(new_export)[0])", "    read = units(new_export)[0]"),
+    "the carry blind to a block's literal form": ("    snapshot, theirs = literal_texts(base, snapshot, theirs)\n",
+                                                  "    pass\n"),
+    "a person's edit of a literal not read as its block's": ('        if two is not None and two[1]["kind"] == '
+                                                            'x["kind"]:', "        if False:"),
+    "a literal after a paragraph of two lines": ('            "\\x0b" in _plain(p["chars"]) or BREAK in texts('
+                                                 'plan.expect[k][0][1]):', "            False:"),
+    "a literal's lines take the style before them": ('    if p["chars"][-1][1] or p["chars"][-1][2]:\n        no(',
+                                                     '    if False:\n        no('),
+    "a styled literal read as its block": ("    if any(t[1] or t[2] for t in tokens[lines_at:]) or "
+                                           "any(STYLE_MARKS.search(x) for x in src[1:]):", "    if False:"),
+    "a paragraph put in before a literal's paragraph": ('            _literal_untouched(nxt, "a unit put in before")',
+                                                        "            pass"),
+    "a unit beside a literal deleted": ('                _literal_untouched(D[j] if 0 <= j < len(D) else None, "a '
+                                        'delete of the unit beside")', "                pass"),
+    "a literal block changed in the md by requests": ('    if du is not None and du.get("literal"):\n        raise '
+                                                      'Whole("W6"', '    if False:\n        raise Whole("W6"'),
 }
 
 
@@ -3673,7 +3885,10 @@ class Record(unittest.TestCase):
     case's file (rules 2 as the take-over leaves it), against 0.1.0's recorded outcome. Held by (0.1.0's way, the
     writer's way) and with MD2GDOC_ROUNDTRIP_ALL over every edit, else a fixed sample of 300.
 
-    Of the 1,958, since PT-066 plan step 6 (the live run's stage 4 in the proof; SHAPES and INSERT_PUNCTUATION grown by
+    Of the 1,958, since PT-066 plan step 7 (a new code block, rule or quote in its literal form where pilot 9 and the
+    live run's W6 measured it, `rule_literal_block`): 1,218 by requests, 61 by a block rewrite, 19 by the literal
+    form, 407 refused; it moved 5 from refused to the literal form, CB-001, CB-015, CB-391, CB-501 and CB-502 F21.
+    Since PT-066 plan step 6 (the live run's stage 4 in the proof; SHAPES and INSERT_PUNCTUATION grown by
     its first group of shapes, `STAGE_4_PROVEN`; and its gate round 1, a space inside one span written with its link,
     which moved LK-007 F03): 1,218 by requests, 61 by a block rewrite, 14 by the literal form, 412 refused; it moved
     126 from refused, LK-007 F03 to requests, and 125 before its gate round 1: 61 to a block rewrite, everything
@@ -3737,11 +3952,11 @@ class Record(unittest.TestCase):
         ('0.1.0 exit 0 requests', 'refused'): 98,
         ('0.1.0 exit 0 requests', 'requests'): 389,
         ('0.1.0 exit 0 whole replace', 'block rewrite'): 23,
-        ('0.1.0 exit 0 whole replace', 'literal'): 9,
+        ('0.1.0 exit 0 whole replace', 'literal'): 14,
         ('0.1.0 exit 0 whole replace', 'not modelled: an image in the Doc'): 16,
         ('0.1.0 exit 0 whole replace', "not modelled: the model's export is not the recorded one"): 46,
         ('0.1.0 exit 0 whole replace', 'nothing written'): 107,
-        ('0.1.0 exit 0 whole replace', 'refused'): 280,
+        ('0.1.0 exit 0 whole replace', 'refused'): 275,
         ('0.1.0 exit 0 whole replace', 'requests'): 806,
         ('0.1.0 exit 2 nothing written', 'block rewrite'): 18,
         ('0.1.0 exit 2 nothing written', 'exit 2'): 17,
@@ -3888,8 +4103,10 @@ class AsUsersRunIt(unittest.TestCase):
     failed) and 73 exit 3 (the Doc emptied of words); before PT-066 plan step 4.2 2,580 and 79: it moved 19 from a
     conflict to nothing written, a stretch the carry stopped written from the Doc's reading (`CarriedByReading`, its
     `MOVED` but LI-002, LI-006, LI-007 and LI-514, which were carried before and are numbered now); of the 1,902
-    file edits with no Doc edit beside them, 1,193 go by requests, 61 by a block rewrite, 14 by the literal form, 392
-    are PD-006's refusal, none the whole replace, and 152 write nothing (before PT-066 plan step 6 1,128 by requests
+    file edits with no Doc edit beside them, 1,193 go by requests, 61 by a block rewrite, 19 by the literal form, 387
+    are PD-006's refusal, none the whole replace, and 152 write nothing (before PT-066 plan step 7 14 by the literal
+    form and 392 refused: it moved 5, a new code block after a plain paragraph, each the `Record` names; before
+    PT-066 plan step 6 1,128 by requests
     and 518 refused: it moved 126, each the `Record` names, rows M1, M2 and M3 of tests/test-misses.md; before PT-066
     step 4's plan step 4 1,125 by requests and 521 by
     the whole replace, each announced: the 3 `Record` names moved to requests, the rest refused; before
@@ -3904,7 +4121,7 @@ class AsUsersRunIt(unittest.TestCase):
     IMAGE = "not modelled: an image in the Doc"
     ALL = {("doc", "nothing written"): 2599, ("doc", "exit 2"): 60, ("doc", "exit 3"): 73, ("doc", IMAGE): 57,
            ("doc", N): 124, ("doc", FOOTER): 24, ("file", "requests"): 1193, ("file", "block rewrite"): 61,
-           ("file", "literal"): 14, ("file", "refused"): 392, ("file", "nothing written"): 152, ("file", IMAGE): 25,
+           ("file", "literal"): 19, ("file", "refused"): 387, ("file", "nothing written"): 152, ("file", IMAGE): 25,
            ("file", N): 50, ("file", FOOTER): 15}
     SAMPLE = {("doc", "nothing written"): 176, ("doc", "exit 2"): 2, ("doc", "exit 3"): 3, ("doc", IMAGE): 3,
               ("doc", N): 10, ("doc", FOOTER): 1, ("file", "requests"): 68, ("file", "block rewrite"): 1,
@@ -3969,7 +4186,9 @@ class CodeKept(unittest.TestCase):
     """PT-066 plan step 6: Google drops the code mark U+E907 an insert carries (the live run's B1), so the block
     rewrite never makes a code block: a block holding one of the file's keeps the gdoc's, its marks where they stand
     and its lines written between them as R6 writes them (`_rewrite_around_code`); a new code block is refused
-    (`NEW_CODE_BLOCK`); and no batch puts the mark in (`_code_mark_sent`, held on every run by `ModelDrive`)."""
+    by the block rewrite (`NEW_CODE_BLOCK`), called here directly: a sync writes one after a plain paragraph in its
+    literal form before reaching it (`rule_literal_block`, PT-066 plan step 7); and no batch puts the mark in
+    (`_code_mark_sent`, held on every run by `ModelDrive`)."""
 
     BEFORE = "Para before the block.\n\n```python\nalpha = 1\nbeta = 2\n```\n\nPara after the block.\n"
 

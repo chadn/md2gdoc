@@ -331,9 +331,10 @@ class TestLiveRecorder(unittest.TestCase):
 
     # B1's measurements whose edit md2gdoc writes otherwise since PT-066 plan step 6, which made them: in place, by
     # proven requests (EM-521's `~~~` read as text; AL-001's `&` and `\` in INSERT_PUNCTUATION; LK-001 F03; CB-028's
-    # lines written between the marks the code block keeps), or refused (CB-001 F21, a new code block)
+    # lines written between the marks the code block keeps); CB-001 F21, a new code block, refused by plan step 6, in
+    # place since plan step 7, in its literal form (`_new_literal`)
     WRITTEN_OTHERWISE = {"B1 EM-521 F01": "in place", "B1 AL-001 F29": "in place", "B1 LK-001 F03": "in place",
-                         "B1 CB-028 F03": "in place", "B1 CB-001 F21": md2gdoc.NEW_CODE_BLOCK}
+                         "B1 CB-028 F03": "in place", "B1 CB-001 F21": "in place"}
 
     def test_every_first_step_plans_on_google_s_recorded_import(self):
         """The plans run on the Doc Google's import made of each case (the record's raw layer), as the live run
@@ -471,10 +472,14 @@ class TestTheRewriteAsGoogleImportsIt(unittest.TestCase):
     which the rewrite struck through, kept as text (the reader, `_mdi_strikethrough`); LK-001 F03's space inside
     `[alpha link](...)`, which the rewrite left unlinked, linked (`_import_spaces`); CB-024 F22's code block deleted
     first in the gdoc, which left an extra empty paragraph (`_rewrite_block`). AL-001 F31's export is the model's
-    exporter's gap beside a quote (`KnownGapQuoteBesideList`): the gdoc the same. CB-001 F15 and F21 are refused."""
+    exporter's gap beside a quote (`KnownGapQuoteBesideList`): the gdoc the same. CB-001 F15 and F21 are refused by
+    the block rewrite; CB-001 F21 goes in place, in its literal form, since PT-066 plan step 7 (`LITERAL`)."""
 
     REFUSED = {"CB-001 F15": md2gdoc.NEW_CODE_BLOCK,  # the md's code block holds `Para after the block.`, with no
                "CB-001 F21": md2gdoc.NEW_CODE_BLOCK}  # language: a block of its own (gate round 1, finding 9)
+    # Written in place by the literal form, not Google's import of the md: one insert, the export pilot 9 and the live
+    # run's W6 measured, which md2gdoc reads as the md (`as_blocks`)
+    LITERAL = {"CB-001 F21": "Para after the block.  \n\\`\\`\\`ruby  \nADDEDBLOCK \\= 9  \n\\`\\`\\`"}
 
     def test_each_rewrite_against_google_s_import(self):
         import test_docmodel as D
@@ -504,6 +509,12 @@ class TestTheRewriteAsGoogleImportsIt(unittest.TestCase):
                         plan = md2gdoc.plan_blocks(get, export, before, after, {}, w, (False, False))
                     doc = D.Doc.of(get, export)
                     doc.apply(plan.requests())
+                    if key in self.LITERAL and not force:
+                        self.assertEqual([next(iter(r)) for r in plan.requests()], ["insertText"])
+                        self.assertTrue(doc.export().endswith(self.LITERAL[key]), doc.export())
+                        self.assertEqual([md2gdoc.reading(u) for u in md2gdoc.units(md2gdoc.as_blocks(
+                            doc.export(), after))[0]], [md2gdoc.reading(u) for u in md2gdoc.units(after)[0]])
+                        continue
                     self.assertEqual(D.shape(doc.get()), D.shape(D.get_of(imp["documents.get"])))
                     if key != "AL-001 F31":
                         self.assertEqual(doc.export(), D.text_of(imp["export"]))

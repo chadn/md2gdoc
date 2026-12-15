@@ -73,6 +73,11 @@ paragraph break at a block's edge is deleted; where no such delete gives the imp
 blocks, before a heading, a first unit deleted ahead of a paragraph) it is a refusal; a block last in a gdoc keeps
 one empty last paragraph, as above.
 
+**Amended 2026-12-12, as built (PT-066 plan step 7):** a new code block, rule or quote right after a plain paragraph
+of one line is written in its literal form in place (PD-005 R6), so it is no refusal there; elsewhere, and a changed
+code language, it stays a refusal. A block that holds a literal, or stands beside one, is refused too: no request
+beside the hard breaks that join it to its paragraph is measured (hole W6).
+
 **Amended 2026-12-12, as built (PT-066 plan step 4):** a footer block whose rewrite is refused does not refuse the
 sync: the rest of the change is written, the gdoc's footer is left as it is, and each push that writes a change warns
 and tries again; refusing would stop every sync of a file whose config or state file says `footer: false`.

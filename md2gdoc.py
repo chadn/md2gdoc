@@ -7634,13 +7634,149 @@ def _renumbered(base: str, last: str, new: str, carried: str) -> str:
     return restore(carried, text)
 
 
+# The literal form of a block (PD-005 R6, the row "A new code block, rule or quote"; PT-066 plan step 7): a new code
+# block, rule or quote the file puts right after a plain paragraph is written as its source lines, each a paragraph of
+# plain text, by one insert of a newline and the lines at the end of that paragraph (`_new_literal`). Google's export
+# then joins the paragraph and the lines by hard breaks and escapes the marks (pilot 9; the live run's W6, both runs):
+# `Para.  \n\`\`\`python  \nqq \= 1  \n\`\`\``. Measured only so: after one newline, behind a plain paragraph, each
+# line holding words and no blank line, no white space at its start or end (W6 names those). Inside a line put in as
+# a paragraph of its own, pilot 9 and pilot 11 measured only these marks, each given back behind a backslash or as it
+# stands: `` ` = _ - > # * + . [ ] ``, with ASCII letters, digits and single spaces; so a literal holds no other
+# character (`LITERAL_CHARS`), and a rule is `---` alone, the one pilot 9 and W6 measured.
+LITERAL_CHARS = frozenset(string.ascii_letters + string.digits + " " + "`=_->#*+.[]")
+# The marks of a style or a link in an export's line: Google writes each of them behind a backslash where it is text
+# (pilot 11: `QQ \*a\* \_b\_ \[x\] \`c\` QQ`), so one standing bare in a literal's line is a person's bold, italic,
+# code font, strikethrough or link on its words, which the md's block cannot hold
+STYLE_MARKS = re.compile(r"(?<!\\)(?:\\\\)*[*_`\[\]~<]")
+
+
+def literal_lines(u: dict) -> list[str] | None:
+    """The lines the literal form of a unit writes, each a paragraph of plain text: its source lines as the file has
+    them; None for a unit no literal form is measured for. A fenced code block at the margin, fenced by backticks and
+    closed; a rule written `---`; a quote's paragraph, one level deep, each line behind its `>`."""
+    kind, src = u["kind"], list(u.get("src") or [])
+    if kind[0] == "code":
+        if kind[3:] != (0, 0) or not u.get("fenced") or not src[:1] or not src[0].startswith("```") or \
+                not code_parts(u)[2]:
+            return None
+    elif kind[0] == "rule":
+        if kind[3:] != (0, 0) or src != ["---"]:
+            return None
+    elif kind != ("para", "", "", 1, 0) or not all(x.startswith(">") for x in src):
+        return None
+    if not src or any(not x or x != x.strip() or "  " in x or not LITERAL_CHARS.issuperset(x) for x in src):
+        return None
+    return src
+
+
+def _unescaped(line: str) -> str:
+    return re.sub(r"\\([!-/:-@\[-`{-~])", r"\1", line)
+
+
+def _as_literal(u: dict) -> tuple[dict, dict] | None:
+    """An export's unit read as a plain paragraph followed by one block in its literal form, or None: its first line,
+    hard broken, the paragraph; the lines after it, their escapes taken off, the block, read as markdown, whose
+    literal form they must be (`literal_lines`). Never where a style or a link stands on the lines' words, in the
+    export's reading or as a mark left bare (`STYLE_MARKS`): those are a person's, which a code block, a rule or the
+    md's quote does not hold, so the unit stays the paragraph the export shows and the carry writes it as text or
+    stops."""
+    src = u.get("src") or []
+    if u["kind"] != ("para", "", "", 0, 0) or len(src) < 2 or not all(x.endswith("  ") for x in src[:-1]):
+        return None
+    tokens = u["tokens"]
+    lines_at = next((k for k, t in enumerate(tokens) if t[0] == BREAK), len(tokens))
+    if any(t[1] or t[2] for t in tokens[lines_at:]) or any(STYLE_MARKS.search(x) for x in src[1:]):
+        return None
+    lines = [_unescaped(x[:-2] if x.endswith("  ") else x) for x in src[1:]]
+    head, block = units(src[0][:-2] + "\n")[0], units("\n".join(lines) + "\n")[0]
+    if len(head) != 1 or head[0]["kind"] != ("para", "", "", 0, 0) or len(block) != 1 or \
+            literal_lines(block[0]) != lines:
+        return None
+    at = u["map"][0]
+    head[0]["map"], block[0]["map"] = [at, at + 1], [at + 1, u["map"][1]]
+    return head[0], block[0]
+
+
+def _literal_at(R: list[dict], E: list[dict]) -> dict:
+    """Which of an export's units `E` are the tool's literal form of a block that `R`, the file's units, holds right
+    after a plain paragraph: {index in E: (the paragraph, the block)}. Nothing in the Doc tells the tool's literal
+    from a person's own text, so the Doc is not read alone, as for a tick (`resolve`): it is the tool's only where the
+    file holds that paragraph and that block side by side, reading as the export's two do, the block's lines its
+    literal form, matched in order, each of the file's pairs once, and holds no unit with the export's text itself."""
+    want = [(reading(R[i]), literal_lines(R[i + 1]), reading(R[i + 1]), R[i + 1].get("info"))
+            for i in range(len(R) - 1) if R[i]["kind"] == ("para", "", "", 0, 0) and literal_lines(R[i + 1])]
+    if not want:
+        return {}
+    plain, out, at = {loose(u) for u in R}, {}, 0
+    for e, u in enumerate(E):
+        two = _as_literal(u) if loose(u) not in plain else None
+        if two is None:
+            continue
+        got = (reading(two[0]), two[1]["src"], reading(two[1]), two[1].get("info"))
+        k = next((n for n in range(at, len(want)) if want[n] == got), None)
+        if k is not None:
+            out[e], at = two, k + 1
+    return out
+
+
+def read_literals(R: list[dict], E: list[dict]) -> list[dict]:
+    """An export's units with the tool's literal form of a block read as the paragraph and the block the file
+    holds (`_literal_at`), each marked `literal`: `joined` the paragraph, `block` the block."""
+    lit = _literal_at(R, E)
+    out = []
+    for e, u in enumerate(E):
+        out += [dict(lit[e][0], literal="joined"), dict(lit[e][1], literal="block")] if e in lit else [u]
+    return out
+
+
+def as_blocks(export: str, file_text: str) -> str:
+    """An export's text with the tool's literal form of each block written as the file holds it, the paragraph,
+    an empty line and the block (`_literal_at`): what the export reads as, to md2gdoc."""
+    E, lines = units(export)
+    return _as_written(E, lines, _literal_at(units(file_text)[0], E))
+
+
+def literal_texts(file_text: str, last: str, new: str) -> tuple[str, str]:
+    """The last export `last` and the new one `new` with the tool's literal form of a block written as the file holds
+    it, for the carry (`_carry_read`): in `last` where the file holds the paragraph and the block (`_literal_at`); in
+    `new` the unit the literal became, where it is the same or changed, read so where it still reads as a paragraph
+    and one block of the same kind, its fence closed: so a person's edit of the literal's words is a change of the
+    block's, and any other is a change of the paragraph the export shows, which the carry writes as words or stops.
+    Done on the texts, so the carry itself stays the simulation's (tests/roundtrip/design/carry.py)."""
+    (S, sl), (N, nl) = units(last), units(new)
+    lit = _literal_at(units(file_text)[0], S)
+    if not lit:
+        return last, new
+    to = {}
+    for tag, i1, i2, j1, j2 in matcher([u["key"] for u in S], [u["key"] for u in N]).get_opcodes():
+        if tag == "equal":
+            to.update({i1 + k: j1 + k for k in range(i2 - i1)})
+    to.update({i: j for step, i, j in align(S, N) if step == "change"})
+    split = {}
+    for i, (_, x) in lit.items():
+        two = _as_literal(N[to[i]]) if i in to else None
+        if two is not None and two[1]["kind"] == x["kind"]:
+            split[to[i]] = two
+    return _as_written(S, sl, lit), _as_written(N, nl, split)
+
+
+def _as_written(E: list[dict], lines: list[str], lit: dict) -> str:
+    """An export's lines with each literal of `lit` written as the paragraph, an empty line and the block."""
+    lines = list(lines)
+    for e in sorted(lit, reverse=True):
+        a, b = E[e]["map"]
+        lines[a:b] = [lines[a][:-2], ""] + lit[e][1]["src"]
+    return "\n".join(lines)
+
+
 def _carry_read(base: str, snapshot: str, theirs: str, alone: bool = False) -> str:
     """`carry_checked`'s text, its footnote marks bare or escaped as the Doc's export has them (`_notes_kept`). With
     `alone`, the file unchanged since the last sync so only the Doc changed, a stopped stretch is written from the
     Doc's reading where nothing is lost so (`_by_reading`), and a numbered list numbered as the Doc numbers it
     (`_renumbered`); where the file changed too, the stop stays the conflict it was, which the merge then holds to
     the file's change (S1, S2), and the numbers stay the file's, so a renumbered line never meets the file's own
-    edit of it. The Conflict otherwise."""
+    edit of it. The Conflict otherwise. A block in the tool's literal form is read as the file's (`literal_texts`)."""
+    snapshot, theirs = literal_texts(base, snapshot, theirs)
     try:
         text = carry_checked(base, snapshot, theirs)[0]
     except Conflict as c:
@@ -9176,13 +9312,14 @@ WHOLE = {
     "replace": "a run given --replace",
     "take_over": "the take-over of a Doc release A wrote (PD-005, R9)",
     "tick": "`tick: replace` asks the whole replace for a box's state",
-    "new_block": "a new or moved code block, rule or quote ({}): the literal form is not built",
+    "new_block": "a new or moved code block, rule or quote ({}): no literal form of it is measured there",
     "footnote": "a footnote ({}): no request of the writer writes one",
     "image": "an image ({}): no request of the writer writes one",
     "W2": "hole W2 of PD-005: {}",
     "W3": "hole W3 of PD-005: {}",
     "W4": "hole W4 of PD-005: {}",
     "W5": "hole W5 of PD-005: {}",
+    "W6": "hole W6 of PD-005: {}",
     "W8": "hole W8 of PD-005: {}",
     "W11": "hole W11 of PD-005: {}",
     "mapping": "the Doc's paragraphs do not read as its export's units ({})",
@@ -9848,6 +9985,35 @@ def place_units(doc: dict, export: str) -> tuple[list, list]:
         if kind == "code" and a != b or kind != "code" and _squash(a) != _squash(b):
             raise Whole("mapping", f"{_squash(a)[:40]!r}")
     return E, D
+
+
+def _literals_placed(E: list, D: list, R: list) -> tuple[list, list]:
+    """The export's units and the Doc's with the tool's literal form of a block read as the paragraph and the block
+    the file `R` holds (`_literal_at`): the Doc's unit, one paragraph a line, cut in two, the paragraph's and the
+    block's, kind `literal`, each marked as its export unit is. The writer writes neither by a request
+    (`_literal_untouched`)."""
+    lit = _literal_at(R, E)
+    E2, D2 = [], []
+    for e, (u, du) in enumerate(zip(E, D)):
+        ps = du["paras"]
+        if e not in lit or len(ps) != len(u["src"]) or any("\x0b" in _plain(p["chars"]) or p["objects"] for p in ps) \
+                or [_plain(p["chars"]) for p in ps[1:]] != lit[e][1]["src"]:
+            E2.append(u)
+            D2.append(du)
+            continue
+        E2 += [dict(lit[e][0], literal="joined"), dict(lit[e][1], literal="block")]
+        D2 += [{"kind": "para", "paras": ps[:1], "literal": "joined"},
+               {"kind": "literal", "paras": ps[1:], "literal": "block"}]
+    return E2, D2
+
+
+def _literal_untouched(du: dict | None, what: str) -> None:
+    """A block in the tool's literal form, or the paragraph it is joined to, is written by no request, and none is
+    sent beside them: a word changed in either after one newline was never sent (the live run's W6: the writer
+    planned the whole replace), and a unit put in before, after or between them, deleted, or changed, or a unit beside
+    them deleted, is not measured (hole W6)."""
+    if du is not None and du.get("literal"):
+        raise Whole("W6", f"{what} a block in its literal form or the paragraph it is joined to")
 
 
 def reading(u: dict) -> tuple:
@@ -10661,7 +10827,7 @@ def _code(plan: _Plan, du: dict, lines: list[str]) -> None:
 
 def _new_units(plan: _Plan, k: int, e: dict | None, du: dict | None, new: list[dict], following: dict | None,
                cfg: dict, held_new: list | None = None, held_before: tuple | None = None,
-               nxt: dict | None = None) -> None:
+               nxt: dict | None = None, unit_before: dict | None = None) -> None:
     """Units the file added, written after the Doc's unit `du` (R6's rows for a new paragraph, item, heading): one
     insert of their text at the end of `du`'s last paragraph, white space as the file has it, then each new
     paragraph's kind and styles. `held_new` is what the file's new units hold beyond their words (`held`), and
@@ -10669,7 +10835,8 @@ def _new_units(plan: _Plan, k: int, e: dict | None, du: dict | None, new: list[d
     line, which the insert would write as an item of the list before it with none, is the whole replace; so is a new
     unit with a tab or a non-breaking space at its start or end (`held`'s edges). `nxt` is the Doc's unit after
     `du`, where the file's next unit is it: new paragraphs after a block or first in the Doc go before it
-    (`_new_before`)."""
+    (`_new_before`). A new code block, rule or quote alone goes in its literal form (`_new_literal`), after
+    `unit_before`, the file's unit that `du` stands for."""
     held_new = held_new or [((), (), (), ())] * len(new)
     plan.added[k] = [reading(a) for a in new]
     _not_a_footnote(du, "beside new units")
@@ -10678,6 +10845,8 @@ def _new_units(plan: _Plan, k: int, e: dict | None, du: dict | None, new: list[d
         return _new_before(plan, k, nxt, new, held_new)
     if du is None:
         raise Whole("W2", "a unit first in the Doc")
+    if len(new) == 1 and literal_lines(new[0]) is not None:
+        return _new_literal(plan, k, du, new[0], held_new[0], unit_before)
     for a in new:
         kind = a["kind"][0]
         if kind in ("code", "rule") or (kind in ("para", "item", "heading") and a["kind"][3]):
@@ -10800,6 +10969,42 @@ def _new_units(plan: _Plan, k: int, e: dict | None, du: dict | None, new: list[d
         reqs += _style_requests(start, words)
     plan.added[k] = expected
     plan.add(at, reqs)
+
+
+def _new_literal(plan: _Plan, k: int, du: dict, a: dict, h: tuple, unit_before: dict | None) -> None:
+    """A new code block, rule or quote in its literal form (`literal_lines`): one insert of a newline and its source
+    lines at the end of the plain paragraph before it, nothing else sent, the lines taking that paragraph's style.
+    Measured only so (pilot 9; the live run's W6, both runs: after a paragraph of one line with no style at its end,
+    with an empty paragraph after it or last in the Doc, the export that paragraph and the lines joined by hard
+    breaks, the model giving the same Doc and export), so anywhere else, and beside a change of that paragraph, no
+    literal form is measured: `new_block`, which the block layer refuses. The closing check reads the literal as the
+    file's paragraph and block (`read_literals`), and so does every later read (`_literal_at`)."""
+    what = {"code": "a code block", "rule": "a rule"}.get(a["kind"][0], "a quote")
+
+    def no(where: str):
+        raise Whole("new_block", f"{what} {where}")
+
+    p = du["paras"][0]
+    if du["kind"] != "para" or du.get("literal") or len(du["paras"]) != 1 or p["named"] != "NORMAL_TEXT" or \
+            p["list"] or p["quote"] or p["objects"] or p["level"] or not p["chars"] or \
+            plan.expect[k][0][0] != ("para", "", "", 0, 0) or \
+            "\x0b" in _plain(p["chars"]) or BREAK in texts(plan.expect[k][0][1]):  # a hard break: lines of its own
+        no("after a unit other than a plain paragraph of one line")
+    if unit_before is None or unit_before["kind"] != ("para", "", "", 0, 0) or \
+            reading(unit_before) != plan.expect[k][0]:
+        no("after a paragraph the gdoc does not hold as the md does")
+    if k in plan.edits:
+        no("beside a change of the paragraph before it")
+    if p["chars"][-1][1] or p["chars"][-1][2]:
+        no("after a style or a link, which its lines would take")
+    body_end = max((x.get("endIndex", 0) for x in plan.doc.get("body", {}).get("content", [])), default=0)
+    # "" from `_beside` is the body's end only where the paragraph is last; else a unit it does not read, a table
+    if _beside(plan.doc, p["start"], p["end"])[1] != "empty" and p["end"] < body_end:
+        no("before a unit with no empty paragraph between")
+    text = "\n" + "\n".join(literal_lines(a))
+    unwritable(text.replace("\n", ""))
+    plan.added[k] = [(reading(a), h)]
+    plan.add(p["end"] - 1, [{"insertText": {"location": {"index": p["end"] - 1}, "text": text}}])
 
 
 def _new_before(plan: _Plan, k: int, nxt: dict, new: list[dict], held_new: list) -> None:
@@ -11060,7 +11265,7 @@ class _Texts:
 
     def placed(self) -> tuple:
         if self._placed is None:
-            E, D = place_units(self.doc, self.export)
+            E, D = _literals_placed(*place_units(self.doc, self.export), self.B)
             pairs, _ = pair(self.B, E)
             self._placed = (E, D, pairs, {b: e for e, b in pairs.items()})
         return self._placed
@@ -11110,6 +11315,7 @@ def plan_b(doc: dict, export: str, before: str, after: str, cfg: dict, only: set
                 if _cut(E, of[b], rb[b]):
                     raise Whole("mapping", "a changed unit the Doc holds in two or more")
                 kb, ka = B[b]["kind"][0], A[a]["kind"][0]
+                _literal_untouched(D[of[b]], "a change of")
                 if {kb, ka} <= {"para", "heading", "item", "html"} or kb == ka:
                     _change(plan, of[b], E[of[b]], D[of[b]], A[a], cfg, B[b], ha[a])
                 else:
@@ -11120,6 +11326,9 @@ def plan_b(doc: dict, export: str, before: str, after: str, cfg: dict, only: set
                 raise Whole("mapping", "a deleted unit the Doc shows otherwise")
             if _cut(E, of[b], rb[b]):
                 raise Whole("mapping", "a deleted unit the Doc holds in two or more")
+            _literal_untouched(D[of[b]], "a delete of")
+            for j in (of[b] - 1, of[b] + 1):  # its range would reach the literal's paragraphs, or stand against them
+                _literal_untouched(D[j] if 0 <= j < len(D) else None, "a delete of the unit beside")
             _delete(plan, of[b], D[of[b]], body_end)
         if j2 > j1:
             anchor = next((of[b] for b in range(i1 - 1, -1, -1) if b in of), None) if i1 else None
@@ -11135,13 +11344,16 @@ def plan_b(doc: dict, export: str, before: str, after: str, cfg: dict, only: set
                 raise Whole("W2", "new units after a unit of the file's that pairs with none of the Doc's")
             if anchor is not None and anchor in plan.edits and plan.edits[anchor] is None:
                 raise Whole("W2", "a unit added beside one deleted")
+            _literal_untouched(D[anchor] if anchor is not None else None, "a unit put in after")
             following = E[anchor + 1] if anchor is not None and anchor + 1 < len(E) else None
             n = -1 if anchor is None else anchor  # the Doc's unit after them, where it is the file's next unit
             nxt = D[n + 1] if n + 1 < len(D) and of.get(i2) == n + 1 and (anchor is not None or i1 == 0) else None
+            _literal_untouched(nxt, "a unit put in before")  # `_new_before` writes at its first paragraph's start
             _new_units(plan, n, None if anchor is None else E[anchor],
                        None if anchor is None else D[anchor], A[j1:j2],
                        {"kind": following["kind"][0]} if following else None, cfg, ha[j1:j2],
-                       ha[j1 - 1] if j1 else None, nxt)
+                       ha[j1 - 1] if j1 else None, nxt,
+                       A[j1 - 1] if j1 and anchor is not None and of.get(i1 - 1) == anchor else None)
     gone = sorted(k for k, v in plan.edits.items() if v is None)
     for k0 in [k for k in gone if k - 1 not in gone]:  # units deleted side by side: the paragraphs around the run
         k1 = k0  # must stay apart as around each (J1: a heading and the code block after it, between two paragraphs)
@@ -11506,6 +11718,9 @@ def _rewrite_block(plan: _Plan, t: _Texts, blk: list[int], nb: int, na: int, cau
 
     if not (b1 <= nb and a1 <= na or b0 >= nb and a0 >= na):
         refuse("its range would reach the footer, which is a block of its own")
+    if any(D[of[b]].get("literal") for b in range(max(b0 - 1, 0), min(b1 + 1, len(B))) if b in of):
+        refuse("it holds a block in its literal form, or the paragraph one is joined to, or stands right beside "
+               "one, which no request is measured rewriting")
     if any(A[a]["kind"][0] == "code" for a in range(a0, a1)):
         return _rewrite_around_code(plan, t, blk, nb, na, cause, refuse)
     new = A[a0:a1]
@@ -11973,7 +12188,7 @@ def push_b(args, out: dict, md: Path, state: dict, d, export: str, doc: dict | N
                            f"{state_path(md).name} keeps the last sync's texts, so the next sync merges that change"])
     # Every unit, written or not, at the level of `held`: its reading and what the Doc holds beyond it, white space
     # and all, since a batch can move or spoil a unit beside the one it writes and the export is read whole anyway
-    read = units(new_export)[0]
+    read = read_literals(units(after)[0], units(new_export)[0])  # a block in its literal form read as the file's
     got = list(zip([reading(u) for u in read], held(read)))
     want = plan.expected()
     if got != want:
@@ -12070,7 +12285,8 @@ GAP_RANGE = (2.0, 60.0)  # R1 measured 2 seconds; more than a minute a try, five
 # built, so the literal form is written; the value stays in OPTIONS, whose text the live run's config file records
 TICK_REPLACE = "is not built (a whole replace is made only by a run given --replace); the literal form is written"
 NOT_BUILT = {
-    "new_block": "the literal form of a new code block, rule or quote is not built: each is refused",
+    "new_block": "a new code block, rule or quote is written in its literal form where one is measured, else "
+                 "refused: no other way is built",
     "footnote": "no request of the writer writes a footnote: each is refused",
     "image": "no request of the writer writes an image: each is refused",
 }

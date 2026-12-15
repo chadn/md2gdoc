@@ -170,9 +170,12 @@ that holds it, a list, a table, a code block or a run of paragraphs and headings
 ([PD-006](chadkit/decisions/PD-006-smallest-block-replace.md)), by requests proven the same way; a code block in that
 block keeps the Doc's code block, its lines written inside it. Where the rewrite needs a request not yet proven, would
 make a new code block or change a code block's language, or holds a table, a rule or a quote, md2gdoc refuses that
-change: exit 3,
+change (a new code block, rule or quote right after a plain paragraph of one line, its lines only letters, digits and
+`` ` = _ - > # * + . [ ] ``, is written as its lines in plain text; an md edit of those lines or of that paragraph, or
+a unit put in or deleted beside them, is then refused, and a gdoc edit in them of other characters is a conflict):
+exit 3,
 nothing written to the file or the Doc, the state file as it was, and the message names the block and the way out,
-`md2gdoc sync --replace FILE`, which replaces the whole Doc. On the model of a Doc, 392 of 1,812 recorded file edits
+`md2gdoc sync --replace FILE`, which replaces the whole Doc. On the model of a Doc, 387 of 1,812 recorded file edits
 are refused ([tests/test-misses.md](tests/test-misses.md)).
 `init` makes a file of rules 2. A file synced by release 0.1.0 is of rules 1 and is synced
 by 0.1.0's rules, with this version's fixes to them, until a `sync`, `push` or `auto FILE --run` of it ends with both

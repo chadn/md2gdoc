@@ -684,9 +684,10 @@ GROUPS = (  # (row id, side, what causes it or the edit and where, the rule)
     # M5: the sync printed that the gdoc's paragraphs do not read as its export's units
     ("M5", "md", "the gdoc's paragraphs do not pair with its export",
      lambda r: "do not read as its export's units" in r["printed"]),
-    # M6: the sync printed that the literal form is not built
-    ("M6", "md", "a new or moved code block, rule or quote: not built",
-     lambda r: "the literal form is not built" in r["printed"]),
+    # M6: the sync printed that no literal form is measured for the new block there (PT-066 plan step 7 built the
+    # literal form where pilot 9 and the live run's W6 measured it; until then "the literal form is not built")
+    ("M6", "md", "a new or moved code block, rule or quote where no literal form of it is measured",
+     lambda r: "no literal form of it is measured there" in r["printed"]),
     # M7: the sync printed that no request writes a footnote (M5's until the Doc's footnote texts paired, PT-066)
     ("M7", "md", "a footnote's mark or text changed, deleted or written beside: no request writes a footnote",
      lambda r: "no request of the writer writes one" in r["printed"] and "a footnote" in r["printed"]),
@@ -897,8 +898,10 @@ def page(rows: list[dict], old: str = "") -> str:
     out += _para("An md edit meets the goal when " + RULE_MD) + [""]
     out += ["What this rests on:", ""]
     out += ["- md2gdoc runs on a model of the gdoc, created with no footer, not on Google.",
-            "- The rule uses md2gdoc's own reading of markdown, so the tool partly judges itself.",
-            "- On the md edit side it cannot see colour, font, indent or comments in the gdoc."]
+            "- The rule uses md2gdoc's own reading of markdown, so the tool partly judges itself."]
+    out += _bullet("A code block, rule or quote md2gdoc writes in its literal form, its lines as plain text, is read "
+                   "as that block where the md holds it, as md2gdoc itself reads it back.")
+    out += ["- On the md edit side it cannot see colour, font, indent or comments in the gdoc."]
     out += _bullet(f"{sum(reasons.values())} edits were not run: {why}.")
     out += ["- The Edits column counts how many cases the record holds, not how often a person makes that edit.", ""]
     out += ["| Edits | Run | Meet the goal | Miss the goal | of which `not seen` | Not run |",
