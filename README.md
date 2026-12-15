@@ -82,7 +82,9 @@ lines, so an HTML comment, which the Doc cannot hold, and the file's own line br
 that cannot be carried that way (an image or a footnote added in the Doc, a change to front matter or an HTML block) is
 written to the file as a conflict, below; where only the Doc changed and the file loses nothing the Doc cannot hold,
 the change is written in the Doc's form instead. A change made in the file is edited into the Doc, or refused where
-it cannot be (below); `--replace` sends the file as written, a whole replace. `pull --force` takes the Doc's side
+it cannot be (below); `--replace` sends the file as written, a whole replace. Where a file of rules 2 (below) ends in
+a code block or comment it never closes, the text sent is closed there, so the footer stays out of it; the file is not
+changed. `pull --force` takes the Doc's side
 where both changed. On a file of rules 1 (below), the
 lines right around a Doc change take the Doc's shape, and `pull --force` writes the Doc's text as it is.
 
@@ -195,7 +197,8 @@ Formatting can still be lost or land on other words, with no warning, where a wo
 changed in one edit, where the formatted word is one of several equal words (`the`), or where a piece is split off a
 formatted paragraph. Formatting on white space alone, or on a paragraph inside a table cell, is not checked.
 
-On the model of a Doc, 193 of 1,812 recorded file edits are refused ([tests/test-misses.md](tests/test-misses.md)).
+On the model of a Doc, 206 of 1,812 recorded file edits are refused with the footer, 193 with none
+([tests/test-misses.md](tests/test-misses.md)).
 `init` makes a file of rules 2. A file synced by release 0.1.0 is of rules 1 and is synced
 by 0.1.0's rules, with this version's fixes to them, until a `sync`, `push` or `auto FILE --run` of it ends with both
 sides in sync; that run then writes the Doc again once from the file as written, an announced whole replace with the

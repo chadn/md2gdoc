@@ -12,6 +12,12 @@ Doc Google's import made of the case's file, a quiet `sync`, the edit (in the gd
 each command left, is the only thing added to that run; nothing calls Google and md2gdoc runs on a temporary config
 directory.
 
+Each edit is then run again as most users run it, `init` with its footer (`Footing`), the edit made above the footer,
+and judged by the same rule on the text above it; the footer itself must be there once, last, in both, with nothing
+but its time changed (`Footing.wrong`), else the edit is `footer wrong`. Its facts stand under `footer` in the edit's
+own. The rule does not see an empty paragraph, so those an edit leaves right above the footer, where Google's import of
+the md holds none, are counted apart (`empties`) and named on the page.
+
 The goal is the Updated Goal by Chad in chadkit/work/PT-062.md. An edit meets it, `as expected`, by one rule a side
 (`judge_gdoc`, `judge_md`); examples.py `summary()` takes its verdict from `gdoc_edit` too, so the two pages agree:
 
@@ -56,6 +62,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import datetime
 import difflib
 import hashlib
 import json
@@ -66,7 +73,9 @@ import sys
 import tempfile
 import textwrap
 import time
+import types
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -92,28 +101,218 @@ def gdoc_text(drive) -> str:
 
 
 class Watched:
-    """tests/test_writer.py `Folder`, keeping for each command run the md and the gdoc before and after it."""
+    """tests/test_writer.py `Folder`, keeping for each command run the md and the gdoc before and after it. With
+    `footer`, `init` is run without `--no-footer` and each command a day and more after the one before it, so that the
+    footer's time differs wherever md2gdoc writes it; `user_outcome`'s edit, made on the md or the gdoc with no
+    footer, gets the footer as `init` left it under it (`Footing`), the md or the gdoc a person edits above it."""
 
-    def __new__(cls):
+    def __new__(cls, footer: bool = False):
         W = _writer()
 
         class _Watched(W.Folder):
             def __init__(self):
                 super().__init__()
                 self.steps: list[dict] = []
+                self.footing = None
+
+            def read(self) -> str | None:
+                return self.md.read_bytes().decode("utf-8", "surrogatepass") if self.md.exists() else None
 
             def run(self, drive, *argv):
-                md0 = self.md.read_bytes().decode("utf-8", "surrogatepass") if self.md.exists() else None
+                if footer:
+                    argv = tuple(a for a in argv if a != "--no-footer")
+                    if argv[0] == "init":
+                        self.footing = Footing(drive)
+                    else:
+                        self.footing.put_back(self, drive)
+                md0 = self.read()
                 g0, calls, batches = gdoc_text(drive), len(drive.calls), len(drive.batches)
-                code, out, err = super().run(drive, *argv)
+                if footer:
+                    tail = self.footing.tail(drive)
+                    with mock.patch.object(md2gdoc, "datetime", _clock(len(self.steps))), \
+                            mock.patch.object(md2gdoc, "repo_path", lambda md: FOOTER_PATH):
+                        time_now = md2gdoc.footer_now(self.md, "")[0]
+                        code, out, err = super().run(drive, *argv)
+                else:
+                    code, out, err = super().run(drive, *argv)
                 self.steps.append({"argv": argv, "code": code, "out": out + err, "md_before": md0,
-                                   "md_after": self.md.read_bytes().decode("utf-8", "surrogatepass"),
-                                   "gdoc_before": g0, "gdoc_after": gdoc_text(drive),
+                                   "md_after": self.read(), "gdoc_before": g0, "gdoc_after": gdoc_text(drive),
                                    "writes": [c for c in drive.calls[calls:] if c in W.WRITES],
                                    "batches": drive.batches[batches:]})
+                if footer:
+                    self.steps[-1]["footer_wrong"] = self.footing.wrong(self.steps[-1], drive, tail, time_now)
+                    self.footing.left = self.read(), drive.doc
                 return code, out, err
 
         return _Watched()
+
+
+# ---- the footer. `init` writes it into the new gdoc by a whole replace, which the model of a gdoc does not read, so
+# `Footing` gives the model what Google's import makes of that markdown: the gdoc the record holds of the md with no
+# footer, and the footer's paragraphs as Google's imports of one hold them, field for field (FT-562's raw layer, the
+# live run's B7, a footer after a code block, and E4). Both are held to the record by tests/test_misses.py.
+
+FOOTER_PATH = "notes/case.md"  # in place of the test's own folder, whose name changes by run
+FOOTER_EMPTY = {"namedStyleType": "NORMAL_TEXT", "direction": "LEFT_TO_RIGHT", "spaceAbove": {"unit": "PT"},
+                "spaceBelow": {"unit": "PT"}, "indentFirstLine": {"unit": "PT"}, "indentStart": {"unit": "PT"}}
+FOOTER_ITEM = {"namedStyleType": "NORMAL_TEXT", "direction": "LEFT_TO_RIGHT", "spacingMode": "COLLAPSE_LISTS",
+               "indentFirstLine": {"magnitude": 18, "unit": "PT"}, "indentStart": {"magnitude": 36, "unit": "PT"}}
+FOOTER_BULLET = {"backgroundColor": {}, "baselineOffset": "NONE", "bold": False,
+                 "fontSize": {"magnitude": 11, "unit": "PT"}, "foregroundColor": {"color": {"rgbColor": {}}},
+                 "italic": False, "smallCaps": False, "strikethrough": False, "underline": False,
+                 "weightedFontFamily": {"fontFamily": "Arial", "weight": 400}}
+
+
+def _clock(n: int):
+    """The `datetime` module as md2gdoc sees it at the n-th command run on one md."""
+    class Moment(datetime.datetime):
+        @classmethod
+        def now(cls, tz=None):
+            at = datetime.datetime(2026, 1, 2, 9, 58) + n * datetime.timedelta(days=9, hours=13, minutes=7)
+            return cls(*at.timetuple()[:5], tzinfo=datetime.timezone.utc)
+
+        def astimezone(self, tz=None):
+            return self
+
+    return types.SimpleNamespace(datetime=Moment, time=datetime.time, timedelta=datetime.timedelta)
+
+
+def parts(text: str) -> tuple[str, str]:
+    """A text cut at its footer, byte for byte: what stands above its last label line, and from there to the end."""
+    at = [m.start() for m in re.finditer(r"(?<![^\r\n])" + re.escape(md2gdoc.FOOTER_LABEL), text)]
+    return (text[:at[-1]], text[at[-1]:]) if at else (text, "")
+
+
+def above(text: str) -> str:
+    """The gdoc's export without its footer, as md2gdoc reads it."""
+    return md2gdoc.split_footer(text, "doc-1")[0]
+
+
+def md_above(text: str) -> str:
+    """The md's own bytes above its footer, the footer's one blank line left out."""
+    return re.sub(r"(\r\n|\r|\n)(\r\n|\r|\n)\Z", r"\1", parts(text)[0])
+
+
+class Footing:
+    """The footer of one model of a gdoc and its md, from `init` on."""
+
+    def __init__(self, drive):
+        self.drive, self.left, self.empty = drive, None, None
+        drive.update = self.update
+
+    def update(self, doc_id, markdown):
+        """`files.update` as `init` calls it: the gdoc Google's import makes of the md with its footer."""
+        footer = md2gdoc.split_footer(markdown, "doc-1")[1]
+        if footer is None or not md2gdoc._ends_in_footer(md2gdoc.units(markdown)[0]):
+            raise AssertionError("`init` sent a footer that reads as no footer")  # the edit is then not run, a crash
+        self.footer = footer
+        doc = self.drive.doc
+        self.drive.calls.append("update")
+        self.empty = self.want(doc.body)
+        self.add(doc)
+        doc.revision += 1
+        return doc.revision
+
+    @staticmethod
+    def _is_empty(el) -> bool:
+        return getattr(el, "text", None) == "\n" and el.bullet is None
+
+    def want(self, body: list) -> int:
+        """The empty paragraphs Google's import puts between a gdoc's last block and the footer's label: one, but after
+        a heading or a code block's closing mark, or in an empty gdoc, none (every recorded import,
+        tests/test_misses.py)."""
+        last = next((el for el in reversed(body) if not self._is_empty(el)), None)
+        mark = getattr(last, "text", "")
+        return int(last is not None and not (
+            mark and (last.named.startswith("HEADING_") or mark.startswith(md2gdoc.CODE_MARK))))
+
+    def empties(self) -> int:
+        """The empty paragraphs right above the footer's label beyond those Google's import would hold there."""
+        body = self.drive.doc.body
+        at = max((k for k, el in enumerate(body) if getattr(el, "text", "").startswith(md2gdoc.FOOTER_LABEL)),
+                 default=0)
+        n = 0
+        while n < at and self._is_empty(body[at - 1 - n]):
+            n += 1
+        return n - self.want(body[:at])
+
+    def add(self, doc) -> None:
+        """The footer put under a gdoc's last block."""
+        D = _writer().D
+        if self._is_empty(doc.body[-1]) and (len(doc.body) == 1 or not hasattr(doc.body[-2], "atoms")):
+            doc.body.pop()  # the one paragraph of an empty gdoc, or the last one Google puts after a table
+        plain, mono = {}, {"weightedFontFamily": {"fontFamily": D.MONO, "weight": 400},
+                           "foregroundColor": D.CODE_GREEN}
+        link = {"foregroundColor": D.LINK_BLUE, "underline": True, "link": {"url": self.footer[2]}}
+        words = [(self.footer[0], plain), (self.footer[1].strip("`"), mono), (self.footer[2], link)]
+
+        def para(text, style, held, bullet=None):
+            return D.Para([(u, D.style_key(style), None) for u in D.units16(text)] + [("\n", D.style_key({}), None)],
+                          dict(held), bullet)
+
+        # an import gives a `*` list the id of the `*` list before it, whatever stands between (`Doc.parse`; FT-563)
+        lists = [p.bullet[0] for p in doc.paras() if p.bullet is not None and p.bullet[1] == 0]
+        level = doc.lists[lists[-1]]["listProperties"]["nestingLevels"][0] if lists else {}
+        lid = lists[-1] if level.get("glyphSymbol") == "\u25cf" else "footer.1"
+        if lid == "footer.1":
+            doc.lists[lid] = {"listProperties": {"nestingLevels": [
+                {"bulletAlignment": "START", "glyphFormat": f"%{n}", "glyphSymbol": "\u25cf\u25cb\u25a0"[n % 3],
+                 "indentFirstLine": {"magnitude": 18 + 36 * n, "unit": "PT"},
+                 "indentStart": {"magnitude": 36 + 36 * n, "unit": "PT"}, "startNumber": 1,
+                 "textStyle": FOOTER_BULLET} for n in range(9)]}}
+        doc.body += [para("", plain, FOOTER_EMPTY)] * self.empty + [
+            para(md2gdoc.FOOTER_LABEL, plain, {k: FOOTER_EMPTY[k] for k in ("namedStyleType", "direction")}),
+            para("", plain, FOOTER_EMPTY)] + [
+            para(text, style, FOOTER_ITEM, (lid, 0, D.style_key({}))) for text, style in words]
+
+    def put_back(self, folder, drive) -> None:
+        """The footer put back under the md or the gdoc `user_outcome` edited."""
+        md, doc = self.left
+        now = folder.read()
+        if now != md:
+            foot = parts(md)[1]
+            end = re.search(r"\r\n|\r|\n", foot).group()
+            if now.strip():  # a blank line above it, as `with_footer` writes it
+                foot = ("" if now.endswith(("\n", "\r")) else end) + end + foot
+            else:
+                now = ""
+            folder.md.write_bytes((now + foot).encode("utf-8", "surrogatepass"))
+        if drive.doc is not doc:
+            self.add(drive.doc)
+
+    @staticmethod
+    def tail(drive) -> list:
+        """The gdoc from the footer's label on: each paragraph's text, text styles, own style, bullet and the first
+        level of its list."""
+        doc = drive.doc
+        at = [k for k, el in enumerate(doc.body) if getattr(el, "text", "").startswith(md2gdoc.FOOTER_LABEL)]
+        return [(p.text.rstrip("\n"), {a[1] for a in p.atoms}, p.style, p.bullet,
+                 p.bullet and doc.lists[p.bullet[0]]["listProperties"]["nestingLevels"][0])
+                for p in (doc.paras(doc.body[at[-1]:]) if at else ())]
+
+    def wrong(self, step: dict, drive, was: list, time_now: str) -> str | None:
+        """What is wrong with the two footers after a command: the md's and the gdoc's each there once, last, and as
+        before it but for the time, which is this command's where it wrote that side."""
+        init = step["argv"][0] == "init"
+        for side, text in (("gdoc", step["gdoc_after"]), ("md", step["md_after"])):
+            held = sum(self.footer[2].split(":")[1] in line for line in text.splitlines())
+            if held != 1:  # counted by its link, this gdoc's own: an md can hold the label in its own words (CB-510)
+                return f"the {side} holds {held} footers"
+        now = self.tail(drive)
+        timed = [k for k, p in enumerate(now) if p[0].startswith(md2gdoc.FOOTER_MARK)]
+        if timed != [2] or not init and [p[k:] for k, p in zip((0, 0, 1, 0, 0), now)] != \
+                [p[k:] for k, p in zip((0, 0, 1, 0, 0), was)] or len(now) != 5:
+            return "the gdoc's footer changed otherwise than its time, or something stands after it"
+        lines = re.split(r"\r\n|\r|\n", parts(step["md_after"])[1])
+        if len(lines) != 6 or [lines[1], *lines[3:]] != ["", *("* " + x for x in self.footer[1:]), ""]:
+            return "the md's footer changed otherwise than its time, or something stands after it"
+        wrote = init or bool(step["writes"])
+        if now[2][0] != (time_now if wrote else was[2][0]):
+            return "the gdoc's footer has the wrong time"
+        wrote = init or step["md_after"] != step["md_before"]
+        if lines[2] != ("* " + time_now if wrote else parts(step["md_before"])[1].splitlines()[2]):
+            return "the md's footer has the wrong time"
+        return None
 
 
 def lines_changed(a: str, b: str) -> int:
@@ -483,25 +682,31 @@ def edit_of(row) -> dict:
 
 
 def facts(row, folder) -> dict:
-    """The facts of one edit: run by `user_outcome`, read from what `Watched` kept."""
+    """The facts of one edit: run by `user_outcome`, read from what `Watched` kept. With a footer, the goal is judged
+    on what stands above it, and the footer by `Footing.wrong`."""
     W = _writer()
     cid, eid, side, file_text, _, export, _, after = row
     e = edit_of(row)
     f = {"case": cid, "family": cid[:2], "edit": eid, "kind": e["kind"], "target": e["target"],
          "side": "gdoc" if side == "doc" else "md", "size": len(file_text)}
-    folder.steps = []
+    folder.steps, folder.footing = [], None
     how = W.user_outcome(row, folder)
     f["way"] = how
     if how.startswith(("not run", "not modelled", "init", "the first sync", "crash")):
         f.update(verdict="not run", not_run=how)
         return f
     s = folder.steps[2]
+    footer = folder.footing is not None
+    cut, cut_md = (above, md_above) if footer else (lambda text: text,) * 2
     f["exit"] = s["code"]
     f["quiet_after"] = "not quiet" not in how
     f["printed"] = s["out"][-400:]
     f["refusal"] = refusal(s["out"])
+    f["footer_wrong"] = next((x["footer_wrong"] for x in folder.steps if x.get("footer_wrong")), None)
     if side == "doc":
-        md0, md1 = s["md_before"], s["md_after"]
+        md0, md1 = cut_md(s["md_before"]), cut_md(s["md_after"])
+        if footer:
+            export, after = cut(folder.steps[0]["gdoc_after"]), cut(s["gdoc_before"])
         f["where"] = e.get("where")
         f.update(gdoc_edit(export, after, md0, md1, s["code"], f["quiet_after"], not same_gdoc(row[4], row[6])))
         f["gdoc_written"] = bool(s["writes"])
@@ -509,10 +714,15 @@ def facts(row, folder) -> dict:
         if f["verdict"] == "no edit":
             f["not_run"] = NO_EDIT
     else:
-        g0, g1, md_edited = s["gdoc_before"], s["gdoc_after"], s["md_before"]
+        g0, g1, md_edited = cut(s["gdoc_before"]), cut(s["gdoc_after"]), cut_md(s["md_before"])
+        if footer:
+            file_text = cut_md(folder.steps[0]["md_after"])
+            f["empties"] = folder.footing.empties() if s["writes"] else 0
         f["whole_replace"] = "update" in s["writes"]
         f["gdoc_changed"] = g1 != g0
-        f["md_changed_by_sync"] = s["md_after"] != md_edited
+        # the blank lines right above the footer are the footer's: md2gdoc leaves one, whatever an edit left there
+        f["md_changed_by_sync"] = parts(s["md_after"])[0].rstrip("\r\n") != parts(s["md_before"])[0].rstrip("\r\n") \
+            if footer else s["md_after"] != md_edited
         # after a whole replace the gdoc is the markdown sent, which the model never read: no comparison
         msg = reads(g0, file_text, md_edited, g1) if not f["whole_replace"] else None
         f["gdoc_reads_as_md"] = None if f["whole_replace"] else msg is None
@@ -525,21 +735,26 @@ def facts(row, folder) -> dict:
         f["requests_deleted"], f["requests_inserted"] = request_chars(s["batches"])
         f["verdict"] = judge_md(f)
         f["md_before"], f["md_edited"], f["export_before"], f["export_after"], f["md_after"] = \
-            file_text, md_edited, g0, g1, s["md_after"]
+            file_text, md_edited, g0, g1, cut_md(s["md_after"])
+    if f["footer_wrong"] and f["verdict"] not in OUT:
+        f["verdict"] = "footer wrong"
     return f
 
 
-_FOLDER = None
+_FOLDERS: list = []
 _ROWS: list = []
 
 
 def _init():
-    global _FOLDER
-    _FOLDER = Watched()
+    _FOLDERS[:] = [Watched(), Watched(footer=True)]
 
 
 def _one(k: int) -> dict:
-    return facts(_ROWS[k], _FOLDER)
+    """The facts of one edit on a gdoc with no footer, and under `footer` those on a gdoc with one."""
+    f = facts(_ROWS[k], _FOLDERS[0])
+    if f["verdict"] != "not run":
+        f["footer"] = facts(_ROWS[k], _FOLDERS[1])
+    return f
 
 
 def run_all(only=None, jobs: int | None = None) -> list[dict]:
@@ -761,8 +976,9 @@ GROUPS = (  # (row id, side, what causes it or the edit and where, the rule)
     ("G10", "gdoc", "any gdoc edit, where the md has mixed or old-Mac line ends",
      lambda r: r["verdict"] == "md unexpected" and _crlf_mixed(r["md_before"])),
     # G12: md not changed, a page break (D42) or a section break (D43) inserted
+    # (with a footer the break is not the gdoc's last, and the export does not show it: not seen)
     ("G12", "gdoc", "a page break or section break inserted",
-     lambda r: r["verdict"] == "md not changed" and r["edit"] in ("D42", "D43")),
+     lambda r: r["verdict"] in ("md not changed", "not seen") and r["edit"] in ("D42", "D43")),
     # G13: every other md not changed
     ("G13", "gdoc", "a paragraph joined to the alert or quote after it, or a table cell split in two",
      lambda r: r["verdict"] == "md not changed" and r["edit"] not in ("D42", "D43")),
@@ -780,6 +996,11 @@ SEED = {"M1": "fix", "M2": "fix", "M4a": "fix", "M4b": "low", "M5": "fix", "M6":
         "G3": "accept", "G4": "low", "G6": "low", "G7": "low", "G8": "fix", "G9": "fix",
         "G10": "accept"}
 OUT = ("not run", "no edit")  # verdicts counted with the edits not run, never a miss
+
+
+def footed(rows: list[dict]) -> list[dict]:
+    """Each edit's facts on a gdoc with a footer; those with none where the edit was run on neither."""
+    return [r.get("footer", r) for r in rows]
 
 
 def misses(rows: list[dict], side: str) -> list[dict]:
@@ -802,11 +1023,13 @@ def table_rows(rows: list[dict], side: str) -> list[dict]:
     for r in rows:
         if r["side"] == side and r["verdict"] not in OUT:
             have[(r["kind"], r["target"])].add(r["family"])
-    groups = collections.defaultdict(list)
-    for r in misses(rows, side):
-        groups[(r["kind"], r["target"], r["verdict"], group_of_miss(r))].append(r)
+    groups = collections.defaultdict(lambda: ([], []))  # the misses with no footer, and those with one
+    for n, run in enumerate((rows, footed(rows))):
+        for r in misses(run, side):
+            groups[(r["kind"], r["target"], r["verdict"], group_of_miss(r))][n].append(r)
     out = []
-    for (kind, target, verdict, gid), rs in groups.items():
+    for (kind, target, verdict, gid), (bare, foot) in groups.items():
+        rs = bare or foot
         fams = sorted({r["family"] for r in rs})
         what, where = named(rs[0]["edit"], kind, target)
         cases = "any case" if set(fams) == have[(kind, target)] and len(fams) > 1 else \
@@ -814,7 +1037,8 @@ def table_rows(rows: list[dict], side: str) -> list[dict]:
         name = " ".join(x for x in (what, where) if x) + f" ({cases})"
         ex = min(rs, key=lambda r: (r["size"], r["case"], r["edit"]))
         out.append({"key": key_of(side, kind, target, verdict, gid), "name": name, "verdict": verdict,
-                    "count": len(rs), "example": f"{ex['case']}-{ex['edit']}", "group": gid, "what": what,
+                    "count": len(bare), "footer": len(foot), "example": f"{ex['case']}-{ex['edit']}", "group": gid,
+                    "what": what,
                     "order": group_of(rs[0])})
     out.sort(key=lambda t: (GROUP_IDS.index(t["group"]), t["order"], -t["count"], t["name"], t["verdict"]))
     keys = [t["key"] for t in out]
@@ -825,21 +1049,37 @@ def table_rows(rows: list[dict], side: str) -> list[dict]:
 
 def group_rows(rows: list[dict], side: str) -> list[dict]:
     """The rows Chad answers: one for each group of the side, in GROUPS's order, with its edits and example."""
-    members = collections.defaultdict(list)
-    for r in misses(rows, side):
-        members[group_of_miss(r)].append(r)
+    members = collections.defaultdict(lambda: ([], []))  # the misses with no footer, and those with one
+    for n, run in enumerate((rows, footed(rows))):
+        for r in misses(run, side):
+            members[group_of_miss(r)][n].append(r)
     out = []
     for gid, gside, words, _ in GROUPS:
-        rs = members.get(gid, [])
+        bare, foot = members.get(gid, ([], []))
+        rs = bare or foot
         if gside != side or not rs:  # a group no miss falls in is not shown
             continue
-        ex = min(rs, key=lambda r: (r["size"], r["case"], r["edit"])) if rs else None
+        ex = min(rs, key=lambda r: (r["size"], r["case"], r["edit"]))
         kinds = collections.Counter(named(r["edit"], r["kind"], r["target"])[0] for r in rs)
         typical = "; ".join(k for k, _ in sorted(kinds.items(), key=lambda x: (-x[1], x[0]))[:3])
-        out.append({"id": gid, "words": words, "count": len(rs), "typical": typical,
-                    "verdicts": ", ".join(f"`{v}`" for v in sorted({r["verdict"] for r in rs})),
-                    "example": f"{ex['case']}-{ex['edit']}" if ex else ""})
+        out.append({"id": gid, "words": words, "count": len(bare), "footer": len(foot), "typical": typical,
+                    "verdicts": ", ".join(f"`{v}`" for v in sorted({r["verdict"] for r in bare + foot})),
+                    "example": f"{ex['case']}-{ex['edit']}"})
     return out
+
+
+def footer_only(rows: list[dict], side: str) -> list[dict]:
+    """The edits that meet the goal with no footer and miss it with one, by row, edit and reason."""
+    groups = collections.defaultdict(list)
+    for r in rows:
+        f = r.get("footer", r)
+        if r["side"] == side and r["verdict"] == "as expected" and f["verdict"] not in OUT + ("as expected",):
+            what, where = named(f["edit"], f["kind"], f["target"])
+            why = (f.get("refusal") or "").split(": ")[-1] or "as its row says"
+            groups[(group_of_miss(f), what if side == "md" else f"{what} {where}".strip(), why)].append(f)
+    out = [{"group": gid, "name": name, "why": why, "count": len(fs),
+            "edits": ", ".join(f"{f['case']}-{f['edit']}" for f in fs)} for (gid, name, why), fs in groups.items()]
+    return sorted(out, key=lambda t: (GROUP_IDS.index(t["group"]), -t["count"], t["name"], t["why"]))
 
 
 ANSWER = re.compile(r"^\| *(M\d+[ab]?|G\d+) *\|.*\|([^|\n]*)\|[ \t]*$", re.M)
@@ -889,8 +1129,10 @@ LEGEND = {  # each verdict word the tables may show
     "md not changed": "the md did not change, though Google's export of the gdoc did",
     "md unexpected": "the md changed otherwise than the edit, or the sync after it was not quiet",
     "gdoc not changed": "the gdoc did not change",
-    "gdoc unexpected": "the gdoc changed otherwise than the edit, or the sync after it was not quiet",
+    "gdoc unexpected": "the gdoc changed otherwise than the edit, the sync changed the md above the footer, or the "
+                       "sync after it was not quiet",
     "whole replace": "the sync replaced the whole gdoc",
+    "footer wrong": "the footer, in the gdoc or the md, is not there once, last and as before but for its time",
     "conflict": "the sync stopped for a person to choose; the md holds both versions",
     "refused": "the sync refused the edit and wrote nothing: md2gdoc wrote it neither in place nor by rewriting the "
                "block that holds it (PD-006), most often because the rewrite needs a request no recorded or live "
@@ -917,6 +1159,10 @@ def page(rows: list[dict], old: str = "") -> str:
         reasons.update(NOT_RUN_WORDS.get(k, k) for k in why.elements())
         unseen = sum(r["verdict"] == "not seen" for r in misses(rows, side))
         table.append(f"| {side} edits | {n} | {meet} | {miss} | {unseen} | {sum(why.values())} |")
+    for side in ("gdoc", "md"):
+        n, meet, miss, why = counts(footed(rows), side)
+        unseen = sum(r["verdict"] == "not seen" for r in misses(footed(rows), side))
+        table.append(f"| {side} edits, with a footer | {n} | {meet} | {miss} | {unseen} | {sum(why.values())} |")
     why = "; ".join(f"{k} ({v})" for k, v in sorted(reasons.items(), key=lambda x: (-x[1], x[0])))
     out = ["# Where a sync misses the 0.2.0 goal", ""]
     out += _para("This page is for Chad, deciding what release 0.2.0 fixes. It holds every edit of the round-trip "
@@ -926,8 +1172,21 @@ def page(rows: list[dict], old: str = "") -> str:
     out += _para("A gdoc edit meets the goal when " + RULE_GDOC) + [""]
     out += _para("An md edit meets the goal when " + RULE_MD) + [""]
     out += ["What this rests on:", ""]
-    out += ["- md2gdoc runs on a model of the gdoc, created with no footer, not on Google.",
-            "- The rule uses md2gdoc's own reading of markdown, so the tool partly judges itself."]
+    out += _bullet("md2gdoc runs on a model of the gdoc, not on Google: each edit once with no footer and once with "
+                   "the footer `init` adds, the `With a footer` columns, judged on the text above it.")
+    footers = [f for f in footed(rows) if f.get("footer_wrong")]
+    out += _bullet(f"The footer itself was wrong after {len(footers)} syncs." if footers else
+                   "The footer was right after every sync: there once, last, in both, with nothing but its time "
+                   "changed.")
+    left = [f for f in footed(rows) if f["verdict"] == "as expected" and f.get("empties", 0) > 0]
+    if left:
+        n = sorted({f["empties"] for f in left})
+        ex = min(left, key=lambda f: (f["size"], f["case"], f["edit"]))
+        out += _bullet(f"The rule does not see empty paragraphs: {len(left)} md edits counted as meeting the goal "
+                       f"leave {n[0]}{f' to {n[-1]}' if n[1:] else ''} above the footer that Google's import of the md "
+                       f"does not hold, {sum(f['edit'] == 'F41' for f in left)} of them everything in the md deleted "
+                       f"({ex['case']}-{ex['edit']}).")
+    out += ["- The rule uses md2gdoc's own reading of markdown, so the tool partly judges itself."]
     out += _bullet("A code block, rule or quote md2gdoc writes in its literal form, its lines as plain text, is read "
                    "as that block where the md holds it, as md2gdoc itself reads it back.")
     out += ["- On the md edit side it cannot see colour, font, indent or comments in the gdoc."]
@@ -941,29 +1200,35 @@ def page(rows: list[dict], old: str = "") -> str:
                  "edits until 2026-12-12; an empty cell is not answered yet. Rows are in the order the "
                  "session guesses Chad meets them, most often first, not by count. The detail at the end lists every "
                  "kind of missed edit under its row.") + [""]
-    shown = sorted({r["verdict"] for side in ("gdoc", "md") for r in misses(rows, side)},
+    shown = sorted({r["verdict"] for side in ("gdoc", "md") for r in misses(rows + footed(rows), side)},
                    key=lambda w: list(LEGEND).index(w) if w in LEGEND else len(LEGEND))
     out += ["What happened:", ""] + [x for w in shown for x in _bullet(f"`{w}`: {LEGEND.get(w, w)}")] + [""]
     out += ["## md edits: each row is why an edit is not written in place", "",
-            "| Row | What causes it | What happened | Edits | Typical edit | Example | Answer |",
-            "| --- | --- | --- | --- | --- | --- | --- |"]
+            "| Row | What causes it | What happened | Edits | With a footer | Typical edit | Example | Answer |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     for g in group_rows(rows, "md"):
-        out.append(f"| {g['id']} | {g['words']} | {g['verdicts']} | {g['count']} | {g['typical']} | {g['example']} | "
-                   f"{kept.get(g['id'], '')} |")
-    out += ["", "## gdoc edits", "", "| Row | Edit, and where | What happened | Edits | Example | Answer |",
-            "| --- | --- | --- | --- | --- | --- |"]
+        out.append(f"| {g['id']} | {g['words']} | {g['verdicts']} | {g['count']} | {g['footer']} | {g['typical']} | "
+                   f"{g['example']} | {kept.get(g['id'], '')} |")
+    out += ["", "## gdoc edits", "", "| Row | Edit, and where | What happened | Edits | With a footer | Example | "
+            "Answer |", "| --- | --- | --- | --- | --- | --- | --- |"]
     for g in group_rows(rows, "gdoc"):
-        out.append(f"| {g['id']} | {g['words']} | {g['verdicts']} | {g['count']} | {g['example']} | "
-                   f"{kept.get(g['id'], '')} |")
+        out.append(f"| {g['id']} | {g['words']} | {g['verdicts']} | {g['count']} | {g['footer']} | "
+                   f"{g['example']} | {kept.get(g['id'], '')} |")
     out += ["", "## Detail", ""]
     out += _para("Each missed edit by its kind and where it happens, with the row above it falls in.") + [""]
     for side in ("md", "gdoc"):
-        out += [f"### {side} edits", "", "| Row | Detail id | Edit, and where | What happened | Edits | Example |",
-                "| --- | --- | --- | --- | --- | --- |"]
+        out += [f"### {side} edits", "",
+                "| Row | Detail id | Edit, and where | What happened | Edits | With a footer | Example |",
+                "| --- | --- | --- | --- | --- | --- | --- |"]
         for t in table_rows(rows, side):
             out.append(f"| {t['group']} | {t['key']} | {t['name']} | `{t['verdict']}` | {t['count']} | "
-                       f"{t['example']} |")
+                       f"{t['footer']} | {t['example']} |")
         out.append("")
+        only = footer_only(rows, side)
+        if only:
+            out += [f"### {side} edits that miss the goal only with a footer", "",
+                    "| Row | Edit | Why | Edits | Which |", "| --- | --- | --- | --- | --- |"]
+            out += [f"| {t['group']} | {t['name']} | {t['why']} | {t['count']} | {t['edits']} |" for t in only] + [""]
     out.append(f"This page was generated by [{COMMAND}](roundtrip/misses.py), see that for more.")
     return "\n".join(out) + "\n"
 

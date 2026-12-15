@@ -75,6 +75,7 @@
 - [x] PT-073 [PG-04,PG-05] [#design] Clarified 0.2.0 Goal: Chad revisited wording to be more accurate and less ambiguous. The rule now in PT-062.md, PG-04 and its standing question; PLR-20261211-02. Completed: 2026-12-11
 - [ ] PT-074 [PG-01] [#design] Missing footer handling: when a gdoc that had the md2gdoc footer has lost it, sync stops and says the footer is missing, with a way to put it back; after 0.2.0; asked in PLR-20261211-06.
 - [ ] PT-075 [PG-05] [#docs] Account names out of the repository: take the account handle and the second account's profile name out of the tracked files, evidence files and docs/features.md among them; old commits keep them; asked in PLR-20261211-09.
+- [ ] PT-076 [PG-01,PG-04] [#roundtrip] [needs:PT-062] Edge cases after 0.2.0: faults found while building 0.2.0 that are an edge case and not easily fixed, each with its reproduction in chadkit/work/PT-076.md; after 0.2.0; asked in PLR-20261215-03.
 
 Read-only Footer For Sync
 

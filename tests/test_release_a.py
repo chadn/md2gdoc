@@ -145,7 +145,7 @@ class Same(Replayed):
                 self.assertEqual(got["exit"], command["exit"])
                 self.assertEqual(got["stdout"], command["stdout"]["text"])
                 self.assertEqual(got["stderr"], command["stderr"]["text"])
-                self.assertEqual(got["file"], file_after)
+                self.assertEqual(got["file"], T.with_own_ends(before, file_after))
                 if state_after is not None:
                     self.assertEqual(got["state"], state_after)
                 self.assertEqual([c["call"] for c in got["left"] if c["call"] not in T.READS], [])
@@ -472,7 +472,7 @@ class Cure(Replayed):
             with self.subTest(case=case_id, command=label):
                 got, fake = self.run_command(case_id, label, command, before, state, when)
                 own = state["doc_id"]
-                if got["file"] == file_after:
+                if got["file"] == T.with_own_ends(before, file_after):
                     self.assertEqual(result(got, fake)[:3] + (got["state"],), (
                         command["exit"], command["stdout"]["text"], command["stderr"]["text"], state_after))
                     seen["as recorded"] += 1

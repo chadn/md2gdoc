@@ -1048,3 +1048,19 @@
 - Related: PT-066,PD-006,PLR-20261215-01,PLR-20261212-01
 - Tags: #qa-gate,#roundtrip
 
+### PLR-20261215-03 t_feedback [PT-066,PT-062,PLR-20261212-01] Chad: a fault that is an edge case and not easily fixed goes to a separate task after 0.2.0
+
+- Date: 2026-12-15
+- Source: Chad, session 4b699005-a66a-4be9-8a61-2b6bf4e4e165
+- Summary: After the report that the reviewer of plan step 8 found two faults and two smaller ones: "Ok, any faults or issues that cannot be easily fixed and would be considered an edge case can be handled in separate task after 0.2.0"
+- Related: PT-066,PT-062,PLR-20261212-01
+- Action: One task holds such cases, each with its reproduction, in its work file. Both tests must hold, an edge case and not easily fixed; a silent loss or change of a person's text or formatting is reported to Chad as one, never only listed there (the session's reading).
+- Tags: #roundtrip
+
+### PLR-20261215-04 t_qa [PT-025,PT-066,PT-076,PLR-20261215-03,PD-006,PD-005,PLR-20261215-02] QA gate, PT-066 plan step 8, first part (the record run with a footer, and the faults it found): a hold on a half-typed code block, then ship
+
+- Date: 2026-12-15
+- Summary: Agent qa-gate-reviewer as reviewer and as judge, the judge once more to confirm (correctness and the documentation focus), on claude-opus-5-5; gate read from the local copy; session 4b699005-a66a-4be9-8a61-2b6bf4e4e165. Reviewer, 5: own_lines still changed the line ends of untouched lines in a long md of repeated lines (123 of 260 rows), now matched by the shortest edit script; an md saved with no last line end was refused where 473908b wrote it, fixed in with_footer; rules 1 sent an open block unclosed; stale prose in PT-025; a take-over 473908b began and left cut short stopped, now finished. Judge, hold: a fence still being typed at the end of an md with a footer was written to the gdoc with a closing fence nobody typed, and the next sync wrote conflict markers into the md; the planner read the text closed for sending. Now the closed text is only sent. Also wrong counts in PT-066 and README. The rules 1 change was taken back: it made a one-line open block lose its fence in the md. The recorded edits and the suite saw none of these; each has a test now. Confirmed by the same judge: ship, with PT-076's rows corrected, applied. Edge cases left by PLR-20261215-03 are in chadkit/work/PT-076.md, three of them worse than 473908b, none losing text. Checks on the final code, builder's runs: 909 tests OK (5 skipped), the every-edit run 249 OK, all 4,839 recorded edits compared with and without a footer, none worse, a 9,000-file fuzz against 473908b; the session reran the suite and the misses page check by gate-checks.sh. Nothing was run on Google; the one delete above the footer stays off until a live run. No numeric scores.
+- Related: PT-066,PD-006,PD-005,PT-076,PLR-20261215-02,PLR-20261215-03
+- Tags: #qa-gate,#roundtrip
+

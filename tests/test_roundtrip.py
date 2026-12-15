@@ -1583,6 +1583,16 @@ def held_after(rec: dict) -> dict:
     return out
 
 
+def with_own_ends(before: str | None, after: str | None) -> str | None:
+    """The file a recorded command left, as md2gdoc leaves it now: release 0.1.0, which the record ran, wrote a file of
+    old-Mac or mixed line ends with one kind throughout; since PT-066's plan step 8 each line keeps its own
+    (`own_lines`, held on its own by tests/test_own_bytes.py). Any other file is the record's, byte for byte."""
+    ends = set(re.findall(r"\r\n|\r|\n", before or ""))
+    if not before or not after or ends <= {"\n"} or ends == {"\r\n"}:
+        return after
+    return md2gdoc.own_lines(before, after.replace("\r\n", "\n").replace("\r", "\n"))
+
+
 def replay_settled(folder: Path, command: dict, file_before: str, state_before: dict | None,
                    when: str | None = None, **how) -> tuple[dict, SettledDrive | None]:
     """`rt.replay_command`, the recorder's own, with SettledDrive standing where its ReplayDrive stands; `how` is
@@ -1702,7 +1712,7 @@ class Replay(unittest.TestCase):
                     self.assertEqual(got["exit"], command["exit"])
                     self.assertEqual(got["stdout"], command["stdout"]["text"])
                     self.assertEqual(got["stderr"], command["stderr"]["text"])
-                    self.assertEqual(got["file"], file_after)
+                    self.assertEqual(got["file"], with_own_ends(before, file_after))
                     if state_after is not None:
                         self.assertEqual(got["state"], state_after)
                     self.assertEqual([c["call"] for c in got["left"] if c["call"] not in READS], [],

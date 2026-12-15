@@ -988,6 +988,8 @@ def restore(file_text: str, carried: str) -> str:
     for tag, i1, i2, j1, j2 in matcher(bare_lines, lines).get_opcodes():
         if tag == "equal":
             out[j1:j2] = raw[i1:i2]
+    # the file's last line may have no line end: where a line now follows it, it gets one, or the two would be one
+    out = [x if x.endswith(("\n", "\r")) else x + usual for x in out]
     if out:
         end = out[-1][len(out[-1].rstrip("\r\n")):]
         had = raw[-1][len(raw[-1].rstrip("\r\n")):] if raw else usual

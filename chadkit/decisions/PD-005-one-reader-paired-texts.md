@@ -187,6 +187,7 @@ The state file holds two texts and nothing computed: `local`, the file's body as
 `snapshot`, the Doc's body as a settled read gave it. The rules number becomes 2. The file is to be read and written
 byte for byte; `read_md()` reads it with universal newlines today, so a lone CR and mixed line ends are not kept, a
 known difference the writer's part closes.
+**Amended 2026-12-15 (PT-066):** closed: `write_md()` gives every line its own line end back (`own_lines()`).
 
 - The file changed if and only if its body differs from `local`; the Doc if and only if its settled read differs
   from `snapshot`. The two sides are never compared with each other.
@@ -322,6 +323,10 @@ quietly.
 **Amended by PD-006, 2026-12-12:** an edit no request writes in place rewrites its block by requests, then the
 literal form, then a refusal; the whole replace is no longer R6's last way
 ([PD-006](PD-006-smallest-block-replace.md)).
+
+**Amended 2026-12-15 (PT-066):** "as written", here and in the take-over, has one exception: a file that ends in a
+code block or an HTML block nothing closes is sent with the line that closes it above the footer (`closed()`); the file
+does not get that line, and no edit is planned from it.
 
 `init` and a run given `--replace` send the file as written. Every other push writes only the units the file changed
 since `local`, placed in the Doc through the pairing of R4 and planned against the `documents.get` of R1. **The

@@ -413,9 +413,9 @@ _CASES: list = []
 def recorded_cases() -> list:
     """Every case of the record whose Doc the raw layer's import gave, as (case, its file, the recorded
     `documents.get`, the recorded export): where the model's exporter gives that export, the Doc holds no image, the
-    file has no CR (`KnownGapLineEnds`), is of 1,500 characters at most (the nine longer files, up to 900 kB, would
-    make the default run too slow; `Record` takes them), and reads as the export, so that "the Doc reads as the file"
-    is the check."""
+    file has no CR (read as LF by every command), is of 1,500 characters at most (the nine longer files, up to
+    900 kB, would make the default run too slow; `Record` takes them), and reads as the export, so that "the Doc reads
+    as the file" is the check."""
     if not _CASES:
         import test_roundtrip as T
         docs, _, _ = D.recorded()

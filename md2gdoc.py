@@ -27,6 +27,7 @@ without them.
 from __future__ import annotations
 
 import argparse
+import bisect
 import codecs
 import collections
 import datetime
@@ -46,6 +47,7 @@ import time
 import unicodedata
 import urllib.parse
 from pathlib import Path
+from typing import NamedTuple
 
 # The one version string (PT-048): pyproject.toml reads it, `--version` prints it, a release sets it (README, Release).
 __version__ = "0.1.0"
@@ -3731,6 +3733,8 @@ def restore(file_text: str, carried: str) -> str:
     for tag, i1, i2, j1, j2 in matcher(bare_lines, lines).get_opcodes():
         if tag == "equal":
             out[j1:j2] = raw[i1:i2]
+    # the file's last line may have no line end: where a line now follows it, it gets one, or the two would be one
+    out = [x if x.endswith(("\n", "\r")) else x + usual for x in out]
     if out:
         end = out[-1][len(out[-1].rstrip("\r\n")):]
         had = raw[-1][len(raw[-1].rstrip("\r\n")):] if raw else usual
@@ -3908,7 +3912,75 @@ def with_footer(body: str, footer: list[str] | None) -> str:
     if footer is None:
         return body
     items = "".join(f"* {line}\n" for line in footer)  # `*`, as the edit path's fresh bullet exports
+    if not body.endswith("\n"):  # a file whose last line has no line end: the label never joins it
+        body += "\n"
     return (body + "\n" if body.strip() else "") + FOOTER_LABEL + "\n\n" + items
+
+
+def _ends_in_footer(us: list[dict]) -> bool:
+    """Whether a text's last four units are the footer, a paragraph and three items of their own."""
+    us = us[-4:]
+    return [u["kind"][0] for u in us] == ["para", "item", "item", "item"] and \
+        "".join(t[0] for t in us[0]["tokens"]) == FOOTER_LABEL and \
+        "".join(t[0] for t in us[1]["tokens"]).startswith(FOOTER_MARK.rstrip())
+
+
+class _Apart(NamedTuple):
+    """A body and its footer, two texts the writer reads apart (`_read_apart`)."""
+    body: str
+    footer: list[str] | None
+
+
+def _read_apart(text: str | _Apart) -> list[dict]:
+    """The units the writer plans from: a text's, or a body's as the file has it and then its footer's. So a body that
+    ends in an open block is planned as the check after the write and the next sync read it, open, and its footer is
+    still no part of it. The text with the block closed (`to_send`) is only ever sent, never planned from."""
+    if isinstance(text, str):
+        return units(text)[0]
+    us, lines = units(text.body)
+    for u in units(with_footer("", text.footer))[0] if text.footer is not None else ():
+        us.append({**u, "map": [n + len(lines) for n in u["map"]]})
+    return us
+
+
+_OPENS = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+# The line that ends each HTML block a blank line does not (CommonMark's kinds 1 to 5), by how the block opens
+_HTML_ENDS = (("<!--", "-->"), ("<![CDATA[", "]]>"), ("<!", ">"), ("<?", "?>"), ("<script", "</script>"),
+              ("<style", "</style>"), ("<textarea", "</textarea>"), ("<pre", "</pre>"))
+
+
+def closed(body: str) -> str:
+    """The body as it is sent to Google above a footer: one that ends in a code block or an HTML block nothing
+    closes (a comment, `<pre>`), which would take the footer in, gets the line that closes it; any other as it is.
+    The file never gets that line. Held by the reader: closed, the footer reads as units of its own, and every unit
+    before the block as it did."""
+    probe = [FOOTER_MARK, "`x`", "https://x"]
+    if not any(x in body for x in ("```", "~~~", "<")) or _ends_in_footer(units(with_footer(body, probe))[0]):
+        return body
+    given, body = body, body.rstrip("\n") + "\n"  # blank lines above the footer are its own: no command reads them
+    was = units(body)[0]
+    opening = was[-1]["src"][0].lstrip().lower() if was and was[-1].get("src") else ""
+    ends = [end for start, end in _HTML_ENDS if opening.startswith(start.lower())][:1]  # its own first
+    marks = [m.group(1) for line in reversed(body.split("\n")) if (m := _OPENS.match(line))]
+    for end in dict.fromkeys([*ends, *marks, *(end for _, end in _HTML_ENDS)]):
+        text = body + end + "\n"
+        now = units(with_footer(text, probe))[0]
+        if _ends_in_footer(now) and len(now) == len(was) + 4 and now[len(was) - 1]["kind"] == was[-1]["kind"] and \
+                [reading(u) for u in now[:len(was) - 1]] == [reading(u) for u in was[:-1]] and \
+                (was[-1]["kind"][0] != "code" or reading(now[len(was) - 1]) == reading(was[-1])):
+            return text
+    return given
+
+
+def to_send(body: str, footer: list[str] | None) -> str:
+    """The text sent to Google for a file: its body, an open block at its end closed (`closed`), and its footer."""
+    return body if footer is None else with_footer(closed(body), footer)
+
+
+def closed_text(text: str, doc_id: str) -> str:
+    """A file's text, footer and all, as it is sent to Google (`to_send`)."""
+    body, footer = split_footer(text, doc_id)
+    return text if footer is None or closed(body) == body else to_send(body, footer)
 
 
 def footer_now(md: Path, link: str) -> list[str]:
@@ -5125,16 +5197,144 @@ def save_state(md: Path, state: dict) -> None:
 
 
 def read_md(md: Path) -> str:
-    r"""The file's text with `\n` line endings, whatever the file uses; `write_md` restores CRLF when it had it."""
+    r"""The file's text with `\n` line endings, whatever the file uses; `write_md` gives each line its own back."""
     if not md.is_file():
         raise SystemExit(f"md2gdoc: {md} is not a file")
-    return md.read_text(encoding="utf-8")  # universal newlines: CRLF read as \n
+    return md.read_text(encoding="utf-8")  # universal newlines: CRLF and a lone CR read as \n
 
 
 def write_md(md: Path, text: str) -> None:
-    """Write the file with the line endings it had: CRLF when a CRLF is in it today, else LF, on every platform."""
-    crlf = md.is_file() and b"\r\n" in md.read_bytes()
-    md.write_text(text, encoding="utf-8", newline="\r\n" if crlf else "\n")
+    """Write the file, changing only the lines whose text changed: every other line keeps its own bytes, its line end
+    included (`own_lines`). A byte order mark and the last line's end are `text`'s."""
+    old = md.read_bytes().decode("utf-8") if md.is_file() else ""
+    md.write_bytes(own_lines(old, text).encode("utf-8"))
+
+
+def own_lines(old: str, text: str) -> str:
+    """A text whose lines end in `\\n`, with the line ends of the file it is written to: a line the file holds, or one
+    changed in its place, keeps that line's, CRLF, LF or a lone CR; a new line takes the one most of the file's lines
+    have, LF in an empty file, on every platform. `restore` does this for the carry, whose texts `read_md` gives with
+    `\\n` alone; it is the simulation's (tests/test_release_b.py `OneCarry`), and gives a changed line the usual end
+    and a new last line the old one's."""
+    mark = "\ufeff" if text.startswith("\ufeff") else ""
+    had = re.findall(r"([^\r\n]*)(\r\n|\r|\n|\Z)", old.removeprefix("\ufeff"))
+    had = [x for x in had if x != ("", "")]
+    was = [line for line, _ in had]
+    ends = collections.Counter(end for _, end in had if end)
+    usual = ends.most_common(1)[0][0] if ends else "\n"
+    if len(ends) < 2:  # one kind throughout: no line to find
+        return text.replace("\n", usual)
+    lines = text.removeprefix("\ufeff").split("\n")
+    out = [usual] * (len(lines) - 1) + [""]  # what follows the last `\\n`, nothing where the text ends in one
+    i = j = 0
+    for a, b in [*_kept(was, lines[:-1]), (len(was), len(lines) - 1)]:  # each kept line, and before it the changed
+        if a - i == b - j:  # as many in place of as many: each the one changed
+            for n in range(a - i):
+                out[j + n] = had[i + n][1] or usual
+        if b < len(lines) - 1:
+            out[b] = had[a][1] or usual  # none: the file's last line, with no end, which is not the last now
+        i, j = a + 1, b + 1
+    for n in range(1, len(lines)):  # an empty line's LF right after a lone CR would read as one line end, CRLF
+        if not lines[n] and out[n] == "\n" and out[n - 1] == "\r":
+            out[n] = "\r"
+    return mark + "".join(line + end for line, end in zip(lines, out))
+
+
+MOST_CHANGED, MOST_STEPS = 1000, 2_000_000
+
+
+def _kept(a: list[str], b: list[str]) -> list[tuple[int, int]]:
+    """The lines of `a` that stand in `b`, as pairs in order, the most there can be: Myers' shortest edit script, so a
+    line no edit touched is never taken for a changed one, however often its text stands in the file. (Where equal
+    lines stand side by side and one is deleted or added, no text tells which.)
+
+    Its time grows with the square of the lines changed, so it is bounded: past MOST_CHANGED lines deleted and added,
+    the texts are cut at each line that stands once on both sides, the longest run of those in one order, and each
+    part between two cuts is read alone by the same bound. A part that itself changes more, or more than 100 lines once
+    MOST_STEPS steps are taken, is read 100 changes at a time, each time on from the furthest point reached. So an
+    untouched line can be missed, and get the usual line end, only in a write that deletes and adds more than
+    MOST_CHANGED lines: in such a part, or where more single lines were moved past it than stood still."""
+    out: list[tuple[int, int]] = []
+    steps = [MOST_STEPS]
+
+    def read(i: int, i2: int, j: int, j2: int, cut: bool) -> None:
+        most = MOST_CHANGED if steps[0] > 0 else 100
+        pairs, x, y = _shortest(a, b, i, i2, j, j2, most, steps)
+        if cut and (x, y) != (i2, j2):
+            once = [collections.Counter(a[i:i2]), collections.Counter(b[j:j2])]
+            at = {line: n for n, line in enumerate(b[j:j2], j) if once[0][line] == once[1][line] == 1}
+            marks = _longest_run([(n, at[line]) for n, line in enumerate(a[i:i2], i) if line in at])
+            for n, m in [*marks, (i2, j2)]:
+                read(i, n, j, m, False)
+                if (n, m) != (i2, j2):
+                    out.append((n, m))
+                i, j = n + 1, m + 1
+            return
+        out.extend(pairs)
+        while (x, y) != (i2, j2):
+            pairs, x, y = _shortest(a, b, x, i2, y, j2, 100, steps)
+            out.extend(pairs)
+
+    read(0, len(a), 0, len(b), True)
+    return out
+
+
+def _longest_run(pairs: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Of pairs in order of their first number, the longest run whose second numbers rise too."""
+    ends: list[int] = []  # the last second number of the best run of each length, and where in `pairs` it stands
+    last: list[int] = []
+    before: list[int] = []
+    for n, (_, y) in enumerate(pairs):
+        k = bisect.bisect_left(ends, y)
+        before.append(last[k - 1] if k else -1)
+        ends[k:k + 1], last[k:k + 1] = [y], [n]
+    out, n = [], last[-1] if last else -1
+    while n >= 0:
+        out.append(pairs[n])
+        n = before[n]
+    return out[::-1]
+
+
+def _shortest(a: list, b: list, i: int, i2: int, j: int, j2: int, most: int, steps: list
+              ) -> tuple[list[tuple[int, int]], int, int]:
+    """The equal lines of `a[i:i2]` and `b[j:j2]` on the shortest edit script between them, and the point it reached:
+    the end of both, or after `most` lines deleted and added the furthest point (E. W. Myers, "An O(ND) Difference
+    Algorithm and Its Variations", 1986, the greedy algorithm). `steps` counts down what it tried."""
+    rows: list[list[int]] = []  # rows[d][n]: how far in `a` the diagonal 2n - d is reached with d changes
+    end, d = None, 0
+    while end is None:
+        row = []
+        was = rows[-1] if rows else [0]
+        for n in range(d + 1):
+            k = 2 * n - d
+            x = 0 if not d else was[0] if not n else was[n - 1] + 1 if n == d else max(was[n], was[n - 1] + 1)
+            while i + x < i2 and j + x - k < j2 and a[i + x] == b[j + x - k]:
+                x += 1
+            row.append(x)
+            if i + x >= i2 and j + x - k >= j2:
+                end = n
+                break
+        rows.append(row)
+        steps[0] -= d + 1
+        if end is None and d == most:
+            end = max((n for n, x in enumerate(row) if i + x <= i2 and j + x - 2 * n + d <= j2),
+                      key=lambda n: 2 * row[n] - 2 * n)
+        d += 1
+    d, n = len(rows) - 1, end
+    x = rows[d][n]
+    point, out = (i + x, j + x - 2 * n + d), []
+    while True:
+        k = 2 * n - d
+        came = 0 if not d else rows[d - 1][0] if not n else rows[d - 1][n - 1] + 1 if n == d else \
+            max(rows[d - 1][n], rows[d - 1][n - 1] + 1)
+        while x > came:
+            x -= 1
+            out.append((i + x, j + x - k))
+        if not d:
+            return out[::-1], *point
+        if n == d or n and rows[d - 1][n - 1] + 1 == came:
+            n, x = n - 1, came - 1
+        d -= 1
 
 
 def diff(a: str, b: str, a_name: str, b_name: str) -> str:
@@ -5661,14 +5861,15 @@ def _init_b(args, out: dict, md: Path, d, state: dict, text: str, name: str) -> 
     footer = footer_for(want, md=md, link=state["link"], fresh=True)
     if _api_off(d, doc_id):  # rules 2 write by the Docs API: the state of release 0.1.0's rules, until a run finds it
         return _init_a(args, out, md, d, state, text, want, left)
-    sent = body
+    sent = text = body
     if footer is not None:
-        sent = with_footer(body if body.endswith("\n") else body + "\n", footer)
-        write_group(md, sent, state)
+        body = body if body.endswith("\n") else body + "\n"
+        text, sent = with_footer(body, footer), to_send(body, footer)
+        write_group(md, text, state)
         d.update(doc_id, sent)
     _, export, _ = read_doc(args, out, d, doc_id, None, left)
     state.update(version=d.version(doc_id), snapshot=split_footer(export, doc_id)[0],
-                 local=_read_back(md, state, True, sent), rules=RULES_B)
+                 local=_read_back(md, state, True, text), rules=RULES_B)
     save_state(md, state)
     errors = []
     if not _reads_as(export, sent):
@@ -6565,6 +6766,7 @@ def _finish_take_over(args, out: dict, md: Path, d, state: dict, resumed: bool =
                     export_before="")
     state[TAKING] = mark
     text = mark["text"]
+    sent = closed_text(text, doc_id)
     left = f"the Doc was written again and {name} was not; the next sync finishes the take-over"
     export = None
     if resumed and not force:
@@ -6574,7 +6776,7 @@ def _finish_take_over(args, out: dict, md: Path, d, state: dict, resumed: bool =
                 return [], [], {"stopped": True}
             export = now
         elif now != mark["export_before"]:
-            if not _reads_as(now, text):
+            if not _reads_as(now, sent) and not _reads_as(now, text):  # written by a version that did not close it
                 return [], [], {"stopped": True}
             export = now
     if export is None:
@@ -6591,7 +6793,7 @@ def _finish_take_over(args, out: dict, md: Path, d, state: dict, resumed: bool =
         announce(args, out, f"a whole replace of the Doc: {WHOLE['take_over']}, from {who(md, state)} as "
                             f"{'it was when an earlier run began it' if resumed else 'written'}"
                             f"{_carrying(mark['comments'])}")
-        d.update(doc_id, text)
+        d.update(doc_id, sent)
         _, export, _ = read_doc(args, out, d, doc_id, None, left)
     if mark["phase"] != "carry" or mark.get("export") != export:
         mark.update(phase="carry", export=export)
@@ -6604,10 +6806,10 @@ def _finish_take_over(args, out: dict, md: Path, d, state: dict, resumed: bool =
         f"{name}'s record of the Doc's comments could not be read whole: of the {held} comments the Doc held, "
         f"{moved['carried']} were carried from the words they still stood on; the others could not be carried and "
         f"stay in its comment list without an anchor"] if held is not None else [])
-    if not _reads_as(export, text):
+    if not _reads_as(export, sent) and not _reads_as(export, text):
         wrong.append(f"the Doc reads otherwise than the file after Google's import; `pull --force` would write it "
                      f"back (docs/features.md lists what the converter loses):\n"
-                     f"{diff(text, export, f'{md} (sent)', f'{md} (Doc)')}")
+                     f"{diff(sent, export, f'{md} (sent)', f'{md} (Doc)')}")
     began = "the take-over an earlier run began and did not end finished: " if resumed else "taken over: "
     return [f"{began}{state['link']} written again once from {who(md, state)} as "
             f"{'it was then' if resumed else 'written'}{_carried(moved)}, and {name} now of rules {RULES_B}: from now "
@@ -10276,7 +10478,8 @@ def _skeleton(doc: dict) -> list[dict]:
             code = not code
         cls = ["mark" if c[0] in (CODE_MARK, "￼") else "link" if c[2] else "styled" if c[1] else "plain"
                for c in p["chars"]]
-        out.append({"start": p["start"], "kind": kind, "chars": cls})
+        out.append({"start": p["start"], "kind": kind, "chars": cls,
+                    "label": p["cell"] is None and text.startswith(FOOTER_LABEL)})
     return out
 
 
@@ -10418,7 +10621,13 @@ def request_shapes(doc: dict, requests: list[dict]) -> list[tuple]:
                         if paras[k]["chars"][i] != "mark":
                             paras[k]["chars"][i] = ("link" if "link" in fields else "styled") if on else "plain"
                 continue
-            out.append((name, "") + ctx)
+            taken = [x for x in paras[n:m] if x["chars"]] if m > n and n == off == 0 and b == q["start"] and \
+                q.get("label") else []
+            table = any(a <= s and e <= b for s, e in tables)
+            if len(taken) > 1 or taken and table:  # everything above the footer (`_emptied`)
+                out.append((name, "to the footer" + (", a table in it" if table else ""), *ctx[:-1], ""))
+            else:
+                out.append((name, "") + ctx)
             if m < 0:
                 continue
             q = paras[m]
@@ -11515,27 +11724,22 @@ def _held_differs(a: tuple, b: tuple) -> str:
 class _Texts:
     """What `plan_b` reads of the two texts and the Doc, read once for the block layer's tries (`plan_blocks`)."""
 
-    def __init__(self, doc: dict, export: str, before: str, after: str):
-        self.B, self.A = units(before)[0], units(after)[0]
+    def __init__(self, doc: dict, export: str, before: str | _Apart, after: str | _Apart):
+        self.B, self.A = _read_apart(before), _read_apart(after)
         self.rb, self.ra = [reading(u) for u in self.B], [reading(u) for u in self.A]
         self.hb, self.ha = held(self.B), held(self.A)
+        # the body and the footer are read apart: no unit of one ever stands for a unit of the other, though an md
+        # can hold a footer's words in its own text (FT-003), and the footer is a block of its own (PD-006). Matched
+        # as one where that keeps the two apart, since of units that read the same, two rules say, it then takes the
+        # last for the one kept, whose change the writer has the most proven requests for
+        self.nb, self.na = nb, na = [len(us) - 4 * _ends_in_footer(us) for us in (self.B, self.A)]
         self.ops = matcher(self.rb, self.ra).get_opcodes()
+        if any((i1 < nb or j1 < na) and (i2 > nb or j2 > na) and (tag != "equal" or nb - i1 != na - j1)
+               for tag, i1, i2, j1, j2 in self.ops):
+            self.ops = matcher(self.rb[:nb], self.ra[:na]).get_opcodes() + [
+                (tag, i1 + nb, i2 + nb, j1 + na, j2 + na)
+                for tag, i1, i2, j1, j2 in matcher(self.rb[nb:], self.ra[na:]).get_opcodes()]
         self.doc, self.export, self._placed = doc, export, None
-
-    def split_at(self, nb: int, na: int) -> None:
-        """Each opcode that reaches across the footer's first unit, `nb` of the Doc's and `na` of the file's, cut in
-        two there, the body's part and the footer's, so the footer is a block of its own (PD-006)."""
-        out = []
-        for tag, i1, i2, j1, j2 in self.ops:
-            if tag == "equal" or (i2 <= nb and j2 <= na) or (i1 >= nb and j1 >= na):
-                out.append((tag, i1, i2, j1, j2))
-                continue
-            for a1, a2, b1, b2 in ((i1, max(min(i2, nb), i1), j1, max(min(j2, na), j1)),
-                                   (max(i1, nb), i2, max(j1, na), j2)):
-                if a2 > a1 or b2 > b1:
-                    out.append(("replace" if a2 > a1 and b2 > b1 else "delete" if a2 > a1 else "insert",
-                                a1, a2, b1, b2))
-        self.ops = out
 
     def placed(self) -> tuple:
         if self._placed is None:
@@ -11554,7 +11758,7 @@ class _Texts:
         return _held_differs(x, y) if x != y and not _loose_lost(x, y, i, j, self.rb, self.ra) else None
 
 
-def plan_b(doc: dict, export: str, before: str, after: str, cfg: dict, only: set | None = None,
+def plan_b(doc: dict, export: str, before: str | _Apart, after: str | _Apart, cfg: dict, only: set | None = None,
            texts: _Texts | None = None) -> _Plan | None:
     """The requests that write the file's change from `before` (the Doc's text in the file's lines, footer and all)
     to `after` into the Doc of this `documents.get` and export; None when no unit's reading changed. Raises Whole
@@ -13108,7 +13312,7 @@ def _rewrite_block(plan: _Plan, t: _Texts, blk: list[int], nb: int, na: int, cau
 BLOCK_GUARD = True
 
 
-def plan_blocks(doc: dict, export: str, before: str, after: str, cfg: dict, why: Whole,
+def plan_blocks(doc: dict, export: str, before: str | _Apart, after: str | _Apart, cfg: dict, why: Whole,
                 footers: tuple[bool, bool]) -> _Plan:
     """The file's change written by PD-006's order, where `plan_b` raised `why` for it as a whole: each change written
     in place where it alone can be, by proven requests; the others, each with every change it touches, by the
@@ -13120,8 +13324,7 @@ def plan_blocks(doc: dict, export: str, before: str, after: str, cfg: dict, why:
         E, D, pairs, of = t.placed()
     except Whole as w:
         raise Refusal("the gdoc", "md2gdoc cannot tell which of the gdoc's paragraphs hold the edit", w) from None
-    nb, na = len(t.B) - 4 * footers[0], len(t.A) - 4 * footers[1]
-    t.split_at(nb, na)
+    nb, na = t.nb, t.na
     every = _changes_of(t)
     if not every:
         raise Refusal("the gdoc", "md2gdoc finds no unit of the md's that changed, so no block to rewrite", why)
@@ -13234,9 +13437,8 @@ def preview_b(args, state: dict, export: str, doc: dict | None, before: str, aft
     doc_id = state["doc_id"]
     doc_footer = split_footer(export, doc_id)[1]
     try:
-        plan, kept = _planned(args, state, export, doc, with_footer(before, doc_footer),
-                              with_footer(after, _footer_link_as_doc(footer, doc_footer, state.get("link"))),
-                              doc_footer, footer, after)
+        plan, kept = _planned(args, state, export, doc, before, after, doc_footer,
+                              _footer_link_as_doc(footer, doc_footer, state.get("link")))
     except Whole as w:
         return {"write": "replace", "why": str(w), "key": w.key}
     except Refusal as r:  # popped by the caller, which refuses as the push would (`_refused_block`)
@@ -13248,15 +13450,51 @@ def preview_b(args, state: dict, export: str, doc: dict | None, before: str, aft
             **({"blocks": [b["name"] for b in plan.blocks]} if plan.blocks else {})}
 
 
-def _planned(args, state: dict, export: str, doc: dict | None, old_full: str, new_full: str, doc_footer,
-             footer, after: str) -> tuple[_Plan | None, str]:
+def _footer_inside(export: str, doc_id: str) -> bool:
+    """Whether the Doc holds its footer inside a code block: until 2026-12-15 `init` sent a file that ends in an open
+    code block with nothing to close it, and Google's import took the footer in as lines of code."""
+    at = _footer_at(export.rstrip("\n").split("\n"), doc_id)
+    return at is not None and any(u["kind"][0] == "code" and u["map"][0] <= at[0] < u["map"][1]
+                                  for u in units(export)[0])
+
+
+def _emptied(doc: dict, export: str, before: _Apart | str, after: _Apart | str, cfg: dict) -> _Plan | None:
+    """The plan where the file deleted everything above the footer and nothing of the footer but its time: one delete
+    from the gdoc's start to the start of the footer's label, tables and the empty paragraphs between the units among
+    it, so that the gdoc opens with the label, as Google's import of the file does. None where the change is another,
+    or where no live run has proven the request (`proven`; `request_shapes` names it `to the footer`): the writer's
+    other ways then, which leave empty paragraphs above the label or refuse."""
+    t = _Texts(doc, export, before, after)
+    if t.na or not t.nb or not len(t.B) - t.nb == len(t.A) == 4:
+        return None
+    try:
+        E, D, _, _ = t.placed()
+        if not _ends_in_footer(E) or D[-4]["paras"][0]["cell"] is not None:
+            return None
+        changes = {c for c in _changes_of(t) if c[0] >= t.nb}
+        plan = plan_b(doc, export, before, after, cfg, only=changes, texts=t) or _Plan(E, doc)
+        start, label = _body_paras(doc)[0]["start"], D[-4]["paras"][0]["start"]
+        plan.edits.update(dict.fromkeys(range(len(E) - 4)))
+        plan.add(start, [{"deleteContentRange": {"range": {"startIndex": start, "endIndex": label}}}])
+        checked(doc, plan)
+    except Whole:
+        return None
+    return plan
+
+
+def _planned(args, state: dict, export: str, doc: dict | None, before: str, after: str, doc_footer,
+             footer) -> tuple[_Plan | None, str]:
     """The plan of a push, and what it says of a footer it leaves as the Doc has it: the footer added or taken away
     (`footer` against `doc_footer`) is a block of its own (PD-006), and where its rewrite is refused the rest of the
     change is planned with the Doc's footer as it is, so that the refusal of one block that the file's own text
-    does not hold never stops every later push (the file `after`, its body)."""
+    does not hold never stops every later push. `before` and `after` are the two bodies, each read apart from its
+    footer (`_read_apart`); but where the Doc holds its footer inside a code block (`_footer_inside`) both are read
+    so."""
     if getattr(args, "replace", False):
         raise Whole("replace")
-    a, b = units(old_full)[0], units(new_full)[0]
+    join = with_footer if _footer_inside(export, state["doc_id"]) else _Apart
+    old_full, new_full = join(before, doc_footer), join(after, footer)
+    a, b = _read_apart(old_full), _read_apart(new_full)
     if [reading(u) for u in a] == [reading(u) for u in b] and held(a) == held(b):
         return None, ""  # a change no Doc shows: the file's own form (`held`)
     if doc is None:
@@ -13270,7 +13508,8 @@ def _planned(args, state: dict, export: str, doc: dict | None, old_full: str, ne
     try:
         if (doc_footer is None) != (footer is None):
             raise Whole("W2", "the footer created or removed")
-        plan = plan_b(doc, export, old_full, new_full, cfg)
+        plan = _emptied(doc, export, old_full, new_full, cfg) if doc_footer and footer and not after.strip() else None
+        plan = plan or plan_b(doc, export, old_full, new_full, cfg)
         if plan is not None:
             checked(doc, plan)
         return plan, ""
@@ -13281,8 +13520,7 @@ def _planned(args, state: dict, export: str, doc: dict | None, old_full: str, ne
         except Refusal as r:
             if not r.footer or (doc_footer is None) == (footer is None):
                 raise
-            plan, _ = _planned(args, state, export, doc, old_full, with_footer(after, doc_footer), doc_footer,
-                               doc_footer, after)
+            plan, _ = _planned(args, state, export, doc, before, after, doc_footer, doc_footer)
             return plan, (f"the gdoc's footer is left as it is, {'with no footer' if doc_footer is None else 'not '
                           'taken away'}: md2gdoc cannot yet {'add' if doc_footer is None else 'take away'} the "
                           f"footer without risking the gdoc's other content ({r.reason}); every later push tries "
@@ -13363,9 +13601,8 @@ def push_b(args, out: dict, md: Path, state: dict, d, export: str, doc: dict | N
     doc_id = state["doc_id"]
     doc_footer = split_footer(export, doc_id)[1]
     try:
-        plan, kept = _planned(args, state, export, doc, with_footer(before, doc_footer),
-                              with_footer(after, _footer_link_as_doc(footer, doc_footer, state.get("link"))),
-                              doc_footer, footer, after)
+        plan, kept = _planned(args, state, export, doc, before, after, doc_footer,
+                              _footer_link_as_doc(footer, doc_footer, state.get("link")))
     except Whole as w:  # --replace alone (PD-006)
         if w.key != "replace":  # never a whole replace the person did not ask for
             raise RuntimeError(f"a whole replace not asked for: {w}") from w
@@ -13471,7 +13708,7 @@ def _replace_b(args, out: dict, md: Path, state: dict, d, export: str, after: st
         return _finish(args, out, EXIT_MOVED, "refused_doc_changed", pushed=False, errors=[
             f"{verb[:-2]} refused: the Doc changed while writing; run it again"])
     comments = anchored_comments(d.get_doc(doc_id, comments=True))
-    sent = with_footer(after, footer)
+    sent = to_send(after, footer)
     d.update(doc_id, sent)
     moved = carry_comments(d, doc_id, comments)
     _, new_export, _ = read_doc(args, out, d, doc_id, None, (

@@ -82,8 +82,9 @@ how far the current state has got; where the two differ, the end state wins and 
   `google-api-python-client`, `google-auth-oauthlib`, `google-auth-httplib2`. [pyproject.toml](../pyproject.toml)
   beside it repeats the three for `uv tool install`, which reads project metadata and not the header, and names
   `md2gdoc:cli` as the command (PD-002, PT-021); the tests import the file directly, never the package.
-- Any desktop (PD-002, PT-025): the markdown file is read with universal newlines and written back with CRLF when
-  it had a CRLF, else LF, on every platform; the state file is always LF, so a Windows checkout does not rewrite a
+- Any desktop (PD-002, PT-025): the markdown file is read with universal newlines and written back with each
+  line's own line end (`own_lines()`), a new line taking the file's most used one, on every platform; the state
+  file is always LF, so a Windows checkout does not rewrite a
   committed file; stdout and stderr are reconfigured to UTF-8 at the entry point, so a diff with non-ASCII text
   prints under any console code page. [.github/workflows/tests.yml](../.github/workflows/tests.yml) runs the tests
   on Ubuntu, macOS and Windows.
@@ -407,10 +408,14 @@ how far the current state has got; where the two differ, the end state wins and 
   code language, or a rewrite of a block holding a nested list, a table, a rule or a quote is refused, but for a table
   made between two plain paragraphs (`_new_table()`) or deleted whole (`_delete_whole()`).
   The whole replace (`_replace_b()`) is a run given `--replace` alone.
+  The file's body and its footer are read apart (`_read_apart()`). In a whole write of a file of rules 2, where the
+  body ends in a code block or an HTML block nothing closes, the text sent to Google gets the line that closes it
+  (`closed()`, `to_send()`), and the file never does.
   `init` makes a state of rules 2 (`_init_b()`, `_attach_b()`).
   A state of rules 1 syncs by the paths above until a `sync` or `push` of them, `auto FILE --run` included, ends at
   exit 0 with both sides in sync; that run then takes it over (`_taking_over()`, `_take_over()`): one announced whole
-  replace from the file as written, the comments carried over, and the state becomes rules 2. `pull`, `status`, a
+  replace from the file as written (`to_send()`), the comments carried over, and the state becomes rules 2.
+  `pull`, `status`, a
   dry run, a conflict or a refusal leave rules 1. The take-over marks the state with `taking_over` before it writes
   the Doc, so a run cut short is finished by the next `sync`, or stops with exit 3 where the Doc may have changed
   since, the way out `sync --replace`; `pull` refuses meanwhile (`TakeOverCutShort`). With the Docs API off, `init`

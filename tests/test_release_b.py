@@ -24,10 +24,9 @@ two libraries are; md2gdoc.py has neither, and this file's default run neither. 
   PD-005's carry is measured to; `TakeOverCutShort`, a take-over cut at each of its steps and finished by the next
   run; `SwitchReview`, the Docs API off at `init`, what rules 2 refuse, and the take-over named by a dry run and
   `status`.
-- Three KNOWN GAPS of the reading side, pinned so that a change of any shows: `KnownGapLineEnds`, a lone CR or mixed
-  line ends not kept byte for byte; `KnownGapMixedIndents`, a list indented by a tab and by spaces with a level
-  changed is a stop; and in `ConflictLayout`, a third text written in place of a conflict last in the file, whose
-  file's side is empty, joins the paragraph above.
+- Two KNOWN GAPS of the reading side, pinned so that a change of either shows: `KnownGapMixedIndents`, a list
+  indented by a tab and by spaces with a level changed is a stop; and in `ConflictLayout`, a third text written in
+  place of a conflict last in the file, whose file's side is empty, joins the paragraph above.
 - `MovedToTheTop`, `HeadOfList`, `TwoListsAndLevels` and `Fuzz`: a unit added or moved to the top of a list keeps
   the file's form, with no empty line inside the list; units added after a list keep it apart from the next block;
   two lists of different types and nested lists; and seeded fuzzes of short lists, of two lists and nested ones, and
@@ -2186,12 +2185,10 @@ class PullForce(_Folder):
         self.again_quiet(drive)
 
 
-class KnownGapLineEnds(_Folder):
-    """A KNOWN GAP of R2 ("the file is read and written byte for byte"): every command reads the file with universal
-    newlines, so where a command of rules 2 writes the file, a lone CR becomes LF and a file of mixed line ends gets
-    CRLF throughout (`write_md`: CRLF wherever the file holds one). A file of CRLF alone, or LF alone, keeps its
-    bytes. Reading and writing bytes on the rules-2 paths reaches the footer, the marker lines, the file group's
-    split and the push, so it waits for the writer; this test pins today's bytes."""
+class LineEndsKept(_Folder):
+    """R2, "the file is read and written byte for byte": a command reads the file with universal newlines and writes it
+    with each line's own line end (`write_md`), a lone CR and mixed ones too; a known gap until PT-066's plan step 8.
+    tests/test_own_bytes.py holds it for every command."""
 
     def carried(self, file_bytes: bytes) -> bytes:
         body = file_bytes.decode("utf-8")
@@ -2207,13 +2204,13 @@ class KnownGapLineEnds(_Folder):
         self.assertEqual(self.carried(TL.replace("\n", "\r\n").encode()),
                          TL.replace("End.", "The end.").replace("\n", "\r\n").encode())
 
-    def test_a_lone_cr_becomes_lf(self):
+    def test_a_lone_cr_is_kept(self):
         got = self.carried(TL.replace("Some prose here.", "Some prose\rhere.").encode())
-        self.assertEqual(got, TL.replace("End.", "The end.").replace("Some prose here.", "Some prose\nhere.").encode())
+        self.assertEqual(got, TL.replace("End.", "The end.").replace("Some prose here.", "Some prose\rhere.").encode())
 
-    def test_mixed_line_ends_become_crlf(self):
-        mixed = TL.replace("\n", "\r\n", 3).encode()
-        self.assertEqual(self.carried(mixed), TL.replace("End.", "The end.").replace("\n", "\r\n").encode())
+    def test_mixed_line_ends_are_kept(self):
+        mixed = TL.replace("\n", "\r\n", 3)
+        self.assertEqual(self.carried(mixed.encode()), mixed.replace("End.", "The end.").encode())
 
 
 # ---- A unit moved to the top (PT-066 step 3): a fuzz run found the carry crash on it, then lose the file's form
