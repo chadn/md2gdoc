@@ -41,6 +41,19 @@ and `KEPT_CHARACTERS` is the next stage's to say.
   outside the repository, which lists each gdoc made, when, when it was trashed, and a Drive get of it afterwards
   that found it in the trash; the recorder's ledger and pacing were kept beside it, md2gdoc's config directory read
   for the token alone.
+- **Stage 5**, PT-066's plan step 6's remainder, under the same caps and a ledger of its own: E1 to E4. E1 sends
+  md2gdoc's own batches for the recorded md edits it refuses for their request shapes alone, picked by
+  [live6_select.py](../../../chadkit/work/PT-066/live6_select.py) so the fewest steps hold the shapes of the most of
+  those edits. A gdoc of E1 is made from one case's file, or from several joined by a blank line, and its steps are the
+  picked edits one after another, each planned on the gdoc as read and on the file as the steps Google applied left it.
+  *In place* is `plan_b`'s batch, sent whether or not its shapes are proven; *block rewrite* is the rewrite's with its
+  guard off; either may be what md2gdoc sends once its shapes are admitted, the batch in place first. E2 and E4 are
+  requests written by hand; E3 is Google's import of the file each gdoc of E2 ends at, against what the requests left.
+  In E4 a step that stands for a person's edit is a Docs API request all the same. One stored verdict is not the
+  run's own: the closing check of `E4 a literal before the footer`, `literal`, was made again from the stored export
+  after this script was mended to read a literal as its block, as md2gdoc's push does; the run had written failed, it
+  is now passed. The model is as it was when the run
+  was made: nothing in it was changed for these answers, and nothing of stage 5 is in its proof yet.
 - **The requests** are those the list words; where it leaves a choice, the requests md2gdoc's writer plans
   (`plan_b`, on the Doc as read, with no guard of `SHAPES`), and the step's own words say so. A step that names
   only where the batch before it was refused is not sent where that batch was applied.
@@ -61,8 +74,8 @@ the export and of the Doc's paragraphs as the pilot's README shows them. Run A i
 
 ## What was measured
 
-250 measurements over 41 items, 218 of them each on two Docs and 32 on one. The two runs agree byte for byte in 215 of
-the 218. 491 Docs were created, of the ceiling of 700, and every one was trashed as its run ended; at the end Drive
+269 measurements over 45 items, 234 of them each on two Docs and 35 on one. The two runs agree byte for byte in 231 of
+the 234. 528 Docs were created, of the ceiling of 700, and every one was trashed as its run ended; at the end Drive
 listed none under this script's name outside the trash.
 
 | Item | What | Measurements | Runs agree | Docs |
@@ -108,9 +121,26 @@ listed none under this script's name outside the trash.
 | B5 | nesting by leading tabs | 2 | 2 | 4 |
 | B7 | a footer after a code block, imported | 1 | 1 | 2 |
 | B8 | each rewritten block's md imported by Google | 14 | one run each | 14 |
+| E1 | the refused md edits' batches, as md2gdoc plans them | 10 | 10 | 22 |
+| E2 | recipes no batch exists for, by hand | 3 | 3 | 6 |
+| E3 | each recipe's md imported by Google | 3 | one run each | 3 |
+| E4 | the literal form: beside it, in it, other marks, before the footer | 3 | 3 | 6 |
 
 Not measured, and why:
 
+- A changed code language (PT-066 plan step 6's remainder): nothing was sent, since no request of the Docs API could set
+  it. The API's own description of itself (https://docs.googleapis.com/$discovery/rest?version=v1, revision 20261209,
+  read 2026-12-14) lists 53 requests of `documents.batchUpdate`, as its reference does
+  (https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request), and no request, style or
+  element in it has a field for a code block or a programming language.
+- Not measured in stage 5: 33 of the picks that would each unblock one refused edit, or two, left for the cap of calls
+  (`live6_select.py --after 2000` prints those left); one gdoc of eight picks was measured on both its Docs and lost,
+  the run being stopped between its end and the writing of its file, and three of its picks were not made again (BQ-001
+  F37, CB-303 F03, FT-001 F07); three of the six shapes `SHAPES` holds from batches by hand or forced alone, since no
+  recorded md edit's batch sends them (U+000B put in at a paragraph's end, `bold` off over a heading's words, RESET_TEXT
+  over styled paragraphs), while LK-559 F01's batch sends the other three; a list made numbered with its bullets taken
+  off first, over a whole list and by hand (LI-002 F07's rewrite does so); a ticked box, an HTML block, a rule and front
+  matter, which no request makes; a person's edits typed in a browser.
 - Not measured in stage 4, which is partial: a table made and deleted, a loose list and a quote by indent (B6), since
   the block rewrite refuses each, so there is no batch to send; a nested list rebuilt by the block rewrite, which it
   refuses too (B5 sent the nesting requests by hand); a hard break as md2gdoc would plan it, since the block rewrite
@@ -11283,6 +11313,1862 @@ edits to, imported; one run):
   ```
 
 
+## E1: the refused md edits' batches, as md2gdoc plans them
+
+Asked: The request shapes md2gdoc has not seen Google apply, for the recorded md edits it refuses for them alone: the
+fewest of those edits that hold the shapes of the most, chosen by
+[live6_select.py](../../../chadkit/work/PT-066/live6_select.py), each sent as the batch md2gdoc plans for it, the guard
+of the block rewrite off, several one after another in one gdoc, whose file is one case or several joined.
+
+Measured: 10 measurements, each on two gdocs; the two runs agree in all 10. The file is [item-E1.json](item-E1.json).
+
+Gathered from the file:
+
+- E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012, HD-001, HD-002, run A: `LK-559 F01, block rewrite`: the
+  model gives the same gdoc and the same export; md2gdoc's closing check passed. `CS-503 F01, block rewrite`: the model
+  gives the same gdoc and the same export; md2gdoc's closing check passed. `CB-001 F12, in place`: the model applies the
+  batch; Google refused it. `CB-013 F03, in place`: the model gives the same gdoc and the same export; md2gdoc's closing
+  check passed. `FT-001 F37, block rewrite`: the model gives the same gdoc and the same export; md2gdoc's closing check
+  passed. `CB-012 F05, in place`: the model gives the same gdoc and the same export; md2gdoc's closing check passed.
+  `HD-001 F03, block rewrite`: the model gives the same gdoc and the same export; md2gdoc's closing check passed.
+  `HD-002 F05, block rewrite`: the model gives the same gdoc (its paragraphs, styles and lists) and another export;
+  md2gdoc's closing check passed.
+- E1 gdoc 2, CB-025, run A: `CB-025 F15, block rewrite`: the model gives the same gdoc and the same export; md2gdoc's
+  closing check passed.
+- E1 gdoc 3, CB-507, run A: `CB-507 F03, in place`: the model gives the same gdoc and the same export; md2gdoc's closing
+  check passed.
+- E1 gdoc 4, FT-001, CB-288, CB-011, ST-003, TL-001, HD-515, CB-231, CB-024, run A: `CB-288 F03, in place`: the model
+  gives the same gdoc and the same export; md2gdoc's closing check passed. `CB-011 F05, in place`: the model gives the
+  same gdoc and the same export; md2gdoc's closing check passed. `ST-003 F03, block rewrite`: the model gives the same
+  gdoc and the same export; md2gdoc's closing check passed. `FT-001 F15, block rewrite`: the model gives the same gdoc
+  and the same export; md2gdoc's closing check passed. `CB-024 F09, block rewrite`: the model gives the same gdoc and
+  the same export; md2gdoc's closing check passed. `TL-001 F24, in place`: the model gives the same gdoc and the same
+  export; md2gdoc's closing check passed. `HD-515 F15, block rewrite`: the model gives the same gdoc and the same
+  export; md2gdoc's closing check passed. `CB-231 F03, in place`: the model gives the same gdoc and the same export;
+  md2gdoc's closing check passed.
+- E1 gdoc 5, CB-007, run A: `CB-007 F15, block rewrite`: the model gives the same gdoc and the same export; md2gdoc's
+  closing check passed.
+- E1 gdoc 6, CB-018, run A: `CB-018 F15, block rewrite`: the model gives the same gdoc and the same export; md2gdoc's
+  closing check passed.
+- E1 gdoc 7, CB-024, run A: `CB-024 F41, block rewrite`: the model gives the same gdoc and the same export; md2gdoc's
+  closing check passed.
+- E1 gdoc 8, TB-001, HD-001, HD-003, MA-001, CB-304, TL-001, LI-002, HD-539, run A: `TB-001 F12, block rewrite`: the
+  model gives the same gdoc and the same export; md2gdoc's closing check passed. `HD-001 F32, block rewrite`: the model
+  gives the same gdoc and the same export; md2gdoc's closing check passed. `HD-003 F03, block rewrite`: the model gives
+  the same gdoc and the same export; md2gdoc's closing check passed. `MA-001 F03, block rewrite`: the model gives the
+  same gdoc and the same export; md2gdoc's closing check passed. `CB-304 F03, in place`: the model gives the same gdoc
+  and the same export; md2gdoc's closing check passed. `TL-001 F07, block rewrite`: the model gives the same gdoc and
+  the same export; md2gdoc's closing check passed. `LI-002 F07, block rewrite`: the model gives the same gdoc and the
+  same export; md2gdoc's closing check passed. `HD-539 F03, block rewrite`: the model gives the same gdoc and the same
+  export; md2gdoc's closing check passed.
+- E1 gdoc 9, CB-001, HD-001, CB-305, CB-391, CB-030, run A: `CB-001 F12, block rewrite`: the model gives the same gdoc
+  and the same export; md2gdoc's closing check passed. `HD-001 F06, block rewrite`: the model gives the same gdoc and
+  the same export; md2gdoc's closing check passed. `CB-030 F22, block rewrite`: the model gives the same gdoc and the
+  same export; md2gdoc's closing check passed. `CB-305 F03, in place`: the model gives the same gdoc and the same
+  export; md2gdoc's closing check passed. `CB-391 F22, block rewrite`: the model gives the same gdoc and the same
+  export; md2gdoc's closing check passed.
+- E1 gdoc 10, CB-031, HD-560, run A: `CB-031 F12, in place`: the model gives the same gdoc and the same export;
+  md2gdoc's closing check passed. `HD-560 F03, block rewrite`: the model gives the same gdoc and the same export;
+  md2gdoc's closing check passed.
+
+**E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012, HD-001, HD-002** (input from cases.py, CB-001, LK-559,
+CS-503, CB-013, FT-001, CB-012, HD-001, HD-002, joined by a blank line each; the two runs agree byte for byte):
+
+- **LK-559 F01, block rewrite**: the record's file edit F01 of LK-559 (change a word): the batch md2gdoc's push plans
+  for it, the block rewrite's guard off, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - A line with [alpha ref](https://example.com/page-one) and [beta ref](https://example.com/page-two) in it.
+  + A line with [CHANGED ref](https://example.com/page-one) and [beta ref](https://example.com/page-two) in it.
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "A line with "{foregroundColor,link,underline}"alpha ref"" and "{foregroundColor,link,underline}"beta ref"" in 
+      it.\n"
+  + "A line with "{foregroundColor,link,underline}"CHANGED ref"" and "{foregroundColor,link,underline}"beta ref"" in 
+      it.\n"
+  ```
+
+- **CS-503 F01, block rewrite**: the record's file edit F01 of CS-503 (change a word): the batch md2gdoc's push plans
+  for it, the block rewrite's guard off, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - `alpha = 1`  
+  + `CHANGED = 1`  
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - {foregroundColor,Roboto Mono}"alpha = 1""\u000b"{foregroundColor,Roboto Mono}"beta = 
+      2""\u000b"{foregroundColor,Roboto Mono}"gamma = 3""\n"
+  + {Roboto Mono}"CHANGED = 1""\u000b"{Roboto Mono}"beta = 2""\u000b"{Roboto Mono}"gamma = 3\n"
+  ```
+
+- **CB-001 F12, in place**: the record's file edit F12 of CB-001 (delete a prose line): the batch in place md2gdoc's
+  plan_b plans for it, its shapes proven or not, on the gdoc as read, one batch. Refused: HTTP 400,
+  `Invalid requests[0].deleteContentRange: Invalid deletion range. Cannot delete the requested range.`
+  The model applies the batch; Google refused it.
+  The export and the gdoc's paragraphs are as before.
+- **CB-013 F03, in place**: the record's file edit F03 of CB-013 (add a line after a code line): the batch in place
+  md2gdoc's plan_b plans for it, its shapes proven or not, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  + ADDEDLINE = 9
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  + {fontSize,foregroundColor,Roboto Mono}"ADDEDLINE = 9\n"
+  - {fontSize,foregroundColor,Roboto Mono}"beta = "{fontSize,foregroundColor,Roboto Mono}"2\n"
+  + {fontSize,foregroundColor,Roboto Mono}"beta = 2\n"
+  ```
+
+- **FT-001 F37, block rewrite**: the record's file edit F37 of FT-001 (a list item line and the line after it change
+  places): the batch md2gdoc's push plans for it, the block rewrite's guard off, on the gdoc as read, one batch.
+  Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - - Alpha item one  
+  - - Gamma item three
+  + - Gamma item three  
+  + - Alpha item one
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - bullet(-) "Alpha item one\n"
+  - bullet(-) "Gamma item three\n"
+  + bullet(➔, {"underline": false}) "Gamma item three\n"
+  + bullet(➔, {"underline": false}) "Alpha item one\n"
+  ```
+
+- **CB-012 F05, in place**: the record's file edit F05 of CB-012 (delete a code line): the batch in place md2gdoc's
+  plan_b plans for it, its shapes proven or not, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - alpha = 1
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - {foregroundColor}"\ue907"{fontSize,foregroundColor,Roboto Mono}"alpha = "{fontSize,foregroundColor,Roboto Mono}"1\n"
+  - {fontSize,foregroundColor,Roboto Mono}"\t"{fontSize,foregroundColor,Roboto Mono}"beta = 
+      "{fontSize,foregroundColor,Roboto Mono}"2\n"
+  - {fontSize,foregroundColor,Roboto Mono}"gamma\t= "{fontSize,foregroundColor,Roboto Mono}"3\n"
+  - {fontSize,foregroundColor,Roboto Mono}"delta = "{fontSize,foregroundColor,Roboto Mono}"4\n"
+  + {foregroundColor}"\ue907"{fontSize,foregroundColor,Roboto Mono}"\tbeta = 2"{fontSize,foregroundColor,Roboto 
+      Mono}"\n"
+  + {fontSize,foregroundColor,Roboto Mono}"gamma\t= 3\n"
+  + {fontSize,foregroundColor,Roboto Mono}"delta = 4"{fontSize,foregroundColor,Roboto Mono}"\n"
+  ```
+
+- **HD-001 F03, block rewrite**: the record's file edit F03 of HD-001 (add a line after a heading line): the batch
+  md2gdoc's push plans for it, the block rewrite's guard off, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  + ## **ADDEDLINE heading**
+  + 
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  + HEADING_2 "ADDEDLINE heading\n"
+  ```
+
+- **HD-002 F05, block rewrite**: the record's file edit F05 of HD-002 (delete a heading line): the batch md2gdoc's push
+  plans for it, the block rewrite's guard off, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc (its paragraphs, styles and lists) and another export.
+
+  The export:
+
+  ```text
+  - # **Alpha heading here**
+  + \==================
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - HEADING_1 "Alpha heading here\n"
+  + "\n"
+  + "==================\n"
+  + "\n"
+  ```
+
+
+**E1 gdoc 2, CB-025** (input from cases.py, CB-025; the two runs agree byte for byte):
+
+- **CB-025 F15, block rewrite**: the record's file edit F15 of CB-025 (join a prose line to the next line that holds
+  text, whatever it is: a fence opener, a code line, a list item): the batch md2gdoc's push plans for it, the block
+  rewrite's guard off, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - Para before the block.
+  + Para before the block.\`\`\`python title="example.py" {1,3} alpha \= 1 beta \= 2 gamma \= 3
+  - ```
+  - alpha = 1
+  - beta = 2
+  - gamma = 3
+  + ```
+  + 
+  + 
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "Para before the block.\n"
+  + "Para before the block.```python title=\"example.py\" {1,3} alpha = 1 beta = 2 gamma = 3\n"
+  - {foregroundColor}"\ue907"{fontSize,foregroundColor,Roboto Mono}"alpha = 1\n"
+  - {fontSize,foregroundColor,Roboto Mono}"beta = 2\n"
+  - {fontSize,foregroundColor,Roboto Mono}"gamma = 3\n"
+  + {foregroundColor}"\ue907"{fontSize,foregroundColor,Roboto Mono}"\n"
+  + {fontSize,foregroundColor,Roboto Mono}"Para after the block.\n"
+  - "Para after the block.\n"
+  + "\n"
+  ```
+
+
+**E1 gdoc 3, CB-507** (input from cases.py, CB-507; the two runs agree byte for byte):
+
+- **CB-507 F03, in place**: the record's file edit F03 of CB-507 (add a line after a code line): the batch in place
+  md2gdoc's plan_b plans for it, its shapes proven or not, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  + ADDEDLINE = 9
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  + {fontSize,foregroundColor,Roboto Mono}"ADDEDLINE = 9\n"
+  - {fontSize,foregroundColor,Roboto Mono}"[https://example.com/x](https://example.com/x)\n"
+  - {fontSize,foregroundColor,Roboto Mono}"gamma = "{fontSize,foregroundColor,Roboto Mono}"3  \n"
+  + {fontSize,foregroundColor,Roboto Mono}"[https://example.com/x](https://example.com/x)"{fontSize,foregroundColor,Roboto Mono}"\n"
+  + {fontSize,foregroundColor,Roboto Mono}"gamma = 3  \n"
+  ```
+
+
+**E1 gdoc 4, FT-001, CB-288, CB-011, ST-003, TL-001, HD-515, CB-231, CB-024** (input from cases.py, FT-001, CB-288,
+CB-011, ST-003, TL-001, HD-515, CB-231, CB-024, joined by a blank line each; the two runs agree byte for byte):
+
+- **CB-288 F03, in place**: the record's file edit F03 of CB-288 (add a line after a code line): the batch in place
+  md2gdoc's plan_b plans for it, its shapes proven or not, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  + ADDEDLINE = 9
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - {fontSize,foregroundColor,Roboto Mono}"<script>alert("{fontSize,foregroundColor,Roboto 
+      Mono}"1"{fontSize,foregroundColor,Roboto Mono}")</script>\n"
+  - {fontSize,foregroundColor,Roboto Mono}"<style>p{}</style>\n"
+  - {fontSize,foregroundColor,Roboto Mono}"gamma = "{fontSize,foregroundColor,Roboto Mono}"3\n"
+  + {fontSize,foregroundColor,Roboto Mono}"ADDEDLINE = 9\n"
+  + {fontSize,foregroundColor,Roboto Mono}"<script>alert(1)</script>\n"
+  + {fontSize,foregroundColor,Roboto Mono}"<style>p{}</style>"{fontSize,foregroundColor,Roboto Mono}"\n"
+  + {fontSize,foregroundColor,Roboto Mono}"gamma = 3\n"
+  ```
+
+- **CB-011 F05, in place**: the record's file edit F05 of CB-011 (delete a code line): the batch in place md2gdoc's
+  plan_b plans for it, its shapes proven or not, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - alpha = 1
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - {foregroundColor}"\ue907"{fontSize,foregroundColor,Roboto Mono}"alpha = "{fontSize,foregroundColor,Roboto Mono}"1\n"
+  - {fontSize,foregroundColor,Roboto Mono}"beta = "{fontSize,foregroundColor,Roboto Mono}"2  \n"
+  - {fontSize,foregroundColor,Roboto Mono}"gamma = "{fontSize,foregroundColor,Roboto Mono}"3 \n"
+  - {fontSize,foregroundColor,Roboto Mono}"delta = "{fontSize,foregroundColor,Roboto Mono}"4\n"
+  + {foregroundColor}"\ue907"{fontSize,foregroundColor,Roboto Mono}"beta = 2  "{fontSize,foregroundColor,Roboto 
+      Mono}"\n"
+  + {fontSize,foregroundColor,Roboto Mono}"gamma = 3"{fontSize,foregroundColor,Roboto Mono}" \n"
+  + {fontSize,foregroundColor,Roboto Mono}"delta = 4"{fontSize,foregroundColor,Roboto Mono}"\n"
+  ```
+
+- **ST-003 F03, block rewrite**: the record's file edit F03 of ST-003 (add a line after a strikethrough line): the batch
+  md2gdoc's push plans for it, the block rewrite's guard off, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - A line with ~~alpha **bold** struck~~ and **bold ~~struck~~ bold** words.
+  + A line with ~~alpha **bold** struck~~ and **bold ~~struck~~ bold** words. ADDEDLINE ~~more~~
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "A line with "{strikethrough}"alpha "{bold,strikethrough}"bold"{strikethrough}" struck"" and "{bold}"bold 
+      "{bold,strikethrough}"struck"{bold}" bold"" words.\n"
+  + "A line with "{strikethrough}"alpha "{bold,strikethrough}"bold"{strikethrough}" struck"" and "{bold}"bold 
+      "{bold,strikethrough}"struck"{bold}" bold"" words. ADDEDLINE "{strikethrough}"more\n"
+  ```
+
+- **FT-001 F15, block rewrite**: the record's file edit F15 of FT-001 (join a prose line to the next line that holds
+  text, whatever it is: a fence opener, a code line, a list item): the batch md2gdoc's push plans for it, the block
+  rewrite's guard off, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - Para before the block.
+  + Para before the block.- Alpha item one
+  - - Alpha item one  
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "Para before the block.\n"
+  + "Para before the block.- Alpha item one\n"
+  - bullet(-) "Alpha item one\n"
+  - bullet(-) "Gamma item three\n"
+  + bullet(➔, {"underline": false}) "Gamma item three\n"
+  ```
+
+- **CB-024 F09, block rewrite**: the record's file edit F09 of CB-024 (a blank line and a line of text at the end of the
+  content): the batch md2gdoc's push plans for it, the block rewrite's guard off, on the gdoc as read, one batch.
+  Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - 
+  + ENDLINE here.
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  + "ENDLINE here.\n"
+  ```
+
+- **TL-001 F24, in place**: the record's file edit F24 of TL-001 (untick a ticked box): the batch in place md2gdoc's
+  plan_b plans for it, its shapes proven or not, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - - [x] Beta task two  
+  + - [ ] Beta task two  
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - bullet(GLYPH_TYPE_UNSPECIFIED) "Beta task two\n"
+  + bullet(GLYPH_TYPE_UNSPECIFIED, {"underline": false}) "Beta task two\n"
+  ```
+
+- **HD-515 F15, block rewrite**: the record's file edit F15 of HD-515 (join a prose line to the next line that holds
+  text, whatever it is: a fence opener, a code line, a list item): the batch md2gdoc's push plans for it, the block
+  rewrite's guard off, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - Para before the block.
+  - 
+  - ## **Beta section**
+  + Para before the block.\#\# Beta section
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "Para before the block.\n"
+  - HEADING_2 "Beta section\n"
+  + "Para before the block.## Beta section\n"
+  + "\n"
+  ```
+
+- **CB-231 F03, in place**: the record's file edit F03 of CB-231 (add a line after a code line): the batch in place
+  md2gdoc's plan_b plans for it, its shapes proven or not, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  + ADDEDLINE = 9
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  + {fontSize,foregroundColor,Roboto Mono}"ADDEDLINE = 9\n"
+  - {fontSize,foregroundColor,Roboto Mono}"\"\n"
+  - {fontSize,foregroundColor,Roboto Mono}"\" "{fontSize,foregroundColor,Roboto Mono}"lead\n"
+  - {fontSize,foregroundColor,Roboto Mono}"mid"{fontSize,foregroundColor,Roboto Mono}"\"dle\n"
+  + {fontSize,foregroundColor,Roboto Mono}"\""{fontSize,foregroundColor,Roboto Mono}"\n"
+  + {fontSize,foregroundColor,Roboto Mono}"\" lead"{fontSize,foregroundColor,Roboto Mono}"\n"
+  + {fontSize,foregroundColor,Roboto Mono}"mid\"dle\n"
+  - {fontSize,foregroundColor,Roboto Mono}"# lead\n"
+  - {fontSize,foregroundColor,Roboto Mono}"mid"{fontSize,foregroundColor,Roboto Mono}"#dle\n"
+  - {fontSize,foregroundColor,Roboto Mono}"trail "{fontSize,foregroundColor,Roboto Mono}"#\n"
+  + {fontSize,foregroundColor,Roboto Mono}"# lead"{fontSize,foregroundColor,Roboto Mono}"\n"
+  + {fontSize,foregroundColor,Roboto Mono}"mid#dle"{fontSize,foregroundColor,Roboto Mono}"\n"
+  + {fontSize,foregroundColor,Roboto Mono}"trail #\n"
+  - {fontSize,foregroundColor,Roboto Mono}"'\n"
+  - {fontSize,foregroundColor,Roboto Mono}"' "{fontSize,foregroundColor,Roboto Mono}"lead\n"
+  - {fontSize,foregroundColor,Roboto Mono}"mid"{fontSize,foregroundColor,Roboto Mono}"'dle\n"
+  + {fontSize,foregroundColor,Roboto Mono}"'"{fontSize,foregroundColor,Roboto Mono}"\n"
+  + {fontSize,foregroundColor,Roboto Mono}"' lead"{fontSize,foregroundColor,Roboto Mono}"\n"
+  + {fontSize,foregroundColor,Roboto Mono}"mid'dle\n"
+  - {fontSize,foregroundColor,Roboto Mono}"trail +\n"
+  - {fontSize,foregroundColor,Roboto Mono}"gamma = "{fontSize,foregroundColor,Roboto Mono}"3\n"
+  + {fontSize,foregroundColor,Roboto Mono}"trail +"{fontSize,foregroundColor,Roboto Mono}"\n"
+  + {fontSize,foregroundColor,Roboto Mono}"gamma = 3\n"
+  ```
+
+
+**E1 gdoc 5, CB-007** (input from cases.py, CB-007; the two runs agree byte for byte):
+
+- **CB-007 F15, block rewrite**: the record's file edit F15 of CB-007 (join a prose line to the next line that holds
+  text, whatever it is: a fence opener, a code line, a list item): the batch md2gdoc's push plans for it, the block
+  rewrite's guard off, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - Para before the block.
+  - 
+  - ```
+  - alpha = 1
+  - beta = 2
+  - gamma = 3
+  - ```
+  + Para before the block.    alpha \= 1 beta \= 2 gamma \= 3
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "Para before the block.\n"
+  + "Para before the block.    alpha = 1 beta = 2 gamma = 3\n"
+  - {foregroundColor}"\ue907"{fontSize,foregroundColor,Roboto Mono}"alpha = 1\n"
+  - {fontSize,foregroundColor,Roboto Mono}"beta = 2\n"
+  - {fontSize,foregroundColor,Roboto Mono}"gamma = 3\n"
+  - {foregroundColor}"\ue907""\n"
+  ```
+
+
+**E1 gdoc 6, CB-018** (input from cases.py, CB-018; the two runs agree byte for byte):
+
+- **CB-018 F15, block rewrite**: the record's file edit F15 of CB-018 (join a prose line to the next line that holds
+  text, whatever it is: a fence opener, a code line, a list item): the batch md2gdoc's push plans for it, the block
+  rewrite's guard off, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - Para before the block.
+  - 
+  - - Item one holds a block:
+  + Para before the block.- Item one holds a block:
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "Para before the block.\n"
+  - "\n"
+  - bullet(-) "Item one holds a block:\n"
+  + "Para before the block.- Item one holds a block:\n"
+  - bullet(-) "Item two.\n"
+  + bullet(➔, {"underline": false}) "Item two.\n"
+  ```
+
+
+**E1 gdoc 7, CB-024** (input from cases.py, CB-024; the two runs agree byte for byte):
+
+- **CB-024 F41, block rewrite**: the record's file edit F41 of CB-024 (delete everything): the batch md2gdoc's push
+  plans for it, the block rewrite's guard off, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - 
+  - ```py
+  - alpha = 1
+  - beta = 2
+  - ```
+  - 
+  - ```
+  - gamma = 3
+  - delta = 4
+  - ```
+  - 
+  - 
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - {foregroundColor}"\ue907"{fontSize,foregroundColor,Roboto Mono}"alpha = "{fontSize,foregroundColor,Roboto Mono}"1\n"
+  - {fontSize,foregroundColor,Roboto Mono}"beta = "{fontSize,foregroundColor,Roboto Mono}"2\n"
+  - {foregroundColor}"\ue907""\n"
+  - {foregroundColor}"\ue907"{fontSize,foregroundColor,Roboto Mono}"gamma = 3\n"
+  - {fontSize,foregroundColor,Roboto Mono}"delta = 4\n"
+  - {foregroundColor}"\ue907""\n"
+  ```
+
+
+**E1 gdoc 8, TB-001, HD-001, HD-003, MA-001, CB-304, TL-001, LI-002, HD-539** (input from cases.py, TB-001, HD-001,
+HD-003, MA-001, CB-304, TL-001, LI-002, HD-539, joined by a blank line each; the two runs agree byte for byte):
+
+- **TB-001 F12, block rewrite**: the record's file edit F12 of TB-001 (delete a prose line): the batch md2gdoc's push
+  plans for it, the block rewrite's guard off, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - Para before the block.
+  + 
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "Para before the block.\n"
+  ```
+
+- **HD-001 F32, block rewrite**: the record's file edit F32 of HD-001 (a heading's level changed: one more number sign):
+  the batch md2gdoc's push plans for it, the block rewrite's guard off, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - ## **Alpha heading here**
+  + ### **Alpha heading here**
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - HEADING_2 "Alpha heading here\n"
+  + HEADING_3 "Alpha heading here\n"
+  ```
+
+- **HD-003 F03, block rewrite**: the record's file edit F03 of HD-003 (add a line after a heading line): the batch
+  md2gdoc's push plans for it, the block rewrite's guard off, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  + 
+  + ### **ADDEDLINE heading**
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  + HEADING_3 "ADDEDLINE heading\n"
+  ```
+
+- **MA-001 F03, block rewrite**: the record's file edit F03 of MA-001 (add a line after a math line): the batch
+  md2gdoc's push plans for it, the block rewrite's guard off, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - A line with \$\\sqrt{3x-1}+(1+x)^2\$ alpha math in it.
+  + A line with \$\\sqrt{3x-1}+(1+x)^2\$ alpha math in it. ADDEDLINE \$x^2\$
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "A line with $\\sqrt{3x-1}+(1+x)^2$ alpha math in it.\n"
+  + "A line with $\\sqrt{3x-1}+(1+x)^2$ alpha math in it. ADDEDLINE $x^2$\n"
+  ```
+
+- **CB-304 F03, in place**: the record's file edit F03 of CB-304 (add a line after a code line): the batch in place
+  md2gdoc's plan_b plans for it, its shapes proven or not, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  + ADDEDLINE = 9
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - {fontSize,foregroundColor,Roboto Mono}"\u05e9\u05dc\u05d5\u05dd = "{fontSize,foregroundColor,Roboto Mono}"1\n"
+  - {fontSize,foregroundColor,Roboto Mono}"\u0645\u0631\u062d\u0628\u0627 = "{fontSize,foregroundColor,Roboto Mono}"2\n"
+  - {fontSize,foregroundColor,Roboto Mono}"a\u200eb\u200fc = "{fontSize,foregroundColor,Roboto Mono}"3\n"
+  - {fontSize,foregroundColor,Roboto Mono}"over\u202eride\u202c = "{fontSize,foregroundColor,Roboto Mono}"4\n"
+  - {fontSize,foregroundColor,Roboto Mono}"gamma = "{fontSize,foregroundColor,Roboto Mono}"3\n"
+  + {fontSize,foregroundColor,Roboto Mono}"ADDEDLINE = 9"{fontSize,foregroundColor,Roboto Mono}"\n"
+  + {fontSize,foregroundColor,Roboto Mono}"\u05e9\u05dc\u05d5\u05dd = 1"{fontSize,foregroundColor,Roboto Mono}"\n"
+  + {fontSize,foregroundColor,Roboto Mono}"\u0645\u0631\u062d\u0628\u0627 = 2"{fontSize,foregroundColor,Roboto Mono}"\n"
+  + {fontSize,foregroundColor,Roboto Mono}"a\u200eb\u200fc = 3"{fontSize,foregroundColor,Roboto Mono}"\n"
+  + {fontSize,foregroundColor,Roboto Mono}"over\u202eride\u202c = 4"{fontSize,foregroundColor,Roboto Mono}"\n"
+  + {fontSize,foregroundColor,Roboto Mono}"gamma = 3\n"
+  ```
+
+- **TL-001 F07, block rewrite**: the record's file edit F07 of TL-001 (join a task item line to the next line, which
+  holds text and is no fence line): the batch md2gdoc's push plans for it, the block rewrite's guard off, on the gdoc as
+  read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - - [ ] Alpha task one  
+  - - [x] Beta task two  
+  + - [ ] Alpha task one- \[x\] Beta task two  
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - bullet(GLYPH_TYPE_UNSPECIFIED) "Alpha task one\n"
+  - bullet(GLYPH_TYPE_UNSPECIFIED) "Beta task two\n"
+  - bullet(GLYPH_TYPE_UNSPECIFIED) "Gamma task three\n"
+  + bullet(GLYPH_TYPE_UNSPECIFIED, {"underline": false}) "Alpha task one- [x] Beta task two\n"
+  + bullet(GLYPH_TYPE_UNSPECIFIED, {"underline": false}) "Gamma task three\n"
+  ```
+
+- **LI-002 F07, block rewrite**: the record's file edit F07 of LI-002 (join a list item line to the next line, which
+  holds text and is no fence line): the batch md2gdoc's push plans for it, the block rewrite's guard off, on the gdoc as
+  read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - 1. Alpha item one  
+  - 2. Beta item two  
+  - 3. Gamma item three
+  + 1. Alpha item one2. Beta item two  
+  + 2. Gamma item three
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - bullet(DECIMAL) "Alpha item one\n"
+  - bullet(DECIMAL) "Beta item two\n"
+  - bullet(DECIMAL) "Gamma item three\n"
+  + bullet(DECIMAL, {"underline": false}) "Alpha item one2. Beta item two\n"
+  + bullet(DECIMAL, {"underline": false}) "Gamma item three\n"
+  ```
+
+- **HD-539 F03, block rewrite**: the record's file edit F03 of HD-539 (add a line after a heading line): the batch
+  md2gdoc's push plans for it, the block rewrite's guard off, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  + ADDEDLINE \= 9
+  + 
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  + "ADDEDLINE = 9\n"
+  + "\n"
+  ```
+
+
+**E1 gdoc 9, CB-001, HD-001, CB-305, CB-391, CB-030** (input from cases.py, CB-001, HD-001, CB-305, CB-391, CB-030,
+joined by a blank line each; the two runs agree byte for byte):
+
+- **CB-001 F12, block rewrite**: the record's file edit F12 of CB-001 (delete a prose line): the batch md2gdoc's push
+  plans for it, the block rewrite's guard off, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - Para before the block.
+  + 
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "Para before the block.\n"
+  ```
+
+- **HD-001 F06, block rewrite**: the record's file edit F06 of HD-001 (split a heading line in two): the batch md2gdoc's
+  push plans for it, the block rewrite's guard off, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - ## **Alpha heading here**
+  + ## **Alpha**
+  + 
+  + heading here
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - HEADING_2 "Alpha heading here\n"
+  + HEADING_2 "Alpha\n"
+  + "heading here\n"
+  + "\n"
+  ```
+
+- **CB-030 F22, block rewrite**: the record's file edit F22 of CB-030 (delete a whole fenced block, its fence lines
+  included): the batch md2gdoc's push plans for it, the block rewrite's guard off, on the gdoc as read, one batch.
+  Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - Para before the block.
+  + Para before the block.  
+  - ```py
+  - alpha = 1
+  - beta = 2
+  - gamma = 3
+  - ```
+  - 
+  - 
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - {foregroundColor}"\ue907"{fontSize,foregroundColor,Roboto Mono}"alpha = "{fontSize,foregroundColor,Roboto Mono}"1\n"
+  - {fontSize,foregroundColor,Roboto Mono}"beta = "{fontSize,foregroundColor,Roboto Mono}"2\n"
+  - {fontSize,foregroundColor,Roboto Mono}"gamma = "{fontSize,foregroundColor,Roboto Mono}"3\n"
+  - {foregroundColor}"\ue907""\n"
+  ```
+
+- **CB-305 F03, in place**: the record's file edit F03 of CB-305 (add a line after a code line): the batch in place
+  md2gdoc's plan_b plans for it, its shapes proven or not, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  + ADDEDLINE = 9
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - {fontSize,foregroundColor,Roboto Mono}"nb\u00a0sp = "{fontSize,foregroundColor,Roboto Mono}"1\n"
+  - {fontSize,foregroundColor,Roboto Mono}"narrow\u202fnb = "{fontSize,foregroundColor,Roboto Mono}"2\n"
+  - {fontSize,foregroundColor,Roboto Mono}"fig\u2007ure = "{fontSize,foregroundColor,Roboto Mono}"3\n"
+  - {fontSize,foregroundColor,Roboto Mono}"\u00a0lead and trail\u00a0\n"
+  - {fontSize,foregroundColor,Roboto Mono}"gamma = "{fontSize,foregroundColor,Roboto Mono}"3\n"
+  + {fontSize,foregroundColor,Roboto Mono}"ADDEDLINE = 9"{fontSize,foregroundColor,Roboto Mono}"\n"
+  + {fontSize,foregroundColor,Roboto Mono}"nb\u00a0sp = 1"{fontSize,foregroundColor,Roboto Mono}"\n"
+  + {fontSize,foregroundColor,Roboto Mono}"narrow\u202fnb = 2"{fontSize,foregroundColor,Roboto Mono}"\n"
+  + {fontSize,foregroundColor,Roboto Mono}"fig\u2007ure = 3\n"
+  + {fontSize,foregroundColor,Roboto Mono}"\u00a0lead and trail\u00a0"{fontSize,foregroundColor,Roboto Mono}"\n"
+  + {fontSize,foregroundColor,Roboto Mono}"gamma = 3\n"
+  ```
+
+- **CB-391 F22, block rewrite**: the record's file edit F22 of CB-391 (delete a whole fenced block, its fence lines
+  included): the batch md2gdoc's push plans for it, the block rewrite's guard off, on the gdoc as read, one batch.
+  Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - ```py
+  - alpha = 1
+  - beta = 2
+  - ```
+  - 
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - {foregroundColor}"\ue907"{fontSize,foregroundColor,Roboto Mono}"alpha = "{fontSize,foregroundColor,Roboto Mono}"1\n"
+  - {fontSize,foregroundColor,Roboto Mono}"beta = "{fontSize,foregroundColor,Roboto Mono}"2\n"
+  - {foregroundColor}"\ue907""\n"
+  ```
+
+
+**E1 gdoc 10, CB-031, HD-560** (input from cases.py, CB-031, HD-560, joined by a blank line each; the two runs agree
+byte for byte):
+
+- **CB-031 F12, in place**: the record's file edit F12 of CB-031 (delete a prose line): the batch in place md2gdoc's
+  plan_b plans for it, its shapes proven or not, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - Para before the block.
+  - 
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "Para before the block.\n"
+  - "\n"
+  ```
+
+- **HD-560 F03, block rewrite**: the record's file edit F03 of HD-560 (add a line after a heading line): the batch
+  md2gdoc's push plans for it, the block rewrite's guard off, on the gdoc as read, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  + 
+  + ADDEDLINE \= 9
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  + "ADDEDLINE = 9\n"
+  ```
+
+
+## E2: recipes no batch exists for, by hand
+
+Asked: By requests written by hand: a nested list rebuilt; a bullet list made numbered and back; a loose list; a table
+made by insertTable with its cells filled in the same batch, and a table deleted; a hard break by U+000B in a rebuilt
+paragraph; a quote by indent; two lists side by side, and a numbered list inside a bullet.
+
+Measured: 3 measurements, each on two gdocs; the two runs agree in all 3. The file is [item-E2.json](item-E2.json).
+
+Gathered from the file:
+
+- E2 lists, run A: `nested`: the model does not take tabs as levels; the step left what its file asks for: yes.
+  `numbered`: the model gives the same gdoc and the same export; the step left what its file asks for: no, wrong at
+  `Nu item one`, `Rho item one`, `Sigma item two`, `Tau item three`. `bullets again`: the model gives the same gdoc and
+  the same export; the step left what its file asks for: no, wrong at `Kappa item one`, `Lambda item two`,
+  `Mu item three`, `Rho item one` and 2 more. `loose`: the model does not take updateParagraphStyle
+  indentFirstLine,indentStart,spaceAbove,spaceBelow; the step left what its file asks for: yes (3 units wrong before
+  it).
+- E2 tables, quotes and a hard break, run A: `table deleted`: the model gives the same gdoc and the same export; the
+  step left what its file asks for: yes. `table made`: the model gives the same gdoc and the same export; the step left
+  what its file asks for: yes. `hard break`: the model gives the same gdoc and the same export; the step left what its
+  file asks for: yes. `quotes`: the model does not take updateParagraphStyle indentEnd,indentFirstLine,indentStart; the
+  step left what its file asks for: yes.
+- E2 two lists side by side, run A: `first item numbered`: the model gives the same gdoc and the same export; the step
+  left what its file asks for: yes. `first item another bullet`: the model gives the same gdoc and the same export; the
+  step left what its file asks for: yes. `two lists, one preset`: the model gives the same gdoc and the same export; the
+  step left what its file asks for: no, wrong at `Omicron item three`, `Pi item four`. `two lists, made apart`: the
+  model gives the same gdoc and the same export; the step left what its file asks for: no, wrong at `Tau item three`,
+  `Phi item four` (2 units wrong before it). `numbered inside a bullet`: the model does not take tabs as levels; the
+  step left what its file asks for: no, wrong at `Chi item one`, `Digamma item four` (4 units wrong before it).
+
+**E2 lists** (input from live.py: four `-` lists between paragraphs, the first nested; the two runs agree byte for
+byte):
+
+- **nested**: the block rewrite's order by hand: the text deleted and inserted, NORMAL_TEXT, `deleteParagraphBullets`,
+  RESET_PARAGRAPH, one `createParagraphBullets` over the items, each behind a tab for each level, two side by side at
+  the second level, then the off styles and RESET_TEXT, and `bold` on a nested item's word at its place once the tabs
+  are gone. Applied.
+  The model does not take tabs as levels.
+
+  The export:
+
+  ```text
+  - - Alpha item one  
+  -   - Beta item two  
+  -     - Gamma item three  
+  - - Delta item four
+  + * Alpha item one  
+  +   * Beta item **new**  
+  +     * Gamma item three  
+  +     * Zeta item deep  
+  + * Delta item four
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - bullet(-) "Alpha item one\n"
+  - bullet(-) "Beta item two\n"
+  - bullet(-) "Gamma item three\n"
+  - bullet(-) "Delta item four\n"
+  + bullet(●, {"underline": false}) "Alpha item one\n"
+  + bullet(○, {"underline": false}) "Beta item "{bold}"new\n"
+  + bullet(■, {"underline": false}) "Gamma item three\n"
+  + bullet(■, {"underline": false}) "Zeta item deep\n"
+  + bullet(●, {"underline": false}) "Delta item four\n"
+  ```
+
+- **numbered**: `createParagraphBullets` NUMBERED_DECIMAL_ALPHA_ROMAN alone over the second list and over the third.
+  Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - - Kappa item one  
+  - - Lambda item two  
+  - - Mu item three
+  + 1. Kappa item one  
+  + 2. Lambda item two  
+  + 3. Mu item three
+  - - Nu item one  
+  - - Xi item two  
+  - - Omicron item three
+  + 4. Nu item one  
+  + 5. Xi item two  
+  + 6. Omicron item three
+  - - Rho item one  
+  - - Sigma item two  
+  - - Tau item three
+  + 7. Rho item one  
+  + 8. Sigma item two  
+  + 9. Tau item three
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - bullet(-) "Kappa item one\n"
+  - bullet(-) "Lambda item two\n"
+  - bullet(-) "Mu item three\n"
+  + bullet(DECIMAL) "Kappa item one\n"
+  + bullet(DECIMAL) "Lambda item two\n"
+  + bullet(DECIMAL) "Mu item three\n"
+  - bullet(-) "Nu item one\n"
+  - bullet(-) "Xi item two\n"
+  - bullet(-) "Omicron item three\n"
+  + bullet(DECIMAL) "Nu item one\n"
+  + bullet(DECIMAL) "Xi item two\n"
+  + bullet(DECIMAL) "Omicron item three\n"
+  - bullet(-) "Rho item one\n"
+  - bullet(-) "Sigma item two\n"
+  - bullet(-) "Tau item three\n"
+  + bullet(DECIMAL) "Rho item one\n"
+  + bullet(DECIMAL) "Sigma item two\n"
+  + bullet(DECIMAL) "Tau item three\n"
+  ```
+
+- **bullets again**: `createParagraphBullets` BULLET_DISC_CIRCLE_SQUARE alone over the third list. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - 1. Kappa item one  
+  - 2. Lambda item two  
+  - 3. Mu item three
+  + * Kappa item one  
+  + * Lambda item two  
+  + * Mu item three
+  - 4. Nu item one  
+  - 5. Xi item two  
+  - 6. Omicron item three
+  + * Nu item one  
+  + * Xi item two  
+  + * Omicron item three
+  - 7. Rho item one  
+  - 8. Sigma item two  
+  - 9. Tau item three
+  + * Rho item one  
+  + * Sigma item two  
+  + * Tau item three
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - bullet(DECIMAL) "Kappa item one\n"
+  - bullet(DECIMAL) "Lambda item two\n"
+  - bullet(DECIMAL) "Mu item three\n"
+  + bullet(●) "Kappa item one\n"
+  + bullet(●) "Lambda item two\n"
+  + bullet(●) "Mu item three\n"
+  - bullet(DECIMAL) "Nu item one\n"
+  - bullet(DECIMAL) "Xi item two\n"
+  - bullet(DECIMAL) "Omicron item three\n"
+  + bullet(●) "Nu item one\n"
+  + bullet(●) "Xi item two\n"
+  + bullet(●) "Omicron item three\n"
+  - bullet(DECIMAL) "Rho item one\n"
+  - bullet(DECIMAL) "Sigma item two\n"
+  - bullet(DECIMAL) "Tau item three\n"
+  + bullet(●) "Rho item one\n"
+  + bullet(●) "Sigma item two\n"
+  + bullet(●) "Tau item three\n"
+  ```
+
+- **loose**: the block rewrite's order by hand: the text deleted and inserted, NORMAL_TEXT, `deleteParagraphBullets`,
+  RESET_PARAGRAPH, one `createParagraphBullets` over the items and the empty paragraphs between them, the bullet taken
+  off each empty paragraph, its indent 36 PT and its space 0, `spacingMode` NEVER_COLLAPSE on each item. Applied.
+  The model does not take updateParagraphStyle indentFirstLine,indentStart,spaceAbove,spaceBelow.
+
+  The export:
+
+  ```text
+  - * Sigma item two  
+  +     
+  + * Sigma item new  
+  +     
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - bullet(●) "Rho item one\n"
+  - bullet(●) "Sigma item two\n"
+  - bullet(●) "Tau item three\n"
+  + bullet(●, {"underline": false}) "Rho item one\n"
+  + "\n"
+  + bullet(●, {"underline": false}) "Sigma item new\n"
+  + "\n"
+  + bullet(●, {"underline": false}) "Tau item three\n"
+  ```
+
+
+**E2 tables, quotes and a hard break** (input from live.py: a table and a quote between paragraphs; the two runs agree
+byte for byte):
+
+- **table deleted**: `deleteContentRange` from the table's start to the end of the empty paragraph after it. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - 
+  - | Name | Value |
+  - | :---- | :---- |
+  - | alpha cell | one |
+  - | gamma cell | three |
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "\n"
+  - cell 0,0: {bold}"Name\n"
+  - cell 0,1: {bold}"Value\n"
+  - cell 1,0: "alpha cell\n"
+  - cell 1,1: "one\n"
+  - cell 2,0: "gamma cell\n"
+  - cell 2,1: "three\n"
+  ```
+
+- **table made**: one batch: `insertTable` of 3 rows and 2 columns at the empty paragraph after
+  `Para before the block.`, `insertText` in each cell, the last first, `bold` on the first row's words. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  + 
+  + | Kind | Amount |
+  + | :---- | :---- |
+  + | delta cell | two |
+  + | zeta cell | four |
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  + "\n"
+  + cell 0,0: {bold}"Kind\n"
+  + cell 0,1: {bold}"Amount\n"
+  + cell 1,0: "delta cell\n"
+  + cell 1,1: "two\n"
+  + cell 2,0: "zeta cell\n"
+  + cell 2,1: "four\n"
+  ```
+
+- **hard break**: the block rewrite's order by hand: the text deleted and inserted, NORMAL_TEXT,
+  `deleteParagraphBullets`, RESET_PARAGRAPH, the off styles and RESET_TEXT, a U+000B in the new text. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - Para two here.
+  + Para two  
+  + here.
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "Para two here.\n"
+  + "Para two\u000bhere.\n"
+  ```
+
+- **quotes**: one batch: a new quote, `insertText` after two newlines and `updateParagraphStyle` with indentStart,
+  indentFirstLine and indentEnd 30 PT; the quote above it by the block rewrite's order by hand: the text deleted and
+  inserted, NORMAL_TEXT, `deleteParagraphBullets`, RESET_PARAGRAPH, the same three indents; and `pinTableHeaderRows` of
+  one row on the new table. Applied.
+  The model does not take updateParagraphStyle indentEnd,indentFirstLine,indentStart.
+
+  The export:
+
+  ```text
+  - > Alpha quote one.
+  + > Alpha quote changed.
+  + > Delta quote new.
+  + 
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "Alpha quote one.\n"
+  + "Alpha quote changed.\n"
+  + "Delta quote new.\n"
+  + "\n"
+  ```
+
+
+**E2 two lists side by side** (input from live.py: five `-` lists between paragraphs; the two runs agree byte for byte):
+
+- **first item numbered**: `deleteParagraphBullets`, RESET_PARAGRAPH and `createParagraphBullets`
+  NUMBERED_DECIMAL_ALPHA_ROMAN over the first item alone. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - - Alpha item one  
+  + 1. Alpha item one  
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - bullet(-) "Alpha item one\n"
+  + bullet(DECIMAL, {"underline": false}) "Alpha item one\n"
+  ```
+
+- **first item another bullet**: the same over the second list's first item with BULLET_DISC_CIRCLE_SQUARE. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - - Kappa item one  
+  + * Kappa item one  
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - bullet(-) "Kappa item one\n"
+  + bullet(●, {"underline": false}) "Kappa item one\n"
+  ```
+
+- **two lists, one preset**: the block rewrite's order by hand: the text deleted and inserted, NORMAL_TEXT,
+  `deleteParagraphBullets`, RESET_PARAGRAPH, `createParagraphBullets` BULLET_DISC_CIRCLE_SQUARE over the last two items,
+  then over the first two. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - - Nu item one  
+  - - Xi item two  
+  - - Omicron item three  
+  - - Pi item four
+  + * Nu item one  
+  + * Xi item two  
+  + * Omicron item three  
+  + * Pi item four
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - bullet(-) "Nu item one\n"
+  - bullet(-) "Xi item two\n"
+  - bullet(-) "Omicron item three\n"
+  - bullet(-) "Pi item four\n"
+  + bullet(●, {"underline": false}) "Nu item one\n"
+  + bullet(●, {"underline": false}) "Xi item two\n"
+  + bullet(●, {"underline": false}) "Omicron item three\n"
+  + bullet(●, {"underline": false}) "Pi item four\n"
+  ```
+
+- **two lists, made apart**: the same, a paragraph `sep` between the two lists while their bullets are made, deleted
+  last in the batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - - Rho item one  
+  - - Sigma item two  
+  - - Tau item three  
+  - - Phi item four
+  + * Rho item one  
+  + * Sigma item two  
+  + * Tau item three  
+  + * Phi item four
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - bullet(-) "Rho item one\n"
+  - bullet(-) "Sigma item two\n"
+  - bullet(-) "Tau item three\n"
+  - bullet(-) "Phi item four\n"
+  + bullet(●, {"underline": false}) "Rho item one\n"
+  + bullet(●, {"underline": false}) "Sigma item two\n"
+  + bullet(●, {"underline": false}) "Tau item three\n"
+  + bullet(●, {"underline": false}) "Phi item four\n"
+  ```
+
+- **numbered inside a bullet**: the block rewrite's order by hand: the text deleted and inserted, NORMAL_TEXT,
+  `deleteParagraphBullets`, RESET_PARAGRAPH, `createParagraphBullets` BULLET_DISC_CIRCLE_SQUARE over the four items, two
+  behind a tab, then NUMBERED_DECIMAL_ALPHA_ROMAN over those two. Applied.
+  The model does not take tabs as levels.
+
+  The export:
+
+  ```text
+  - - Chi item one  
+  - - Psi item two  
+  - - Omega item three  
+  - - Digamma item four
+  + 1. Chi item one  
+  +    1. Psi item two  
+  +    2. Omega item three  
+  + 2. Digamma item four
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - bullet(-) "Chi item one\n"
+  - bullet(-) "Psi item two\n"
+  - bullet(-) "Omega item three\n"
+  - bullet(-) "Digamma item four\n"
+  + bullet(DECIMAL, {"underline": false}) "Chi item one\n"
+  + bullet(ALPHA, {"underline": false}) "Psi item two\n"
+  + bullet(ALPHA, {"underline": false}) "Omega item three\n"
+  + bullet(DECIMAL, {"underline": false}) "Digamma item four\n"
+  ```
+
+
+## E3: each recipe's md imported by Google
+
+Asked: The file each gdoc of E2 ends at, imported by Google, to compare with what its requests left.
+
+Measured: 3 measurements, each on one gdoc, as the list asks. The file is [item-E3.json](item-E3.json).
+
+Gathered from the file:
+
+- E3 lists, imported: the requests' gdoc has other paragraphs, styles or lists as Google's import and another export;
+  every field that differs, the requests' against the import's: the bullet's text style: {"underline":false} against {}
+  (on `Alpha item one`, `Beta item new`, `Gamma item three`, `Zeta item deep`, `Delta item four`, `Rho item one` and 2
+  more); text: [["Beta item ",{}],["new\n",{"bold":true}]] against [["Beta item ",{}],["new",{"bold":true}],["\n",{}]]
+  (on `Beta item new`); glyph: {"glyphFormat":"%0","glyphSymbol":"●","startNumber":1} against
+  {"glyphFormat":"%0.","glyphType":"DECIMAL","startNumber":1} (on `Kappa item one`, `Lambda item two`, `Mu item three`);
+  list: 2 against 3 (on `Nu item one`, `Xi item two`, `Omicron item three`).
+- E3 tables, quotes and a hard break, imported: the requests' gdoc has the same paragraphs, styles and lists as Google's
+  import and the same export; every field that differs, the requests' against the import's: avoidWidowAndOrphan: false
+  against none (on `Kind`, `Amount`, `delta cell`, `two`, `zeta cell`, `four`); borderBetween:
+  {"color":{},"dashStyle":"SOLID","padding":{"unit":"PT"},"width":{"unit":"PT"}} against none (on `Kind`, `Amount`,
+  `delta cell`, `two`, `zeta cell`, `four`); borderBottom:
+  {"color":{},"dashStyle":"SOLID","padding":{"unit":"PT"},"width":{"unit":"PT"}} against none (on `Kind`, `Amount`,
+  `delta cell`, `two`, `zeta cell`, `four`); borderLeft:
+  {"color":{},"dashStyle":"SOLID","padding":{"unit":"PT"},"width":{"unit":"PT"}} against none (on `Kind`, `Amount`,
+  `delta cell`, `two`, `zeta cell`, `four`); borderRight:
+  {"color":{},"dashStyle":"SOLID","padding":{"unit":"PT"},"width":{"unit":"PT"}} against none (on `Kind`, `Amount`,
+  `delta cell`, `two`, `zeta cell`, `four`); borderTop:
+  {"color":{},"dashStyle":"SOLID","padding":{"unit":"PT"},"width":{"unit":"PT"}} against none (on `Kind`, `Amount`,
+  `delta cell`, `two`, `zeta cell`, `four`); indentEnd: 0 PT against none (on `Kind`, `Amount`, `delta cell`, `two`,
+  `zeta cell`, `four`); indentFirstLine: 0 PT against none (on `Kind`, `Amount`, `delta cell`, `two`, `zeta cell`,
+  `four`); indentStart: 0 PT against none (on `Kind`, `Amount`, `delta cell`, `two`, `zeta cell`, `four`);
+  keepLinesTogether: false against none (on `Kind`, `Amount`, `delta cell`, `two`, `zeta cell`, `four`); keepWithNext:
+  false against none (on `Kind`, `Amount`, `delta cell`, `two`, `zeta cell`, `four`); lineSpacing: 100 against none (on
+  `Kind`, `Amount`, `delta cell`, `two`, `zeta cell`, `four`); pageBreakBefore: false against none (on `Kind`, `Amount`,
+  `delta cell`, `two`, `zeta cell`, `four`); shading: {"backgroundColor":{}} against none (on `Kind`, `Amount`,
+  `delta cell`, `two`, `zeta cell`, `four`); spaceAbove: 0 PT against none (on `Kind`, `Amount`, `delta cell`, `two`,
+  `zeta cell`, `four`); spaceBelow: 0 PT against none (on `Kind`, `Amount`, `delta cell`, `two`, `zeta cell`, `four`);
+  spacingMode: "COLLAPSE_LISTS" against none (on `Kind`, `Amount`, `delta cell`, `two`, `zeta cell`, `four`);
+  indentFirstLine: none against 0 PT (on ``); indentStart: none against 0 PT (on ``); spaceAbove: none against 0 PT (on
+  ``); spaceBelow: none against 0 PT (on ``).
+- E3 two lists side by side, imported: the requests' gdoc has other paragraphs, styles or lists as Google's import and
+  another export; every field that differs, the requests' against the import's: the bullet's text style:
+  {"underline":false} against {} (on `Alpha item one`, `Kappa item one`, `Nu item one`, `Xi item two`,
+  `Omicron item three`, `Pi item four` and 8 more); list: 2 against 4 (on `Lambda item two`, `Mu item three`); list: 4
+  against 5 (on `Nu item one`, `Xi item two`); list: 5 against 6 (on `Omicron item three`, `Pi item four`); glyph:
+  {"glyphFormat":"%0","glyphSymbol":"●","startNumber":1} against {"glyphFormat":"%0","glyphSymbol":"-","startNumber":1}
+  (on `Omicron item three`, `Pi item four`, `Tau item three`, `Phi item four`); list: 6 against 7 (on `Rho item one`,
+  `Sigma item two`); list: 7 against 8 (on `Tau item three`, `Phi item four`); list: 8 against 9 (on `Chi item one`,
+  `Psi item two`, `Omega item three`, `Digamma item four`); glyph:
+  {"glyphFormat":"%0.","glyphType":"DECIMAL","startNumber":1} against
+  {"glyphFormat":"%0","glyphSymbol":"●","startNumber":1} (on `Chi item one`, `Digamma item four`); glyph:
+  {"glyphFormat":"%1.","glyphType":"ALPHA","startNumber":1} against
+  {"glyphFormat":"%1.","glyphType":"DECIMAL","startNumber":1} (on `Psi item two`, `Omega item three`).
+
+**E3 lists, imported** (input from the file `E2 lists` ends at, imported; one run):
+
+- The import: the model's import gives another gdoc and the same export.
+
+  The export:
+
+  ```text
+  Para before the block.
+  
+  * Alpha item one  
+    * Beta item **new**  
+      * Gamma item three  
+      * Zeta item deep  
+  * Delta item four
+  
+  Para two here.
+  
+  1. Kappa item one  
+  2. Lambda item two  
+  3. Mu item three
+  
+  Para three here.
+  
+  * Nu item one  
+  * Xi item two  
+  * Omicron item three
+  
+  Para four here.
+  
+  * Rho item one  
+      
+  * Sigma item new  
+      
+  * Tau item three
+  
+  Para after the block.
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  "Para before the block.\n"
+  "\n"
+  bullet(●) "Alpha item one\n"
+  bullet(○) "Beta item "{bold}"new""\n"
+  bullet(■) "Gamma item three\n"
+  bullet(■) "Zeta item deep\n"
+  bullet(●) "Delta item four\n"
+  "\n"
+  "Para two here.\n"
+  "\n"
+  bullet(DECIMAL) "Kappa item one\n"
+  bullet(DECIMAL) "Lambda item two\n"
+  bullet(DECIMAL) "Mu item three\n"
+  "\n"
+  "Para three here.\n"
+  "\n"
+  bullet(●) "Nu item one\n"
+  bullet(●) "Xi item two\n"
+  bullet(●) "Omicron item three\n"
+  "\n"
+  "Para four here.\n"
+  "\n"
+  bullet(●) "Rho item one\n"
+  "\n"
+  bullet(●) "Sigma item new\n"
+  "\n"
+  bullet(●) "Tau item three\n"
+  "\n"
+  "Para after the block.\n"
+  ```
+
+
+**E3 tables, quotes and a hard break, imported** (input from the file `E2 tables, quotes and a hard break` ends at,
+imported; one run):
+
+- The import: the model's import gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  Para before the block.
+  
+  | Kind | Amount |
+  | :---- | :---- |
+  | delta cell | two |
+  | zeta cell | four |
+  
+  Para two  
+  here.
+  
+  Para three here.
+  
+  > Alpha quote changed.
+  
+  Para four here.
+  
+  > Delta quote new.
+  
+  Para after the block.
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  "Para before the block.\n"
+  "\n"
+  cell 0,0: {bold}"Kind\n"
+  cell 0,1: {bold}"Amount\n"
+  cell 1,0: "delta cell\n"
+  cell 1,1: "two\n"
+  cell 2,0: "zeta cell\n"
+  cell 2,1: "four\n"
+  "\n"
+  "Para two\u000bhere.\n"
+  "\n"
+  "Para three here.\n"
+  "\n"
+  "Alpha quote changed.\n"
+  "\n"
+  "Para four here.\n"
+  "\n"
+  "Delta quote new.\n"
+  "\n"
+  "Para after the block.\n"
+  ```
+
+
+**E3 two lists side by side, imported** (input from the file `E2 two lists side by side` ends at, imported; one run):
+
+- The import: the model's import gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  Para before the block.
+  
+  1. Alpha item one  
+  - Beta item two  
+  - Gamma item three
+  
+  Para two here.
+  
+  * Kappa item one  
+  - Lambda item two  
+  - Mu item three
+  
+  Para three here.
+  
+  * Nu item one  
+  * Xi item two  
+  - Omicron item three  
+  - Pi item four
+  
+  Para four here.
+  
+  * Rho item one  
+  * Sigma item two  
+  - Tau item three  
+  - Phi item four
+  
+  Para five here.
+  
+  * Chi item one  
+    1. Psi item two  
+    2. Omega item three  
+  * Digamma item four
+  
+  Para after the block.
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  "Para before the block.\n"
+  "\n"
+  bullet(DECIMAL) "Alpha item one\n"
+  bullet(-) "Beta item two\n"
+  bullet(-) "Gamma item three\n"
+  "\n"
+  "Para two here.\n"
+  "\n"
+  bullet(●) "Kappa item one\n"
+  bullet(-) "Lambda item two\n"
+  bullet(-) "Mu item three\n"
+  "\n"
+  "Para three here.\n"
+  "\n"
+  bullet(●) "Nu item one\n"
+  bullet(●) "Xi item two\n"
+  bullet(-) "Omicron item three\n"
+  bullet(-) "Pi item four\n"
+  "\n"
+  "Para four here.\n"
+  "\n"
+  bullet(●) "Rho item one\n"
+  bullet(●) "Sigma item two\n"
+  bullet(-) "Tau item three\n"
+  bullet(-) "Phi item four\n"
+  "\n"
+  "Para five here.\n"
+  "\n"
+  bullet(●) "Chi item one\n"
+  bullet(DECIMAL) "Psi item two\n"
+  bullet(DECIMAL) "Omega item three\n"
+  bullet(●) "Digamma item four\n"
+  "\n"
+  "Para after the block.\n"
+  ```
+
+
+## E4: the literal form: beside it, in it, other marks, before the footer
+
+Asked: By requests (hole W6): a word changed in a literal's line and in the paragraph before it, a unit put in or
+deleted beside it; a person's edits inside it, imitated by requests; the marks, rules, two-line quote and fence word not
+measured so far; a literal between a paragraph and the footer.
+
+Measured: 3 measurements, each on two gdocs; the two runs agree in all 3. The file is [item-E4.json](item-E4.json).
+
+Gathered from the file:
+
+- E4 beside a literal, run A: `literal`: the model gives the same gdoc and the same export; the step left what its file
+  asks for: yes. `word in its line`: the model gives the same gdoc and the same export; the step left what its file asks
+  for: yes. `word in its paragraph`: the model gives the same gdoc and the same export; the step left what its file asks
+  for: yes. `units beside it`: the model gives the same gdoc and the same export; the step left what its file asks for:
+  yes. `units beside it deleted`: the model gives the same gdoc and the same export; the step left what its file asks
+  for: yes. `line added, fence word changed`: the model gives the same gdoc and the same export; the step left what its
+  file asks for: yes. `blank line, closing fence deleted`: the model gives the same gdoc and the same export; the step
+  left what its file asks for: no, wrong at `Para two there. ```js qq = 2`, `rr = 3`, `Para after the block.`.
+- E4 other marks, rules and a quote of two lines, run A: `literals`: the model gives the same gdoc and the same export;
+  the step left what its file asks for: no, wrong at
+  `Para one here. ```js f(a, b); x: y! z? ~`, `Para two here. ***`, `Para three here. ___`, `Para four here.` and 5 
+  more. `words`: the model gives the same gdoc and the same export; the step left what its file asks for: no, wrong at 
+  `Para one here. ```js f(a, b); x: y! w? ~`,
+  `Para two here.`, `Para three there. ___`, `Para four here.` and 3 more (1 units wrong before it).
+- E4 a literal before the footer, run A: `literal`: the model gives the same gdoc and the same export; md2gdoc's closing
+  check passed; the step left what its file asks for: yes. `word in its line`: the model gives the same gdoc and the
+  same export; the step left what its file asks for: yes.
+
+**E4 beside a literal** (input from live.py: three paragraphs; the two runs agree byte for byte):
+
+- **literal**: `insertText` of `\n```python\nqq = 1\n```` at the end of `Para two here.`, as md2gdoc's writer puts a new
+  code block in. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - Para two here.
+  + Para two here.  
+  + \`\`\`python  
+  + qq \= 1  
+  + \`\`\`
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  + "```python\n"
+  + "qq = 1\n"
+  + "```\n"
+  ```
+
+- **word in its line**: `1` made `2` in the literal's line, `deleteContentRange` and `insertText`. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - qq \= 1  
+  + qq \= 2  
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "qq = 1\n"
+  + "qq = 2\n"
+  ```
+
+- **word in its paragraph**: `here.` made `there.` in the paragraph the literal is joined to, the same two. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - Para two here.  
+  + Para two there.  
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "Para two here.\n"
+  + "Para two there.\n"
+  ```
+
+- **units beside it**: one batch: a paragraph and an empty one put in at the start of the paragraph after the literal,
+  and at the start of the paragraph it is joined to. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  + 
+  + Delta new words.
+  + Zeta new words.
+  + 
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  + "\n"
+  + "Delta new words.\n"
+  + "Zeta new words.\n"
+  + "\n"
+  ```
+
+- **units beside it deleted**: one batch: both deleted again, each with its break and the empty paragraph after it.
+  Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - 
+  - Delta new words.
+  - Zeta new words.
+  - 
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "\n"
+  - "Delta new words.\n"
+  - "Zeta new words.\n"
+  - "\n"
+  ```
+
+- **line added, fence word changed**: standing for a person's edit, by a gdocs API request: one batch: `insertText` of
+  `\nrr = 3` at the end of the literal's line, and `python` made `js` on the opening fence, `deleteContentRange` and
+  `insertText`. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - \`\`\`python  
+  + \`\`\`js  
+  + rr \= 3  
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "```python\n"
+  + "```js\n"
+  + "rr = 3\n"
+  ```
+
+- **blank line, closing fence deleted**: standing for a person's edit, by a gdocs API request: one batch: the closing
+  fence's paragraph deleted with the newline before it, and `insertText` of a newline at the end of the first code line.
+  Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - qq \= 2  
+  - rr \= 3  
+  - \`\`\`
+  + qq \= 2
+  + 
+  + rr \= 3
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  + "\n"
+  - "```\n"
+  ```
+
+
+**E4 other marks, rules and a quote of two lines** (input from live.py: five paragraphs; the two runs agree byte for
+byte):
+
+- **literals**: one batch, the last first: at the ends of the first four paragraphs, after one newline, a code block
+  with the fence word `js` and the marks `( ) , : ; ! ? ~ / " '` in its line, `***`, `___`, and a quote of two lines.
+  Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - Para one here.
+  + Para one here.  
+  + \`\`\`js  
+  + f(a, b); x: y\! z? \~ / "q" 'r'  
+  + \`\`\`
+  - Para two here.
+  + Para two here.  
+  + \*\*\*
+  - Para three here.
+  + Para three here.  
+  + \_\_\_
+  - Para four here.
+  + Para four here.  
+  + \> Delta quote one  
+  + \> epsilon quote two
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  + "```js\n"
+  + "f(a, b); x: y! z? ~ / \"q\" 'r'\n"
+  + "```\n"
+  + "***\n"
+  + "___\n"
+  + "> Delta quote one\n"
+  + "> epsilon quote two\n"
+  ```
+
+- **words**: one batch, `deleteContentRange` and `insertText` each: a word of the code line, of the paragraph before the
+  second rule, and of each line of the quote; the first rule's line deleted with the newline that joins it to its
+  paragraph. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - f(a, b); x: y\! z? \~ / "q" 'r'  
+  + f(a, b); x: y\! w? \~ / "q" 'r'  
+  - Para two here.  
+  - \*\*\*
+  + Para two here.
+  - Para three here.  
+  + Para three there.  
+  - \> Delta quote one  
+  - \> epsilon quote two
+  + \> Delta quote uno  
+  + \> epsilon quote due
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "f(a, b); x: y! z? ~ / \"q\" 'r'\n"
+  + "f(a, b); x: y! w? ~ / \"q\" 'r'\n"
+  - "***\n"
+  - "Para three here.\n"
+  + "Para three there.\n"
+  - "> Delta quote one\n"
+  - "> epsilon quote two\n"
+  + "> Delta quote uno\n"
+  + "> epsilon quote due\n"
+  ```
+
+
+**E4 a literal before the footer** (input from live.py: two paragraphs and the footer as md2gdoc's `with_footer` writes
+it, its link FT-562's; the two runs agree byte for byte):
+
+- **literal**: a code block added at the end of the file's text: the batch md2gdoc's plan_b plans for it. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - Para two here.
+  + Para two here.  
+  + \`\`\`python  
+  + qq \= 1  
+  + \`\`\`
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  + "```python\n"
+  + "qq = 1\n"
+  + "```\n"
+  ```
+
+- **word in its line**: `1` made `2` in the literal's line, `deleteContentRange` and `insertText`. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - qq \= 1  
+  + qq \= 2  
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "qq = 1\n"
+  + "qq = 2\n"
+  ```
+
+
 ## Stage 4: the request shapes it sent
 
 Each request shape a batch of stage 4 held that md2gdoc's `SHAPES` did not hold when it was sent, counted by
@@ -11601,3 +13487,490 @@ paras, between edge and edge, over plain`:
 - `updateTextStyle weightedFontFamily on on a code paragraph, text, between edge and edge, over plain`: sent in 1
   measurement, matched in 0; not matched in: B1 CB-028 F03, a line added inside an indented code block (broken); not in
   `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+
+## Stage 5: the request shapes it sent
+
+Each request shape a batch of stage 5 held that md2gdoc did not hold proven when it was sent, counted as stage 4's are,
+by the model of a gdoc as it was when the run was made: nothing was fitted to these answers. None is admitted yet: stage
+5's files are held out of the proof `SHAPES` is derived from ([tests/test_docmodel.py](../../test_docmodel.py)
+`HELD_STAGES`).
+
+**Matched in every measurement that sent it**: 138 shapes.
+
+- `updateParagraphStyle normal on a para paragraph, text, between edge and empty`: sent in 4 measurements, matched in 4;
+  not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `deleteContentRange on a para paragraph, text, between edge and edge, over styled`: sent in 2 measurements, matched in
+  2; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `insertText w line break on a para paragraph, start, between edge and edge`: sent in 2 measurements, matched in 2; not
+  in `SHAPES`.
+- `insertText w symbol on a code paragraph, start, between edge and edge`: sent in 2 measurements, matched in 2; not in
+  `SHAPES`.
+- `updateParagraphStyle normal on a empty paragraph, text, between para and para`: sent in 2 measurements, matched in 2;
+  not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateParagraphStyle normal on a heading paragraph, text, between heading and heading`: sent in 2 measurements,
+  matched in 2; not in `SHAPES`.
+- `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a heading 
+paragraph, text, between edge and edge, over plain`:
+  sent in 2 measurements, matched in 2; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle italic off on a heading paragraph, text, between edge and edge, over plain`: sent in 2 measurements,
+  matched in 2; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle link off on a heading paragraph, text, between edge and edge, over plain`: sent in 2 measurements,
+  matched in 2; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle strikethrough off on a heading paragraph, text, between edge and edge, over plain`: sent in 2
+  measurements, matched in 2; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle weightedFontFamily off on a heading paragraph, text, between edge and edge, over plain`: sent in 2
+  measurements, matched in 2; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `createParagraphBullets BULLET_ARROW_DIAMOND_DISC on a para paragraph, text, between code and empty`: sent in 1
+  measurement, matched in 1; not in `SHAPES`.
+- `createParagraphBullets BULLET_ARROW_DIAMOND_DISC on a para paragraph, text, between empty and empty`: sent in 1
+  measurement, matched in 1; not in `SHAPES`.
+- `createParagraphBullets BULLET_CHECKBOX on a para paragraph, paras, between empty and empty`: sent in 1 measurement,
+  matched in 1; not in `SHAPES`.
+- `createParagraphBullets BULLET_CHECKBOX on a para paragraph, text, between box and box`: sent in 1 measurement,
+  matched in 1; not in `SHAPES`.
+- `createParagraphBullets BULLET_DISC_CIRCLE_SQUARE on a ordered paragraph, paras, between empty and empty`: sent in 1
+  measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 lists; not
+  in `SHAPES`.
+- `createParagraphBullets BULLET_DISC_CIRCLE_SQUARE on a para paragraph, paras, between empty and bullet`: sent in 1
+  measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 two lists
+  side by side; not in `SHAPES`.
+- `createParagraphBullets BULLET_DISC_CIRCLE_SQUARE on a para paragraph, paras, between empty and para`: sent in 1
+  measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 two lists
+  side by side; not in `SHAPES`.
+- `createParagraphBullets BULLET_DISC_CIRCLE_SQUARE on a para paragraph, paras, between para and empty`: sent in 1
+  measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 two lists
+  side by side; not in `SHAPES`.
+- `createParagraphBullets BULLET_DISC_CIRCLE_SQUARE on a para paragraph, text, between empty and bullet`: sent in 1
+  measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 two lists
+  side by side; not in `SHAPES`.
+- `createParagraphBullets NUMBERED_DECIMAL_ALPHA_ROMAN on a bullet paragraph, paras, between empty and empty`: sent in 1
+  measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 lists; not
+  in `SHAPES`.
+- `createParagraphBullets NUMBERED_DECIMAL_ALPHA_ROMAN on a para paragraph, paras, between empty and empty`: sent in 1
+  measurement, matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `createParagraphBullets NUMBERED_DECIMAL_ALPHA_ROMAN on a para paragraph, text, between empty and bullet`: sent in 1
+  measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 two lists
+  side by side; not in `SHAPES`.
+- `deleteContentRange on a outside paragraph, , between and `: sent in 1 measurement, matched in 1; sent only in batches
+  md2gdoc does not plan for the edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+- `deleteContentRange on a para paragraph, paras, between edge and styled, over plain`: sent in 1 measurement, matched
+  in 1; not in `SHAPES`.
+- `deleteParagraphBullets on a box paragraph, paras, between empty and empty`: sent in 1 measurement, matched in 1; not
+  in `SHAPES`.
+- `deleteParagraphBullets on a box paragraph, text, between box and box`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`.
+- `deleteParagraphBullets on a bullet paragraph, text, between code and empty`: sent in 1 measurement, matched in 1; not
+  in `SHAPES`.
+- `deleteParagraphBullets on a bullet paragraph, text, between empty and bullet`: sent in 1 measurement, matched in 1;
+  sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 two lists side by side; not in
+  `SHAPES`.
+- `deleteParagraphBullets on a code paragraph, text, between code and edge`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`.
+- `deleteParagraphBullets on a empty paragraph, text, between edge and cell`: sent in 1 measurement, matched in 1; not
+  in `SHAPES`.
+- `deleteParagraphBullets on a empty paragraph, text, between edge and code`: sent in 1 measurement, matched in 1; not
+  in `SHAPES`.
+- `deleteParagraphBullets on a empty paragraph, text, between edge and edge`: sent in 1 measurement, matched in 1; not
+  in `SHAPES`.
+- `deleteParagraphBullets on a empty paragraph, text, between para and code`: sent in 1 measurement, matched in 1; not
+  in `SHAPES`.
+- `deleteParagraphBullets on a empty paragraph, text, between para and edge`: sent in 1 measurement, matched in 1; not
+  in `SHAPES`.
+- `deleteParagraphBullets on a heading paragraph, paras, between para and para`: sent in 1 measurement, matched in 1;
+  not in `SHAPES`.
+- `deleteParagraphBullets on a heading paragraph, text, between heading and heading`: sent in 1 measurement, matched in
+  1; not in `SHAPES`.
+- `deleteParagraphBullets on a heading paragraph, text, between heading and para`: sent in 1 measurement, matched in 1;
+  not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `deleteParagraphBullets on a heading paragraph, text, between para and para`: sent in 1 measurement, matched in 1; not
+  in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `deleteParagraphBullets on a ordered paragraph, paras, between empty and empty`: sent in 1 measurement, matched in 1;
+  not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `deleteParagraphBullets on a para paragraph, paras, between edge and empty`: sent in 1 measurement, matched in 1; not
+  in `SHAPES`.
+- `deleteParagraphBullets on a para paragraph, paras, between edge and para`: sent in 1 measurement, matched in 1; not
+  in `SHAPES`.
+- `deleteParagraphBullets on a para paragraph, paras, between heading and ordered`: sent in 1 measurement, matched in 1;
+  not in `SHAPES`.
+- `deleteParagraphBullets on a para paragraph, paras, between heading and para`: sent in 1 measurement, matched in 1;
+  not in `SHAPES`.
+- `deleteParagraphBullets on a para paragraph, text, between code and edge`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`.
+- `deleteParagraphBullets on a para paragraph, text, between heading and edge`: sent in 1 measurement, matched in 1; not
+  in `SHAPES`.
+- `insertTable on a empty paragraph, text, between para and para`: sent in 1 measurement, matched in 1; sent only in
+  batches md2gdoc does not plan for the edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+- `insertText \n on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`.
+- `insertText \nw\n on a heading paragraph, end, between plain and edge`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`.
+- `insertText \nw spaces on a code paragraph, end, between styled and edge`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`.
+- `insertText w on a empty paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; sent only in
+  batches md2gdoc does not plan for the edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+- `insertText w\n on a para paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`.
+- `insertText w\n\nw on a para paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`.
+- `insertText w\n spaces on a para paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`.
+- `insertText w\nw on a box paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`.
+- `insertText w\nw on a bullet paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`.
+- `insertText w\nw on a ordered paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `insertText w\nw\n on a heading paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`.
+- `insertText w format on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`.
+- `insertText w letter on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`.
+- `insertText w nbsp on a code paragraph, end, between styled and edge`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`.
+- `insertText w nbsp on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`.
+- `insertText w punctuation on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not
+  in `SHAPES`.
+- `insertText w punctuation on a para paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not
+  in `SHAPES`.
+- `insertText w punctuation,symbol on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in
+  1; not in `SHAPES`.
+- `insertText w punctuation,symbol on a para paragraph, start, between edge and edge`: sent in 1 measurement, matched in
+  1; not in `SHAPES`.
+- `insertText w space on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`.
+- `insertText w spaces on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`.
+- `insertText w spaces on a code paragraph, start, between mark and edge`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`.
+- `insertText w symbol on a code paragraph, inside, between styled and styled`: sent in 1 measurement, matched in 1; not
+  in `SHAPES`.
+- `insertText w tab on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`.
+- `insertText w tab on a code paragraph, start, between mark and edge`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a code 
+paragraph, text, between code and edge`:
+  sent in 1 measurement, matched in 1; not in `SHAPES`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a empty 
+paragraph, text, between edge and cell`:
+  sent in 1 measurement, matched in 1; not in `SHAPES`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a empty 
+paragraph, text, between edge and code`:
+  sent in 1 measurement, matched in 1; not in `SHAPES`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a empty 
+paragraph, text, between edge and edge`:
+  sent in 1 measurement, matched in 1; not in `SHAPES`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a empty 
+paragraph, text, between para and code`:
+  sent in 1 measurement, matched in 1; not in `SHAPES`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a empty 
+paragraph, text, between para and edge`:
+  sent in 1 measurement, matched in 1; not in `SHAPES`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a heading 
+paragraph, paras, between para and para`:
+  sent in 1 measurement, matched in 1; not in `SHAPES`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a heading 
+paragraph, text, between heading and heading`:
+  sent in 1 measurement, matched in 1; not in `SHAPES`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a heading 
+paragraph, text, between heading and para`:
+  sent in 1 measurement, matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a heading 
+paragraph, text, between para and para`:
+  sent in 1 measurement, matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
+paragraph, paras, between edge and empty`:
+  sent in 1 measurement, matched in 1; not in `SHAPES`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
+paragraph, paras, between edge and para`:
+  sent in 1 measurement, matched in 1; not in `SHAPES`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
+paragraph, paras, between heading and ordered`:
+  sent in 1 measurement, matched in 1; not in `SHAPES`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
+paragraph, paras, between heading and para`:
+  sent in 1 measurement, matched in 1; not in `SHAPES`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
+paragraph, text, between code and edge`:
+  sent in 1 measurement, matched in 1; not in `SHAPES`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
+paragraph, text, between code and empty`:
+  sent in 1 measurement, matched in 1; not in `SHAPES`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
+paragraph, text, between empty and bullet`:
+  sent in 1 measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2
+  two lists side by side; not in `SHAPES`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
+paragraph, text, between heading and edge`:
+  sent in 1 measurement, matched in 1; not in `SHAPES`.
+- `updateParagraphStyle heading on a heading paragraph, text, between heading and heading`: sent in 1 measurement,
+  matched in 1; not in `SHAPES`.
+- `updateParagraphStyle heading on a heading paragraph, text, between heading and para`: sent in 1 measurement, matched
+  in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateParagraphStyle heading on a heading paragraph, text, between para and heading`: sent in 1 measurement, matched
+  in 1; not in `SHAPES`.
+- `updateParagraphStyle heading on a heading paragraph, text, between para and para`: sent in 1 measurement, matched in
+  1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateParagraphStyle normal on a box paragraph, text, between empty and box`: sent in 1 measurement, matched in 1;
+  not in `SHAPES`.
+- `updateParagraphStyle normal on a bullet paragraph, text, between code and empty`: sent in 1 measurement, matched in
+  1; not in `SHAPES`.
+- `updateParagraphStyle normal on a code paragraph, text, between code and edge`: sent in 1 measurement, matched in 1;
+  not in `SHAPES`.
+- `updateParagraphStyle normal on a empty paragraph, text, between edge and cell`: sent in 1 measurement, matched in 1;
+  not in `SHAPES`.
+- `updateParagraphStyle normal on a empty paragraph, text, between edge and code`: sent in 1 measurement, matched in 1;
+  not in `SHAPES`.
+- `updateParagraphStyle normal on a empty paragraph, text, between edge and edge`: sent in 1 measurement, matched in 1;
+  not in `SHAPES`.
+- `updateParagraphStyle normal on a empty paragraph, text, between para and code`: sent in 1 measurement, matched in 1;
+  not in `SHAPES`.
+- `updateParagraphStyle normal on a empty paragraph, text, between para and edge`: sent in 1 measurement, matched in 1;
+  not in `SHAPES`.
+- `updateParagraphStyle normal on a heading paragraph, text, between heading and edge`: sent in 1 measurement, matched
+  in 1; not in `SHAPES`.
+- `updateParagraphStyle normal on a heading paragraph, text, between para and ordered`: sent in 1 measurement, matched
+  in 1; not in `SHAPES`.
+- `updateParagraphStyle normal on a ordered paragraph, text, between empty and ordered`: sent in 1 measurement, matched
+  in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateParagraphStyle normal on a ordered paragraph, text, between ordered and empty`: sent in 1 measurement, matched
+  in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateParagraphStyle normal on a para paragraph, text, between code and edge`: sent in 1 measurement, matched in 1;
+  not in `SHAPES`.
+- `updateParagraphStyle normal on a para paragraph, text, between heading and empty`: sent in 1 measurement, matched in
+  1; not in `SHAPES`.
+- `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a box paragraph, 
+paras, between edge and edge, over plain`:
+  sent in 1 measurement, matched in 1; not in `SHAPES`.
+- `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a code paragraph, 
+text, between edge and edge, over plain`:
+  sent in 1 measurement, matched in 1; not in `SHAPES`.
+- `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a heading 
+paragraph, paras, between edge and edge, over plain`:
+  sent in 1 measurement, matched in 1; not in `SHAPES`.
+- `updateTextStyle bold off on a box paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; not in `SHAPES`.
+- `updateTextStyle bold off on a bullet paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle bold off on a code paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; not in `SHAPES`.
+- `updateTextStyle bold off on a para paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle italic off on a box paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; not in `SHAPES`.
+- `updateTextStyle italic off on a bullet paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle italic off on a code paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; not in `SHAPES`.
+- `updateTextStyle italic off on a heading paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; not in `SHAPES`.
+- `updateTextStyle italic off on a para paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle link off on a box paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; not in `SHAPES`.
+- `updateTextStyle link off on a bullet paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle link off on a code paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; not in `SHAPES`.
+- `updateTextStyle link off on a heading paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; not in `SHAPES`.
+- `updateTextStyle link off on a para paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle strikethrough off on a box paragraph, paras, between edge and edge, over plain`: sent in 1
+  measurement, matched in 1; not in `SHAPES`.
+- `updateTextStyle strikethrough off on a bullet paragraph, text, between edge and edge, over plain`: sent in 1
+  measurement, matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle strikethrough off on a code paragraph, text, between edge and edge, over plain`: sent in 1
+  measurement, matched in 1; not in `SHAPES`.
+- `updateTextStyle strikethrough off on a heading paragraph, paras, between edge and edge, over plain`: sent in 1
+  measurement, matched in 1; not in `SHAPES`.
+- `updateTextStyle strikethrough off on a para paragraph, paras, between edge and edge, over plain`: sent in 1
+  measurement, matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle strikethrough on on a para paragraph, part, between plain and edge, over plain`: sent in 1
+  measurement, matched in 1; not in `SHAPES`.
+- `updateTextStyle strikethrough on on a para paragraph, part, between plain and plain, over styled`: sent in 1
+  measurement, matched in 1; not in `SHAPES`.
+- `updateTextStyle strikethrough on on a para paragraph, part, between styled and styled, over styled`: sent in 1
+  measurement, matched in 1; not in `SHAPES`.
+- `updateTextStyle weightedFontFamily off on a box paragraph, paras, between edge and edge, over plain`: sent in 1
+  measurement, matched in 1; not in `SHAPES`.
+- `updateTextStyle weightedFontFamily off on a bullet paragraph, text, between edge and edge, over plain`: sent in 1
+  measurement, matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle weightedFontFamily off on a code paragraph, text, between edge and edge, over plain`: sent in 1
+  measurement, matched in 1; not in `SHAPES`.
+- `updateTextStyle weightedFontFamily off on a heading paragraph, paras, between edge and edge, over plain`: sent in 1
+  measurement, matched in 1; not in `SHAPES`.
+- `updateTextStyle weightedFontFamily off on a para paragraph, paras, between edge and edge, over plain`: sent in 1
+  measurement, matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+
+**Matched in some measurements, not in others**: 13 shapes.
+
+- `updateTextStyle bold off on a para paragraph, text, between edge and edge, over plain`: sent in 9 measurements,
+  matched in 8; not matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012, HD-001, HD-002 (broken); not
+  in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle italic off on a para paragraph, text, between edge and edge, over plain`: sent in 8 measurements,
+  matched in 7; not matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012, HD-001, HD-002 (broken); not
+  in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle link off on a para paragraph, text, between edge and edge, over plain`: sent in 8 measurements,
+  matched in 7; not matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012, HD-001, HD-002 (broken); not
+  in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle strikethrough off on a para paragraph, text, between edge and edge, over plain`: sent in 8
+  measurements, matched in 7; not matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012, HD-001, HD-002
+  (broken); not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle weightedFontFamily off on a para paragraph, text, between edge and edge, over plain`: sent in 8
+  measurements, matched in 7; not matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012, HD-001, HD-002
+  (broken); not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
+paragraph, paras, between empty and empty`:
+  sent in 4 measurements, matched in 2; not matched in: E2 lists; E2 two lists side by side; not in `SHAPES`, one of
+  `STAGE_4_UNSETTLED`.
+- `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a bullet 
+paragraph, paras, between edge and edge, over plain`:
+  sent in 4 measurements, matched in 3; not matched in: E2 lists; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a para paragraph, 
+paras, between edge and edge, over plain`:
+  sent in 4 measurements, matched in 3; not matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012,
+  HD-001, HD-002 (broken); not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle bold off on a bullet paragraph, paras, between edge and edge, over plain`: sent in 4 measurements,
+  matched in 3; not matched in: E2 lists; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle italic off on a bullet paragraph, paras, between edge and edge, over plain`: sent in 4 measurements,
+  matched in 3; not matched in: E2 lists; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle link off on a bullet paragraph, paras, between edge and edge, over plain`: sent in 4 measurements,
+  matched in 3; not matched in: E2 lists; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle strikethrough off on a bullet paragraph, paras, between edge and edge, over plain`: sent in 4
+  measurements, matched in 3; not matched in: E2 lists; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+- `updateTextStyle weightedFontFamily off on a bullet paragraph, paras, between edge and edge, over plain`: sent in 4
+  measurements, matched in 3; not matched in: E2 lists; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+
+**Matched in none**: 34 shapes.
+
+- `createParagraphBullets BULLET_DISC_CIRCLE_SQUARE on a para paragraph, paras, between empty and empty`: sent in 2
+  measurements, matched in 0; not matched in: E2 lists; E2 two lists side by side; sent only in batches md2gdoc does not
+  plan for the edit (by hand or forced): E2 lists; E2 two lists side by side; not in `SHAPES`.
+- `insertText w\nw+ tab on a bullet paragraph, start, between edge and edge`: sent in 2 measurements, matched in 0; not
+  matched in: E2 lists; E2 two lists side by side; sent only in batches md2gdoc does not plan for the edit (by hand or
+  forced): E2 lists; E2 two lists side by side; not in `SHAPES`.
+- `updateParagraphStyle normal on a bullet paragraph, paras, between empty and empty`: sent in 2 measurements, matched
+  in 0; not matched in: E2 lists; E2 two lists side by side; sent only in batches md2gdoc does not plan for the edit (by
+  hand or forced): E2 lists; E2 two lists side by side; not in `SHAPES`.
+- `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a bullet 
+paragraph, paras, between edge and plain, over plain`:
+  sent in 2 measurements, matched in 0; not matched in: E2 lists; E2 two lists side by side; sent only in batches
+  md2gdoc does not plan for the edit (by hand or forced): E2 lists; E2 two lists side by side; not in `SHAPES`.
+- `updateTextStyle bold off on a bullet paragraph, paras, between edge and plain, over plain`: sent in 2 measurements,
+  matched in 0; not matched in: E2 lists; E2 two lists side by side; sent only in batches md2gdoc does not plan for the
+  edit (by hand or forced): E2 lists; E2 two lists side by side; not in `SHAPES`.
+- `updateTextStyle italic off on a bullet paragraph, paras, between edge and plain, over plain`: sent in 2 measurements,
+  matched in 0; not matched in: E2 lists; E2 two lists side by side; sent only in batches md2gdoc does not plan for the
+  edit (by hand or forced): E2 lists; E2 two lists side by side; not in `SHAPES`.
+- `updateTextStyle link off on a bullet paragraph, paras, between edge and plain, over plain`: sent in 2 measurements,
+  matched in 0; not matched in: E2 lists; E2 two lists side by side; sent only in batches md2gdoc does not plan for the
+  edit (by hand or forced): E2 lists; E2 two lists side by side; not in `SHAPES`.
+- `updateTextStyle strikethrough off on a bullet paragraph, paras, between edge and plain, over plain`: sent in 2
+  measurements, matched in 0; not matched in: E2 lists; E2 two lists side by side; sent only in batches md2gdoc does not
+  plan for the edit (by hand or forced): E2 lists; E2 two lists side by side; not in `SHAPES`.
+- `updateTextStyle weightedFontFamily off on a bullet paragraph, paras, between edge and plain, over plain`: sent in 2
+  measurements, matched in 0; not matched in: E2 lists; E2 two lists side by side; sent only in batches md2gdoc does not
+  plan for the edit (by hand or forced): E2 lists; E2 two lists side by side; not in `SHAPES`.
+- `createParagraphBullets NUMBERED_DECIMAL_ALPHA_ROMAN on a bullet paragraph, paras, between bullet and bullet`: sent in
+  1 measurement, matched in 0; not matched in: E2 two lists side by side; sent only in batches md2gdoc does not plan for
+  the edit (by hand or forced): E2 two lists side by side; not in `SHAPES`.
+- `deleteContentRange on a para paragraph, paras, between edge and mark, over plain`: sent in 1 measurement, matched in
+  0; not matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012, HD-001, HD-002 (broken); not in
+  `SHAPES`.
+- `deleteContentRange on a quote paragraph, text, between edge and edge, over plain`: sent in 1 measurement, matched in
+  0; not matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc does not plan for the edit (by
+  hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+- `deleteParagraphBullets on a para paragraph, paras, between para and para`: sent in 1 measurement, matched in 0; not
+  matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012, HD-001, HD-002 (broken); not in `SHAPES`.
+- `deleteParagraphBullets on a quote paragraph, text, between empty and empty`: sent in 1 measurement, matched in 0; not
+  matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc does not plan for the edit (by hand or
+  forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+- `insertText \nw\n on a heading paragraph, start, between edge and edge`: sent in 1 measurement, matched in 0; not
+  matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012, HD-001, HD-002 (broken); not in `SHAPES`.
+- `insertText w on a quote paragraph, start, between edge and edge`: sent in 1 measurement, matched in 0; not matched
+  in: E2 tables, quotes and a hard break; sent only in batches md2gdoc does not plan for the edit (by hand or forced):
+  E2 tables, quotes and a hard break; not in `SHAPES`.
+- `insertText w\n\nw+ on a bullet paragraph, start, between edge and edge`: sent in 1 measurement, matched in 0; not
+  matched in: E2 lists; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 lists; not in
+  `SHAPES`.
+- `pinTableHeaderRows on a outside paragraph, , between and `: sent in 1 measurement, matched in 0; not matched in: E2
+  tables, quotes and a hard break; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2
+  tables, quotes and a hard break; not in `SHAPES`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
+paragraph, paras, between para and para`:
+  sent in 1 measurement, matched in 0; not matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012,
+  HD-001, HD-002 (broken); not in `SHAPES`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a quote 
+paragraph, text, between empty and empty`:
+  sent in 1 measurement, matched in 0; not matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc
+  does not plan for the edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+- `updateParagraphStyle fields indentEnd,indentFirstLine,indentStart on a para paragraph, text, between empty and 
+empty`:
+  sent in 1 measurement, matched in 0; not matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc
+  does not plan for the edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+- `updateParagraphStyle fields indentEnd,indentFirstLine,indentStart on a quote paragraph, text, between empty and 
+empty`:
+  sent in 1 measurement, matched in 0; not matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc
+  does not plan for the edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+- `updateParagraphStyle fields indentFirstLine,indentStart,spaceAbove,spaceBelow on a para paragraph, text, between 
+bullet and bullet`:
+  sent in 1 measurement, matched in 0; not matched in: E2 lists; sent only in batches md2gdoc does not plan for the edit
+  (by hand or forced): E2 lists; not in `SHAPES`.
+- `updateParagraphStyle fields spacingMode on a bullet paragraph, text, between empty and para`: sent in 1 measurement,
+  matched in 0; not matched in: E2 lists; sent only in batches md2gdoc does not plan for the edit (by hand or forced):
+  E2 lists; not in `SHAPES`.
+- `updateParagraphStyle fields spacingMode on a bullet paragraph, text, between para and empty`: sent in 1 measurement,
+  matched in 0; not matched in: E2 lists; sent only in batches md2gdoc does not plan for the edit (by hand or forced):
+  E2 lists; not in `SHAPES`.
+- `updateParagraphStyle fields spacingMode on a bullet paragraph, text, between para and para`: sent in 1 measurement,
+  matched in 0; not matched in: E2 lists; sent only in batches md2gdoc does not plan for the edit (by hand or forced):
+  E2 lists; not in `SHAPES`.
+- `updateParagraphStyle normal on a heading paragraph, text, between para and heading`: sent in 1 measurement, matched
+  in 0; not matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012, HD-001, HD-002 (broken); not in
+  `SHAPES`.
+- `updateParagraphStyle normal on a quote paragraph, text, between empty and empty`: sent in 1 measurement, matched in
+  0; not matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc does not plan for the edit (by
+  hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+- `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a quote paragraph,
+ text, between edge and edge, over plain`:
+  sent in 1 measurement, matched in 0; not matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc
+  does not plan for the edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+- `updateTextStyle bold off on a quote paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 0; not matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc does not plan for the
+  edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+- `updateTextStyle italic off on a quote paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 0; not matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc does not plan for the
+  edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+- `updateTextStyle link off on a quote paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 0; not matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc does not plan for the
+  edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+- `updateTextStyle strikethrough off on a quote paragraph, text, between edge and edge, over plain`: sent in 1
+  measurement, matched in 0; not matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc does not
+  plan for the edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+- `updateTextStyle weightedFontFamily off on a quote paragraph, text, between edge and edge, over plain`: sent in 1
+  measurement, matched in 0; not matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc does not
+  plan for the edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.

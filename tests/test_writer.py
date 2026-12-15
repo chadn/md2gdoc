@@ -3955,8 +3955,8 @@ class Record(unittest.TestCase):
         ('0.1.0 exit 0 whole replace', 'literal'): 14,
         ('0.1.0 exit 0 whole replace', 'not modelled: an image in the Doc'): 16,
         ('0.1.0 exit 0 whole replace', "not modelled: the model's export is not the recorded one"): 46,
-        ('0.1.0 exit 0 whole replace', 'nothing written'): 107,
-        ('0.1.0 exit 0 whole replace', 'refused'): 275,
+        ('0.1.0 exit 0 whole replace', 'nothing written'): 109,
+        ('0.1.0 exit 0 whole replace', 'refused'): 273,  # CS-001 and CS-503 F06: no change, 2 fewer
         ('0.1.0 exit 0 whole replace', 'requests'): 806,
         ('0.1.0 exit 2 nothing written', 'block rewrite'): 18,
         ('0.1.0 exit 2 nothing written', 'exit 2'): 17,
@@ -4103,8 +4103,9 @@ class AsUsersRunIt(unittest.TestCase):
     failed) and 73 exit 3 (the Doc emptied of words); before PT-066 plan step 4.2 2,580 and 79: it moved 19 from a
     conflict to nothing written, a stretch the carry stopped written from the Doc's reading (`CarriedByReading`, its
     `MOVED` but LI-002, LI-006, LI-007 and LI-514, which were carried before and are numbered now); of the 1,902
-    file edits with no Doc edit beside them, 1,193 go by requests, 61 by a block rewrite, 19 by the literal form, 387
-    are PD-006's refusal, none the whole replace, and 152 write nothing (before PT-066 plan step 7 14 by the literal
+    file edits with no Doc edit beside them, 1,193 go by requests, 61 by a block rewrite, 19 by the literal form, 385
+    are PD-006's refusal, none the whole replace, and 154 write nothing (before
+    a line break in a code span was read as a soft break 387 and 152; before PT-066 plan step 7 14 by the literal
     form and 392 refused: it moved 5, a new code block after a plain paragraph, each the `Record` names; before
     PT-066 plan step 6 1,128 by requests
     and 518 refused: it moved 126, each the `Record` names, rows M1, M2 and M3 of tests/test-misses.md; before PT-066
@@ -4121,7 +4122,7 @@ class AsUsersRunIt(unittest.TestCase):
     IMAGE = "not modelled: an image in the Doc"
     ALL = {("doc", "nothing written"): 2599, ("doc", "exit 2"): 60, ("doc", "exit 3"): 73, ("doc", IMAGE): 57,
            ("doc", N): 124, ("doc", FOOTER): 24, ("file", "requests"): 1193, ("file", "block rewrite"): 61,
-           ("file", "literal"): 19, ("file", "refused"): 387, ("file", "nothing written"): 152, ("file", IMAGE): 25,
+           ("file", "literal"): 19, ("file", "refused"): 385, ("file", "nothing written"): 154, ("file", IMAGE): 25,
            ("file", N): 50, ("file", FOOTER): 15}
     SAMPLE = {("doc", "nothing written"): 176, ("doc", "exit 2"): 2, ("doc", "exit 3"): 3, ("doc", IMAGE): 3,
               ("doc", N): 10, ("doc", FOOTER): 1, ("file", "requests"): 68, ("file", "block rewrite"): 1,
@@ -4333,6 +4334,22 @@ class SpacesInSpans(unittest.TestCase):
         spaces = [t for t in md2gdoc._import_spaces(md2gdoc.units("[a](https://x.com) [b](https://x.com)\n")[0][0])
                   if t[0] == " "]
         self.assertEqual(spaces, [(" ", frozenset(), None)])
+
+    def test_a_line_break_in_a_code_span_is_a_soft_break(self):
+        """CS-001 F06: a code span split over two lines, the second indented, holds the one space it held before, as
+        any soft break does (CommonMark drops a paragraph line's indent), so it is no change of the gdoc; two spaces
+        the file writes on one line are."""
+        before = "A line with `alpha code` in it.\n"
+        for code, white in (("alpha\n code", False), ("alpha\ncode", False), ("alpha  \n  code", False),
+                            ("alpha  code", True)):
+            with self.subTest(code):
+                after = before.replace("alpha code", code)
+                read = [md2gdoc.units(t)[0] for t in (before, after)]
+                self.assertEqual(*[[md2gdoc.reading(u) for u in us] for us in read])
+                self.assertEqual(md2gdoc.held(read[0]) != md2gdoc.held(read[1]), white)
+                if not white:
+                    doc = D.Doc.parse(before)
+                    self.assertIsNone(md2gdoc.plan_b(doc.get(), doc.export(), before, after, {}))  # no write
 
 
 class RefusedByGoogle(unittest.TestCase):

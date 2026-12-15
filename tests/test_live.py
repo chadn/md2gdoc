@@ -33,8 +33,8 @@ STORED = {item: rec for item, rec in ITEMS.items() if rec is not None}
 def _insert_today(kept: tuple, shapes: list) -> tuple:
     """A shape kept when sent, as `request_shapes` reads it today: an insert of the batch's whose shape differs only
     in naming fewer of the classes `punctuation` and `symbol` (INSERT_PUNCTUATION grew since, PT-066 plan step 6);
-    any other as it was."""
-    if kept[0] != "insertText":
+    any other as it was, and one the batch still holds as it was kept."""
+    if kept[0] != "insertText" or kept in shapes:
         return kept
     text, classes = md2gdoc._insert_parts(kept[1])
     for x in shapes:
@@ -245,6 +245,44 @@ class TestLiveRecorder(unittest.TestCase):
         self.assertEqual(led["gdocs_in_the_trash_by_a_drive_get"], led["gdocs_made"])
         self.assertEqual(led["calls_by_name"]["files.get (trashed)"], led["gdocs_made"])
 
+    def test_stage_5_fits_its_limit_and_its_caps(self):
+        stage5 = [item for item, spec in live.ITEMS.items() if spec["stage"] == 5]
+        self.assertEqual(stage5, ["E1", "E2", "E3", "E4"])
+        for item in stage5:
+            self.assertEqual(sum(len(live.runs_of(m)) for m in PLANNED[item]), live.ITEMS[item]["docs"], item)
+        self.assertLessEqual(sum(live.ITEMS[item]["docs"] for item in stage5), live.STAGE_MOST[5])
+        self.assertLessEqual(live.STAGE_MOST[5], live.CAPS["gdocs"])
+
+    def test_stage_5_ran_under_its_caps_and_left_no_gdoc_out_of_the_trash(self):
+        status = json.loads((FOLDER / live.STATUS_FILE).read_text(encoding="utf-8"))
+        led = status["stage_5_ledger"]
+        self.assertEqual(led["caps"], live.CAPS)
+        self.assertLessEqual(led["calls"], led["caps"]["calls"])
+        self.assertEqual(sum(led["calls_by_name"].values()), led["calls"])
+        self.assertLessEqual(led["gdocs_made"], led["caps"]["gdocs"])
+        self.assertEqual(led["gdocs_made"], status["docs_by_stage"]["5"])
+        self.assertEqual(led["gdocs_trashed"], led["gdocs_made"])
+        self.assertEqual(led["gdocs_in_the_trash_by_a_drive_get"], led["gdocs_made"])
+
+    def test_stage_5_s_files_are_the_records_edits_and_google_s_imports_of_the_recipes(self):
+        """E1's gdocs hold the record's own edits: a file of one case with one edit is the record's, byte for byte,
+        and each measurement's last file has every step's edit in it; E3 imports the file each gdoc of E2 ends at."""
+        for (files, steps), m in zip(live.E1_GDOCS, PLANNED["E1"]):
+            edits = [s[:2] for s in steps]
+            self.assertEqual(m["markdown"], live.joined(files, []))
+            self.assertEqual(m["target"], live.joined(files, edits))
+            self.assertEqual([s["edit"] for s in m["steps"]], edits)
+            self.assertEqual(len(set(edits)), len(edits))
+            if len(files) == len(steps) == 1:
+                self.assertEqual(m["target"], live.recorded(*edits[0]))
+        self.assertEqual([m["markdown"] for m in PLANNED["E3"]], [m["target"] for m in PLANNED["E2"]])
+
+    def test_two_edits_of_the_same_lines_are_refused(self):
+        self.assertEqual(live.edited("PA-001", ()), cases.BY_ID["PA-001"]["markdown"])
+        self.assertEqual(live.edited("PA-001", ("F01",)), live.recorded("PA-001", "F01"))
+        with self.assertRaises(ValueError):
+            live.edited("PA-001", ("F01", "F05"))
+
     def test_stage_4_keeps_the_shapes_it_sent_and_b8_its_b1(self):
         for item, rec in STORED.items():
             if live.ITEMS[item]["stage"] < 4:
@@ -447,7 +485,7 @@ class TestStage4ShapesSaid(unittest.TestCase):
         fewer classes), and not the other 69, held out by `STAGE_4_UNSETTLED`."""
         import collections
         said = collections.Counter(live._admitted(sh) for group in live.shape_groups(
-            {n: m for item, rec in STORED.items() if live.ITEMS[item]["stage"] >= 4
+            {n: m for item, rec in STORED.items() if live.ITEMS[item]["stage"] == 4
              for n, m in rec["measurements"].items()}).values() for sh in group)
         self.assertEqual(sorted(said.values()), [2, 27, 69])
         self.assertEqual(said["in `SHAPES`"], 27)

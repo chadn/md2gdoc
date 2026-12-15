@@ -434,9 +434,14 @@ an edit that leaves no such block (its closing fence deleted), a style or a link
 measured it: one insert of a newline and the lines at the end of a plain paragraph of one line, no style or link at its
 end, an empty paragraph or the body's end after it, the paragraph unchanged in the same sync, each line of characters a
 measured export gave back (`LITERAL_CHARS`); anywhere else `new_block`, which PD-006's block layer refuses. A request
-beside or inside a literal stays hole W6, refused, so once written the
-literal and its paragraph take no md edit but by `--replace` until W6 is measured. On the model only: the reading back
-and a person's edits of a literal have not run on Google.
+beside or inside a literal stays hole W6, refused, so once written the literal and its paragraph take no md edit but by
+`--replace` until W6's measurement is built in. On the model only: the reading back and a person's edits of a literal
+have not run on Google. *Measured 2026-12-14* (the second live run, E4 of
+[tests/roundtrip/live/README.md](../../tests/roundtrip/live/README.md)): a word changed in a literal or its paragraph
+and units put in and deleted beside it applied as the model says and read back. A person's edits, by requests and not
+typed: a line added and the fence word changed read back, a blank line put in and the closing fence deleted do not; nor
+do the marks `( ) , : ; ! ? ~ / " '` in a code line, `***` and `___`. md2gdoc still refuses them until PT-066's next
+build step takes that.
 
 **As built, 2026-12-08.** The writer is `plan_b`, `push_b` and `_replace_b` in [md2gdoc.py](../../md2gdoc.py), proven
 offline on the model of a Doc in [tests/test_docmodel.py](../../tests/test_docmodel.py), whose `Proof` holds it to the

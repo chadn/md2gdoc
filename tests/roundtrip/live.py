@@ -29,9 +29,14 @@ answer, the way it took, the file and the settled read after it kept. The produc
 one holding a copy of the profile's token; the real one is read for the token alone (`product_env`, `guard`), and
 the recorder itself connects through such a copy too, so a refreshed token is never written back.
 
+Stages 4 and 5 run under caps of gdocs and calls, in a ledger the command line names (`Capped`): stage 4 measures the
+block rewrite, stage 5 the batches of the md edits still refused, as md2gdoc plans them, recipes written by hand and
+the literal form. tests/test_docmodel.py holds stage 5 out of its proof until a build step has reviewed it.
+
   uv run --script tests/roundtrip/live.py token
   python3 tests/roundtrip/live.py dry [--item ID ...]
-  uv run --script tests/roundtrip/live.py run --stage 1|2 --limit N [--item ID ...] [--again]
+  uv run --script tests/roundtrip/live.py run --stage 1..5 --limit N [--item ID ...] [--again] [--ledger PATH]
+  uv run --script tests/roundtrip/live.py verify --stage 4|5 --ledger PATH
   uv run --script tests/roundtrip/live.py leftover | sweep
   python3 tests/roundtrip/live.py status | readme [--check]
 """
@@ -42,6 +47,7 @@ import argparse
 import atexit
 import contextlib
 import copy
+import difflib
 import io
 import json
 import os
@@ -78,7 +84,7 @@ DOC_NAME = NAME + " {}"
 # no further Doc is created. The ids of the Docs not yet trashed are kept beside it.
 LEDGER, ALIVE = "docs-step-3-live.json", "live-docs-alive.json"
 CEILING = 700
-STAGE_MOST = {1: 80, 2: 130, 3: 240, 4: 150}  # the most a stage's `--limit` may be
+STAGE_MOST = {1: 80, 2: 130, 3: 240, 4: 150, 5: 150}  # the most a stage's `--limit` may be
 # Stage 4 (PT-066 plan step 5) runs under the session's terms of PLR-20261212-01 besides: at most CAPS gdocs and calls
 # to Google, every call counted (each try of it) in a ledger the command line names, outside the repository, which
 # lists every gdoc made, when, and when it was trashed; the run stops before a call that would pass a cap, keeping a
@@ -90,8 +96,9 @@ SEEN = pilot.SEEN
 BEFORE, AFTER = cases_mod.BEFORE, cases_mod.AFTER
 S, NoPlace, ins, cut, styled, bullets, no_bullets = (pilot.S, pilot.NoPlace, pilot.ins, pilot.cut, pilot.styled,
                                                      pilot.bullets, pilot.no_bullets)
-CURRENT: dict = {"export": None, "plan": None}  # the export of the state a step is planned on, for `writer`; the
-# plan of stage 4's `block_writer`, for its closing check
+# The export of the state a step is planned on, for `writer`; the plan of stage 4's `block_writer`, for its closing
+# check; the recorded edits stage 5's gdoc holds so far (`joined`)
+CURRENT: dict = {"export": None, "plan": None, "done": []}
 TICK = {"tick": "literal"}  # the writer's options as md2gdoc's defaults give them
 OWN = "live.py"
 CONNECT = md2gdoc.connect  # md2gdoc's own, as imported: a product run calls it, with no browser, on its own folder
@@ -1626,10 +1633,13 @@ def block_writer(before: str, after: str, force: bool = False):
     return plan
 
 
-def closing_of(plan, export: str) -> str:
+def closing_of(plan, export: str, after: str | None = None) -> str:
     """md2gdoc's closing check (`push_b`) on the export read after the batch: every unit's reading and what the gdoc
-    holds beyond it, against what the plan expects."""
+    holds beyond it, against what the plan expects; with the file `after`, a block in its literal form read as the
+    file's, as `push_b` reads it since plan step 7."""
     read = md2gdoc.units(export)[0]
+    if after is not None:
+        read = md2gdoc.read_literals(md2gdoc.units(after)[0], read)
     got, want = list(zip([md2gdoc.reading(u) for u in read], md2gdoc.held(read))), plan.expected()
     if got == want:
         return "passed"
@@ -1870,6 +1880,517 @@ STAGE_4 = {  # in the order of worth the brief gives
 ITEMS.update(STAGE_4)
 
 
+# ---- stage 5: what the refused md edits still need (PT-066, step 4, plan step 6's remainder)
+
+def place_writer(before: str, after: str):
+    """The batch in place `plan_b` plans for the file's change, whether or not md2gdoc holds its shapes proven
+    (`writer`'s), its plan kept for the closing check as `block_writer` keeps the block rewrite's."""
+    def plan(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+        try:
+            p = md2gdoc.plan_b(d.doc, CURRENT["export"], before, after, dict(TICK))
+        except md2gdoc.Whole as w:
+            raise NoPlace(f"md2gdoc's plan_b does not write it in place: {w}") from None
+        if p is None:
+            raise NoPlace("md2gdoc's plan_b finds no change to write")
+        CURRENT["plan"] = p
+        return p.requests()
+    return plan
+
+
+def _lf(text: str) -> str:
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def edited(cid: str, eids: tuple) -> str:
+    """A case's file with several of the record's file edits made in it, each the lines its recorded edit changes;
+    ValueError where two of them change the same lines or lines side by side."""
+    base = _lf(_case(cid)).split("\n")
+    hunks = []
+    for eid in eids:
+        after = _lf(recorded(cid, eid)).split("\n")
+        if len(eids) == 1:
+            return "\n".join(after)
+        hunks += [(i1, i2, after[j1:j2]) for tag, i1, i2, j1, j2 in
+                  difflib.SequenceMatcher(None, base, after, autojunk=False).get_opcodes() if tag != "equal"]
+    hunks.sort(key=lambda h: h[:2])
+    if any(a[1] >= b[0] for a, b in zip(hunks, hunks[1:])):
+        raise ValueError(f"{cid}: two of {', '.join(eids)} change the same lines")
+    for i1, i2, lines in reversed(hunks):
+        base[i1:i2] = lines
+    return "\n".join(base)
+
+
+def joined(files: tuple, edits: list) -> str:
+    """The file of a gdoc that holds several cases: each case's, its edits made, joined by one blank line."""
+    return "\n\n".join(edited(cid, eids).strip("\n") if (eids := tuple(e for c, e in edits if c == cid)) else
+                       _lf(_case(cid)).strip("\n") for cid in files) + "\n" if len(files) > 1 else \
+        edited(files[0], tuple(e for _, e in edits)) if edits else _lf(_case(files[0]))
+
+
+# (cases, steps): the first eight as chadkit/work/PT-066/live6_select.py printed them before the run, the ninth as its
+# `--after 94` picked it from what the eight left (its first gdoc): Google had refused the first paragraph before a code
+# block deleted with its break (CB-001 F12 in place), so the block rewrite's batch for it is sent; the tenth as `--after
+# 38` picked it last, for the calls left
+E1_GDOCS = (
+    (('CB-001', 'LK-559', 'CS-503', 'CB-013', 'FT-001', 'CB-012', 'HD-001', 'HD-002'), (('LK-559', 'F01', 'block'),
+     ('CS-503', 'F01', 'block'), ('CB-001', 'F12', 'place'), ('CB-013', 'F03', 'place'), ('FT-001', 'F37', 'block'),
+     ('CB-012', 'F05', 'place'), ('HD-001', 'F03', 'block'), ('HD-002', 'F05', 'block'))),
+    (('CB-025',), (('CB-025', 'F15', 'block'),)),
+    (('CB-507',), (('CB-507', 'F03', 'place'),)),
+    (('FT-001', 'CB-288', 'CB-011', 'ST-003', 'TL-001', 'HD-515', 'CB-231', 'CB-024'), (('CB-288', 'F03', 'place'),
+     ('CB-011', 'F05', 'place'), ('ST-003', 'F03', 'block'), ('FT-001', 'F15', 'block'), ('CB-024', 'F09', 'block'),
+     ('TL-001', 'F24', 'place'), ('HD-515', 'F15', 'block'), ('CB-231', 'F03', 'place'))),
+    (('CB-007',), (('CB-007', 'F15', 'block'),)),
+    (('CB-018',), (('CB-018', 'F15', 'block'),)),
+    (('CB-024',), (('CB-024', 'F41', 'block'),)),
+    (('TB-001', 'HD-001', 'HD-003', 'MA-001', 'CB-304', 'TL-001', 'LI-002', 'HD-539'), (('TB-001', 'F12', 'block'),
+     ('HD-001', 'F32', 'block'), ('HD-003', 'F03', 'block'), ('MA-001', 'F03', 'block'), ('CB-304', 'F03', 'place'),
+     ('TL-001', 'F07', 'block'), ('LI-002', 'F07', 'block'), ('HD-539', 'F03', 'block'))),
+    (('CB-001', 'HD-001', 'CB-305', 'CB-391', 'CB-030'), (('CB-001', 'F12', 'block'), ('HD-001', 'F06', 'block'),
+     ('CB-030', 'F22', 'block'), ('CB-305', 'F03', 'place'), ('CB-391', 'F22', 'block'))),
+    (('CB-031', 'HD-560'), (('CB-031', 'F12', 'place'), ('HD-560', 'F03', 'block'))),
+)
+
+
+def recorded_step(files: tuple, cid: str, eid: str, mode: str) -> dict:
+    """One of the record's md edits made in a gdoc that holds its case's file, alone or beside others, after the
+    steps before it that Google applied (`CURRENT["done"]`): md2gdoc's own batch for it, in place or the block
+    rewrite's, its guard off."""
+    def plan(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+        done = CURRENT["done"]
+        before, after = joined(files, done), joined(files, [*done, (cid, eid)])
+        return (place_writer if mode == "place" else block_writer)(before, after)(d, f)
+    how = ("the batch in place md2gdoc's plan_b plans for it, its shapes proven or not" if mode == "place" else
+           "the batch md2gdoc's push plans for it, the block rewrite's guard off")
+    return {**S(f"{cid} {eid}, {'in place' if mode == 'place' else 'block rewrite'}",
+                f"the record's file edit {eid} of {cid} ({_kind_of(cid, eid)}): {how}, on the gdoc as read, one batch",
+                plan), "edit": (cid, eid)}
+
+
+def item_e1() -> list[dict]:
+    out = []
+    for n, (files, steps) in enumerate(E1_GDOCS, 1):
+        made = [recorded_step(files, *s) for s in steps]
+        edits = [s[:2] for s in steps]
+        name = f"E1 gdoc {n}, " + ", ".join(files)
+        m = case_m(name, files[0], made) if len(files) == 1 else \
+            M(name, joined(files, []), "cases.py, " + ", ".join(files) + ", joined by a blank line each", made)
+        out.append({**m, "seen": _seen_of(m["markdown"]) or None, "target": joined(files, edits)})
+    return out
+
+
+# E2: recipes by hand. Each step's file is the one its requests stand for; after the last step the gdoc is compared
+# with Google's import of the last file (E3)
+LISTS = """Para before the block.
+
+- Alpha item one
+  - Beta item two
+    - Gamma item three
+- Delta item four
+
+Para two here.
+
+- Kappa item one
+- Lambda item two
+- Mu item three
+
+Para three here.
+
+- Nu item one
+- Xi item two
+- Omicron item three
+
+Para four here.
+
+- Rho item one
+- Sigma item two
+- Tau item three
+
+Para after the block.
+"""
+NESTED = "* Alpha item one\n  * Beta item **new**\n    * Gamma item three\n    * Zeta item deep\n* Delta item four"
+LOOSE = "* Rho item one\n\n* Sigma item new\n\n* Tau item three"
+BESIDE = """Para before the block.
+
+- Alpha item one
+- Beta item two
+- Gamma item three
+
+Para two here.
+
+- Kappa item one
+- Lambda item two
+- Mu item three
+
+Para three here.
+
+- Nu item one
+- Xi item two
+- Omicron item three
+- Pi item four
+
+Para four here.
+
+- Rho item one
+- Sigma item two
+- Tau item three
+- Phi item four
+
+Para five here.
+
+- Chi item one
+- Psi item two
+- Omega item three
+- Digamma item four
+
+Para after the block.
+"""
+TABLES = """Para before the block.
+
+Para two here.
+
+| Name | Value |
+| --- | --- |
+| alpha cell | one |
+| gamma cell | three |
+
+Para three here.
+
+> Alpha quote one.
+
+Para four here.
+
+Para after the block.
+"""
+CELLS = (("Kind", "Amount"), ("delta cell", "two"), ("zeta cell", "four"))
+NUMBERED = "NUMBERED_DECIMAL_ALPHA_ROMAN"
+QUOTE = {side: {"magnitude": 30, "unit": "PT"} for side in ("indentStart", "indentFirstLine", "indentEnd")}
+
+
+def paragraph_style(start: int, end: int, style: dict) -> dict:
+    return {"updateParagraphStyle": {"range": {"startIndex": start, "endIndex": end}, "paragraphStyle": style,
+                                     "fields": ",".join(sorted(style))}}
+
+
+def _rewritten(a: int, b: int, text: str, then) -> list[dict]:
+    """The block rewrite's order by hand: the text from `a` to the newline at `b` deleted, `text` inserted, NORMAL_TEXT,
+    the bullets off, RESET_PARAGRAPH; then `then(end)`'s requests, `end` the index after the new text's newline."""
+    end = a + _u16(text) + 1
+    return [cut(a, b), ins(a, text), named(a, end, "NORMAL_TEXT"), no_bullets(a, end), _reset_paragraphs(a, end),
+            *then(end)]
+
+
+def _plain_text(a: int, b: int) -> list[dict]:
+    return [*_off(a, b), _reset_text(a, b)]
+
+
+def _nested_rebuilt(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+    a, b = _items_span(d, "Alpha item one", "Delta item four")
+    text = "Alpha item one\n\tBeta item new\n\t\tGamma item three\n\t\tZeta item deep\nDelta item four"
+    new = a + _u16("Alpha item one\nBeta item ")  # the tabs gone once the bullets are made
+    return _rewritten(a, b, text, lambda end: [bullets(a, end, PRESET), *_plain_text(a, end - 6),
+                                               styled(new, new + 3, {"bold": True})])
+
+
+def _loose_rebuilt(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+    a, b = _items_span(d, "Rho item one", "Tau item three")
+    items = ("Rho item one", "Sigma item new", "Tau item three")
+    starts = [a, a + _u16(items[0]) + 2, a + _u16(items[0]) + _u16(items[1]) + 4]
+    gaps = [starts[1] - 1, starts[2] - 1]
+    none = {"magnitude": 0, "unit": "PT"}
+    deep = {"magnitude": 36, "unit": "PT"}
+    return _rewritten(a, b, "\n\n".join(items), lambda end: [
+        bullets(a, end, PRESET), *[no_bullets(g, g + 1) for g in gaps],
+        *[paragraph_style(g, g + 1, {"indentFirstLine": deep, "indentStart": deep, "spaceAbove": none,
+                                     "spaceBelow": none}) for g in gaps],
+        *[paragraph_style(s, s + _u16(t) + 1, {"spacingMode": "NEVER_COLLAPSE"}) for s, t in zip(starts, items)],
+        *_plain_text(a, end - 1)])
+
+
+def _over(preset: str, *spans: tuple[str, str]):
+    """`createParagraphBullets` alone over each run of items, the words of its first and last given."""
+    return lambda d, f: [bullets(d.para(a)[0], d.para(b)[2], preset) for a, b in spans]
+
+
+def _first_item(needle: str, preset: str):
+    """One item made an item of another list: its bullet taken off, RESET_PARAGRAPH, its bullet made by the preset."""
+    def plan(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+        a, _, end = d.para(needle)
+        return [no_bullets(a, end), _reset_paragraphs(a, end), bullets(a, end, preset)]
+    return plan
+
+
+def _two_lists(items: tuple[str, ...], apart: bool):
+    """Four items of one list rewritten as two lists of two with one preset, made apart: with `apart`, a paragraph
+    stands between them while their bullets are made, deleted last."""
+    def plan(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+        a, b = _items_span(d, items[0], items[3])
+        lists = ["\n".join(items[:2]), "\n".join(items[2:])]
+        second = a + _u16(lists[0]) + 1 + (4 if apart else 0)
+
+        def then(end: int) -> list[dict]:
+            made = [bullets(second, end, PRESET), bullets(a, a + _u16(lists[0]) + 1, PRESET), *_plain_text(a, end - 1)]
+            return made + ([cut(second - 4, second)] if apart else [])
+        return _rewritten(a, b, ("\nsep\n" if apart else "\n").join(lists), then)
+    return plan
+
+
+def _mixed_rebuilt(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+    a, b = _items_span(d, "Chi item one", "Digamma item four")
+    text = "Chi item one\n\tPsi item two\n\tOmega item three\nDigamma item four"
+    sub = a + _u16("Chi item one\n")
+    return _rewritten(a, b, text, lambda end: [
+        bullets(a, end, PRESET), bullets(sub, sub + _u16("Psi item two\nOmega item three\n"), NUMBERED),
+        *_plain_text(a, end - 3)])
+
+
+def _table_made(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+    """The table put at the empty paragraph after `Para before the block.`, its cells filled last to first, then the
+    first row's words bold."""
+    gap = d.para("Para before the block.")[2]
+    cell = lambda r, c: gap + 4 + 5 * r + 2 * c  # noqa: E731 - the index of an empty cell's newline, as TB-001's
+    head = [gap + 4, gap + 6 + _u16(CELLS[0][0])]
+    return [{"insertTable": {"rows": 3, "columns": 2, "location": {"index": gap}}},
+            *[ins(cell(r, c), CELLS[r][c]) for r in (2, 1, 0) for c in (1, 0)],
+            *[styled(at, at + _u16(t), {"bold": True}) for at, t in zip(head, CELLS[0])]]
+
+
+def _table_deleted(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+    """The table that holds `gamma cell` deleted with the empty paragraph after it, the one before it left."""
+    for el in d.doc["body"]["content"]:
+        if "table" in el and el["startIndex"] <= d.start("gamma cell") < el["endIndex"]:
+            return [cut(el["startIndex"], el["endIndex"] + 1)]
+    raise NoPlace("no table holds `gamma cell`")
+
+
+def _break_rebuilt(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+    a, b, _ = d.para("Para two here.")
+    return _rewritten(a, b, "Para two\u000bhere.", lambda end: _plain_text(a, end - 1))
+
+
+def _quotes(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+    """The last place first: a new quote after `Para four here.`, the quote above it rewritten, and the first row of
+    the first table, above both, made a header row."""
+    at = d.para("Para four here.")[1]
+    a, b, _ = d.para("Alpha quote one.")
+    new, old = "Delta quote new.", "Alpha quote changed."
+    start = at + 2
+    table = table_of(d)["startIndex"]
+    return [ins(at, "\n\n" + new), paragraph_style(start, start + _u16(new) + 1, QUOTE),
+            *_rewritten(a, b, old, lambda end: [paragraph_style(a, end, QUOTE), *_plain_text(a, end - 1)]),
+            {"pinTableHeaderRows": {"tableStartLocation": {"index": table}, "pinnedHeaderRowsCount": 1}}]
+
+
+BULLETS_ALONE = ("`createParagraphBullets`", "`deleteParagraphBullets`", "the same over the second list")
+
+
+def recipes(name: str, what: str, text: str, steps: tuple) -> dict:
+    """A measurement whose steps are hand-written requests, (name, what, requests, the lines of the file changed)."""
+    made, now = [], text
+    for step, said, plan, *changes in steps:
+        for old, new in changes:
+            if old not in now:
+                raise ValueError(f"{name}, {step}: the file holds no {old!r}")
+            now = now.replace(old, new, 1)
+        # a step that only makes bullets is read until three exports agree, not until the export differs
+        made.append({**S(step, said, plan, sure=not said.startswith(BULLETS_ALONE)), "file": now})
+    return {**M(name, text, OWN + ": " + what, made, seen=_seen_of(text)), "target": now}
+
+
+REWRITTEN = ("the block rewrite's order by hand: the text deleted and inserted, NORMAL_TEXT, `deleteParagraphBullets`, "
+             "RESET_PARAGRAPH, ")
+
+
+def item_e2() -> list[dict]:
+    back = "- Nu item one\n- Xi item two\n- Omicron item three"
+    return [
+        recipes("E2 lists", "four `-` lists between paragraphs, the first nested", LISTS, (
+            ("nested", REWRITTEN + "one `createParagraphBullets` over the items, each behind a tab for each level, two "
+             "side by side at the second level, then the off styles and RESET_TEXT, and `bold` on a nested item's word "
+             "at its place once the tabs are gone", _nested_rebuilt,
+             (LISTS.split("\n\n")[1], NESTED)),
+            ("numbered", f"`createParagraphBullets` {NUMBERED} alone over the second list and over the third",
+             _over(NUMBERED, ("Nu item one", "Omicron item three"), ("Kappa item one", "Mu item three")),
+             ("- Kappa item one\n- Lambda item two\n- Mu item three",
+              "1. Kappa item one\n2. Lambda item two\n3. Mu item three"),
+             (back, "1. Nu item one\n2. Xi item two\n3. Omicron item three")),
+            ("bullets again", f"`createParagraphBullets` {PRESET} alone over the third list",
+             _over(PRESET, ("Nu item one", "Omicron item three")),
+             ("1. Nu item one\n2. Xi item two\n3. Omicron item three", back.replace("- ", "* "))),
+            ("loose", REWRITTEN + "one `createParagraphBullets` over the items and the empty paragraphs between them, "
+             "the bullet taken off each empty paragraph, its indent 36 PT and its space 0, `spacingMode` "
+             "NEVER_COLLAPSE on each item", _loose_rebuilt,
+             ("- Rho item one\n- Sigma item two\n- Tau item three", LOOSE)))),
+        recipes("E2 tables, quotes and a hard break", "a table and a quote between paragraphs", TABLES, (
+            ("table deleted", "`deleteContentRange` from the table's start to the end of the empty paragraph after it",
+             _table_deleted, ("| Name | Value |\n| --- | --- |\n| alpha cell | one |\n| gamma cell | three |\n\n",
+                              "")),
+            ("table made", "one batch: `insertTable` of 3 rows and 2 columns at the empty paragraph after `Para before "
+             "the block.`, `insertText` in each cell, the last first, `bold` on the first row's words", _table_made,
+             ("Para two here.", "| Kind | Amount |\n| --- | --- |\n| delta cell | two |\n| zeta cell | four |\n\n"
+              "Para two here.")),
+            ("hard break", REWRITTEN + "the off styles and RESET_TEXT, a U+000B in the new text", _break_rebuilt,
+             ("Para two here.", "Para two\\\nhere.")),
+            ("quotes", "one batch: a new quote, `insertText` after two newlines and `updateParagraphStyle` with "
+             "indentStart, indentFirstLine and indentEnd 30 PT; the quote above it by " + REWRITTEN + "the same three "
+             "indents; and `pinTableHeaderRows` of one row on the new table", _quotes,
+             ("Para four here.", "Para four here.\n\n> Delta quote new."),
+             ("> Alpha quote one.", "> Alpha quote changed.")))),
+        recipes("E2 two lists side by side", "five `-` lists between paragraphs", BESIDE, (
+            ("first item numbered", "`deleteParagraphBullets`, RESET_PARAGRAPH and `createParagraphBullets` "
+             f"{NUMBERED} over the first item alone", _first_item("Alpha item one", NUMBERED),
+             ("- Alpha item one", "1. Alpha item one")),
+            ("first item another bullet", f"the same over the second list's first item with {PRESET}",
+             _first_item("Kappa item one", PRESET), ("- Kappa item one", "* Kappa item one")),
+            ("two lists, one preset", REWRITTEN + f"`createParagraphBullets` {PRESET} over the last two items, then "
+             "over the first two", _two_lists(("Nu item one", "Xi item two", "Omicron item three", "Pi item four"),
+                                              False),
+             ("- Nu item one\n- Xi item two", "* Nu item one\n* Xi item two")),
+            ("two lists, made apart", "the same, a paragraph `sep` between the two lists while their bullets are made, "
+             "deleted last in the batch", _two_lists(("Rho item one", "Sigma item two", "Tau item three",
+                                                      "Phi item four"), True),
+             ("- Rho item one\n- Sigma item two", "* Rho item one\n* Sigma item two")),
+            ("numbered inside a bullet", REWRITTEN + f"`createParagraphBullets` {PRESET} over the four items, two "
+             f"behind a tab, then {NUMBERED} over those two", _mixed_rebuilt,
+             ("- Chi item one\n- Psi item two\n- Omega item three\n- Digamma item four",
+              "* Chi item one\n  1. Psi item two\n  2. Omega item three\n* Digamma item four"))))]
+
+
+def item_e3() -> list[dict]:
+    return [{**M(f"E3 {m['name'][3:]}, imported", m["target"], f"the file `{m['name']}` ends at, imported", [],
+                 seen=_seen_of(m["target"])), "runs": ("A",), "rewrite": m["name"], "input": m["target"]}
+            for m in item_e2()]
+
+
+# E4: the literal form (hole W6), by requests; a step that stands for a person's edit says so
+LIT = "Para before the block.\n\nPara two here.\n\nPara after the block.\n"
+LIT_CODE = "```python\nqq = 1\n```"
+MARKS = "Para one here.\n\nPara two here.\n\nPara three here.\n\nPara four here.\n\nPara after the block.\n"
+MARKS_CODE = "```js\nf(a, b); x: y! z? ~ / \"q\" 'r'\n```"
+MARKS_QUOTE = "> Delta quote one\n> epsilon quote two"
+FOOTED = md2gdoc.with_footer("Para before the block.\n\nPara two here.\n", [
+    md2gdoc.FOOTER_MARK + CLOCK.format(0), "`notes/file.md`", "https://docs.google.com/document/d/0000/edit"])
+
+
+def put(*places: tuple[str, str]):
+    """`insertText` at the end of the paragraph that holds each needle, the last place first."""
+    return lambda d, f: sorted((ins(d.para(n)[1], t) for n, t in places),
+                               key=lambda r: -r["insertText"]["location"]["index"])
+
+
+def words(*changes: tuple[str, str]):
+    """Each word made another as the writer's pair does it, `deleteContentRange` and `insertText`, the last place
+    first; the needle's last word is the one changed."""
+    def plan(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+        out = []
+        for needle, new in changes:
+            a, b = d.start(needle), d.end(needle)
+            out.append((a + _u16(needle[:needle.rfind(" ") + 1]), b, new))
+        return [r for a, b, new in sorted(out, reverse=True) for r in (cut(a, b), ins(a, new))]
+    return plan
+
+
+def _unit_put_in(needle: str, text: str):
+    return lambda d, f: [ins(d.para(needle)[0], text + "\n\n")]
+
+
+def _both(one, two):
+    """Two plans in one batch, the first's places after the second's."""
+    return lambda d, f: one(d, f) + two(d, f)
+
+
+def _unit_deleted(needle: str):
+    """A paragraph deleted with its break and the empty paragraph after it."""
+    return lambda d, f: [cut(d.para(needle)[0], d.para(needle)[2] + 1)]
+
+
+def _lines_deleted(*first: str):
+    """A one-line literal deleted with the newline that joins it to its paragraph."""
+    return lambda d, f: [cut(para_exact(d, x)[0] - 1, para_exact(d, x)[1]) for x in first]
+
+
+def _closing_fence_deleted(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+    a, b, _ = para_exact(d, "```")
+    return [cut(a - 1, b)]
+
+
+def item_e4() -> list[dict]:
+    person = "standing for a person's edit, by a Docs API request: "
+    beside = recipes("E4 beside a literal", "three paragraphs", LIT, (
+        ("literal", f"`insertText` of `\\n{LIT_CODE.encode('unicode_escape').decode()}` at the end of `Para two "
+         "here.`, as md2gdoc's writer puts a new code block in", put(("Para two", "\n" + LIT_CODE)),
+         ("Para two here.", "Para two here.\n\n" + LIT_CODE)),
+        ("word in its line", "`1` made `2` in the literal's line, `deleteContentRange` and `insertText`",
+         words(("qq = 1", "2")), ("qq = 1", "qq = 2")),
+        ("word in its paragraph", "`here.` made `there.` in the paragraph the literal is joined to, the same two",
+         words(("Para two here.", "there.")), ("Para two here.", "Para two there.")),
+        ("units beside it", "one batch: a paragraph and an empty one put in at the start of the paragraph after the "
+         "literal, and at the start of the paragraph it is joined to",
+         _both(_unit_put_in("Para after", "Zeta new words."), _unit_put_in("Para two", "Delta new words.")),
+         ("Para two there.", "Delta new words.\n\nPara two there."),
+         ("Para after the block.", "Zeta new words.\n\nPara after the block.")),
+        ("units beside it deleted", "one batch: both deleted again, each with its break and the empty paragraph after "
+         "it", _both(_unit_deleted("Zeta new"), _unit_deleted("Delta new")),
+         ("Delta new words.\n\n", ""), ("Zeta new words.\n\n", "")),
+        ("line added, fence word changed", person + "one batch: `insertText` of `\\nrr = 3` at the end of the "
+         "literal's line, and `python` made `js` on the opening fence, `deleteContentRange` and `insertText`",
+         _both(put(("qq = 2", "\nrr = 3")), lambda d, f: [cut(d.start("python"), d.end("python")),
+                                                          ins(d.start("python"), "js")]),
+         ("python", "js"), ("qq = 2", "qq = 2\nrr = 3")),
+        ("blank line, closing fence deleted", person + "one batch: the closing fence's paragraph deleted with the "
+         "newline before it, and `insertText` of a newline at the end of the first code line",
+         _both(_closing_fence_deleted, put(("qq = 2", "\n"))), ("\n```\n", "\n"), ("qq = 2\n", "qq = 2\n\n"))))
+    marks = recipes("E4 other marks, rules and a quote of two lines", "five paragraphs", MARKS, (
+        ("literals", "one batch, the last first: at the ends of the first four paragraphs, after one newline, a code "
+         "block with the fence word `js` and the marks `( ) , : ; ! ? ~ / \" '` in its line, `***`, `___`, and a quote "
+         "of two lines", put(("Para one", "\n" + MARKS_CODE), ("Para two", "\n***"), ("Para three", "\n___"),
+                             ("Para four", "\n" + MARKS_QUOTE)),
+         ("Para one here.", "Para one here.\n\n" + MARKS_CODE), ("Para two here.", "Para two here.\n\n***"),
+         ("Para three here.", "Para three here.\n\n___"), ("Para four here.", "Para four here.\n\n" + MARKS_QUOTE)),
+        ("words", "one batch, `deleteContentRange` and `insertText` each: a word of the code line, of the paragraph "
+         "before the second rule, and of each line of the quote; the first rule's line deleted with the newline that "
+         "joins it to its paragraph",
+         _both(_both(words(("Delta quote one", "uno"), ("epsilon quote two", "due")),
+                     words(("Para three here.", "there."))),
+               _both(_lines_deleted("***"), words(("f(a, b); x: y! z?", "w?")))),
+         ("z?", "w?"), ("Para three here.", "Para three there."), ("quote one", "quote uno"),
+         ("quote two", "quote due"), ("\n\n***", ""))))
+    after = FOOTED.replace("Para two here.", "Para two here.\n\n" + LIT_CODE, 1)
+    footed = recipes("E4 a literal before the footer", "two paragraphs and the footer as md2gdoc's `with_footer` "
+                     "writes it, its link FT-562's", FOOTED, (
+                         ("literal", "a code block added at the end of the file's text: the batch md2gdoc's plan_b "
+                          "plans for it", place_writer(FOOTED, after),
+                          ("Para two here.", "Para two here.\n\n" + LIT_CODE)),
+                         ("word in its line", "`1` made `2` in the literal's line, `deleteContentRange` and "
+                          "`insertText`", words(("qq = 1", "2")), ("qq = 1", "qq = 2"))))
+    return [beside, marks, {**footed, "seen": "file.md"}]
+
+
+def _s5(title: str, make, docs: int, asked: str, **more) -> dict:
+    return {"stage": 5, "title": title, "make": make, "docs": docs, "asked": asked, **more}
+
+
+STAGE_5 = {  # in the order of worth the brief gives
+    "E1": _s5("the refused md edits' batches, as md2gdoc plans them", item_e1, 2 * len(E1_GDOCS),
+              "The request shapes md2gdoc has not seen Google apply, for the recorded md edits it refuses for them "
+              "alone: the fewest of those edits that hold the shapes of the most, chosen by "
+              "chadkit/work/PT-066/live6_select.py, each sent as the batch md2gdoc plans for it, the guard of the "
+              "block rewrite off, several one after another in one gdoc, whose file is one case or several joined."),
+    "E2": _s5("recipes no batch exists for, by hand", item_e2, 6,
+              "By requests written by hand: a nested list rebuilt; a bullet list made numbered and back; a loose "
+              "list; a table made by insertTable with its cells filled in the same batch, and a table deleted; a hard "
+              "break by U+000B in a rebuilt paragraph; a quote by indent; two lists side by side, and a numbered list "
+              "inside a bullet."),
+    "E3": _s5("each recipe's md imported by Google", item_e3, 3,
+              "The file each gdoc of E2 ends at, imported by Google, to compare with what its requests left.", runs=1),
+    "E4": _s5("the literal form: beside it, in it, other marks, before the footer", item_e4, 6,
+              "By requests (hole W6): a word changed in a literal's line and in the paragraph before it, a unit put in "
+              "or deleted beside it; a person's edits inside it, imitated by requests; the marks, rules, two-line "
+              "quote and fence word not measured so far; a literal between a paragraph and the footer."),
+}
+ITEMS.update(STAGE_5)
+
+
 def measurements(item: str) -> list[dict]:
     return ITEMS[item]["make"]()
 
@@ -2035,7 +2556,7 @@ def gate(path: Path, name: str) -> None:
 
 
 class Capped(Recorder):
-    """The recorder of stage 4: every try of every call counted in its ledger before it is sent, every
+    """The recorder of stages 4 and 5: every try of every call counted in its ledger before it is sent, every
     gdoc listed there with when it was made and trashed."""
 
     ledger: Path | None = None
@@ -2059,6 +2580,11 @@ class Capped(Recorder):
             g = led["gdocs"].setdefault(doc_id, {"name": "found by name", "item": None, "made": None})
             g["trashed"] = rt.now()
         _ledger_change(self.ledger, change)
+
+    def sweep_all(self) -> int:
+        """Trash the gdocs this recorder made and has not trashed, by their ids alone: one found by the script's name
+        is another run's, so it is named at the end and left."""
+        return self.sweep(list(alive()))
 
     def in_trash(self, doc_id: str) -> bool:
         got = self.call("files.get (trashed)", lambda: self.d.api.files().get(
@@ -2663,15 +3189,20 @@ def run_once(live: Recorder, item: str, m: dict, run: str) -> dict:
         state, stored = pilot.read_state(live, doc_id, masker, "files.create", present=m["seen"])
         out = {"run": run, "_at": rt.now(), "route": "files.create", "before": stored, "steps": []}
         first = pilot.Doc(state["doc"])
+        CURRENT["done"] = []
         for step in m["steps"]:
             CURRENT["export"], CURRENT["plan"] = state["export"], None
             entry, state = run_step(live, doc_id, masker, step, state, first)
+            if "reply" in entry and "edit" in step:  # the next step's file is planned from what Google applied
+                CURRENT["done"] = [*CURRENT["done"], step["edit"]]
+            if "file" in step:  # the file a hand-written step stands for
+                entry["file_after"] = rt.T(step["file"])
             if CURRENT["plan"] is not None and "reply" in entry:  # a block_writer's batch: md2gdoc's closing check
-                entry["closing_check"] = closing_of(CURRENT["plan"], state["export"])
+                entry["closing_check"] = closing_of(CURRENT["plan"], state["export"], step.get("file"))
             out["steps"].append(entry)
         return out
     finally:
-        CURRENT["export"], CURRENT["plan"] = None, None
+        CURRENT["export"], CURRENT["plan"], CURRENT["done"] = None, None, []
         live.trash(doc_id)
 
 
@@ -2902,7 +3433,7 @@ def _items(args) -> list[str]:
 
 
 def capped_pool(ledger: Path) -> Path:
-    """Stage 4's ledger, and the recorder's own ledger, pacing and list of gdocs alive beside it, outside the
+    """A capped stage's ledger, and the recorder's own ledger, pacing and list of gdocs alive beside it, outside the
     repository and outside md2gdoc's config directory, which is read for the token alone: the count of every stage
     before is copied from the real one, read, the first time."""
     ledger = ledger.resolve()
@@ -2914,6 +3445,11 @@ def capped_pool(ledger: Path) -> Path:
     pool.mkdir(parents=True, exist_ok=True)
     if not (pool / LEDGER).exists() and (real / "roundtrip" / LEDGER).exists():
         shutil.copyfile(real / "roundtrip" / LEDGER, pool / LEDGER)
+    status = _json(LIVE_DIR / STATUS_FILE, {})  # a capped stage before this one counted in a ledger of its own
+    if status.get("docs_created", 0) > _json(pool / LEDGER, {"created": 0})["created"]:
+        rt.write_atomic(pool / LEDGER, json.dumps({
+            "created": status["docs_created"], "ceiling": CEILING, "by_stage": status["docs_by_stage"],
+            "by_item": status["docs_by_item"]}, indent=1) + "\n")
     rt.pool_dir = lambda: pool
     return ledger
 
@@ -2924,7 +3460,7 @@ def cmd_run(args) -> int:
         raise SystemExit(f"live.py: --limit for stage {args.stage} is 1 to {most}")
     items = _items(args)
     if args.stage >= 4 and not args.ledger:
-        raise SystemExit("live.py: stage 4 runs with --ledger PATH, outside the repository")
+        raise SystemExit("live.py: stages 4 and 5 run with --ledger PATH, outside the repository")
     ledger = capped_pool(Path(args.ledger)) if args.stage >= 4 else None
     rt.one_recorder()
     for sig in (signal.SIGTERM, signal.SIGHUP):
@@ -2953,17 +3489,20 @@ def cmd_run(args) -> int:
 
 
 def cmd_verify(args) -> int:
-    """Each gdoc of stage 4's ledger read by a Drive get: whether it is in the trash, written in the ledger."""
+    """Each gdoc of a capped stage's ledger read by a Drive get: whether it is in the trash, written in the ledger."""
     Capped.ledger = capped_pool(Path(args.ledger))
     live = Capped()
     gdocs = _ledger_read(Capped.ledger)["gdocs"]
+    other = sorted({g["item"] for g in gdocs.values() if ITEMS.get(g["item"], {}).get("stage") != args.stage})
+    if other:
+        raise SystemExit(f"the ledger holds gdocs of {', '.join(other)}, not of stage {args.stage}: nothing written")
     out = {}
     for doc_id in gdocs:
         out[doc_id] = live.in_trash(doc_id)
         _ledger_change(Capped.ledger, lambda led, d=doc_id: led["gdocs"][d].__setitem__("in_trash", out[d]))
     led = _ledger_read(Capped.ledger)
     status = _json(LIVE_DIR / STATUS_FILE, {})
-    status["stage_4_ledger"] = {  # the ledger's own count, kept outside the repository, of the run under its caps
+    status[f"stage_{args.stage}_ledger"] = {  # the ledger's own count, kept outside the repository, of the run
         "caps": led["caps"], "calls": led["calls"], "calls_by_name": dict(sorted(led["by_call"].items())),
         "gdocs_made": len(led["gdocs"]), "gdocs_trashed": sum(1 for g in led["gdocs"].values() if g.get("trashed")),
         "gdocs_in_the_trash_by_a_drive_get": sum(out.values())}
@@ -3035,7 +3574,7 @@ def cmd_dry(args) -> int:
         got = dry(Path(tmp), args.item)
     for item, rec in got["items"].items():
         for name, m in rec["measurements"].items():
-            steps = m["runs"][0]["steps"]
+            steps = m["runs"][0].get("steps", [])
             odd = [s["step"] for s in steps if "no_place" in s or "error" in s]
             print(f"{item}: {name}: {len(steps)} steps, agree {m['agree']}" + (f", no place or refused: {odd}"
                                                                                 if odd else ""))
@@ -3177,8 +3716,10 @@ def observed(item: str, rec: dict) -> list[str]:
                            f"after: {', '.join(links(step['after']['documents.get']))}.")
     if ITEMS[item]["stage"] >= 3:
         out += observed_3(item, ms)
-    if ITEMS[item]["stage"] >= 4:
+    if ITEMS[item]["stage"] == 4:
         out += observed_4(item, ms)
+    if ITEMS[item]["stage"] == 5:
+        out += observed_5(item, ms)
     return out
 
 
@@ -3227,7 +3768,7 @@ def observed_3(item: str, ms: dict) -> list[str]:
         if "before" not in run or m.get("kind") == "product":
             continue
         said = []
-        if "file_after" in m:
+        if "file_after" in m and ITEMS[item]["stage"] != 5:  # stage 5's is said a step, a literal read as its block
             reads = reads_as(last_state(run)["export"]["text"], m["file_after"]["text"], "DOC")
             said.append("md2gdoc reads the export after the last step as the file the edit gives: "
                         + ("yes" if reads is True else str(reads or "no")))
@@ -3345,13 +3886,18 @@ def shape_groups(ms: dict) -> dict:
 
 def by_hand(name: str) -> bool:
     """A measurement whose batch is not one md2gdoc plans for its edit: B2, B3 and B5's requests by hand, B3's and
-    B4's rewrites forced where md2gdoc writes the edit in place, B1's hard break by hand."""
-    return name.split()[0] in ("B2", "B3", "B4", "B5") or name.startswith("B1 PA-001")
+    B4's rewrites forced where md2gdoc writes the edit in place, B1's hard break by hand; E2's recipes and E4's
+    literals (but the one before the footer, whose first batch is md2gdoc's own, of shapes already proven)."""
+    return name.split()[0] in ("B2", "B3", "B4", "B5", "E2", "E4") or name.startswith("B1 PA-001")
 
 
-def _admitted(sh: tuple) -> str:
-    """Whether md2gdoc's SHAPES holds a stage 4 shape, and why not where it does not (PT-066 plan step 6)."""
+def _admitted(sh: tuple, stage: int = 4) -> str:
+    """Whether md2gdoc's SHAPES holds a stage's shape, and why not where it does not (PT-066 plan step 6)."""
     import test_docmodel as DM  # the proof's own lists
+    if stage == 5:
+        return ("in `SHAPES`" if sh in md2gdoc.SHAPES else "proven by its place and its classes apart"
+                if md2gdoc.proven(sh) else "not in `SHAPES`" + (", one of `STAGE_4_UNSETTLED`" if sh in
+                                                                DM.STAGE_4_UNSETTLED else ""))
     if sh in md2gdoc.SHAPES:
         return "in `SHAPES`"
     if sh in DM.STAGE_4_PROVEN:
@@ -3361,27 +3907,35 @@ def _admitted(sh: tuple) -> str:
     return "not in `SHAPES`"
 
 
-def shapes_section(recs: dict) -> list[str]:
-    """Stage 4's request shapes over every item of it, in the three groups of `shape_groups`."""
-    ms = {name: m for item, rec in recs.items() if rec and ITEMS[item]["stage"] >= 4
+SHAPES_SAID = {
+    4: ("Each request shape a batch of stage 4 held that md2gdoc's `SHAPES` did not hold when it was sent, counted by "
+        "measurement. A measurement matches a shape where, in every step of it that sent the shape, the two runs agree "
+        "byte for byte and the model of a gdoc gives run A's gdoc and export after the step. A measurement marked "
+        "*broken* had a batch Google refused or one md2gdoc's closing check failed. A shape sent only by hand or in a "
+        "forced rewrite (B2 to B5, B1's hard break) is said so.",
+        "Each is grouped by the model of a gdoc as it is now, which PT-066's plan step 6 fixed to Google's answers in "
+        "these same measurements (a heading's bold, leading tabs, U+E907 dropped). Plan step 6 admitted to `SHAPES` "
+        "only the 29 shapes plan step 5's report (32fc1ed) found matched in every measurement, before the model was "
+        "fitted to them ([tests/test_docmodel.py](../../test_docmodel.py) `STAGE_4_PROVEN`); the other 69 stay out "
+        "(`STAGE_4_UNSETTLED`) until a live run matches each in every measurement, whatever group they stand in "
+        "below. Each shape says which."),
+    5: ("Each request shape a batch of stage 5 held that md2gdoc did not hold proven when it was sent, counted as "
+        "stage 4's are, by the model of a gdoc as it was when the run was made: nothing was fitted to these answers. "
+        "None is admitted yet: stage 5's files are held out of the proof `SHAPES` is derived from "
+        "([tests/test_docmodel.py](../../test_docmodel.py) `HELD_STAGES`).",),
+}
+
+
+def shapes_section(recs: dict, stage: int = 4) -> list[str]:
+    """A stage's request shapes over every item of it, in the three groups of `shape_groups`."""
+    ms = {name: m for item, rec in recs.items() if rec and ITEMS[item]["stage"] == stage
           for name, m in rec["measurements"].items()}
     groups = shape_groups(ms)
     if not any(groups.values()):
         return []
-    out = ["", "## Stage 4: the request shapes it sent", "",
-           pilot.fill("Each request shape a batch of stage 4 held that md2gdoc's `SHAPES` did not hold when it was "
-                      "sent, counted by measurement. A measurement matches a shape where, in every step of it that "
-                      "sent the shape, the two runs agree byte for byte and the model of a gdoc gives run A's gdoc "
-                      "and export after the step. A measurement marked *broken* had a batch Google refused or one "
-                      "md2gdoc's closing check failed. A shape sent only by hand or in a forced rewrite (B2 to B5, "
-                      "B1's hard break) is said so."), "",
-           pilot.fill("Each is grouped by the model of a gdoc as it is now, which PT-066's plan step 6 fixed to "
-                      "Google's answers in these same measurements (a heading's bold, leading tabs, U+E907 dropped). "
-                      "Plan step 6 admitted to `SHAPES` only the 29 shapes plan step 5's report (32fc1ed) found "
-                      "matched in every measurement, before the model was fitted to them "
-                      "([tests/test_docmodel.py](../../test_docmodel.py) `STAGE_4_PROVEN`); the other 69 stay out "
-                      "(`STAGE_4_UNSETTLED`) until a live run matches each in every measurement, whatever group "
-                      "they stand in below. Each shape says which.")]
+    out = ["", f"## Stage {stage}: the request shapes it sent"]
+    for said in SHAPES_SAID[stage]:
+        out += ["", pilot.fill(said)]
     for group, shapes in groups.items():
         out += ["", pilot.fill(f"**{group[0].upper() + group[1:]}**: {len(shapes)} shapes."), ""]
         for sh, where in sorted(shapes.items(), key=lambda kv: (-len(kv[1]), kv[0])):
@@ -3396,7 +3950,7 @@ def shapes_section(recs: dict) -> list[str]:
             if all(by_hand(n) for n in where):
                 said += "; sent only in batches md2gdoc does not plan for the edit (by hand or forced): " + "; ".join(
                     where)
-            said += "; " + _admitted(sh)
+            said += "; " + _admitted(sh, stage)
             out.append(pilot.fill(said + ".", "- ", "  "))
     return out
 
@@ -3464,6 +4018,144 @@ def _against_rewrite(m: dict) -> str:
             + " and " + ("the same export" if same_export else "another export"))
 
 
+def step_wrong(export: str, text: str) -> list[tuple]:
+    """Where the gdoc's export does not hold the file, unit for unit, by md2gdoc's reading and by what it holds beyond
+    it, a list's character, its start and a loose list among them (`md2gdoc.held`), as push's closing check compares
+    them, a literal read as its block (`md2gdoc.read_literals`): each unit's words with what it has and should have."""
+    export, text = (md2gdoc.split_footer(t, "DOC")[0] for t in (export, text))
+    want = md2gdoc.units(text)[0]
+    got = md2gdoc.read_literals(want, md2gdoc.units(export)[0])
+    pairs = [[(md2gdoc.reading(u), h) for u, h in zip(us, md2gdoc.held(us))] for us in (got, want)]
+    out = []
+    for n in range(max(map(len, pairs))):
+        x, y = (p[n] if n < len(p) else None for p in pairs)
+        if x != y:
+            out.append((" ".join("".join(t[0] for t in (x or y)[0][1] if isinstance(t[0], str)).split())[:40], x, y))
+    return out
+
+
+def step_said(export: str, text: str, earlier: list[tuple]) -> tuple[str, list[tuple]]:
+    """Whether a step left what its file asks for, and the units wrong after it: a unit wrong in the same way before
+    the step is not the step's doing and is said apart."""
+    wrong = step_wrong(export, text)
+    own = [w for w in wrong if w not in earlier]
+    said = "yes" if not own else "no, wrong at " + ", ".join(f"`{w[0]}`" for w in own[:4]) + (
+        f" and {len(own) - 4} more" if len(own) > 4 else "")
+    return said + (f" ({len(wrong) - len(own)} units wrong before it)" if len(wrong) > len(own) else ""), wrong
+
+
+def every_paragraph(get: dict) -> list[dict]:
+    """Every paragraph of the body, a table's cells' among them, in order, each with `cell`, its row and column."""
+    out = []
+
+    def walk(content: list, cell) -> None:
+        for el in content:
+            if "paragraph" in el:
+                out.append({**el["paragraph"], "cell": cell})
+            for r, row in enumerate(el.get("table", {}).get("tableRows", [])):
+                for c, x in enumerate(row["tableCells"]):
+                    walk(x["content"], (r, c))
+    walk(get["body"]["content"], None)
+    return out
+
+
+def gdoc_differences(ours: dict, google: dict) -> list[str]:
+    """Where two gdocs of the same paragraphs differ in any paragraph style, bullet, text style, list or table field
+    `documents.get` shows, the ids and indexes aside: each difference once, with the paragraphs that show it."""
+    a, b = every_paragraph(ours), every_paragraph(google)
+    if [_ptext(p) for p in a] != [_ptext(p) for p in b]:
+        return ["the paragraphs: " + ", ".join(f"`{_ptext(p)}`" for p in a) + " against "
+                + ", ".join(f"`{_ptext(p)}`" for p in b)]
+    found: dict = {}
+
+    def say(what: str, x, y, p: dict) -> None:
+        if x != y:
+            found.setdefault(f"{what}: {_amount(x) if x is not None else 'none'} against "
+                             f"{_amount(y) if y is not None else 'none'}", []).append(f"`{_ptext(p)}`")
+    order: tuple = ({}, {})
+    for p, q in zip(a, b):
+        ps, qs = p.get("paragraphStyle", {}), q.get("paragraphStyle", {})
+        for k in sorted((set(ps) | set(qs)) - {"headingId"}):
+            say(k, ps.get(k), qs.get(k), p)
+        pb, qb = p.get("bullet"), q.get("bullet")
+        lists = [x and seen.setdefault(x["listId"], len(seen) + 1) for x, seen in zip((pb, qb), order)]
+        say("list", *lists, p)
+        if pb and qb:
+            say("level", pb.get("nestingLevel", 0), qb.get("nestingLevel", 0), p)
+            say("the bullet's text style", pb.get("textStyle", {}), qb.get("textStyle", {}), p)
+            glyph = [{k: v for k, v in get["lists"][x["listId"]]["listProperties"]["nestingLevels"][
+                x.get("nestingLevel", 0)].items() if k in ("glyphSymbol", "glyphType", "glyphFormat", "startNumber")}
+                for get, x in ((ours, pb), (google, qb))]
+            say("glyph", *glyph, p)
+        runs = [[(e.get("textRun", {}).get("content"), e.get("textRun", {}).get("textStyle", {}))
+                 for e in x["elements"]] for x in (p, q)]
+        if runs[0] != runs[1]:
+            say("text", *[[[c, st] for c, st in r if st or len(r) > 1] for r in runs], p)
+    tables = [[el["table"] for el in g["body"]["content"] if "table" in el] for g in (ours, google)]
+    out = [f"{k} (on {', '.join(v[:6])}{f' and {len(v) - 6} more' if len(v) > 6 else ''})" for k, v in found.items()]
+    for n, (t, u) in enumerate(zip(*tables), 1):
+        for k in ("tableStyle",):
+            if t.get(k) != u.get(k):
+                out.append(f"table {n} {k}: {_amount(t.get(k))} against {_amount(u.get(k))}")
+        for r, (x, y) in enumerate(zip(t["tableRows"], u["tableRows"])):
+            if x.get("tableRowStyle") != y.get("tableRowStyle"):
+                out.append(f"table {n} row {r + 1} tableRowStyle: {_amount(x.get('tableRowStyle'))} against "
+                           f"{_amount(y.get('tableRowStyle'))}")
+            for c, (v, w) in enumerate(zip(x["tableCells"], y["tableCells"])):
+                if r + c == 0 and v.get("tableCellStyle") != w.get("tableCellStyle"):
+                    out.append(f"table {n} first cell's tableCellStyle: {_amount(v.get('tableCellStyle'))} against "
+                               f"{_amount(w.get('tableCellStyle'))}")
+    return out
+
+
+def _against_recipe(m: dict) -> str:
+    """Google's import of the file against the gdoc E2's requests left of the same file, run A of each: the
+    paragraphs, styles and lists and the export (the model's `shape`), then every field that differs."""
+    e2 = load_item("E2")
+    src = next((x for x in (e2 or {"measurements": {}})["measurements"].values()
+                if x.get("file_after", {}).get("text") == m["input"]["text"]), None)
+    if src is None:
+        return "E2 holds no measurement that ends at this file"
+    refused = [s["step"] for s in src["runs"][0]["steps"] if "reply" not in s]
+    state, imp = last_state(src["runs"][0]), m["runs"][0]["before"]
+    tdm = _model()
+    a, b = tdm.shape(state["documents.get"]), tdm.shape(imp["documents.get"])
+    said = []
+    if refused:
+        said.append("not every step was applied: " + ", ".join(f"`{x}`" for x in refused))
+    said.append("the requests' gdoc has " + ("the same paragraphs, styles and lists" if a == b else
+                                             "other paragraphs, styles or lists") + " as Google's import and "
+                + ("the same export" if state["export"]["text"] == imp["export"]["text"] else "another export"))
+    every = gdoc_differences(state["documents.get"], imp["documents.get"])
+    said.append("every field that differs, the requests' against the import's: " + ("; ".join(every) or "none"))
+    return "; ".join(said)
+
+
+def observed_5(item: str, ms: dict) -> list[str]:
+    """Stage 5: each step's closing check and whether md2gdoc reads the export as the file the step stands for; the
+    recipes against Google's import."""
+    out = []
+    for name, m in ms.items():
+        run = m["runs"][0]
+        if "before" not in run:
+            continue
+        if item == "E3":
+            out.append(f"{name}: {_against_recipe(m)}.")
+            continue
+        said = []
+        wrong = step_wrong(run["before"]["export"]["text"], m["input"]["text"])
+        for step, before, _ in pilot.states(run):
+            answer = [x for x in (_step_model(before, step), f"md2gdoc's closing check {step['closing_check']}"
+                                  if "closing_check" in step else "") if x]
+            if "file_after" in step and "after" in step:
+                ok, wrong = step_said(step["after"]["export"]["text"], step["file_after"]["text"], wrong)
+                answer.append("the step left what its file asks for: " + ok)
+            said.append(f"`{step['step']}`: " + ("no batch: " + step["no_place"] if "no_place" in step else
+                                                 "; ".join(answer)))
+        out.append(re.sub(r"\bDoc\b", "gdoc", f"{name}, run A: " + ". ".join(said) + "."))
+    return out
+
+
 INTRO = """
 # The live measurement of release B
 
@@ -3507,6 +4199,19 @@ and `KEPT_CHARACTERS` is the next stage's to say.
   outside the repository, which lists each gdoc made, when, when it was trashed, and a Drive get of it afterwards
   that found it in the trash; the recorder's ledger and pacing were kept beside it, md2gdoc's config directory read
   for the token alone.
+- **Stage 5**, PT-066's plan step 6's remainder, under the same caps and a ledger of its own: E1 to E4. E1 sends
+  md2gdoc's own batches for the recorded md edits it refuses for their request shapes alone, picked by
+  [live6_select.py](../../../chadkit/work/PT-066/live6_select.py) so the fewest steps hold the shapes of the most of
+  those edits. A gdoc of E1 is made from one case's file, or from several joined by a blank line, and its steps are the
+  picked edits one after another, each planned on the gdoc as read and on the file as the steps Google applied left it.
+  *In place* is `plan_b`'s batch, sent whether or not its shapes are proven; *block rewrite* is the rewrite's with its
+  guard off; either may be what md2gdoc sends once its shapes are admitted, the batch in place first. E2 and E4 are
+  requests written by hand; E3 is Google's import of the file each gdoc of E2 ends at, against what the requests left.
+  In E4 a step that stands for a person's edit is a Docs API request all the same. One stored verdict is not the
+  run's own: the closing check of `E4 a literal before the footer`, `literal`, was made again from the stored export
+  after this script was mended to read a literal as its block, as md2gdoc's push does; the run had written failed, it
+  is now passed. The model is as it was when the run
+  was made: nothing in it was changed for these answers, and nothing of stage 5 is in its proof yet.
 - **The requests** are those the list words; where it leaves a choice, the requests md2gdoc's writer plans
   (`plan_b`, on the Doc as read, with no guard of `SHAPES`), and the step's own words say so. A step that names
   only where the batch before it was refused is not sent where that batch was applied.
@@ -3527,6 +4232,19 @@ the export and of the Doc's paragraphs as the pilot's README shows them. Run A i
 """
 
 NOT_MEASURED = (
+    "A changed code language (PT-066 plan step 6's remainder): nothing was sent, since no request of the Docs API "
+    "could set it. The API's own description of itself (https://docs.googleapis.com/$discovery/rest?version=v1, "
+    "revision 20261209, read 2026-12-14) lists 53 requests of `documents.batchUpdate`, as its reference does "
+    "(https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request), and no request, style or "
+    "element in it has a field for a code block or a programming language.",
+    "Not measured in stage 5: 33 of the picks that would each unblock one refused edit, or two, left for the cap of "
+    "calls (`live6_select.py --after 2000` prints those left); one gdoc of eight picks was measured on both its Docs "
+    "and lost, the run being stopped between its end and the writing of its file, and three of its picks were not "
+    "made again (BQ-001 F37, CB-303 F03, FT-001 F07); three of the six shapes `SHAPES` holds from batches by hand or "
+    "forced alone, since no recorded md edit's batch sends them (U+000B put in at a paragraph's end, `bold` off over "
+    "a heading's words, RESET_TEXT over styled paragraphs), while LK-559 F01's batch sends the other three; a list "
+    "made numbered with its bullets taken off first, over a whole list and by hand (LI-002 F07's rewrite does so); a "
+    "ticked box, an HTML block, a rule and front matter, which no request makes; a person's edits typed in a browser.",
     "Not measured in stage 4, which is partial: a table made and deleted, a loose list and a quote by indent "
     "(B6), since the block rewrite refuses each, so there is no batch to send; a nested list rebuilt by the block "
     "rewrite, which it refuses too (B5 sent the nesting requests by hand); a hard break as md2gdoc would plan it, "
@@ -3572,7 +4290,9 @@ def item_section(item: str, rec: dict) -> list[str]:
     ms = rec["measurements"]
     differ = [name for name, m in ms.items() if m["agree"] is False]
     once = spec.get("runs") == 1
-    out = ["", f"## {item}: {spec['title']}", "", pilot.fill(f"Asked: {spec['asked']}"), "",
+    # the item file keeps the words asked; this page links the script they name
+    asked = re.sub(r"chadkit/(\S+/)(\w+\.py)", r"[\2](../../../chadkit/\1\2)", spec["asked"])
+    out = ["", f"## {item}: {spec['title']}", "", pilot.fill(f"Asked: {asked}"), "",
            pilot.fill(f"Measured: {len(ms)} measurement{'s' if len(ms) != 1 else ''}, "
                       + ("each on one Doc, as the list asks." if once else "each on two Docs; "
                          + (f"the two runs agree in all {len(ms)}." if not differ else
@@ -3758,7 +4478,7 @@ def readme_text() -> str:
     for item, rec in recs.items():
         if rec is not None:
             out += item_section(item, rec)
-    out += shapes_section(recs)
+    out += shapes_section(recs) + shapes_section(recs, 5)
     return finish("\n".join(out).rstrip("\n")) + "\n"
 
 
@@ -3784,8 +4504,10 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--stage", type=int, required=True)
             p.add_argument("--limit", type=int, required=True)
             p.add_argument("--again", action="store_true")
-            p.add_argument("--ledger", help="stage 4: the ledger of its caps, outside the repository")
-    sub.add_parser("verify").add_argument("--ledger", required=True)
+            p.add_argument("--ledger", help="stages 4 and 5: the ledger of the run's caps, outside the repository")
+    p = sub.add_parser("verify")
+    p.add_argument("--ledger", required=True)
+    p.add_argument("--stage", type=int, required=True, choices=[n for n in STAGE_MOST if n >= 4])
     for name in ("token", "leftover", "sweep", "status"):
         sub.add_parser(name)
     p = sub.add_parser("readme")

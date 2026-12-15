@@ -1310,14 +1310,20 @@ def _recorded():
 
 LIVE_DIR = ROOT / "tests" / "roundtrip" / "live"
 _LIVE: list = []
+# Stage 5, the second live run (PT-066 plan step 6's remainder), is measured and not yet taken: its files are in no
+# proof here, so it admits no shape, character or code language and settles no rule of the model until the build step
+# that reviews it removes this
+HELD_STAGES = frozenset({5})
 
 
 def live_items() -> dict:
-    """The live measurement of release B (tests/roundtrip/live), each item's file unpacked, by item; once a run."""
+    """The live measurement of release B (tests/roundtrip/live), each item's file unpacked, by item, but those of
+    HELD_STAGES; once a run."""
     if not _LIVE:
         import store
-        _LIVE.append({p.stem[len("item-"):]: store.unpack(json.loads(p.read_text(encoding="utf-8")), share=True)
-                      for p in sorted(LIVE_DIR.glob("item-*.json"))})
+        every = {p.stem[len("item-"):]: store.unpack(json.loads(p.read_text(encoding="utf-8")), share=True)
+                 for p in sorted(LIVE_DIR.glob("item-*.json"))}
+        _LIVE.append({item: rec for item, rec in every.items() if rec["stage"] not in HELD_STAGES})
     return _LIVE[0]
 
 
@@ -1363,6 +1369,12 @@ def live() -> tuple:
                         docs.append((where, s["step"], get_of(after["documents.get"]), text_of(after["export"])))
                         prev = after
     return docs, steps, refused
+
+
+def json_of_item(item: str) -> dict:
+    """One item's file unpacked, whatever its stage."""
+    import store
+    return store.unpack(json.loads((LIVE_DIR / f"item-{item}.json").read_text(encoding="utf-8")), share=True)
 
 
 _LIVE_SHARED: list = []
@@ -1976,6 +1988,21 @@ class Proof(unittest.TestCase):
         same, wrong, _, _ = record_shapes(self.steps + self.live_steps, self.refused + self.live_refused)
         derived = {k for k in same if k not in wrong and k[0] in md2gdoc.WRITER_KINDS}
         self.assertEqual(len(derived & STAGE_4_UNSETTLED), 43)
+
+    def test_stage_5_is_held_out_of_the_proof(self):
+        """The second live run's files (E1 to E4) are in the folder and in none of the evidence above, so nothing of
+        them is admitted unreviewed; each other stage's are in it."""
+        import md2gdoc
+        stages = {p.stem[len("item-"):]: json.loads(p.read_text(encoding="utf-8"))["stage"]
+                  for p in LIVE_DIR.glob("item-*.json")}
+        self.assertEqual({i for i, n in stages.items() if n == 5}, {"E1", "E2", "E3", "E4"})
+        self.assertEqual(set(live_items()), {i for i, n in stages.items() if n not in HELD_STAGES})
+        self.assertFalse([w for w, *_ in self.live_steps + self.live_docs + self.live_refused
+                          if w.startswith("live E")])
+        sent = {tuple(sh) for m in json_of_item("E1")["measurements"].values()
+                for _, shapes in m["shapes_not_proven_when_sent"] for sh in shapes}
+        self.assertTrue(sent)
+        self.assertFalse(sent & md2gdoc.SHAPES)
 
     def test_the_content_of_an_insert_is_proven_by_class(self):
         """An insert's shape names each class of character it holds beyond ASCII letters and digits, single spaces,

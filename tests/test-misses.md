@@ -32,7 +32,7 @@ What this rests on:
 | Edits | Run | Meet the goal | Miss the goal | of which `not seen` | Not run |
 | --- | --- | --- | --- | --- | --- |
 | gdoc edits | 2672 | 2087 | 585 | 395 | 265 |
-| md edits | 1812 | 1425 | 387 | 0 | 90 |
+| md edits | 1812 | 1427 | 385 | 0 | 90 |
 
 Each row below is one kind of miss. Answer it in its Answer column: `fix`, `accept` or `low`. Answers are Chad's, given
 in session 2026-12-11 (log records PLR-20261211-05 and -07 in [chadkit/log.md](../chadkit/log.md)), but M7's, the
@@ -59,7 +59,7 @@ What happened:
 | M2 | a hole the design names (PD-005, holes W2, W3, W5, W8): the first block of the gdoc, a block deleted between two it kept apart, a hard line break, a table or table row added or deleted, a nested or moved list item | `refused` | 129 | a line joined to whatever follows it; a line added after a line; a line swapped with the next | EF-516-F08 | fix |
 | M3 | the md edit takes away the last paragraph of the gdoc; most often a line joined to the last line after it, then everything in the md deleted | `refused` | 27 | a line joined to whatever follows it; everything in the md deleted; a whole fenced code block deleted | CB-016-F15 | fix |
 | M4a | a list change md2gdoc has no measured request for: a bullet made a number, a marker changed, a blank line between two items | `refused` | 19 | a bullet item made a numbered item; a bullet's marker changed from - to *; a line joined to whatever follows it | FT-001-F31 | fix |
-| M4b | a change md2gdoc has no request for: a code block's language, white space, front matter | `refused` | 40 | a code block's language changed; a line joined to the next; a line added after a line | CB-027-F27 | low |
+| M4b | a change md2gdoc has no request for: a code block's language, white space, front matter | `refused` | 38 | a code block's language changed; a line joined to the next; a line added after a line | CB-027-F27 | low |
 | M5 | the gdoc's paragraphs do not pair with its export | `refused` | 19 | a line added after a line; a word changed; everything in the md deleted | HT-003-F05 | fix |
 | M6 | a new or moved code block, rule or quote where no literal form of it is measured | `refused` | 2 | a new code block added at the end; a paragraph added after a paragraph | CB-024-F21 | fix |
 | M7 | a footnote's mark or text changed, deleted or written beside: no request writes a footnote | `refused` | 9 | a line added after a line; a word changed; a line added after the last line | FN-001-F01 | fix |
@@ -183,7 +183,6 @@ Each missed edit by its kind and where it happens, with the row above it falls i
 | M4b | m-b50618 | a line deleted in front matter (front matter cases) | `refused` | 1 | FM-001-F05 |
 | M4b | m-6e29a0 | a line swapped with the next in front matter (front matter cases) | `refused` | 1 | FM-001-F37 |
 | M4b | m-a5d9a0 | a word changed in front matter (front matter cases) | `refused` | 1 | FM-001-F01 |
-| M4b | m-e51139 | a line split in two in inline code (code span cases) | `refused` | 2 | CS-001-F06 |
 | M4b | m-92b842 | a line joined to the next in a list item (list cases) | `refused` | 1 | LI-512-F07 |
 | M4b | m-f30e54 | a line joined to the next in a paragraph (paragraph cases) | `refused` | 1 | PA-002-F07 |
 | M4b | m-b30956 | a line joined to the next in front matter (front matter cases) | `refused` | 1 | FM-001-F07 |

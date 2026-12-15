@@ -777,7 +777,8 @@ _MD_NESTING = 20  # the commonmark preset's maxNesting
 class _MdToken:
     """One token of the parse, as markdown-it's Token, with only the fields the reader reads."""
 
-    __slots__ = ("type", "tag", "nesting", "content", "info", "markup", "attrs", "map", "children", "level")
+    __slots__ = ("type", "tag", "nesting", "content", "info", "markup", "attrs", "map", "children", "level",
+                 "lines")
 
     def __init__(self, kind: str, tag: str, nesting: int):
         self.type, self.tag, self.nesting = kind, tag, nesting
@@ -786,6 +787,7 @@ class _MdToken:
         self.map: list | None = None
         self.children: list | None = None
         self.level = 0
+        self.lines = ""  # a code span's content with its line breaks, which markdown-it's `content` has as spaces
 
     def attrGet(self, name: str):  # noqa: N802 - markdown-it's name
         return self.attrs.get(name)
@@ -2108,10 +2110,11 @@ def _mdi_backticks(state: _MdInline, silent: bool) -> bool:
                 if not silent:
                     token = state.push("code_inline", "code", 0)
                     token.markup = marker
-                    content = state.src[pos:begin].replace("\n", " ")
+                    lines = state.src[pos:begin]
+                    content = lines.replace("\n", " ")
                     if content.startswith(" ") and content.endswith(" ") and any(c != " " for c in content):
-                        content = content[1:-1]
-                    token.content = content
+                        content, lines = content[1:-1], lines[1:-1]
+                    token.content, token.lines = content, lines
                 state.pos = end
                 return True
     if not silent:
@@ -2561,7 +2564,7 @@ def _inline(node):
     link of the one span it stands inside, `(styles, link)` (`_import_spaces`), which no reading holds."""
     out, styles, links, only, raw, inside = [], [], [None], [], [], []
 
-    def add(text, extra=()):
+    def add(text, extra=(), lines=None):
         for m in WORD.finditer(text):
             t = m.group(0)
             if t.isspace():
@@ -2570,14 +2573,14 @@ def _inline(node):
             else:
                 out.append((t, frozenset(styles + list(extra)), links[-1]))
                 inside.append(None)
-            raw.append(t)
+            raw.append((lines or text)[m.start():m.end()])
 
     for ch in node.children or []:
         t = ch.type
         if t == "text":
             add(ch.content)
         elif t == "code_inline":
-            add(ch.content, ["code"])
+            add(ch.content, ["code"], ch.lines)  # a line break in a code span is a soft break too (CS-001 F06)
         elif t == "softbreak":
             out.append((" ", NONE, None))
             inside.append((frozenset(styles), links[-1]))
@@ -11127,7 +11130,9 @@ def held(us: list[dict]) -> list[tuple]:
     alike for both forms is no change of the Doc: a link's title (EN-006 raw: dropped), emphasis spelled `_` or `*`
     (EM-002 raw: `*`), an escape or an entity (EN-002, EN-004 raw: `\\#` and `#` both `\\#`; EN-001 raw: `&amp;` is
     `&`), a box ticked `[X]` or `[x]` (TL-003 raw: `[x]`), a setext heading (HD-579 raw: `##`), a paragraph's line
-    breaks and the spaces around them (PA-001, PA-004 raw: one line), spaces at a paragraph's end (PA-009, TX-537
+    breaks and the spaces around them (PA-001, PA-004 raw: one line), a code span's line break too (CS-555 raw: one
+    space; a break with an indent after it, sent as the file has it, is not measured: CS-001 F06's three spaces came
+    of the two release 0.1.0 put before the break), spaces at a paragraph's end (PA-009, TX-537
     raw: dropped), a byte order mark first in the file (TX-009, TX-533 raw: dropped). A format character or another
     one a word holds is in the reading itself, so written as words are (`unwritable` names the ones no case
     shows). Last, the white space at a unit's start and end, which the reading drops (`_edges`)."""
