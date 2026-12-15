@@ -40,8 +40,10 @@ gives it where it differs from the one the export before gave it, as Google numb
 and the closing fence of a code block the md left open, which a block added right after it needs (`_fence_closed`).
 On the md edit side the lines are Google's export, without what the export writes by its own rules
 (`GOOGLE_RENDERING`), and the gdoc after the sync is the model's: what the model cannot hold or the export does not
-show (a colour, a font, a comment, a request that deletes text and puts the same text back) is not seen; the
-characters the write's requests deleted and inserted are kept as facts.
+show (a colour, a font, a comment, a request that deletes text and puts the same text back) is not seen here, but
+tests/test_writer.py `Fields` holds every field of what each md edit did not reach; an item whose character alone the
+edit changed, `- a` to `* a`, is the edit's own line (`_remarked`); the characters the write's requests deleted and
+inserted are kept as facts.
 
 Everything else on the page is read from the facts. On top, the rows Chad answers: `GROUPS`, each a rule on a missed
 edit's facts, with a fixed row id; every miss falls in exactly one, or the script stops. An answer in the Answer
@@ -177,14 +179,34 @@ def _numbers(after: list, text: str | None) -> dict:
     return out
 
 
-def outside(before: str, after: str, export: bool = False, numbers: tuple[str, str] | None = None) -> bool:
+_MARK = re.compile(r"^([ \t>]*)([-*+])(?=[ \t]|$)")
+
+
+def _remarked(was: str, now: str) -> collections.Counter:
+    """The items of an md whose character alone an edit changed, `- a` to `* a`, which the reading does not hold: each
+    by its reading and its new character."""
+    ub, ua = md2gdoc.units(was)[0], md2gdoc.units(now)[0]
+    out: collections.Counter = collections.Counter()
+    ops = md2gdoc.matcher([md2gdoc.reading(u) for u in ub], [md2gdoc.reading(u) for u in ua]).get_opcodes()
+    for tag, i1, i2, j1, _ in ops:
+        for k in range(i2 - i1) if tag == "equal" else ():
+            x, y = (_MARK.match(u["src"][0]) if u["kind"][0] == "item" and u.get("src") else None
+                    for u in (ub[i1 + k], ua[j1 + k]))
+            if x and y and x.group(2) != y.group(2):
+                out[(md2gdoc.reading(ua[j1 + k]), y.group(2))] += 1
+    return out
+
+
+def outside(before: str, after: str, export: bool = False, numbers: tuple[str, str] | None = None,
+            edit: tuple[str, str] | None = None) -> bool:
     """Whether a line changed outside the edited block. Units are paired by their reading; each pair that reads the
     same, and each run of lines between two such pairs (blank lines, and the start and end of the text), must keep
     its lines byte for byte, line ends included. With `export`, the texts are Google's exports of a gdoc and what
     the export writes by its own rules is left out (`GOOGLE_RENDERING`). With `numbers`, Google's exports of the gdoc
     before and after a gdoc edit, a numbered item of the md that changed only its number, the export's before to the
     export's after, is the edited list's (`_numbered_as`); and a fence left open that only gained its closing line,
-    a unit the edit added right after it, is no line changed (`_fence_closed`)."""
+    a unit the edit added right after it, is no line changed (`_fence_closed`). With `edit`, the md before and after
+    an md edit, an item whose character alone the edit changed is the edit's own line (`_remarked`)."""
     ub, ua = md2gdoc.units(before)[0], md2gdoc.units(after)[0]
     lb, la = _lines(before), _lines(after)
     if export:
@@ -192,11 +214,17 @@ def outside(before: str, after: str, export: bool = False, numbers: tuple[str, s
     rb, ra = [md2gdoc.reading(u) for u in ub], [md2gdoc.reading(u) for u in ua]
     pairs = [(i1 + k, j1 + k) for tag, i1, i2, j1, _ in md2gdoc.matcher(rb, ra).get_opcodes() if tag == "equal"
              for k in range(i2 - i1)]
+    marked = _remarked(*edit) if edit is not None else collections.Counter()
     was_numbered, numbered = (_numbers(ub, numbers[0]), _numbers(ua, numbers[1])) if numbers else ({}, {})
     kept = {j for _, j in pairs}
     span = lambda u: u.get("map") or [0, 0]  # noqa: E731
     for i, j in pairs:
         (b0, b1), (a0, a1) = span(ub[i]), span(ua[j])
+        mark = _MARK.match(la[a0]) if marked and a0 < a1 and ua[j]["kind"][0] == "item" else None
+        if mark and marked[(ra[j], mark.group(2))] and \
+                [_MARK.sub(r"\1" + mark.group(2), lb[b0], count=1), *lb[b0 + 1:b1]] == la[a0:a1]:
+            marked[(ra[j], mark.group(2))] -= 1
+            continue
         if lb[b0:b1] != la[a0:a1] and not (numbers is not None and (
                 _numbered_as(ua[j], lb[b0:b1], la[a0:a1], numbered.get(j), was_numbered.get(i)) or
                 _fence_closed(ub[i], ua[j], lb[b0:b1], la[a0:a1], j + 1 < len(ua) and j + 1 not in kept))):
@@ -492,7 +520,8 @@ def facts(row, folder) -> dict:
         f["gdoc_same_change"] = None if f["whole_replace"] else same_change(file_text, md_edited, g0, g1)
         f["gdoc_lines_changed"], f["md_edit_lines_changed"] = lines_changed(g0, g1), lines_changed(file_text,
                                                                                                     md_edited)
-        f["gdoc_outside_changed"] = outside(g0, g1, export=True) if not f["whole_replace"] else None
+        f["gdoc_outside_changed"] = outside(g0, g1, export=True, edit=(file_text, md_edited)) \
+            if not f["whole_replace"] else None
         f["requests_deleted"], f["requests_inserted"] = request_chars(s["batches"])
         f["verdict"] = judge_md(f)
         f["md_before"], f["md_edited"], f["export_before"], f["export_after"], f["md_after"] = \

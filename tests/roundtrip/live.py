@@ -31,7 +31,7 @@ the recorder itself connects through such a copy too, so a refreshed token is ne
 
 Stages 4 and 5 run under caps of gdocs and calls, in a ledger the command line names (`Capped`): stage 4 measures the
 block rewrite, stage 5 the batches of the md edits still refused, as md2gdoc plans them, recipes written by hand and
-the literal form. tests/test_docmodel.py holds stage 5 out of its proof until a build step has reviewed it.
+the literal form. tests/test_docmodel.py holds both in its proof, a shape of theirs admitted by `stage_rule`.
 
   uv run --script tests/roundtrip/live.py token
   python3 tests/roundtrip/live.py dry [--item ID ...]
@@ -3891,19 +3891,45 @@ def by_hand(name: str) -> bool:
     return name.split()[0] in ("B2", "B3", "B4", "B5", "E2", "E4") or name.startswith("B1 PA-001")
 
 
+# The shapes `request_shapes` read otherwise when E2's tables were sent, as it names them now: a table's delete named no
+# place, and a word put in a new table's cell was read on the gdoc before the table stood in it
+NAMED_SINCE = {
+    ("deleteContentRange", "", "outside", "", "", "", ""): ("deleteContentRange", "whole table", "outside", "", "", "",
+                                                             ""),
+    ("insertText", "w", "empty", "start", "edge", "edge", ""): ("insertText", "w", "cell", "start", "edge", "edge", "")}
+KEPT_OUT = {
+    "refused": "Google refused a batch that sent it",
+    "model": "the model gave the gdoc of no step that sent it before it was changed for the answers",
+    "differs": "the model gives a step that sent it, or an earlier recorded one, otherwise than Google",
+    "wrong": "every step that sent it left its file wrong",
+    "hand": "sent by hand alone, and no recipe of md2gdoc's sends it"}
+
+
 def _admitted(sh: tuple, stage: int = 4) -> str:
-    """Whether md2gdoc's SHAPES holds a stage's shape, and why not where it does not (PT-066 plan step 6)."""
+    """Whether md2gdoc's SHAPES holds a stage's shape, and why not where it does not (tests/test_docmodel.py
+    `stage_rule`)."""
     import test_docmodel as DM  # the proof's own lists
-    if stage == 5:
-        return ("in `SHAPES`" if sh in md2gdoc.SHAPES else "proven by its place and its classes apart"
-                if md2gdoc.proven(sh) else "not in `SHAPES`" + (", one of `STAGE_4_UNSETTLED`" if sh in
-                                                                DM.STAGE_4_UNSETTLED else ""))
     if sh in md2gdoc.SHAPES:
         return "in `SHAPES`"
     if sh in DM.STAGE_4_PROVEN:
         return "in `SHAPES` naming fewer classes, its characters now in `INSERT_PUNCTUATION`"
-    if sh in DM.STAGE_4_UNSETTLED:
-        return "not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`)"
+    if md2gdoc.proven(sh):
+        return "proven by its place and its classes apart"
+    if sh in DM.stage_rule():
+        return "not in `SHAPES`: " + KEPT_OUT[DM.stage_rule()[sh]]
+    if NAMED_SINCE.get(sh) in md2gdoc.SHAPES:
+        return "in `SHAPES` as `" + " ".join(x for x in NAMED_SINCE[sh] if x) + "`, as `request_shapes` names it since"
+    today = [k for k in DM.stage_rule() if k[0] == sh[0] == "insertText" and k[2:] == sh[2:] and
+             md2gdoc._insert_parts(k[1])[0] == md2gdoc._insert_parts(sh[1])[0] and
+             md2gdoc._insert_parts(sh[1])[1] - md2gdoc._insert_parts(k[1])[1] <= {"punctuation", "symbol"} and
+             md2gdoc._insert_parts(k[1])[1] <= md2gdoc._insert_parts(sh[1])[1]]
+    if any(DM.stage_rule()[k] != "admitted" for k in today):
+        return "not in `SHAPES`: " + KEPT_OUT[next(DM.stage_rule()[k] for k in today
+                                                   if DM.stage_rule()[k] != "admitted")]
+    text, classes = md2gdoc._insert_parts(sh[1])
+    fewer = ",".join(sorted(classes - {"punctuation", "symbol"}))
+    if sh[0] == "insertText" and md2gdoc.proven((sh[0], text + (" " + fewer if fewer else ""), *sh[2:])):
+        return "in `SHAPES` naming fewer classes, its characters now in `INSERT_PUNCTUATION`"
     return "not in `SHAPES`"
 
 
@@ -3917,12 +3943,16 @@ SHAPES_SAID = {
         "these same measurements (a heading's bold, leading tabs, U+E907 dropped). Plan step 6 admitted to `SHAPES` "
         "only the 29 shapes plan step 5's report (32fc1ed) found matched in every measurement, before the model was "
         "fitted to them ([tests/test_docmodel.py](../../test_docmodel.py) `STAGE_4_PROVEN`); the other 69 stay out "
-        "(`STAGE_4_UNSETTLED`) until a live run matches each in every measurement, whatever group they stand in "
-        "below. Each shape says which."),
+        "(`STAGE_4_UNSETTLED`), whatever group they stand in below, but those the rule of stage 5 admits since. Each "
+        "shape says which."),
     5: ("Each request shape a batch of stage 5 held that md2gdoc did not hold proven when it was sent, counted as "
-        "stage 4's are, by the model of a gdoc as it was when the run was made: nothing was fitted to these answers. "
-        "None is admitted yet: stage 5's files are held out of the proof `SHAPES` is derived from "
-        "([tests/test_docmodel.py](../../test_docmodel.py) `HELD_STAGES`).",),
+        "stage 4's are, by the model of a gdoc as it is now, fixed to these answers; by the model as it was when the "
+        "run was made 138 matched in every measurement, 13 in some and 34 in none.",
+        "A match admits no shape by itself. A shape of stage 4 or 5 is in `SHAPES` by the rule of "
+        "[tests/test_docmodel.py](../../test_docmodel.py) `stage_rule` alone: Google applied every batch that sent it, "
+        "stage 4's too; the model gave the gdoc of a step that sent it before it was changed for that stage's answers; "
+        "it gives every one now, gdoc and export; a step that sent it left what its file asks for; and one sent by "
+        "hand alone has a recipe of md2gdoc's, with its guard. Each shape says which clause keeps it out."),
 }
 
 
@@ -4210,8 +4240,9 @@ and `KEPT_CHARACTERS` is the next stage's to say.
   In E4 a step that stands for a person's edit is a Docs API request all the same. One stored verdict is not the
   run's own: the closing check of `E4 a literal before the footer`, `literal`, was made again from the stored export
   after this script was mended to read a literal as its block, as md2gdoc's push does; the run had written failed, it
-  is now passed. The model is as it was when the run
-  was made: nothing in it was changed for these answers, and nothing of stage 5 is in its proof yet.
+  is now passed. The model has since been fixed to these answers (PT-066 plan step 6's remainder): when the run was
+  made it raised on `nested`, `loose`, `quotes` and `numbered inside a bullet` of E2, applied the batch Google refused
+  (`CB-001 F12, in place`) and wrote each `=` of HD-002 F05's line escaped; every other step it gave as Google did.
 - **The requests** are those the list words; where it leaves a choice, the requests md2gdoc's writer plans
   (`plan_b`, on the Doc as read, with no guard of `SHAPES`), and the step's own words say so. A step that names
   only where the batch before it was refused is not sent where that batch was applied.

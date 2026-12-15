@@ -52,8 +52,9 @@ and `KEPT_CHARACTERS` is the next stage's to say.
   In E4 a step that stands for a person's edit is a Docs API request all the same. One stored verdict is not the
   run's own: the closing check of `E4 a literal before the footer`, `literal`, was made again from the stored export
   after this script was mended to read a literal as its block, as md2gdoc's push does; the run had written failed, it
-  is now passed. The model is as it was when the run
-  was made: nothing in it was changed for these answers, and nothing of stage 5 is in its proof yet.
+  is now passed. The model has since been fixed to these answers (PT-066 plan step 6's remainder): when the run was
+  made it raised on `nested`, `loose`, `quotes` and `numbered inside a bullet` of E2, applied the batch Google refused
+  (`CB-001 F12, in place`) and wrote each `=` of HD-002 F05's line escaped; every other step it gave as Google did.
 - **The requests** are those the list words; where it leaves a choice, the requests md2gdoc's writer plans
   (`plan_b`, on the Doc as read, with no guard of `SHAPES`), and the step's own words say so. A step that names
   only where the batch before it was refused is not sent where that batch was applied.
@@ -1142,7 +1143,7 @@ Measured: 5 measurements, each on two Docs; the two runs agree in all 5. The fil
 **D8 (a) 1** (input from live.py: the file b2-live's D8 names, between the two paragraphs every case has; the two runs
 agree byte for byte):
 
-- The import: the model's import makes no Doc of the file.
+- The import: the model's import gives the same Doc and the same export.
 
   The export:
 
@@ -1172,7 +1173,7 @@ agree byte for byte):
 **D8 (a) 2** (input from live.py: the file b2-live's D8 names, between the two paragraphs every case has; the two runs
 agree byte for byte):
 
-- The import: the model's import makes no Doc of the file.
+- The import: the model's import gives the same Doc and the same export.
 
   The export:
 
@@ -1200,7 +1201,7 @@ agree byte for byte):
 **D8 (a) 3** (input from live.py: the file b2-live's D8 names, between the two paragraphs every case has; the two runs
 agree byte for byte):
 
-- The import: the model's import makes no Doc of the file.
+- The import: the model's import gives the same Doc and the same export.
 
   The export:
 
@@ -1230,7 +1231,7 @@ agree byte for byte):
 **D8 (a) 4** (input from live.py: the file b2-live's D8 names, between the two paragraphs every case has; the two runs
 agree byte for byte):
 
-- The import: the model's import gives another Doc and another export.
+- The import: the model's import gives the same Doc and another export.
 
   The export:
 
@@ -1260,7 +1261,7 @@ agree byte for byte):
 **D8 (a) 5** (input from live.py: the file b2-live's D8 names, between the two paragraphs every case has; the two runs
 agree byte for byte):
 
-- The import: the model's import makes no Doc of the file.
+- The import: the model's import gives the same Doc and the same export.
 
   The export:
 
@@ -11326,13 +11327,12 @@ Gathered from the file:
 
 - E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012, HD-001, HD-002, run A: `LK-559 F01, block rewrite`: the
   model gives the same gdoc and the same export; md2gdoc's closing check passed. `CS-503 F01, block rewrite`: the model
-  gives the same gdoc and the same export; md2gdoc's closing check passed. `CB-001 F12, in place`: the model applies the
-  batch; Google refused it. `CB-013 F03, in place`: the model gives the same gdoc and the same export; md2gdoc's closing
+  gives the same gdoc and the same export; md2gdoc's closing check passed. `CB-001 F12, in place`: the model refuses the
+  batch, as Google did. `CB-013 F03, in place`: the model gives the same gdoc and the same export; md2gdoc's closing
   check passed. `FT-001 F37, block rewrite`: the model gives the same gdoc and the same export; md2gdoc's closing check
   passed. `CB-012 F05, in place`: the model gives the same gdoc and the same export; md2gdoc's closing check passed.
   `HD-001 F03, block rewrite`: the model gives the same gdoc and the same export; md2gdoc's closing check passed.
-  `HD-002 F05, block rewrite`: the model gives the same gdoc (its paragraphs, styles and lists) and another export;
-  md2gdoc's closing check passed.
+  `HD-002 F05, block rewrite`: the model gives the same gdoc and the same export; md2gdoc's closing check passed.
 - E1 gdoc 2, CB-025, run A: `CB-025 F15, block rewrite`: the model gives the same gdoc and the same export; md2gdoc's
   closing check passed.
 - E1 gdoc 3, CB-507, run A: `CB-507 F03, in place`: the model gives the same gdoc and the same export; md2gdoc's closing
@@ -11416,7 +11416,7 @@ CS-503, CB-013, FT-001, CB-012, HD-001, HD-002, joined by a blank line each; the
 - **CB-001 F12, in place**: the record's file edit F12 of CB-001 (delete a prose line): the batch in place md2gdoc's
   plan_b plans for it, its shapes proven or not, on the gdoc as read, one batch. Refused: HTTP 400,
   `Invalid requests[0].deleteContentRange: Invalid deletion range. Cannot delete the requested range.`
-  The model applies the batch; Google refused it.
+  The model refuses the batch, as Google did.
   The export and the gdoc's paragraphs are as before.
 - **CB-013 F03, in place**: the record's file edit F03 of CB-013 (add a line after a code line): the batch in place
   md2gdoc's plan_b plans for it, its shapes proven or not, on the gdoc as read, one batch. Applied.
@@ -11502,7 +11502,7 @@ CS-503, CB-013, FT-001, CB-012, HD-001, HD-002, joined by a blank line each; the
 
 - **HD-002 F05, block rewrite**: the record's file edit F05 of HD-002 (delete a heading line): the batch md2gdoc's push
   plans for it, the block rewrite's guard off, on the gdoc as read, one batch. Applied.
-  The model gives the same gdoc (its paragraphs, styles and lists) and another export.
+  The model gives the same gdoc and the same export.
 
   The export:
 
@@ -12200,25 +12200,25 @@ Measured: 3 measurements, each on two gdocs; the two runs agree in all 3. The fi
 
 Gathered from the file:
 
-- E2 lists, run A: `nested`: the model does not take tabs as levels; the step left what its file asks for: yes.
-  `numbered`: the model gives the same gdoc and the same export; the step left what its file asks for: no, wrong at
+- E2 lists, run A: `nested`: the model gives the same gdoc and the same export; the step left what its file asks for:
+  yes. `numbered`: the model gives the same gdoc and the same export; the step left what its file asks for: no, wrong at
   `Nu item one`, `Rho item one`, `Sigma item two`, `Tau item three`. `bullets again`: the model gives the same gdoc and
   the same export; the step left what its file asks for: no, wrong at `Kappa item one`, `Lambda item two`,
-  `Mu item three`, `Rho item one` and 2 more. `loose`: the model does not take updateParagraphStyle
-  indentFirstLine,indentStart,spaceAbove,spaceBelow; the step left what its file asks for: yes (3 units wrong before
-  it).
+  `Mu item three`, `Rho item one` and 2 more. `loose`: the model gives the same gdoc and the same export; the step left
+  what its file asks for: yes (3 units wrong before it).
 - E2 tables, quotes and a hard break, run A: `table deleted`: the model gives the same gdoc and the same export; the
   step left what its file asks for: yes. `table made`: the model gives the same gdoc and the same export; the step left
   what its file asks for: yes. `hard break`: the model gives the same gdoc and the same export; the step left what its
-  file asks for: yes. `quotes`: the model does not take updateParagraphStyle indentEnd,indentFirstLine,indentStart; the
-  step left what its file asks for: yes.
+  file asks for: yes. `quotes`: the model gives the same gdoc and the same export; the step left what its file asks for:
+  yes.
 - E2 two lists side by side, run A: `first item numbered`: the model gives the same gdoc and the same export; the step
   left what its file asks for: yes. `first item another bullet`: the model gives the same gdoc and the same export; the
   step left what its file asks for: yes. `two lists, one preset`: the model gives the same gdoc and the same export; the
   step left what its file asks for: no, wrong at `Omicron item three`, `Pi item four`. `two lists, made apart`: the
   model gives the same gdoc and the same export; the step left what its file asks for: no, wrong at `Tau item three`,
-  `Phi item four` (2 units wrong before it). `numbered inside a bullet`: the model does not take tabs as levels; the
-  step left what its file asks for: no, wrong at `Chi item one`, `Digamma item four` (4 units wrong before it).
+  `Phi item four` (2 units wrong before it). `numbered inside a bullet`: the model gives the same gdoc and the same
+  export; the step left what its file asks for: no, wrong at `Chi item one`, `Digamma item four` (4 units wrong before
+  it).
 
 **E2 lists** (input from live.py: four `-` lists between paragraphs, the first nested; the two runs agree byte for
 byte):
@@ -12227,7 +12227,7 @@ byte):
   RESET_PARAGRAPH, one `createParagraphBullets` over the items, each behind a tab for each level, two side by side at
   the second level, then the off styles and RESET_TEXT, and `bold` on a nested item's word at its place once the tabs
   are gone. Applied.
-  The model does not take tabs as levels.
+  The model gives the same gdoc and the same export.
 
   The export:
 
@@ -12359,7 +12359,7 @@ byte):
 - **loose**: the block rewrite's order by hand: the text deleted and inserted, NORMAL_TEXT, `deleteParagraphBullets`,
   RESET_PARAGRAPH, one `createParagraphBullets` over the items and the empty paragraphs between them, the bullet taken
   off each empty paragraph, its indent 36 PT and its space 0, `spacingMode` NEVER_COLLAPSE on each item. Applied.
-  The model does not take updateParagraphStyle indentFirstLine,indentStart,spaceAbove,spaceBelow.
+  The model gives the same gdoc and the same export.
 
   The export:
 
@@ -12461,7 +12461,7 @@ byte for byte):
   indentFirstLine and indentEnd 30 PT; the quote above it by the block rewrite's order by hand: the text deleted and
   inserted, NORMAL_TEXT, `deleteParagraphBullets`, RESET_PARAGRAPH, the same three indents; and `pinTableHeaderRows` of
   one row on the new table. Applied.
-  The model does not take updateParagraphStyle indentEnd,indentFirstLine,indentStart.
+  The model gives the same gdoc and the same export.
 
   The export:
 
@@ -12583,7 +12583,7 @@ byte for byte):
 - **numbered inside a bullet**: the block rewrite's order by hand: the text deleted and inserted, NORMAL_TEXT,
   `deleteParagraphBullets`, RESET_PARAGRAPH, `createParagraphBullets` BULLET_DISC_CIRCLE_SQUARE over the four items, two
   behind a tab, then NUMBERED_DECIMAL_ALPHA_ROMAN over those two. Applied.
-  The model does not take tabs as levels.
+  The model gives the same gdoc and the same export.
 
   The export:
 
@@ -12667,7 +12667,7 @@ Gathered from the file:
 
 **E3 lists, imported** (input from the file `E2 lists` ends at, imported; one run):
 
-- The import: the model's import gives another gdoc and the same export.
+- The import: the model's import gives the same gdoc and the same export.
 
   The export:
 
@@ -13180,59 +13180,51 @@ hard break) is said so.
 Each is grouped by the model of a gdoc as it is now, which PT-066's plan step 6 fixed to Google's answers in these same
 measurements (a heading's bold, leading tabs, U+E907 dropped). Plan step 6 admitted to `SHAPES` only the 29 shapes plan
 step 5's report (32fc1ed) found matched in every measurement, before the model was fitted to them
-([tests/test_docmodel.py](../../test_docmodel.py) `STAGE_4_PROVEN`); the other 69 stay out (`STAGE_4_UNSETTLED`) until a
-live run matches each in every measurement, whatever group they stand in below. Each shape says which.
+([tests/test_docmodel.py](../../test_docmodel.py) `STAGE_4_PROVEN`); the other 69 stay out (`STAGE_4_UNSETTLED`),
+whatever group they stand in below, but those the rule of stage 5 admits since. Each shape says which.
 
 **Matched in every measurement that sent it**: 67 shapes.
 
 - `updateTextStyle bold off on a para paragraph, text, between edge and edge, over plain`: sent in 5 measurements,
-  matched in 5; not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  matched in 5; in `SHAPES`.
 - `updateTextStyle italic off on a para paragraph, text, between edge and edge, over plain`: sent in 5 measurements,
-  matched in 5; not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  matched in 5; in `SHAPES`.
 - `updateTextStyle link off on a para paragraph, text, between edge and edge, over plain`: sent in 5 measurements,
-  matched in 5; not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  matched in 5; in `SHAPES`.
 - `updateTextStyle strikethrough off on a para paragraph, text, between edge and edge, over plain`: sent in 5
-  measurements, matched in 5; not in `SHAPES`: not matched in every measurement in plan step 5's report
-  (`STAGE_4_UNSETTLED`).
+  measurements, matched in 5; in `SHAPES`.
 - `updateTextStyle weightedFontFamily off on a para paragraph, text, between edge and edge, over plain`: sent in 5
-  measurements, matched in 5; not in `SHAPES`: not matched in every measurement in plan step 5's report
-  (`STAGE_4_UNSETTLED`).
+  measurements, matched in 5; in `SHAPES`.
 - `updateTextStyle link off on a heading paragraph, text, between edge and edge, over plain`: sent in 4 measurements,
-  matched in 4; not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  matched in 4; in `SHAPES`.
 - `updateTextStyle strikethrough off on a heading paragraph, text, between edge and edge, over plain`: sent in 4
-  measurements, matched in 4; not in `SHAPES`: not matched in every measurement in plan step 5's report
-  (`STAGE_4_UNSETTLED`).
+  measurements, matched in 4; in `SHAPES`.
 - `updateTextStyle weightedFontFamily off on a heading paragraph, text, between edge and edge, over plain`: sent in 4
-  measurements, matched in 4; not in `SHAPES`: not matched in every measurement in plan step 5's report
-  (`STAGE_4_UNSETTLED`).
+  measurements, matched in 4; in `SHAPES`.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
 paragraph, paras, between empty and empty`:
-  sent in 3 measurements, matched in 3; not in `SHAPES`: not matched in every measurement in plan step 5's report
-  (`STAGE_4_UNSETTLED`).
+  sent in 3 measurements, matched in 3; in `SHAPES`.
 - `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a heading 
 paragraph, text, between edge and edge, over plain`:
-  sent in 3 measurements, matched in 3; not in `SHAPES`: not matched in every measurement in plan step 5's report
-  (`STAGE_4_UNSETTLED`).
+  sent in 3 measurements, matched in 3; in `SHAPES`.
 - `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a para paragraph, 
 text, between edge and edge, over plain`:
   sent in 3 measurements, matched in 3; in `SHAPES`.
 - `updateTextStyle bold off on a bullet paragraph, text, between edge and edge, over plain`: sent in 3 measurements,
-  matched in 3; not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  matched in 3; in `SHAPES`.
 - `updateTextStyle italic off on a bullet paragraph, text, between edge and edge, over plain`: sent in 3 measurements,
-  matched in 3; not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  matched in 3; in `SHAPES`.
 - `updateTextStyle italic off on a heading paragraph, text, between edge and edge, over plain`: sent in 3 measurements,
-  matched in 3; not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  matched in 3; in `SHAPES`.
 - `updateTextStyle link off on a bullet paragraph, text, between edge and edge, over plain`: sent in 3 measurements,
-  matched in 3; not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  matched in 3; in `SHAPES`.
 - `updateTextStyle strikethrough off on a bullet paragraph, text, between edge and edge, over plain`: sent in 3
-  measurements, matched in 3; not in `SHAPES`: not matched in every measurement in plan step 5's report
-  (`STAGE_4_UNSETTLED`).
+  measurements, matched in 3; in `SHAPES`.
 - `updateTextStyle weightedFontFamily off on a bullet paragraph, text, between edge and edge, over plain`: sent in 3
-  measurements, matched in 3; not in `SHAPES`: not matched in every measurement in plan step 5's report
-  (`STAGE_4_UNSETTLED`).
+  measurements, matched in 3; in `SHAPES`.
 - `deleteContentRange on a para paragraph, text, between edge and edge, over styled`: sent in 2 measurements, matched in
-  2; not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  2; in `SHAPES`.
 - `deleteParagraphBullets on a bullet paragraph, paras, between empty and empty`: sent in 2 measurements, matched in 2;
   in `SHAPES`.
 - `deleteParagraphBullets on a para paragraph, text, between edge and edge`: sent in 2 measurements, matched in 2; in
@@ -13251,30 +13243,26 @@ paragraph, text, between empty and empty`:
   in `SHAPES`.
 - `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a bullet 
 paragraph, paras, between edge and edge, over plain`:
-  sent in 2 measurements, matched in 2; not in `SHAPES`: not matched in every measurement in plan step 5's report
-  (`STAGE_4_UNSETTLED`).
+  sent in 2 measurements, matched in 2; in `SHAPES`.
 - `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a bullet 
 paragraph, text, between edge and edge, over plain`:
   sent in 2 measurements, matched in 2; in `SHAPES`.
 - `updateTextStyle bold off on a bullet paragraph, paras, between edge and edge, over plain`: sent in 2 measurements,
-  matched in 2; not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  matched in 2; in `SHAPES`.
 - `updateTextStyle italic off on a bullet paragraph, paras, between edge and edge, over plain`: sent in 2 measurements,
-  matched in 2; not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  matched in 2; in `SHAPES`.
 - `updateTextStyle link off on a bullet paragraph, paras, between edge and edge, over plain`: sent in 2 measurements,
-  matched in 2; not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  matched in 2; in `SHAPES`.
 - `updateTextStyle strikethrough off on a bullet paragraph, paras, between edge and edge, over plain`: sent in 2
-  measurements, matched in 2; not in `SHAPES`: not matched in every measurement in plan step 5's report
-  (`STAGE_4_UNSETTLED`).
+  measurements, matched in 2; in `SHAPES`.
 - `updateTextStyle weightedFontFamily off on a bullet paragraph, paras, between edge and edge, over plain`: sent in 2
-  measurements, matched in 2; not in `SHAPES`: not matched in every measurement in plan step 5's report
-  (`STAGE_4_UNSETTLED`).
+  measurements, matched in 2; in `SHAPES`.
 - `createParagraphBullets BULLET_ARROW_DIAMOND_DISC on a para paragraph, paras, between empty and empty`: sent in 1
   measurement, matched in 1; in `SHAPES`.
 - `createParagraphBullets BULLET_ARROW_DIAMOND_DISC on a para paragraph, text, between edge and empty`: sent in 1
   measurement, matched in 1; in `SHAPES`.
 - `createParagraphBullets NUMBERED_DECIMAL_ALPHA_ROMAN on a para paragraph, paras, between empty and empty`: sent in 1
-  measurement, matched in 1; not in `SHAPES`: not matched in every measurement in plan step 5's report
-  (`STAGE_4_UNSETTLED`).
+  measurement, matched in 1; in `SHAPES`.
 - `deleteContentRange on a para paragraph, text, between edge and edge, over link`: sent in 1 measurement, matched in 1;
   in `SHAPES`.
 - `deleteParagraphBullets on a code paragraph, text, between empty and code`: sent in 1 measurement, matched in 1; in
@@ -13283,14 +13271,14 @@ paragraph, text, between edge and edge, over plain`:
   `SHAPES`.
 - `deleteParagraphBullets on a heading paragraph, text, between empty and empty`: sent in 1 measurement, matched in 1;
   sent only in batches md2gdoc does not plan for the edit (by hand or forced): B3 a paragraph opening with bold words
-  made a heading by the block rewrite; not in `SHAPES`: not matched in every measurement in plan step 5's report
-  (`STAGE_4_UNSETTLED`).
+  made a heading by the block rewrite; not in `SHAPES`: the model gave the gdoc of no step that sent it before it was
+  changed for the answers.
 - `deleteParagraphBullets on a heading paragraph, text, between heading and para`: sent in 1 measurement, matched in 1;
-  not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
-- `deleteParagraphBullets on a heading paragraph, text, between para and para`: sent in 1 measurement, matched in 1; not
-  in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  in `SHAPES`.
+- `deleteParagraphBullets on a heading paragraph, text, between para and para`: sent in 1 measurement, matched in 1; in
+  `SHAPES`.
 - `deleteParagraphBullets on a ordered paragraph, paras, between empty and empty`: sent in 1 measurement, matched in 1;
-  not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  in `SHAPES`.
 - `deleteParagraphBullets on a para paragraph, text, between edge and empty`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
 - `deleteParagraphBullets on a para paragraph, text, between empty and edge`: sent in 1 measurement, matched in 1; sent
@@ -13300,9 +13288,10 @@ paragraph, text, between edge and edge, over plain`:
   in 1; in `SHAPES` naming fewer classes, its characters now in `INSERT_PUNCTUATION`.
 - `insertText \n\nw+ tab on a para paragraph, end, between plain and edge`: sent in 1 measurement, matched in 1; sent
   only in batches md2gdoc does not plan for the edit (by hand or forced): B5 four new items at depths 0, 1, 2 and 1 by
-  leading tabs, PA-001; not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
-- `insertText w\nw on a ordered paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
-  `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  leading tabs, PA-001; not in `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the
+  answers.
+- `insertText w\nw on a ordered paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; in
+  `SHAPES`.
 - `insertText w\nw+ on a bullet paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
 - `insertText w line break on a para paragraph, end, between plain and edge`: sent in 1 measurement, matched in 1; sent
@@ -13322,18 +13311,16 @@ paragraph, paras, between para and empty`:
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a heading 
 paragraph, text, between empty and empty`:
   sent in 1 measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): B3 a
-  paragraph opening with bold words made a heading by the block rewrite; not in `SHAPES`: not matched in every
-  measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  paragraph opening with bold words made a heading by the block rewrite; not in `SHAPES`: the model gave the gdoc of no
+  step that sent it before it was changed for the answers.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a heading 
 paragraph, text, between heading and para`:
-  sent in 1 measurement, matched in 1; not in `SHAPES`: not matched in every measurement in plan step 5's report
-  (`STAGE_4_UNSETTLED`).
+  sent in 1 measurement, matched in 1; in `SHAPES`.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a heading 
 paragraph, text, between para and para`:
-  sent in 1 measurement, matched in 1; not in `SHAPES`: not matched in every measurement in plan step 5's report
-  (`STAGE_4_UNSETTLED`).
+  sent in 1 measurement, matched in 1; in `SHAPES`.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
 paragraph, text, between edge and empty`:
@@ -13344,17 +13331,17 @@ paragraph, text, between empty and edge`:
   sent in 1 measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): B4
   the last paragraph made a `*` item by the block rewrite, PA-001; in `SHAPES`.
 - `updateParagraphStyle heading on a heading paragraph, text, between heading and para`: sent in 1 measurement, matched
-  in 1; not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  in 1; in `SHAPES`.
 - `updateParagraphStyle heading on a heading paragraph, text, between para and para`: sent in 1 measurement, matched in
-  1; not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  1; in `SHAPES`.
 - `updateParagraphStyle normal on a bullet paragraph, text, between bullet and bullet`: sent in 1 measurement, matched
   in 1; in `SHAPES`.
 - `updateParagraphStyle normal on a bullet paragraph, text, between empty and bullet`: sent in 1 measurement, matched in
   1; in `SHAPES`.
 - `updateParagraphStyle normal on a ordered paragraph, text, between empty and ordered`: sent in 1 measurement, matched
-  in 1; not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  in 1; in `SHAPES`.
 - `updateParagraphStyle normal on a ordered paragraph, text, between ordered and empty`: sent in 1 measurement, matched
-  in 1; not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  in 1; in `SHAPES`.
 - `updateParagraphStyle normal on a para paragraph, text, between empty and edge`: sent in 1 measurement, matched in 1;
   sent only in batches md2gdoc does not plan for the edit (by hand or forced): B4 the last paragraph made a `*` item by
   the block rewrite, PA-001; in `SHAPES`.
@@ -13366,7 +13353,7 @@ paras, between edge and edge, over styled`:
   matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): B3 a heading's bold
   cleared, HD-001; in `SHAPES`.
 - `updateTextStyle italic off on a heading paragraph, text, between edge and edge, over styled`: sent in 1 measurement,
-  matched in 1; not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  matched in 1; not in `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the answers.
 - `updateTextStyle link on on a para paragraph, part, between plain and edge, over plain`: sent in 1 measurement,
   matched in 1; in `SHAPES`.
 
@@ -13374,603 +13361,605 @@ paras, between edge and edge, over styled`:
 
 - `updateParagraphStyle normal on a empty paragraph, text, between para and para`: sent in 3 measurements, matched in 1;
   not matched in: B1 CB-001 F15, a paragraph joined to the fence after it, the code block rewritten, U+E907 put in
-  (broken); B1 CB-001 F21, a new code block at the end, U+E907 put in (broken); not in `SHAPES`: not matched in every
-  measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  (broken); B1 CB-001 F21, a new code block at the end, U+E907 put in (broken); not in `SHAPES`: Google refused a batch
+  that sent it.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
 paragraph, paras, between edge and edge`:
   sent in 2 measurements, matched in 1; not matched in: B1 CB-001 F15, a paragraph joined to the fence after it, the
-  code block rewritten, U+E907 put in (broken); not in `SHAPES`: not matched in every measurement in plan step 5's
-  report (`STAGE_4_UNSETTLED`).
+  code block rewritten, U+E907 put in (broken); not in `SHAPES`: Google refused a batch that sent it.
 - `updateParagraphStyle normal on a code paragraph, text, between empty and code`: sent in 2 measurements, matched in 1;
-  not matched in: B1 CB-028 F03, a line added inside an indented code block (broken); not in `SHAPES`: not matched in
-  every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  not matched in: B1 CB-028 F03, a line added inside an indented code block (broken); not in `SHAPES`: the model gives a
+  step that sent it, or an earlier recorded one, otherwise than Google.
 - `updateParagraphStyle normal on a para paragraph, text, between edge and empty`: sent in 2 measurements, matched in 1;
   not matched in: B1 CB-001 F15, a paragraph joined to the fence after it, the code block rewritten, U+E907 put in
-  (broken); not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  (broken); not in `SHAPES`: Google refused a batch that sent it.
 - `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a empty paragraph,
  paras, between edge and edge, over plain`:
   sent in 2 measurements, matched in 1; not matched in: B1 CB-001 F21, a new code block at the end, U+E907 put in
-  (broken); not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  (broken); not in `SHAPES`: Google refused a batch that sent it.
 
 **Matched in none**: 26 shapes.
 
 - `updateParagraphStyle normal on a para paragraph, text, between empty and para`: sent in 2 measurements, matched in 0;
   not matched in: B1 CB-001 F15, a paragraph joined to the fence after it, the code block rewritten, U+E907 put in
-  (broken); B1 CB-001 F21, a new code block at the end, U+E907 put in (broken); not in `SHAPES`: not matched in every
-  measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  (broken); B1 CB-001 F21, a new code block at the end, U+E907 put in (broken); not in `SHAPES`: Google refused a batch
+  that sent it.
 - `updateParagraphStyle normal on a para paragraph, text, between para and edge`: sent in 2 measurements, matched in 0;
   not matched in: B1 CB-001 F15, a paragraph joined to the fence after it, the code block rewritten, U+E907 put in
-  (broken); B1 CB-001 F21, a new code block at the end, U+E907 put in (broken); not in `SHAPES`: not matched in every
-  measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  (broken); B1 CB-001 F21, a new code block at the end, U+E907 put in (broken); not in `SHAPES`: Google refused a batch
+  that sent it.
 - `updateTextStyle bold off on a para paragraph, paras, between edge and edge, over plain`: sent in 2 measurements,
   matched in 0; not matched in: B1 CB-001 F15, a paragraph joined to the fence after it, the code block rewritten,
-  U+E907 put in (broken); B1 CB-001 F21, a new code block at the end, U+E907 put in (broken); not in `SHAPES`: not
-  matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  U+E907 put in (broken); B1 CB-001 F21, a new code block at the end, U+E907 put in (broken); not in `SHAPES`: Google
+  refused a batch that sent it.
 - `updateTextStyle italic off on a para paragraph, paras, between edge and edge, over plain`: sent in 2 measurements,
   matched in 0; not matched in: B1 CB-001 F15, a paragraph joined to the fence after it, the code block rewritten,
-  U+E907 put in (broken); B1 CB-001 F21, a new code block at the end, U+E907 put in (broken); not in `SHAPES`: not
-  matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  U+E907 put in (broken); B1 CB-001 F21, a new code block at the end, U+E907 put in (broken); not in `SHAPES`: Google
+  refused a batch that sent it.
 - `updateTextStyle link off on a para paragraph, paras, between edge and edge, over plain`: sent in 2 measurements,
   matched in 0; not matched in: B1 CB-001 F15, a paragraph joined to the fence after it, the code block rewritten,
-  U+E907 put in (broken); B1 CB-001 F21, a new code block at the end, U+E907 put in (broken); not in `SHAPES`: not
-  matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  U+E907 put in (broken); B1 CB-001 F21, a new code block at the end, U+E907 put in (broken); not in `SHAPES`: Google
+  refused a batch that sent it.
 - `updateTextStyle strikethrough off on a para paragraph, paras, between edge and edge, over plain`: sent in 2
   measurements, matched in 0; not matched in: B1 CB-001 F15, a paragraph joined to the fence after it, the code block
   rewritten, U+E907 put in (broken); B1 CB-001 F21, a new code block at the end, U+E907 put in (broken); not in
-  `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  `SHAPES`: Google refused a batch that sent it.
 - `updateTextStyle weightedFontFamily off on a para paragraph, paras, between edge and edge, over plain`: sent in 2
   measurements, matched in 0; not matched in: B1 CB-001 F15, a paragraph joined to the fence after it, the code block
   rewritten, U+E907 put in (broken); B1 CB-001 F21, a new code block at the end, U+E907 put in (broken); not in
-  `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  `SHAPES`: Google refused a batch that sent it.
 - `deleteParagraphBullets on a code paragraph, paras, between empty and para`: sent in 1 measurement, matched in 0; not
-  matched in: B1 CB-028 F03, a line added inside an indented code block (broken); not in `SHAPES`: not matched in every
-  measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  matched in: B1 CB-028 F03, a line added inside an indented code block (broken); not in `SHAPES`: the model gave the
+  gdoc of no step that sent it before it was changed for the answers.
 - `deleteParagraphBullets on a empty paragraph, paras, between para and edge`: sent in 1 measurement, matched in 0; not
-  matched in: B1 CB-001 F21, a new code block at the end, U+E907 put in (broken); not in `SHAPES`: not matched in every
-  measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  matched in: B1 CB-001 F21, a new code block at the end, U+E907 put in (broken); not in `SHAPES`: Google refused a
+  batch that sent it.
 - `deleteParagraphBullets on a para paragraph, paras, between edge and edge`: sent in 1 measurement, matched in 0; not
   matched in: B1 CB-001 F15, a paragraph joined to the fence after it, the code block rewritten, U+E907 put in (broken);
-  not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  not in `SHAPES`: Google refused a batch that sent it.
 - `insertText \n\nw+ control on a para paragraph, end, between plain and edge`: sent in 1 measurement, matched in 0; not
-  matched in: B1 CB-001 F21, a new code block at the end, U+E907 put in (broken); not in `SHAPES`: not matched in every
-  measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  matched in: B1 CB-001 F21, a new code block at the end, U+E907 put in (broken); not in `SHAPES`: Google refused a
+  batch that sent it.
 - `insertText w\n\nw+ control on a para paragraph, start, between edge and edge`: sent in 1 measurement, matched in 0;
   not matched in: B1 CB-001 F15, a paragraph joined to the fence after it, the code block rewritten, U+E907 put in
-  (broken); not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  (broken); not in `SHAPES`: Google refused a batch that sent it.
 - `insertText w\nw+ control,punctuation on a code paragraph, start, between edge and edge`: sent in 1 measurement,
-  matched in 0; not matched in: B1 CB-028 F03, a line added inside an indented code block (broken); not in `SHAPES`: not
-  matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  matched in 0; not matched in: B1 CB-028 F03, a line added inside an indented code block (broken); not in `SHAPES`: the
+  model gave the gdoc of no step that sent it before it was changed for the answers.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a code 
 paragraph, paras, between empty and para`:
   sent in 1 measurement, matched in 0; not matched in: B1 CB-028 F03, a line added inside an indented code block
-  (broken); not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  (broken); not in `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the answers.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a empty 
 paragraph, paras, between para and edge`:
   sent in 1 measurement, matched in 0; not matched in: B1 CB-001 F21, a new code block at the end, U+E907 put in
-  (broken); not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  (broken); not in `SHAPES`: Google refused a batch that sent it.
 - `updateParagraphStyle normal on a code paragraph, text, between code and para`: sent in 1 measurement, matched in 0;
-  not matched in: B1 CB-028 F03, a line added inside an indented code block (broken); not in `SHAPES`: not matched in
-  every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  not matched in: B1 CB-028 F03, a line added inside an indented code block (broken); not in `SHAPES`: the model gave
+  the gdoc of no step that sent it before it was changed for the answers.
 - `updateParagraphStyle normal on a para paragraph, text, between para and para`: sent in 1 measurement, matched in 0;
   not matched in: B1 CB-001 F15, a paragraph joined to the fence after it, the code block rewritten, U+E907 put in
-  (broken); not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  (broken); not in `SHAPES`: Google refused a batch that sent it.
 - `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a code paragraph, 
 paras, between edge and edge, over plain`:
   sent in 1 measurement, matched in 0; not matched in: B1 CB-028 F03, a line added inside an indented code block
-  (broken); not in `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  (broken); not in `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the answers.
 - `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a para paragraph, 
 paras, between edge and edge, over plain`:
   sent in 1 measurement, matched in 0; not matched in: B1 CB-001 F15, a paragraph joined to the fence after it, the code
-  block rewritten, U+E907 put in (broken); not in `SHAPES`: not matched in every measurement in plan step 5's report
-  (`STAGE_4_UNSETTLED`).
+  block rewritten, U+E907 put in (broken); not in `SHAPES`: Google refused a batch that sent it.
 - `updateTextStyle bold off on a code paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
-  matched in 0; not matched in: B1 CB-028 F03, a line added inside an indented code block (broken); not in `SHAPES`: not
-  matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  matched in 0; not matched in: B1 CB-028 F03, a line added inside an indented code block (broken); not in `SHAPES`: the
+  model gave the gdoc of no step that sent it before it was changed for the answers.
 - `updateTextStyle italic off on a code paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
-  matched in 0; not matched in: B1 CB-028 F03, a line added inside an indented code block (broken); not in `SHAPES`: not
-  matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  matched in 0; not matched in: B1 CB-028 F03, a line added inside an indented code block (broken); not in `SHAPES`: the
+  model gave the gdoc of no step that sent it before it was changed for the answers.
 - `updateTextStyle link off on a code paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
-  matched in 0; not matched in: B1 CB-028 F03, a line added inside an indented code block (broken); not in `SHAPES`: not
-  matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  matched in 0; not matched in: B1 CB-028 F03, a line added inside an indented code block (broken); not in `SHAPES`: the
+  model gave the gdoc of no step that sent it before it was changed for the answers.
 - `updateTextStyle strikethrough off on a code paragraph, paras, between edge and edge, over plain`: sent in 1
   measurement, matched in 0; not matched in: B1 CB-028 F03, a line added inside an indented code block (broken); not in
-  `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the answers.
 - `updateTextStyle weightedFontFamily off on a code paragraph, paras, between edge and edge, over plain`: sent in 1
   measurement, matched in 0; not matched in: B1 CB-028 F03, a line added inside an indented code block (broken); not in
-  `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the answers.
 - `updateTextStyle weightedFontFamily on on a code paragraph, part, between plain and edge, over plain`: sent in 1
   measurement, matched in 0; not matched in: B1 CB-028 F03, a line added inside an indented code block (broken); not in
-  `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the answers.
 - `updateTextStyle weightedFontFamily on on a code paragraph, text, between edge and edge, over plain`: sent in 1
   measurement, matched in 0; not matched in: B1 CB-028 F03, a line added inside an indented code block (broken); not in
-  `SHAPES`: not matched in every measurement in plan step 5's report (`STAGE_4_UNSETTLED`).
+  `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the answers.
 
 ## Stage 5: the request shapes it sent
 
 Each request shape a batch of stage 5 held that md2gdoc did not hold proven when it was sent, counted as stage 4's are,
-by the model of a gdoc as it was when the run was made: nothing was fitted to these answers. None is admitted yet: stage
-5's files are held out of the proof `SHAPES` is derived from ([tests/test_docmodel.py](../../test_docmodel.py)
-`HELD_STAGES`).
+by the model of a gdoc as it is now, fixed to these answers; by the model as it was when the run was made 138 matched in
+every measurement, 13 in some and 34 in none.
 
-**Matched in every measurement that sent it**: 138 shapes.
+A match admits no shape by itself. A shape of stage 4 or 5 is in `SHAPES` by the rule of
+[tests/test_docmodel.py](../../test_docmodel.py) `stage_rule` alone: Google applied every batch that sent it, stage 4's
+too; the model gave the gdoc of a step that sent it before it was changed for that stage's answers; it gives every one
+now, gdoc and export; a step that sent it left what its file asks for; and one sent by hand alone has a recipe of
+md2gdoc's, with its guard. Each shape says which clause keeps it out.
 
+**Matched in every measurement that sent it**: 184 shapes.
+
+- `updateTextStyle bold off on a para paragraph, text, between edge and edge, over plain`: sent in 9 measurements,
+  matched in 9; in `SHAPES`.
+- `updateTextStyle italic off on a para paragraph, text, between edge and edge, over plain`: sent in 8 measurements,
+  matched in 8; in `SHAPES`.
+- `updateTextStyle link off on a para paragraph, text, between edge and edge, over plain`: sent in 8 measurements,
+  matched in 8; in `SHAPES`.
+- `updateTextStyle strikethrough off on a para paragraph, text, between edge and edge, over plain`: sent in 8
+  measurements, matched in 8; in `SHAPES`.
+- `updateTextStyle weightedFontFamily off on a para paragraph, text, between edge and edge, over plain`: sent in 8
+  measurements, matched in 8; in `SHAPES`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
+paragraph, paras, between empty and empty`:
+  sent in 4 measurements, matched in 4; in `SHAPES`.
 - `updateParagraphStyle normal on a para paragraph, text, between edge and empty`: sent in 4 measurements, matched in 4;
-  not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+  not in `SHAPES`: Google refused a batch that sent it.
+- `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a bullet 
+paragraph, paras, between edge and edge, over plain`:
+  sent in 4 measurements, matched in 4; in `SHAPES`.
+- `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a para paragraph, 
+paras, between edge and edge, over plain`:
+  sent in 4 measurements, matched in 4; not in `SHAPES`: Google refused a batch that sent it.
+- `updateTextStyle bold off on a bullet paragraph, paras, between edge and edge, over plain`: sent in 4 measurements,
+  matched in 4; in `SHAPES`.
+- `updateTextStyle italic off on a bullet paragraph, paras, between edge and edge, over plain`: sent in 4 measurements,
+  matched in 4; in `SHAPES`.
+- `updateTextStyle link off on a bullet paragraph, paras, between edge and edge, over plain`: sent in 4 measurements,
+  matched in 4; in `SHAPES`.
+- `updateTextStyle strikethrough off on a bullet paragraph, paras, between edge and edge, over plain`: sent in 4
+  measurements, matched in 4; in `SHAPES`.
+- `updateTextStyle weightedFontFamily off on a bullet paragraph, paras, between edge and edge, over plain`: sent in 4
+  measurements, matched in 4; in `SHAPES`.
+- `createParagraphBullets BULLET_DISC_CIRCLE_SQUARE on a para paragraph, paras, between empty and empty`: sent in 2
+  measurements, matched in 2; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 lists; E2
+  two lists side by side; not in `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the
+  answers.
 - `deleteContentRange on a para paragraph, text, between edge and edge, over styled`: sent in 2 measurements, matched in
-  2; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `insertText w line break on a para paragraph, start, between edge and edge`: sent in 2 measurements, matched in 2; not
-  in `SHAPES`.
-- `insertText w symbol on a code paragraph, start, between edge and edge`: sent in 2 measurements, matched in 2; not in
+  2; in `SHAPES`.
+- `insertText w\nw+ tab on a bullet paragraph, start, between edge and edge`: sent in 2 measurements, matched in 2; sent
+  only in batches md2gdoc does not plan for the edit (by hand or forced): E2 lists; E2 two lists side by side; not in
+  `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the answers.
+- `insertText w line break on a para paragraph, start, between edge and edge`: sent in 2 measurements, matched in 2; in
   `SHAPES`.
+- `insertText w symbol on a code paragraph, start, between edge and edge`: sent in 2 measurements, matched in 2; in
+  `SHAPES` naming fewer classes, its characters now in `INSERT_PUNCTUATION`.
+- `updateParagraphStyle normal on a bullet paragraph, paras, between empty and empty`: sent in 2 measurements, matched
+  in 2; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 lists; E2 two lists side by
+  side; not in `SHAPES`: sent by hand alone, and no recipe of md2gdoc's sends it.
 - `updateParagraphStyle normal on a empty paragraph, text, between para and para`: sent in 2 measurements, matched in 2;
-  not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+  not in `SHAPES`: Google refused a batch that sent it.
 - `updateParagraphStyle normal on a heading paragraph, text, between heading and heading`: sent in 2 measurements,
-  matched in 2; not in `SHAPES`.
+  matched in 2; in `SHAPES`.
+- `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a bullet 
+paragraph, paras, between edge and plain, over plain`:
+  sent in 2 measurements, matched in 2; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2
+  lists; E2 two lists side by side; not in `SHAPES`: the model gave the gdoc of no step that sent it before it was
+  changed for the answers.
 - `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a heading 
 paragraph, text, between edge and edge, over plain`:
-  sent in 2 measurements, matched in 2; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+  sent in 2 measurements, matched in 2; in `SHAPES`.
+- `updateTextStyle bold off on a bullet paragraph, paras, between edge and plain, over plain`: sent in 2 measurements,
+  matched in 2; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 lists; E2 two lists side
+  by side; not in `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the answers.
+- `updateTextStyle italic off on a bullet paragraph, paras, between edge and plain, over plain`: sent in 2 measurements,
+  matched in 2; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 lists; E2 two lists side
+  by side; not in `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the answers.
 - `updateTextStyle italic off on a heading paragraph, text, between edge and edge, over plain`: sent in 2 measurements,
-  matched in 2; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+  matched in 2; in `SHAPES`.
+- `updateTextStyle link off on a bullet paragraph, paras, between edge and plain, over plain`: sent in 2 measurements,
+  matched in 2; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 lists; E2 two lists side
+  by side; not in `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the answers.
 - `updateTextStyle link off on a heading paragraph, text, between edge and edge, over plain`: sent in 2 measurements,
-  matched in 2; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+  matched in 2; in `SHAPES`.
+- `updateTextStyle strikethrough off on a bullet paragraph, paras, between edge and plain, over plain`: sent in 2
+  measurements, matched in 2; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 lists; E2
+  two lists side by side; not in `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the
+  answers.
 - `updateTextStyle strikethrough off on a heading paragraph, text, between edge and edge, over plain`: sent in 2
-  measurements, matched in 2; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+  measurements, matched in 2; in `SHAPES`.
+- `updateTextStyle weightedFontFamily off on a bullet paragraph, paras, between edge and plain, over plain`: sent in 2
+  measurements, matched in 2; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 lists; E2
+  two lists side by side; not in `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the
+  answers.
 - `updateTextStyle weightedFontFamily off on a heading paragraph, text, between edge and edge, over plain`: sent in 2
-  measurements, matched in 2; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+  measurements, matched in 2; in `SHAPES`.
 - `createParagraphBullets BULLET_ARROW_DIAMOND_DISC on a para paragraph, text, between code and empty`: sent in 1
-  measurement, matched in 1; not in `SHAPES`.
+  measurement, matched in 1; in `SHAPES`.
 - `createParagraphBullets BULLET_ARROW_DIAMOND_DISC on a para paragraph, text, between empty and empty`: sent in 1
-  measurement, matched in 1; not in `SHAPES`.
+  measurement, matched in 1; in `SHAPES`.
 - `createParagraphBullets BULLET_CHECKBOX on a para paragraph, paras, between empty and empty`: sent in 1 measurement,
-  matched in 1; not in `SHAPES`.
+  matched in 1; in `SHAPES`.
 - `createParagraphBullets BULLET_CHECKBOX on a para paragraph, text, between box and box`: sent in 1 measurement,
-  matched in 1; not in `SHAPES`.
+  matched in 1; not in `SHAPES`: the model gives a step that sent it, or an earlier recorded one, otherwise than Google.
 - `createParagraphBullets BULLET_DISC_CIRCLE_SQUARE on a ordered paragraph, paras, between empty and empty`: sent in 1
   measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 lists; not
-  in `SHAPES`.
+  in `SHAPES`: every step that sent it left its file wrong.
 - `createParagraphBullets BULLET_DISC_CIRCLE_SQUARE on a para paragraph, paras, between empty and bullet`: sent in 1
   measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 two lists
-  side by side; not in `SHAPES`.
+  side by side; not in `SHAPES`: every step that sent it left its file wrong.
 - `createParagraphBullets BULLET_DISC_CIRCLE_SQUARE on a para paragraph, paras, between empty and para`: sent in 1
   measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 two lists
-  side by side; not in `SHAPES`.
+  side by side; not in `SHAPES`: every step that sent it left its file wrong.
 - `createParagraphBullets BULLET_DISC_CIRCLE_SQUARE on a para paragraph, paras, between para and empty`: sent in 1
   measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 two lists
-  side by side; not in `SHAPES`.
+  side by side; not in `SHAPES`: every step that sent it left its file wrong.
 - `createParagraphBullets BULLET_DISC_CIRCLE_SQUARE on a para paragraph, text, between empty and bullet`: sent in 1
   measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 two lists
-  side by side; not in `SHAPES`.
+  side by side; in `SHAPES`.
+- `createParagraphBullets NUMBERED_DECIMAL_ALPHA_ROMAN on a bullet paragraph, paras, between bullet and bullet`: sent in
+  1 measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 two lists
+  side by side; not in `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the answers.
 - `createParagraphBullets NUMBERED_DECIMAL_ALPHA_ROMAN on a bullet paragraph, paras, between empty and empty`: sent in 1
   measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 lists; not
-  in `SHAPES`.
+  in `SHAPES`: every step that sent it left its file wrong.
 - `createParagraphBullets NUMBERED_DECIMAL_ALPHA_ROMAN on a para paragraph, paras, between empty and empty`: sent in 1
-  measurement, matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+  measurement, matched in 1; in `SHAPES`.
 - `createParagraphBullets NUMBERED_DECIMAL_ALPHA_ROMAN on a para paragraph, text, between empty and bullet`: sent in 1
   measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 two lists
-  side by side; not in `SHAPES`.
+  side by side; in `SHAPES`.
 - `deleteContentRange on a outside paragraph, , between and `: sent in 1 measurement, matched in 1; sent only in batches
-  md2gdoc does not plan for the edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+  md2gdoc does not plan for the edit (by hand or forced): E2 tables, quotes and a hard break; in `SHAPES` as
+  `deleteContentRange whole table outside`, as `request_shapes` names it since.
 - `deleteContentRange on a para paragraph, paras, between edge and styled, over plain`: sent in 1 measurement, matched
-  in 1; not in `SHAPES`.
-- `deleteParagraphBullets on a box paragraph, paras, between empty and empty`: sent in 1 measurement, matched in 1; not
-  in `SHAPES`.
+  in 1; in `SHAPES`.
+- `deleteContentRange on a quote paragraph, text, between edge and edge, over plain`: sent in 1 measurement, matched in
+  1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 tables, quotes and a hard break;
+  not in `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the answers.
+- `deleteParagraphBullets on a box paragraph, paras, between empty and empty`: sent in 1 measurement, matched in 1; in
+  `SHAPES`.
 - `deleteParagraphBullets on a box paragraph, text, between box and box`: sent in 1 measurement, matched in 1; not in
+  `SHAPES`: the model gives a step that sent it, or an earlier recorded one, otherwise than Google.
+- `deleteParagraphBullets on a bullet paragraph, text, between code and empty`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
-- `deleteParagraphBullets on a bullet paragraph, text, between code and empty`: sent in 1 measurement, matched in 1; not
-  in `SHAPES`.
 - `deleteParagraphBullets on a bullet paragraph, text, between empty and bullet`: sent in 1 measurement, matched in 1;
-  sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 two lists side by side; not in
+  sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 two lists side by side; in `SHAPES`.
+- `deleteParagraphBullets on a code paragraph, text, between code and edge`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
-- `deleteParagraphBullets on a code paragraph, text, between code and edge`: sent in 1 measurement, matched in 1; not in
+- `deleteParagraphBullets on a empty paragraph, text, between edge and cell`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
-- `deleteParagraphBullets on a empty paragraph, text, between edge and cell`: sent in 1 measurement, matched in 1; not
-  in `SHAPES`.
-- `deleteParagraphBullets on a empty paragraph, text, between edge and code`: sent in 1 measurement, matched in 1; not
-  in `SHAPES`.
-- `deleteParagraphBullets on a empty paragraph, text, between edge and edge`: sent in 1 measurement, matched in 1; not
-  in `SHAPES`.
-- `deleteParagraphBullets on a empty paragraph, text, between para and code`: sent in 1 measurement, matched in 1; not
-  in `SHAPES`.
-- `deleteParagraphBullets on a empty paragraph, text, between para and edge`: sent in 1 measurement, matched in 1; not
-  in `SHAPES`.
-- `deleteParagraphBullets on a heading paragraph, paras, between para and para`: sent in 1 measurement, matched in 1;
-  not in `SHAPES`.
+- `deleteParagraphBullets on a empty paragraph, text, between edge and code`: sent in 1 measurement, matched in 1; in
+  `SHAPES`.
+- `deleteParagraphBullets on a empty paragraph, text, between edge and edge`: sent in 1 measurement, matched in 1; in
+  `SHAPES`.
+- `deleteParagraphBullets on a empty paragraph, text, between para and code`: sent in 1 measurement, matched in 1; in
+  `SHAPES`.
+- `deleteParagraphBullets on a empty paragraph, text, between para and edge`: sent in 1 measurement, matched in 1; in
+  `SHAPES`.
+- `deleteParagraphBullets on a heading paragraph, paras, between para and para`: sent in 1 measurement, matched in 1; in
+  `SHAPES`.
 - `deleteParagraphBullets on a heading paragraph, text, between heading and heading`: sent in 1 measurement, matched in
-  1; not in `SHAPES`.
+  1; in `SHAPES`.
 - `deleteParagraphBullets on a heading paragraph, text, between heading and para`: sent in 1 measurement, matched in 1;
-  not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `deleteParagraphBullets on a heading paragraph, text, between para and para`: sent in 1 measurement, matched in 1; not
-  in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+  in `SHAPES`.
+- `deleteParagraphBullets on a heading paragraph, text, between para and para`: sent in 1 measurement, matched in 1; in
+  `SHAPES`.
 - `deleteParagraphBullets on a ordered paragraph, paras, between empty and empty`: sent in 1 measurement, matched in 1;
-  not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `deleteParagraphBullets on a para paragraph, paras, between edge and empty`: sent in 1 measurement, matched in 1; not
   in `SHAPES`.
-- `deleteParagraphBullets on a para paragraph, paras, between edge and para`: sent in 1 measurement, matched in 1; not
-  in `SHAPES`.
+- `deleteParagraphBullets on a para paragraph, paras, between edge and empty`: sent in 1 measurement, matched in 1; in
+  `SHAPES`.
+- `deleteParagraphBullets on a para paragraph, paras, between edge and para`: sent in 1 measurement, matched in 1; in
+  `SHAPES`.
 - `deleteParagraphBullets on a para paragraph, paras, between heading and ordered`: sent in 1 measurement, matched in 1;
-  not in `SHAPES`.
-- `deleteParagraphBullets on a para paragraph, paras, between heading and para`: sent in 1 measurement, matched in 1;
-  not in `SHAPES`.
-- `deleteParagraphBullets on a para paragraph, text, between code and edge`: sent in 1 measurement, matched in 1; not in
-  `SHAPES`.
-- `deleteParagraphBullets on a para paragraph, text, between heading and edge`: sent in 1 measurement, matched in 1; not
   in `SHAPES`.
+- `deleteParagraphBullets on a para paragraph, paras, between heading and para`: sent in 1 measurement, matched in 1; in
+  `SHAPES`.
+- `deleteParagraphBullets on a para paragraph, paras, between para and para`: sent in 1 measurement, matched in 1; in
+  `SHAPES`.
+- `deleteParagraphBullets on a para paragraph, text, between code and edge`: sent in 1 measurement, matched in 1; in
+  `SHAPES`.
+- `deleteParagraphBullets on a para paragraph, text, between heading and edge`: sent in 1 measurement, matched in 1; in
+  `SHAPES`.
+- `deleteParagraphBullets on a quote paragraph, text, between empty and empty`: sent in 1 measurement, matched in 1;
+  sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 tables, quotes and a hard break; not
+  in `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the answers.
 - `insertTable on a empty paragraph, text, between para and para`: sent in 1 measurement, matched in 1; sent only in
-  batches md2gdoc does not plan for the edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
-- `insertText \n on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+  batches md2gdoc does not plan for the edit (by hand or forced): E2 tables, quotes and a hard break; in `SHAPES`.
+- `insertText \n on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; in `SHAPES`.
+- `insertText \nw\n on a heading paragraph, end, between plain and edge`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
-- `insertText \nw\n on a heading paragraph, end, between plain and edge`: sent in 1 measurement, matched in 1; not in
+- `insertText \nw\n on a heading paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
-- `insertText \nw spaces on a code paragraph, end, between styled and edge`: sent in 1 measurement, matched in 1; not in
+- `insertText \nw spaces on a code paragraph, end, between styled and edge`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
 - `insertText w on a empty paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; sent only in
-  batches md2gdoc does not plan for the edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
-- `insertText w\n on a para paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+  batches md2gdoc does not plan for the edit (by hand or forced): E2 tables, quotes and a hard break; in `SHAPES` as
+  `insertText w cell start edge edge`, as `request_shapes` names it since.
+- `insertText w on a quote paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; sent only in
+  batches md2gdoc does not plan for the edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`:
+  the model gave the gdoc of no step that sent it before it was changed for the answers.
+- `insertText w\n on a para paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; in `SHAPES`.
+- `insertText w\n\nw on a para paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
-- `insertText w\n\nw on a para paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+- `insertText w\n\nw+ on a bullet paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; sent
+  only in batches md2gdoc does not plan for the edit (by hand or forced): E2 lists; not in `SHAPES`: the model gave the
+  gdoc of no step that sent it before it was changed for the answers.
+- `insertText w\n spaces on a para paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
-- `insertText w\n spaces on a para paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+- `insertText w\nw on a box paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; in `SHAPES`.
+- `insertText w\nw on a bullet paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
-- `insertText w\nw on a box paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+- `insertText w\nw on a ordered paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
-- `insertText w\nw on a bullet paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+- `insertText w\nw\n on a heading paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
-- `insertText w\nw on a ordered paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
-  `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `insertText w\nw\n on a heading paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+- `insertText w format on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
-- `insertText w format on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+- `insertText w letter on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
-- `insertText w letter on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+- `insertText w nbsp on a code paragraph, end, between styled and edge`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
-- `insertText w nbsp on a code paragraph, end, between styled and edge`: sent in 1 measurement, matched in 1; not in
+- `insertText w nbsp on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
-- `insertText w nbsp on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
-  `SHAPES`.
-- `insertText w punctuation on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not
-  in `SHAPES`.
-- `insertText w punctuation on a para paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not
-  in `SHAPES`.
+- `insertText w punctuation on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; in
+  `SHAPES` naming fewer classes, its characters now in `INSERT_PUNCTUATION`.
+- `insertText w punctuation on a para paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; in
+  `SHAPES` naming fewer classes, its characters now in `INSERT_PUNCTUATION`.
 - `insertText w punctuation,symbol on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in
-  1; not in `SHAPES`.
+  1; in `SHAPES` naming fewer classes, its characters now in `INSERT_PUNCTUATION`.
 - `insertText w punctuation,symbol on a para paragraph, start, between edge and edge`: sent in 1 measurement, matched in
-  1; not in `SHAPES`.
-- `insertText w space on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+  1; in `SHAPES` naming fewer classes, its characters now in `INSERT_PUNCTUATION`.
+- `insertText w space on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
-- `insertText w spaces on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+- `insertText w spaces on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
-- `insertText w spaces on a code paragraph, start, between mark and edge`: sent in 1 measurement, matched in 1; not in
+- `insertText w spaces on a code paragraph, start, between mark and edge`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
-- `insertText w symbol on a code paragraph, inside, between styled and styled`: sent in 1 measurement, matched in 1; not
-  in `SHAPES`.
-- `insertText w tab on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; not in
+- `insertText w symbol on a code paragraph, inside, between styled and styled`: sent in 1 measurement, matched in 1; in
+  `SHAPES` naming fewer classes, its characters now in `INSERT_PUNCTUATION`.
+- `insertText w tab on a code paragraph, start, between edge and edge`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
-- `insertText w tab on a code paragraph, start, between mark and edge`: sent in 1 measurement, matched in 1; not in
+- `insertText w tab on a code paragraph, start, between mark and edge`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
+- `pinTableHeaderRows on a outside paragraph, , between and `: sent in 1 measurement, matched in 1; sent only in batches
+  md2gdoc does not plan for the edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`: the model
+  gave the gdoc of no step that sent it before it was changed for the answers.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a code 
 paragraph, text, between code and edge`:
-  sent in 1 measurement, matched in 1; not in `SHAPES`.
+  sent in 1 measurement, matched in 1; in `SHAPES`.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a empty 
 paragraph, text, between edge and cell`:
-  sent in 1 measurement, matched in 1; not in `SHAPES`.
+  sent in 1 measurement, matched in 1; in `SHAPES`.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a empty 
 paragraph, text, between edge and code`:
-  sent in 1 measurement, matched in 1; not in `SHAPES`.
+  sent in 1 measurement, matched in 1; in `SHAPES`.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a empty 
 paragraph, text, between edge and edge`:
-  sent in 1 measurement, matched in 1; not in `SHAPES`.
+  sent in 1 measurement, matched in 1; in `SHAPES`.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a empty 
 paragraph, text, between para and code`:
-  sent in 1 measurement, matched in 1; not in `SHAPES`.
+  sent in 1 measurement, matched in 1; in `SHAPES`.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a empty 
 paragraph, text, between para and edge`:
-  sent in 1 measurement, matched in 1; not in `SHAPES`.
+  sent in 1 measurement, matched in 1; in `SHAPES`.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a heading 
 paragraph, paras, between para and para`:
-  sent in 1 measurement, matched in 1; not in `SHAPES`.
+  sent in 1 measurement, matched in 1; in `SHAPES`.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a heading 
 paragraph, text, between heading and heading`:
-  sent in 1 measurement, matched in 1; not in `SHAPES`.
+  sent in 1 measurement, matched in 1; in `SHAPES`.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a heading 
 paragraph, text, between heading and para`:
-  sent in 1 measurement, matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+  sent in 1 measurement, matched in 1; in `SHAPES`.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a heading 
 paragraph, text, between para and para`:
-  sent in 1 measurement, matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
+  sent in 1 measurement, matched in 1; in `SHAPES`.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
 paragraph, paras, between edge and empty`:
-  sent in 1 measurement, matched in 1; not in `SHAPES`.
+  sent in 1 measurement, matched in 1; in `SHAPES`.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
 paragraph, paras, between edge and para`:
-  sent in 1 measurement, matched in 1; not in `SHAPES`.
+  sent in 1 measurement, matched in 1; in `SHAPES`.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
 paragraph, paras, between heading and ordered`:
-  sent in 1 measurement, matched in 1; not in `SHAPES`.
+  sent in 1 measurement, matched in 1; in `SHAPES`.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
 paragraph, paras, between heading and para`:
-  sent in 1 measurement, matched in 1; not in `SHAPES`.
+  sent in 1 measurement, matched in 1; in `SHAPES`.
+- `updateParagraphStyle fields 
+alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
+paragraph, paras, between para and para`:
+  sent in 1 measurement, matched in 1; in `SHAPES`.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
 paragraph, text, between code and edge`:
-  sent in 1 measurement, matched in 1; not in `SHAPES`.
+  sent in 1 measurement, matched in 1; in `SHAPES`.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
 paragraph, text, between code and empty`:
-  sent in 1 measurement, matched in 1; not in `SHAPES`.
+  sent in 1 measurement, matched in 1; in `SHAPES`.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
 paragraph, text, between empty and bullet`:
   sent in 1 measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2
-  two lists side by side; not in `SHAPES`.
+  two lists side by side; in `SHAPES`.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
 paragraph, text, between heading and edge`:
-  sent in 1 measurement, matched in 1; not in `SHAPES`.
-- `updateParagraphStyle heading on a heading paragraph, text, between heading and heading`: sent in 1 measurement,
-  matched in 1; not in `SHAPES`.
-- `updateParagraphStyle heading on a heading paragraph, text, between heading and para`: sent in 1 measurement, matched
-  in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateParagraphStyle heading on a heading paragraph, text, between para and heading`: sent in 1 measurement, matched
-  in 1; not in `SHAPES`.
-- `updateParagraphStyle heading on a heading paragraph, text, between para and para`: sent in 1 measurement, matched in
-  1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateParagraphStyle normal on a box paragraph, text, between empty and box`: sent in 1 measurement, matched in 1;
-  not in `SHAPES`.
-- `updateParagraphStyle normal on a bullet paragraph, text, between code and empty`: sent in 1 measurement, matched in
-  1; not in `SHAPES`.
-- `updateParagraphStyle normal on a code paragraph, text, between code and edge`: sent in 1 measurement, matched in 1;
-  not in `SHAPES`.
-- `updateParagraphStyle normal on a empty paragraph, text, between edge and cell`: sent in 1 measurement, matched in 1;
-  not in `SHAPES`.
-- `updateParagraphStyle normal on a empty paragraph, text, between edge and code`: sent in 1 measurement, matched in 1;
-  not in `SHAPES`.
-- `updateParagraphStyle normal on a empty paragraph, text, between edge and edge`: sent in 1 measurement, matched in 1;
-  not in `SHAPES`.
-- `updateParagraphStyle normal on a empty paragraph, text, between para and code`: sent in 1 measurement, matched in 1;
-  not in `SHAPES`.
-- `updateParagraphStyle normal on a empty paragraph, text, between para and edge`: sent in 1 measurement, matched in 1;
-  not in `SHAPES`.
-- `updateParagraphStyle normal on a heading paragraph, text, between heading and edge`: sent in 1 measurement, matched
-  in 1; not in `SHAPES`.
-- `updateParagraphStyle normal on a heading paragraph, text, between para and ordered`: sent in 1 measurement, matched
-  in 1; not in `SHAPES`.
-- `updateParagraphStyle normal on a ordered paragraph, text, between empty and ordered`: sent in 1 measurement, matched
-  in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateParagraphStyle normal on a ordered paragraph, text, between ordered and empty`: sent in 1 measurement, matched
-  in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateParagraphStyle normal on a para paragraph, text, between code and edge`: sent in 1 measurement, matched in 1;
-  not in `SHAPES`.
-- `updateParagraphStyle normal on a para paragraph, text, between heading and empty`: sent in 1 measurement, matched in
-  1; not in `SHAPES`.
-- `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a box paragraph, 
-paras, between edge and edge, over plain`:
-  sent in 1 measurement, matched in 1; not in `SHAPES`.
-- `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a code paragraph, 
-text, between edge and edge, over plain`:
-  sent in 1 measurement, matched in 1; not in `SHAPES`.
-- `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a heading 
-paragraph, paras, between edge and edge, over plain`:
-  sent in 1 measurement, matched in 1; not in `SHAPES`.
-- `updateTextStyle bold off on a box paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
-  matched in 1; not in `SHAPES`.
-- `updateTextStyle bold off on a bullet paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
-  matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateTextStyle bold off on a code paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
-  matched in 1; not in `SHAPES`.
-- `updateTextStyle bold off on a para paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
-  matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateTextStyle italic off on a box paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
-  matched in 1; not in `SHAPES`.
-- `updateTextStyle italic off on a bullet paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
-  matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateTextStyle italic off on a code paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
-  matched in 1; not in `SHAPES`.
-- `updateTextStyle italic off on a heading paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
-  matched in 1; not in `SHAPES`.
-- `updateTextStyle italic off on a para paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
-  matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateTextStyle link off on a box paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
-  matched in 1; not in `SHAPES`.
-- `updateTextStyle link off on a bullet paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
-  matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateTextStyle link off on a code paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
-  matched in 1; not in `SHAPES`.
-- `updateTextStyle link off on a heading paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
-  matched in 1; not in `SHAPES`.
-- `updateTextStyle link off on a para paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
-  matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateTextStyle strikethrough off on a box paragraph, paras, between edge and edge, over plain`: sent in 1
-  measurement, matched in 1; not in `SHAPES`.
-- `updateTextStyle strikethrough off on a bullet paragraph, text, between edge and edge, over plain`: sent in 1
-  measurement, matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateTextStyle strikethrough off on a code paragraph, text, between edge and edge, over plain`: sent in 1
-  measurement, matched in 1; not in `SHAPES`.
-- `updateTextStyle strikethrough off on a heading paragraph, paras, between edge and edge, over plain`: sent in 1
-  measurement, matched in 1; not in `SHAPES`.
-- `updateTextStyle strikethrough off on a para paragraph, paras, between edge and edge, over plain`: sent in 1
-  measurement, matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateTextStyle strikethrough on on a para paragraph, part, between plain and edge, over plain`: sent in 1
-  measurement, matched in 1; not in `SHAPES`.
-- `updateTextStyle strikethrough on on a para paragraph, part, between plain and plain, over styled`: sent in 1
-  measurement, matched in 1; not in `SHAPES`.
-- `updateTextStyle strikethrough on on a para paragraph, part, between styled and styled, over styled`: sent in 1
-  measurement, matched in 1; not in `SHAPES`.
-- `updateTextStyle weightedFontFamily off on a box paragraph, paras, between edge and edge, over plain`: sent in 1
-  measurement, matched in 1; not in `SHAPES`.
-- `updateTextStyle weightedFontFamily off on a bullet paragraph, text, between edge and edge, over plain`: sent in 1
-  measurement, matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateTextStyle weightedFontFamily off on a code paragraph, text, between edge and edge, over plain`: sent in 1
-  measurement, matched in 1; not in `SHAPES`.
-- `updateTextStyle weightedFontFamily off on a heading paragraph, paras, between edge and edge, over plain`: sent in 1
-  measurement, matched in 1; not in `SHAPES`.
-- `updateTextStyle weightedFontFamily off on a para paragraph, paras, between edge and edge, over plain`: sent in 1
-  measurement, matched in 1; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-
-**Matched in some measurements, not in others**: 13 shapes.
-
-- `updateTextStyle bold off on a para paragraph, text, between edge and edge, over plain`: sent in 9 measurements,
-  matched in 8; not matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012, HD-001, HD-002 (broken); not
-  in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateTextStyle italic off on a para paragraph, text, between edge and edge, over plain`: sent in 8 measurements,
-  matched in 7; not matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012, HD-001, HD-002 (broken); not
-  in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateTextStyle link off on a para paragraph, text, between edge and edge, over plain`: sent in 8 measurements,
-  matched in 7; not matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012, HD-001, HD-002 (broken); not
-  in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateTextStyle strikethrough off on a para paragraph, text, between edge and edge, over plain`: sent in 8
-  measurements, matched in 7; not matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012, HD-001, HD-002
-  (broken); not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateTextStyle weightedFontFamily off on a para paragraph, text, between edge and edge, over plain`: sent in 8
-  measurements, matched in 7; not matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012, HD-001, HD-002
-  (broken); not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateParagraphStyle fields 
-alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
-paragraph, paras, between empty and empty`:
-  sent in 4 measurements, matched in 2; not matched in: E2 lists; E2 two lists side by side; not in `SHAPES`, one of
-  `STAGE_4_UNSETTLED`.
-- `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a bullet 
-paragraph, paras, between edge and edge, over plain`:
-  sent in 4 measurements, matched in 3; not matched in: E2 lists; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a para paragraph, 
-paras, between edge and edge, over plain`:
-  sent in 4 measurements, matched in 3; not matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012,
-  HD-001, HD-002 (broken); not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateTextStyle bold off on a bullet paragraph, paras, between edge and edge, over plain`: sent in 4 measurements,
-  matched in 3; not matched in: E2 lists; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateTextStyle italic off on a bullet paragraph, paras, between edge and edge, over plain`: sent in 4 measurements,
-  matched in 3; not matched in: E2 lists; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateTextStyle link off on a bullet paragraph, paras, between edge and edge, over plain`: sent in 4 measurements,
-  matched in 3; not matched in: E2 lists; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateTextStyle strikethrough off on a bullet paragraph, paras, between edge and edge, over plain`: sent in 4
-  measurements, matched in 3; not matched in: E2 lists; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-- `updateTextStyle weightedFontFamily off on a bullet paragraph, paras, between edge and edge, over plain`: sent in 4
-  measurements, matched in 3; not matched in: E2 lists; not in `SHAPES`, one of `STAGE_4_UNSETTLED`.
-
-**Matched in none**: 34 shapes.
-
-- `createParagraphBullets BULLET_DISC_CIRCLE_SQUARE on a para paragraph, paras, between empty and empty`: sent in 2
-  measurements, matched in 0; not matched in: E2 lists; E2 two lists side by side; sent only in batches md2gdoc does not
-  plan for the edit (by hand or forced): E2 lists; E2 two lists side by side; not in `SHAPES`.
-- `insertText w\nw+ tab on a bullet paragraph, start, between edge and edge`: sent in 2 measurements, matched in 0; not
-  matched in: E2 lists; E2 two lists side by side; sent only in batches md2gdoc does not plan for the edit (by hand or
-  forced): E2 lists; E2 two lists side by side; not in `SHAPES`.
-- `updateParagraphStyle normal on a bullet paragraph, paras, between empty and empty`: sent in 2 measurements, matched
-  in 0; not matched in: E2 lists; E2 two lists side by side; sent only in batches md2gdoc does not plan for the edit (by
-  hand or forced): E2 lists; E2 two lists side by side; not in `SHAPES`.
-- `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a bullet 
-paragraph, paras, between edge and plain, over plain`:
-  sent in 2 measurements, matched in 0; not matched in: E2 lists; E2 two lists side by side; sent only in batches
-  md2gdoc does not plan for the edit (by hand or forced): E2 lists; E2 two lists side by side; not in `SHAPES`.
-- `updateTextStyle bold off on a bullet paragraph, paras, between edge and plain, over plain`: sent in 2 measurements,
-  matched in 0; not matched in: E2 lists; E2 two lists side by side; sent only in batches md2gdoc does not plan for the
-  edit (by hand or forced): E2 lists; E2 two lists side by side; not in `SHAPES`.
-- `updateTextStyle italic off on a bullet paragraph, paras, between edge and plain, over plain`: sent in 2 measurements,
-  matched in 0; not matched in: E2 lists; E2 two lists side by side; sent only in batches md2gdoc does not plan for the
-  edit (by hand or forced): E2 lists; E2 two lists side by side; not in `SHAPES`.
-- `updateTextStyle link off on a bullet paragraph, paras, between edge and plain, over plain`: sent in 2 measurements,
-  matched in 0; not matched in: E2 lists; E2 two lists side by side; sent only in batches md2gdoc does not plan for the
-  edit (by hand or forced): E2 lists; E2 two lists side by side; not in `SHAPES`.
-- `updateTextStyle strikethrough off on a bullet paragraph, paras, between edge and plain, over plain`: sent in 2
-  measurements, matched in 0; not matched in: E2 lists; E2 two lists side by side; sent only in batches md2gdoc does not
-  plan for the edit (by hand or forced): E2 lists; E2 two lists side by side; not in `SHAPES`.
-- `updateTextStyle weightedFontFamily off on a bullet paragraph, paras, between edge and plain, over plain`: sent in 2
-  measurements, matched in 0; not matched in: E2 lists; E2 two lists side by side; sent only in batches md2gdoc does not
-  plan for the edit (by hand or forced): E2 lists; E2 two lists side by side; not in `SHAPES`.
-- `createParagraphBullets NUMBERED_DECIMAL_ALPHA_ROMAN on a bullet paragraph, paras, between bullet and bullet`: sent in
-  1 measurement, matched in 0; not matched in: E2 two lists side by side; sent only in batches md2gdoc does not plan for
-  the edit (by hand or forced): E2 two lists side by side; not in `SHAPES`.
-- `deleteContentRange on a para paragraph, paras, between edge and mark, over plain`: sent in 1 measurement, matched in
-  0; not matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012, HD-001, HD-002 (broken); not in
-  `SHAPES`.
-- `deleteContentRange on a quote paragraph, text, between edge and edge, over plain`: sent in 1 measurement, matched in
-  0; not matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc does not plan for the edit (by
-  hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
-- `deleteParagraphBullets on a para paragraph, paras, between para and para`: sent in 1 measurement, matched in 0; not
-  matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012, HD-001, HD-002 (broken); not in `SHAPES`.
-- `deleteParagraphBullets on a quote paragraph, text, between empty and empty`: sent in 1 measurement, matched in 0; not
-  matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc does not plan for the edit (by hand or
-  forced): E2 tables, quotes and a hard break; not in `SHAPES`.
-- `insertText \nw\n on a heading paragraph, start, between edge and edge`: sent in 1 measurement, matched in 0; not
-  matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012, HD-001, HD-002 (broken); not in `SHAPES`.
-- `insertText w on a quote paragraph, start, between edge and edge`: sent in 1 measurement, matched in 0; not matched
-  in: E2 tables, quotes and a hard break; sent only in batches md2gdoc does not plan for the edit (by hand or forced):
-  E2 tables, quotes and a hard break; not in `SHAPES`.
-- `insertText w\n\nw+ on a bullet paragraph, start, between edge and edge`: sent in 1 measurement, matched in 0; not
-  matched in: E2 lists; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 lists; not in
-  `SHAPES`.
-- `pinTableHeaderRows on a outside paragraph, , between and `: sent in 1 measurement, matched in 0; not matched in: E2
-  tables, quotes and a hard break; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2
-  tables, quotes and a hard break; not in `SHAPES`.
-- `updateParagraphStyle fields 
-alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a para 
-paragraph, paras, between para and para`:
-  sent in 1 measurement, matched in 0; not matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012,
-  HD-001, HD-002 (broken); not in `SHAPES`.
+  sent in 1 measurement, matched in 1; in `SHAPES`.
 - `updateParagraphStyle fields 
 alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode on a quote 
 paragraph, text, between empty and empty`:
-  sent in 1 measurement, matched in 0; not matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc
-  does not plan for the edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+  sent in 1 measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2
+  tables, quotes and a hard break; not in `SHAPES`: the model gave the gdoc of no step that sent it before it was
+  changed for the answers.
 - `updateParagraphStyle fields indentEnd,indentFirstLine,indentStart on a para paragraph, text, between empty and 
 empty`:
-  sent in 1 measurement, matched in 0; not matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc
-  does not plan for the edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+  sent in 1 measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2
+  tables, quotes and a hard break; not in `SHAPES`: the model gave the gdoc of no step that sent it before it was
+  changed for the answers.
 - `updateParagraphStyle fields indentEnd,indentFirstLine,indentStart on a quote paragraph, text, between empty and 
 empty`:
-  sent in 1 measurement, matched in 0; not matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc
-  does not plan for the edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+  sent in 1 measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2
+  tables, quotes and a hard break; not in `SHAPES`: the model gave the gdoc of no step that sent it before it was
+  changed for the answers.
 - `updateParagraphStyle fields indentFirstLine,indentStart,spaceAbove,spaceBelow on a para paragraph, text, between 
 bullet and bullet`:
-  sent in 1 measurement, matched in 0; not matched in: E2 lists; sent only in batches md2gdoc does not plan for the edit
-  (by hand or forced): E2 lists; not in `SHAPES`.
+  sent in 1 measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2
+  lists; not in `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the answers.
 - `updateParagraphStyle fields spacingMode on a bullet paragraph, text, between empty and para`: sent in 1 measurement,
-  matched in 0; not matched in: E2 lists; sent only in batches md2gdoc does not plan for the edit (by hand or forced):
-  E2 lists; not in `SHAPES`.
+  matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 lists; not in `SHAPES`:
+  the model gave the gdoc of no step that sent it before it was changed for the answers.
 - `updateParagraphStyle fields spacingMode on a bullet paragraph, text, between para and empty`: sent in 1 measurement,
-  matched in 0; not matched in: E2 lists; sent only in batches md2gdoc does not plan for the edit (by hand or forced):
-  E2 lists; not in `SHAPES`.
+  matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 lists; not in `SHAPES`:
+  the model gave the gdoc of no step that sent it before it was changed for the answers.
 - `updateParagraphStyle fields spacingMode on a bullet paragraph, text, between para and para`: sent in 1 measurement,
-  matched in 0; not matched in: E2 lists; sent only in batches md2gdoc does not plan for the edit (by hand or forced):
-  E2 lists; not in `SHAPES`.
-- `updateParagraphStyle normal on a heading paragraph, text, between para and heading`: sent in 1 measurement, matched
-  in 0; not matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012, HD-001, HD-002 (broken); not in
+  matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 lists; not in `SHAPES`:
+  the model gave the gdoc of no step that sent it before it was changed for the answers.
+- `updateParagraphStyle heading on a heading paragraph, text, between heading and heading`: sent in 1 measurement,
+  matched in 1; in `SHAPES`.
+- `updateParagraphStyle heading on a heading paragraph, text, between heading and para`: sent in 1 measurement, matched
+  in 1; in `SHAPES`.
+- `updateParagraphStyle heading on a heading paragraph, text, between para and heading`: sent in 1 measurement, matched
+  in 1; in `SHAPES`.
+- `updateParagraphStyle heading on a heading paragraph, text, between para and para`: sent in 1 measurement, matched in
+  1; in `SHAPES`.
+- `updateParagraphStyle normal on a box paragraph, text, between empty and box`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
+- `updateParagraphStyle normal on a bullet paragraph, text, between code and empty`: sent in 1 measurement, matched in
+  1; in `SHAPES`.
+- `updateParagraphStyle normal on a code paragraph, text, between code and edge`: sent in 1 measurement, matched in 1;
+  in `SHAPES`.
+- `updateParagraphStyle normal on a empty paragraph, text, between edge and cell`: sent in 1 measurement, matched in 1;
+  in `SHAPES`.
+- `updateParagraphStyle normal on a empty paragraph, text, between edge and code`: sent in 1 measurement, matched in 1;
+  in `SHAPES`.
+- `updateParagraphStyle normal on a empty paragraph, text, between edge and edge`: sent in 1 measurement, matched in 1;
+  in `SHAPES`.
+- `updateParagraphStyle normal on a empty paragraph, text, between para and code`: sent in 1 measurement, matched in 1;
+  in `SHAPES`.
+- `updateParagraphStyle normal on a empty paragraph, text, between para and edge`: sent in 1 measurement, matched in 1;
+  in `SHAPES`.
+- `updateParagraphStyle normal on a heading paragraph, text, between heading and edge`: sent in 1 measurement, matched
+  in 1; in `SHAPES`.
+- `updateParagraphStyle normal on a heading paragraph, text, between para and heading`: sent in 1 measurement, matched
+  in 1; in `SHAPES`.
+- `updateParagraphStyle normal on a heading paragraph, text, between para and ordered`: sent in 1 measurement, matched
+  in 1; in `SHAPES`.
+- `updateParagraphStyle normal on a ordered paragraph, text, between empty and ordered`: sent in 1 measurement, matched
+  in 1; in `SHAPES`.
+- `updateParagraphStyle normal on a ordered paragraph, text, between ordered and empty`: sent in 1 measurement, matched
+  in 1; in `SHAPES`.
+- `updateParagraphStyle normal on a para paragraph, text, between code and edge`: sent in 1 measurement, matched in 1;
+  in `SHAPES`.
+- `updateParagraphStyle normal on a para paragraph, text, between heading and empty`: sent in 1 measurement, matched in
+  1; in `SHAPES`.
 - `updateParagraphStyle normal on a quote paragraph, text, between empty and empty`: sent in 1 measurement, matched in
-  0; not matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc does not plan for the edit (by
-  hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+  1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 tables, quotes and a hard break;
+  not in `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the answers.
+- `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a box paragraph, 
+paras, between edge and edge, over plain`:
+  sent in 1 measurement, matched in 1; in `SHAPES`.
+- `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a code paragraph, 
+text, between edge and edge, over plain`:
+  sent in 1 measurement, matched in 1; in `SHAPES`.
+- `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a heading 
+paragraph, paras, between edge and edge, over plain`:
+  sent in 1 measurement, matched in 1; in `SHAPES`.
 - `updateTextStyle backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off on a quote paragraph,
  text, between edge and edge, over plain`:
-  sent in 1 measurement, matched in 0; not matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc
-  does not plan for the edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+  sent in 1 measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2
+  tables, quotes and a hard break; not in `SHAPES`: the model gave the gdoc of no step that sent it before it was
+  changed for the answers.
+- `updateTextStyle bold off on a box paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; in `SHAPES`.
+- `updateTextStyle bold off on a bullet paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; in `SHAPES`.
+- `updateTextStyle bold off on a code paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; in `SHAPES`.
+- `updateTextStyle bold off on a para paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; not in `SHAPES`: Google refused a batch that sent it.
 - `updateTextStyle bold off on a quote paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
-  matched in 0; not matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc does not plan for the
-  edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+  matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 tables, quotes and a
+  hard break; not in `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the answers.
+- `updateTextStyle italic off on a box paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; in `SHAPES`.
+- `updateTextStyle italic off on a bullet paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; in `SHAPES`.
+- `updateTextStyle italic off on a code paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; in `SHAPES`.
+- `updateTextStyle italic off on a heading paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; in `SHAPES`.
+- `updateTextStyle italic off on a para paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; not in `SHAPES`: Google refused a batch that sent it.
 - `updateTextStyle italic off on a quote paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
-  matched in 0; not matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc does not plan for the
-  edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+  matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 tables, quotes and a
+  hard break; not in `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the answers.
+- `updateTextStyle link off on a box paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; in `SHAPES`.
+- `updateTextStyle link off on a bullet paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; in `SHAPES`.
+- `updateTextStyle link off on a code paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; in `SHAPES`.
+- `updateTextStyle link off on a heading paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; in `SHAPES`.
+- `updateTextStyle link off on a para paragraph, paras, between edge and edge, over plain`: sent in 1 measurement,
+  matched in 1; not in `SHAPES`: Google refused a batch that sent it.
 - `updateTextStyle link off on a quote paragraph, text, between edge and edge, over plain`: sent in 1 measurement,
-  matched in 0; not matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc does not plan for the
-  edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+  matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 tables, quotes and a
+  hard break; not in `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the answers.
+- `updateTextStyle strikethrough off on a box paragraph, paras, between edge and edge, over plain`: sent in 1
+  measurement, matched in 1; in `SHAPES`.
+- `updateTextStyle strikethrough off on a bullet paragraph, text, between edge and edge, over plain`: sent in 1
+  measurement, matched in 1; in `SHAPES`.
+- `updateTextStyle strikethrough off on a code paragraph, text, between edge and edge, over plain`: sent in 1
+  measurement, matched in 1; in `SHAPES`.
+- `updateTextStyle strikethrough off on a heading paragraph, paras, between edge and edge, over plain`: sent in 1
+  measurement, matched in 1; in `SHAPES`.
+- `updateTextStyle strikethrough off on a para paragraph, paras, between edge and edge, over plain`: sent in 1
+  measurement, matched in 1; not in `SHAPES`: Google refused a batch that sent it.
 - `updateTextStyle strikethrough off on a quote paragraph, text, between edge and edge, over plain`: sent in 1
-  measurement, matched in 0; not matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc does not
-  plan for the edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+  measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 tables,
+  quotes and a hard break; not in `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for
+  the answers.
+- `updateTextStyle strikethrough on on a para paragraph, part, between plain and edge, over plain`: sent in 1
+  measurement, matched in 1; in `SHAPES`.
+- `updateTextStyle strikethrough on on a para paragraph, part, between plain and plain, over styled`: sent in 1
+  measurement, matched in 1; in `SHAPES`.
+- `updateTextStyle strikethrough on on a para paragraph, part, between styled and styled, over styled`: sent in 1
+  measurement, matched in 1; in `SHAPES`.
+- `updateTextStyle weightedFontFamily off on a box paragraph, paras, between edge and edge, over plain`: sent in 1
+  measurement, matched in 1; in `SHAPES`.
+- `updateTextStyle weightedFontFamily off on a bullet paragraph, text, between edge and edge, over plain`: sent in 1
+  measurement, matched in 1; in `SHAPES`.
+- `updateTextStyle weightedFontFamily off on a code paragraph, text, between edge and edge, over plain`: sent in 1
+  measurement, matched in 1; in `SHAPES`.
+- `updateTextStyle weightedFontFamily off on a heading paragraph, paras, between edge and edge, over plain`: sent in 1
+  measurement, matched in 1; in `SHAPES`.
+- `updateTextStyle weightedFontFamily off on a para paragraph, paras, between edge and edge, over plain`: sent in 1
+  measurement, matched in 1; not in `SHAPES`: Google refused a batch that sent it.
 - `updateTextStyle weightedFontFamily off on a quote paragraph, text, between edge and edge, over plain`: sent in 1
-  measurement, matched in 0; not matched in: E2 tables, quotes and a hard break; sent only in batches md2gdoc does not
-  plan for the edit (by hand or forced): E2 tables, quotes and a hard break; not in `SHAPES`.
+  measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 tables,
+  quotes and a hard break; not in `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for
+  the answers.
+
+**Matched in some measurements, not in others**: 0 shapes.
+
+
+**Matched in none**: 1 shapes.
+
+- `deleteContentRange on a para paragraph, paras, between edge and mark, over plain`: sent in 1 measurement, matched in
+  0; not matched in: E1 gdoc 1, CB-001, LK-559, CS-503, CB-013, FT-001, CB-012, HD-001, HD-002 (broken); not in
+  `SHAPES`: Google refused a batch that sent it.

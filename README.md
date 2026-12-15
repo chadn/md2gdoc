@@ -168,15 +168,31 @@ code block, a table or a list by requests whose shape the round-trip record or t
 default, as the text `[x] ` in the Doc's item. Any other change is written by rewriting the smallest block
 that holds it, a list, a table, a code block or a run of paragraphs and headings
 ([PD-006](chadkit/decisions/PD-006-smallest-block-replace.md)), by requests proven the same way; a code block in that
-block keeps the Doc's code block, its lines written inside it. Where the rewrite needs a request not yet proven, would
-make a new code block or change a code block's language, or holds a table, a rule or a quote, md2gdoc refuses that
-change (a new code block, rule or quote right after a plain paragraph of one line, its lines only letters, digits and
-`` ` = _ - > # * + . [ ] ``, is written as its lines in plain text; an md edit of those lines or of that paragraph, or
-a unit put in or deleted beside them, is then refused, and a gdoc edit in them of other characters is a conflict):
-exit 3,
-nothing written to the file or the Doc, the state file as it was, and the message names the block and the way out,
-`md2gdoc sync --replace FILE`, which replaces the whole Doc. On the model of a Doc, 385 of 1,812 recorded file edits
-are refused ([tests/test-misses.md](tests/test-misses.md)).
+block keeps the Doc's code block, its lines written inside it. A change that can be written neither way is refused:
+exit 3, nothing written to the file or the Doc, the state file as it was, and the message names the block and the way
+out, `md2gdoc sync --replace FILE`, which replaces the whole Doc. Refused today:
+
+- a new code block, rule or quote, except right after a plain paragraph of one line, where it is written as its lines in
+  plain text when they hold only letters, digits and `` ` = _ - > # * + . [ ] ``;
+- after that, any file edit of those lines or that paragraph but a change of words, or a plain paragraph put in or
+  deleted before or after the two; a Doc edit there that brings in other characters is a conflict;
+- a code block's language changed;
+- a block rewrite that holds a nested list, a table, a rule or a quote; a table put in between two plain paragraphs, or
+  deleted whole, is written;
+- a change that would lose formatting a person set in the Doc, such as a highlight, a font size or a centred paragraph:
+  a formatted word moved, split or joined, or replaced in a block rewrite, though a colour passes to the one word that
+  replaces it; a formatted word deleted is no loss;
+- a heading's first word changed where a person set the heading's font, size or colour, as in a Doc of one font;
+- a change that needs a request not yet proven.
+
+Words typed in the file beside or over formatted ones can take their formatting, as in the Docs editor, and so does a
+paragraph joined to a formatted one. A new paragraph or list item takes formatting that all the text beside it shares,
+such as one font for the whole Doc, or that the one paragraph or item before it has at the end of the Doc or of a list.
+Formatting can still be lost or land on other words, with no warning, where a word or paragraph is both moved and
+changed in one edit, where the formatted word is one of several equal words (`the`), or where a piece is split off a
+formatted paragraph. Formatting on white space alone, or on a paragraph inside a table cell, is not checked.
+
+On the model of a Doc, 201 of 1,812 recorded file edits are refused ([tests/test-misses.md](tests/test-misses.md)).
 `init` makes a file of rules 2. A file synced by release 0.1.0 is of rules 1 and is synced
 by 0.1.0's rules, with this version's fixes to them, until a `sync`, `push` or `auto FILE --run` of it ends with both
 sides in sync; that run then writes the Doc again once from the file as written, an announced whole replace with the

@@ -9307,7 +9307,7 @@ def push_cmd_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
 # beyond a unit's reading (`held`) is written, never passed over as no change.
 
 WRITER_KINDS = ("insertText", "deleteContentRange", "updateTextStyle", "updateParagraphStyle",
-                "createParagraphBullets", "deleteParagraphBullets")
+                "createParagraphBullets", "deleteParagraphBullets", "insertTable")
 # Every reason a change is not written in place (PD-005, R6 "Every whole replace"), each the whole replace until
 # PD-006 and its block's rewrite or a refusal since, `replace` and `take_over` alone the whole replace still: the one
 # place they are listed. A reason with `{}` names the change.
@@ -9329,6 +9329,7 @@ WHOLE = {
     "unproven": "a change the writer is not proven for ({})",
     "model": "a request no recorded case proves on the model of a Doc ({}), until a live run measures it",
     "held": "a change the Doc holds beyond the words and no request writes ({})",
+    "formatting": "formatting set in the gdoc that the write would lose ({})",
 }
 # A batch Google refuses for another reason than a stale revision is exit 3 naming its first request, the state as it
 # was (R6, "The batch"): the writer sends no image, the one refusal R6 answers by the whole replace.
@@ -9342,10 +9343,13 @@ SHAPES = frozenset({
     ('createParagraphBullets', 'BULLET_ARROW3D_CIRCLE_SQUARE', 'para', 'paras', 'empty', 'edge', ''),
     ('createParagraphBullets', 'BULLET_ARROW_DIAMOND_DISC', 'para', 'paras', 'empty', 'edge', ''),
     ('createParagraphBullets', 'BULLET_ARROW_DIAMOND_DISC', 'para', 'paras', 'empty', 'empty', ''),
+    ('createParagraphBullets', 'BULLET_ARROW_DIAMOND_DISC', 'para', 'text', 'code', 'empty', ''),
     ('createParagraphBullets', 'BULLET_ARROW_DIAMOND_DISC', 'para', 'text', 'edge', 'empty', ''),
+    ('createParagraphBullets', 'BULLET_ARROW_DIAMOND_DISC', 'para', 'text', 'empty', 'empty', ''),
     ('createParagraphBullets', 'BULLET_CHECKBOX', 'bullet', 'paras', 'empty', 'empty', ''),
     ('createParagraphBullets', 'BULLET_CHECKBOX', 'bullet', 'text', 'bullet', 'bullet', ''),
     ('createParagraphBullets', 'BULLET_CHECKBOX', 'bullet', 'text', 'empty', 'bullet', ''),
+    ('createParagraphBullets', 'BULLET_CHECKBOX', 'para', 'paras', 'empty', 'empty', ''),
     ('createParagraphBullets', 'BULLET_CHECKBOX', 'para', 'text', 'box', 'empty', ''),
     ('createParagraphBullets', 'BULLET_CHECKBOX', 'para', 'text', 'bullet', 'bullet', ''),
     ('createParagraphBullets', 'BULLET_CHECKBOX', 'para', 'text', 'empty', 'box', ''),
@@ -9359,12 +9363,15 @@ SHAPES = frozenset({
     ('createParagraphBullets', 'BULLET_DISC_CIRCLE_SQUARE', 'para', 'paras', 'empty', 'edge', ''),
     ('createParagraphBullets', 'BULLET_DISC_CIRCLE_SQUARE', 'para', 'text', 'edge', 'empty', ''),
     ('createParagraphBullets', 'BULLET_DISC_CIRCLE_SQUARE', 'para', 'text', 'edge', 'heading', ''),
+    ('createParagraphBullets', 'BULLET_DISC_CIRCLE_SQUARE', 'para', 'text', 'empty', 'bullet', ''),
     ('createParagraphBullets', 'BULLET_DISC_CIRCLE_SQUARE', 'para', 'text', 'empty', 'edge', ''),
     ('createParagraphBullets', 'BULLET_DISC_CIRCLE_SQUARE', 'para', 'text', 'empty', 'empty', ''),
     ('createParagraphBullets', 'BULLET_DISC_CIRCLE_SQUARE', 'para', 'text', 'empty', 'para', ''),
     ('createParagraphBullets', 'BULLET_DISC_CIRCLE_SQUARE', 'para', 'text', 'heading', 'empty', ''),
     ('createParagraphBullets', 'BULLET_LEFTTRIANGLE_DIAMOND_DISC', 'para', 'paras', 'empty', 'edge', ''),
     ('createParagraphBullets', 'BULLET_STAR_CIRCLE_SQUARE', 'para', 'paras', 'empty', 'edge', ''),
+    ('createParagraphBullets', 'NUMBERED_DECIMAL_ALPHA_ROMAN', 'para', 'paras', 'empty', 'empty', ''),
+    ('createParagraphBullets', 'NUMBERED_DECIMAL_ALPHA_ROMAN', 'para', 'text', 'empty', 'bullet', ''),
     ('deleteContentRange', '', 'box', 'paras', 'edge', 'edge', 'plain'),
     ('deleteContentRange', '', 'box', 'paras', 'edge', 'plain', 'plain'),
     ('deleteContentRange', '', 'box', 'paras', 'edge', 'styled', 'link'),
@@ -9424,6 +9431,7 @@ SHAPES = frozenset({
     ('deleteContentRange', '', 'para', 'paras', 'edge', 'edge', 'plain'),
     ('deleteContentRange', '', 'para', 'paras', 'edge', 'edge', 'styled'),
     ('deleteContentRange', '', 'para', 'paras', 'edge', 'plain', 'plain'),
+    ('deleteContentRange', '', 'para', 'paras', 'edge', 'styled', 'plain'),
     ('deleteContentRange', '', 'para', 'paras', 'plain', 'edge', 'edge'),
     ('deleteContentRange', '', 'para', 'paras', 'plain', 'edge', 'plain'),
     ('deleteContentRange', '', 'para', 'paras', 'plain', 'plain', 'edge'),
@@ -9441,12 +9449,15 @@ SHAPES = frozenset({
     ('deleteContentRange', '', 'para', 'part', 'styled', 'styled', 'plain'),
     ('deleteContentRange', '', 'para', 'text', 'edge', 'edge', 'link'),
     ('deleteContentRange', '', 'para', 'text', 'edge', 'edge', 'plain'),
+    ('deleteContentRange', '', 'para', 'text', 'edge', 'edge', 'styled'),
     ('deleteContentRange', '', 'quote', 'paras', 'edge', 'edge', 'mark'),
     ('deleteContentRange', '', 'quote', 'paras', 'edge', 'edge', 'plain'),
     ('deleteContentRange', '', 'quote', 'paras', 'plain', 'edge', 'edge'),
     ('deleteContentRange', '', 'quote', 'part', 'edge', 'plain', 'plain'),
     ('deleteContentRange', '', 'quote', 'part', 'plain', 'edge', 'plain'),
     ('deleteContentRange', '', 'quote', 'part', 'plain', 'plain', 'plain'),
+    ('deleteContentRange', 'whole table', 'outside', '', '', '', ''),
+    ('deleteParagraphBullets', '', 'box', 'paras', 'empty', 'empty', ''),
     ('deleteParagraphBullets', '', 'box', 'part', 'empty', 'box', ''),
     ('deleteParagraphBullets', '', 'box', 'part', 'empty', 'empty', ''),
     ('deleteParagraphBullets', '', 'box', 'text', 'box', 'empty', ''),
@@ -9457,18 +9468,43 @@ SHAPES = frozenset({
     ('deleteParagraphBullets', '', 'bullet', 'part', 'empty', 'bullet', ''),
     ('deleteParagraphBullets', '', 'bullet', 'text', 'bullet', 'bullet', ''),
     ('deleteParagraphBullets', '', 'bullet', 'text', 'bullet', 'empty', ''),
+    ('deleteParagraphBullets', '', 'bullet', 'text', 'code', 'empty', ''),
+    ('deleteParagraphBullets', '', 'bullet', 'text', 'empty', 'bullet', ''),
+    ('deleteParagraphBullets', '', 'code', 'text', 'code', 'edge', ''),
     ('deleteParagraphBullets', '', 'code', 'text', 'empty', 'code', ''),
     ('deleteParagraphBullets', '', 'empty', 'paras', 'para', 'empty', ''),
+    ('deleteParagraphBullets', '', 'empty', 'text', 'edge', 'cell', ''),
+    ('deleteParagraphBullets', '', 'empty', 'text', 'edge', 'code', ''),
+    ('deleteParagraphBullets', '', 'empty', 'text', 'edge', 'edge', ''),
+    ('deleteParagraphBullets', '', 'empty', 'text', 'para', 'code', ''),
+    ('deleteParagraphBullets', '', 'empty', 'text', 'para', 'edge', ''),
+    ('deleteParagraphBullets', '', 'heading', 'paras', 'para', 'para', ''),
+    ('deleteParagraphBullets', '', 'heading', 'text', 'heading', 'heading', ''),
+    ('deleteParagraphBullets', '', 'heading', 'text', 'heading', 'para', ''),
+    ('deleteParagraphBullets', '', 'heading', 'text', 'para', 'para', ''),
+    ('deleteParagraphBullets', '', 'ordered', 'paras', 'empty', 'empty', ''),
     ('deleteParagraphBullets', '', 'ordered', 'part', 'empty', 'empty', ''),
     ('deleteParagraphBullets', '', 'ordered', 'part', 'empty', 'ordered', ''),
+    ('deleteParagraphBullets', '', 'para', 'paras', 'edge', 'empty', ''),
+    ('deleteParagraphBullets', '', 'para', 'paras', 'edge', 'para', ''),
+    ('deleteParagraphBullets', '', 'para', 'paras', 'heading', 'ordered', ''),
+    ('deleteParagraphBullets', '', 'para', 'paras', 'heading', 'para', ''),
+    ('deleteParagraphBullets', '', 'para', 'paras', 'para', 'para', ''),
+    ('deleteParagraphBullets', '', 'para', 'text', 'code', 'edge', ''),
     ('deleteParagraphBullets', '', 'para', 'text', 'edge', 'edge', ''),
     ('deleteParagraphBullets', '', 'para', 'text', 'edge', 'empty', ''),
     ('deleteParagraphBullets', '', 'para', 'text', 'empty', 'edge', ''),
     ('deleteParagraphBullets', '', 'para', 'text', 'empty', 'empty', ''),
+    ('deleteParagraphBullets', '', 'para', 'text', 'heading', 'edge', ''),
+    ('insertTable', '', 'empty', 'text', 'para', 'para', ''),
+    ('insertTable', '', 'para', 'part', 'code', 'edge', ''),
+    ('insertTable', '', 'para', 'part', 'empty', 'edge', ''),
+    ('insertTable', '', 'para', 'part', 'heading', 'edge', ''),
     ('insertText', '\n', 'box', 'inside', 'plain', 'plain', ''),
     ('insertText', '\n', 'bullet', 'inside', 'plain', 'plain', ''),
     ('insertText', '\n', 'cell', 'inside', 'plain', 'plain', ''),
     ('insertText', '\n', 'code', 'inside', 'styled', 'styled', ''),
+    ('insertText', '\n', 'code', 'start', 'edge', 'edge', ''),
     ('insertText', '\n', 'heading', 'inside', 'plain', 'plain', ''),
     ('insertText', '\n', 'ordered', 'inside', 'plain', 'plain', ''),
     ('insertText', '\n', 'para', 'end', 'plain', 'edge', ''),
@@ -9499,6 +9535,7 @@ SHAPES = frozenset({
     ('insertText', '\nw nbsp', 'bullet', 'end', 'plain', 'edge', ''),
     ('insertText', '\nw space', 'bullet', 'end', 'plain', 'edge', ''),
     ('insertText', '\nw spaces', 'bullet', 'end', 'plain', 'edge', ''),
+    ('insertText', '\nw spaces', 'code', 'end', 'styled', 'edge', ''),
     ('insertText', '\nw tab', 'bullet', 'end', 'plain', 'edge', ''),
     ('insertText', '\nw', 'box', 'end', 'plain', 'edge', ''),
     ('insertText', '\nw', 'bullet', 'end', 'link', 'edge', ''),
@@ -9517,6 +9554,8 @@ SHAPES = frozenset({
     ('insertText', '\nw', 'quote', 'end', 'plain', 'edge', ''),
     ('insertText', '\nw+', 'para', 'end', 'plain', 'edge', ''),
     ('insertText', '\nw+\n\nw+ tab', 'para', 'end', 'plain', 'edge', ''),
+    ('insertText', '\nw\n', 'heading', 'end', 'plain', 'edge', ''),
+    ('insertText', '\nw\n', 'heading', 'start', 'edge', 'edge', ''),
     ('insertText', 'w astral', 'bullet', 'end', 'plain', 'edge', ''),
     ('insertText', 'w astral', 'para', 'end', 'plain', 'edge', ''),
     ('insertText', 'w astral', 'para', 'inside', 'plain', 'plain', ''),
@@ -9524,9 +9563,11 @@ SHAPES = frozenset({
     ('insertText', 'w astral,format', 'para', 'end', 'plain', 'edge', ''),
     ('insertText', 'w astral,format', 'para', 'inside', 'plain', 'plain', ''),
     ('insertText', 'w format', 'bullet', 'end', 'plain', 'edge', ''),
+    ('insertText', 'w format', 'code', 'start', 'edge', 'edge', ''),
     ('insertText', 'w format', 'para', 'end', 'plain', 'edge', ''),
     ('insertText', 'w format', 'para', 'inside', 'plain', 'plain', ''),
     ('insertText', 'w letter', 'bullet', 'end', 'plain', 'edge', ''),
+    ('insertText', 'w letter', 'code', 'start', 'edge', 'edge', ''),
     ('insertText', 'w letter', 'para', 'end', 'plain', 'edge', ''),
     ('insertText', 'w letter', 'para', 'inside', 'plain', 'plain', ''),
     ('insertText', 'w line break', 'box', 'inside', 'plain', 'plain', ''),
@@ -9541,27 +9582,35 @@ SHAPES = frozenset({
     ('insertText', 'w line break', 'para', 'inside', 'link', 'link', ''),
     ('insertText', 'w line break', 'para', 'inside', 'plain', 'plain', ''),
     ('insertText', 'w line break', 'para', 'inside', 'styled', 'styled', ''),
+    ('insertText', 'w line break', 'para', 'start', 'edge', 'edge', ''),
     ('insertText', 'w line break', 'quote', 'inside', 'plain', 'plain', ''),
     ('insertText', 'w mark', 'bullet', 'end', 'plain', 'edge', ''),
     ('insertText', 'w mark', 'para', 'end', 'plain', 'edge', ''),
     ('insertText', 'w mark', 'para', 'inside', 'plain', 'plain', ''),
     ('insertText', 'w nbsp', 'bullet', 'end', 'plain', 'edge', ''),
     ('insertText', 'w nbsp', 'cell', 'start', 'edge', 'plain', ''),
+    ('insertText', 'w nbsp', 'code', 'end', 'styled', 'edge', ''),
+    ('insertText', 'w nbsp', 'code', 'start', 'edge', 'edge', ''),
     ('insertText', 'w nbsp', 'para', 'end', 'plain', 'edge', ''),
     ('insertText', 'w nbsp', 'para', 'inside', 'plain', 'plain', ''),
     ('insertText', 'w nbsp', 'para', 'start', 'edge', 'plain', ''),
     ('insertText', 'w nbsp,spaces,tab', 'para', 'end', 'plain', 'edge', ''),
     ('insertText', 'w space', 'bullet', 'end', 'plain', 'edge', ''),
+    ('insertText', 'w space', 'code', 'start', 'edge', 'edge', ''),
     ('insertText', 'w space', 'para', 'end', 'plain', 'edge', ''),
     ('insertText', 'w space', 'para', 'inside', 'plain', 'plain', ''),
     ('insertText', 'w spaces', 'bullet', 'end', 'plain', 'edge', ''),
     ('insertText', 'w spaces', 'bullet', 'start', 'edge', 'plain', ''),
+    ('insertText', 'w spaces', 'code', 'start', 'edge', 'edge', ''),
+    ('insertText', 'w spaces', 'code', 'start', 'mark', 'edge', ''),
     ('insertText', 'w spaces', 'heading', 'end', 'plain', 'edge', ''),
     ('insertText', 'w spaces', 'para', 'end', 'plain', 'edge', ''),
     ('insertText', 'w spaces', 'para', 'inside', 'plain', 'plain', ''),
     ('insertText', 'w spaces', 'quote', 'end', 'plain', 'edge', ''),
     ('insertText', 'w tab', 'bullet', 'end', 'plain', 'edge', ''),
     ('insertText', 'w tab', 'cell', 'end', 'plain', 'edge', ''),
+    ('insertText', 'w tab', 'code', 'start', 'edge', 'edge', ''),
+    ('insertText', 'w tab', 'code', 'start', 'mark', 'edge', ''),
     ('insertText', 'w tab', 'heading', 'start', 'edge', 'plain', ''),
     ('insertText', 'w tab', 'para', 'end', 'plain', 'edge', ''),
     ('insertText', 'w tab', 'para', 'inside', 'plain', 'plain', ''),
@@ -9609,28 +9658,82 @@ SHAPES = frozenset({
     ('insertText', 'w', 'quote', 'end', 'plain', 'edge', ''),
     ('insertText', 'w', 'quote', 'inside', 'plain', 'plain', ''),
     ('insertText', 'w', 'quote', 'start', 'edge', 'plain', ''),
+    ('insertText', 'w\n spaces', 'para', 'start', 'edge', 'edge', ''),
     ('insertText', 'w\n', 'box', 'start', 'edge', 'plain', ''),
     ('insertText', 'w\n', 'empty', 'start', 'edge', 'edge', ''),
     ('insertText', 'w\n', 'heading', 'start', 'edge', 'plain', ''),
     ('insertText', 'w\n', 'ordered', 'start', 'edge', 'plain', ''),
+    ('insertText', 'w\n', 'para', 'start', 'edge', 'edge', ''),
     ('insertText', 'w\n', 'para', 'start', 'edge', 'plain', ''),
     ('insertText', 'w\n', 'quote', 'start', 'edge', 'plain', ''),
     ('insertText', 'w\n\n', 'para', 'start', 'edge', 'plain', ''),
+    ('insertText', 'w\n\nw', 'para', 'start', 'edge', 'edge', ''),
+    ('insertText', 'w\nw', 'box', 'start', 'edge', 'edge', ''),
+    ('insertText', 'w\nw', 'bullet', 'start', 'edge', 'edge', ''),
+    ('insertText', 'w\nw', 'ordered', 'start', 'edge', 'edge', ''),
     ('insertText', 'w\nw+', 'bullet', 'start', 'edge', 'edge', ''),
+    ('insertText', 'w\nw\n', 'heading', 'start', 'edge', 'edge', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'code', 'text', 'code', 'edge', ''),
     ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
      'spaceBelow,spacingMode', 'code', 'text', 'empty', 'code', ''),
     ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
      'spaceBelow,spacingMode', 'empty', 'paras', 'para', 'empty', ''),
     ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'empty', 'text', 'edge', 'cell', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'empty', 'text', 'edge', 'code', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'empty', 'text', 'edge', 'edge', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'empty', 'text', 'para', 'code', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'empty', 'text', 'para', 'edge', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'heading', 'paras', 'para', 'para', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'heading', 'text', 'heading', 'heading', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'heading', 'text', 'heading', 'para', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'heading', 'text', 'para', 'para', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'para', 'paras', 'edge', 'empty', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'para', 'paras', 'edge', 'para', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'para', 'paras', 'empty', 'empty', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'para', 'paras', 'heading', 'ordered', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'para', 'paras', 'heading', 'para', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'para', 'paras', 'para', 'para', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'para', 'text', 'code', 'edge', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'para', 'text', 'code', 'empty', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
      'spaceBelow,spacingMode', 'para', 'text', 'edge', 'edge', ''),
     ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
      'spaceBelow,spacingMode', 'para', 'text', 'edge', 'empty', ''),
     ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'para', 'text', 'empty', 'bullet', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
      'spaceBelow,spacingMode', 'para', 'text', 'empty', 'edge', ''),
     ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
      'spaceBelow,spacingMode', 'para', 'text', 'empty', 'empty', ''),
+    ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,'
+     'spaceBelow,spacingMode', 'para', 'text', 'heading', 'edge', ''),
+    ('updateParagraphStyle', 'fields indentStart', 'para', 'text', 'edge', 'empty', ''),
+    ('updateParagraphStyle', 'fields indentStart', 'para', 'text', 'edge', 'heading', ''),
+    ('updateParagraphStyle', 'fields indentStart', 'para', 'text', 'heading', 'empty', ''),
     ('updateParagraphStyle', 'heading', 'heading', 'text', 'code', 'edge', ''),
     ('updateParagraphStyle', 'heading', 'heading', 'text', 'heading', 'edge', ''),
+    ('updateParagraphStyle', 'heading', 'heading', 'text', 'heading', 'heading', ''),
+    ('updateParagraphStyle', 'heading', 'heading', 'text', 'heading', 'para', ''),
+    ('updateParagraphStyle', 'heading', 'heading', 'text', 'para', 'heading', ''),
+    ('updateParagraphStyle', 'heading', 'heading', 'text', 'para', 'para', ''),
     ('updateParagraphStyle', 'heading', 'para', 'text', 'code', 'edge', ''),
     ('updateParagraphStyle', 'heading', 'para', 'text', 'edge', 'empty', ''),
     ('updateParagraphStyle', 'heading', 'para', 'text', 'edge', 'heading', ''),
@@ -9638,29 +9741,60 @@ SHAPES = frozenset({
     ('updateParagraphStyle', 'heading', 'para', 'text', 'heading', 'edge', ''),
     ('updateParagraphStyle', 'heading', 'para', 'text', 'heading', 'empty', ''),
     ('updateParagraphStyle', 'normal', 'box', 'text', 'box', 'empty', ''),
+    ('updateParagraphStyle', 'normal', 'box', 'text', 'empty', 'box', ''),
     ('updateParagraphStyle', 'normal', 'bullet', 'text', 'bullet', 'bullet', ''),
     ('updateParagraphStyle', 'normal', 'bullet', 'text', 'bullet', 'empty', ''),
+    ('updateParagraphStyle', 'normal', 'bullet', 'text', 'code', 'empty', ''),
     ('updateParagraphStyle', 'normal', 'bullet', 'text', 'empty', 'bullet', ''),
     ('updateParagraphStyle', 'normal', 'code', 'text', 'code', 'code', ''),
+    ('updateParagraphStyle', 'normal', 'code', 'text', 'code', 'edge', ''),
+    ('updateParagraphStyle', 'normal', 'empty', 'text', 'edge', 'cell', ''),
+    ('updateParagraphStyle', 'normal', 'empty', 'text', 'edge', 'code', ''),
+    ('updateParagraphStyle', 'normal', 'empty', 'text', 'edge', 'edge', ''),
+    ('updateParagraphStyle', 'normal', 'empty', 'text', 'para', 'code', ''),
+    ('updateParagraphStyle', 'normal', 'empty', 'text', 'para', 'edge', ''),
     ('updateParagraphStyle', 'normal', 'heading', 'part', 'edge', 'para', ''),
     ('updateParagraphStyle', 'normal', 'heading', 'part', 'para', 'para', ''),
     ('updateParagraphStyle', 'normal', 'heading', 'text', 'empty', 'empty', ''),
+    ('updateParagraphStyle', 'normal', 'heading', 'text', 'heading', 'edge', ''),
+    ('updateParagraphStyle', 'normal', 'heading', 'text', 'heading', 'heading', ''),
     ('updateParagraphStyle', 'normal', 'heading', 'text', 'heading', 'para', ''),
+    ('updateParagraphStyle', 'normal', 'heading', 'text', 'para', 'heading', ''),
+    ('updateParagraphStyle', 'normal', 'heading', 'text', 'para', 'ordered', ''),
     ('updateParagraphStyle', 'normal', 'heading', 'text', 'para', 'para', ''),
+    ('updateParagraphStyle', 'normal', 'ordered', 'text', 'empty', 'ordered', ''),
+    ('updateParagraphStyle', 'normal', 'ordered', 'text', 'ordered', 'empty', ''),
+    ('updateParagraphStyle', 'normal', 'para', 'text', 'code', 'edge', ''),
     ('updateParagraphStyle', 'normal', 'para', 'text', 'edge', 'edge', ''),
     ('updateParagraphStyle', 'normal', 'para', 'text', 'empty', 'edge', ''),
     ('updateParagraphStyle', 'normal', 'para', 'text', 'empty', 'empty', ''),
+    ('updateParagraphStyle', 'normal', 'para', 'text', 'heading', 'empty', ''),
     ('updateParagraphStyle', 'normal', 'para', 'text', 'para', 'empty', ''),
     ('updateTextStyle', 'backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,'
+     'underline off', 'box', 'paras', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,'
+     'underline off', 'bullet', 'paras', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,'
      'underline off', 'bullet', 'text', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,'
+     'underline off', 'code', 'text', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,'
+     'underline off', 'heading', 'paras', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,'
+     'underline off', 'heading', 'text', 'edge', 'edge', 'plain'),
     ('updateTextStyle', 'backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,'
      'underline off', 'para', 'paras', 'edge', 'edge', 'styled'),
     ('updateTextStyle', 'backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,'
      'underline off', 'para', 'text', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'bold off', 'box', 'paras', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'bold off', 'bullet', 'paras', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'bold off', 'bullet', 'text', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'bold off', 'code', 'text', 'edge', 'edge', 'plain'),
     ('updateTextStyle', 'bold off', 'heading', 'text', 'edge', 'edge', 'plain'),
     ('updateTextStyle', 'bold off', 'heading', 'text', 'edge', 'edge', 'styled'),
     ('updateTextStyle', 'bold off', 'para', 'part', 'plain', 'plain', 'styled'),
     ('updateTextStyle', 'bold off', 'para', 'part', 'plain', 'styled', 'plain'),
+    ('updateTextStyle', 'bold off', 'para', 'text', 'edge', 'edge', 'plain'),
     ('updateTextStyle', 'bold on', 'box', 'part', 'edge', 'plain', 'plain'),
     ('updateTextStyle', 'bold on', 'bullet', 'part', 'edge', 'plain', 'plain'),
     ('updateTextStyle', 'bold on', 'bullet', 'part', 'link', 'link', 'link'),
@@ -9699,8 +9833,15 @@ SHAPES = frozenset({
     ('updateTextStyle', 'foregroundColor on', 'para', 'part', 'plain', 'styled', 'styled'),
     ('updateTextStyle', 'foregroundColor on', 'quote', 'part', 'edge', 'plain', 'plain'),
     ('updateTextStyle', 'foregroundColor on', 'quote', 'part', 'plain', 'plain', 'plain'),
+    ('updateTextStyle', 'italic off', 'box', 'paras', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'italic off', 'bullet', 'paras', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'italic off', 'bullet', 'text', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'italic off', 'code', 'text', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'italic off', 'heading', 'paras', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'italic off', 'heading', 'text', 'edge', 'edge', 'plain'),
     ('updateTextStyle', 'italic off', 'para', 'part', 'plain', 'plain', 'styled'),
     ('updateTextStyle', 'italic off', 'para', 'part', 'plain', 'styled', 'plain'),
+    ('updateTextStyle', 'italic off', 'para', 'text', 'edge', 'edge', 'plain'),
     ('updateTextStyle', 'italic on', 'box', 'part', 'edge', 'plain', 'plain'),
     ('updateTextStyle', 'italic on', 'bullet', 'part', 'edge', 'plain', 'plain'),
     ('updateTextStyle', 'italic on', 'cell', 'part', 'edge', 'plain', 'plain'),
@@ -9716,8 +9857,15 @@ SHAPES = frozenset({
     ('updateTextStyle', 'italic on', 'para', 'part', 'plain', 'styled', 'styled'),
     ('updateTextStyle', 'italic on', 'quote', 'part', 'edge', 'plain', 'plain'),
     ('updateTextStyle', 'italic on', 'quote', 'part', 'plain', 'plain', 'plain'),
+    ('updateTextStyle', 'link off', 'box', 'paras', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'link off', 'bullet', 'paras', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'link off', 'bullet', 'text', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'link off', 'code', 'text', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'link off', 'heading', 'paras', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'link off', 'heading', 'text', 'edge', 'edge', 'plain'),
     ('updateTextStyle', 'link off', 'para', 'part', 'plain', 'link', 'link'),
     ('updateTextStyle', 'link off', 'para', 'part', 'plain', 'plain', 'link'),
+    ('updateTextStyle', 'link off', 'para', 'text', 'edge', 'edge', 'plain'),
     ('updateTextStyle', 'link on', 'box', 'part', 'edge', 'plain', 'plain'),
     ('updateTextStyle', 'link on', 'bullet', 'part', 'edge', 'plain', 'plain'),
     ('updateTextStyle', 'link on', 'cell', 'part', 'edge', 'plain', 'plain'),
@@ -9733,8 +9881,15 @@ SHAPES = frozenset({
     ('updateTextStyle', 'link on', 'para', 'part', 'plain', 'styled', 'styled'),
     ('updateTextStyle', 'link on', 'quote', 'part', 'edge', 'plain', 'plain'),
     ('updateTextStyle', 'link on', 'quote', 'part', 'plain', 'plain', 'plain'),
+    ('updateTextStyle', 'strikethrough off', 'box', 'paras', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'strikethrough off', 'bullet', 'paras', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'strikethrough off', 'bullet', 'text', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'strikethrough off', 'code', 'text', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'strikethrough off', 'heading', 'paras', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'strikethrough off', 'heading', 'text', 'edge', 'edge', 'plain'),
     ('updateTextStyle', 'strikethrough off', 'para', 'part', 'plain', 'plain', 'styled'),
     ('updateTextStyle', 'strikethrough off', 'para', 'part', 'plain', 'styled', 'plain'),
+    ('updateTextStyle', 'strikethrough off', 'para', 'text', 'edge', 'edge', 'plain'),
     ('updateTextStyle', 'strikethrough on', 'box', 'paras', 'edge', 'edge', 'styled'),
     ('updateTextStyle', 'strikethrough on', 'box', 'paras', 'edge', 'plain', 'plain'),
     ('updateTextStyle', 'strikethrough on', 'box', 'paras', 'edge', 'plain', 'styled'),
@@ -9749,13 +9904,23 @@ SHAPES = frozenset({
     ('updateTextStyle', 'strikethrough on', 'ordered', 'part', 'edge', 'plain', 'plain'),
     ('updateTextStyle', 'strikethrough on', 'para', 'part', 'edge', 'plain', 'plain'),
     ('updateTextStyle', 'strikethrough on', 'para', 'part', 'edge', 'styled', 'styled'),
+    ('updateTextStyle', 'strikethrough on', 'para', 'part', 'plain', 'edge', 'plain'),
     ('updateTextStyle', 'strikethrough on', 'para', 'part', 'plain', 'link', 'link'),
     ('updateTextStyle', 'strikethrough on', 'para', 'part', 'plain', 'plain', 'plain'),
+    ('updateTextStyle', 'strikethrough on', 'para', 'part', 'plain', 'plain', 'styled'),
     ('updateTextStyle', 'strikethrough on', 'para', 'part', 'plain', 'styled', 'styled'),
+    ('updateTextStyle', 'strikethrough on', 'para', 'part', 'styled', 'styled', 'styled'),
     ('updateTextStyle', 'strikethrough on', 'quote', 'part', 'edge', 'plain', 'plain'),
     ('updateTextStyle', 'strikethrough on', 'quote', 'part', 'plain', 'plain', 'plain'),
+    ('updateTextStyle', 'weightedFontFamily off', 'box', 'paras', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'weightedFontFamily off', 'bullet', 'paras', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'weightedFontFamily off', 'bullet', 'text', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'weightedFontFamily off', 'code', 'text', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'weightedFontFamily off', 'heading', 'paras', 'edge', 'edge', 'plain'),
+    ('updateTextStyle', 'weightedFontFamily off', 'heading', 'text', 'edge', 'edge', 'plain'),
     ('updateTextStyle', 'weightedFontFamily off', 'para', 'part', 'plain', 'plain', 'styled'),
     ('updateTextStyle', 'weightedFontFamily off', 'para', 'part', 'plain', 'styled', 'plain'),
+    ('updateTextStyle', 'weightedFontFamily off', 'para', 'text', 'edge', 'edge', 'plain'),
     ('updateTextStyle', 'weightedFontFamily on', 'box', 'part', 'edge', 'plain', 'plain'),
     ('updateTextStyle', 'weightedFontFamily on', 'bullet', 'part', 'edge', 'plain', 'plain'),
     ('updateTextStyle', 'weightedFontFamily on', 'cell', 'part', 'edge', 'plain', 'plain'),
@@ -9807,7 +9972,7 @@ def _doc_paras(content: list, lists: dict, out: list, cell: tuple | None = None)
         if "paragraph" not in el:
             continue
         p = el["paragraph"]
-        chars, objects = [], []
+        chars, objects, raw = [], [], []
         for e in p.get("elements", []):
             if "textRun" in e:
                 ts = e["textRun"].get("textStyle", {})
@@ -9817,10 +9982,12 @@ def _doc_paras(content: list, lists: dict, out: list, cell: tuple | None = None)
                 link = (ts.get("link") or {}).get("url")
                 for u in _units16(e["textRun"].get("content", "")):
                     chars.append((u, styles, link))
+                    raw.append(ts)
             else:
                 name = next((k for k in e if k not in ("startIndex", "endIndex")), "")
                 objects.append(name)
                 chars.append(("￼", frozenset(), None))
+                raw.append({})
         style = p.get("paragraphStyle", {})
         named = style.get("namedStyleType", "NORMAL_TEXT")
         bullet = p.get("bullet")
@@ -9833,7 +10000,8 @@ def _doc_paras(content: list, lists: dict, out: list, cell: tuple | None = None)
         out.append({"start": el["startIndex"], "end": el["endIndex"], "chars": chars[:-1] if chars else [],
                     "named": named, "list": kind, "level": bullet.get("nestingLevel", 0) if bullet else 0,
                     "quote": bool((style.get("indentEnd") or {}).get("magnitude")), "objects": objects,
-                    "cell": cell})
+                    "cell": cell, "raw": raw[:-1], "newline": raw[-1] if raw else {},
+                    "style": style, "bullet": bullet})  # every field, as read
 
 
 def _units16(text: str) -> list[str]:
@@ -9899,7 +10067,8 @@ def doc_units(doc: dict) -> list[dict]:
             if closing is not None and len(closing["chars"]) > 1:  # Google's import puts a heading right after a
                 # code block in the closing mark's paragraph (CB-351, CB-358, HD-551, TX-580): its words are a unit
                 # of their own, one index past the mark, the mark left to the code block (`mark`)
-                rest = {**closing, "start": closing["start"] + 1, "chars": closing["chars"][1:], "mark": True}
+                rest = {**closing, "start": closing["start"] + 1, "chars": closing["chars"][1:],
+                        "raw": closing["raw"][1:], "mark": True}
                 named = closing["named"]
                 out.append({"kind": "heading" if named.startswith("HEADING_") or named == "TITLE" else "para",
                             "paras": [rest]})
@@ -9993,8 +10162,8 @@ def place_units(doc: dict, export: str) -> tuple[list, list]:
 def _literals_placed(E: list, D: list, R: list) -> tuple[list, list]:
     """The export's units and the Doc's with the tool's literal form of a block read as the paragraph and the block
     the file `R` holds (`_literal_at`): the Doc's unit, one paragraph a line, cut in two, the paragraph's and the
-    block's, kind `literal`, each marked as its export unit is. The writer writes neither by a request
-    (`_literal_untouched`)."""
+    block's, kind `literal`, each marked as its export unit is. The writer writes them only as the live
+    run measured it (`_literal_words`, `_beside_literal`, `_literal_untouched`)."""
     lit = _literal_at(R, E)
     E2, D2 = [], []
     for e, (u, du) in enumerate(zip(E, D)):
@@ -10011,12 +10180,59 @@ def _literals_placed(E: list, D: list, R: list) -> tuple[list, list]:
 
 
 def _literal_untouched(du: dict | None, what: str) -> None:
-    """A block in the tool's literal form, or the paragraph it is joined to, is written by no request, and none is
-    sent beside them: a word changed in either after one newline was never sent (the live run's W6: the writer
-    planned the whole replace), and a unit put in before, after or between them, deleted, or changed, or a unit beside
-    them deleted, is not measured (hole W6)."""
+    """A block in the tool's literal form, or the paragraph it is joined to, is written only as the live run's E4
+    wrote it (`_literal_words`, `_beside_literal`): a word changed in either, a paragraph put in or deleted beside the
+    two. Anything else there, a unit put in between them, either deleted, a line added, is not measured (hole W6)."""
     if du is not None and du.get("literal"):
         raise Whole("W6", f"{what} a block in its literal form or the paragraph it is joined to")
+
+
+def _literal_words(plan: _Plan, k: int, du: dict, b: dict, a: dict) -> None:
+    """Words changed in a block's literal form, or in the paragraph it is joined to (the live run's E4 `word in its
+    line` and `word in its paragraph`, both runs: one word each, by `deleteContentRange` and `insertText`): in a code
+    block with its fences, its language and its count of lines as they were, each line changed by its own words; in
+    the paragraph, plain words with no style or link, one line still. `_rewrite` writes each, `proven` holds its
+    requests, and the closing check reads the literal as the file's block again (`read_literals`)."""
+    def no(why: str):
+        raise Whole("W6", f"{why} in a block in its literal form or the paragraph it is joined to")
+
+    if du["literal"] == "joined":
+        words = _chars_of(_with_runs(a, _runs(a)), False) if BREAK not in texts(reading(a)[1]) else []
+        if a["kind"] != ("para", "", "", 0, 0) or not words or any(c[1] or c[2] for c in [*words, *du["paras"][0][
+                "chars"]]) or re.search(r"[\t\xa0]|  ", _plain(words)):
+            no("a change of more than plain words")
+        lines, paras = [words], du["paras"]
+        plan.edits[k] = (reading(a), plan.held[k])
+    else:
+        was, now = literal_lines(b), literal_lines(a)
+        if b["kind"][0] != "code" or a["kind"][0] != "code" or was is None or now is None or len(was) != len(now) or \
+                (was[0], was[-1]) != (now[0], now[-1]) or [_plain(p["chars"]) for p in du["paras"]] != was:
+            no("a change of more than words in a code line")
+        lines, paras = [[(u, frozenset(), None) for u in _units16(x)] for x in now], du["paras"]
+        plan.edits[k] = (reading(a), plan.held[k])
+    for p, words in reversed([*zip(paras, lines)]):
+        if not words:
+            no("a line emptied")
+        if [c[0] for c in p["chars"]] != [c[0] for c in words]:
+            if any(c[1] or c[2] for c in p["chars"]):
+                no("words with a style")
+            plan.add(p["start"], _rewrite(p, words, False))
+
+
+def _beside_literal(plan: _Plan, k: int, du: dict) -> None:
+    """A plain paragraph right before a literal's paragraph, or right after a literal, deleted with its break and the
+    empty paragraph after it (the live run's E4 `units beside it deleted`, both runs)."""
+    body = _body_paras(plan.doc)
+    p = du["paras"][0]
+    n = next((n for n, q in enumerate(body) if q["start"] == p["start"]), None)
+    if du["kind"] != "para" or du.get("literal") or len(du["paras"]) != 1 or p["quote"] or p["objects"] or \
+            n is None or n == 0 or n + 2 >= len(body) or body[n - 1]["chars"] or body[n + 1]["chars"] or \
+            not body[n + 2]["chars"]:
+        raise Whole("W6", "the unit beside a block in its literal form deleted, which was measured of a plain "
+                          "paragraph between two empty ones alone")
+    plan.edits[k] = None
+    plan.add(p["start"], [{"deleteContentRange": {"range": {"startIndex": p["start"],
+                                                            "endIndex": body[n + 1]["end"]}}}])
 
 
 def reading(u: dict) -> tuple:
@@ -10065,7 +10281,7 @@ def _skeleton(doc: dict) -> list[dict]:
 # not name (`_insert_classes`); and those of the live run's inserts the model gives as Google did (D1 (c) and (d):
 # `, ; : ! ? ' " ( ) /`, `€` and `©`; stage 4's B1, `&` and `\` in AL-001 F29's new paragraph and `~` in EM-521 F01's,
 # both runs). tests/test_docmodel.py derives it from both again (`insert_punctuation`) and holds it equal.
-INSERT_PUNCTUATION = frozenset("#&*+-.=>[\\]_`!\"'(),/:;?~©€")
+INSERT_PUNCTUATION = frozenset('!"#$%&\'()*+,-./:;<=>?[\\]^_`{|}~©€')
 
 
 def _insert_classes(t: str) -> str:
@@ -10106,6 +10322,7 @@ def request_shapes(doc: dict, requests: list[dict]) -> list[tuple]:
     it. The writer sends only shapes of SHAPES, each proven by the record, where the model of a Doc
     (tests/test_docmodel.py) gives at least one recorded case of it as Google did and none otherwise."""
     paras = _skeleton(doc)
+    tables = [(el["startIndex"], el["endIndex"]) for el in doc.get("body", {}).get("content", []) if "table" in el]
     out = []
 
     def find(x: int) -> int:
@@ -10132,6 +10349,13 @@ def request_shapes(doc: dict, requests: list[dict]) -> list[tuple]:
         a = rng.get("startIndex", (body.get("location") or {}).get("index", -1))
         b = rng.get("endIndex", a)
         n = find(a)
+        whole_table = next((e for s, e in tables if s == a), None) if name == "deleteContentRange" else None
+        if whole_table is not None and any(p["start"] == whole_table and not p["chars"] and b == whole_table + 1
+                                           for p in paras):  # a table and the empty paragraph after it (E2)
+            out.append((name, "whole table", "outside", "", "", "", ""))
+            paras[:] = [p for p in paras if not a <= p["start"] < b]
+            shift(a, -(b - a))
+            continue
         if n < 0 or "segmentId" in (body.get("location") or rng):
             out.append((name, "", "outside", "", "", "", ""))
             continue
@@ -10182,6 +10406,8 @@ def request_shapes(doc: dict, requests: list[dict]) -> list[tuple]:
                 fields = sorted(f.strip() for f in body["fields"].split(","))
                 on = all(body.get("textStyle", {}).get(f) not in (None, False, {}) for f in fields)
                 out.append((name, ",".join(fields) + (" on" if on else " off")) + ctx)
+                if fields == ["foregroundColor"]:  # a colour is no class of its own: the words read after it
+                    continue  # (`_skeleton`) are what they were
                 for k in range(n, (m if m >= 0 else n) + 1):
                     s0 = paras[k]["start"]
                     for i in range(max(a - s0, 0), min(b - s0, len(paras[k]["chars"]))):
@@ -10204,6 +10430,15 @@ def request_shapes(doc: dict, requests: list[dict]) -> list[tuple]:
                    "createParagraphBullets": lambda: body.get("bulletPreset", ""),
                    }.get(name, lambda: "")()
         out.append((name, variant, p["kind"], where, kind_at(n - 1), kind_at(last + 1), ""))
+        if name == "insertTable":  # a newline, then the table, each cell an empty paragraph (E2 `table made`)
+            rows, cols = body.get("rows", 0), body.get("columns", 0)
+            cells = [{"start": a + 3 + r * (1 + 2 * cols) + 1 + 2 * c, "kind": "cell", "chars": []}
+                     for r in range(rows) for c in range(cols)]
+            size = 3 + rows * (1 + 2 * cols)
+            shift(p["start"], size)
+            paras[n:n + 1] = [dict(p, chars=p["chars"][:off]), *cells,
+                              dict(p, start=a + size, chars=p["chars"][off:])]
+            continue
         for k in range(n, last + 1):
             q = paras[k]
             if name == "updateParagraphStyle" and variant in ("heading", "normal"):
@@ -10410,7 +10645,7 @@ def _rewrite(p: dict, new: list[tuple], heading: bool) -> list[dict]:
     _white_written(_plain(inserted))
     off: list[tuple] = []  # for each inserted character, the styles and the link it would take and must not have
     if inserted:
-        cands = _inherits(old, i, o2, heading)
+        cands = _inherits(old, i, o2, heading and p["named"] != "NORMAL_TEXT")  # a heading already: made one after
         off = [(set().union(*(styles - c[1] for styles, _ in cands)),
                 any(link is not None and c[2] is None for _, link in cands)) for c in inserted]
 
@@ -10483,6 +10718,8 @@ class _Plan:
         self.edits: dict = {}  # export index -> (reading, held) after; None deleted
         self.added: dict = {}  # export index (-1 for the top) -> (reading, held) of each unit put after it
         self.before_next: set = set()  # export indexes new paragraphs are written before (`_new_before`)
+        self.stops: set = set()  # where each delete of a unit in place ends (`_delete`, `_breaks_kept`)
+        self.passed: list[dict] | None = None  # the requests `checked` passed, the only ones `push_b` sends
         self.blocks: list[dict] = []  # each block rewritten (PD-006, `_rewrite_block`): its name, range and requests
         # a code block a rewrite keeps, its lines written in place (`_rewrite_around_code`): named by a refusal, as a
         # block is, but no block rewrite, so its comments stay where they are, as `_change`'s in place do
@@ -10491,6 +10728,17 @@ class _Plan:
     def add(self, at: int, reqs: list[dict]) -> None:
         if reqs:
             self.parts.append((at, len(self.parts), reqs))
+
+    def wordless(self) -> bool:
+        """Whether a paragraph or a heading it writes holds no word (`[](address)`), which the Doc shows as no unit, or
+        opens or ends with a line of none, which the export does not show: the closing check would reject either, so
+        it is never sent."""
+        written = [*(r for r in self.edits.values() if r is not None), *(r for x in self.added.values() for r in x)]
+        for (kind, tokens), _ in (r for r in written if r[0][0][0] in ("para", "heading", "item")):
+            lines = "".join("\n" if tok[0] == BREAK else tok[0] for tok in tokens).split("\n")
+            if not (lines[0].strip() and lines[-1].strip()) and (kind[0] != "item" or len(lines) > 1):
+                return True
+        return False
 
     def requests(self) -> list[dict]:
         out = []
@@ -11053,6 +11301,20 @@ def _not_a_footnote(du: dict | None, how: str) -> None:
         raise Whole("footnote", "a unit that holds a footnote's mark deleted")
 
 
+def _breaks_kept(plan: _Plan, D: list) -> None:
+    """Raises Whole for a delete of `_delete`'s that ends where a code block or a table the file keeps starts, so it
+    would take the break right before it: Google refuses that before a code block's mark (HTTP 400, "Cannot delete the
+    requested range": the live run's E1 CB-001 F12, both runs, a paragraph and the empty one after it; CB-024, CB-391
+    raw D23), and before a table by its reference of DeleteContentRangeRequest, not measured. The block's rewrite
+    leaves that break. A code block deleted in the same batch is gone by then, the later place sent first."""
+    for k, du in enumerate(D):
+        p = du["paras"][0]
+        if du["kind"] in ("code", "row") and plan.edits.get(k, ()) is not None and \
+                (p["cell"][0] if p["cell"] is not None else p["start"]) in plan.stops:
+            raise Whole("W2", "a unit deleted with the break right before a code block or a table, which Google "
+                              "refuses to delete")
+
+
 def _delete(plan: _Plan, k: int, du: dict, body_end: int) -> None:
     """A unit the file deleted (R6, the delete row): its paragraphs with their breaks; a code block with both its
     marks."""
@@ -11081,8 +11343,11 @@ def _delete(plan: _Plan, k: int, du: dict, body_end: int) -> None:
         _doc_paras(plan.doc.get("body", {}).get("content", []), plan.doc.get("lists", {}), paras)
         body = [q for q in paras if q["cell"] is None]
         n = next(n for n, q in enumerate(body) if q["start"] == stop)
-        while n < len(body) and _group(body[n]) == "empty" and body[n]["end"] < body_end:
+        # never past a table, which `body` leaves out: what stands after one is not beside this unit
+        while n < len(body) and body[n]["start"] == stop and _group(body[n]) == "empty" and \
+                body[n]["end"] < body_end:
             stop, n = body[n]["end"], n + 1
+    plan.stops.add(stop)
     plan.add(first["start"], [{"deleteContentRange": {"range": {"startIndex": first["start"], "endIndex": stop}}}])
 
 
@@ -11320,7 +11585,9 @@ def plan_b(doc: dict, export: str, before: str, after: str, cfg: dict, only: set
                 if _cut(E, of[b], rb[b]):
                     raise Whole("mapping", "a changed unit the Doc holds in two or more")
                 kb, ka = B[b]["kind"][0], A[a]["kind"][0]
-                _literal_untouched(D[of[b]], "a change of")
+                if D[of[b]].get("literal"):
+                    _literal_words(plan, of[b], D[of[b]], B[b], A[a])
+                    continue
                 if {kb, ka} <= {"para", "heading", "item", "html"} or kb == ka:
                     _change(plan, of[b], E[of[b]], D[of[b]], A[a], cfg, B[b], ha[a])
                 else:
@@ -11332,8 +11599,9 @@ def plan_b(doc: dict, export: str, before: str, after: str, cfg: dict, only: set
             if _cut(E, of[b], rb[b]):
                 raise Whole("mapping", "a deleted unit the Doc holds in two or more")
             _literal_untouched(D[of[b]], "a delete of")
-            for j in (of[b] - 1, of[b] + 1):  # its range would reach the literal's paragraphs, or stand against them
-                _literal_untouched(D[j] if 0 <= j < len(D) else None, "a delete of the unit beside")
+            if any(0 <= j < len(D) and D[j].get("literal") for j in (of[b] - 1, of[b] + 1)):
+                _beside_literal(plan, of[b], D[of[b]])  # its range stands against the literal's paragraphs
+                continue
             _delete(plan, of[b], D[of[b]], body_end)
         if j2 > j1:
             anchor = next((of[b] for b in range(i1 - 1, -1, -1) if b in of), None) if i1 else None
@@ -11349,11 +11617,22 @@ def plan_b(doc: dict, export: str, before: str, after: str, cfg: dict, only: set
                 raise Whole("W2", "new units after a unit of the file's that pairs with none of the Doc's")
             if anchor is not None and anchor in plan.edits and plan.edits[anchor] is None:
                 raise Whole("W2", "a unit added beside one deleted")
-            _literal_untouched(D[anchor] if anchor is not None else None, "a unit put in after")
+            if (anchor is None or D[anchor]["kind"] != "item") and j2 < len(A) and \
+                    A[j2 - 1]["kind"][0] == "item" == A[j2]["kind"][0]:  # whatever it deletes between the two
+                raise Whole("W2", "a new list that would stand apart from the items after it")
             following = E[anchor + 1] if anchor is not None and anchor + 1 < len(E) else None
             n = -1 if anchor is None else anchor  # the Doc's unit after them, where it is the file's next unit
             nxt = D[n + 1] if n + 1 < len(D) and of.get(i2) == n + 1 and (anchor is not None or i1 == 0) else None
-            _literal_untouched(nxt, "a unit put in before")  # `_new_before` writes at its first paragraph's start
+            after_lit = D[anchor].get("literal") if anchor is not None else None
+            if after_lit == "joined" or nxt is not None and nxt.get("literal") == "block" or \
+                    (after_lit or nxt is not None and nxt.get("literal")) and (
+                        nxt is None or any(a["kind"] != ("para", "", "", 0, 0) for a in A[j1:j2])):
+                raise Whole("W6", "a unit put in beside a block in its literal form, which was measured of a plain "
+                                  "paragraph before its paragraph or after the block alone")
+            if after_lit or nxt is not None and nxt.get("literal"):  # at the start of the paragraph after them, as
+                plan.added[n] = [reading(a) for a in A[j1:j2]]  # E4's `units beside it` put them in, both runs
+                _new_before(plan, n, nxt, A[j1:j2], ha[j1:j2])
+                continue
             _new_units(plan, n, None if anchor is None else E[anchor],
                        None if anchor is None else D[anchor], A[j1:j2],
                        {"kind": following["kind"][0]} if following else None, cfg, ha[j1:j2],
@@ -11372,6 +11651,9 @@ def plan_b(doc: dict, export: str, before: str, after: str, cfg: dict, only: set
             if before == after and before in ("text", "list") or \
                     _beside(plan.doc, first, end, True) == ("list", "list"):
                 raise Whole("W2", "units deleted side by side between two paragraphs or items they kept apart")
+    _breaks_kept(plan, D)
+    if plan.wordless():
+        raise Whole("W2", "a unit with no words, or a line of none at its edge, which the Doc would not show")
     if any(k in plan.edits for k in plan.before_next):  # (`_new_before`: written before a unit kept as it was)
         raise Whole("W2", "new paragraphs before a unit the file changed or deleted")
     for k, h in enumerate(plan.held):  # a loose item deleted leaves the empty paragraph before it (LI-008), which
@@ -11453,7 +11735,11 @@ def _footer_link_as_doc(footer: list[str] | None, doc_footer: list[str] | None, 
 # headings it changed, in the batch with every change written in place; a block whose rewrite cannot be built, or
 # whose requests are not all proven (`proven`), is a refusal: exit 3, nothing written, the state as it was
 # (`Refusal`, `_refused_block`). The whole replace is reached by --replace alone (`_replace_b`). Every recipe below is
-# built offline on the model of a Doc (tests/test_writer.py `BlockRewrite`); plan step 5's live run proves its shapes.
+# built offline on the model of a Doc (tests/test_writer.py `rule_block_rewrite`); the live run's stages 4 and 5 prove
+# its shapes (tests/test_docmodel.py `stage_rule`). What the edit did not touch keeps what a person set on it, or the
+# block is refused (`_formatting_lost`). A rewrite still loses what only the gdoc shows: the zero space and
+# indent Google's import gives an empty paragraph between two blocks, where one stands inside the block; and, of a list
+# whose bullets are made again, the `-` drawn as the preset's arrow, the list's id, and its bullets' own style.
 
 BLOCK_REFUSED = "cannot yet write this change to the gdoc without risking the gdoc's other content"
 
@@ -11560,8 +11846,9 @@ def _import_gap(prev: dict, cur: dict) -> bool:
 # include its field name in the field mask but leave the field itself unset"), so a block takes none from the
 # paragraph or the words its text went into. Measured by the live run's stage 4 (B1, B2, B4, both runs): RESET_TEXT
 # changes no word's style and gives an item's bullet `{"underline": false}`; RESET_PARAGRAPH takes a list's indent off
-# an item that keeps its bullet. SHAPES holds the shapes of theirs that matched in every measurement then
-# (tests/test_docmodel.py `STAGE_4_PROVEN`); a block rewrite holding another is refused
+# an item that keeps its bullet. Sent only where what the text went into holds any of it (`_rewrite_block`). SHAPES
+# holds the shapes of theirs the live runs proved (tests/test_docmodel.py `stage_rule`); a block rewrite holding
+# another is refused
 RESET_PARAGRAPH = ("alignment", "direction", "indentEnd", "indentFirstLine", "indentStart", "lineSpacing", "spaceAbove",
                    "spaceBelow", "spacingMode")
 RESET_TEXT = ("backgroundColor", "baselineOffset", "fontSize", "foregroundColor", "smallCaps", "underline")
@@ -11578,6 +11865,8 @@ def _block_paras(new: list[dict], hnew: list[tuple], refuse) -> list[dict]:
             words = _chars_of(_with_runs(a, _runs(a)), heading, True)
             # a hard break's U+000B, which Google keeps from an insert (the live run's B1 PA-001 and W8, both runs),
             # only where `proven` holds its place (a line break is a class proven in its place alone)
+            if _plain(words).count("\x0b") != sum(1 for tok in a["tokens"] if tok[0] == BREAK):
+                refuse("a vertical tab among the words, which Google keeps as a line break")  # (LE-589 raw)
             unwritable(_plain(words).replace("\x0b", ""))
             _white_written(_plain(words).replace("\x0b", ""))
         except Whole as w:
@@ -11625,6 +11914,559 @@ def _block_paras(new: list[dict], hnew: list[tuple], refuse) -> list[dict]:
             out.append({"chars": chars(a, False), "named": "NORMAL_TEXT", "list": None})
         prev = a
     return out
+
+
+# What Google's import sets on words beyond the style the writer names: a code span's green, the same in every code span
+# of every recorded import (a paragraph's, an item's, a heading's, a cell's), and a link's blue with an underline, which
+# `updateTextStyle` sets too when it puts a link on (every recorded D27 and live link)
+CODE_COLOR = {"color": {"rgbColor": {"red": 0.09411765, "green": 0.5019608, "blue": 0.21960784}}}
+LINK_COLOR = {"color": {"rgbColor": {"red": 0.06666667, "green": 0.33333334, "blue": 0.8}}}
+KEPT_FIELDS = {"backgroundColor": "a highlight", "baselineOffset": "a raised or lowered word",
+               "fontSize": "a font size", "smallCaps": "small capitals", "underline": "an underline",
+               "weightedFontFamily": "a font"}
+
+
+def _set_by_hand(ts: dict) -> dict:
+    """The fields of words' text style that neither the file nor Google's import of it gives: a person's, set in the
+    gdoc. Not among them: bold, italic, strikethrough, a link and the code font, which the reading holds; a link's own
+    blue and underline; a code span's own green."""
+    out = {k: v for k, v in ts.items() if k in KEPT_FIELDS and v not in (None, False, {}, "NONE")}
+    if (ts.get("weightedFontFamily") or {}).get("fontFamily") == _MONO["fontFamily"]:
+        out.pop("weightedFontFamily", None)
+    if ts.get("link"):
+        out.pop("underline", None)
+    color = ts.get("foregroundColor")
+    if color and color != (LINK_COLOR if ts.get("link") else CODE_COLOR if "weightedFontFamily" in ts else None):
+        out["foregroundColor"] = color
+    return out
+
+
+def _set_in_code(ts: dict) -> dict:
+    """`_set_by_hand` in a code block, less what Google itself gives code: its font, size and syntax colours."""
+    return {k: v for k, v in _set_by_hand(ts).items() if k not in ("weightedFontFamily", "fontSize", "foregroundColor")}
+
+
+def _says_something(v) -> bool:
+    """Whether a paragraph field's value shows: not a length of 0, a border of no width, no shading, a false."""
+    if isinstance(v, dict):
+        return any(_says_something(x) for k, x in v.items() if k not in ("unit", "dashStyle"))
+    return v not in (None, False, 0, "", "START", "LEFT_TO_RIGHT")
+
+
+def _paragraph_by_hand(p: dict) -> list[str]:
+    """The paragraph fields of one of the Doc's paragraphs that Google's import of a file gives none of its kind: a
+    person's. An item's own indent by its level and its list's spacing are the import's."""
+    out = []
+    for k, v in sorted(p["style"].items()):
+        if k in ("namedStyleType", "headingId") or not _says_something(v):
+            continue
+        if p["bullet"] and (k == "spacingMode" or k in ("indentStart", "indentFirstLine") and
+                            (v or {}).get("magnitude") == 36 * p["level"] + (36 if k == "indentStart" else 18)):
+            continue
+        if p["quote"] and k in ("indentStart", "indentFirstLine", "indentEnd"):
+            continue
+        out.append(k)
+    return out
+
+
+def _words_at(chars: list) -> list[tuple[int, int, str]]:
+    """The words of a run of characters, each (its start, its end, its text): letters, digits, marks, joiners and
+    surrogates side by side one word, any other character that is no white space a word of its own."""
+    out, k = [], 0
+    text = [c[0] for c in chars]
+
+    def joined(c: str) -> bool:
+        return c.isalnum() or c == "_" or "\ud800" <= c <= "\udfff" or \
+            unicodedata.category(c) in ("Mn", "Mc", "Me", "Cf")
+
+    while k < len(text):
+        j = k + 1
+        if joined(text[k]):
+            while j < len(text) and joined(text[j]):
+                j += 1
+        if not text[k].isspace():
+            out.append((k, j, "".join(text[k:j])))
+        k = j
+    return out
+
+
+def _put_colors(old: list[dict], paras: list[dict]) -> None:
+    """The colour of each character of a rewritten block's paragraphs `paras` (`colors`), from the Doc's paragraphs
+    `old` they are written over: a word that stands in both keeps its own, whoever set it; one put in place of one
+    other takes that one's, as the same change written in place does, where the new words take the style of those they
+    replace (EM-001 raw D01); a code span's is the green Google's import gives it (`CODE_COLOR`), but none where the
+    Doc's had none, an earlier write's. A link's is the link's own, which the request that puts the link on sets. It
+    decides nothing: whether the batch then loses what a person set is `_formatting_lost`'s to say, over the whole
+    of it."""
+    words = [(text, [(c, ts) for c, ts in zip(p["chars"][i:j], p["raw"][i:j])]) for p in old
+             for i, j, text in _words_at(p["chars"])]
+    new = []
+    for p in paras:
+        p["colors"] = [CODE_COLOR if "code" in c[1] and c[2] is None else None for c in p["chars"]]
+        new += [(text, p, i, j) for i, j, text in _words_at(p["chars"])]
+    pairs, left, put = [], [], []
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, [w[0] for w in words], [w[0] for w in new],
+                                                       autojunk=False).get_opcodes():
+        if tag == "equal" or i2 - i1 == j2 - j1:
+            pairs += zip(words[i1:i2], new[j1:j2])
+        else:
+            left, put = left + words[i1:i2], put + new[j1:j2]
+    for w in left:  # one moved
+        if [x[0] for x in left].count(w[0]) == 1 == [x[0] for x in put].count(w[0]):
+            pairs.append((w, next(x for x in put if x[0] == w[0])))
+    for (was, chars), (now, p, i, j) in pairs:
+        own = [_set_by_hand(ts).get("foregroundColor") for _, ts in chars]
+        if was != now:
+            own = own[:1] * (j - i) if all(c == own[0] for c in own) else [None] * (j - i)
+        for n, c in enumerate(own):
+            if c and p["chars"][i + n][2] is None:
+                p["colors"][i + n] = c
+            elif was == now and "code" in chars[n][0][1] and not chars[n][1].get("foregroundColor"):
+                p["colors"][i + n] = None
+    for p in paras:  # the spaces between two words of one colour
+        found = _words_at(p["chars"])
+        for (_, j, _), (i, _, _) in zip(found, found[1:]):
+            c = p["colors"][j - 1]
+            if i > j and c and c == p["colors"][i] and c != CODE_COLOR:
+                p["colors"][j:i] = [c] * (i - j)
+
+
+def _color_requests(start: int, colors: list) -> list[dict]:
+    """`updateTextStyle` of each run of one colour. Sent before the code font and the link: the font leaves a colour
+    as it is (the record's D28 on a code block's words), and the record's D29 proves a colour put on plain words."""
+    reqs, k = [], 0
+    while k < len(colors):
+        j = k + 1
+        while j < len(colors) and colors[j] == colors[k]:
+            j += 1
+        if colors[k]:
+            reqs.append({"updateTextStyle": {"range": {"startIndex": start + k, "endIndex": start + j},
+                                             "textStyle": {"foregroundColor": colors[k]}, "fields": "foregroundColor"}})
+        k = j
+    return reqs
+
+
+class _Sent:
+    """The Doc's paragraphs as a batch leaves them, for `_formatting_lost`: each character with its text style and the
+    place it had in the Doc as read, none where the batch put it in, so what stayed is told from what was written
+    again. Each request the writer sends as the model of a Doc applies it (tests/test_docmodel.py `Doc`, held to
+    Google's answers field by field), and held to that model by tests/test_writer.py `sent_fault`; no list, since a
+    paragraph's bullet is not looked at but for its indent, which a bullet made or taken off makes other."""
+
+    def __init__(self, doc: dict):
+        paras: list[dict] = []
+        _doc_paras(doc.get("body", {}).get("content", []), doc.get("lists", {}), paras)
+        self.paras, n = [], itertools.count()
+        for p in paras:
+            p["all"] = [(c[0], ts, next(n)) for c, ts in zip(p["chars"], p["raw"])] + [("\n", p["newline"], next(n))]
+            self.paras.append({"start": p["start"], "all": list(p["all"]), "style": dict(p["style"]),
+                               "named": p["named"], "cell": p["cell"] is not None,
+                               "item": p["bullet"] and p["bullet"].get("listId")})
+        self.was, self.taken = paras, None
+
+    def _hit(self, a: int, b: int) -> list[dict]:
+        return [p for p in self.paras if p["start"] < max(b, a + 1) and a < p["start"] + len(p["all"])]
+
+    def _shift(self, after: int, by: int, but: list) -> None:
+        for p in self.paras:
+            if p["start"] >= after and not any(p is q for q in but):
+                p["start"] += by
+
+    def apply(self, requests: list[dict]) -> "_Sent":
+        for r in requests:
+            (name, body), = r.items()
+            rng = body.get("range") or {}
+            getattr(self, name)(body, rng.get("startIndex", (body.get("location") or {}).get("index", 0)),
+                                rng.get("endIndex", 0))
+        return self
+
+    def insertText(self, body: dict, at: int, _: int, cells: int = 0) -> None:
+        p, = self._hit(at, at + 1)
+        off, units_ = at - p["start"], _units16(body["text"])
+        before, here = (p["all"][off - 1] if off else None), p["all"][off]
+        heading = p["named"] != "NORMAL_TEXT"
+        if self.taken is not None and self.taken[0] == at and not heading:
+            style = self.taken[1]
+            if style.get("link"):
+                style = before[1] if before else {}
+        elif before is None:
+            style = {} if heading else {k: v for k, v in here[1].items() if k not in (
+                "link", "underline", "foregroundColor")} if here[1].get("link") else here[1]
+        else:
+            style = here[1] if before[0] == CODE_MARK else {} if before[0] == "\ufffc" else before[1]
+        if style.get("link") and (here[0] == "\n" or here[1].get("link") != style["link"]):
+            style = {k: v for k, v in style.items() if k not in ("link", "underline", "foregroundColor")}
+        self.taken = None
+        every = p["all"][:off] + [(u, style, None) for u in units_] + p["all"][off:]
+        self._shift(at + 1, len(units_), [p])
+        made, line, start = [], [], p["start"]
+        for c in every:
+            line.append(c)
+            if c[0] == "\n":
+                made.append({**p, "start": start, "all": line, "style": dict(p["style"])})
+                start, line = start + len(line), []
+        k = next(n for n, q in enumerate(self.paras) if q is p)
+        self.paras[k:k + 1] = made
+
+    def deleteContentRange(self, _: dict, a: int, b: int) -> None:
+        hit = self._hit(a, b)
+        first, last = hit[0], hit[-1]
+        off = a - first["start"]
+        self.taken = (a, first["all"][off][1]) if off >= 0 else None
+        head, tail = first["all"][:max(off, 0)], last["all"][b - last["start"]:]
+        k = next(n for n, q in enumerate(self.paras) if q is first)
+        n = k + len(hit)
+        if tail:
+            made = [{**(last if len(hit) > 1 else first), "start": a - len(head), "all": head + tail}]
+        elif head:
+            made, n = [{**first, "all": head + self.paras[n]["all"]}], n + 1
+        else:
+            made = []
+        self.paras[k:n] = made
+        self._shift(b, a - b, made)
+
+    def updateTextStyle(self, body: dict, a: int, b: int) -> None:
+        fields, new = body["fields"].split(","), body.get("textStyle") or {}
+        for p in self._hit(a, b):
+            lo, hi = max(a - p["start"], 0), min(b - p["start"], len(p["all"]))
+            hi += hi == len(p["all"]) - 1 and "link" not in fields  # a style to the text's end is its newline's too
+            for k in range(lo, hi):
+                u, ts, was = p["all"][k]
+                ts = dict(ts)
+                for f in fields:
+                    if f == "link" and (ts.get("link") or new.get("link")):
+                        ts.pop("underline", None)
+                        ts.pop("foregroundColor", None)
+                        if new.get("link"):
+                            ts.update(underline=True, foregroundColor=LINK_COLOR)
+                    if new.get(f):
+                        ts[f] = {"weight": 400, **new[f]} if f == "weightedFontFamily" else new[f]
+                    else:
+                        ts.pop(f, None)
+                p["all"][k] = (u, ts, was)
+
+    def updateParagraphStyle(self, body: dict, a: int, b: int) -> None:
+        new = body.get("paragraphStyle") or {}
+        for p in self._hit(a, b):
+            for f in body["fields"].split(","):
+                if f == "namedStyleType":  # a named style takes off what all the words of the paragraph hold
+                    styles = [ts for u, ts, _ in p["all"][:-1] if u != "\ufffc"]
+                    all_ = {k for k, v in (styles[0] if styles else {}).items() if k != "link" and
+                            all(ts.get(k) == v for ts in styles)}
+                    p["all"] = [(u, {k: v for k, v in ts.items() if k not in all_}, was) for u, ts, was in p["all"]]
+                    p["named"] = p["style"]["namedStyleType"] = new[f]
+                elif f in new:
+                    p["style"][f] = new[f]
+                elif f != "direction":
+                    p["style"].pop(f, None)
+
+    def createParagraphBullets(self, _: dict, a: int, b: int) -> None:
+        for p in self._hit(a, b):
+            p["style"].update(indentStart=None, indentFirstLine=None, spacingMode=None)
+            p["item"] = "new"
+
+    def deleteParagraphBullets(self, body: dict, a: int, b: int) -> None:
+        self.createParagraphBullets(body, a, b)
+        for p in self._hit(a, b):
+            p["item"] = None
+
+    def insertTable(self, body: dict, at: int, _: int) -> None:
+        self.insertText({"text": "\n"}, at, 0)
+        size = 1 + body["columns"] * 2
+        self._shift(at + 1, 2 + body["rows"] * size, [])
+        k = next(n for n, p in enumerate(self.paras) if p["start"] > at)
+        self.paras[k:k] = [{"start": at + 4 + r * size + c * 2, "all": [("\n", {}, None)], "style": {}, "cell": True,
+                            "item": None,
+                            "named": "NORMAL_TEXT"} for r in range(body["rows"]) for c in range(body["columns"])]
+
+
+def _between_spaces(chars: list) -> list[tuple[int, int, str]]:
+    """The runs between white space, each (its start, its end, its text): words with the punctuation they carry, so a
+    full stop alone is no sign that two texts are at the same place."""
+    out: list[list[int]] = []
+    for k, c in enumerate(chars):
+        if not c[0].isspace():
+            if out and out[-1][1] == k:
+                out[-1][1] = k + 1
+            else:
+                out.append([k, k + 1])
+    return [(i, j, "".join(c[0] for c in chars[i:j])) for i, j in out]
+
+
+def _core(chars: list) -> tuple[int, int]:
+    """Where a word stands without the punctuation at its ends; all of it where it is nothing else."""
+    letters = [k for k, c in enumerate(chars) if c[0].isalnum() or "\ud800" <= c[0] <= "\udfff"]
+    return (letters[0], letters[-1] + 1) if letters else (0, len(chars))
+
+
+def _stands(old: list[str], new: list[str]) -> tuple[list[set], list[bool]]:
+    """Where each word of `old` may stand in `new`: over every longest way to line the two up in order, the places it
+    is the same word at, and those of a word put in where it stood; none where it is gone and nothing stands there,
+    whichever way is taken. And for each word of `new` whether every way leaves it one of `old`'s. A word said more
+    than once in either is the same only beside a word that is the same, or at the same end: alone it shows no place."""
+    n, m = len(old), len(new)
+    often = {x for seq in (old, new) for x, c in collections.Counter(seq).items() if c > 1}
+    a, b = ["", *old, ""], ["", *new, ""]
+
+    def same(i: int, j: int) -> bool:
+        return old[i] == new[j] and (old[i] not in often or a[i] == b[j] or a[i + 2] == b[j + 2])
+
+    head, tail = ([[0] * (m + 1) for _ in range(n + 1)] for _ in range(2))
+    for i in range(n):
+        for j in range(m):
+            head[i + 1][j + 1] = head[i][j] + 1 if same(i, j) else max(head[i][j + 1], head[i + 1][j])
+    for i in reversed(range(n)):
+        for j in reversed(range(m)):
+            tail[i][j] = tail[i + 1][j + 1] + 1 if same(i, j) else max(tail[i + 1][j], tail[i][j + 1])
+    best = head[n][m]
+    at = [{j for j in range(m) if head[i][j] + tail[i + 1][j + 1] + same(i, j) == best} for i in range(n)]
+    return at, [all(head[i][j] + tail[i][j + 1] < best for i in range(n + 1)) for j in range(m)]
+
+
+INDENTS = {"indentStart", "indentFirstLine", "spacingMode"}  # which every item has, and an empty line of a loose list
+MOST_WORDS = 4_000_000  # the most pairs of words `_stands` lines up: about two seconds; more is refused, not guessed
+
+
+def _formatting_lost(doc: dict, requests: list[dict]) -> str | None:
+    """What a batch would lose of the formatting a person set in the gdoc, in words, or None: the one check every
+    planned write passes, in place or by a block's rewrite, over the batch as a whole and the Doc it leaves (`_Sent`),
+    never in one path of the writer (PT-066 plan step 6's remainder, the gate's second round). The burden is on the
+    batch. A word with hand-set fields (`_set_by_hand`):
+    - whose characters stayed, all or some, has them still;
+    - written again, the words of the old text and the new lined up between what stayed (`_stands`), has them at every
+      place it may stand now, as the same word or one put in where it stood: a typo corrected, a word split, joined or
+      replaced keeps them, as in the editor, or is a loss;
+    - is deleted only where that is sure: no such place, and its text in nothing the batch puts in; else a word with
+      its text that the batch puts in has its fields.
+    A paragraph with hand-set fields (`_paragraph_by_hand`, a table's cells aside, whose alignment is the file's) has
+    them where most of its words went (`homes`), and the words put in where one wholly gone stood have them. In a code
+    block its font, size, colours and paragraph fields are Google's, the rest a person's (`_set_in_code`).
+    And nothing a person set spreads: a word that stood in the Doc plain, once, is plain still; a paragraph has no
+    field that none of those its words came from had; a paragraph of new words alone has only what a formatted one it
+    stands for had, or all the text beside it shares (`shared`), as a person expects in a gdoc of one font or spacing.
+    Not a loss: words put in beside formatted ones of one paragraph, or a paragraph joined to a formatted one, taking
+    the formatting, as in the editor; a code span's green; white space's own formatting. Not seen: a formatted word
+    both moved and corrected, read as deleted; which of several words alike is which, where their places do not say."""
+    sent = _Sent(doc)
+    if not any(p["cell"] is None and _paragraph_by_hand(p) or any(map(_set_by_hand, p["raw"])) for p in sent.was):
+        return None
+    sent.apply(requests)
+
+    def words(paras: list, own) -> list[dict]:
+        out = []
+        for p in paras:
+            code = p["code"]
+            found = [{"raw": x, "at": p["all"][i:j], "para": own(p), "of": p}
+                     for i, j, x in _between_spaces(p["all"][:-1])]
+            for w in found:
+                i, j = _core(w["at"])  # the word a place is told by, `beta` in `beta,`
+                w["text"] = w["raw"][i:j]
+                w["hand"] = [(_set_in_code if code else _set_by_hand)(ts) for _, ts, _ in w["at"]]
+                w["ids"] = {was for _, _, was in w["at"] if was is not None}
+            out += found
+        return out
+
+    for paras in (sent.was, sent.paras):  # the lines of a code block have the fields Google gives code
+        code = False
+        for p in paras:
+            opens = p["all"][0][0] == CODE_MARK
+            p["code"] = code or opens
+            code = code != opens
+    by_hand = {id(p): {k: p["style"][k] for k in _paragraph_by_hand(p)} for p in sent.was
+               if p["cell"] is None and not p["code"]}
+    old = words(sent.was, lambda p: by_hand.get(id(p), {}))
+    fields = {k for f in by_hand.values() for k in f}
+    new = words(sent.paras, lambda p: {k: p["style"][k] for k in fields if _says_something(p["style"].get(k))}
+                if not p["cell"] else {})
+
+    def said(w: dict, what: str = "") -> str:
+        hand = next((h for h in w["hand"] if h), {})
+        name = KEPT_FIELDS.get(min(hand), "a colour") if hand else ", ".join(w["para"]) + " set on its paragraph"
+        return f"{w['text'][:30]!r}: {name}{what}"
+
+    def alike(w: dict, n: dict) -> bool:
+        """Whether the new word `n` has what `w` had: character for character where they are one word, else all of it
+        alike; and the punctuation at each end, counted from the word, has it where `w`'s stood."""
+        (i, j), (k, m) = (_core(x["at"]) for x in (w, n))
+        same = w["hand"][i:j] == n["hand"][k:m] if [c[0] for c in w["at"][i:j]] == [c[0] for c in n["at"][k:m]] else \
+            all(h == w["hand"][i] for h in [*w["hand"][i:j], *n["hand"][k:m]])
+        x, y = ([(c[0], h) for c, h in zip(v["at"], v["hand"])] for v in (w, n))
+        return same and all(g == h for side in (zip(x[:i][::-1], y[:k][::-1]), zip(x[j:], y[m:]))
+                            for (c, g), (d, h) in side if c == d or g) and \
+            all(n["para"].get(q) == v for q, v in w["para"].items())
+
+    where = {x: n for n, w in enumerate(new) for x in w["ids"]}
+    count = [collections.Counter(w["text"] for w in side) for side in (old, new)]
+    ends, owed = [(-1, -1)], set()  # `owed`: the new words that stand for a word with formatting
+    partly: dict = {}  # a word of which some characters stayed, others written again: where it stands, what it kept
+    for k, w in enumerate(old):
+        here = sorted({where[x] for x in w["ids"] if x in where})
+        now = {was: h for n in here for (_, _, was), h in zip(new[n]["at"], new[n]["hand"]) if was is not None}
+        kept = [now[was] == h for (_, _, was), h in zip(w["at"], w["hand"]) if h and was in now]
+        if not all(kept):
+            return said(w)
+        if len(here) == 1 and w["raw"] == new[here[0]]["raw"] and len(w["ids"] & new[here[0]]["ids"]) == len(w["at"]):
+            ends.append((k, here[0]))  # it stayed whole
+            if any(new[here[0]]["para"].get(x) != v for x, v in w["para"].items()):
+                return said({**w, "hand": []})
+            owed.add(here[0])
+        elif kept and not any(w["text"] == new[n]["text"] for n in here) and \
+                sum(was in now for _, _, was in w["at"][slice(*_core(w["at"]))]) * 2 >= len(w["text"]):
+            if all(was in now for (_, _, was), h in zip(w["at"], w["hand"]) if h):
+                partly[id(w)] = set(here)
+            elif not any(alike({**w, "para": {}}, new[n]) for n in here):
+                return said(w)  # a formatted character of it was written again without its formatting
+            if len(here) == 1 and here[0] > ends[-1][1] and new[here[0]]["para"] == w["para"] and \
+                    not count[1][w["text"]] and not count[0][new[here[0]]["text"]] and \
+                    len(w["ids"] & new[here[0]]["ids"]) >= (min(3, len(w["at"])) if new[here[0]]["text"].startswith(
+                        w["text"]) or new[here[0]]["text"].endswith(w["text"]) else max(3, len(w["at"]) * 2 / 3)):
+                ends.append((k, here[0]))  # most of its characters stayed: its place is known, whatever is beside it
+                owed.add(here[0])
+    stays = dict(ends[1:])
+    ends.append((len(old), len(new)))
+    left, put = [], []
+    for (k1, n1), (k2, n2) in zip(ends, ends[1:]):  # what is written again between two words that stayed
+        if (k2 - k1) * (n2 - n1) > MOST_WORDS:
+            return "more words than md2gdoc can line up with the md's"
+        was = old[k1 + 1:k2]
+        at, same = _stands([w["text"] for w in was], [w["text"] for w in new[n1 + 1:n2]])
+        put += [n1 + 1 + j for j, one in enumerate(same) if not one]
+        left += [(w, [n1 + 1 + j for j in places]) for w, places in zip(was, at)]
+    written = {n: new[n]["text"] for n in put}
+    # where each paragraph went: the new one that holds most of its words, stayed or put in, at least half of them
+    words_of: dict = {}  # by paragraph, in both
+    for side in (old, new):
+        for n, w in enumerate(side):
+            words_of.setdefault(id(w["of"]), []).append(n)
+    texts = collections.defaultdict(list)
+    again = sorted(set(range(len(new))) - set(stays.values()))
+    for n in again:
+        texts[new[n]["text"]].append(n)
+    came: dict = {}  # a new paragraph, the first word of each old one a word of which is in it, and how many are
+    homes, settled = {}, {}
+    for p, ks in words_of.items():
+        if ks and (ks[-1] >= len(old) or id(old[ks[0]]["of"]) != p):
+            continue
+        votes: dict = collections.Counter()
+        free = collections.Counter((id(new[n]["of"]), t) for t in {old[k]["text"] for k in ks}
+                                   for n in texts.get(t, ()))
+        for k in ks:
+            at = {id(new[where[x]]["of"]) for x in old[k]["ids"] if x in where} if k in stays or all(
+                x in where for x in old[k]["ids"]) else set()
+            for q in at:
+                votes[q] += 1
+            for q in {id(new[n]["of"]) for n in texts.get(old[k]["text"], ())} if not at else ():
+                if free[q, old[k]["text"]]:
+                    free[q, old[k]["text"]] -= 1
+                    votes[q] += 1
+        best = max(votes.values(), default=0)
+        homes[p] = [q for q, c in votes.items() if c == best] if best * 2 >= len(ks) else []
+        for q, c in votes.items():
+            came.setdefault(q, []).append((old[ks[0]], c))
+        for q in homes[p]:
+            if [old[k]["text"] for k in ks] == [new[n]["text"] for n in words_of[q]]:
+                settled.update({n: p for n in words_of[q]})  # it moved whole: its words stand for themselves
+    for p, qs in homes.items():
+        w = old[words_of[p][0]]
+        if not qs or w["of"]["code"]:
+            continue
+        there = [new[words_of[q][0]]["para"] for q in qs]
+        if w["para"] and not any(all(x.get(f) == v for f, v in w["para"].items()) for x in there):
+            return said({**w, "hand": []})
+    for q, froms in came.items():  # and a paragraph has no field that none of those its words came from had, where most
+        n = new[words_of[q][0]]  # of its words came from them, or most of theirs to it
+        more = [f for f, v in n["para"].items() if f not in INDENTS and
+                not any(w["para"].get(f) == v for w, _ in froms)]
+        if more and not n["of"]["code"] and not all(w["of"]["code"] for w, _ in froms) and (
+                sum(c for _, c in froms) * 2 >= len(words_of[q]) or any(q in homes[id(w["of"])] for w, _ in froms)):
+            return said({**n, "hand": [], "para": {f: 1 for f in more}}, ", which its paragraph would take")
+    alone = {w["text"]: w for w in old if count[0][w["text"]] == count[1][w["text"]] == 1}
+    for n in again:  # a word that stood in the Doc, once in both, has nothing it did not have there
+        w = alone.get(new[n]["text"])
+        if w and any(all(g.get(f) != v for g in w["hand"]) for h in new[n]["hand"] for f, v in h.items()):
+            return said(new[n], ", which a word moved beside it would take")
+    kept_there = {id(w["of"]) for froms in came.values() for w, _ in froms if w["para"]} - {
+        id(w["of"]) for q, froms in came.items() for w, _ in froms if not all(
+            new[words_of[q][0]]["para"].get(f) == v for f, v in w["para"].items())}
+    stand = {id(w["of"]) for w, places in left if places} | {id(old[k]["of"]) for k, _ in ends[1:-1]}
+    for k, (w, places) in enumerate(left):
+        if not any(w["hand"]) and not w["para"]:
+            continue
+        places = [n for n in places if settled.get(n, id(w["of"])) == id(w["of"])]
+        stands = id(w["of"]) in kept_there
+        if any(w["hand"]) or not stands:
+            owed.update(places)
+        moved = [n for n in put if written[n] == w["text"] and n not in places]
+        if moved and (any(w["hand"]) or not places and id(w["of"]) not in stand):
+            # its text is put in elsewhere: the word moved, its formatting with it (its paragraph's where all of that
+            # went)
+            part = w if id(w["of"]) not in stand else {**w, "para": {}}
+            if not any(alike(part, new[n]) for n in moved):
+                return said(w)
+            owed.update(moved)
+        # or a word it stood beside moved, another in its place
+        for step in (-1, 1) if not places and not moved else ():
+            beside = left[k + step][0]["text"] if 0 <= k + step < len(left) else None
+            places = places + [n - step for n in put if written[n] == beside != w["text"] and n - step in written and
+                               written[n - step] != (left[k - step][0]["text"] if 0 <= k - step < len(left) else None)]
+        for n in places:  # (its paragraph stands, its formatting on it: another word put in elsewhere needs none of it)
+            v = {**w, "para": {}} if stands and new[n]["text"] != w["text"] else w
+            if not (alike(v, new[n]) or n in partly.get(id(w), ()) and all(
+                    new[n]["para"].get(x) == y for x, y in v["para"].items())):
+                return said(w)
+    for w, places in left:  # a plain word that stands in one place alone, with the formatting of one deleted beside it
+        if not any(w["hand"]) and len(places) == 1 and w["text"] == new[places[0]]["text"] and \
+                places[0] not in owed and any(new[places[0]]["hand"]):
+            return said(new[places[0]], ", which a word beside it would take")
+    # a paragraph none of whose words stayed: it may have what the text around it shares, as a person expects of a new
+    # one: the paragraphs before and after it both, the one there is at the gdoc's end, or an item's whole list
+    paras = [p for p in sent.paras if id(p) in words_of]
+    fresh = {id(p) for p in paras if not any(was is not None for _, _, was in p["all"][:-1])}
+    known = {id(p) for p in paras if not p["code"]} - fresh  # a code block's own font and size say nothing
+
+    def shared(p: dict) -> tuple[dict, dict]:
+        n = next(n for n, x in enumerate(paras) if x is p)
+        near, items = [], []
+        for side in (paras[:n][::-1], paras[n + 1:]):
+            near += [x for x in side if id(x) in known][:1]
+            items += [x for x in itertools.takewhile(lambda x: x["item"] and x["item"] == p["item"], side)
+                      if id(x) in known]
+        near = items or near
+        hands = [h for x in near for k in words_of[id(x)] for c, h in zip(new[k]["at"], new[k]["hand"])
+                 if c[0] != "\ufffc" and  # nor a code span's, or a footnote's number
+                 (c[1].get("weightedFontFamily") or {}).get("fontFamily") != _MONO["fontFamily"]]
+        ps = [new[words_of[id(x)][0]]["para"] for x in near if not x["cell"]]
+        return tuple({f: v for f, v in (x[0] if x else {}).items() if all(y.get(f) == v for y in x)}
+                     for x in (hands, ps))
+
+    for p in paras:
+        if id(p) not in fresh:
+            continue
+        loose = [n for n in words_of[id(p)] if n not in owed]
+        if any(any(new[n]["hand"]) or new[n]["para"] for n in loose):
+            hand, para = shared(p)
+            for w, _ in came.get(id(p), ()):  # and a paragraph written again its own
+                para.update(w["para"])
+            for n in loose:
+                if any(hand.get(f) != v for h in new[n]["hand"] for f, v in h.items()) or any(
+                        para.get(f) != v for f, v in new[n]["para"].items() if f not in INDENTS):
+                    return said(new[n], ", which words put in would take")
+    return None
+
+
+def checked(doc: dict, plan: "_Plan") -> None:
+    """What every plan passes before it may be sent, whatever path made it: each request's shape proven
+    (`unproven`), and no formatting a person set lost (`_formatting_lost`). `push_b` sends no batch this did not pass
+    (`_Plan.passed`)."""
+    reqs = plan.requests()
+    unproven(doc, reqs)
+    formatting_kept(doc, plan, reqs)
+
+
+def formatting_kept(doc: dict, plan: "_Plan", reqs: list[dict]) -> None:
+    if lost := _formatting_lost(doc, reqs):
+        raise Whole("formatting", lost)
+    plan.passed = reqs
 
 
 def _body_paras(doc: dict) -> list[dict]:
@@ -11705,6 +12547,247 @@ def _rewrite_around_code(plan: _Plan, t: _Texts, blk: list[int], nb: int, na: in
         at_b, at_a = b + 1, a + 1
 
 
+def _delete_whole(plan: _Plan, t: _Texts, blk: list[int], cause: Whole, name: str, footer: bool, refuse) -> None:
+    """A block deleted whole that holds a table, every row of it (the block takes every row of a table it touches):
+    one delete, from its first paragraph or its first table's start, and no table cut. Where a paragraph stands last in
+    it, that one is left, emptied, as `_rewrite_block` leaves one; where a table does, the empty paragraph Google holds
+    after every table. Of the empty paragraphs then left, those Google's import would not hold go too, the ones after
+    the block first: measured for a table and the empty paragraph after it (the live run's E2 `table deleted`, both
+    runs) and for a whole body that holds a table (TB-001, TB-558 raw D44); `proven` holds any other place."""
+    b0, b1, a0, _ = blk
+    E, D, pairs, of = t.placed()
+    body = _body_paras(plan.doc)
+    es = [of.get(b) for b in range(b0, b1)]
+    if None in es or es != list(range(es[0], es[0] + len(es))):
+        refuse("the gdoc does not hold its units as the md does, one for one and in order")
+    for k in es:
+        for p in D[k]["paras"]:
+            if p.get("footnote") or "footnoteReference" in p["objects"]:
+                refuse("it holds a footnote, whose text one batch cannot write again")
+    first, last = D[es[0]], D[es[-1]]
+    table = all(D[k]["kind"] == "row" for k in es) and len({D[k]["paras"][0]["cell"][0] for k in es}) == 1
+    if not (table or b0 == 0 and a0 == 0 and not t.A):  # a paragraph's range that takes a table with it reads as any
+        refuse("a table deleted with what stands beside it, which no request is measured doing but for a whole gdoc")
+    if table and (b1 >= len(t.B) or D[es[-1] + 1]["kind"] != "para"):  # as E2's: before a code block the delete
+        refuse("a table deleted before what is no paragraph, which no request is measured doing")  # is refused
+    if last["kind"] == "code" and len(last["paras"][-1]["chars"]) > 1 or first["paras"][0].get("mark"):
+        refuse("its code block's closing mark shares a paragraph with the heading after it")
+    stays = last["paras"][-1]  # emptied, it keeps its own style: a heading's reads as an empty heading
+    if last["kind"] != "row" and (stays["named"] != "NORMAL_TEXT" or stays["list"] or stays["quote"] or
+                                  _paragraph_by_hand(stays)):
+        refuse("the gdoc's last paragraph, which a delete leaves empty, is no plain paragraph")
+    at = first["paras"][0]["cell"][0] if first["kind"] == "row" else first["paras"][0]["start"]
+    end = last["paras"][-1]["end"] + (1 if last["kind"] == "row" else -1)
+    prev_end = D[es[0] - 1]["paras"][-1]["end"] if es[0] > 0 else 0
+    before = [p for p in body if prev_end <= p["start"] < at]
+    after = [p for p in body if last["paras"][-1]["end"] <= p["start"] < _next_start(D, es[-1])]
+    before_u = t.B[b0 - 1] if b0 > 0 else None
+    after_u = t.A[a0] if a0 < len(t.A) else None
+    want = 1 if after_u is None else int(after_u["kind"][0] in ("code", "row")) if before_u is None else \
+        int(_import_gap(before_u, after_u))
+    extra = len(before) + len(after) + (last["kind"] != "row") - want
+    fwd = min(extra, len(after) - (after_u is None))  # the Doc's last paragraph stays
+    if extra < 0 or extra - max(fwd, 0) > len(before):
+        refuse("deleting it whole would leave an empty paragraph Google's import of the md does not hold")
+    if fwd > 0:
+        end = after[fwd - 1]["end"] - (last["kind"] != "row")
+    if extra > max(fwd, 0):
+        at = before[-(extra - max(fwd, 0))]["start"]
+    reqs = [{"deleteContentRange": {"range": {"startIndex": at, "endIndex": end}}}]
+    for k in es:
+        plan.edits[k] = None
+    plan.add(at, reqs)
+    plan.blocks.append({"name": name, "range": (at, end), "requests": reqs, "cause": cause, "footer": footer})
+
+
+def _header_reading(a: dict) -> tuple:
+    """A table's first row as the closing check reads it back: Google holds every word of it bold and its export says
+    none, so a bold the file gives one is not read there."""
+    kind, tokens = reading(a)
+    return kind, tuple((x, styles - {"strong"}, link) for x, styles, link in tokens)
+
+
+def _new_table(plan: _Plan, t: _Texts, blk: list[int], cause: Whole, name: str, footer: bool, refuse) -> None:
+    """A table the file put in between two paragraphs, as the live run's E2 made one (`table made`, both runs): at the
+    one empty paragraph between them `insertTable`, which leaves an empty one after the table too, as Google's import
+    does; each cell's words, the last cell first, so no index moves; bold on the first row's, then each word's own
+    styles. Anywhere else no table was measured being made. Its first row is no header row to the gdoc, as the
+    import's is (`pinTableHeaderRows`), since the one step that sent that request is none of the rule's, and its cells
+    hold explicit defaults the import leaves out (E2 against E3)."""
+    b0, _, a0, a1 = blk
+    E, D, pairs, of = t.placed()
+    new = t.A[a0:a1]
+    starts = [n for n, a in enumerate(new) if len(a.get("src") or []) > 1]
+    e = of.get(b0 - 1) if b0 > 0 else None
+    plain = ("para", "", "", 0, 0)
+    if e is None or not a0 or a1 >= len(t.A) or b0 >= len(t.B) or of.get(b0) != e + 1 or \
+            (t.A[a0 - 1]["kind"], t.A[a1]["kind"]) != (plain, plain):
+        refuse("a new table that does not stand between two plain paragraphs, where no request is measured making one")
+    gap = [p for p in _body_paras(plan.doc) if D[e]["paras"][-1]["end"] <= p["start"] < _next_start(D, e)]
+    if any(D[k]["kind"] != "para" or D[k].get("literal") for k in (e, e + 1)) or len(gap) != 1 or gap[0]["chars"] or \
+            starts != [0]:
+        refuse("a new table that does not stand between two plain paragraphs, where no request is measured making one")
+    cells: list[list] = []
+    for a, h in zip(new, t.ha[a0:a1]):
+        if h[0] and set(h[0][1]) != {"left"}:
+            refuse("a new table with a column's alignment, which no request is proven to set")
+        if h[2] or h[3]:
+            refuse("an image in a new table, or white space at a cell's edge, which no request is proven to write")
+        row, cur = [], []
+        try:
+            for tok in _with_runs(a, _runs(a)):
+                if tok[0] == "|" and "cell" in tok[1]:
+                    words = _chars_of(_trim(cur), False)
+                    unwritable(_plain(words))
+                    _white_written(_plain(words))
+                    row.append(words)
+                    cur = []
+                else:
+                    cur.append(tok)
+        except Whole as w:
+            refuse(w.what or w.key)
+        cells.append(row)
+    cols = len(cells[0])
+    if not cols or any(len(r) != cols for r in cells):
+        refuse("a new table whose rows do not have the same number of cells")
+    at = gap[0]["start"]
+    reqs: list[dict] = [{"insertTable": {"rows": len(cells), "columns": cols, "location": {"index": at}}}]
+    places = [(at + 3 + r * (1 + 2 * cols) + 1 + 2 * c, r, cells[r][c]) for r in range(len(cells))
+              for c in range(cols)]
+    reqs += [{"insertText": {"location": {"index": i}, "text": _plain(words)}} for i, _, words in reversed(places)
+             if words]
+    moved = 0
+    for i, r, words in places:
+        if words:
+            head = [(u, styles | {"strong"}, link) for u, styles, link in words] if r == 0 else words
+            reqs += _color_requests(i + moved, [CODE_COLOR if "code" in c[1] and c[2] is None else None
+                                                for c in words]) + _style_requests(i + moved, head)
+        moved += len(words)
+    plan.added[e] = [*plan.added.get(e, []), *[(_header_reading(a) if not n else reading(a), (h[0], h[1], (), ()))
+                                                for n, (a, h) in enumerate(zip(new, t.ha[a0:a1]))]]
+    plan.add(at, reqs)
+    plan.blocks.append({"name": name, "range": (at, at), "requests": reqs, "cause": cause, "footer": footer})
+
+
+def _first_item_apart(plan: _Plan, t: _Texts, blk: list[int], cause: Whole, name: str, footer: bool) -> bool:
+    """A list whose first item alone the file gave another list's character or number, its words as they were, the
+    rest left as it is: the item's bullet taken off, then one of its own made, so no item that shares the list's id,
+    in this list or in another, changes with it (the live run's E2 `first item numbered` and `first item another
+    bullet`, both runs: the gdoc reads as the file; made over an item that still had its bullet,
+    `createParagraphBullets` changed every item of the id, E2 `numbered`). False for any other block."""
+    b0, b1, a0, a1 = blk
+    E, D, pairs, of = t.placed()
+    us = t.B[b0:b1] + t.A[a0:a1]
+    if b1 - b0 != a1 - a0 or b1 - b0 < 2 or any(u["kind"][0] != "item" or u["kind"][2] or u["kind"][3] or
+                                                 u["kind"][4] > 1 for u in us):
+        return False
+    old, new = t.hb[b0], t.ha[a0]
+    preset = {"*": "BULLET_DISC_CIRCLE_SQUARE", ".": "NUMBERED_DECIMAL_ALPHA_ROMAN"}.get(new[0][1])
+    if preset is None or t.rb[b0][1] != t.ra[a0][1] or old[0][1] == new[0][1] or new[0][2] not in (None, 1) or \
+            new[0][3:] != (False,) or old[1:] != new[1:] or any(
+                t.rb[b0 + n] != t.ra[a0 + n] or t.hb[b0 + n][1:] != t.ha[a0 + n][1:] or
+                t.hb[b0 + n][0][:2] != t.ha[a0 + n][0][:2] or t.ha[a0 + n][0][2] is not None or
+                t.hb[b0 + n][0][3:] != t.ha[a0 + n][0][3:] for n in range(1, b1 - b0)):
+        return False
+    es = [of.get(b) for b in range(b0, b1)]
+    if None in es or es != list(range(es[0], es[0] + len(es))) or len(D[es[0]]["paras"]) != 1:
+        return False
+    p = D[es[0]]["paras"][0]
+    if p["objects"] or not p["chars"] or E[es[0]]["kind"][2] or _paragraph_by_hand(p):
+        return False
+    rng = {"startIndex": p["start"], "endIndex": p["end"]}
+    reqs = [{"deleteParagraphBullets": {"range": dict(rng)}},
+            {"updateParagraphStyle": {"range": dict(rng), "paragraphStyle": {}, "fields": ",".join(RESET_PARAGRAPH)}},
+            {"createParagraphBullets": {"range": dict(rng), "bulletPreset": preset}}]
+    plan.edits[es[0]] = (reading(t.A[a0]), (new[0], *plan.held[es[0]][1:]))
+    plan.add(p["start"], reqs)
+    plan.blocks.append({"name": name, "range": (p["start"], p["end"]), "requests": reqs, "cause": cause,
+                        "footer": footer})
+    return True
+
+
+def _rewrite_items(plan: _Plan, t: _Texts, blk: list[int], cause: Whole, name: str, footer: bool, refuse) -> bool:
+    """A block of one flat list's items, before and after, rewritten inside the list it is in: the items the edit
+    changed deleted and written again, none of the others touched, no bullet taken off or made, since every paragraph
+    an insert makes inside an item takes its bullet, its indent and its spacing (every recorded new item). So the
+    items left alone keep every field, and those written keep their list, its character as the gdoc shows it (a
+    preset's arrow stands for `-` else) and its numbers' start. False where the block is none such, or holds what a
+    person set on one item alone, or a request of it is not proven: the block is then rewritten whole."""
+    b0, b1, a0, a1 = blk
+    B, A = t.B, t.A
+    E, D, pairs, of = t.placed()
+    if any(u["kind"][0] != "item" or u["kind"][2] not in ("", "open") or u["kind"][3] or u["kind"][4] > 1
+           for u in B[b0:b1] + A[a0:a1]):
+        return False
+    es = [of.get(b) for b in range(b0, b1)]
+    if None in es or es != list(range(es[0], es[0] + len(es))) or any(_cut(E, of[b], t.rb[b]) for b in range(b0, b1)):
+        return False
+
+    def same(b: int, a: int) -> bool:
+        return t.rb[b] == t.ra[a] and t.hb[b] == t.ha[a]
+
+    if t.rb[b0][0] != t.ra[a0][0] or t.hb[b0][0] != t.ha[a0][0]:  # the first: its character, number and blank line
+        return False
+    family = t.hb[b0][0][1]
+    lo, hi = (b0, a0), (b1, a1)
+    while b0 < b1 and a0 < a1 and same(b0, a0):
+        b0, a0 = b0 + 1, a0 + 1
+    while b1 > b0 and a1 > a0 and same(b1 - 1, a1 - 1):
+        b1, a1 = b1 - 1, a1 - 1
+    if b0 == b1 or a0 == a1:  # items put in or taken out alone: with the item before them, or after
+        if b0 > lo[0]:
+            b0, a0 = b0 - 1, a0 - 1
+        elif b1 < hi[0]:
+            b1, a1 = b1 + 1, a1 + 1
+        else:
+            return False
+    first_h = (t.hb[b0][0], t.ha[a0][0])
+    if first_h[0] != first_h[1] or any(h[0] != ("item", family, None, False) for h in
+                                       t.hb[b0 + 1:b1] + t.ha[a0 + 1:a1]) or first_h[0][1] != family or \
+            any(h[2] or h[3] for h in t.hb[b0:b1] + t.ha[a0:a1]):
+        return False
+    old = [D[of[b]]["paras"][0] for b in range(b0, b1)]
+    if any(E[of[b]]["kind"][2] not in ("", "open") or len(D[of[b]]["paras"]) != 1 for b in range(b0, b1)) or \
+            any(q["objects"] or not q["chars"] or not q["bullet"] or q["named"] != "NORMAL_TEXT" for q in old) or \
+            any(p["end"] != q["start"] for p, q in zip(old, old[1:])) or \
+            any((q["bullet"], q["style"]) != (old[-1]["bullet"], old[-1]["style"]) for q in old):
+        return False
+    paras = _block_paras(A[a0:a1], [(("item", family, None, False), *h[1:]) for h in t.ha[a0:a1]], refuse)
+    if any(not p["chars"] for p in paras):
+        return False
+    if (_paragraph_by_hand(old[-1]) or _set_by_hand(old[-1]["bullet"].get("textStyle") or {})) and \
+            len(paras) != len(old):  # an item put in would take what a person set on the one it is put in at
+        return False
+    _put_colors(old, paras)
+    at = old[0]["start"]
+    text: list[str] = []
+    spans = []
+    for n, p in enumerate(paras):
+        text += ["\n"] if n else []
+        spans.append((at + len(text), p))
+        text += [c[0] for c in p["chars"]]
+    rng = {"startIndex": at, "endIndex": at + len(text)}
+    reqs = [{"deleteContentRange": {"range": {"startIndex": at, "endIndex": old[-1]["end"] - 1}}},
+            {"insertText": {"location": {"index": at}, "text": _plain(text)}}]
+    if old[0]["raw"][0]:  # the style of the first character deleted, which the new words take (`_rewrite_block`)
+        reqs += [{"updateTextStyle": {"range": dict(rng), "textStyle": dict(style), "fields": field}}
+                 for field, style in UNSTYLE_FIELDS.values()]
+        reqs.append({"updateTextStyle": {"range": dict(rng), "textStyle": {}, "fields": ",".join(RESET_TEXT)}})
+    for s, p in spans:
+        reqs += _color_requests(s, p["colors"]) + _style_requests(s, p["chars"])
+    if not all(proven(x) for x in request_shapes(plan.doc, reqs)):
+        return False
+    for b in range(b0, b1):
+        plan.edits[of[b]] = None
+    e1 = of[b1 - 1]
+    plan.added[e1] = [*plan.added.get(e1, []), *[(reading(a), (h[0], h[1], (), ()))
+                                                 for a, h in zip(A[a0:a1], t.ha[a0:a1])]]
+    plan.add(at, reqs)
+    plan.blocks.append({"name": name, "range": (at, old[-1]["end"]), "requests": reqs, "cause": cause,
+                        "footer": footer})
+    return True
+
+
 def _rewrite_block(plan: _Plan, t: _Texts, blk: list[int], nb: int, na: int, cause: Whole) -> None:
     """One block rewritten by one part of the batch (PD-006, "The rewrite"): the Doc's paragraphs of the block's
     units deleted from the first one's start to just before the last one's newline, never a paragraph break at its
@@ -11728,7 +12811,14 @@ def _rewrite_block(plan: _Plan, t: _Texts, blk: list[int], nb: int, na: int, cau
                "one, which no request is measured rewriting")
     if any(A[a]["kind"][0] == "code" for a in range(a0, a1)):
         return _rewrite_around_code(plan, t, blk, nb, na, cause, refuse)
+    if b1 > b0 and a1 > a0 and (_first_item_apart(plan, t, blk, cause, name, footer) or
+                                _rewrite_items(plan, t, blk, cause, name, footer, refuse)):
+        return
     new = A[a0:a1]
+    if not new and any(u["kind"][0] == "row" for u in B[b0:b1]):
+        return _delete_whole(plan, t, blk, cause, name, footer, refuse)
+    if new and b0 == b1 and all(u["kind"][0] == "row" for u in new):
+        return _new_table(plan, t, blk, cause, name, footer, refuse)
     paras = _block_paras(new, t.ha[a0:a1], refuse)
     body = _body_paras(plan.doc)
 
@@ -11741,7 +12831,7 @@ def _rewrite_block(plan: _Plan, t: _Texts, blk: list[int], nb: int, na: int, cau
                 refuse("it holds a footnote, whose text one batch cannot write again")
             if [x for x in p["objects"] if x != "horizontalRule"]:
                 refuse("it holds an image")
-            if p["quote"]:
+            if p["quote"] and (new or p is D[e1]["paras"][-1]):  # one deleted with its break needs no indent set
                 refuse("it holds a quote, whose indent no request is proven to set")
         return du["paras"]
 
@@ -11793,6 +12883,16 @@ def _rewrite_block(plan: _Plan, t: _Texts, blk: list[int], nb: int, na: int, cau
             mode, at, anchor = "before", q["start"], (e if e is not None else -1)
         else:
             refuse("no paragraph of the gdoc stands beside it that a block may write at")
+    _put_colors([p for b in range(b0, b1) if D[of[b]]["kind"] in ("para", "heading", "item")
+                 for p in D[of[b]]["paras"]], paras)
+    host = D[e1]["paras"][-1] if mode == "replace" else p if mode == "after" else q  # the new text stands in it
+    taken = [k for k in _paragraph_by_hand(host) if k not in RESET_PARAGRAPH or k == "direction"]
+    if taken:  # no request of the rewrite takes them off (a direction: the live run's resets left it, both runs)
+        refuse(f"the paragraph its text would be put in has formatting set in the gdoc ({', '.join(taken)}), which the "
+               f"new text would take")
+    if mode == "replace" and paras and any(not _words_at(x["chars"]) and _paragraph_by_hand(x) for x in body
+                                           if first["start"] <= x["start"] < last["end"]):
+        refuse("an empty paragraph inside it has formatting set in the gdoc, which no request is proven to put back")
     empty = {"chars": [], "named": "NORMAL_TEXT", "list": None}
     paras = ([empty] if lead else []) + paras + ([empty] if trail else [])
     end_at = None
@@ -11817,6 +12917,15 @@ def _rewrite_block(plan: _Plan, t: _Texts, blk: list[int], nb: int, na: int, cau
                 at = [p for p in body if prev_end <= p["start"] < first["start"]][-back]["start"]
             if fwd:
                 end_at = [p for p in body if last["end"] <= p["start"] < _next_start(D, e1)][fwd - 1]["end"] - 1
+    # What the new text takes from the gdoc where it goes in (R6, "Styles of new words"; tests/test_docmodel.py, held to
+    # every recorded insert): each new paragraph the style and the bullet of the one the insert stands in, `host`, and
+    # the words the style of the first character deleted, or of the one beside them. What takes nothing off is not
+    # sent: a named style they have already, a bullet, an indent or a word's style there is none of
+    beside = (D[e0]["paras"][0]["raw"][:1] if mode == "replace" else p["raw"][-1:] if mode == "after" else
+              q["raw"][:1])
+    bare_words = bool(beside) and not any(beside)
+    bare_paras = not any(_says_something(v) for k, v in host["style"].items() if k not in ("namedStyleType",
+                                                                                           "headingId"))
     # The text: the paragraphs joined by newlines; where it goes, and where its first paragraph then starts
     text: list[str] = []
     offs = []
@@ -11842,16 +12951,20 @@ def _rewrite_block(plan: _Plan, t: _Texts, blk: list[int], nb: int, na: int, cau
     spans = [(base + o, p) for o, p in zip(offs, paras)]  # each paragraph's start after the insert
     whole = {"startIndex": spans[0][0], "endIndex": spans[-1][0] + len(spans[-1][1]["chars"]) + 1}
     for s, p in spans:  # 3: each paragraph's named style; every other paragraph field the writer never sets back to
+        if p["named"] == host["named"] == "NORMAL_TEXT":
+            continue
         reqs.append({"updateParagraphStyle": {"range": {"startIndex": s, "endIndex": s + len(p["chars"]) + 1},
                                               "paragraphStyle": {"namedStyleType": p["named"]},
                                               "fields": "namedStyleType"}})
     # its bullets: taken off every new paragraph, which took the bullet of the one the text went into, then made
     # afresh for each run of one list's items, so no list of the Doc's is given the run's preset (a footer after a
     # list: its items were the body's list's)
-    reqs.append({"deleteParagraphBullets": {"range": dict(whole)}})
-    # after it, since the reference says it keeps a nesting level as indent at each paragraph's start
-    reqs.append({"updateParagraphStyle": {"range": dict(whole), "paragraphStyle": {},  # its default, a field in the
-                                          "fields": ",".join(RESET_PARAGRAPH)}})  # mask with no value (`RESET_...`)
+    if host["list"]:
+        reqs.append({"deleteParagraphBullets": {"range": dict(whole)}})
+    if host["list"] or not bare_paras:
+        # after it, since the reference says it keeps a nesting level as indent at each paragraph's start
+        reqs.append({"updateParagraphStyle": {"range": dict(whole), "paragraphStyle": {},  # its default, a field in
+                                              "fields": ",".join(RESET_PARAGRAPH)}})  # the mask with no value
     k = 0
     while k < len(spans):
         j = k + 1
@@ -11863,7 +12976,8 @@ def _rewrite_block(plan: _Plan, t: _Texts, blk: list[int], nb: int, na: int, cau
                 "startIndex": spans[k][0], "endIndex": spans[j - 1][0] + len(spans[j - 1][1]["chars"]) + 1},
                 "bulletPreset": lst[0]}})
         k = j
-    for name_, (field, style) in UNSTYLE_FIELDS.items():  # 4: each field taken off its words, a heading's bold left
+    for name_, (field, style) in () if bare_words else UNSTYLE_FIELDS.items():
+        # 4: each field taken off its words, a heading's bold left
         # to the heading's named style, which Google's import leaves it to (the export writes it so); one request a
         # run of paragraphs, the empty ones between them in it
         kept = [not (name_ == "strong" and p["named"] != "NORMAL_TEXT") for _, p in spans]
@@ -11880,11 +12994,13 @@ def _rewrite_block(plan: _Plan, t: _Texts, blk: list[int], nb: int, na: int, cau
             reqs.append({"updateTextStyle": {"range": {"startIndex": spans[k][0], "endIndex": spans[j][0] + len(
                 spans[j][1]["chars"])}, "textStyle": dict(style), "fields": field}})
             k = j + 1
-    if whole["endIndex"] - 1 > whole["startIndex"]:  # and every text field the writer never sets, back to its
+    if not bare_words and whole["endIndex"] - 1 > whole["startIndex"]:
+        # and every text field the writer never sets, back to its
         reqs.append({"updateTextStyle": {"range": {"startIndex": whole["startIndex"],  # default, over all its text
                                                    "endIndex": whole["endIndex"] - 1},
                                          "textStyle": {}, "fields": ",".join(RESET_TEXT)}})
-    for s, p in spans:  # and put on its runs
+    for s, p in spans:  # and put on its runs, a colour first
+        reqs += _color_requests(s, p.get("colors", []))
         reqs += _style_requests(s, p["chars"])
     for k in gone:
         plan.edits[k] = None
@@ -11926,7 +13042,7 @@ def plan_blocks(doc: dict, export: str, before: str, after: str, cfg: dict, why:
         try:
             part = plan_b(doc, export, before, after, cfg, only={c}, texts=t)
             if part is not None:
-                unproven(doc, part.requests())
+                checked(doc, part)
         except Whole as w:
             failed[c] = w
     if not failed:  # each change alone goes in place, together they do not: each by its block
@@ -11948,6 +13064,9 @@ def plan_blocks(doc: dict, export: str, before: str, after: str, cfg: dict, why:
                                                    c[1] <= b[1] and b[2] <= c[2] and c[3] <= b[3]), why)
         _rewrite_block(plan, t, b, nb, na, cause)
     reqs = plan.requests()
+    if plan.wordless():
+        raise Refusal(plan.blocks[0]["name"] if plan.blocks else "the gdoc", "it would hold a unit with no words, or "
+                      "a line of none at its edge, which the gdoc would not show", why)
     if _code_mark_sent(reqs):  # never sent, whatever `BLOCK_GUARD` says (`NEW_CODE_BLOCK`)
         raise Refusal(plan.blocks[0]["name"] if plan.blocks else "the gdoc", NEW_CODE_BLOCK, why)
     for n, shape in enumerate(request_shapes(doc, reqs)):
@@ -11964,6 +13083,11 @@ def plan_blocks(doc: dict, export: str, before: str, after: str, cfg: dict, why:
                           "theirs is one md2gdoc has not yet seen Google apply in that place", why, detail=said)
         raise Refusal(owner["name"], "its rewrite needs a request md2gdoc has not yet seen Google apply in that place",
                       owner["cause"], owner["footer"], detail=said)
+    try:
+        formatting_kept(doc, plan, reqs)
+    except Whole as w:
+        raise Refusal(plan.blocks[0]["name"] if plan.blocks else "the gdoc", "the write would lose formatting set in "
+                      f"the gdoc, which no request is proven to put back there ({w.what})", why) from None
     return plan
 
 
@@ -12056,7 +13180,7 @@ def _planned(args, state: dict, export: str, doc: dict | None, old_full: str, ne
             raise Whole("W2", "the footer created or removed")
         plan = plan_b(doc, export, old_full, new_full, cfg)
         if plan is not None:
-            unproven(doc, plan.requests())
+            checked(doc, plan)
         return plan, ""
     except Whole as w:  # PD-006: the block rewrite, else a refusal (`Refusal`)
         try:
@@ -12096,7 +13220,12 @@ INSERT_CLASSES = frozenset((k[2], c) for k in _SPLIT_INSERTS for c in _insert_pa
 
 
 def proven(shape: tuple) -> bool:
-    """Whether a request shape is proven: in SHAPES, or an insert proven by its place and its classes apart."""
+    """Whether a request shape is proven: in SHAPES, or an insert proven by its place and its classes apart. Never
+    `createParagraphBullets` over a paragraph that is an item still: Google changes every item that shares its list's
+    id, which its import gives every `-` list parted only by paragraphs (the live run's E2 `numbered`, both runs: nine
+    items of three lists numbered, the request's range two of the lists); a recipe takes the bullet off first."""
+    if shape[0] == "createParagraphBullets" and shape[2] in ("bullet", "ordered", "box"):
+        return False
     if shape in SHAPES:
         return True
     if shape[0] != "insertText":
@@ -12161,6 +13290,8 @@ def push_b(args, out: dict, md: Path, state: dict, d, export: str, doc: dict | N
         return _finish(args, out, EXIT_OK, "nothing_to_push" if verb == "pushed" else verb, pushed=False,
                        version=state["version"], lines=[quiet])
     reqs = plan.requests()
+    if plan.passed != reqs:  # no path of the writer goes round `checked`
+        raise RuntimeError("a batch planned that did not pass the check of what it would lose")
     comments = _block_comments(d, doc_id, plan.blocks) if plan.blocks else []
     try:
         reply = d.batch_update(doc_id, reqs, doc.get("revisionId"))

@@ -32,8 +32,11 @@ STORED = {item: rec for item, rec in ITEMS.items() if rec is not None}
 
 def _insert_today(kept: tuple, shapes: list) -> tuple:
     """A shape kept when sent, as `request_shapes` reads it today: an insert of the batch's whose shape differs only
-    in naming fewer of the classes `punctuation` and `symbol` (INSERT_PUNCTUATION grew since, PT-066 plan step 6);
-    any other as it was, and one the batch still holds as it was kept."""
+    in naming fewer of the classes `punctuation` and `symbol` (INSERT_PUNCTUATION grew since, PT-066 plan step 6 and
+    its remainder); a shape of E2's tables by the name it has since (`live.NAMED_SINCE`); any other as it was, and one
+    the batch still holds as it was kept."""
+    if kept in live.NAMED_SINCE and kept not in shapes:
+        return live.NAMED_SINCE[kept]
     if kept[0] != "insertText" or kept in shapes:
         return kept
     text, classes = md2gdoc._insert_parts(kept[1])
@@ -301,6 +304,7 @@ class TestLiveRecorder(unittest.TestCase):
                         kept = stored[s["step"]]
                         self.assertEqual(len(kept), len(set(kept)))
                         self.assertLessEqual({_insert_today(x, shapes) for x in kept}, set(shapes))
+                        # (E2's numbers made over items that keep their bullet are never the writer's, `proven`)
                         self.assertTrue(all(md2gdoc.proven(x) for x in set(shapes) - {_insert_today(x, shapes)
                                                                                    for x in kept}), s["step"])
         if "B8" in STORED and "B1" in STORED:
@@ -372,7 +376,9 @@ class TestLiveRecorder(unittest.TestCase):
     # lines written between the marks the code block keeps); CB-001 F21, a new code block, refused by plan step 6, in
     # place since plan step 7, in its literal form (`_new_literal`)
     WRITTEN_OTHERWISE = {"B1 EM-521 F01": "in place", "B1 AL-001 F29": "in place", "B1 LK-001 F03": "in place",
-                         "B1 CB-028 F03": "in place", "B1 CB-001 F21": "in place"}
+                         "B1 CB-028 F03": "in place", "B1 CB-001 F21": "in place",
+                         # in place since the second live run's shapes were admitted
+                         "B1 HD-001 F32": "in place", "B1 HD-005 F03": "in place"}
 
     def test_every_first_step_plans_on_google_s_recorded_import(self):
         """The plans run on the Doc Google's import made of each case (the record's raw layer), as the live run
@@ -466,8 +472,8 @@ class TestTheBlockGuard(unittest.TestCase):
         self.assertEqual(len(re.findall(r"BLOCK_GUARD", source)), 2)  # its definition and the one place it is read
 
     def test_off_it_lets_the_rewrite_be_planned_and_is_put_back(self):
-        imp = rt.load_record("CB-023", share=True)["raw"]["observed"]["import"]
-        before, after = live._case("CB-023"), live.recorded("CB-023", "F22")
+        imp = rt.load_record("HD-001", share=True)["raw"]["observed"]["import"]  # an edit still refused for a shape
+        before, after = live._case("HD-001"), live.recorded("HD-001", "F31")
         why = md2gdoc.Whole("model", "test")
         with self.assertRaises(md2gdoc.Refusal):
             md2gdoc.plan_blocks(imp["documents.get"], imp["export"]["text"], before, after, {}, why, (False, False))
@@ -482,14 +488,23 @@ class TestStage4ShapesSaid(unittest.TestCase):
     def test_each_shape_says_whether_shapes_holds_it(self):
         """The judge of plan step 6, finding 4: the README's stage 4 section, grouped by the model as fixed, says of
         each of its 98 shapes whether `SHAPES` holds it: the 29 of plan step 5's first group (27 as sent, 2 naming
-        fewer classes), and not the other 69, held out by `STAGE_4_UNSETTLED`."""
+        fewer classes), and of the other 69 (`STAGE_4_UNSETTLED`) the 34 the rule of stage 5 admits, each other with
+        the clause that keeps it out."""
         import collections
         said = collections.Counter(live._admitted(sh) for group in live.shape_groups(
             {n: m for item, rec in STORED.items() if live.ITEMS[item]["stage"] == 4
              for n, m in rec["measurements"].items()}).values() for sh in group)
-        self.assertEqual(sorted(said.values()), [2, 27, 69])
-        self.assertEqual(said["in `SHAPES`"], 27)
-        self.assertEqual(sum(v for k, v in said.items() if "STAGE_4_UNSETTLED" in k), 69)
+        self.assertEqual(said["in `SHAPES`"], 27 + 34)
+        self.assertEqual(sum(v for k, v in said.items() if k.startswith("not in `SHAPES`: ")), 35)
+        self.assertEqual(sum(said.values()), 98)
+
+    def test_each_shape_of_stage_5_says_so_too(self):
+        import collections
+        said = collections.Counter(live._admitted(sh, 5).split(":")[0] for group in live.shape_groups(
+            {n: m for item, rec in STORED.items() if live.ITEMS[item]["stage"] == 5
+             for n, m in rec["measurements"].items()}).values() for sh in group)
+        self.assertEqual(sum(said.values()), 185)
+        self.assertEqual(said["not in `SHAPES`"], 45)
 
 
 class TestNoWordOfARunToCome(unittest.TestCase):

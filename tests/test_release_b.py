@@ -2002,8 +2002,8 @@ class Answers(_Folder):
         self.md.write_text(mine, encoding="utf-8")
         drive.text = "- d a\n- d b\n- a c\n- b c D0\n- a d\n- a c\n"
         self.assertEqual(self.sync_written(drive)[0], 0)
-        self.assertEqual((self.md.read_text(encoding="utf-8"), drive.text),
-                         ("- d a\n- d a\n- a c\n- b c D0\n- a d\n- d b\n- d b\n",) * 2)
+        self.assertEqual((self.md.read_text(encoding="utf-8"), drive.text.replace("  \n", "\n")),  # by requests since
+                         ("- d a\n- d a\n- a c\n- b c D0\n- a d\n- d b\n- d b\n",) * 2)  # the second live run
         base, mine = "- c d\n- a b\n- b a\n- b c\n", "- c d F1\n- a b\n- b a\n- b c\n"
         self.put(mine, state_b(base, base))
         drive = ExportDrive("- c d\n- b a\n- b a\n- b c D1b\n")
@@ -2888,7 +2888,7 @@ class Joins(_Folder):
         tight; the file deletes the paragraph and the items before it. The closing check read the item as still
         after its blank line, a false exit 3; it is written by requests. And a loose item deleted whose next item
         the file keeps, which would take its blank line, is not written in place: since PD-006 its list's rewrite,
-        refused while it needs a request no recorded or live case proves (`STAGE_4_UNSETTLED`'s, a numbered list's),
+        refused while it needs a request no recorded or live case proves in that place, a numbered list's,
         nothing written."""
         doc = "## H0 a\n\nP1 b.\n\n* L20 c\n* L21 d\n\n* Dx982 item\n\n## H3 e\n"
         self.put("## H0 a\n\n* Dx982 item\n\n## H3 e\n", state_b(doc.replace("d\n\n*", "d\n*"), doc))
@@ -2922,9 +2922,7 @@ class SixthRepair(_Folder):
         """Item 1: two units with no blank line between, each changed by one side, were parted by `_parted`, which
         compared the readings of the pair; it pairs the units now (`_in_order`), so they stay as all three texts
         have them, and the Doc is written by requests. The last, a unit whose words all changed, is paired by its
-        place. A heading's words changed are PD-006's refusal with or without the blank line (R6: no recorded case
-        proves deleteContentRange in a heading, nor yet the block rewrite), so that one holds the merge alone, sent
-        by --replace."""
+        place. A heading's words changed are written by requests too, since the second live run."""
         for base, mine, doc, want in (
                 ("Top.\n\nIntro words here:\n* a one\n* b two\n\nEnd.\n", ("words", "FX"), ("one", "DX"),
                  "Top.\n\nIntro FX here:\n* a DX\n* b two\n\nEnd.\n"),
@@ -2936,10 +2934,7 @@ class SixthRepair(_Folder):
                 self.assertEqual(md2gdoc.merge_b(base, base.replace(*mine), base.replace(*doc)), (want, 0))
                 code, got, err, drive = self.sync(base, base.replace(*mine), base.replace(*doc))
                 self.assertEqual((code, got), (0, want))
-                if "##" not in base:
-                    self.assertEqual((err, drive.calls.count("update")), ("", 0))
-                else:
-                    self.assertIn("has not yet seen Google apply the request it would need", self.refusal)
+                self.assertEqual((err, drive.calls.count("update")), ("", 0))
 
     def test_both_edit_one_unit_every_line_changed(self):
         """Item 2: both sides edit one unit of two lines, each a line of its own, so no line of the merged unit is

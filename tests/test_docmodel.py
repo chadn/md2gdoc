@@ -18,7 +18,7 @@ show: which boxes are ticked, and each code block's info string. Both are read f
 kept against the export recorded after.
 
 `Doc.parse` makes the Doc Google's import makes of a file, for the fuzz's generated files: `Proof` holds it to the
-`documents.get` of every recorded import (386 of the 540 with no image the same, 117 it makes no Doc of, 37 named
+`documents.get` of every recorded import (388 of the 540 with no image the same, 116 it makes no Doc of, 36 named
 that differ) and, for each block kind the fuzz generates, to every recorded import of a file in the generator's
 forms, none of which differs. The fuzz and the record proof of tests/test_writer.py start from the recorded
 `documents.get` wherever the record has one, and from parse only for those kinds.
@@ -54,7 +54,7 @@ OBJ = "￼"  # an atom that is no text: an image, a rule, a footnote mark, a pag
 MONO = "Roboto Mono"
 KINDS = ("insertText", "deleteContentRange", "updateTextStyle", "updateParagraphStyle", "createParagraphBullets",
          "deleteParagraphBullets", "insertTable", "insertTableRow", "insertTableColumn", "deleteTableRow",
-         "deleteTableColumn")
+         "deleteTableColumn", "pinTableHeaderRows")
 # The paragraph fields a request may set back to their default by naming them in its mask with no value (PT-066 step
 # 4, plan step 4, PD-006's block rewrite): API reference, not measured
 RESET_PARAGRAPH = frozenset({"alignment", "direction", "indentEnd", "indentFirstLine", "indentStart", "lineSpacing",
@@ -71,6 +71,22 @@ NUMBERED_PRESET = {
     "NUMBERED_UPPERROMAN_UPPERALPHA_DECIMAL": (("UPPER_ROMAN", "UPPER_ALPHA", "DECIMAL"), lambda n: f"%{n}."),
     "NUMBERED_ZERODECIMAL_ALPHA_ROMAN": (("ZERO_DECIMAL", "ALPHA", "ROMAN"), lambda n: f"%{n}."),
 }
+# The colours Google gives words, every recorded import and request (PT-066 plan step 6's remainder): a code span's
+# green (the import alone; a code font put on by a request sets none), and a link's, with an underline, which the
+# import gives a link and `updateTextStyle` too when it puts a link on, over whatever colour the words had (D27; a
+# code line's grey, CB-001; a code span's green, CS-503), and takes off with the link (the live run's W11)
+CODE_GREEN = {"color": {"rgbColor": {"red": 0.09411765, "green": 0.5019608, "blue": 0.21960784}}}
+LINK_BLUE = {"color": {"rgbColor": {"red": 0.06666667, "green": 0.33333334, "blue": 0.8}}}
+# What a cell of a table `insertTable` makes holds explicitly, every recorded D39 and E2's `table made`
+CELL_DEFAULTS = {"alignment": "START", "avoidWidowAndOrphan": False, "direction": "LEFT_TO_RIGHT",
+                 "indentEnd": {"unit": "PT"}, "indentFirstLine": {"unit": "PT"}, "indentStart": {"unit": "PT"},
+                 "keepLinesTogether": False, "keepWithNext": False, "lineSpacing": 100, "pageBreakBefore": False,
+                 "shading": {"backgroundColor": {}}, "spaceAbove": {"unit": "PT"}, "spaceBelow": {"unit": "PT"},
+                 "spacingMode": "COLLAPSE_LISTS",
+                 **{"border" + side: {"color": {}, "width": {"unit": "PT"}, "padding": {"unit": "PT"},
+                                      "dashStyle": "SOLID"} for side in ("Between", "Bottom", "Left", "Right", "Top")}}
+# The paragraph fields a request may set to a value, as E2 and the record's D33 sent them
+SET_PARAGRAPH = frozenset({"indentEnd", "indentFirstLine", "indentStart", "spaceAbove", "spaceBelow", "spacingMode"})
 # The glyph types whose numbers the export writes as the record shows it: as decimal numbers, whatever the type
 # (`Proof.test_the_export_of_every_recorded_doc`, Google's imports of `1.` and `1)` lists nested three deep, CB-019,
 # LI-006). Another type, or a format of more than one number (NUMBERED_DECIMAL_NESTED), no export shows: `export`
@@ -134,13 +150,14 @@ class Para:
 
 
 class Table:
-    __slots__ = ("rows", "props")
+    __slots__ = ("rows", "props", "pinned")
 
-    def __init__(self, rows, props):
+    def __init__(self, rows, props, pinned=0):
         self.rows, self.props = rows, props  # rows: [[[Para, ...] a cell, ...] a row, ...]
+        self.pinned = pinned  # how many rows, from the first, are header rows (`tableRowStyle.tableHeader`)
 
     def copy(self):
-        return Table([[[p.copy() for p in cell] for cell in row] for row in self.rows], self.props)
+        return Table([[[p.copy() for p in cell] for cell in row] for row in self.rows], self.props, self.pinned)
 
     def __len__(self):
         return 2 + sum(1 + sum(1 + sum(len(p) for p in cell) for cell in row) for row in self.rows)
@@ -187,7 +204,9 @@ class Doc:
                 elif "table" in el:
                     t = el["table"]
                     out.append(Table([[content(c["content"]) for c in r["tableCells"]] for r in t["tableRows"]],
-                                     {k: v for k, v in t.items() if k != "tableRows"}))
+                                     {k: v for k, v in t.items() if k != "tableRows"},
+                                     sum(bool((r.get("tableRowStyle") or {}).get("tableHeader"))
+                                         for r in t["tableRows"])))
                 elif "sectionBreak" in el:
                     continue
                 else:
@@ -224,6 +243,7 @@ class Doc:
         import md2gdoc
         us, lines = md2gdoc.units(text, front_matter=False)  # front matter is markdown to Google (FM-001 raw)
         body, lists, prev = [], {}, None
+        last_list = None  # the list of the last item of the first level: its id, its family, its last number
         plain = lambda: style_key({})
 
         def family(u):
@@ -263,7 +283,9 @@ class Doc:
                     ts["strikethrough"] = True
                 if "code" in styles:
                     ts["weightedFontFamily"] = {"fontFamily": MONO, "weight": 400}
+                    ts["foregroundColor"] = CODE_GREEN
                 if link:
+                    ts.update(foregroundColor=LINK_BLUE, underline=True)
                     ts["link"] = {"url": link if re.match(r"(?i)^[a-z][a-z0-9+.-]*:", link) else "http://" + link}
                 out += [(u, style_key(ts), None) for u in units16("\x0b" if t == "\n" else t)
                         if u != CODE_MARK]  # Google's import drops the code mark from text (TX-566 raw)
@@ -317,9 +339,23 @@ class Doc:
                     return None
                 src = u["src"][0].lstrip()
                 marker = (re.match(r"^([-*+]|\d+[.)])", src) or re.match(r"^\S*", src)).group(0)
-                if prev is None or prev[0] != "item" or kind[4] == 1 and family(u) != prev[2]:  # LI-011 raw
-                    lid = f"parsed.{len(lists) + 1}"
-                    lists[lid] = {"listProperties": {"nestingLevels": []}}
+                opens = prev is None or prev[0] != "item" or kind[4] == 1 and (
+                    family(u) != prev[2] or bool(kind[2]) != last_list[1][1])  # LI-011, TL-543 raw
+                if opens:
+                    # the id of the list before it where that is one of its character (a box's its own), whatever
+                    # stands between the two, and of a numbered one only where its number goes on from the last
+                    # (every recorded import: LI-009, LI-019, CB-018, TX-580 `-`; CB-020 boxes; LI-514, CB-019
+                    # numbers that go on; LI-546, E3, a list of another character between them, an id of its own;
+                    # `E1 gdoc 8`, a second list that starts again at 1, its own); the live run's E2 rests on it:
+                    # `createParagraphBullets` over one such list changes every one
+                    of = (family(u), bool(kind[2]))
+                    if not (last_list is not None and last_list[1] == of and (
+                            kind[1] != "ordered" or int(marker[:-1] or 1) == last_list[2] + 1)):
+                        lid = f"parsed.{len(lists) + 1}"
+                        lists[lid] = {"listProperties": {"nestingLevels": []}}
+                        last_list = (lid, of, int(marker[:-1] or 1) - 1 if kind[1] == "ordered" else 0)
+                if kind[4] == 1:
+                    last_list = (lid, last_list[1], last_list[2] + 1)
                 levels = lists[lid]["listProperties"]["nestingLevels"]
                 while len(levels) < kind[4]:
                     levels.append(None)
@@ -492,7 +528,7 @@ class Doc:
                 else:
                     start, rows = at, []
                     at += 1
-                    for row in el.rows:
+                    for n, row in enumerate(el.rows):
                         rs, cells = at, []
                         at += 1
                         for cell in row:
@@ -500,7 +536,8 @@ class Doc:
                             at += 1
                             inner, at = content(cell, at)
                             cells.append({"startIndex": cs, "endIndex": at, "content": inner})
-                        rows.append({"startIndex": rs, "endIndex": at, "tableCells": cells})
+                        rows.append({"startIndex": rs, "endIndex": at, "tableCells": cells,
+                                     **({"tableRowStyle": {"tableHeader": True}} if n < el.pinned else {})})
                     at += 1
                     out.append({"startIndex": start, "endIndex": at, "table": {**el.props, "tableRows": rows}})
             return out, at
@@ -641,14 +678,20 @@ class Doc:
         tail = last.atoms[b - last_at:]
         if not tail and k2 + 1 >= len(items):
             raise Refused("The range cannot include the newline character at the end of the segment.")
-        if marks and not tail and isinstance(items[k2 + 1], Para) and items[k2 + 1].atoms[0][0] == CODE_MARK:
-            raise Refused("Invalid deletion range: a code block follows (CB-024, CB-391 raw D23)")
+        if not tail and isinstance(items[k2 + 1], Para) and items[k2 + 1].atoms[0][0] == CODE_MARK:
+            # the break right before a code block's mark taken: refused whatever the range holds, a code block (CB-024,
+            # CB-391 raw D23, the live run's W2) or a paragraph and an empty one (E1 CB-001 F12, both runs, in place);
+            # no recorded batch that took such a break was applied. Words left before it or not: CB-017 raw D07, the
+            # break between a code block's last line and its closing mark, refused alone
+            raise Refused("Invalid deletion range. Cannot delete the requested range.")
+        if not tail and isinstance(items[k2 + 1], Table):  # API reference, not measured: the newline before a table
+            raise Refused("the newline before a table deleted without it")  # is deleted only with the table
         if not tail:  # the range took the last paragraph's newline: the next paragraph joins
             if not head:
                 items[k:k2 + 1] = []
                 return
-            if k2 + 1 >= len(items) or not isinstance(items[k2 + 1], Para):
-                raise Unknown("a delete that joins a table")
+            if k2 + 1 >= len(items):
+                raise Unknown("a delete that joins nothing")
             nxt = items[k2 + 1]
             # the first paragraph's text and style, the next one's text after it (AL-001 raw D05 and its kind)
             joined = Para(head + nxt.atoms, dict(first.style), first.bullet, first.ticked, first.info)
@@ -675,15 +718,34 @@ class Doc:
             raise Unknown("a style on half a surrogate pair")
         new = body.get("textStyle", {})
         for at, p in self._range_paras(body["range"]):
-            for n in range(max(a - at, 0), min(b - at, len(p.atoms))):
+            reach = min(b - at, len(p.atoms))
+            # a range that ends at the paragraph's last character reaches its newline too, the link alone aside, and one
+            # over all the words of an item its bullet (every recorded step, field by field: the live run's C2 and C8,
+            # W5, E1 ST-003 F03, E2 `nested`, whose word last in an item leaves the bullet plain; pilot 2 and 14)
+            if reach == len(p.atoms) - 1 and a - at < reach:
+                reach += 1
+                if a <= at and p.bullet is not None:
+                    own = dict(_style(p.bullet[2]))
+                    for f in (f for f in fields if f != "link" and f != "underline"):
+                        if new.get(f) not in (None, False, {}):
+                            own[f] = {"weight": 400, **new[f]} if f == "weightedFontFamily" else new[f]
+                        else:
+                            own.pop(f, None)
+                    p.bullet = (p.bullet[0], p.bullet[1], style_key(own))
+            for n in range(max(a - at, 0), reach):
                 u, s, obj = p.atoms[n]
-                if u == "\n":
+                if u == "\n" and fields == ["link"]:
                     continue
                 ts = json.loads(s)
                 for f in fields:
                     if f in new and new[f] not in (False, None, {}):
-                        ts[f] = new[f]
+                        ts[f] = {"weight": 400, **new[f]} if f == "weightedFontFamily" else new[f]
+                        if f == "link":  # the link's own colour and underline, over any the words had (`LINK_BLUE`)
+                            ts.update(foregroundColor=LINK_BLUE, underline=True)
                     else:
+                        if f == "link" and ts.get("link"):
+                            ts.pop("foregroundColor", None)
+                            ts.pop("underline", None)
                         ts.pop(f, None)
                     if f == "bold" and p.named.startswith("HEADING_") and not json.loads(s).get("bold"):
                         ts.pop("bold", None)  # a heading's named style is bold already (HD-001 raw D10); bold
@@ -703,20 +765,27 @@ class Doc:
                 p.atoms[n] = (u, style_key(ts), obj)
             if p.bullet is not None and "underline" in fields and "underline" not in new and a <= at + len(p) - 1 < b:
                 # underline set back to its default over an item's newline: its bullet's own text style says
-                # `{"underline": false}` (the live run's B2, RESET_TEXT over a list's whole items, both runs). Not
-                # modelled, as before: another field reaching the bullet (pilot 2 and 14, a strikethrough over an
-                # item's words gives its bullet the strikethrough), which `shape` does not hold
+                # `{"underline": false}` (the live run's B2, RESET_TEXT over a list's whole items, both runs)
                 p.bullet = (p.bullet[0], p.bullet[1], style_key({**_style(p.bullet[2]), "underline": False}))
 
     def _updateParagraphStyle(self, body):
         fields = [f.strip() for f in body["fields"].split(",")]
         if fields != ["namedStyleType"] and set(fields) <= RESET_PARAGRAPH and \
                 not set(fields) & set(body.get("paragraphStyle") or {}):
-            # API reference, not measured: a field in the mask with no value is set back to its default, here none
-            # of the paragraph's own (PD-006's block rewrite resets them; no record sends it, so no shape is proven)
+            # a field in the mask with no value is set back to its default, here none of the paragraph's own, but the
+            # direction, which every paragraph keeps as it is (the live run's B1, B2, B4, E1 and E2, both runs)
             for _, p in self._range_paras(body["range"]):
                 for f in fields:
-                    p.style.pop(f, None)
+                    if f != "direction":
+                        p.style.pop(f, None)
+            return
+        if set(fields) <= SET_PARAGRAPH and set(fields) == set(body.get("paragraphStyle") or {}):
+            # an indent, a space or a list's spacing set: the value as sent, a magnitude of 0 left out (the record's
+            # D33; the live run's E2, a quote's three indents, a loose list's empty paragraph and its items, both runs)
+            for _, p in self._range_paras(body["range"]):
+                for f in fields:
+                    v = body["paragraphStyle"][f]
+                    p.style[f] = {k: x for k, x in v.items() if k != "magnitude" or x} if isinstance(v, dict) else v
             return
         if fields != ["namedStyleType"]:
             raise Unknown("updateParagraphStyle " + body["fields"])
@@ -769,10 +838,11 @@ class Doc:
         # by leading tabs: `* \tDelta item four`); on a paragraph with no bullet one tab (W3: an item nested, a new
         # item, an untick) or two (B5) are removed and the item is at level 0 of a new list, two tabs indented as
         # level 2 is (B5, BULLET_DISC_CIRCLE_SQUARE). Several paragraphs, none with a bullet: each at the level of its
-        # count of tabs, the tabs removed (B5: 0, 1, 2 and 1 tabs, levels 0, 1, 2 and 1, each indented as its level),
-        # taken only as B5 measured it: BULLET_DISC_CIRCLE_SQUARE, the first paragraph with no tab, each next one tab
-        # deeper or shallower than the one before, none deeper than two. Any other leading tabs are not modelled. A
-        # tab inside the words stays a tab of the item's text (live D1 (d), both runs)
+        # count of tabs, the tabs removed (B5: 0, 1, 2 and 1 tabs, levels 0, 1, 2 and 1, each indented as its level;
+        # E2 `nested`: 0, 1, 2, 2 and 0, and `numbered inside a bullet`: 0, 1, 1 and 0, so two of one level side by
+        # side and a drop of two levels), taken only as those measured it: BULLET_DISC_CIRCLE_SQUARE, the first
+        # paragraph with no tab, none more than one tab deeper than the one before, none deeper than two. Any other
+        # leading tabs are not modelled. A tab inside the words stays a tab of the item's text (live D1 (d), both runs)
         tabs = {}
         for p in hit:
             n = 0
@@ -787,7 +857,7 @@ class Doc:
                 if not (counts == [1] or counts == [2] and b5):
                     raise Unknown("tabs as levels")
             elif not b5 or counts[0] != 0 or max(counts) > 2 or \
-                    any(abs(b - a) != 1 for a, b in zip(counts, counts[1:])):
+                    any(b - a > 1 for a, b in zip(counts, counts[1:])):
                 raise Unknown("tabs as levels")
             else:
                 levels_by_tabs = True
@@ -822,6 +892,8 @@ class Doc:
             p.bullet, p.ticked = (lid, level, own), False
             p.style.update(indentFirstLine={"magnitude": start - 18, "unit": "PT"},
                            indentStart={"magnitude": start, "unit": "PT"})
+            p.style.setdefault("spacingMode", "COLLAPSE_LISTS")  # every recorded paragraph made an item (D34, the live
+            # run's W3, B1, E2); an item already of a list keeps its own
 
     # ---- tables: insertTable, and the four requests on a table's rows and columns
 
@@ -855,6 +927,7 @@ class Doc:
         # above (`insertBelow` false): API reference, not measured
         t, _, _, r, _ = self._cell_location(body)
         t.rows.insert(r + 1 if body.get("insertBelow") else r, [self._empty_like(cell) for cell in t.rows[r]])
+        t.pinned += not body.get("insertBelow") and r < t.pinned
         t.props = {**t.props, "rows": len(t.rows)}
 
     def _insertTableColumn(self, body):
@@ -871,6 +944,7 @@ class Doc:
         # reference, not measured
         t, items, k, r, _ = self._cell_location(body)
         del t.rows[r]
+        t.pinned -= r < t.pinned
         if not t.rows:
             del items[k]
             return
@@ -886,6 +960,17 @@ class Doc:
             del items[k]
             return
         t.props = self._columns(t.props, len(t.rows[0]), lambda cols: cols.pop(c))
+
+    def _pinTableHeaderRows(self, body):
+        # the live run's E2 `quotes`, both runs: the first row made a header row of a table `insertTable` made, as
+        # Google's import makes it (E3); nothing else of the gdoc or its export changes
+        start = body["tableStartLocation"]["index"]
+        found = [t for s, t, _, _ in self.tables() if s == start]
+        if not found:
+            raise Refused(f"no table starts at index {start}")
+        if body.get("pinnedHeaderRowsCount", 0) > len(found[0].rows):
+            raise Refused("more header rows than rows")
+        found[0].pinned = body.get("pinnedHeaderRowsCount", 0)
 
     @staticmethod
     def _columns(props, count, change):
@@ -919,8 +1004,8 @@ class Doc:
         at, _, items, k = self._at(index + 1)
         assert at == index + 1 and items is self.body
         plain = style_key({})
-        items.insert(k, Table([[[Para([("\n", plain, None)], {"namedStyleType": "NORMAL_TEXT"})] for _ in range(cols)]
-                               for _ in range(rows)],
+        items.insert(k, Table([[[Para([("\n", plain, None)], {"namedStyleType": "NORMAL_TEXT", **copy.deepcopy(
+            CELL_DEFAULTS)})] for _ in range(cols)] for _ in range(rows)],
                               {"rows": rows, "columns": cols, "tableStyle": {"tableColumnProperties": [
                                   {"widthType": "EVENLY_DISTRIBUTED"} for _ in range(cols)]}}))
 
@@ -964,13 +1049,15 @@ def _number_word(text: str, n: int) -> bool:
 
 
 def _escape(text: str, line_start: bool) -> str:
-    """Text as the export escapes it."""
+    """Text as the export escapes it. An `=` first in a line or after white space, the first of a run of them alone
+    (`\\= 5`, TX-583; `\\==marked==`, TX-586; a line of eighteen, the live run's E1 HD-002 F05; every recorded
+    export)."""
     out = []
     for n, ch in enumerate(text):
         if ch in _ESC_ALWAYS or (ch == "&" and text[n + 1:n + 2].isalpha()) or \
                 (ch == "." and n and text[n - 1].isdigit() and text[n + 1:n + 2] in ("", " ", "\t") and
                  _number_word(text, n)) or \
-                (ch == "=" and (n == 0 or text[n - 1] in " \t=")) or \
+                (ch == "=" and (n == 0 or text[n - 1] in " \t")) or \
                 (ch == ":" and text[max(n - 5, 0):n].lower() in ("https", " http") and text[n + 1:n + 3] == "//") or \
                 (ch == ":" and text[max(n - 4, 0):n].lower() == "http" and text[n + 1:n + 3] == "//"):
             out.append("\\" + ch)
@@ -1310,20 +1397,14 @@ def _recorded():
 
 LIVE_DIR = ROOT / "tests" / "roundtrip" / "live"
 _LIVE: list = []
-# Stage 5, the second live run (PT-066 plan step 6's remainder), is measured and not yet taken: its files are in no
-# proof here, so it admits no shape, character or code language and settles no rule of the model until the build step
-# that reviews it removes this
-HELD_STAGES = frozenset({5})
 
 
 def live_items() -> dict:
-    """The live measurement of release B (tests/roundtrip/live), each item's file unpacked, by item, but those of
-    HELD_STAGES; once a run."""
+    """The live measurement of release B (tests/roundtrip/live), each item's file unpacked, by item; once a run."""
     if not _LIVE:
         import store
-        every = {p.stem[len("item-"):]: store.unpack(json.loads(p.read_text(encoding="utf-8")), share=True)
-                 for p in sorted(LIVE_DIR.glob("item-*.json"))}
-        _LIVE.append({item: rec for item, rec in every.items() if rec["stage"] not in HELD_STAGES})
+        _LIVE.append({p.stem[len("item-"):]: store.unpack(json.loads(p.read_text(encoding="utf-8")), share=True)
+                      for p in sorted(LIVE_DIR.glob("item-*.json"))})
     return _LIVE[0]
 
 
@@ -1583,10 +1664,8 @@ HELD_SHAPES = frozenset({
 # shapes it sent"; the README, written again with the model plan step 6 fixed, now groups them 67, 5 and 26). Plan
 # step 6 takes into SHAPES only the first: each matched in every measurement that sent it, both runs agreeing and the
 # model giving run A's gdoc and export (`STAGE_4_PROVEN`, 29 shapes). The second (23, matched in some measurements and
-# not in others) and the third (46, matched in none) stay out (`STAGE_4_UNSETTLED`), even where the model, fixed by
-# plan step 6 to Google's answers in those same measurements (a heading's bold, U+E907 dropped), now gives every step
-# that sent them as Google did: a model fitted to the answers it is then held to proves no shape afresh; a live run
-# that matches the shape in every measurement does. 43 of the 69 would be derived without this
+# not in others) and the third (46, matched in none) stayed out then (`STAGE_4_UNSETTLED`), since a model fitted to the
+# answers it is then held to proves no shape afresh; since stage 5 each enters only by the rule of `stage_rule`: 34 do
 _RESET_P = "fields " + ",".join(sorted(RESET_PARAGRAPH))
 _RESET_T = "backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off"
 STAGE_4_PROVEN = frozenset({
@@ -1695,12 +1774,107 @@ STAGE_4_UNSETTLED = frozenset({
 })
 
 
+# The rule a shape of stages 4 and 5 is admitted by (PT-066 plan step 6's remainder, "Decided"; PD-006), where neither
+# the record and stages 1 to 3 nor `STAGE_4_PROVEN` holds it: Google applied every batch that sent it; the model gave
+# the gdoc of at least one step that sent it before the model was changed for the answers of that step's stage; the
+# model as it is now gives every step that sent it as Google did, gdoc and export; a step that sent it left what its
+# file asks for; and a shape sent only by hand has a recipe of md2gdoc's that sends it, with the guard the rule names.
+# Steps are named by their measurement's first words and their own name; both runs of each agree byte for byte.
+# The steps whose gdoc the model did not give then: stage 4's by tests/test_docmodel.py of 32fc1ed (a heading's bold,
+# tabs as levels, the marks Google dropped), stage 5's by that of bd1500c (tabs side by side or two levels back, an
+# indent set)
+GDOC_NOT_THE_MODEL_S = frozenset({
+    ("B1 HD-001 F32", "rewrite"), ("B1 HD-005 F03", "rewrite"), ("B1 CB-028 F03", "rewrite"),
+    ("B2 the resets and the off styles", "off styles"), ("B3 a paragraph opening with bold words", "rewrite"),
+    ("B5 four new items", "nest"), ("B5 one new item", "two tabs"), ("E2 lists", "nested"), ("E2 lists", "loose"),
+    ("E2 tables, quotes and a hard break", "quotes"), ("E2 two lists side by side", "numbered inside a bullet")})
+# The steps that did not leave what their file asks for: E2's and E4's by `step_wrong` of tests/roundtrip/live.py, B1
+# CB-028 F03's by md2gdoc's closing check
+LEFT_WRONG = frozenset({
+    ("B1 CB-028 F03", "rewrite"), ("E2 lists", "numbered"), ("E2 lists", "bullets again"),
+    ("E2 two lists side by side", "two lists, one preset"), ("E2 two lists side by side", "two lists, made apart"),
+    ("E2 two lists side by side", "numbered inside a bullet"),
+    ("E4 beside a literal", "blank line, closing fence deleted"),
+    ("E4 other marks, rules and a quote of two lines", "literals"),
+    ("E4 other marks, rules and a quote of two lines", "words")})
+# The measurements whose batches are by hand or forced, so none md2gdoc plans for the edit (live.py `by_hand`)
+BY_HAND = ("B1 PA-001", "B2 ", "B3 ", "B4 ", "B5 ", "E2 ", "E4 ")
+# The shapes sent only by hand that a recipe of md2gdoc's sends now, each with its guard: a list's first item made
+# another list (`_first_item_apart`: its bullet taken off first, so no item of the list's id changes with it), a table
+# deleted (`_delete_whole`: the one shape that names no place, a whole table and the empty paragraph after it), a table
+# made (`_new_table`: at the one empty paragraph between two plain ones)
+RECIPE_SHAPES = frozenset({
+    ("deleteParagraphBullets", "", "bullet", "text", "empty", "bullet", ""),
+    ("updateParagraphStyle", _RESET_P, "para", "text", "empty", "bullet", ""),
+    ("createParagraphBullets", "BULLET_DISC_CIRCLE_SQUARE", "para", "text", "empty", "bullet", ""),
+    ("createParagraphBullets", "NUMBERED_DECIMAL_ALPHA_ROMAN", "para", "text", "empty", "bullet", ""),
+    ("deleteContentRange", "whole table", "outside", "", "", "", ""),
+    ("insertTable", "", "empty", "text", "para", "para", "")})
+
+
+def _named_step(where: str, step: str, names) -> bool:
+    """Whether a live step is one of `names`, (the first words of its measurement's name, its own name)."""
+    m = where.split(" ", 2)[2]
+    return any(m.startswith(a) and step == b for a, b in names)
+
+
+_RULE: list = []
+
+
+def stage_rule() -> dict:
+    """Each shape the rule above decides, by the clause that keeps it out: `refused` (Google refused a batch that sent
+    it), `model` (no step that sent it had its gdoc from the model then), `differs` (the model gives a step that sent
+    it, or an earlier recorded one, otherwise than Google), `wrong` (every step that sent it left its file wrong),
+    `hand` (sent by hand alone, no
+    recipe); or `admitted`. Shapes as md2gdoc's `request_shapes` names them today, read off the batches."""
+    if _RULE:
+        return _RULE[0]
+    import md2gdoc
+    stage = {name: rec["stage"] for name, rec in live_items().items()}
+    _, steps, refused = live_shared()
+    early = [s for s in steps if stage[s[0].split(" ")[1]] < 4]
+    late = [s for s in steps if stage[s[0].split(" ")[1]] >= 4]
+    late_refused = [r for r in refused if stage[r[0].split(" ")[1]] >= 4]
+    same, wrong, _, _ = record_shapes(recorded()[1] + early)
+    base = {k for k in same if k not in wrong}
+    split = [(k[0], *md2gdoc._insert_parts(k[1]), *k[2:]) for k in base if k[0] == "insertText"]
+    split = [k for k in split if not k[2] & md2gdoc.PLACED_CLASSES]
+    places, classes = {(k[1],) + k[3:] for k in split}, {(k[3], c) for k in split for c in k[2]}
+
+    def held(k) -> bool:
+        """Proven without the rule: by the record and stages 1 to 3, an insert by its place and its classes apart."""
+        if k in base or k in STAGE_4_PROVEN:
+            return True
+        if k[0] != "insertText":
+            return False
+        text, named = md2gdoc._insert_parts(k[1])
+        return not named & md2gdoc.PLACED_CLASSES and (text,) + k[2:] in places and \
+            all((k[2], c) in classes for c in named)
+
+    sent = collections.defaultdict(list)
+    for s in late:
+        for k in set(md2gdoc.request_shapes(s[2], s[4])):
+            sent[k].append(s)
+    out = {k: "refused" for r in late_refused for k in md2gdoc.request_shapes(r[2], r[4]) if not held(k)}
+    for k, ss in sent.items():
+        if held(k) or k in out:
+            continue
+        out[k] = "model" if all(_named_step(s[0], s[1], GDOC_NOT_THE_MODEL_S) for s in ss) else \
+            "differs" if k in wrong or any(outcome(s) != "same" for s in ss) else \
+            "wrong" if all(_named_step(s[0], s[1], LEFT_WRONG) for s in ss) else \
+            "hand" if k not in RECIPE_SHAPES and all(s[0].split(" ", 2)[2].startswith(BY_HAND) for s in ss) else \
+            "admitted"
+    _RULE.append(out)
+    return out
+
+
 def proven_shapes(same, wrong) -> set:
     """The shapes the writer may send (PD-005, R6, and the general rule of the writer's breaker review): of a kind the
     writer sends, with at least one recorded case the model gives as Google did and none it gives otherwise; but
-    those held (`HELD_SHAPES`) and stage 4's not matched in every measurement (`STAGE_4_UNSETTLED`)."""
+    those held (`HELD_SHAPES`) and stage 4's and 5's that their rule does not admit (`stage_rule`)."""
     import md2gdoc
-    return {k for k in same if k not in wrong and k[0] in md2gdoc.WRITER_KINDS} - HELD_SHAPES - STAGE_4_UNSETTLED
+    kept = {k for k, clause in stage_rule().items() if clause != "admitted"}
+    return {k for k in same if k not in wrong and k[0] in md2gdoc.WRITER_KINDS} - HELD_SHAPES - kept
 
 
 def shapes_literal(shapes) -> str:
@@ -1724,8 +1898,8 @@ class Proof(unittest.TestCase):
     """The model held against the evidence. The tables are what it gives today; a change of the model that makes
     any row other fails here, so a rule the writer rests on cannot move unseen."""
 
-    EXPORT = {"same": 3542, "other": 166, "image": 68}
-    # Of 3,171 recorded request lists, 2,888 the same; the rest by why. "As the export of the recorded Doc does":
+    EXPORT = {"same": 3543, "other": 165, "image": 68}  # TX-586, `\\==marked==`, since the rule of a run of `=`
+    # Of 3,171 recorded request lists, 2,909 the same; the rest by why. "As the export of the recorded Doc does":
     # the model's export of the recorded Doc after is not the recorded export either, so the exporter is short
     # there (quotes inside quotes or lists, BQ-002, BQ-004, BQ-005, CB-372; a list item's empty line, LI-003 D35):
     # the requests' effect is proven by the `documents.get`, the Doc's export is not, and `recorded_cases` of
@@ -1737,16 +1911,16 @@ class Proof(unittest.TestCase):
     # table requests are the model's: 20 of the 22 `insertTable` (D39) the same, IM-001's on a Doc with an image
     # and FN-001's whose export the exporter gives short, an empty paragraph before the footnotes, as it does the
     # recorded Doc's; `insertTableRow`, `insertTableColumn` and `deleteTableRow` (D36 to D38, TB-001 and TB-558) and
-    # the delete of a whole body that holds a table (D44, the same two) the same.
+    # the delete of a whole body that holds a table (D44, the same two) the same. Since the second live run was taken,
+    # an indent set (D33, 21 cases) too.
     STEPS = {
-        "same": 2888,
+        "same": 2909,
         "a request kind the model does not take": 98,
         "export differs, as the export of the recorded Doc does: updateTextStyle": 41,
         "an image in the Doc": 32,
         "export differs, as the export of the recorded Doc does: insertText": 30,
         "export differs, as the export of the recorded Doc does: deleteContentRange+insertText": 25,
         "export differs, as the export of the recorded Doc does: deleteContentRange": 22,
-        "not modelled: updateParagraphStyle indentStart": 21,
         "not modelled: a footnote's segment": 6,
         "documents.get differs: updateTextStyle": 2,
         "export differs, as the export of the recorded Doc does: createParagraphBullets": 2,
@@ -1754,14 +1928,15 @@ class Proof(unittest.TestCase):
         "export differs, as the export of the recorded Doc does: insertTable": 1,
         "export differs, as the export of the recorded Doc does: deleteParagraphBullets": 1,
     }
-    # Every request list Google refused with HTTP 400 on the Doc it was planned on, but CB-017 D07, which the
-    # record's README calls unexplained; the pilot's refusals of a stale revision are the fake Drive's, not the
-    # model's (tests/test_writer.py).
-    REFUSED = {"refused": 205, "applied": 1}
+    # Every request list Google refused with HTTP 400 on the Doc it was planned on, CB-017 D07 among them since the
+    # second live run gave its rule (the break right before a code block's mark is never deleted); the pilot's
+    # refusals of a stale revision are the fake Drive's, not the model's (tests/test_writer.py).
+    REFUSED = {"refused": 206}
     # `Doc.parse` of a case's file against the `documents.get` of Google's import of it, every raw import: the
     # same (paragraphs, text, styles, kinds, lists), none where parse makes no Doc (an indented code block, code or a
     # quote inside a list, HTML, a footnote...), or other; and the cases that differ, by name.
-    PARSE = {"same": 386, "none": 117, "differs": 37, "image": 11}  # since PT-066 plan step 6, EM-521 and ST-004 the
+    # Since a box list and a bullet list side by side are two lists, TL-004 and TL-543 the same
+    PARSE = {"same": 388, "none": 116, "differs": 36, "image": 11}  # since PT-066 plan step 6, EM-521 and ST-004 the
     # same: three tildes or more are text to the reader, as to Google's import (`_mdi_strikethrough`); and since its
     # gate round 1, CB-395 and CS-008: a space between two spans takes neither's style (`atoms_of`)
     PARSE_DIFFERS = (  # a quote of a heading, control characters, a soft break or spaces in a code span, entities,
@@ -1770,12 +1945,12 @@ class Proof(unittest.TestCase):
         "BQ-008", "CB-309", "CB-310", "CB-311", "CB-312", "CB-505", "CB-567", "CS-003",
         "EN-004", "EN-006", "EN-585", "FN-001", "FN-002", "FN-004", "FN-005", "FT-003", "FT-562", "FT-563",
         "FT-564", "HT-005", "HT-557", "LE-589", "LI-017", "LK-004", "LK-006", "LK-009", "LK-574", "LK-584",
-        "PA-569", "ST-002", "TB-008", "TL-004", "TL-005", "TX-003", "TX-008", "TX-566", "TX-586")
+        "PA-569", "ST-002", "TB-008", "TL-005", "TX-003", "TX-008", "TX-566", "TX-586")
     # Of the imports whose file is written only in the generator's forms (`generator_form`), by each block kind the
     # generator writes: how many parse makes as Google did, and how many it makes no Doc of; none differs.
-    PARSE_KINDS = {"box": {"same": 3, "none": 2}, "bullet": {"same": 13, "none": 3}, "code": {"same": 11, "none": 3},
+    PARSE_KINDS = {"box": {"same": 4, "none": 1}, "bullet": {"same": 14, "none": 2}, "code": {"same": 11, "none": 3},
                    "heading": {"same": 8, "none": 2}, "nested": {"same": 7, "none": 2}, "ordered": {"same": 6},
-                   "para": {"same": 69, "none": 7}, "quote": {"same": 2}, "row": {"same": 7}, "rule": {"same": 3}}
+                   "para": {"same": 70, "none": 6}, "quote": {"same": 2}, "row": {"same": 7}, "rule": {"same": 3}}
 
     # The live run's steps (tests/roundtrip/live, `live()`), every run, by what the model makes of each. Not the same:
     # D2's batch of characters no case showed kept, four of which Google dropped and the model keeps (the writer sends
@@ -1787,9 +1962,10 @@ class Proof(unittest.TestCase):
     # another writer's edit in the Doc after are none. Since PT-066 step 4's plan step 3, W5's table rows and columns
     # (16 steps) and W3's leading tabs (10 steps) the same. Since plan step 6, stage 4 (B1 to B5, 46 steps, both runs)
     # is in the proof: 44 the same, B1 CB-028 F03's rewrite, whose two marks U+E907 Google dropped, "export differs"
-    # as the exporter gives the recorded Doc's code spans of backticks (2)
+    # as the exporter gives the recorded Doc's code spans of backticks (2). Since the second live run was taken, stage 5
+    # (E1, E2 and E4, 118 steps, both runs) is too, every one the same
     LIVE_STEPS = {
-        "same": 496,
+        "same": 614,
         "export differs, as the export of the recorded Doc does: deleteContentRange+deleteParagraphBullets+insertText+"
         "updateParagraphStyle+updateTextStyle": 2,
         "documents.get differs: insertText": 2,
@@ -1805,7 +1981,8 @@ class Proof(unittest.TestCase):
     # refuses too, and a footnote's text in its segment (W8), which it does not model; since plan step 6, B1's batches
     # that put U+E907 in, refused by Google once the two marks were dropped (CB-001 F21, the recorder's, and F15,
     # md2gdoc's sync and its second sync; both runs), which the model, dropping them too, refuses
-    LIVE_REFUSED = {"refused": 8, "not modelled": 2}
+    # Since the second live run, E1 CB-001 F12 in place, a paragraph deleted up to a code block's mark (2)
+    LIVE_REFUSED = {"refused": 10, "not modelled": 2}
 
     # The classes of character an insert of SHAPES names (`_insert_classes`): a line break from the record; the rest
     # from the live run's D1 and D6, in the places those measured them alone
@@ -1967,42 +2144,88 @@ class Proof(unittest.TestCase):
 
     def test_stage_4_s_shapes(self):
         """PT-066 plan step 6: of the 98 shapes stage 4 sent that SHAPES did not hold then, the 29 of the step's report
-        matched in every measurement that sent them enter (`STAGE_4_PROVEN`), 27 as they were sent and 2 inserts
+        matched in every measurement that sent them entered (`STAGE_4_PROVEN`), 27 as they were sent and 2 inserts
         whose characters INSERT_PUNCTUATION now holds, so their shape names fewer classes, one SHAPES held already;
-        the other 69 do not (`STAGE_4_UNSETTLED`), 43 of which the derivation would admit without it."""
+        of the other 69 (`STAGE_4_UNSETTLED`) those the rule admits (`stage_rule`), 34, and no other."""
         import md2gdoc
-        sent = {tuple(sh) for rec in live_items().values() for m in rec["measurements"].values()
+        sent = {tuple(sh) for rec in live_items().values() if rec["stage"] == 4 for m in rec["measurements"].values()
                 for _, shapes in m.get("shapes_not_proven_when_sent", []) for sh in shapes}
         self.assertEqual(sent, STAGE_4_PROVEN | STAGE_4_UNSETTLED)
         self.assertEqual((len(STAGE_4_PROVEN), len(STAGE_4_UNSETTLED)), (29, 69))
         self.assertFalse(STAGE_4_PROVEN & STAGE_4_UNSETTLED)
-        self.assertFalse(STAGE_4_UNSETTLED & md2gdoc.SHAPES)
+        admitted = {k for k in STAGE_4_UNSETTLED if stage_rule().get(k) == "admitted"}
+        self.assertEqual(len(admitted), 34)
         for shape_ in STAGE_4_UNSETTLED:
-            self.assertFalse(md2gdoc.proven(shape_), shape_)
+            self.assertEqual(md2gdoc.proven(shape_), shape_ in admitted, shape_)
         self.assertEqual(sorted(STAGE_4_PROVEN - md2gdoc.SHAPES), [
             ("insertText", "\n\nw astral,punctuation", "para", "end", "plain", "edge", ""),  # AL-001 F29's `&` `\\`
             ("insertText", "w symbol", "para", "start", "edge", "edge", "")])  # EM-521 F01's `~`
         for k in (("insertText", "\n\nw astral", "para", "end", "plain", "edge", ""),
                   ("insertText", "w", "para", "start", "edge", "edge", "")):
             self.assertIn(k, md2gdoc.SHAPES)
-        same, wrong, _, _ = record_shapes(self.steps + self.live_steps, self.refused + self.live_refused)
-        derived = {k for k in same if k not in wrong and k[0] in md2gdoc.WRITER_KINDS}
-        self.assertEqual(len(derived & STAGE_4_UNSETTLED), 43)
 
-    def test_stage_5_is_held_out_of_the_proof(self):
-        """The second live run's files (E1 to E4) are in the folder and in none of the evidence above, so nothing of
-        them is admitted unreviewed; each other stage's are in it."""
+    def test_the_rule_of_stages_4_and_5(self):
+        """The rule a shape of stages 4 and 5 is admitted by (`stage_rule`), each clause by its count and a shape it
+        keeps out: the delete Google refused (E1 CB-001 F12 in place) and shapes of batches refused for another
+        request's range (B1 CB-001 F15 and F21, where Google dropped U+E907); those of the recipes the model did not
+        take then (a nested list, a loose list, a quote by indent); those the model still gives otherwise in one
+        measurement (B1 CB-028 F03; pilot 12's untick between two boxes); those of steps that left the file wrong
+        alone (a list made numbered over items
+        that share an id); and one by hand with no recipe. Every shape admitted is the writer's to send, no other is;
+        every name of the rule's lists is a step the live run holds."""
         import md2gdoc
-        stages = {p.stem[len("item-"):]: json.loads(p.read_text(encoding="utf-8"))["stage"]
-                  for p in LIVE_DIR.glob("item-*.json")}
-        self.assertEqual({i for i, n in stages.items() if n == 5}, {"E1", "E2", "E3", "E4"})
-        self.assertEqual(set(live_items()), {i for i, n in stages.items() if n not in HELD_STAGES})
-        self.assertFalse([w for w, *_ in self.live_steps + self.live_docs + self.live_refused
-                          if w.startswith("live E")])
-        sent = {tuple(sh) for m in json_of_item("E1")["measurements"].values()
-                for _, shapes in m["shapes_not_proven_when_sent"] for sh in shapes}
-        self.assertTrue(sent)
-        self.assertFalse(sent & md2gdoc.SHAPES)
+        rule = stage_rule()
+        self.assertEqual(dict(collections.Counter(rule.values())),
+                         {"admitted": 133, "refused": 19, "model": 44, "differs": 3, "wrong": 5, "hand": 1})
+        for shape_, clause in (
+                (("deleteContentRange", "", "para", "paras", "edge", "mark", "plain"), "refused"),
+                (("updateParagraphStyle", "normal", "para", "text", "edge", "empty", ""), "refused"),
+                (("createParagraphBullets", "BULLET_DISC_CIRCLE_SQUARE", "para", "paras", "empty", "empty", ""),
+                 "model"),
+                (("updateParagraphStyle", "fields indentEnd,indentFirstLine,indentStart", "quote", "text", "empty",
+                  "empty", ""), "model"),
+                (("updateParagraphStyle", "normal", "code", "text", "empty", "code", ""), "differs"),
+                # E1 TL-001 F24 matched, and pilot 12's same pair between two boxes did not
+                (("createParagraphBullets", "BULLET_CHECKBOX", "para", "text", "box", "box", ""), "differs"),
+                (("createParagraphBullets", "NUMBERED_DECIMAL_ALPHA_ROMAN", "bullet", "paras", "empty", "empty", ""),
+                 "wrong"),
+                (("updateParagraphStyle", "normal", "bullet", "paras", "empty", "empty", ""), "hand"),
+                (("deleteContentRange", "whole table", "outside", "", "", "", ""), "admitted")):
+            self.assertEqual(rule[shape_], clause, shape_)
+        for shape_, clause in rule.items():
+            self.assertEqual(shape_ in md2gdoc.SHAPES, clause == "admitted", shape_)
+            self.assertEqual(md2gdoc.proven(shape_), clause == "admitted", shape_)
+        self.assertEqual({k for k in RECIPE_SHAPES if rule.get(k) != "admitted"}, set())
+        steps = [(s[0], s[1]) for s in self.live_steps]
+        for names in (GDOC_NOT_THE_MODEL_S, LEFT_WRONG):
+            for name in names:
+                self.assertEqual(sum(_named_step(*s, {name}) for s in steps), 2, name)  # both runs
+        for shape_ in md2gdoc.SHAPES:  # a place named for each but the delete of a whole table
+            if "outside" in shape_:
+                self.assertEqual(shape_[:2], ("deleteContentRange", "whole table"))
+
+    def test_every_field_of_every_step(self):
+        """What `shape` leaves out, field by field: every recorded and live step whose `documents.get` the model gives
+        as Google did by `shape`, its paragraphs' every style field, each character's every text style field, its
+        newline's and its bullet's. The same in 3,652 of 3,671, a colour, an underline, a font's weight, an indent, a
+        list's spacing and a new table cell's defaults among them, which the block rewrite's test of the fields of
+        untouched units rests on (tests/test_writer.py `Fields`). The 19: an insert's newline (its style, a code
+        span's or a link's, CB-114, LK-001, EN-004 D03 and their kind, 11), a code block's paragraph made NORMAL_TEXT,
+        whose explicit zero spaces Google drops (pilot 3, 4), a heading's newline when its bold is taken off (M3, 2)
+        and the strikethrough of an item whole (pilot 14, 2)."""
+        def rows(get):
+            doc, ids = Doc.of(get), {}
+            return [([(u, _style(ts)) for u, ts, _ in p.atoms], {k: v for k, v in p.style.items() if k != "headingId"},
+                     p.bullet and (ids.setdefault(p.bullet[0], len(ids)), *p.bullet[1:])) for p in doc.paras()]
+        got = collections.Counter()
+        for st in self.steps + self.live_steps:
+            o = outcome(st)
+            if o != "same" and not o.startswith("export differs"):
+                continue
+            d = Doc.of(st[2], st[3])
+            d.apply(st[4])
+            got[rows(d.get()) == rows(st[5])] += 1
+        self.assertEqual(dict(got), {True: 3652, False: 19})
 
     def test_the_content_of_an_insert_is_proven_by_class(self):
         """An insert's shape names each class of character it holds beyond ASCII letters and digits, single spaces,
@@ -2145,7 +2368,8 @@ class TableRequests(unittest.TestCase):
         """The record's raw layer: D36 a row below (TB-558), D37 a row deleted (TB-001, TB-558), D38 a column right
         (TB-001, TB-558), D39 a table of two rows and two columns put at the body's end (22 cases); and the live run's
         W5, both runs, a row added and filled, a column added and filled, the last column deleted, the first body row
-        deleted, on TB-001 and on a table of three columns: each the same `documents.get` and export but two, a Doc
+        deleted, on TB-001 and on a table of three columns; and E2's table made and filled, both runs: each
+        the same `documents.get` and export but two, a Doc
         with an image (IM-001) and one the exporter gives short as it gives the recorded Doc after (FN-001)."""
         got, other = collections.Counter(), {}
         for where, s in [("record", s) for s in self.steps] + [("live", s) for s in self.live_steps]:
@@ -2159,6 +2383,7 @@ class TableRequests(unittest.TestCase):
                 other[(s[0], s[1])] = o
         self.assertEqual(dict(got), {("record", "insertTable"): 20, ("record", "insertTableRow"): 2,
                                      ("record", "deleteTableRow"): 2, ("record", "insertTableColumn"): 2,
+                                     ("live", "insertTable"): 2,
                                      ("live", "insertTableRow"): 4, ("live", "insertTableColumn"): 4,
                                      ("live", "deleteTableColumn"): 4, ("live", "deleteTableRow"): 4})
         self.assertEqual(other, {
@@ -2386,11 +2611,11 @@ class LeadingTabs(unittest.TestCase):
         """Not measured, so `Unknown`, the batch undone: two tabs on a paragraph beside others, or on an item; a
         paragraph with a tab first beside others; an item with a tab beside a paragraph with no bullet; paragraphs
         with no bullet each with one tab; the numbered presets, the box's and another bullet preset than B5's; three
-        tabs on a paragraph alone; two paragraphs at one level side by side with a tab beside them (B5's went one
-        level deeper or shallower each time)."""
+        tabs on a paragraph alone or beside others."""
         for texts, preset, item_tabs in ((("Alpha one", "\t\tBeta two", "Gamma three"), "BULLET_DISC_CIRCLE_SQUARE",
                                           ""),
-                                         (("Alpha one", "Beta two", "\tGamma three"), "BULLET_DISC_CIRCLE_SQUARE", ""),
+                                         (("Alpha one", "\tBeta two", "\t\t\tGamma three"),
+                                          "BULLET_DISC_CIRCLE_SQUARE", ""),
                                          (("Alpha one", "\tBeta two", "\t\tGamma three"), "BULLET_ARROW_DIAMOND_DISC",
                                           ""),
                                          (("Alpha one", "\tBeta two", "\t\tGamma three"),
@@ -2415,6 +2640,79 @@ class LeadingTabs(unittest.TestCase):
         with self.assertRaises(Unknown):
             doc.apply([{"createParagraphBullets": {"range": {"startIndex": 19, "endIndex": 30},
                                                    "bulletPreset": "BULLET_DISC_CIRCLE_SQUARE"}}])
+
+
+class StageFive(unittest.TestCase):
+    """PT-066 plan step 6's remainder: the model's errors the second live run found, each fixed to Google's answer by a
+    rule every recorded case gives, held on the recorded steps by `Proof` and here on a made-up case of the same
+    rule."""
+
+    def test_a_run_of_equals_signs(self):
+        """E1 HD-002 F05, TX-583, TX-586 and every other recorded export: the first `=` of a run at a line's start or
+        after white space escaped, no other."""
+        for text, want in (("====", "\\===="), ("a == b", "a \\== b"), ("==m== x", "\\==m== x"), ("a=b", "a=b")):
+            self.assertEqual(_escape(text, True), want)
+
+    def test_the_break_before_a_code_block_or_a_table(self):
+        """E1 CB-001 F12 in place: a delete that takes the break right before a code block's mark is refused; before a
+        table by the reference, not measured; a table and the empty paragraph after it go (E2 `table deleted`)."""
+        doc = Doc.parse("Para one.\n\n```\nx = 1\n```\n\nPara two.\n", exact=False)
+        with self.assertRaises(Refused):
+            doc.apply([{"deleteContentRange": {"range": {"startIndex": 1, "endIndex": 12}}}])
+        doc = Doc.parse("Para one.\n\n| a |\n| --- |\n\nPara two.\n", exact=False)
+        start = _table(doc)[0]
+        with self.assertRaises(Refused):
+            doc.apply([{"deleteContentRange": {"range": {"startIndex": 1, "endIndex": start}}}])
+        doc.apply([{"deleteContentRange": {"range": {"startIndex": start, "endIndex": start + len(doc.body[2]) + 1}}}])
+        self.assertEqual(doc.export(), "Para one.\n\nPara two.")
+
+    def test_the_lists_an_import_gives_one_id(self):
+        """A list has the id of the list before it where its character is the same, whatever stands between them; one
+        of another character, or a numbered one that starts again, its own (every recorded import): so bullets made
+        over one `-` list change every one (E2 `numbered`)."""
+        def ids(text):
+            seen: dict = {}
+            return [seen.setdefault(p.bullet[0], len(seen)) for p in Doc.parse(text, exact=False).paras() if p.bullet]
+        self.assertEqual(ids("- a\n\nP.\n\n- b\n\n# H\n\n- c\n"), [0, 0, 0])
+        self.assertEqual(ids("- a\n\nP.\n\n* b\n\nQ.\n\n- c\n"), [0, 1, 2])
+        self.assertEqual(ids("1. a\n\nP.\n\n2. b\n\nQ.\n\n1. c\n"), [0, 0, 1])
+        self.assertEqual(ids("- a\n- [ ] b\n\nP.\n\n- [ ] c\n"), [0, 1, 1])
+        doc = Doc.parse("- a\n\nP.\n\n- b\n", exact=False)
+        doc.apply([{"createParagraphBullets": {"range": {"startIndex": 1, "endIndex": 3},
+                                               "bulletPreset": "NUMBERED_DECIMAL_ALPHA_ROMAN"}}])
+        self.assertEqual(doc.export(), "1. a\n\nP.\n\n2. b")
+
+    def test_tabs_side_by_side_and_two_levels_back(self):
+        """E2 `nested`: 0, 1, 2, 2 and 0 tabs are those levels."""
+        doc = _three_paragraphs(("Alpha", "\tBeta", "\t\tGamma", "\t\tZeta", "Delta"))
+        _bullets(doc, "BULLET_DISC_CIRCLE_SQUARE")
+        self.assertEqual([p.bullet[1] for p in doc.paras() if p.bullet], [0, 1, 2, 2, 0])
+
+    def test_an_indent_and_a_header_row_set(self):
+        """E2 `quotes`: three indents of 30 PT make a paragraph a quote; a header row pinned changes no export."""
+        doc = Doc.parse("Para one.\n\n| a |\n| --- |\n\nPara two.\n", exact=False)
+        before, start = doc.export(), _table(doc)[0]
+        doc.apply([{"pinTableHeaderRows": {"tableStartLocation": {"index": start}, "pinnedHeaderRowsCount": 1}}])
+        self.assertEqual(doc.export(), before)
+        self.assertEqual(doc.get()["body"]["content"][3]["table"]["tableRows"][0]["tableRowStyle"],
+                         {"tableHeader": True})
+        pt = {"magnitude": 30, "unit": "PT"}
+        doc.apply([{"updateParagraphStyle": {"range": {"startIndex": 1, "endIndex": 11}, "paragraphStyle": {
+            "indentStart": pt, "indentFirstLine": pt, "indentEnd": pt},
+            "fields": "indentEnd,indentFirstLine,indentStart"}}])
+        self.assertTrue(doc.export().startswith("> Para one."))
+
+    def test_a_link_s_colour_and_underline(self):
+        """A link put on takes Google's blue and an underline, over a colour the words had; taken off, both go (D27,
+        W11); an import's code span is green."""
+        doc = Doc.parse("A `code` word.\n")
+        self.assertEqual(_style(doc.body[0].atoms[2][1])["foregroundColor"], CODE_GREEN)
+        link = {"range": {"startIndex": 3, "endIndex": 7}, "fields": "link"}
+        doc.apply([{"updateTextStyle": {**link, "textStyle": {"link": {"url": "https://example.com/"}}}}])
+        ts = _style(doc.body[0].atoms[2][1])
+        self.assertEqual((ts["foregroundColor"], ts["underline"]), (LINK_BLUE, True))
+        doc.apply([{"updateTextStyle": {**link, "textStyle": {}}}])
+        self.assertEqual(sorted(_style(doc.body[0].atoms[2][1])), ["weightedFontFamily"])
 
 
 class StageFour(unittest.TestCase):
@@ -2485,13 +2783,13 @@ class StageFour(unittest.TestCase):
         """What `shape` does not hold, held here on every recorded and live step that makes or takes off bullets and
         whose `documents.get` the model gives as Google did (gate round 1 of plan step 6, finding 5; its judge,
         finding 7): each paragraph's indent and nesting level as Google gave them (the W3 and B5 rules in
-        `_createParagraphBullets`, B2's in `_deleteParagraphBullets`), and each bullet's own text style. Of the 179
-        such steps, 176: 167 the same, and 9 whose export differs only as the exporter writes the recorded Doc's
+        `_createParagraphBullets`, B2's in `_deleteParagraphBullets`), and each bullet's own text style. Of the 253
+        such steps, 250: 241 the same (74 of them stage 5's), and 9 whose export differs only as the exporter writes
+        the recorded Doc's
         (LI-003 D35 and the live run's M2 on it, an item's empty line; pilot 12's createParagraphBullets on a ticked
         item; B1 CB-028 F03's code spans of backticks; W3's item brought out by the pair). Left
         out, the model's `documents.get` not Google's: pilot 12 TL-001's untick by the pair, which Google kept in its
-        list (both runs), and IM-001 D34, a Doc with an image. Not among them either, and not modelled: a
-        strikethrough over an item's words, by updateTextStyle alone, that reached its bullet (pilot 2, pilot 14)."""
+        list (both runs), and IM-001 D34, a Doc with an image."""
         def indents(get):
             return [((p["paragraphStyle"].get("indentStart") or {}).get("magnitude"),
                      (p["paragraphStyle"].get("indentFirstLine") or {}).get("magnitude"),
@@ -2511,7 +2809,7 @@ class StageFour(unittest.TestCase):
             d.apply(st[4])
             self.assertEqual(indents(d.get()), indents(st[5]), st[0])
             held[o == "same"] += 1
-        self.assertEqual(dict(held), {True: 167, False: 9})
+        self.assertEqual(dict(held), {True: 241, False: 9})
         self.assertEqual(sorted(left), ["IM-001 D34", "pilot 12 TL-001 before a ticked item A its bullet taken off "
                                         "and made again", "pilot 12 TL-001 before a ticked item B its bullet taken "
                                         "off and made again"])

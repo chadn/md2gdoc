@@ -78,6 +78,33 @@ of one line is written in its literal form in place (PD-005 R6), so it is no ref
 code language, it stays a refusal. A block that holds a literal, or stands beside one, is refused too: no request
 beside the hard breaks that join it to its paragraph is measured (hole W6).
 
+**Amended 2026-12-15, by the second live run (PT-066 plan step 6's remainder):**
+
+- A flat list's changed items are rewritten inside their list, the items the edit left alone not touched; so a block
+  that is a list is not every item of it where the items' requests are proven. A list is rewritten whole otherwise.
+- Every write, in place or by a rewrite, passes one check over the whole batch and the gdoc it would leave
+  (`_formatting_lost`); nothing is sent that did not pass it. A word or paragraph with formatting a person set counts as
+  deleted only where that is sure: nothing is put in at its place and its text is in nothing the batch puts in. Else
+  every place it may stand has its formatting, or the write is a refusal, since the goal allows a change of formatting
+  only in and around an edit. A new paragraph or item that would take such formatting is a refusal too, unless all the
+  text beside it shares it, as in a gdoc of one font. In a code block only the font, the size, the colours and the
+  paragraph's own style are Google's; a highlight there is a person's.
+  Limits, where two texts cannot tell: a formatted word both moved and changed in one edit reads as deleted, and a
+  plain paragraph moved and changed can take formatting; which of several equal words is which, where their places do
+  not say. And by choice: a paragraph's formatting is followed only to where most of its words went, so a small piece
+  split off may lose it; at the gdoc's end, or beside a list's one item, a new one may take its one neighbour's.
+- In a rewrite a colour is put back, and passes to the one word that replaces the coloured one, as in place; a
+  highlight, a size, a font or a paragraph's formatting has no request proven to put it back. A code span written again
+  gets the green Google's import gives. Words typed beside or over formatted ones may take their formatting, as in the
+  editor.
+- Steps 3 and 4 of the rewrite leave out a request that would change nothing: a named style, a bullet, an indent or a
+  word's style the paragraph written into does not have.
+- A table is made between two plain paragraphs, its cells of plain or bold words, and deleted whole; any other
+  change of a table's rows by a rewrite is a refusal.
+- A shape of the live run is admitted by the rule in [chadkit/work/PT-066.md](../work/PT-066.md), "Decided, for the
+  build that takes it", held by `stage_rule` of [tests/test_docmodel.py](../../tests/test_docmodel.py).
+- Beside a literal, the md edits PD-005 R6 names as built are written; the rest stays refused.
+
 **Amended 2026-12-12, as built (PT-066 plan step 4):** a footer block whose rewrite is refused does not refuse the
 sync: the rest of the change is written, the gdoc's footer is left as it is, and each push that writes a change warns
 and tries again; refusing would stop every sync of a file whose config or state file says `footer: false`.

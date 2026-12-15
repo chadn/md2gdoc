@@ -440,8 +440,9 @@ have not run on Google. *Measured 2026-12-14* (the second live run, E4 of
 [tests/roundtrip/live/README.md](../../tests/roundtrip/live/README.md)): a word changed in a literal or its paragraph
 and units put in and deleted beside it applied as the model says and read back. A person's edits, by requests and not
 typed: a line added and the fence word changed read back, a blank line put in and the closing fence deleted do not; nor
-do the marks `( ) , : ; ! ? ~ / " '` in a code line, `***` and `___`. md2gdoc still refuses them until PT-066's next
-build step takes that.
+do the marks `( ) , : ; ! ? ~ / " '` in a code line, `***` and `___`. *Built 2026-12-15:* a word
+changed in a code line or in the literal's paragraph, and a plain paragraph put in before the paragraph or after the
+block, or deleted there, are written (`_literal_words`, `_beside_literal`); any other md edit there stays refused.
 
 **As built, 2026-12-08.** The writer is `plan_b`, `push_b` and `_replace_b` in [md2gdoc.py](../../md2gdoc.py), proven
 offline on the model of a Doc in [tests/test_docmodel.py](../../tests/test_docmodel.py), whose `Proof` holds it to the
