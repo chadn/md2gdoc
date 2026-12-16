@@ -1630,9 +1630,9 @@ def record_shapes(steps, refused=()) -> tuple:
     before the list): how often the model gives the step as Google did (`same`), how often otherwise (`wrong`: its
     `documents.get`, or its export where its exporter gives the recorded Doc's export right), how often the step says
     nothing of the model (`other`: a request or a Doc it does not model, an exporter short on that Doc), and how often
-    Google refused a list of that one request (`refused`). A list holding a kind the writer never sends (a table's,
-    PT-066 step 4's plan step 3) proves no shape: its requests after that one are read on a Doc it changed, a word put
-    in a new cell as `outside`; the same, it counts as `other`, as it did before the model took it."""
+    Google refused a list of that one request (`refused`). A list holding a kind the writer never sends (a table
+    column's, PT-066 step 4's plan step 3) proves no shape: its requests after that one are read on a Doc it changed,
+    a word put in a new cell as `outside`; the same, it counts as `other`, as it did before the model took it."""
     import md2gdoc
     same, wrong, other, refusals = (collections.Counter() for _ in range(4))
     for s in steps:

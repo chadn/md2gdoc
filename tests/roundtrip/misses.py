@@ -912,8 +912,8 @@ GROUPS = (  # (row id, side, what causes it or the edit and where, the rule)
                                                "has not yet seen Google apply the request it would need there"))),
     # M2: the sync printed a hole of the design ("hole W"), but not M3's
     ("M2", "md", "a hole the design names (PD-005, holes W2, W3, W5, W8): the first block of the gdoc, a block "
-                 "deleted between two it kept apart, a hard line break, a table or table row added or deleted, a "
-                 "nested or moved list item",
+                 "deleted between two it kept apart, a hard line break, a table added or deleted, a table's header "
+                 "row deleted or a row of a table of merged cells, a nested or moved list item",
      lambda r: "hole W" in r["printed"] and HOLE_END not in r["printed"]),
     # M3: the sync printed the hole of the gdoc's last paragraph deleted by a range to the body's end
     ("M3", "md", "the md edit takes away the last paragraph of the gdoc; most often a line joined to the last "

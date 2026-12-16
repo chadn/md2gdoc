@@ -758,13 +758,16 @@ def edited_by(r: random.Random, text: str, rows: tuple) -> str | None:
 # holds keeps the conflict"). Found by the fuzz of the kind row at PT-066 plan step 6, whose admitting EM-521 and
 # ST-004 to `recorded_cases` moved its draws; the same trial (its seed, given this list of cases) faults the same at
 # 32fc1ed, run in a worktree of it. Only that conflict is accepted: one, its markers around the row named
-KNOWN_CONFLICTS = {"TB-007": "| one | two | extra |"}  # the md's row with a third cell the gdoc's two columns lack
+# (by its end, since an edit made first may change the row's first word)
+KNOWN_CONFLICTS = {"TB-007": "| two | extra |"}  # the md's row with a third cell the gdoc's two columns lack
 
 
 def _known_conflict(md: str, line: str) -> bool:
-    """Whether the md holds one conflict, its markers around `line` on the md's side (`KNOWN_CONFLICTS`)."""
+    """Whether the md holds one conflict, its markers around a line that ends with `line` on the md's side
+    (`KNOWN_CONFLICTS`)."""
     m = re.fullmatch(r"(?s)(.*?)<<<<<<< [^\n]*\n(.*?)\n=======\n(.*?)\n>>>>>>> [^\n]*\n(.*)", md)
-    return m is not None and line in m.group(2).split("\n") and "<<<<<<<" not in m.group(1) + m.group(4)
+    return m is not None and any(x.endswith(line) for x in m.group(2).split("\n")) and \
+        "<<<<<<<" not in m.group(1) + m.group(4)
 
 
 def trial(module, r: random.Random, rows: tuple, folder: Folder, source: str = "generated") -> tuple[str, str, list]:
@@ -883,9 +886,9 @@ class Fuzz(unittest.TestCase):
     # space a style spans, W11; new paragraphs after a block or first in the Doc, W2; new numbered items, W4; the
     # model's text style rules, M3), moved 4 generated and 49 recorded syncs to requests (ALL: 78 and 550, 2 of
     # them to the literal form): before it 46 and 92 (ALL: 321 and 896)
-    WAYS = {"generated block rewrite": 4, "generated literal": 1, "generated nothing written": 1,
-            "generated refused": 56, "generated requests": 57, "recorded block rewrite": 33, "recorded literal": 6,
-            "recorded refused": 118, "recorded requests": 148}
+    WAYS = {"generated block rewrite": 5, "generated literal": 1, "generated nothing written": 1,
+            "generated refused": 51, "generated requests": 61, "recorded block rewrite": 35, "recorded literal": 6,
+            "recorded refused": 114, "recorded requests": 150}
     # The eleventh repair moved trials 4312, 5338 and 6490 from a false exit 3 to requests; one recorded trial had
     # moved from requests to the whole replace in a pass after these totals were last run, the exit 3 hiding it.
     # The final breaker review's repair moved 1 recorded sync (ALL: 19) from requests to the whole replace: the
@@ -903,10 +906,11 @@ class Fuzz(unittest.TestCase):
     # step 6's remainder (the second live run's shapes by their rule, tests/test_docmodel.py `stage_rule`) moved 4
     # generated and 33 recorded syncs from refused to a block rewrite and 5 recorded ones to requests (ALL: 37, 332 and
     # 33, and 2 to the literal form). The third live run's green at a paragraph's end moved 1 recorded sync of ALL from
-    # refused to a block rewrite
-    WAYS_ALL = {"generated block rewrite": 37, "generated literal": 3, "generated nothing written": 25,
-                "generated refused": 750, "generated requests": 503, "recorded block rewrite": 333,
-                "recorded literal": 84, "recorded refused": 1043, "recorded requests": 1528}
+    # refused to a block rewrite. A table's rows put in and deleted (`rule_rows`) moved 5 generated and 4 recorded
+    # syncs from refused, 6 to requests and 3 to a block rewrite (ALL: 71 and 23, 77 and 17)
+    WAYS_ALL = {"generated block rewrite": 39, "generated literal": 3, "generated nothing written": 25,
+                "generated refused": 679, "generated requests": 572, "recorded block rewrite": 348,
+                "recorded literal": 84, "recorded refused": 1020, "recorded requests": 1536}
 
     def test_the_fuzz(self):
         table, faults = fuzz(md2gdoc, self.N, 66)
@@ -2284,8 +2288,9 @@ class LiveRules(unittest.TestCase):
     def test_held_refused(self):
         """What stage 2b measured not safe, or the model does not hold, is not written in place, PD-006's refusal: an
         item nested or brought out, a new item at another depth, a nested untick and a bullet made a box (W3, both
-        candidates); a table's rows and columns (W5: four request kinds the writer does not send, which the model
-        gives as Google did since PT-066 step 4's plan step 3); a Doc holding a footnote (W8: the footnote's segment
+        candidates); a table's columns (W5: two request kinds the writer does not send, which the model gives as Google
+        did since PT-066 step 4's plan step 3; its rows are written, `test_rows_as_the_live_run_wrote_them`);
+        a Doc holding a footnote (W8: the footnote's segment
         is not modelled, and the export's definitions are no unit of the Doc's); and a `<br>` in an item or a cell,
         which the reading drops between two words, so requests wrote them as one word and the closing check refused
         the write (exit 3), and Google's import makes it a hard break, which its export of a cell writes as a raw
@@ -2300,8 +2305,9 @@ class LiveRules(unittest.TestCase):
         w5 = [s for s in D.live_shared()[1] if s[0].startswith("live W5 ") and "made bold" not in s[0]]
         self.assertEqual(len(w5), 16)
         self.assertTrue(all(D.outcome(s) == "same" for s in w5))
-        self.assertFalse({k for s in w5 for r in s[4] for k in r if "Table" in k} & set(md2gdoc.WRITER_KINDS))
-        name = "W5 TB-001 a row added and filled"
+        self.assertEqual({k for s in w5 for r in s[4] for k in r if "Table" in k} & set(md2gdoc.WRITER_KINDS),
+                         {"insertTableRow", "deleteTableRow"})
+        name = "W5 TB-001 a column added and filled"
         self._refused("W5", name, D.text_of(D.live_items()["W5"]["measurements"][name]["runs"][0]["steps"][0]
                                           ["after"]["export"]).replace(":----", "---") + "\n", "W5")
         for name in ("W8 a footnote's words changed, FN-001", "W8 a footnote deleted without its paragraph, FN-001"):
@@ -2316,6 +2322,19 @@ class LiveRules(unittest.TestCase):
         m = D.live_items()["W8"]["measurements"]["W8 a hard break in an item, LI-001"]
         self._refused("W8", "W8 a hard break in an item, LI-001",
                     D.text_of(m["input"]).replace("Alpha item one", "Alpha item one<br>second line"), "a hard break")
+
+
+    def test_rows_as_the_live_run_wrote_them(self):
+        """W5's rows, added and filled and deleted, in two columns and in three: md2gdoc sends the very requests the
+        live run sent (a row's words the last cell first), and the Doc is Google's."""
+        for name, m in D.live_items()["W5"]["measurements"].items():
+            if "row" not in name:
+                continue
+            step = m["runs"][0]["steps"][0]
+            code, how, err, drive = _on_live("W5", name, D.text_of(step["after"]["export"]) + "\n")
+            self.assertEqual((code, how), (0, "requests"), err)
+            self.assertEqual(drive.batches, [step["requests"]], name)
+            self.assertEqual(D.shape(drive.doc.get()), D.shape(D.get_of(step["after"]["documents.get"])), name)
 
 
 class KnownGapHeadingBold(unittest.TestCase):
@@ -3864,7 +3883,7 @@ TABLE_CASES = (  # (what, the md before, the md after, written or not)
     ("the paragraphs before and after a first table deleted", "Para one.\n\n" + TABLE + "Mid.\n\nNext.\n\nEnd.\n",
      TABLE + "Next.\n\nEnd.\n", True),
     ("a table's row deleted", TABLE_BEFORE.replace("Para two", TABLE + "Para two"), TABLE_BEFORE.replace(
-        "Para two", TABLE.replace("| c d | e, f |\n", "") + "Para two"), False))
+        "Para two", TABLE.replace("| c d | e, f |\n", "") + "Para two"), "requests"))
 
 
 def rule_tables(m) -> list[str]:
@@ -3872,9 +3891,395 @@ def rule_tables(m) -> list[str]:
     filled, and a table deleted with the empty paragraph after it, as the live run's E2 did both (both runs); a whole
     gdoc that holds one deleted (TB-001, TB-558 raw D44). Each of TABLE_CASES written so, the gdoc then read as the md,
     every unit left alone as it was field by field, the next sync quiet; or PD-006's refusal, nothing written: a table
-    anywhere else, one whose column is aligned, a row put in or taken out (hole W5: its whole table made again would
-    lose what its other rows hold)."""
+    anywhere else, or one whose column is aligned. A table's rows put in or taken out: `rule_rows`."""
     return _cases(m, TABLE_CASES)
+
+
+ROWS_MD = "Para one.\n\n| Name | Value |\n| --- | --- |\n| alpha cell | one |\n| beta cell | two |\n" \
+    "| gamma cell | three |\n\nPara end.\n"
+A_ROW, B_ROW, C_ROW = (x + "\n" for x in ROWS_MD.split("\n")[4:7])
+X_ROW, Y_ROW = "| xi cell | four |\n", "| omega cell | five |\n"
+BODY = A_ROW + B_ROW + C_ROW
+ROW_CASES = (  # (what, the rows before, after, how), each in ROWS_MD
+    ("a row added in the middle", BODY, A_ROW + X_ROW + B_ROW + C_ROW, "requests"),
+    ("a row added last", BODY, BODY + X_ROW, "requests"),
+    ("two rows added in the middle", BODY, A_ROW + X_ROW + Y_ROW + B_ROW + C_ROW, "requests"),
+    ("three rows added last", A_ROW, A_ROW + X_ROW + Y_ROW + B_ROW, "requests"),
+    ("a row under the header deleted", BODY, B_ROW + C_ROW, "requests"),
+    ("a middle row deleted", BODY, A_ROW + C_ROW, "requests"),
+    ("two rows deleted", BODY, C_ROW, "requests"),
+    ("a row deleted and one added", BODY, B_ROW + C_ROW + X_ROW, "requests"),
+    ("a row moved down", BODY, B_ROW + C_ROW + A_ROW, "requests"),
+    ("a row added, words changed in the rows beside it", BODY,
+     A_ROW.replace("alpha", "ALPHA") + X_ROW + B_ROW.replace("two", "second two") + C_ROW, "requests"),
+    ("a row deleted, words changed in the one after it", BODY, B_ROW.replace("beta", "a beta") + C_ROW, "requests"),
+    ("a row like the one before it added", BODY, A_ROW + B_ROW + B_ROW + C_ROW, "requests"),
+    ("one of three equal rows deleted", A_ROW * 3, A_ROW * 2, "block rewrite"),
+    ("a row of styled words", BODY, A_ROW + "| **xi** y | `code` z |\n| *xi* y | ~~code~~ z |\n"
+     "| [xi](https://example.com/x) y | **four** |\n" + B_ROW + C_ROW, "requests"),
+    ("a row with an empty cell, and one of none", BODY, A_ROW + "|  | four |\n|  |  |\n" + B_ROW + C_ROW, "requests"),
+    ("a row of one cell, and one of three", BODY, A_ROW + "| xi |\n| xi | four | five |\n" + B_ROW + C_ROW,
+     "requests"),
+    ("a row of an escaped pipe", BODY, A_ROW + "| xi \\| y | four |\n" + B_ROW + C_ROW, "requests"),
+    ("a row typed with no pipes", BODY, A_ROW + "xi = 4\n" + B_ROW + C_ROW, "requests"),
+    ("a row added under a row of one empty cell", "| alpha |  |\n", "| alpha |  |\n" + X_ROW, "requests"),
+    # by one row beside it written again: no request was measured under the header, or on the last row
+    ("a row added under the header", BODY, X_ROW + BODY, "block rewrite"),
+    ("the last row deleted", BODY, A_ROW + B_ROW, "block rewrite"),
+    ("the last two rows deleted", BODY, A_ROW, "block rewrite"),
+    ("two rows exchanged", A_ROW + B_ROW, B_ROW + A_ROW, "block rewrite"),
+    ("the last row put first", BODY, C_ROW + A_ROW + B_ROW, "block rewrite"),
+    ("a row split in two", BODY, "| alpha |  |\n| cell | one |\n" + B_ROW + C_ROW, "block rewrite"),
+    ("a row added under a row of code", "| `a` b | one |\n" + B_ROW, "| `a` b | one |\n" + X_ROW + B_ROW,
+     "block rewrite"),
+    # refused: not measured
+    ("a row added last under a row of code", "| `a` b | one |\n", "| `a` b | one |\n" + X_ROW, False),
+    ("a row added to a table of no rows", "", A_ROW, False),
+    ("a table's only row deleted", A_ROW, "", False),
+    ("a row of a whole cell of code", BODY, A_ROW + "| `xi` | four |\n" + B_ROW + C_ROW, False),
+    ("a row of words bold in the middle of a cell", BODY, A_ROW + "| a **xi** b | four |\n" + B_ROW + C_ROW, False),
+    ("a row of a pipe in code, which the export writes bare", BODY, A_ROW + "| `a\\|b` x | four |\n" + B_ROW + C_ROW,
+     False),
+    ("a row with an image", BODY, A_ROW + "| ![x](https://example.com/i.png) | four |\n" + B_ROW + C_ROW, False),
+    ("a row with a line break", BODY, A_ROW + "| xi<br>y | four |\n" + B_ROW + C_ROW, False),
+    ("a row with a non-breaking space at a cell's edge", BODY, A_ROW + "| \xa0xi | four |\n" + B_ROW + C_ROW, False))
+ROW_MORE = (  # the same, each md whole
+    ("a row added last and the paragraph after the table changed", ROWS_MD,
+     ROWS_MD.replace(C_ROW, C_ROW + X_ROW).replace("Para end", "The end"), "requests"),
+    ("the last row deleted and the paragraph after the table changed", ROWS_MD,
+     ROWS_MD.replace(C_ROW, "").replace("Para end", "The end"), "block rewrite"),
+    ("the last row deleted and a paragraph put in after the table", ROWS_MD,
+     ROWS_MD.replace(C_ROW, "").replace("Para end", "A new one.\n\nPara end"), "block rewrite"),
+    ("a row added last and a paragraph after the table", ROWS_MD,
+     ROWS_MD.replace(C_ROW, C_ROW + X_ROW).replace("Para end", "A new one.\n\nPara end"), "requests"),
+    ("a row added and the header's alignment changed", ROWS_MD,
+     ROWS_MD.replace("--- |\n", "--: |\n").replace(B_ROW, X_ROW + B_ROW), False),
+    ("the last row deleted and the header's alignment changed", ROWS_MD,
+     ROWS_MD.replace("--- |\n", "--: |\n").replace(C_ROW, ""), False),
+    ("a table made two by a second `| --- |` line", ROWS_MD,
+     ROWS_MD.replace(B_ROW, "\n" + B_ROW + "| --- | --- |\n"), False),
+    ("two tables made one", ROWS_MD.replace(B_ROW, "\n" + B_ROW + "| --- | --- |\n"),
+     ROWS_MD.replace(B_ROW, B_ROW + "| --- | --- |\n"), False),
+    ("a row added to the first of two tables", ROWS_MD.replace(B_ROW, B_ROW + "\n| Two | b |\n| --- | --- |\n"),
+     ROWS_MD.replace(B_ROW, B_ROW + X_ROW + "\n| Two | b |\n| --- | --- |\n"), "requests"))
+ROW_CHAINS = (  # (what, a word a person highlighted, each edit made on the md the sync before left, and its way)
+    ("a new row edited, then deleted, then rows added last", "", (
+        ((A_ROW, A_ROW + X_ROW), "requests"), (("xi cell", "xi new cell"), "requests"),
+        ((X_ROW.replace("xi", "xi new"), ""), "requests"), ((C_ROW, C_ROW + Y_ROW + X_ROW), "requests"),
+        ((X_ROW, ""), "block rewrite"), ((A_ROW, X_ROW + A_ROW), "block rewrite"))),
+    ("rows added and deleted beside a highlighted one", "alpha", (
+        ((B_ROW, B_ROW + X_ROW), "requests"), ((X_ROW, ""), "requests"), ((C_ROW, Y_ROW + C_ROW), "requests"),
+        ((B_ROW, ""), "requests"))))
+
+
+ROW_LOOKS = (  # (what, where it is set, the value each body row gets: one for all, or one each)
+    ("a cell background", "cell", ({"backgroundColor": {"color": {"rgbColor": {"red": 1}}}},) * 3),
+    ("a cell background each", "cell", tuple({"backgroundColor": {"color": {"rgbColor": {c: 1}}}} for c in (
+        "red", "green", "blue"))),
+    ("a paragraph alignment", "paragraph", ({"alignment": "CENTER"},) * 3),
+    ("a paragraph alignment each", "paragraph", ({"alignment": "CENTER"}, {"alignment": "END"}, {})),
+    ("a word colour", "words", ({"foregroundColor": {"color": {"rgbColor": {"red": 1}}}},) * 3),
+    ("a word colour each", "words", tuple({"foregroundColor": {"color": {"rgbColor": {c: 1}}}} for c in (
+        "red", "green", "blue"))))
+ROW_EDITS = (  # (what, the md after, written where every row has the same look)
+    ("the last row deleted", ROWS_MD.replace(C_ROW, ""), True),
+    ("a row moved down", ROWS_MD.replace(A_ROW, "").replace(C_ROW, C_ROW + A_ROW), True),
+    ("two rows exchanged", ROWS_MD.replace(A_ROW + B_ROW, B_ROW + A_ROW), True),
+    ("a row added under the header", ROWS_MD.replace(A_ROW, X_ROW + A_ROW), False),
+    ("a row added in the middle", ROWS_MD.replace(B_ROW, X_ROW + B_ROW), False),
+    ("a middle row deleted", ROWS_MD.replace(B_ROW, ""), True),
+    ("the last row deleted, a word changed above it", ROWS_MD.replace(C_ROW, "").replace("beta", "BETA"), True),
+    ("a word changed in a cell", ROWS_MD.replace("beta cell", "beta box"), True))
+SWAP_HEAD = "Para one.\n\n| Name | Value |\n| --- | --- |\n"
+SWAPS = (  # (what, the rows before, after, written without the check: in place or by a block rewrite)
+    ("the first and last of five rows exchanged",
+     ("beta | item", "beta | one", "item | item", "x3 | alpha", "x1 | alpha"),
+     ("x1 | alpha", "beta | one", "item | item", "x3 | alpha", "beta | item"), "in place"),
+    ("two rows exchanged with one between, words added", ("alpha cell | one", "beta cell | two", "gamma cell | three"),
+     ("gamma cell | three", "beta cell | two", "alpha cell | one two"), "block rewrite"),
+    ("a row deleted, the next given more words, one added", ("one | gamma", "the | item"),
+     ("the | item yes", "x1 beta | the"), "in place"),
+    ("two rows exchanged with two between, words changed", ("beta x2 | item the", "one yes | gamma", "yes | alpha",
+                                                            "x1 | the"),
+     ("x1 | the", "one yes | gamma", "yes | alpha", "x2 the | beta x3"), "block rewrite"),
+    # as near to its own old words as to the other row's, which `_rows_moved` passes: `_rewrite_rows` refuses it
+    ("a row grown into a copy of the one above, that one cut short", ("x1 alpha | z", "alpha | z"),
+     ("x9 | z", "x1 alpha | z"), "block rewrite"))
+ORDINARY = (  # (what, the rows before, after): written, each row a colour of its own
+    ("a word changed in a cell", ("alpha cell | one", "beta cell | two"), ("alpha box | one", "beta cell | two")),
+    ("a word another row holds added to a row", ("x1 | beta x3", "one | x1 beta", "item one | x1", "one | yes"),
+     ("x1 | beta x3", "one | x1 beta yes", "item one | x1", "one | yes the")),
+    ("a cell edited wholly to new words", ("alpha | one", "beta | two"), ("alpha | seven", "beta | two")))
+
+
+def row_looks(m) -> list[str]:
+    """What a person set on a table's rows, one look on every body row or one each (`ROW_LOOKS`), through each edit of
+    `ROW_EDITS`: every row the md keeps has, after the write, its cells' backgrounds, its paragraphs' alignment and its
+    words' colours as before, whichever row of the gdoc now holds its words; or the edit is refused. A look every row
+    has is no reason to refuse; one each refuses a row deleted or given another row's words."""
+    bad = []
+
+    def looks(get: dict) -> dict:  # each body row's words, and what it holds of the three
+        out = {}
+        table = next(el["table"] for el in get["body"]["content"] if "table" in el)
+        for row in table["tableRows"][1:]:
+            cells = row["tableCells"]
+            words = tuple("".join(e["textRun"]["content"] for p in c["content"] for e in p["paragraph"]["elements"]
+                                  if "textRun" in e).strip() for c in cells)
+            out[words] = json.dumps([(c.get("tableCellStyle", {}).get("backgroundColor"),
+                                      [p["paragraph"]["paragraphStyle"].get("alignment") for p in c["content"]],
+                                      [e["textRun"]["textStyle"].get("foregroundColor") for p in c["content"]
+                                       for e in p["paragraph"]["elements"] if "textRun" in e and
+                                       e["textRun"]["content"].strip()]) for c in cells], sort_keys=True)
+        return out
+
+    for what, where, values in ROW_LOOKS:
+        base = D.Doc.parse(ROWS_MD, exact=False)
+        get, export = copy.deepcopy(base.get()), base.export()
+        table = next(el["table"] for el in get["body"]["content"] if "table" in el)
+        for row, value in zip(table["tableRows"][1:], values):
+            for cell in row["tableCells"]:
+                if where == "cell":
+                    cell["tableCellStyle"] = {**cell.get("tableCellStyle", {}), **value}
+                for p in cell["content"]:
+                    if where == "paragraph":
+                        p["paragraph"]["paragraphStyle"].update(value)
+                    for e in p["paragraph"]["elements"]:
+                        if where == "words" and "textRun" in e:
+                            e["textRun"]["textStyle"] = {**e["textRun"].get("textStyle", {}), **value}
+        for edit, after, written in ROW_EDITS:
+            plan = planned(m, ROWS_MD, get, export, after)
+            if plan is None or isinstance(plan, m.Refusal):
+                if written and len({json.dumps(v) for v in values}) == 1 and "set in the gdoc" in str(plan.reason):
+                    bad.append(f"{what}, {edit}: refused for the look every row has the same")
+                continue
+            doc = D.Doc.of(get, export)
+            doc.apply(plan.requests())
+            was, now = looks(get), looks(doc.get())
+            # the model holds no cell's own style: each row's comes along with the row, which only a row's own
+            # request puts in (none: what the request gives is not measured, `_row_looks`) or deletes
+            rows = [row["tableCells"] for row in table["tableRows"]]
+            for r in plan.requests():
+                (name, body), = r.items()
+                if name in ("insertTableRow", "deleteTableRow"):
+                    at = body["tableCellLocation"]["rowIndex"]
+                    rows[at:at + 1] = ([*rows[at:at + 1], None] if body.get("insertBelow") else [None, *rows[at:at + 1]]
+                                       ) if name == "insertTableRow" else []
+            now_table = next(el["table"] for el in doc.get()["body"]["content"] if "table" in el)
+            for row, cells in zip(now_table["tableRows"], rows):
+                for c, old in zip(row["tableCells"], cells or ()):
+                    c["tableCellStyle"] = old.get("tableCellStyle", {})
+            now = looks({"body": {"content": [{"table": now_table}]}})
+            moved = [w for w in was if w in now and was[w] != now[w]]
+            if moved:
+                bad.append(f"{what}, {edit}: the row {moved[0]} lost its look: {was[moved[0]]} {now[moved[0]]}")
+    colours = [{"red": 1}, {"blue": 1}, {"green": 1}, {"red": 0.5}, {"blue": 0.5}]
+
+    def looked(rows: tuple, where: str) -> tuple:  # each row a background of its own, or the first row centred
+        text = SWAP_HEAD + "".join(f"| {r} |\n" for r in rows) + "\nPara end.\n"
+        base = D.Doc.parse(text, exact=False)
+        get = copy.deepcopy(base.get())
+        table = next(el["table"] for el in get["body"]["content"] if "table" in el)
+        for i, row in enumerate(table["tableRows"][1:]):
+            for cell in row["tableCells"]:
+                if where == "cell":
+                    cell["tableCellStyle"] = {**cell.get("tableCellStyle", {}),
+                                              "backgroundColor": {"color": {"rgbColor": colours[i]}}}
+                elif not i:
+                    cell["content"][0]["paragraph"]["paragraphStyle"]["alignment"] = "CENTER"
+        return text, get, base.export()
+
+    for what, rows, after, path in SWAPS:  # a row given another row's words keeps its own look: refused, both paths
+        for where in ("cell", "paragraph"):
+            text, get, export = looked(rows, where)
+            plan = planned(m, text, get, export, SWAP_HEAD + "".join(f"| {r} |\n" for r in after) + "\nPara end.\n")
+            if not isinstance(plan, m.Refusal) or "another row's words" not in plan.reason + str(plan.detail):
+                bad.append(f"{what} ({path}), a look by {where}: written, its row's look on another row's words")
+    for what, rows, after in ORDINARY:
+        text, get, export = looked(rows, "cell")
+        plan = planned(m, text, get, export, SWAP_HEAD + "".join(f"| {r} |\n" for r in after) + "\nPara end.\n")
+        if plan is None or isinstance(plan, m.Refusal):
+            bad.append(f"{what}, each row a colour of its own: refused, {getattr(plan, 'reason', '')[:120]}")
+    return bad
+
+
+def rule_rows(m) -> list[str]:
+    """A table's rows put in and deleted, each row kept the row it was: by `insertTableRow` below a plain row and
+    `deleteTableRow` above another, as TB-001 and TB-558 raw D36 and D37 and the live run's W5 did them; where no such
+    request was measured, by one row beside it written again; else PD-006's refusal. Then what a person set."""
+    bad = _cases(m, [(what, *(ROWS_MD.replace(BODY, x) for x in (before, after)), how)
+                     for what, before, after, how in ROW_CASES] + [*ROW_MORE])
+    add, gone = (B_ROW, B_ROW + X_ROW), (B_ROW, "")
+    red = {"backgroundColor": _RED}
+    for what, word, edits, want in (
+            ("a highlight in another row", "alpha", [add], "requests"),
+            ("a highlight in the row deleted", "beta", [gone], "requests"),
+            ("a highlight in the row above a new one, which goes in under the next", "beta", [add], "block rewrite"),
+            ("a highlight in a row moved", "beta", [gone, (C_ROW, C_ROW + B_ROW)], "refused"),
+            ("a highlight in the last row, deleted", "gamma", [(C_ROW, "")], "refused"),
+            ("a highlight in the row above the last, deleted", "beta", [(C_ROW, "")], "refused"),
+            ("a highlight in the first of two equal rows, the last deleted", "beta", [gone], "requests"),
+            ("a highlight in the last of two equal rows", "beta", [gone], "refused")):
+        text = ROWS_MD.replace(B_ROW, B_ROW * 2) if "equal" in what else ROWS_MD
+        doc = _formatted(text, word, red, {})
+        if "the last of two" in what:
+            first, last = (p for p in doc.paras() if p.text == "beta cell\n")
+            first.atoms, last.atoms = last.atoms, first.atoms
+        after = text.replace(*edits[0], 1)
+        for edit in edits[1:]:
+            after = after.replace(*edit)
+        how, lost = written_fields(text, doc.get(), doc.export(), after, m)
+        if how != want or lost:
+            bad.append(f"{what}: {how}, {sorted(lost)[:2]}")
+    base = D.Doc.parse(ROWS_MD, exact=False)
+
+    def cells(style: dict) -> dict:  # a person's own style on the cells of the row `beta cell`, which the model does
+        get = copy.deepcopy(base.get())  # not hold; or a column's alignment, on every cell
+        table = next(el["table"] for el in get["body"]["content"] if "table" in el)
+        for row in table["tableRows"]:
+            for cell in row["tableCells"]:
+                if "alignment" in style:
+                    cell["content"][0]["paragraph"]["paragraphStyle"].update(style)
+                elif row is table["tableRows"][2]:
+                    cell["tableCellStyle"] = style
+        return get
+
+    moved = ROWS_MD.replace(BODY, A_ROW + C_ROW + X_ROW + B_ROW + Y_ROW)
+    for what, style, after, want in (
+            ("a coloured row moved", red, moved, "coloured"),
+            ("a row coloured black moved", {"backgroundColor": {"color": {"rgbColor": {}}}}, moved, "coloured"),
+            ("a coloured row deleted", red, ROWS_MD.replace(B_ROW, ""), None),
+            ("a row added under a coloured one", red, ROWS_MD.replace(B_ROW, B_ROW + X_ROW), None),
+            ("a row added last, under a coloured one", red, ROWS_MD.replace(C_ROW, X_ROW), None),
+            ("a row deleted, the column centred", {"alignment": "CENTER"}, ROWS_MD.replace(B_ROW, ""), None),
+            ("a row added, the column centred", {"alignment": "CENTER"}, ROWS_MD.replace(B_ROW, X_ROW + B_ROW),
+             "alignment"),
+            ("the last row deleted, the coloured one above it written again", red, ROWS_MD.replace(C_ROW, ""),
+             "coloured"),
+            ("a row added to a table with merged cells", {"columnSpan": 2}, ROWS_MD.replace(A_ROW, A_ROW + X_ROW),
+             "merged cells"),
+            ("a row deleted from a table with merged cells", {"rowSpan": 2}, ROWS_MD.replace(A_ROW, ""),
+             "merged cells")):
+        text = ROWS_MD if after is not moved else ROWS_MD.replace(BODY, BODY + X_ROW + Y_ROW)
+        base = D.Doc.parse(text, exact=False)
+        plan = planned(m, text, cells(style), base.export(), after)
+        why = f"{plan.reason} {plan.cause}" if isinstance(plan, m.Refusal) else None
+        if (why is None) != (want is None) or want and {"coloured": "backgroundColor"}.get(want, want) not in (
+                why + plan.detail):
+            bad.append(f"{what}: {why}")
+    base = D.Doc.parse(ROWS_MD, exact=False)
+    for after in (ROWS_MD.replace(A_ROW, "").replace(C_ROW, C_ROW + X_ROW + Y_ROW), ROWS_MD.replace(B_ROW, X_ROW * 2)):
+        plan, sent = planned(m, ROWS_MD, base.get(), base.export(), after), D.Doc.parse(ROWS_MD, exact=False)
+        sent.apply(plan.requests())
+        if fault := sent_fault(m, base.get(), plan.requests(), sent.get()):
+            bad.append(f"the batch read as the model reads it: {fault}")
+    doc = D.Doc.parse(ROWS_MD.replace("| two |", "|  |"), exact=False)  # an empty cell whose newline is bold, as a
+    next(el for el in doc.body if isinstance(el, D.Table)).rows[2][1][0].atoms = [
+        ("\n", D.style_key({"bold": True}), None)]  # bold word deleted leaves it
+    if not isinstance(planned(m, ROWS_MD.replace("| two |", "|  |"), doc.get(), doc.export(), ROWS_MD), m.Refusal):
+        bad.append("plain words put in an empty cell whose newline is bold: written, bold in the gdoc")
+    # the last row deleted, a copy of a row above it: the row above the last, whose word `item` is underlined, would be
+    # deleted and the last given its words, and `item`, which the last row holds already, would lose its underline
+    text = ROWS_MD.replace(BODY, "| six | item |\n| nine | item twelve |\n| six | item |\n")
+    doc = D.Doc.parse(text, exact=False)
+    p = next(p for p in doc.paras() if p.text == "item twelve\n")
+    p.atoms[:4] = [(u, D.style_key({**D._style(ts), "underline": True}), o) for u, ts, o in p.atoms[:4]]
+    how, lost = written_fields(text, doc.get(), doc.export(), text.replace("| six | item |\n\n", "\n"), m)
+    if how != "refused" or lost:
+        bad.append(f"a formatted word in the row above the last, the last a copy of another row deleted: {how}, {lost}")
+    f = Folder(m)  # a table md2gdoc made (`insertTable`, whose cells' paragraphs differ from the import's), then rows
+    try:
+        made = "Para one.\n\n| Name | Value |\n| --- | --- |\n" + A_ROW + B_ROW + "\nPara end.\n"
+        drive, before = ModelDrive(D.Doc.parse("Para one.\n\nPara end.\n", exact=False)), "Para one.\n\nPara end.\n"
+        f.put(before, before, drive.doc.export())
+        for after, want in ((made, "block rewrite"), (made.replace(B_ROW, B_ROW + X_ROW), "requests"),
+                            (made.replace(B_ROW, X_ROW + B_ROW + X_ROW), "requests"), (made, "block rewrite"),
+                            (made.replace(A_ROW, ""), "requests"), (made.replace(A_ROW, X_ROW), "block rewrite")):
+            f.md.write_text(after, encoding="utf-8")
+            calls = len(drive.calls)
+            code, out, err = f.run(drive, "sync")
+            how, again = block_way(way(drive, calls, code), out, err), f.run(drive, "sync")
+            if (code, how) != (0, want) or again[0] or "in sync" not in again[1]:
+                bad.append(f"a table md2gdoc made, then {after.split(chr(10))[4:7]}: exit {code}, {how} {err[-200:]}")
+                break
+    finally:
+        f.close()
+    f = Folder(m)  # a row of more cells than the header: the gdoc as Google's import gives it, the md keeps its own
+    try:
+        after = ROWS_MD.replace(A_ROW, A_ROW + "| xi | four | five |\n")
+        drive = ModelDrive(D.Doc.parse(ROWS_MD, exact=False))
+        f.put(after, ROWS_MD, drive.doc.export())
+        code, out, err = f.run(drive, "sync")
+        again = f.run(drive, "sync")
+        if code or f.md.read_text(encoding="utf-8") != after or "| xi | four |\n" not in drive.doc.export() or \
+                drive.doc.export() != D.Doc.parse(after, exact=False).export() or "in sync" not in again[1]:
+            bad.append(f"a row of more cells than the header: exit {code}, {f.md.read_text(encoding='utf-8')!r}")
+    finally:
+        f.close()
+    for what, word, chain in ROW_CHAINS:  # each edit on the gdoc md2gdoc's write before left, the next sync quiet
+        f = Folder(m)
+        try:
+            doc = _formatted(ROWS_MD, word, red, {}) if word else D.Doc.parse(ROWS_MD, exact=False)
+            drive, before = ModelDrive(doc), ROWS_MD
+            f.put(ROWS_MD, ROWS_MD, drive.doc.export())
+            for n, (edit, want) in enumerate(chain):
+                after = before.replace(*edit)
+                f.md.write_text(after, encoding="utf-8")
+                get, calls = drive.doc.get(), len(drive.calls)
+                code, out, err = f.run(drive, "sync")
+                how, again = block_way(way(drive, calls, code), out, err), f.run(drive, "sync")
+                lost = {x for x in fields_lost(get, drive.doc.get()) if x[:2] not in BULLET_OWN}
+                bold = [[(r if r[0][0] != "row" else (r[0], tuple((x, st - {"strong"}, y) for x, st, y in r[1])), h)
+                         for r, h in holds(x)] for x in (drive.doc.export(), after)]
+                if (code, how) != (0, want) or bold[0] != bold[1] or lost or again[0] or "in sync" not in again[1]:
+                    bad.append(f"{what}, edit {n + 1}: exit {code}, {how}, {sorted(lost)[:2]} {err[-160:]}")
+                    break
+                before = after
+        finally:
+            f.close()
+    f = Folder(m)  # comments: of the rows written again, those on the words deleted are carried to where they now are
+    try:
+        drive = ModelDrive(D.Doc.parse(ROWS_MD, exact=False))
+        for word in ("alpha", "cell", "gamma", "three"):  # `cell` in the row written again, and kept
+            drive.comment(word, f"why {word}?", author="Ann")
+        f.put(ROWS_MD.replace(A_ROW, X_ROW + A_ROW), ROWS_MD, drive.doc.export())
+        code, out, err = f.run(drive, "sync")
+        mine = [(c["anchored"], c["content"][:10]) for c in drive.comments if c["author"] == "token user"]
+        if code != 0 or mine != [("alpha", "why alpha?")]:
+            bad.append(f"the comments of the rows: exit {code}, {mine} {(out + err)[:160]}")
+        # a word changed in a cell where no smaller request is proven: the cell's words written again in place, its
+        # row and the others kept, so a comment on a word of that cell is carried, and one in another cell stays
+        text = ROWS_MD.replace(A_ROW, "| alpha xray | one |\n")
+        drive = ModelDrive(D.Doc.parse(text, exact=False))
+        for word in ("alpha", "one"):
+            drive.comment(word, f"why {word}?", author="Ann")
+        f.put(text.replace("xray", "yank"), text, drive.doc.export())
+        code, out, err = f.run(drive, "sync")
+        mine = [(c["anchored"], c["content"][:10]) for c in drive.comments if c["author"] == "token user"]
+        how = block_way(way(drive, 0, code), out, err)
+        if (code, how) != (0, "block rewrite") or mine != [("alpha", "why alpha?")]:
+            bad.append(f"the comments of a cell written again: exit {code}, {mine} {(out + err)[:160]}")
+        drive.comments.clear()  # and one under a table, whose rows and cells take indexes no paragraph shows
+        drive.comment("end", "why end?", author="Ann")
+        for said in m.anchored_comments(drive.get_doc("doc-1", comments=True)):
+            doc = D.Doc.parse(ROWS_MD.replace("Para end", "The end"), exact=False)
+            at = next(at + p.text.index("end") for at, p, _, _ in doc.located()[0] if "end" in p.text)
+            if said["anchored"] != "end" or m._place(doc.get(), said) != (at, at + 3):
+                bad.append(f"a comment under a table: {said}, {m._place(doc.get(), said)} for {at}")
+    finally:
+        f.close()
+    f = Folder(m)  # the same over a whole replace: at 4c4d831 its text was read off by the table's indexes, not carried
+    try:
+        drive = ImportingDrive(D.Doc.parse(ROWS_MD, exact=False))
+        drive.comment("end", "why end?", author="Ann")
+        f.put(ROWS_MD.replace("alpha", "omega"), ROWS_MD, drive.doc.export())
+        code, out, err = f.run(drive, "sync", "--replace")
+        mine = [c["anchored"] for c in drive.comments if c["author"] == "token user"]
+        if code or mine != ["end"]:
+            bad.append(f"a comment under a table over a whole replace: exit {code}, {mine} {(out + err)[-160:]}")
+    finally:
+        f.close()
+    return bad
 
 
 FIRST_CASES = (
@@ -3908,8 +4313,9 @@ def rule_first_item(m) -> list[str]:
 
 
 def _cases(m, cases) -> list[str]:
-    """Each (what, the md before, after, written or not) synced on the model: written by a block rewrite, the gdoc
-    read as the md (`holds`), the units left alone as they were field by field, the next sync quiet; or refused."""
+    """Each (what, the md before, after, written or not) synced on the model: written by a block rewrite, or the way
+    named, the gdoc read as the md (`holds`), the units left alone as they were field by field, the next sync quiet;
+    or refused."""
     bad = []
     for what, before, after, writes in cases:
         f = Folder(m)
@@ -3928,7 +4334,7 @@ def _cases(m, cases) -> list[str]:
             # a table's first row is bold to Google, whose export writes it plain (`_header_reading`)
             bold = [[(r if r[0][0] != "row" else (r[0], tuple((x, st - {"strong"}, link) for x, st, link in r[1])), h)
                      for r, h in holds(x)] for x in (drive.doc.export(), after)]
-            if (code, how) != (0, "block rewrite") or bold[0] != bold[1] or lost or \
+            if (code, how) != (0, "block rewrite" if writes is True else writes) or bold[0] != bold[1] or lost or \
                     again[0] != 0 or "in sync" not in again[1]:
                 bad.append(f"{what}: exit {code}, {how}: {drive.doc.export()!r}, {sorted(lost)[:2]} {err[-160:]}")
         finally:
@@ -3956,6 +4362,7 @@ RULES = {"the styles of new words": rule_inherited, "units kept apart": rule_kep
          "what the edit did not reach, field by field": rule_fields,
          "the green of a code span written in place": rule_spans,
          "a second sync of the gdoc the first left": rule_second, "a table made and deleted": rule_tables,
+         "a table's rows put in and deleted": rule_rows, "what a person set on a table's rows": row_looks,
          "a list's first item made another list": rule_first_item}
 
 
@@ -4147,6 +4554,39 @@ PLANTS = {
                                                              "and _group(body[n])"),
     "a new list's item put apart from the items after it": (
         '                    A[j2 - 1]["kind"][0] == "item" == A[j2]["kind"][0]:', "                    False:"),
+    "a new row's words put in from the first cell": ("for i, words, _ in reversed(places)",
+                                                     "for i, words, _ in places"),
+    "a row deleted, the one above it": ('{"index": start}, "rowIndex": r, "columnIndex": 0}}}])',
+                                        '{"index": start}, "rowIndex": max(r - 1, 1), "columnIndex": 0}}}])'),
+    "rows added or deleted among changed ones not told apart": (
+        "self.ops = [x for op in self.ops for x in _row_ops(op, self.B, self.A)]", "self.ops = list(self.ops)"),
+    "a table cut in two passed over": ('== "row" and _heads([self.B[i]]) != _heads([self.A[j]]):', '== "" :'),
+    "a coloured row moved, its colour lost": ("        if own and word:\n", "        if False:\n"),
+    "a highlight in one of two equal rows, deleted": (
+        "if (own or any(words)) and twins and hands[k] not in twins:", "if False:"),
+    "a cell paragraph of a table md2gdoc made read as a person's": (
+        'if MADE_CELL_PARAGRAPH.get(k, ()) != p["style"][k])', "if True)"),
+    "a kept row given another row's words passed over": (
+        "if owned and (lost := _rows_moved(looks, owned, sent)):", "if False:"),
+    "a kept row given another row's words, by any word they share": (
+        "        own = max(near(mine, old[k], k[0]), 0.5)", "        own = 0"),
+    "rows' looks compared by name, not by value": ('return k, json.dumps(v, sort_keys=True)', 'return k, ""'),
+    "a coloured row given another's words": (
+        "if hand := sorted(_row_own(plan.looks, *cells[0][\"cell\"][:2])):", "if hand := []:"),
+    "a row deleted in place of another, its formatted words passed over": (
+        "if len(hands) > 1 and any(", "if False and any("),
+    "a table of merged cells given a row": ('raise Whole("W5", "a row added to a table with merged cells")', "pass"),
+    "a row's look left out of its shape": ('",".join(sorted(look)) if put else ""', '""'),
+    "a pipe in a cell's code span written (exit 3 after the write)": (
+        'if "|" in t[0] and "code" in t[1]:', "if False:"),
+    "a paragraph put in after a new last row takes its place in the check": (
+        "plan.added[n] = rows + plan.added[n]", "plan.added[n] = plan.added[n]"),
+    "a comment in a table's cell not seen": ('in _body_elements(body["content"]):', 'in body["content"]:'),
+    "a comment under a table placed as if the table took no index": (
+        'out += "\\0" * (start - paras[0][0] - len(out)) + text', "out += text"),
+    "every comment of a row written again carried, the words kept too": (
+        '"cut": cut,  # the comments', '  # the comments'),
+    "an empty cell's bold newline passed over": ('if not old and p["cell"] is not None:', "if False:"),
     "a list's first item given its bullet over the one it has": (
         '    reqs = [{"deleteParagraphBullets": {"range": dict(rng)}},\n            {"updateParagraphStyle"',
         '    reqs = [{"updateParagraphStyle"'),
@@ -4885,7 +5325,9 @@ class Record(unittest.TestCase):
     case's file (rules 2 as the take-over leaves it), against 0.1.0's recorded outcome. Held by (0.1.0's way, the
     writer's way) and with MD2GDOC_ROUNDTRIP_ALL over every edit, else a fixed sample of 300.
 
-    Of the 1,958, since the third live run proved the green of a code span at a paragraph's end: 1,275 by requests,
+    Of the 1,958, since a table's rows are put in and deleted (`rule_rows`): 1,284 by requests, 206 by a block rewrite,
+    194 refused, 15 fewer.
+    Since the third live run proved the green of a code span at a paragraph's end: 1,275 by requests,
     200 by a block rewrite, 209 refused, 8 fewer.
     Since the second live run's shapes were admitted by their rule (PT-066 plan step 6's remainder,
     tests/test_docmodel.py `stage_rule`), a list's items are rewritten inside their list, a table is deleted, and a
@@ -4958,13 +5400,13 @@ class Record(unittest.TestCase):
         ('0.1.0 exit 0 requests', 'nothing written'): 17,
         ('0.1.0 exit 0 requests', 'refused'): 42,
         ('0.1.0 exit 0 requests', 'requests'): 398,
-        ('0.1.0 exit 0 whole replace', 'block rewrite'): 110,
+        ('0.1.0 exit 0 whole replace', 'block rewrite'): 116,
         ('0.1.0 exit 0 whole replace', 'literal'): 14,
         ('0.1.0 exit 0 whole replace', 'not modelled: an image in the Doc'): 16,
         ('0.1.0 exit 0 whole replace', "not modelled: the model's export is not the recorded one"): 46,
         ('0.1.0 exit 0 whole replace', 'nothing written'): 109,
-        ('0.1.0 exit 0 whole replace', 'refused'): 138,
-        ('0.1.0 exit 0 whole replace', 'requests'): 854,
+        ('0.1.0 exit 0 whole replace', 'refused'): 123,
+        ('0.1.0 exit 0 whole replace', 'requests'): 863,
         ('0.1.0 exit 2 nothing written', 'block rewrite'): 23,
         ('0.1.0 exit 2 nothing written', 'exit 2'): 17,
         ('0.1.0 exit 2 nothing written', 'nothing written'): 2,
@@ -4985,8 +5427,8 @@ class Record(unittest.TestCase):
         ('0.1.0 exit 0 whole replace', 'not modelled: an image in the Doc'): 1,
         ('0.1.0 exit 0 whole replace', "not modelled: the model's export is not the recorded one"): 7,
         ('0.1.0 exit 0 whole replace', 'nothing written'): 16,
-        ('0.1.0 exit 0 whole replace', 'refused'): 21,
-        ('0.1.0 exit 0 whole replace', 'requests'): 127,
+        ('0.1.0 exit 0 whole replace', 'refused'): 20,
+        ('0.1.0 exit 0 whole replace', 'requests'): 128,
         ('0.1.0 exit 2 nothing written', 'block rewrite'): 2,
         ('0.1.0 exit 2 nothing written', 'exit 2'): 3,
         ('0.1.0 exit 2 nothing written', 'nothing written'): 1,
@@ -5110,8 +5552,9 @@ class AsUsersRunIt(unittest.TestCase):
     failed) and 73 exit 3 (the Doc emptied of words); before PT-066 plan step 4.2 2,580 and 79: it moved 19 from a
     conflict to nothing written, a stretch the carry stopped written from the Doc's reading (`CarriedByReading`, its
     `MOVED` but LI-002, LI-006, LI-007 and LI-514, which were carried before and are numbered now); of the 1,902
-    file edits with no Doc edit beside them, 1,249 go by requests, 197 by a block rewrite, 19 by the literal form, 193
-    are PD-006's refusal, none the whole replace, and 154 write nothing (before the third live run's shapes 189 and
+    file edits with no Doc edit beside them, 1,258 go by requests, 203 by a block rewrite, 19 by the literal form, 178
+    are PD-006's refusal, none the whole replace, and 154 write nothing (before a table's rows were put in and deleted
+    1,249, 197 and 193: it moved 15; before the third live run's shapes 189 and
     201: it moved 8 code spans at a paragraph's end; before the second live run's shapes were
     admitted, PT-066 plan step 6's remainder, 1,193, 61 and 385: it moved 184 from refused, each meeting the goal of
     tests/test-misses.md; before a line break in a code span was read as a soft break 387 and 152; before PT-066 plan
@@ -5131,12 +5574,12 @@ class AsUsersRunIt(unittest.TestCase):
     FOOTER = "not run: a footer in the case's file, which init cuts off and the recorded import holds"
     IMAGE = "not modelled: an image in the Doc"
     ALL = {("doc", "nothing written"): 2599, ("doc", "exit 2"): 60, ("doc", "exit 3"): 73, ("doc", IMAGE): 57,
-           ("doc", N): 124, ("doc", FOOTER): 24, ("file", "requests"): 1249, ("file", "block rewrite"): 197,
-           ("file", "literal"): 19, ("file", "refused"): 193, ("file", "nothing written"): 154, ("file", IMAGE): 25,
+           ("doc", N): 124, ("doc", FOOTER): 24, ("file", "requests"): 1258, ("file", "block rewrite"): 203,
+           ("file", "literal"): 19, ("file", "refused"): 178, ("file", "nothing written"): 154, ("file", IMAGE): 25,
            ("file", N): 50, ("file", FOOTER): 15}
     SAMPLE = {("doc", "nothing written"): 176, ("doc", "exit 2"): 2, ("doc", "exit 3"): 3, ("doc", IMAGE): 3,
-              ("doc", N): 10, ("doc", FOOTER): 1, ("file", "requests"): 70, ("file", "block rewrite"): 9,
-              ("file", "literal"): 1, ("file", "refused"): 10, ("file", "nothing written"): 10, ("file", IMAGE): 3,
+              ("doc", N): 10, ("doc", FOOTER): 1, ("file", "requests"): 71, ("file", "block rewrite"): 9,
+              ("file", "literal"): 1, ("file", "refused"): 9, ("file", "nothing written"): 10, ("file", IMAGE): 3,
               ("file", N): 1, ("file", FOOTER): 1}
 
     @staticmethod
@@ -5288,18 +5731,18 @@ class SecondSync(unittest.TestCase):
             self.assertEqual([x for x in out if x[3] == "wrong"][:3], [], what)
         self.assertEqual(got, self.ALL if EVERYTHING else self.SAMPLE)
 
-    SAMPLE = {"as imported": {"undone": {"written": 100, "refused": 28},
-                              "a paragraph after it": {"written": 103, "refused": 24},
-                              "a word of it changed": {"written": 110}},
+    SAMPLE = {"as imported": {"undone": {"written": 102, "refused": 28},
+                              "a paragraph after it": {"written": 104, "refused": 25},
+                              "a word of it changed": {"written": 112}},
               "one font": {"undone": {"written": 94, "refused": 28},
                            "a paragraph after it": {"written": 99, "refused": 22},
                            "a word of it changed": {"written": 104}}}
-    ALL = {"as imported": {"undone": {"written": 1138, "refused": 327},
-                           "a paragraph after it": {"written": 1131, "refused": 312},
-                           "a word of it changed": {"written": 1231, "refused": 3}},
-           "one font": {"undone": {"written": 1037, "refused": 313},
-                        "a paragraph after it": {"written": 1034, "refused": 298},
-                        "a word of it changed": {"written": 1120, "refused": 2}}}
+    ALL = {"as imported": {"undone": {"written": 1153, "refused": 327},
+                           "a paragraph after it": {"written": 1140, "refused": 318},
+                           "a word of it changed": {"written": 1244, "refused": 3}},
+           "one font": {"undone": {"written": 1039, "refused": 317},
+                        "a paragraph after it": {"written": 1037, "refused": 301},
+                        "a word of it changed": {"written": 1124, "refused": 2}}}
 
 
 class Uniform(unittest.TestCase):
@@ -5319,6 +5762,10 @@ class Uniform(unittest.TestCase):
             "HD-001", "HT-001", "LI-001", "LK-001", "MA-001", "PA-001", "ST-001", "TB-001", "TH-001", "TL-001",
             "TX-001")), ("CB-031", "F22"), ("HD-001", "F32"), ("HD-001", "F70"), ("HD-515", "F32"),
         ("LK-006", "F03"), ("LK-574", "F03")}
+    # and, whatever the formatting, a row added to a table, refused at HEAD too: a row was measured put in below a plain
+    # row alone (`_row_looks`)
+    ROWS = {("TB-001", "F03"), ("TB-001", "F11"), ("TB-005", "F03"), ("TB-552", "F03"), ("TB-558", "F03"),
+            ("TB-558", "F11"), ("TB-576", "F03")}
 
     def test_every_recorded_edit_in_a_gdoc_of_one_formatting(self):
         faults, ways = {}, {}
@@ -5347,16 +5794,16 @@ class Uniform(unittest.TestCase):
                         faults[what, cid, eid] = lost[:3]
             ways[what] = dict(count)
             if EVERYTHING:  # one format at a time: fewer of them
-                self.assertLessEqual(got, set() if style else self.REFUSED, what)
+                self.assertLessEqual(got, self.ROWS | (set() if style else self.REFUSED), what)
             else:
-                self.assertEqual(got, set() if style else self.REFUSED, what)
+                self.assertEqual(got, self.ROWS | (set() if style else self.REFUSED), what)
         self.assertEqual(faults, {})
         self.assertEqual(ways, self.WAYS_ALL if EVERYTHING else self.WAYS)
 
-    WAYS = {"a font, a size and a colour": {"written": 1347, "nothing to write": 154, "refused": 311},
-            "a line spacing, justified": {"written": 1375, "nothing to write": 154, "refused": 283}}
+    WAYS = {"a font, a size and a colour": {"written": 1353, "nothing to write": 154, "refused": 305},
+            "a line spacing, justified": {"written": 1381, "nothing to write": 154, "refused": 277}}
     WAYS_ALL = {what: {"written": w, "nothing to write": 154, "refused": 1658 - w} for what, w in (
-        ("a font", 1350), ("a size", 1350), ("a colour", 1362), ("a line spacing", 1375), ("justified", 1375))}
+        ("a font", 1356), ("a size", 1356), ("a colour", 1368), ("a line spacing", 1381), ("justified", 1381))}
 
 
 class Fields(unittest.TestCase):
@@ -5402,13 +5849,13 @@ class Fields(unittest.TestCase):
                 got[(cid, eid)] = {x[:2] for x in lost if x[0] != "code"}
         self.assertEqual(got, self.KNOWN)
         self.assertEqual(syntax, self.SYNTAX)
-        self.assertEqual(dict(ways), {"requests": 1268, "block rewrite": 197, "refused": 193, "nothing written": 154})
+        self.assertEqual(dict(ways), {"requests": 1277, "block rewrite": 203, "refused": 178, "nothing written": 154})
 
     N = 40000 if EVERYTHING else 5000
-    WAYS = {"a code span's green": 0, "block rewrite": 453, "none": 366, "refused": 3210,
-            "refused for formatting": 373, "requests": 598}
-    WAYS_ALL = {"a code span's green": 9, "block rewrite": 3485, "none": 2683, "refused": 25881,
-                "refused for formatting": 3147, "requests": 4804}
+    WAYS = {"a code span's green": 0, "block rewrite": 454, "none": 366, "refused": 3204,
+            "refused for formatting": 377, "requests": 599}
+    WAYS_ALL = {"a code span's green": 9, "block rewrite": 3495, "none": 2683, "refused": 25827,
+                "refused for formatting": 3185, "requests": 4810}
 
     def test_the_joined_span_of_the_third_live_run(self):
         """F3: md2gdoc wrote CB-031 F15, a span joined to the paragraph before it, in place beside three block rewrites

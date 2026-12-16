@@ -181,6 +181,12 @@ out, `md2gdoc sync --replace FILE`, which replaces the whole Doc. Refused today:
 - a code block's language changed;
 - a block rewrite that holds a nested list, a table, a rule or a quote; a table put in between two plain paragraphs, or
   deleted whole, is written;
+- a table's header row deleted, its only row deleted, a row put in a table of none or in one with merged cells, and a
+  row that would be deleted or given another row's words while it holds formatting set in the gdoc that the other rows
+  do not all have, in place or in a rewrite; other rows put in or deleted are written, by a proven request for a row put
+  in below a plain row or a row deleted above another, else by writing the row beside them again, as for a row under the
+  header or the last row deleted. A cell's changed words are written again in their cell where no smaller request is
+  proven, and a comment on a word of that cell is then written again by you on the same words;
 - a change that would lose formatting a person set in the Doc, such as a highlight, a font size or a centred paragraph:
   a formatted word moved, split or joined, or replaced in a block rewrite, though a colour passes to the one word that
   replaces it; a formatted word deleted is no loss;
@@ -194,10 +200,11 @@ the Doc or of a list: after a last paragraph that is mostly highlighted, the new
 does not take the Doc's font, size or colour. A word whose backticks are taken off can stay green, and a paragraph that
 is one code span alone can come out without the green. Text a person coloured in exactly the green of code can lose it.
 Formatting can still be lost or land on other words, with no warning, where a word or paragraph is both moved and
-changed in one edit, where the formatted word is one of several equal words (`the`), or where a piece is split off a
-formatted paragraph. Formatting on white space alone, or on a paragraph inside a table cell, is not checked.
+changed in one edit, where the formatted word is one of several equal words (`the`), where a piece is split off a
+formatted paragraph, or where a table row with formatting of its own is given half of another row's words or
+fewer. Formatting on white space alone, or on a paragraph inside a table cell, is not checked.
 
-On the model of a Doc, 206 of 1,812 recorded file edits are refused with the footer, 193 with none
+On the model of a Doc, 191 of 1,812 recorded file edits are refused with the footer, 178 with none
 ([tests/test-misses.md](tests/test-misses.md)).
 `init` makes a file of rules 2. A file synced by release 0.1.0 is of rules 1 and is synced
 by 0.1.0's rules, with this version's fixes to them, until a `sync`, `push` or `auto FILE --run` of it ends with both

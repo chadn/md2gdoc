@@ -32,6 +32,7 @@ import codecs
 import collections
 import datetime
 import difflib
+import functools
 import hashlib
 import html.entities
 import itertools
@@ -4654,10 +4655,10 @@ def plan_edits(doc: dict, old_text: str, new_text: str) -> list[dict]:
 
 
 def _body(body: dict) -> list[tuple[int, int, str]]:
-    """(start, end, text) per body paragraph, the text as wide as the indexes: an element that is not a text run
-    (an image, a rule, a footnote mark) stands in as one placeholder per index it takes."""
+    """(start, end, text) per paragraph of the body and its tables' cells, the text as wide as the indexes: an element
+    that is not a text run (an image, a rule, a footnote mark) stands in as one placeholder per index it takes."""
     out = []
-    for el in body["content"]:
+    for el in _body_elements(body["content"]):
         if "paragraph" in el:
             text = "".join(e["textRun"]["content"] if "textRun" in e else "\ufffc" * (e["endIndex"] - e["startIndex"])
                            for e in el["paragraph"]["elements"])
@@ -4665,12 +4666,28 @@ def _body(body: dict) -> list[tuple[int, int, str]]:
     return out
 
 
+def _body_text(paras: list[tuple]) -> str:
+    """The text of `_body`'s paragraphs, a character an index from the first one's start: the indexes between two,
+    which a table's rows and cells take, stand as U+0000."""
+    out = ""
+    for start, _, text in paras:
+        out += "\0" * (start - paras[0][0] - len(out)) + text
+    return out
+
+
+def _top(body: dict) -> set[int]:
+    """Where the body's own paragraphs start, those of its tables' cells left out."""
+    return {el["startIndex"] for el in body["content"] if "paragraph" in el}
+
+
 def anchored_comments(resp: dict) -> list[dict]:
     """The open comments of a `documents.get` with comments: author, content, replies, the anchored text, the plain
-    text of the paragraph it starts in and its offset there, so a carry-over can find the place again."""
+    text of the paragraph it starts in and its offset there, so a carry-over can find the place again; and in a
+    table's `cell`, where two often read the same, how many of that text stand before it, and how many there are."""
     tab = resp["tabs"][0]["documentTab"]
     anchors = tab.get("commentAnchors", {})
     paras = _body(tab["body"])
+    top = _top(tab["body"])
     out = []
     for c in resp.get("comments", []):
         if c.get("status", "OPEN") != "OPEN":
@@ -4679,29 +4696,35 @@ def anchored_comments(resp: dict) -> list[dict]:
         r = a["ranges"][0] if a and a.get("ranges") else None
         para = next(((s, t) for s, e, t in paras if r and s <= r["startIndex"] < e), None)
         text = offset = None
+        cells = [s for s, _, t in paras if s not in top and t == para[1]] if para and para[0] not in top else []
         if r and para:
             offset = r["startIndex"] - para[0]
-            text = "".join(t for _, _, t in paras)[r["startIndex"] - paras[0][0]:r["endIndex"] - paras[0][0]]
+            text = _body_text(paras)[r["startIndex"] - paras[0][0]:r["endIndex"] - paras[0][0]]
         out.append({"id": c["commentId"], "author": c["headPost"]["author"].get("displayName", "?"),
                     "content": c["headPost"]["content"], "anchored": text,
                     "para": para[1][:-1] if para else None, "offset": offset,
+                    **({"cell": [cells.index(para[0]), len(cells)]} if cells else {}),
                     "replies": [(p["author"].get("displayName", "?"), p["content"]) for p in c.get("replies", [])]})
     return out
 
 
 def _place(doc: dict, c: dict) -> tuple[int, int] | None:
     """Where a carried comment goes in the replaced Doc: its text at the same offset of the paragraph that held it,
-    else elsewhere in that paragraph, else the one place its text occurs; None when the push changed that text."""
+    else elsewhere in that paragraph, else the one place its text occurs; None when the push changed that text, or
+    where it cannot tell which of several cells that read the same is the comment's."""
     paras = _body(doc["body"])
     text = c["anchored"]
     if not text:
         return None
-    for start, _, plain in paras:
-        if plain[:-1] == c["para"]:
-            i = c["offset"] if plain.startswith(text, c["offset"]) else plain.find(text)
-            if i >= 0:
-                return start + i, start + i + len(text)
-    body = "".join(t for _, _, t in paras)
+    cell, top = c.get("cell"), _top(doc["body"])
+    same = [(s, t) for s, _, t in paras if t[:-1] == c["para"] and (s in top) == (not cell)]
+    if cell:
+        same = same[cell[0]:cell[0] + 1] if len(same) == cell[1] else same if len(same) == 1 else []
+    for start, plain in same:
+        i = c["offset"] if plain.startswith(text, c["offset"]) else plain.find(text)
+        if i >= 0:
+            return start + i, start + i + len(text)
+    body = _body_text(paras)
     if body.count(text) == 1:
         i = body.index(text)
         return paras[0][0] + i, paras[0][0] + i + len(text)
@@ -9509,7 +9532,7 @@ def push_cmd_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
 # beyond a unit's reading (`held`) is written, never passed over as no change.
 
 WRITER_KINDS = ("insertText", "deleteContentRange", "updateTextStyle", "updateParagraphStyle",
-                "createParagraphBullets", "deleteParagraphBullets", "insertTable")
+                "createParagraphBullets", "deleteParagraphBullets", "insertTable", "insertTableRow", "deleteTableRow")
 # Every reason a change is not written in place (PD-005, R6 "Every whole replace"), each the whole replace until
 # PD-006 and its block's rewrite or a refusal since, `replace` and `take_over` alone the whole replace still: the one
 # place they are listed. A reason with `{}` names the change.
@@ -9698,10 +9721,13 @@ SHAPES = frozenset({
     ('deleteParagraphBullets', '', 'para', 'text', 'empty', 'edge', ''),
     ('deleteParagraphBullets', '', 'para', 'text', 'empty', 'empty', ''),
     ('deleteParagraphBullets', '', 'para', 'text', 'heading', 'edge', ''),
+    ('deleteTableRow', '', 'body row', '', '', 'body row', ''),
     ('insertTable', '', 'empty', 'text', 'para', 'para', ''),
     ('insertTable', '', 'para', 'part', 'code', 'edge', ''),
     ('insertTable', '', 'para', 'part', 'empty', 'edge', ''),
     ('insertTable', '', 'para', 'part', 'heading', 'edge', ''),
+    ('insertTableRow', 'below', 'body row', '', '', 'body row', ''),
+    ('insertTableRow', 'below', 'body row', '', '', 'edge', ''),
     ('insertText', '\n', 'box', 'inside', 'plain', 'plain', ''),
     ('insertText', '\n', 'bullet', 'inside', 'plain', 'plain', ''),
     ('insertText', '\n', 'cell', 'inside', 'plain', 'plain', ''),
@@ -10182,9 +10208,7 @@ def _doc_paras(content: list, lists: dict, out: list, cell: tuple | None = None)
         for e in p.get("elements", []):
             if "textRun" in e:
                 ts = e["textRun"].get("textStyle", {})
-                styles = frozenset(n for n, (f, v) in STYLE_FIELDS.items()
-                                   if ((ts.get(f) or {}).get("fontFamily") == _MONO["fontFamily"]
-                                       if f == "weightedFontFamily" else ts.get(f) is True))
+                styles = _styles_of(ts)
                 link = (ts.get("link") or {}).get("url")
                 for u in _units16(e["textRun"].get("content", "")):
                     chars.append((u, styles, link))
@@ -10208,6 +10232,63 @@ def _doc_paras(content: list, lists: dict, out: list, cell: tuple | None = None)
                     "quote": bool((style.get("indentEnd") or {}).get("magnitude")), "objects": objects,
                     "cell": cell, "raw": raw[:-1], "newline": raw[-1] if raw else {},
                     "style": style, "bullet": bullet})  # every field, as read
+
+
+def _styles_of(ts: dict) -> frozenset:
+    """The styles of a reading (STYLE_FIELDS) that a text style holds."""
+    return frozenset(n for n, (f, v) in STYLE_FIELDS.items()
+                     if ((ts.get(f) or {}).get("fontFamily") == _MONO["fontFamily"]
+                         if f == "weightedFontFamily" else ts.get(f) is True))
+
+
+# A table cell's own style as Google's import gives every cell of a markdown table (4,858 recorded cells)
+CELL_STYLE = {"contentAlignment": "TOP", "rowSpan": 1, "columnSpan": 1, **{
+    f"padding{side}": {"magnitude": 5, "unit": "PT"} for side in ("Top", "Bottom", "Left", "Right")}}
+
+
+# A table cell's paragraph style as Google's `insertTable` gives every cell it makes, beyond the import's: the live
+# run's E2 `table made`, both runs (tests/roundtrip/live/README.md, "E2 tables, quotes and a hard break")
+MADE_CELL_PARAGRAPH = {"lineSpacing": 100, "spacingMode": "COLLAPSE_LISTS"}
+
+
+def _row_looks(doc: dict) -> dict:
+    """For each row of the Doc's tables, by (its table's start, its index): what the row, its cells and their
+    paragraphs hold beyond a plain row of Google's import or of its `insertTable`, each field as (its name, its value
+    as JSON), so that two rows with one field of other values differ; and the fields, by name, that its text holds.
+    Both are empty for such a row, the one kind a row was measured put in below (TB-001, TB-558 raw D36; the live
+    run's W5). `_names` gives the first by name."""
+    paras: list[dict] = []
+    content = doc.get("body", {}).get("content", [])
+    _doc_paras(content, doc.get("lists", {}), paras)
+    out: dict = {}
+
+    def said(k, v) -> tuple:
+        return k, json.dumps(v, sort_keys=True)
+    for el in content:
+        for r, row in enumerate(el.get("table", {}).get("tableRows", [])):
+            own = {said(k, v) for k, v in (row.get("tableRowStyle") or {}).items() if _says_something(v)}
+            for c, tc in enumerate(row.get("tableCells", [])):
+                own |= {said(f"{k} {c}", v) for k, v in (tc.get("tableCellStyle") or {}).items()
+                        if v != CELL_STYLE.get(k) and (v if k == "backgroundColor" else _says_something(v))}
+                # (a black background is {"color": {"rgbColor": {}}}); and a cell of two paragraphs or more
+                own |= {said("paragraphs", c)} if len(tc.get("content", [])) > 1 else set()
+            out[el["startIndex"], r] = (own, set())
+    for p in paras:
+        if p["cell"] is not None:
+            own, text = out[p["cell"][:2]]
+            c = p["cell"][2]
+            own.update(said(f"{k} {c}", p["style"][k]) for k in _paragraph_by_hand(p)
+                       if MADE_CELL_PARAGRAPH.get(k, ()) != p["style"][k])
+            own.update(said(f"{k} {c}", v) for k, v in (("bullet", p["bullet"]), ("objects", sorted(p["objects"])),
+                                                       ("namedStyleType", p["named"] != "NORMAL_TEXT" and p["named"]))
+                       if v)
+            text.update(k for ts in (*p["raw"], p["newline"]) for k, v in ts.items() if v)
+    return out
+
+
+def _names(own: set) -> set:
+    """The fields of a row's look (`_row_looks`) by name alone, a cell's number left out."""
+    return {k.split(" ")[0] for k, _ in own}
 
 
 def _units16(text: str) -> list[str]:
@@ -10465,6 +10546,7 @@ def _skeleton(doc: dict) -> list[dict]:
     paras: list[dict] = []
     _doc_paras(doc.get("body", {}).get("content", []), doc.get("lists", {}), paras)
     out, code = [], False
+    looks = _row_looks(doc) if any(p["cell"] for p in paras) else {}
     for p in paras:
         text = _plain(p["chars"])
         opens = text.startswith(CODE_MARK) and not code
@@ -10479,7 +10561,8 @@ def _skeleton(doc: dict) -> list[dict]:
         cls = ["mark" if c[0] in (CODE_MARK, "￼") else "link" if c[2] else "styled" if c[1] else "plain"
                for c in p["chars"]]
         out.append({"start": p["start"], "kind": kind, "chars": cls,
-                    "label": p["cell"] is None and text.startswith(FOOTER_LABEL)})
+                    "label": p["cell"] is None and text.startswith(FOOTER_LABEL), "cell": p["cell"],
+                    "look": _names(looks[p["cell"][:2]][0]) | looks[p["cell"][:2]][1] if p["cell"] else ()})
     return out
 
 
@@ -10550,8 +10633,36 @@ def request_shapes(doc: dict, requests: list[dict]) -> list[tuple]:
             if p["start"] > after:
                 p["start"] += by
 
+    def a_row(name: str, body: dict) -> tuple:
+        """A table row put in or deleted: the row it names, the header or one under it; what stands under that; and,
+        for a row put in, what the row it names holds that the new one may take (`_row_looks`). What stands above a
+        row deleted is not named: the request names no other row."""
+        loc = body["tableCellLocation"]
+        s, r = loc["tableStartLocation"]["index"], loc.get("rowIndex", 0)
+        rows = [[p for p in paras if p["cell"] and p["cell"][:2] == (s, x)] for x in (r, r + 1)]
+        if not rows[0]:
+            return name, "", "outside", "", "", "", ""
+        here, put = rows[0], name == "insertTableRow"
+        kinds = ["header row" if r == 0 else "body row", "", "", "body row" if rows[1] else "edge"]
+        start, end = here[0]["start"] - 2, here[-1]["start"] + len(here[-1]["chars"]) + 1
+        look = {*here[0]["look"], *(c for p in here for c in p["chars"] if c != "plain")}
+        at = r + (not put or bool(body.get("insertBelow")))  # the rows from this one on move
+        x = end if at > r else start
+        cols = len({p["cell"][2] for p in here})
+        shift(x - 1, 1 + 2 * cols if put else start - end)
+        for p in paras:
+            if p["cell"] and p["cell"][0] == s and p["cell"][1] >= at:
+                p["cell"] = (s, p["cell"][1] + (1 if put else -1), p["cell"][2])
+        n = next(n for n, p in enumerate(paras) if p is (here[-1] if at > r else here[0])) + (at > r)
+        paras[n - (0 if put else len(here)):n] = [{**here[0], "start": x + 2 + 2 * c, "chars": [], "cell": (s, at, c)}
+                                                  for c in range(cols)] if put else []
+        return name, ("below" if at > r else "above") if put else "", *kinds, ",".join(sorted(look)) if put else ""
+
     for r in requests:
         (name, body), = r.items()
+        if name in ("insertTableRow", "deleteTableRow"):
+            out.append(a_row(name, body))
+            continue
         rng = body.get("range") or {}
         a = rng.get("startIndex", (body.get("location") or {}).get("index", -1))
         b = rng.get("endIndex", a)
@@ -10584,7 +10695,7 @@ def request_shapes(doc: dict, requests: list[dict]) -> list[tuple]:
             pieces.append(cur)
             head, tail = p["chars"][:off], p["chars"][off:]
             new = [dict(p, chars=head + pieces[0])]
-            new += [{"start": 0, "kind": p["kind"], "chars": c} for c in pieces[1:]]
+            new += [{"start": 0, **{k: p[k] for k in ("kind", "cell", "look")}, "chars": c} for c in pieces[1:]]
             new[-1]["chars"] = new[-1]["chars"] + tail
             base = "para" if p["kind"] == "empty" else p["kind"]
             for q in new:  # a paragraph a newline made takes the kind of the one it was cut from; empty, none
@@ -10645,7 +10756,8 @@ def request_shapes(doc: dict, requests: list[dict]) -> list[tuple]:
         out.append((name, variant, p["kind"], where, kind_at(n - 1), kind_at(last + 1), ""))
         if name == "insertTable":  # a newline, then the table, each cell an empty paragraph (E2 `table made`)
             rows, cols = body.get("rows", 0), body.get("columns", 0)
-            cells = [{"start": a + 3 + r * (1 + 2 * cols) + 1 + 2 * c, "kind": "cell", "chars": []}
+            cells = [{"start": a + 3 + r * (1 + 2 * cols) + 1 + 2 * c, "kind": "cell", "chars": [], "look": (),
+                      "cell": (a + 1, r, c)}
                      for r in range(rows) for c in range(cols)]
             size = 3 + rows * (1 + 2 * cols)
             shift(p["start"], size)
@@ -10859,6 +10971,8 @@ def _rewrite(p: dict, new: list[tuple], heading: bool) -> list[dict]:
     off: list[tuple] = []  # for each inserted character, the styles and the link it would take and must not have
     if inserted:
         cands = _inherits(old, i, o2, heading and p["named"] != "NORMAL_TEXT")  # a heading already: made one after
+        if not old and p["cell"] is not None:  # in an empty cell its newline's, which a row added may have given it
+            cands = [(_styles_of(p["newline"]), None)]
         off = [(set().union(*(styles - c[1] for styles, _ in cands)),
                 any(link is not None and c[2] is None for _, link in cands)) for c in inserted]
 
@@ -10937,6 +11051,10 @@ class _Plan:
         # a code block a rewrite keeps, its lines written in place (`_rewrite_around_code`): named by a refusal, as a
         # block is, but no block rewrite, so its comments stay where they are, as `_change`'s in place do
         self.kept_code: list[dict] = []
+
+    @functools.cached_property
+    def looks(self) -> dict:
+        return _row_looks(self.doc)
 
     def add(self, at: int, reqs: list[dict]) -> None:
         if reqs:
@@ -11031,18 +11149,12 @@ def _change(plan: _Plan, k: int, e: dict, du: dict, a: dict, cfg: dict, b: dict 
         plan.edits[k] = ((ek, reading(a)[1]), plan.held[k])  # a code line is its exact text: no run to spell
         return _code(plan, du, [t[0] for t in a["tokens"]])
     if ak[0] == "row" and ek[0] == "row":
-        cells = []
-        cur: list = []
-        for t in tokens:
-            if t[0] == "|" and "cell" in t[1]:
-                cells.append(cur)
-                cur = []
-            else:
-                cur.append(t)
+        cells = _cells(tokens)
         if len(cells) != len(du["paras"]):
             raise Whole("W5", "a column added or deleted")
         for p, toks in zip(du["paras"], cells):
-            plan.add(p["start"], _rewrite(p, _doc_edges(p, _chars_of(_trim(toks), False), False), False))
+            words = _doc_edges(p, _chars_of(_trim(toks), False), False)
+            plan.add(p["start"], _cell_again(plan.doc, p, words) if cfg.get("block") else _rewrite(p, words, False))
         return
     if ak[0] == "html":
         ak = ("para",) + ak[1:]
@@ -11119,6 +11231,91 @@ def _change(plan: _Plan, k: int, e: dict, du: dict, a: dict, cfg: dict, b: dict 
             + _style_requests(p["start"], words))
         return
     plan.add(p["start"], _rewrite(p, words, heading))
+
+
+def _cells(tokens: list) -> list[list]:
+    """A table row's tokens by cell. Raises Whole for a `|` in a code span, which Google's export of a cell writes
+    with no escape (TB-004 raw), so that the row would read back as one of more cells."""
+    out: list[list] = [[]]
+    for t in tokens:
+        if "|" in t[0] and "code" in t[1]:
+            raise Whole("mapping", "a `|` in a code span in a table cell")
+        if t[0] == "|" and "cell" in t[1]:
+            out.append([])
+        else:
+            out[-1].append(t)
+    return out[:-1]
+
+
+def _cell_again(doc: dict, p: dict, words: list[tuple]) -> list[dict]:
+    """A cell's words changed by the smallest change (`_rewrite`), or, where a request of that is not proven, by its
+    whole text deleted and written again, if the text opens plain, so that the new words take no style."""
+    try:
+        reqs = _rewrite(p, words, False)
+        if all(proven(x) for x in request_shapes(doc, reqs)) or not p["chars"] or p["raw"][0]:
+            return reqs
+    except Whole:
+        if not p["chars"] or p["raw"][0]:
+            raise
+    unwritable(_plain(words))
+    _white_written(_plain(words))
+    return [{"deleteContentRange": {"range": {"startIndex": p["start"], "endIndex": p["end"] - 1}}},
+            *_fill([(p["start"], words, frozenset())])]
+
+
+def _new_cells(a: dict, h: tuple) -> list[list[tuple]]:
+    """A new table row's cells as characters to write (`_chars_of`); `h` is what the file's row holds beyond its words
+    (`held`). Raises Whole for what no request is proven to write in a cell."""
+    if re.search(r"(?<!\\)\[\^", "".join(a["src"])):
+        raise Whole("footnote", "a new footnote")
+    if h[2] or h[3]:
+        raise Whole("image", "in a new table row") if h[2] else Whole("held", _held_differs(h, h[:3] + ((),)))
+    out = [_chars_of(_trim(cell), False) for cell in _cells(_with_runs(a, _runs(a)))]
+    for words in out:
+        unwritable(_plain(words))
+        _white_written(_plain(words))
+    return out
+
+
+def _new_rows(plan: _Plan, D: list, k: int, new: list[dict], hnew: list[tuple]) -> None:
+    """Rows the file added to a table, after the Doc's row `k`, each as the live run's W5 put one in (both runs, after
+    a last row; TB-001 and TB-558 raw D36, after one with a row under it): `insertTableRow` below row `k`, which gives
+    empty cells of that row's, then each cell's words, the last cell first, then their styles; of several rows each
+    right below row `k`, then the words of all. Where row `k` is the header, or holds what the new row would take
+    (`_row_looks`), above the row under it, if that one is plain; no such request is measured, so `proven` holds it."""
+    start, r, _ = D[k]["paras"][0]["cell"]
+    looks, under = plan.looks, (start, r + 1)
+    if any({"rowSpan", "columnSpan"} & _names(own) for (s, _), (own, _) in looks.items() if s == start):
+        raise Whole("W5", "a row added to a table with merged cells")
+    above = any(looks[start, r]) and not any(looks.get(under, ("none",)))
+    cells = [_new_cells(a, h) for a, h in zip(new, hnew)]
+    cols, at = len(D[k]["paras"]), D[k]["paras"][-1]["end"]
+    if any(len(row) != cols for row in cells):
+        raise Whole("W5", "a column added or deleted")
+    takes = [_styles_of(p["newline"]) for p in D[k + above]["paras"]]  # (the model's rule, where one is styled)
+    reqs = [{"insertTableRow": {"insertBelow": not above, "tableCellLocation": {
+        "tableStartLocation": {"index": start}, "rowIndex": r + above * (1 + n), "columnIndex": 0}}}
+        for n in range(len(new))]
+    reqs += _fill([(at + 2 + n * (1 + 2 * cols) + 2 * c, words, takes[c]) for n, row in enumerate(cells)
+                   for c, words in enumerate(row)])
+    plan.added[k] = [*((reading(a), (h[0], h[1], (), ())) for a, h in zip(new, hnew)), *plan.added.get(k, [])]
+    plan.add(at, reqs)
+
+
+def _fill(places: list[tuple], header: int = 0) -> list[dict]:
+    """The requests that fill new empty cells, each (its index, its words, the styles its words would take and, but
+    for those they have, must not keep), the first `header` of them a header's, which is bold: the words, the last cell
+    first, so no index moves; then each cell's styles, a code span's green before its font."""
+    reqs = [{"insertText": {"location": {"index": i}, "text": _plain(words)}} for i, words, _ in reversed(places)
+            if words]
+    moved = 0
+    for n, (i, words, takes) in enumerate(places):
+        reqs += _color_requests(i + moved, [CODE_COLOR if "code" in c[1] and c[2] is None else None for c in words])
+        reqs += _unstyle_requests(i + moved, [(takes - c[1], False) for c in words])
+        reqs += _style_requests(i + moved, [(u, styles | ({"strong"} if n < header else set()), link)
+                                            for u, styles, link in words])
+        moved += len(words)
+    return reqs
 
 
 def _doc_edges(p: dict, words: list[tuple], heading: bool) -> list[tuple]:
@@ -11533,8 +11730,14 @@ def _delete(plan: _Plan, k: int, du: dict, body_end: int) -> None:
     marks."""
     plan.edits[k] = None
     _not_a_footnote(du, "deleted")
-    if du["kind"] == "row":
-        raise Whole("W5", "a table row deleted")
+    if du["kind"] == "row":  # (TB-001, TB-558 raw D37, the live run's W5, both runs)
+        start, r, _ = du["paras"][0]["cell"]
+        if r == 0:
+            raise Whole("W5", "a table's header row deleted")
+        if any({"rowSpan", "columnSpan"} & _names(own) for (s, _), (own, _) in plan.looks.items() if s == start):
+            raise Whole("W5", "a row deleted from a table with merged cells")
+        return plan.add(du["paras"][0]["start"], [{"deleteTableRow": {"tableCellLocation": {
+            "tableStartLocation": {"index": start}, "rowIndex": r, "columnIndex": 0}}}])
     first, end = du["paras"][0], du["paras"][-1]
     if end["end"] >= body_end:
         raise Whole("W2", "the Doc's last paragraph deleted, a range to the body's end")
@@ -11721,6 +11924,59 @@ def _held_differs(a: tuple, b: tuple) -> str:
     return names.get((a[0] or b[0] or ("",))[0], "how the Doc shows the unit")
 
 
+def _heads(us: list[dict]) -> list[int]:
+    """Which of some table rows are a header, by its second line, the `| --- |` one."""
+    return [n for n, u in enumerate(us) if len(u.get("src") or []) > 1]
+
+
+def _row_ops(op: tuple, B: list, A: list) -> list[tuple]:
+    """A change of units (an opcode) that holds another number of a table's rows after than before, cut into each row
+    changed, put in or deleted and the units after the table, so that a row kept stays the row it is. As many rows as
+    both sides have are paired, in order, by the most words in common; of ways alike, the first of the rows put in, or
+    the last of those deleted."""
+    tag, i1, i2, j1, j2 = op
+    old, new = ([*itertools.takewhile(lambda u: u["kind"][0] == "row", us)] for us in (B[i1:i2], A[j1:j2]))
+    kinds = [[u["kind"][0] == "row" for u in us] for us in (B[i1:i2], A[j1:j2])]
+    inside = i1 and j1 and B[i1 - 1]["kind"][0] == "row" == A[j1 - 1]["kind"][0]
+    head = [] if inside else [0]  # a run that opens with a table's header, or stands under it
+    if tag == "equal" or kinds[0] == kinds[1] or not old + new or not _heads(old) == head == _heads(new):
+        return [op]
+    out = [("replace", i1, i1 + 1, j1, j1 + 1)] * len(head)
+    i1, j1, old, new = i1 + len(head), j1 + len(head), old[len(head):], new[len(head):]
+    n, m = len(old), len(new)
+    flip = n > m
+    words = [[collections.Counter(t[0] for t in u["tokens"] if t[0] != " " and "cell" not in t[1]) for u in us]
+             for us in ((new, old) if flip else (old, new))]
+    few, many = len(words[0]), len(words[1])
+    if n * m > NEAR_MOVES:  # in order, the rest put in after them or deleted before
+        pairs = [(x, x + many - few if flip else x) for x in range(few)]
+    else:
+        best = [[0] * (many + 1) for _ in range(few + 1)]
+        score = lambda x, y: best[x][y] + (words[0][x] & words[1][y]).total()  # noqa: E731
+        for x in range(few):
+            for y in range(x, many - few + x + 1):
+                best[x + 1][y + 1] = max(score(x, y), best[x + 1][y] if y > x else 0)
+        pairs, x, y = [], few, many
+        while x:
+            if y > x and (best[x][y - 1] == best[x][y] if not flip else best[x][y] != score(x - 1, y - 1)):
+                y -= 1
+                continue
+            x, y = x - 1, y - 1
+            pairs.insert(0, (x, y))
+    if flip:
+        pairs = [(y, x) for x, y in pairs]
+    x, y = i1, j1
+    for px, py in [*((i1 + a, j1 + b) for a, b in pairs), (i1 + n, j1 + m)]:
+        out += [("delete", x, px, y, y)] * (px > x) + [("insert", px, px, y, py)] * (py > y)
+        if px < i1 + n and py < j1 + m:
+            out.append(("replace", px, px + 1, py, py + 1))
+        x, y = px + 1, py + 1
+    rest = (i1 + n, i2, j1 + m, j2)
+    if rest[0] < i2 or rest[2] < j2:
+        out.append(("replace" if rest[0] < i2 and rest[2] < j2 else "delete" if rest[0] < i2 else "insert", *rest))
+    return out
+
+
 class _Texts:
     """What `plan_b` reads of the two texts and the Doc, read once for the block layer's tries (`plan_blocks`)."""
 
@@ -11739,6 +11995,7 @@ class _Texts:
             self.ops = matcher(self.rb[:nb], self.ra[:na]).get_opcodes() + [
                 (tag, i1 + nb, i2 + nb, j1 + na, j2 + na)
                 for tag, i1, i2, j1, j2 in matcher(self.rb[nb:], self.ra[na:]).get_opcodes()]
+        self.ops = [x for op in self.ops for x in _row_ops(op, self.B, self.A)]
         self.doc, self.export, self._placed = doc, export, None
 
     def placed(self) -> tuple:
@@ -11752,6 +12009,8 @@ class _Texts:
         """What of the Doc's own the file changed in its unit `j`, read against the Doc's unit `i` of the same place,
         or None."""
         x, y = self.hb[i], self.ha[j]
+        if self.B[i]["kind"][0] == self.A[j]["kind"][0] == "row" and _heads([self.B[i]]) != _heads([self.A[j]]):
+            return "where a table starts: one table made two, or two made one"
         if x[0][:1] != y[0][:1] or x[0][:1] == ("align",) and len(x[0][1]) != len(y[0][1]):
             x, y = ((), *x[1:]), ((), *y[1:])  # a unit of another kind, a column added or deleted: the change of
             # kind or hole W5, which `_change` writes or names
@@ -11811,7 +12070,10 @@ def plan_b(doc: dict, export: str, before: str | _Apart, after: str | _Apart, cf
                 _beside_literal(plan, of[b], D[of[b]])  # its range stands against the literal's paragraphs
                 continue
             _delete(plan, of[b], D[of[b]], body_end)
-        if j2 > j1:
+        if j2 > j1 and i1 == i2 and i1 and B[i1 - 1]["kind"][0] == "row" and i1 - 1 in of and \
+                all(u["kind"][0] == "row" for u in A[j1:j2]) and not _heads(A[j1:j2]):
+            _new_rows(plan, D, of[i1 - 1], A[j1:j2], ha[j1:j2])
+        elif j2 > j1:
             anchor = next((of[b] for b in range(i1 - 1, -1, -1) if b in of), None) if i1 else None
             after_anchor = 0 if anchor is None else anchor + 1
             since = next((b for b in range(i1 - 1, -1, -1) if b in of), -1)  # the file's unit the anchor stands for
@@ -11841,11 +12103,13 @@ def plan_b(doc: dict, export: str, before: str | _Apart, after: str | _Apart, cf
                 plan.added[n] = [reading(a) for a in A[j1:j2]]  # E4's `units beside it` put them in, both runs
                 _new_before(plan, n, nxt, A[j1:j2], ha[j1:j2])
                 continue
+            rows = plan.added.pop(n, [])  # put in right after the same unit, before these (`_new_rows`)
             _new_units(plan, n, None if anchor is None else E[anchor],
                        None if anchor is None else D[anchor], A[j1:j2],
                        {"kind": following["kind"][0]} if following else None, cfg, ha[j1:j2],
                        ha[j1 - 1] if j1 else None, nxt,
                        A[j1 - 1] if j1 and anchor is not None and of.get(i1 - 1) == anchor else None)
+            plan.added[n] = rows + plan.added[n]
     gone = sorted(k for k, v in plan.edits.items() if v is None)
     for k0 in [k for k in gone if k - 1 not in gone]:  # units deleted side by side: the paragraphs around the run
         k1 = k0  # must stay apart as around each (J1: a heading and the code block after it, between two paragraphs)
@@ -12006,7 +12270,18 @@ def _smallest_blocks(t: _Texts, all_changes: list[tuple], failed: list[tuple], n
     B = t.B
     blocks = [list(c) for c in failed]
 
+    def units_of(x) -> tuple:
+        return B[x[0]:x[1]], t.A[x[2]:x[3]]
+
+    def in_a_table(x) -> bool:
+        """Whether a change is of the rows of a table that stands: it reaches nothing beside the table."""
+        old, new = units_of(x)
+        return all(u["kind"][0] == "row" for u in old + new) and bool(old and new or not _heads(old + new))
+
     def touches(b, c) -> bool:
+        for x, y in ((b, c), (c, b)):
+            if in_a_table(x) and not any(u["kind"][0] == "row" for us in units_of(y) for u in us):
+                return False
         return c[0] <= b[1] and b[0] <= c[1] and c[2] <= b[3] and b[2] <= c[3] and \
             (b[0] >= nb and b[2] >= na) == (c[0] >= nb and c[2] >= na)
 
@@ -12271,7 +12546,8 @@ class _Sent:
         for p in paras:
             p["all"] = [(c[0], ts, next(n)) for c, ts in zip(p["chars"], p["raw"])] + [("\n", p["newline"], next(n))]
             self.paras.append({"start": p["start"], "all": list(p["all"]), "style": dict(p["style"]),
-                               "named": p["named"], "cell": p["cell"] is not None,
+                               "named": p["named"], "cell": p["cell"] or False,
+                               "row": p["cell"][:2] if p["cell"] else None,  # the Doc's row it was read in
                                "item": p["bullet"] and p["bullet"].get("listId")})
         self.was, self.taken = paras, None
 
@@ -12386,9 +12662,111 @@ class _Sent:
         size = 1 + body["columns"] * 2
         self._shift(at + 1, 2 + body["rows"] * size, [])
         k = next(n for n, p in enumerate(self.paras) if p["start"] > at)
-        self.paras[k:k] = [{"start": at + 4 + r * size + c * 2, "all": [("\n", {}, None)], "style": {}, "cell": True,
-                            "item": None,
+        self.paras[k:k] = [{"start": at + 4 + r * size + c * 2, "all": [("\n", {}, None)], "style": {},
+                            "cell": (at + 1, r, c), "item": None,
                             "named": "NORMAL_TEXT"} for r in range(body["rows"]) for c in range(body["columns"])]
+
+
+    def insertTableRow(self, body: dict, _: int, __: int) -> None:
+        here, r, move = self._row(body)
+        below = bool(body.get("insertBelow"))
+        last = {p["cell"][2]: p for p in here}  # each cell's last paragraph
+        x = here[-1]["start"] + len(here[-1]["all"]) if below else here[0]["start"] - 2
+        k = next(n for n, p in enumerate(self.paras) if p is here[-1 if below else 0]) + below
+        self._shift(x, 1 + 2 * len(last), [])
+        move(r + below, 1)
+        self.paras[k:k] = [{**p, "start": x + 2 + 2 * c, "all": [("\n", p["all"][-1][1], None)], "item": None,
+                            "style": dict(p["style"]), "cell": (p["cell"][0], r + below, c), "row": None}
+                           for c, p in sorted(last.items())]
+
+    def deleteTableRow(self, body: dict, _: int, __: int) -> None:
+        here, r, move = self._row(body)
+        a, b = here[0]["start"] - 2, here[-1]["start"] + len(here[-1]["all"])
+        self.paras = [p for p in self.paras if not any(p is q for q in here)]
+        self._shift(b, a - b, [])
+        move(r + 1, -1)
+
+    def _row(self, body: dict) -> tuple:
+        """The paragraphs of the row a request names, its index, and how the rows from one on are numbered again."""
+        loc = body["tableCellLocation"]
+        s, r = loc["tableStartLocation"]["index"], loc.get("rowIndex", 0)
+
+        def move(first: int, by: int) -> None:
+            for p in self.paras:
+                if p["cell"] and p["cell"][0] == s and p["cell"][1] >= first:
+                    p["cell"] = (s, p["cell"][1] + by, p["cell"][2])
+        return [p for p in self.paras if p["cell"] and p["cell"][:2] == (s, r)], r, move
+
+
+def _rows_lost(doc: dict, requests: list[dict], sent: "_Sent") -> str | None:
+    """What the rows a batch deletes would lose of what a person set: on the row or its cells alone (a colour, a
+    height, an alignment; `_row_own`), where a word of it is put in somewhere, so that it may have moved; and on
+    anything in it, where a row of the same words stays that does not have the same, since two texts cannot say which
+    of the two the md deleted. Any other row deleted is deleted."""
+    gone = [(x["tableStartLocation"]["index"], x["rowIndex"]) for x in (  # the later rows first, so each index is
+        r["deleteTableRow"]["tableCellLocation"] for r in requests if "deleteTableRow" in r)]  # still the Doc's
+    looks, rows = _row_looks(doc), collections.defaultdict(list)
+    put = {x for p in sent.paras for _, _, x in _words_at([c if c[2] is None else (" ",) for c in p["all"]])}
+    for p in sent.was:
+        if p["cell"]:
+            rows[p["cell"][:2]].append(p)
+    texts, hands = ({k: f(k, ps) for k, ps in rows.items()} for f in (
+        lambda k, ps: [_plain(p["chars"]) for p in ps],
+        lambda k, ps: (looks[k][0], [_set_by_hand(ts) for p in ps for ts in p["raw"]])))  # by value
+    for k in gone:
+        own, words = _row_own(looks, *k), hands[k][1]
+        word = next((x for p in rows[k] for _, _, x in _words_at(p["chars"]) if x in put and WORDLIKE.fullmatch(x)), "")
+        if own and word:
+            return f"{word[:30]!r}: {', '.join(sorted(own))} set on its table row"
+        twins = [hands[x] for x in rows if x not in gone and x[0] == k[0] and texts[x] == texts[k]]
+        if (own or any(words)) and twins and hands[k] not in twins:
+            return f"{' '.join(texts[k])[:30]!r}: formatting set on one of two rows that read the same"
+    return None
+
+
+def _rows_moved(looks: dict, owned: set, sent: "_Sent") -> str | None:
+    """A table row with a look of its own (`_row_own`, by value: a colour, an alignment, set on it, its cells or their
+    paragraphs) that the batch keeps, at whatever place, but gives words nearer to another old row of its table than to
+    its own: its look would then stand on that row's words. How near an old row is: the share of its words, cell by
+    cell, that the new words hold, each word counting the less the more of the table's old rows hold it in that column,
+    so that `the` or `yes` in many rows says little; a row is refused only where another old row is strictly nearer,
+    and more than half of that row's words are in it.
+    So words added to a row, or a cell edited, even wholly to words no other row holds, are written while the row keeps
+    more of its own words than of another's. It cannot tell a person who typed into a row most of another row's words,
+    or into an empty row, from a row moved, nor two rows of the same words apart: the first is refused, the second
+    passes. A row grown into a copy of another, its own words all kept, is as near to both and passes here too; where it
+    is written by a rewrite, `_rewrite_rows` refuses it."""
+    def cells(paras) -> dict:
+        out: dict = collections.defaultdict(lambda: collections.defaultdict(list))
+        for key, c, text in paras:
+            out[key][c] += re.findall(r"\w+", text)
+        return out
+    old = cells((p["cell"][:2], p["cell"][2], _plain(p["chars"])) for p in sent.was if p["cell"] and p["cell"][1])
+    new = cells((p["row"], p["cell"][2], "".join(u for u, _, _ in p["all"])) for p in sent.paras if p.get("row"))
+    held = collections.Counter((k[0], c, w) for k, row in old.items() for c, ws in row.items() for w in set(ws))
+
+    def near(a: dict, b: dict, table: int) -> float:  # the share of row `b`'s words that `a` holds
+        whole = sum(1 / held[table, c, w] for c in b for w in b[c])
+        return sum(n / held[table, c, w] for c in a for w, n in (collections.Counter(a[c]) & collections.Counter(
+            b.get(c, []))).items()) / whole if whole else 0
+    for k in sorted(owned & set(new)):
+        mine = {c: ws for c, ws in new[k].items()}
+        if mine == dict(old[k]):
+            continue
+        own = max(near(mine, old[k], k[0]), 0.5)
+        other = next((j for j in old if j[0] == k[0] and j != k and near(mine, old[j], k[0]) > own), None)
+        if other is not None:
+            return (f"{' '.join(w for ws in mine.values() for w in ws)[:30]!r}: "
+                    f"{', '.join(sorted(_row_own(looks, *k)))} set on its table row, which would hold another "
+                    "row's words")
+    return None
+
+
+def _row_own(looks: dict, s: int, r: int) -> set:
+    """What a person set on one row of the table at `s`, or its cells, that not every row under the header has with
+    the same value, by name."""
+    under = [own for (t, n), (own, _) in looks.items() if t == s and n]
+    return _names(looks[s, r][0] - (set.intersection(*under) if under else set()))
 
 
 def _span_colors(doc: dict, plan: "_Plan") -> None:
@@ -12535,9 +12913,19 @@ def _formatting_lost(doc: dict, requests: list[dict]) -> str | None:
     the formatting, as in the editor; a code span's green; white space's own formatting. Not seen: a formatted word
     both moved and corrected, read as deleted; which of several words alike is which, where their places do not say."""
     sent = _Sent(doc)
-    if not any(p["cell"] is None and _paragraph_by_hand(p) or any(map(_set_by_hand, p["raw"])) for p in sent.was):
+    rows = any("deleteTableRow" in r for r in requests)
+    by_hand = any(p["cell"] is None and _paragraph_by_hand(p) or any(map(_set_by_hand, p["raw"])) for p in sent.was)
+    looks = _row_looks(doc) if any(p["cell"] for p in sent.was) else {}
+    owned = {k for k in looks if k[1] and _row_own(looks, *k)}  # body rows with a look the others do not all have
+    if not rows and not by_hand and not owned:
         return None
     sent.apply(requests)
+    if rows and (lost := _rows_lost(doc, requests, sent)):
+        return lost
+    if owned and (lost := _rows_moved(looks, owned, sent)):
+        return lost
+    if not by_hand:
+        return None
 
     def words(paras: list, own) -> list[dict]:
         out = []
@@ -12928,36 +13316,17 @@ def _new_table(plan: _Plan, t: _Texts, blk: list[int], cause: Whole, name: str, 
             refuse("a new table with a column's alignment, which no request is proven to set")
         if h[2] or h[3]:
             refuse("an image in a new table, or white space at a cell's edge, which no request is proven to write")
-        row, cur = [], []
         try:
-            for tok in _with_runs(a, _runs(a)):
-                if tok[0] == "|" and "cell" in tok[1]:
-                    words = _chars_of(_trim(cur), False)
-                    unwritable(_plain(words))
-                    _white_written(_plain(words))
-                    row.append(words)
-                    cur = []
-                else:
-                    cur.append(tok)
+            cells.append(_new_cells(a, h))
         except Whole as w:
             refuse(w.what or w.key)
-        cells.append(row)
     cols = len(cells[0])
     if not cols or any(len(r) != cols for r in cells):
         refuse("a new table whose rows do not have the same number of cells")
     at = gap[0]["start"]
     reqs: list[dict] = [{"insertTable": {"rows": len(cells), "columns": cols, "location": {"index": at}}}]
-    places = [(at + 3 + r * (1 + 2 * cols) + 1 + 2 * c, r, cells[r][c]) for r in range(len(cells))
-              for c in range(cols)]
-    reqs += [{"insertText": {"location": {"index": i}, "text": _plain(words)}} for i, _, words in reversed(places)
-             if words]
-    moved = 0
-    for i, r, words in places:
-        if words:
-            head = [(u, styles | {"strong"}, link) for u, styles, link in words] if r == 0 else words
-            reqs += _color_requests(i + moved, [CODE_COLOR if "code" in c[1] and c[2] is None else None
-                                                for c in words]) + _style_requests(i + moved, head)
-        moved += len(words)
+    reqs += _fill([(at + 3 + r * (1 + 2 * cols) + 1 + 2 * c, cells[r][c], frozenset())
+                   for r in range(len(cells)) for c in range(cols)], cols)
     plan.added[e] = [*plan.added.get(e, []), *[(_header_reading(a) if not n else reading(a), (h[0], h[1], (), ()))
                                                 for n, (a, h) in enumerate(zip(new, t.ha[a0:a1]))]]
     plan.add(at, reqs)
@@ -12999,6 +13368,83 @@ def _first_item_apart(plan: _Plan, t: _Texts, blk: list[int], cause: Whole, name
     plan.blocks.append({"name": name, "range": (p["start"], p["end"]), "requests": reqs, "cause": cause,
                         "footer": footer})
     return True
+
+
+def _rewrite_rows(plan: _Plan, t: _Texts, blk: list[int], cause: Whole, name: str, footer: bool, refuse) -> None:
+    """A table's rows written where `plan_b` has no proven request, by those it has: of the rows from the first that
+    differs to the last, as many as both sides have have their words changed in place, in order, whichever rows they
+    were, and the rest are put in below them or deleted above them (`_new_rows`, `_delete`). So a row goes in right
+    under the header, or the last row goes, by one row beside it written again: no request was measured there. No row
+    so written holds what a person set on it, or an image, which would then stand beside other words; what they set on
+    words is `_formatting_lost`'s to keep. Its comments are carried, as any rewritten block's."""
+    b0, b1, a0, a1 = blk
+    E, D, pairs, of = t.placed()
+    es = [of.get(b) for b in range(b0, b1)]
+    if not _heads(t.B[b0:b1]) == [0] == _heads(t.A[a0:a1]):
+        refuse("a table's header or rows of more than one table changed with the number of rows")
+    if None in es or es != list(range(es[0], es[0] + len(es))):
+        refuse("the gdoc does not hold its rows as the md does, one for one and in order")
+    if what := t.held_differs(b0, a0):
+        refuse(f"{what} changed with the number of rows or their order")
+
+    def same(b: int, a: int) -> bool:
+        return t.rb[b] == t.ra[a] and t.hb[b] == t.ha[a]
+
+    (lo_b, lo_a), (hi_b, hi_a) = (b0 + 1, a0 + 1), (b1, a1)
+    while lo_b < hi_b and lo_a < hi_a and same(lo_b, lo_a):
+        lo_b, lo_a = lo_b + 1, lo_a + 1
+    while lo_b < hi_b and lo_a < hi_a and same(hi_b - 1, hi_a - 1):
+        hi_b, hi_a = hi_b - 1, hi_a - 1
+    if lo_b == hi_b or lo_a == hi_a:  # rows put in or deleted alone: with the row after them, or before
+        if hi_b < b1:
+            hi_b, hi_a = hi_b + 1, hi_a + 1
+        elif lo_b > b0 + 1:
+            lo_b, lo_a = lo_b - 1, lo_a - 1
+        else:
+            refuse("no row of it but the header stands before and after the change, and no request is measured there")
+    gone = max((hi_b - lo_b) - (hi_a - lo_a), 0)
+    both = [(lo_b + gone + n, lo_a + n) for n in range(hi_b - lo_b - gone)]
+    # the rows the md's change pairs one for one (`_row_ops`): one of them written again keeps its own words
+    paired = {(i1 + n, j1 + n) for tag, i1, i2, j1, j2 in t.ops if tag in ("equal", "replace") and i2 - i1 == j2 - j1
+              for n in range(i2 - i1)}
+    # (`_rows_lost` and `_rows_moved` hold every batch to the same; this names the block, and refuses before a plan)
+    moved = [*range(lo_b, lo_b + gone), *(b for b, a in both if not same(b, a) and (b, a) not in paired)]
+    for b in moved:
+        cells = D[of[b]]["paras"]
+        if hand := sorted(_row_own(plan.looks, *cells[0]["cell"][:2])):
+            refuse(f"a row of it would be deleted or written again with another row's words, and it has "
+                   f"{', '.join(hand)} set in the gdoc")
+    paras: list[dict] = []  # a row deleted or written again for another moves its words' formatting to another row:
+    _doc_paras(plan.doc["body"]["content"], plan.doc.get("lists", {}), paras)  # unless all its body rows have the same
+    start = D[of[b0]]["paras"][0]["cell"][0]
+    hands = {json.dumps(_set_by_hand(ts), sort_keys=True) for p in paras if p["cell"] and p["cell"][0] == start and
+             p["cell"][1] for ts in (*p["raw"], p["newline"])}
+    for b in moved:
+        if len(hands) > 1 and any(_set_by_hand(ts) for p in D[of[b]]["paras"] for ts in (*p["raw"], p["newline"])):
+            refuse("a row of it would be deleted or written again with another row's words, and its words have "
+                   "formatting set in the gdoc")
+    if any(t.hb[b][2:] != t.ha[a][2:] for b, a in both):
+        refuse("white space at a cell's edge, or an image, in a row it would write again")
+    first = len(plan.parts)
+    try:
+        if not same(b0, a0):
+            _change(plan, of[b0], E[of[b0]], D[of[b0]], t.A[a0], {"block": True}, t.B[b0], t.ha[a0])
+        for b in range(lo_b, lo_b + gone):
+            _delete(plan, of[b], D[of[b]], 0)
+        for b, a in both:
+            _change(plan, of[b], E[of[b]], D[of[b]], t.A[a], {"block": True}, t.B[b], t.ha[a])
+        if both[-1][1] + 1 < hi_a:
+            _new_rows(plan, D, of[hi_b - 1], t.A[both[-1][1] + 1:hi_a], t.ha[both[-1][1] + 1:hi_a])
+    except Whole as w:
+        refuse(w.what or w.key)
+    # in place, so a code span's green is `_span_colors`'s, and a refusal names the block by `kept_code`
+    reqs = [r for _, _, part in plan.parts[first:] for r in part]
+    plan.kept_code.append({"name": name, "cause": cause, "footer": footer, "requests": reqs})
+    cut = [(D[of[b]]["paras"][0]["start"], D[of[b]]["paras"][-1]["end"]) for b in range(lo_b, lo_b + gone)]
+    cut += [tuple(r["deleteContentRange"]["range"].values()) for r in reqs if "deleteContentRange" in r]
+    plan.blocks.append({"name": name, "range": (D[of[lo_b]]["paras"][0]["start"], D[of[hi_b - 1]]["paras"][-1]["end"]),
+                        "cut": cut,  # the comments on these words alone are carried: any other stands where it was
+                        "requests": [], "cause": cause, "footer": footer})
 
 
 def _rewrite_items(plan: _Plan, t: _Texts, blk: list[int], cause: Whole, name: str, footer: bool, refuse) -> bool:
@@ -13112,8 +13558,8 @@ def _rewrite_block(plan: _Plan, t: _Texts, blk: list[int], nb: int, na: int, cau
     new = A[a0:a1]
     if not new and any(u["kind"][0] == "row" for u in B[b0:b1]):
         return _delete_whole(plan, t, blk, cause, name, footer, refuse)
-    if new and b0 == b1 and all(u["kind"][0] == "row" for u in new):
-        return _new_table(plan, t, blk, cause, name, footer, refuse)
+    if new and all(u["kind"][0] == "row" for u in B[b0:b1] + new):
+        return (_new_table if b0 == b1 else _rewrite_rows)(plan, t, blk, cause, name, footer, refuse)
     paras = _block_paras(new, t.ha[a0:a1], refuse)
     body = _body_paras(plan.doc)
 
@@ -13370,9 +13816,7 @@ def plan_blocks(doc: dict, export: str, before: str | _Apart, after: str | _Apar
         owner = next((b for b in plan.blocks + plan.kept_code if any(r is reqs[n] for r in b["requests"])), None)
         if owner is not None and not BLOCK_GUARD:  # a live measurement's batch, never a user's run (`BLOCK_GUARD`)
             continue
-        name, what, kind, where, before_, after_, over = shape
-        said = f"{name} {what} on a {kind} paragraph, {where}, between {before_} and {after_}".replace(
-            "  ", " ").replace("\n", "\\n")
+        said = _shape_said(shape)
         if owner is None:
             raise Refusal("the changes written in place beside it", "in one batch with the rewrite, a request of "
                           "theirs is one md2gdoc has not yet seen Google apply in that place", why, detail=said)
@@ -13394,7 +13838,7 @@ def _block_comments(d, doc_id: str, blocks: list[dict]) -> list[dict]:
     inside = set()
     for c in resp.get("comments", []):
         r = ((anchors.get(c.get("anchorId", "")) or {}).get("ranges") or [None])[0]
-        if r and any(lo <= r["startIndex"] < max(hi, lo + 1) for lo, hi in (b["range"] for b in blocks)):
+        if r and any(lo <= r["startIndex"] < max(hi, lo + 1) for b in blocks for lo, hi in b.get("cut", [b["range"]])):
             inside.add(c["commentId"])
     return [c for c in anchored_comments(resp) if c["id"] in inside]
 
@@ -13402,7 +13846,7 @@ def _block_comments(d, doc_id: str, blocks: list[dict]) -> list[dict]:
 def plain_cause(w: Whole) -> str:
     """Why a change is not written in place, in words a person reads: WHOLE's, but a request's shape, which `--json`
     gives (`shape`), left out."""
-    if w.key == "model" and " paragraph, " in w.what and "between" in w.what:
+    if w.key == "model" and (" paragraph, " in w.what and "between" in w.what or "TableRow" in w.what):
         return "md2gdoc has not yet seen Google apply the request it would need there"
     return str(w).replace(" of PD-005: ", ": ")
 
@@ -13570,6 +14014,13 @@ def _code_mark_sent(requests: list[dict]) -> bool:
     return any(CODE_MARK in r.get("insertText", {}).get("text", "") for r in requests)
 
 
+def _shape_said(shape: tuple) -> str:
+    name, what, kind, where, before, after, over = shape
+    said = f"{name} {what} on a {kind} paragraph, {where}, between {before} and {after}" if not name.endswith("Row") \
+        else f"{name} {what} on a {kind}{' that holds ' * bool(over)}{over}, above {after}"
+    return said.replace("  ", " ").replace("\n", "\\n")
+
+
 def unproven(doc: dict, requests: list[dict]) -> None:
     """Raises Whole("model") for a batch holding a request whose shape no recorded case proves (`proven`), or one
     that puts in the code mark U+E907 (`_code_mark_sent`)."""
@@ -13582,8 +14033,7 @@ def unproven(doc: dict, requests: list[dict]) -> None:
         if name == "updateTextStyle" and what == "link on" and "link" in (before, after, over):
             raise Whole("model", "a link put on or changed beside another link: Google gave the other words the new "
                                  "address (LK-001 raw D27)")
-        raise Whole("model", f"{name} {what} on a {kind} paragraph, {where}, between {before} and {after}".replace(
-            "  ", " ").replace("\n", "\\n"))
+        raise Whole("model", _shape_said(shape))
 
 
 def push_b(args, out: dict, md: Path, state: dict, d, export: str, doc: dict | None, before: str, after: str,

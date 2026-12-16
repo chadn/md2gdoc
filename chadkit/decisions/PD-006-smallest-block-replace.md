@@ -110,6 +110,31 @@ beside the hard breaks that join it to its paragraph is measured (hole W6).
   build that takes it", held by `stage_rule` of [tests/test_docmodel.py](../../tests/test_docmodel.py).
 - Beside a literal, the md edits PD-005 R6 names as built are written; the rest stays refused.
 
+**Amended 2026-12-15, as built (PT-066, step 1 of the plan of 2026-12-15): a table's rows.** The bullet above that makes
+any other change of a table's rows a refusal no longer holds:
+
+- A row put in below a plain body row is `insertTableRow`, then its cells' words, the last cell first; a body row with a
+  row under it is deleted by `deleteTableRow`. Each row the edit keeps stays the row it is, its cells untouched. The
+  shapes: a row put in last and filled, and a row deleted, by the live run's W5 on two tables, both runs; a row put in
+  alone above another by the record's TB-001 and TB-558 raw D36, with no live run of it filled.
+- Where no such request is proven (a row under the header, or under a row whose words hold a style or formatting a new
+  row could take, or the last row deleted), the row beside the change is written again with other words, in place, and
+  the rows the change needs are put in or deleted next to it, so that the table is never made again.
+- A cell's words changed where no smaller request is proven are deleted and written again in that cell, its row and
+  every other cell kept; at 4c4d831 that was a refusal. A comment on a word of that cell is carried as in any block
+  rewrite: written again by the user who syncs, on the same words; a comment in another cell stays where it is.
+- Refused: a header row deleted, a table's only row, a row put in a table of none or of merged cells, or last under a
+  row a new one could take a style from; a row of a whole cell of code, an image, a line break or a `|` in a code span;
+  and a row deleted or given another row's words where it holds formatting set in the gdoc, on its words, its cells or
+  itself, compared by value: a look every body row has the same is no reason. Every write, in place or by a rewrite,
+  passes this check (`_rows_moved` beside `_rows_lost`): a kept row with a look of its own is refused where its new
+  words hold more than half of another old row's words and more of them than of its own. A row that keeps all its
+  words and takes all of another's is a tie, which only a rewrite's own check refuses (`_rewrite_rows`). A table
+  md2gdoc made by `insertTable` is read as plain: its cells' line spacing and spacing mode are Google's (the live
+  run's E2, `table made`).
+- A row of more cells than the header is written as Google's import writes it, the extra cells left out (TB-007 raw);
+  the md keeps them.
+
 **Amended 2026-12-12, as built (PT-066 plan step 4):** a footer block whose rewrite is refused does not refuse the
 sync: the rest of the change is written, the gdoc's footer is left as it is, and each push that writes a change warns
 and tries again; refusing would stop every sync of a file whose config or state file says `footer: false`.
@@ -168,7 +193,7 @@ dated here as an amendment; if the run does not support it, it is marked rejecte
   the model applied in the second live run).
 - **What is measured, and what is not.** The rule itself is not measured yet. Offline, with relative links written as
   `https`, `proven()` made always true refuses 45 of 342 commits replayed as whole syncs and 56 of 708 single edits,
-  against 255 and 467 with it; that is on the table-row build of step 1, not yet landed, and on 4c4d831 it refuses 103
+  against 255 and 467 with it; that is on the table-row build of step 1, and on 4c4d831 it refuses 103
   and 124 (PT-066, "What was found"). Always true is looser than the rule: it drops the guard on
   `createParagraphBullets` over an item, it sends a request whose fields 1 to 3 and 7 were never proven together, and it
   skips the insert's character-class check and the exceptions. So these are a lower bound on what the rule would refuse,
