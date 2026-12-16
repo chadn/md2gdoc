@@ -46,6 +46,11 @@ session's, carried from M5, which held its edits until 2026-12-12; an empty cell
 order the session guesses Chad meets them, most often first, not by count. The detail at the end lists every kind of
 missed edit under its row.
 
+Since 2026-12-15 these edits wait for [chadkit/work/PT-076.md](../chadkit/work/PT-076.md), after 0.2.0
+(PLR-20261215-03), and each row keeps its answer: M5, answered `fix`: 13 of its 19 edits, of HTML and front matter cases
+(FM-001, HT-003, HT-005, HT-006, HT-527, HT-557); its other 6 (CB-505, CB-567, TB-004) stay 0.2.0 work; M7, answered
+`fix`: all 9 of its edits, of footnote cases (FN-001, FN-002), so nothing of it is 0.2.0 work.
+
 What happened:
 
 - `not seen`: Google's export of the gdoc did not change with the edit, though the gdoc did, so md2gdoc had nothing to

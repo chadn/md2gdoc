@@ -142,6 +142,43 @@ checks it: a request's character classes are proven apart from its position, so 
 line proves letters in any code line. PD-005 R6 "Styles of new words" shows position decides an insert's inherited
 style; step 4 of the recipe sets every style, which is why the choice is expected to hold.
 
+**Proposed 2026-12-15, NOT in force (PLR-20261215-06; step 3 of "The plan of 2026-12-15" in
+[chadkit/work/PT-066.md](../work/PT-066.md)):** it comes in force only if the fourth live run supports it, and is then
+dated here as an amendment; if the run does not support it, it is marked rejected here, citing the run. Until then
+`proven()` sends a request only in a shape the record or a live run proved, position and all.
+
+- **The rule.** A request's shape is the seven fields `request_shapes` gives it: (1) the request's kind, (2) what it
+  carries, (3) the kind of paragraph it acts on, (4) where in that paragraph (`start`, `end`, `inside`; for a range
+  `part`, `text` or `paras`), (5) what stands right before it and (6) right after it (a character's class, or for a
+  paragraph's own request the kind of the paragraph beside it), and (7) for a delete or a style, the class of what its
+  range covers. Under the rule a request is sent where a shape the record or a live run proved matches it in fields 1 to
+  3 and 7, whatever fields 4 to 6 say, the exceptions below aside, and the batch, applied to the model of a gdoc, passes
+  the closing check and `_formatting_lost`. For an insert, field 2 is matched on its newlines and words (the first part
+  `_insert_parts` gives), and each character class by `INSERT_CLASSES`. A shape `proven()` takes today is still sent.
+  The exceptions, where field 4, 5 or 6 is part of what the request does: a range's extent in field 4 (`part`, `text` or
+  `paras`) matches only the same extent, since a paragraph's whole text deleted empties it and a range across paragraphs
+  joins them; a `createParagraphBullets` beside a list item (a list kind in field 5 or 6) is sent only in a proven
+  shape, place and all, since Google adds the paragraph to a list of a matching preset right before it ([its
+  reference](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request))
+  and the model does not; and an insert of a tab, a line break or a control character (`PLACED_CLASSES`) is sent only in
+  a proven shape, place and all. A `createParagraphBullets` over a paragraph that is an item stays refused. What Google
+  was seen to refuse or do otherwise stays refused, whatever the kind.
+- **What it gives up.** The proof of position, fields 4 to 6: a request is sent on the model's word where neither the
+  record nor a live run saw it there, the exceptions aside, and the model has been wrong before (Google refused a delete
+  the model applied in the second live run).
+- **What is measured, and what is not.** The rule itself is not measured yet. Offline, with relative links written as
+  `https`, `proven()` made always true refuses 45 of 342 commits replayed as whole syncs and 56 of 708 single edits,
+  against 255 and 467 with it; that is on the table-row build of step 1, not yet landed, and on 4c4d831 it refuses 103
+  and 124 (PT-066, "What was found"). Always true is looser than the rule: it drops the guard on
+  `createParagraphBullets` over an item, it sends a request whose fields 1 to 3 and 7 were never proven together, and it
+  skips the insert's character-class check and the exceptions. So these are a lower bound on what the rule would refuse,
+  not its result.
+- **The code-span green.** `_formatting_lost` never reads a code span's green as a colour a person set (the amendment of
+  2026-12-15 above). With `proven()` always true, 20 of the 708 single edits lose formatting on the model and the check
+  passes all 20: 16 take the green off code spans, 2 put it on other words, 2 differ only in fields the tests count as
+  harmless. Whether the rule's test of fields 1 to 3 and 7 stops any of the 18 green changes is not measured. Step 3
+  fixes the green or accepts it by name.
+
 **Supersedes in PD-005**, each section marked there: R6's last way, the whole replace, becomes the block rewrite and
 then a refusal; "Every whole replace" keeps only the four above; the holes table's "until then the whole replace" for
 W2, W3, W5, W6, W8 and W11 becomes "until then a refusal"; `edits_only` no longer changes how an edit is written, and

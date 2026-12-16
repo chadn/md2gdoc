@@ -53,7 +53,8 @@ inserted are kept as facts.
 
 Everything else on the page is read from the facts. On top, the rows Chad answers: `GROUPS`, each a rule on a missed
 edit's facts, with a fixed row id; every miss falls in exactly one, or the script stops. An answer in the Answer
-column is kept by its row id (`SEED` holds Chad's of 2026-12-11 for a row the page does not hold yet). Below, under
+column is kept by its row id (`SEED` holds Chad's of 2026-12-11 for a row the page does not hold yet); above the
+rows, which of a row's edits wait for PT-076, by their case family (`MOVED`). Below, under
 `## Detail`, the misses grouped by the side, the edit's `kind` and `target`, the verdict and the group, named by
 `EDIT_WORDS` and `TARGET_WORDS`, each with its group's row id.
 """
@@ -995,6 +996,9 @@ GROUP_IDS = [g[0] for g in GROUPS]
 SEED = {"M1": "fix", "M2": "fix", "M4a": "fix", "M4b": "low", "M5": "fix", "M6": "fix", "G1": "low", "G2": "accept",
         "G3": "accept", "G4": "low", "G6": "low", "G7": "low", "G8": "fix", "G9": "fix",
         "G10": "accept"}
+# The case families whose missed edits of a row wait for PT-076, after 0.2.0, by PLR-20261215-03 (PT-066, the plan of
+# 2026-12-15): HTML, front matter and footnotes; the row keeps its answer for the rest.
+MOVED = {"M5": ("HT", "FM"), "M7": ("FN",)}
 OUT = ("not run", "no edit")  # verdicts counted with the edits not run, never a miss
 
 
@@ -1200,6 +1204,25 @@ def page(rows: list[dict], old: str = "") -> str:
                  "edits until 2026-12-12; an empty cell is not answered yet. Rows are in the order the "
                  "session guesses Chad meets them, most often first, not by count. The detail at the end lists every "
                  "kind of missed edit under its row.") + [""]
+    fam, said = family_words(), []
+    for gid, fams in MOVED.items():
+        mine = [r for r in misses(rows, "md") if group_of_miss(r) == gid]
+        went = [r for r in mine if r["family"] in fams]
+        if not went:
+            continue
+        kinds = " and ".join(fam.get(f, f) for f in fams)
+        cases = ", ".join(sorted({r["case"] for r in went}))
+        answer = f"answered `{kept[gid]}`" if kept.get(gid) else "not answered"
+        if len(went) == len(mine):
+            said.append(f"{gid}, {answer}: all {len(mine)} of its edits, of {kinds} cases ({cases}), so nothing of it "
+                        f"is 0.2.0 work")
+        else:
+            rest = ", ".join(sorted({r["case"] for r in mine if r["family"] not in fams}))
+            said.append(f"{gid}, {answer}: {len(went)} of its {len(mine)} edits, of {kinds} cases ({cases}); its "
+                        f"other {len(mine) - len(went)} ({rest}) stay 0.2.0 work")
+    if said:
+        out += _para("Since 2026-12-15 these edits wait for [chadkit/work/PT-076.md](../chadkit/work/PT-076.md), after "
+                     f"0.2.0 (PLR-20261215-03), and each row keeps its answer: {'; '.join(said)}.") + [""]
     shown = sorted({r["verdict"] for side in ("gdoc", "md") for r in misses(rows + footed(rows), side)},
                    key=lambda w: list(LEGEND).index(w) if w in LEGEND else len(LEGEND))
     out += ["What happened:", ""] + [x for w in shown for x in _bullet(f"`{w}`: {LEGEND.get(w, w)}")] + [""]

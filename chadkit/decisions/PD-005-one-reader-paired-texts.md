@@ -460,7 +460,11 @@ build made a rule more exact than the text above:
   carries, the paragraph it acts on and what stands on each side of it (`request_shapes`). A batch holding a shape not
   in `SHAPES`, the shapes the model gives at least one recorded case of as Google did and none otherwise, is the
   whole replace (`model`). So a row the table calls requests can still be the whole replace for one shape of it; the
-  test `Record` gives how often.
+  test `Record` gives how often. **Proposed 2026-12-15, NOT in force:** a request sent where a proven shape matches its
+  kind, what it carries, the kind of paragraph it acts on and what its range covers, whatever its place in the paragraph
+  and what stands on each side, exceptions aside, if the fourth live run supports it; the full definition, what it
+  gives up, what is measured of it and the code-span green are in [PD-006](PD-006-smallest-block-replace.md), "Proposed
+  2026-12-15".
 - **An insert's content is proven by class.** Only plain ASCII letters and digits, single spaces, a newline and the
   punctuation the record's inserts hold (`INSERT_PUNCTUATION`) are sent by `insertText`; any other class, a comma or
   a letter beyond ASCII among them, is a shape outside `SHAPES`, so the whole replace (`model`), until the live run

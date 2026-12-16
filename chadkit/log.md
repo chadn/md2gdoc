@@ -1064,3 +1064,37 @@
 - Related: PT-066,PD-006,PD-005,PT-076,PLR-20261215-02,PLR-20261215-03
 - Tags: #qa-gate,#roundtrip
 
+### PLR-20261215-05 t_feedback [PD-001,PT-002,PD-006,PT-066,PT-062] Chad: investigate Apps Script as a way to write a block into a gdoc, after 0.2.0
+
+- Date: 2026-12-15
+- Source: Chad, session 68b623d5, 2026-12-15
+- Summary: Chad asked whether small Docs API requests are the only way to change a gdoc. The session named Apps Script as one way whose use the project had ruled out (PD-001, PT-002: "nothing the REST API lacks") before a block rewrite was the need: from general knowledge, not tested here, it can copy a paragraph, list item or table from one gdoc to another, which the Docs API cannot (PD-006), so Google could import the md into a scratch gdoc and only the changed block be copied across. Chad: "Ok, note that apps script should be investigate, but can wait till after 0.2.0".
+- Related: PT-066,PT-062,PD-001,PD-006
+- Action: A spike task, after 0.2.0. To settle: whether ticked boxes, nested lists, code blocks and their language survive the copy; what happens to comments; what setup each user needs.
+- Tags: #design
+
+### PLR-20261215-06 t_feedback [PT-066,PT-062,PT-076,PD-005,PD-006,PLR-20261211-04,PLR-20261215-03] Chad: PT-066 goes on by a new plan, measured by real edits; the proof rule is to be loosened if a live run supports it
+
+- Date: 2026-12-15
+- Source: Chad, session 68b623d5, 2026-12-15
+- Summary: Chad asked for an analysis of PT-066: the work left, planned against actual work since 2026-12-02, and whether the plan should change. The session replayed the edits of real md files from their git history: 542 of 708 are refused, against 178 of the 1,812 recorded edits, most because a request is sent only in the exact position a live run proved. It proposed a plan of five steps and six changes to the records. Chad, not objecting to any of it: "This session has used a lot of tokens, i want to avoid burning unneeded fable time and tokens. Since most of that was you reviewing, can we document what you found, how you used that to create the new plan, include anything else needed, then i can restart and start on the plan?" The reading that this accepts the plan is the session own reading.
+- Related: PT-066,PT-062,PT-076,PD-005,PD-006,PLR-20261211-04,PLR-20261215-03
+- Action: The findings and the plan are in chadkit/work/PT-066.md, "The plan of 2026-12-15". The next session starts at its "Start here".
+- Tags: #roundtrip
+
+### PLR-20261215-07 t_feedback [PT-066,PD-006,PLR-20261215-06] Chad: the plan of 2026-12-15 starts, with whole commits counted beside single edits and the code-span green named in step 3
+
+- Date: 2026-12-15
+- Source: Chad, session 42c7e963-8d0c-4386-aaad-19bea2add5b3, 2026-12-15
+- Summary: Chad asked for a review of the plan, then 'Are you sure about 3 fixes?', then answered yes to two changes and to the start. (1) The replay also counts each commit as one sync, since one refused block refuses the whole sync: 279 of 342 refused with the table-row build, against 542 of 708 edits alone; with the proof rule off and relative links as https, 45 of 342 against 56 of 708. (2) The 20 edits the plan lists as losing formatting pass md2gdoc's own check, _formatting_lost, so the rule proposed for step 3 would send them: 16 take the green off code spans, 2 put it on other words, 2 differ only in fields the tests know as harmless. Offline, on the model of a gdoc.
+- Related: PT-066,PD-006,PLR-20261215-06
+- Action: Both go into the plan in chadkit/work/PT-066.md: step 2's count, and in step 3 the green is fixed or accepted by name.
+- Tags: #roundtrip
+
+### PLR-20261215-08 t_qa [PD-005,PD-006,PT-076,PT-066,PLR-20261215-06,PLR-20261215-07] QA gate, PT-066 the plan of 2026-12-15 and its record changes: 11 reviewer and 16 judge findings, all applied or answered
+
+- Date: 2026-12-15
+- Summary: Agents docs-gate-reviewer as reviewer and as judge, the judge twice (documentation, and correctness for misses.py and for what md2gdoc or Google does), on claude-opus-5-5; full tier (PD-005 and PD-006); gate read from the local copy; session 42c7e963-8d0c-4386-aaad-19bea2add5b3; offline, nothing run on Google. Reviewer, 11: the proof rule switched off entirely was given as the proposed rule's result (high), now a lower bound, with the rule to be measured in step 2; the figures rest on the table-row build, not landed, now said, with 4c4d831's own; a done-when with no measure, now proposed after the fourth live run for Chad to decide; row M7 read as 0.2.0 work; anchor links left out; a stale task line; a wrong citation; file counts, hours and caps. Judge round 1, hold, 12: causes in PT-076 not md2gdoc's own; a link's refusal said to reach a whole list; Chad's fix answers left without an owner, now still owed; 109 edits never measured, 48 in a report Chad syncs, now named; the rule not defined over the shape's fields, now in PD-006; kept as they were, the proposal inside an accepted record. Judge round 2, hold on the rule's definition only, 4: a bullet request beside a list joins it by Google's reference, which the model does not do; an insert's characters matched by class; a range's extent kept; a count that holds only with the table-row build. All four applied as the judge prescribed, not shown to it again. Checks: gate-checks.sh on the final tree, 909 tests OK (5 skipped), failing only on the shared-workflow copies (known) and on Chad's uncommitted notes; misses.py --check passes, a fresh run of all 4,839 edits too. No numeric scores.
+- Related: PT-066,PT-076,PD-005,PD-006,PLR-20261215-06,PLR-20261215-07
+- Tags: #qa-gate,#roundtrip
+
