@@ -191,17 +191,28 @@ dated here as an amendment; if the run does not support it, it is marked rejecte
 - **What it gives up.** The proof of position, fields 4 to 6: a request is sent on the model's word where neither the
   record nor a live run saw it there, the exceptions aside, and the model has been wrong before (Google refused a delete
   the model applied in the second live run).
-- **What is measured, and what is not.** The rule itself is not measured yet. Offline, with relative links written as
-  `https`, `proven()` made always true refuses 45 of 342 commits replayed as whole syncs and 56 of 708 single edits,
-  against 255 and 467 with it; that is on the table-row build of step 1, and on 4c4d831 it refuses 103
-  and 124 (PT-066, "What was found"). Always true is looser than the rule: it drops the guard on
-  `createParagraphBullets` over an item, it sends a request whose fields 1 to 3 and 7 were never proven together, and it
-  skips the insert's character-class check and the exceptions. So these are a lower bound on what the rule would refuse,
-  not its result.
+- **What is measured, and what is not.** Measured offline, on the model, by the real-edit replay
+  ([tests/roundtrip/replay.py](../../tests/roundtrip/replay.py), PT-066, "Step 2 of the plan of 2026-12-15 built"),
+  on this repository's md files up to 41584d2, relative links written as `https`: the rule refuses 194 of 342 commits
+  replayed as whole syncs and 280 of 704 single edits, against 253 and 459 with `proven()` and 43 and 55 with
+  `proven()` always true. What it refuses is mostly a shape no case proves, a refusal's first shape often not its
+  last: run again with each refused shape allowed, 134 of the commits it refuses are written clean, 15 are written but
+  lose formatting or fail the closing check, and 45 stay refused for what no shape writes, as a ticked box in a
+  rewritten block or units that do not pair. With each rule's list of shapes proven, the rule writes 276 of the 342
+  clean and `proven()` 263; with a list drawn from other commits, 256 and 219, 29 of the 256 sending a shape never
+  tried (PT-066, "The step 3 list"). The extent of field 4 counts as well as field
+  7: a style over a cell's whole text is proven over part of one alone. PD-006 does not itself say how a table's row or
+  a shape like one seen refused or done otherwise is read: the replay holds a row to its proven shapes, and refuses a
+  shape that matches a seen one in fields 1 to 3 and 7 (a range's extent too), so 56 proven shapes get no freedom of
+  place; refusing only the very shapes seen, it refuses 3 commits fewer, 2 of them then losing formatting. Not
+  measured: the rule on Google.
 - **The code-span green.** `_formatting_lost` never reads a code span's green as a colour a person set (the amendment of
-  2026-12-15 above). With `proven()` always true, 20 of the 708 single edits lose formatting on the model and the check
-  passes all 20: 16 take the green off code spans, 2 put it on other words, 2 differ only in fields the tests count as
-  harmless. Whether the rule's test of fields 1 to 3 and 7 stops any of the 18 green changes is not measured. Step 3
+  2026-12-15 above). With `proven()` always true and relative links as `https`, on this repository's md files up to
+  41584d2, 19 of the 704 single edits lose formatting on the model and the check passes all 19: 16 take the green off
+  code spans, 2 put it on other words, 1 differs in another field (the count of 2026-12-15, over files read up to that
+  day, was 20 of 708). The rule refuses 15 of the 18 green changes, each for another part of its change and never for
+  the green; it writes 1 clean, 1 changing another field, and 1 that still puts the green on other words (PT-066, step
+  2). With its list proven, 6 of the 342 whole commits change the green, 5 of them putting it on other words. Step 3
   fixes the green or accepts it by name.
 
 **Supersedes in PD-005**, each section marked there: R6's last way, the whole replace, becomes the block rewrite and
