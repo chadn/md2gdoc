@@ -132,7 +132,23 @@ fi
 
 if printf '%s\n' "$changed" | grep -qE '\.py$|^tests/'; then
     if ls tests/test_*.py >/dev/null 2>&1; then
-        run python3 -m unittest discover -s tests -p 'test_*.py'
+        # each test file in a process of its own, six at a time: the files share no state, and the whole suite
+        # takes the time of its slowest file, about half of a run one test at a time (PT-066, 2026-12-17)
+        echo "== tests: each file under tests/ in its own process, six at a time"
+        tdir=$(mktemp -d)
+        find tests -maxdepth 1 -name 'test_*.py' -exec basename {} .py \; | sort | xargs -P 6 -I{} /bin/bash -c \
+            'python3 -m unittest discover -s tests -p "{}.py" > "$0/{}.txt" 2>&1; echo $? > "$0/{}.exit"' "$tdir"
+        for f in "$tdir"/*.exit; do
+            name=$(basename "$f" .exit)
+            if [ "$(cat "$f")" = 0 ]; then
+                echo "$name: $(grep -E '^(Ran|OK)' "$tdir/$name.txt" | tr '\n' ' ')"
+            else
+                cat "$tdir/$name.txt"
+                echo "gate: failed: tests/$name.py"
+                status=1
+            fi
+        done
+        rm -rf "$tdir"
     else
         echo "== tests: none yet under tests/ (a .py or fixture change would run them)"
     fi

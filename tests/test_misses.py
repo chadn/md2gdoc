@@ -8,7 +8,6 @@ import sys
 import types
 import unittest
 from pathlib import Path
-from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [p for p in (str(ROOT), str(ROOT / "tests"), str(ROOT / "tests" / "roundtrip")) if p not in sys.path]
@@ -403,21 +402,17 @@ class TheFooter(unittest.TestCase):
         self.assertRegex(folder.steps[2]["gdoc_after"], r"\n```\n\n" + M.md2gdoc.FOOTER_LABEL)
 
     def test_the_empty_paragraphs_left_above_it(self):
-        """Everything in the md deleted (PA-001 F41): until a live run proves one delete to the footer's label, the
-        gdoc keeps empty paragraphs the page names."""
+        """Everything in the md deleted (PA-001 F41): until a live run proved one delete to the footer's label, the
+        gdoc kept empty paragraphs the page names; since the fourth live run's G6 proved it, none."""
         f, _ = self.edit("PA-001", "F41")
-        self.assertEqual((f["verdict"], f["empties"] > 0), ("as expected", True))
+        self.assertEqual((f["verdict"], f["empties"]), ("as expected", 0))
 
     def test_a_footer_s_words_in_the_md_s_own_text(self):
         """FT-003 F41: the md holds a copy of a footer, and everything above its own is deleted at a later time. The
         footer that stays is never matched with the copy: so matched, the refusal was that the delete reaches the
-        footer, and once a live run proves that delete the footer would keep its old time."""
+        footer, and once a live run proves that delete the footer would keep its old time. The fourth live run's G6
+        proved it (both runs): written, the footer's time moved on, no empty paragraph left."""
         f, _ = self.edit("FT-003", "F41")
-        self.assertEqual(f["verdict"], "refused")
-        self.assertNotIn("reach the footer", f["refusal"])
-        proven = M.md2gdoc.proven
-        with mock.patch.object(M.md2gdoc, "proven", lambda s: s[1].startswith("to the footer") or proven(s)):
-            f, _ = self.edit("FT-003", "F41")
         self.assertEqual((f["verdict"], f["footer_wrong"], f["empties"]), ("as expected", None, 0))
 
     def test_a_wrong_footer_is_seen(self):

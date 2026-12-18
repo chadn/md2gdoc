@@ -87,8 +87,8 @@ the export and of the Doc's paragraphs as the pilot's README shows them. Run A i
 
 ## What was measured
 
-283 measurements over 48 items, 248 of them each on two Docs and 35 on one. The two runs agree byte for byte in 245 of
-the 248. 556 Docs were created, of the ceiling of 700, and every one was trashed as its run ended; at the end Drive
+316 measurements over 70 items, 281 of them each on two Docs and 35 on one. The two runs agree byte for byte in 278 of
+the 281. 622 Docs were created, of the ceiling of 700, and every one was trashed as its run ended; at the end Drive
 listed none under this script's name outside the trash.
 
 | Item | What | Measurements | Runs agree | Docs |
@@ -141,6 +141,28 @@ listed none under this script's name outside the trash.
 | F1 | the md edits newly written, by md2gdoc's own sync | 9 | 9 | 18 |
 | F2 | an edit of a gdoc a person formatted by hand | 4 | 4 | 8 |
 | F3 | the green of a code span at a paragraph's end | 1 | 1 | 2 |
+| G1 | the step 3 list and the rule's sends, in md2gdoc's own batches | 3 | 3 | 6 |
+| G3 | proven shapes in places never tried | 1 | 1 | 2 |
+| G4 | a table's rows | 2 | 2 | 4 |
+| G5 | a relative link and an anchor link | 1 | 1 | 2 |
+| G6 | the delete to the footer, and an open block closed above it | 9 | 9 | 18 |
+| G7 | the green of a code span | 1 | 1 | 2 |
+| H1 | a new box after a box | 1 | 1 | 2 |
+| H2 | a table's rows again | 1 | 1 | 2 |
+| H3 | the first part's G1 excerpts not run | 1 | 1 | 2 |
+| H4 | other relative link targets | 1 | 1 | 2 |
+| J1 | [chadkit/tasks.md](../../../chadkit/tasks.md), 10 whole commits, the guard on | 1 | 1 | 2 |
+| J2 | [docs/agents.md](../../../docs/agents.md), 3 whole commits, the guard on | 1 | 1 | 2 |
+| J3 | [docs/design.md](../../../docs/design.md), 1 whole commits, the guard on | 1 | 1 | 2 |
+| J4 | small cases the chains do not reach | 1 | 1 | 2 |
+| J5 | [docs/similar.md](../../../docs/similar.md), 2 whole commits, the guard on | 1 | 1 | 2 |
+| L1 | link targets no request has written | 1 | 1 | 2 |
+| L2 | the rest of a URL's characters | 1 | 1 | 2 |
+| L3 | task lists of three items or more rewritten | 1 | 1 | 2 |
+| K1 | new tasks after a ticked one, one insert each | 1 | 1 | 2 |
+| K2 | tasks deleted and moved inside a list | 1 | 1 | 2 |
+| K3 | a ticked box made open between two boxes | 1 | 1 | 2 |
+| K4 | real edits of [chadkit/tasks.md](../../../chadkit/tasks.md) that step 4 frees | 1 | 1 | 2 |
 
 Not measured, and why:
 
@@ -15151,6 +15173,5466 @@ two runs agree byte for byte):
   ```
 
 
+## G1: the step 3 list and the rule's sends, in md2gdoc's own batches
+
+Asked: Whether Google applies each shape of the step 3 list as the model says, so that it can be admitted under the
+proof rule as it stands, and the shapes the proposed rule sends that nothing proves: each in the batch md2gdoc's own
+`sync` plans for an excerpt of one of this repository's commits that needs it, the guard of `proven` off for the shapes
+the gdoc names alone, chosen and packed by [live8_select.py](../../../chadkit/work/PT-066/live8_select.py).
+
+Measured: 3 measurements, each on two gdocs; the two runs agree in all 3. The file is [item-G1.json](item-G1.json).
+
+Gathered from the file:
+
+- G1 gdoc 1, 24 excerpts: the import: differs: another gdoc and another export. `sync 1`: differs: md2gdoc's exit 3
+  where the model's is 0. `sync 2`: not run: not run: `sync 1` wrote the gdoc and ended with exit 3. `sync 3`: not run:
+  not run: `sync 1` wrote the gdoc and ended with exit 3. `quiet`: not run: not run: `sync 1` wrote the gdoc and ended
+  with exit 3.
+- G1 gdoc 2, 20 excerpts: the import: differs: another export. `sync 1`: differs: md2gdoc's exit 3 where the model's is
+  0. `sync 2`: not run: not run: `sync 1` wrote the gdoc and ended with exit 3. `sync 3`: not run: not run: `sync 1`
+  wrote the gdoc and ended with exit 3. `quiet`: not run: not run: `sync 1` wrote the gdoc and ended with exit 3.
+- G1 gdoc 3, 7 excerpts: the import: differs: another export. `sync 1`: differs: md2gdoc's exit 3 where the model's is
+  0. `quiet`: not run: not run: `sync 1` wrote the gdoc and ended with exit 3.
+
+**G1 gdoc 1, 24 excerpts** (input from this repository's md files, excerpts of their commits (live8_select.py), a plain
+paragraph between each two; the two runs agree byte for byte):
+
+- **sync 1**: 8 excerpts made as their commits left them: [chadkit/tasks.md](../../../chadkit/tasks.md) ad84b5db25 part
+  0; [docs/features.md](../../../docs/features.md) 9e5da418ee part 6;
+  [chadkit/language.md](../../../chadkit/language.md) a78f1df79c part 0;
+  [chadkit/language.md](../../../chadkit/language.md) 484fbffa09 part 0; [docs/features.md](../../../docs/features.md)
+  a9e1b7f5f1 part 4; [chadkit/language.md](../../../chadkit/language.md) 03aba7b2ee part 0;
+  [chadkit/tasks.md](../../../chadkit/tasks.md) 03aba7b2ee part 0; [docs/design.md](../../../docs/design.md) b294d9bc2f
+  part 2; then `md2gdoc sync`. Exit 3; the way: exit 3 (sync: the gdoc does not read as the file after the write: unit 
+  5,
+  item '[x] PT-028 [PG-01] Address pull and sync reading a pending s'; case.md.gdoc.json is as it was, so the next sync
+  merges what the gdoc now holds); 266 requests in 1 batch; the closing check: failed: sync: the gdoc does not read as 
+  the
+  file after the write: unit 5, item '[x] PT-028 [PG-01] Address pull and sync reading a pending s'; case.md.gdoc.json
+  is as it was, so the next sync merges what the gdoc now holds; the gdoc reads as the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  sync: the Doc does not read as the file after the write: unit 5, item '[x] PT-028 [PG-01] Address pull and sync 
+      reading a pending s'; case.md.gdoc.json is as it was, so the next sync merges what the Doc now holds
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - - [ ] PT-028 [PG-01] Address `pull` and `sync` reading a pending suggestion in the Doc as accepted text: warn or 
+      stop before the file is written; PT-009.md measured that two `documents.get` views differ for an inserted 
+      suggestion and the markdown export has no such view.
+  + - [x] PT-028 [PG-01] Address `pull` and `sync` reading a pending suggestion in the Doc as accepted text: warn or 
+      stop before the file is written; PT-009.md measured that two `documents.get` views differ for an inserted 
+      suggestion and the markdown export has no such view. Completed: 2026-10-27
+  + - [ ] PT-029 [PG-01] Stop `push` while the Doc holds a pending suggestion, instead of the whole replace that drops 
+      it; the edit path's `suggestion` check misses a style-change suggestion (PT-028/live.out.txt, the style-change 
+      run, against `Para` in md2gdoc.py).
+  - | `init`: create a native Doc from a markdown file and write the state file | planned | PT-006 |
+  - | `pull`: export the Doc as markdown, normalize, write the file | planned | PT-006 |
+  - | `push`: replace the whole Doc from the file, same link | planned | PT-006; in-place update PT-004 |
+  - | `status`: what changed on each side since the last sync | planned | PT-006 |
+  + | `init`: create a native Doc from a markdown file and write the state file | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md) |
+  + | `pull`: export the Doc as markdown, normalize, write the file | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md) |
+  + | `push`: replace the whole Doc from the file, same link | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md); in-place update PT-003's probe |
+  + | `status`: what changed on each side since the last sync | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); compares the normalized export, since a matching `version` is not proof |
+  - | `--dry-run` on every command | planned | PT-006 |
+  - | `--help` that covers setup, files, and exit codes | planned | PT-006 |
+  - | State file next to the markdown file: Doc id, link, Drive `version`, snapshot | planned | PT-006 |
+  + | `--dry-run` on every command | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); `status --dry-run` reads the local side only |
+  + | `--help` that covers setup, files, and exit codes | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py) |
+  + | State file next to the markdown file: Doc id, link, Drive `version`, snapshot, the file's text at last sync | tested | `FILE.gdoc.json`; [tests/test_cli.py](https://x.com/../tests/test_cli.py) |
+  - | Push guard: Drive `version` plus normalized-export comparison; no `revisionId` | planned | PT-007; a matching `version` is not proof on its own ([chadkit/work/PT-004.md](https://x.com/../chadkit/work/PT-004.md)) |
+  - | Skip a push when normalized content is unchanged, so no empty revisions | planned | PT-007 |
+  - | Re-pull after a successful push and store the new `version` and snapshot | planned | PT-007 |
+  + | Push guard: normalized-export comparison, exit 3 when the Doc moved; `version` shown, never trusted alone, never `revisionId` | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); a matching `version` is not proof ([chadkit/work/PT-004.md](https://x.com/../chadkit/work/PT-004.md)); `pull` has the mirror guard, `--force` lifts it |
+  + | Skip a push when normalized content is unchanged, so no empty revisions | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py) |
+  + | Re-pull after a successful push and store the new `version` and snapshot | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); after `init` too |
+  - | Single Python file with PEP 723 inline dependencies; `uv run` installs them | built | [md2gdoc.py](https://x.com/../md2gdoc.py) carries the header; no command runs under `uv` yet (PT-006) |
+  - | OAuth desktop client, `drive.file` scope only, token cached after one browser login | built | PT-003 made the client and proved it on both APIs ([chadkit/work/PT-003.md](https://x.com/../chadkit/work/PT-003.md)); the script's own token caching is PT-006 |
+  + | Single Python file with PEP 723 inline dependencies; `uv run` installs them | tested | every command of the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md) ran under `uv run --script` |
+  + | OAuth desktop client, `drive.file` scope only, token cached after one browser login | built | PT-003 made the client and proved it on both APIs ([chadkit/work/PT-003.md](https://x.com/../chadkit/work/PT-003.md)); the script reuses and refreshes the cached token (the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md)); its browser login is the same flow as PT-003's probe, not run from the script yet |
+  - | Open a Doc a human created by hand | idea | needs the `drive` scope on a secondary account or a service account, and a script option to request either; [setup.md](https://x.com/setup.md) "Other setups" |
+  - | Runs unattended: git hook, cron, CI | planned | PT-006 |
+  - | Exit codes documented: 0 ok, 2 conflict, others per `--help` | planned | PT-006 |
+  + | Open a Doc a human created by hand | idea | needs the `drive` scope on a secondary account or a service account, and a script option to request it; `--account NAME` already picks the token (the account half); [setup.md](https://x.com/setup.md) "Other setups" |
+  + | Runs unattended: git hook, cron, CI | built | no browser once `token.json` exists; no hook or CI example yet |
+  + | Exit codes documented: 0 ok, 1 error, 2 conflict, 3 push or pull refused | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py), usage errors included |
+  + | A list item right after a paragraph line, no blank line between | idea | the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md): the export puts a blank line before the list, so after a push the Doc's text differs from the file's until `pull --force` writes the blank line; a fixture and a normalizer rule could reverse it |
+  + | `md` | A markdown file that md2gdoc syncs with a gdoc. "Markdown" stays the name of the format, not of the file 
+      (NAME, PLR-20261211-01) | file, the file, markdown file, until the documents are changed in PT-066's step 5 | - | 
+      domain |
+  + | `gdoc` | A Google Doc that md2gdoc has connected to one md, or to several md that share it, a `file group` (NAME, 
+      PLR-20261211-01) | Doc, the Doc, Google Doc, until the documents are changed in PT-066's step 5 | - | domain |
+  - | `literal form` | A block's markdown source written into the Doc as plain paragraphs, marks and all, where the Docs API has no request for the real thing: the content is whole on both sides and only the formatting is lost; proposed in [work/PT-062.md](https://x.com/work/PT-062.md), shown as candidates in [tests/test-examples.md](https://x.com/../tests/test-examples.md), not built (PT-063); proposed in PD-005 (R6) as the default for a new code block, rule or quote, an image whose address is not public, and a box ticked or unticked in the file, `[x]` as text in the item, which leaves the box's state different on the two sides | - | raw form, source form | domain |
+  + | `literal form` | A block's markdown source written into the Doc as plain paragraphs, marks and all, where the Docs API has no request for the real thing: the content is whole on both sides and only the formatting is lost; proposed in [work/PT-062.md](https://x.com/work/PT-062.md), shown as candidates in [tests/test-examples.md](https://x.com/../tests/test-examples.md), not built (PT-063); proposed in PD-005 (R6) as the default for a new code block, rule or quote, and a box ticked or made `[-]` in the file, `[x] ` or `[-] ` as text in the item behind an open box, which leaves the box's state different on the two sides; an untick is written by requests; read back, that text is the tool's only where `local`, the file of the last sync, holds the line in that state, and a person's words anywhere else | - | raw form, source form | domain |
+  - | `push`: replace the whole Doc from the file, same link | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md); in-place update PT-003's probe |
+  + | `push`: write the file's changes to the Doc, same link: edits in place, else the whole replace | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md); in-place update PT-003's probe |
+  - | Targeted edits through the Docs API so comments and formatting on untouched text survive | planned | PT-009 builds the hybrid with the comments carried over each whole replace ([design.md](https://x.com/design.md) option c); what the API can and cannot do, measured: [chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md) |
+  + | Targeted edits through the Docs API so comments and formatting on untouched text survive | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py) on the `documents.get` of fixtures 04 and 13 (`.doc.json`); the live run in [chadkit/work/PT-009/live-proof.out.txt](https://x.com/../chadkit/work/PT-009/live-proof.out.txt): a changed word, a new box and a new paragraph by 10 requests, both comments still anchored; what falls back to the whole replace and why: [design.md](https://x.com/design.md), "Whole-document replace"; the measurements behind it: [chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md) |
+  + | Comments carried over a whole replace: each written again at its text, its replies after it, the orphan deleted | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); the live run above: the tick's replace carried both comments and the reply; each is authored by the token's user and names the author in its body; one on text the push changed stays an orphan, named in the output; an orphan by another user stays listed, since the API deletes a comment for its author only ([DeleteCommentRequest](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#DeleteCommentRequest), not measured) |
+  - | Write edits as suggestions a person accepts in the Doc | idea | the Docs API's `SUGGEST` write mode, "apply all updates as suggestions" per [WriteControl](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/batchUpdate#WriteControl), measured on one `insertText` ([chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md)); needs the targeted-edit path |
+  + | Write edits as suggestions a person accepts in the Doc | idea | the Docs API's `SUGGEST` write mode, "apply all updates as suggestions" per [WriteControl](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/batchUpdate#WriteControl), measured on one `insertText` ([chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md)); the targeted-edit path it needs exists (PT-009) |
+  - | Comments and suggestions in the Doc | not possible | a whole-document push orphans every comment (it stays in the Doc's comment list, its anchor gone) and drops suggestions and hand formatting; a pending suggestion reads as accepted text on `pull`; an inserted one is detectable by comparing two `documents.get` views ([chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md)); PT-009 is the remedy for the comments, PT-028 for the pull |
+  + | Comments and suggestions in the Doc | workaround | a push that edits lines in place keeps every comment on untouched text (the Sync rows above) and the hand formatting there (probe 5's red word, [chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md)); a whole replace orphans every comment (it stays in the Doc's comment list, its anchor gone) and the script writes each again at its text, re-authored; suggestions and hand formatting still drop on a replace, and an edited paragraph's hand formatting goes with the edit; a pending suggestion reads as accepted text on `pull`; an inserted one is detectable by comparing two `documents.get` views ([chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md)); PT-028 owns the pull |
+  + | `import` | Google's conversion of markdown sent as `text/markdown` into a native Doc, by `files.create` or 
+      `files.update`; what it drops or reshapes is the converter's loss | conversion | upload (for the conversion) | 
+      domain |
+  - - [ ] PT-035 [PG-04] Unescape `\+`, `\~` and a `\)` after digits that the export adds and the normalizer leaves in 
+      the file today; a fixture pins them, with a `\(` and `\)` the file holds (the import returns them plain) and a 
+      line-start `\+` that stops a bullet.
+  + - [x] PT-035 [PG-04] Unescape `\+`, `\~` and a `\)` after digits that the export adds and the normalizer leaves in 
+      the file today; a fixture pins them, with a `\(` and `\)` the file holds (the import returns them plain) and a 
+      line-start `\+` that stops a bullet. Completed: 2026-10-30
+  - - From benstein/md2gdoc (PT-017, [similar.md](https://x.com/similar.md)), for PT-006: *account profiles*, `--account NAME` with
+  -   one token file per name under one client, as the account-selection half of the secondary-account option;
+  -   setup steps printed by the script itself when the client file is missing; `supportsAllDrives=True` on the
+  -   create so a folder on a shared drive works. Kept apart from that tool: no `~/.config/md2gdoc/` and no `md2gdoc`
+  -   command on PATH, so a machine with both has no file in common.
+  + - From benstein/md2gdoc (PT-017, [similar.md](https://x.com/similar.md)): *account profiles*, `--account NAME`, which PD-002
+  +   widens to a client file and token per profile under the config directory; setup steps printed by the script
+  +   itself when the client file is missing; `supportsAllDrives=True` on the create so a folder on a shared drive
+  +   works; the config directory `~/.config/md2gdoc/` itself (PT-020). The command name `md2gdoc` is shared with
+  +   that tool by decision (PD-002).
+  ```
+
+  The export:
+
+  ```text
+  - - [ ] PT-028 \[PG-01\] Address `pull` and `sync` reading a pending suggestion in the Doc as accepted text: warn or 
+      stop before the file is written; PT-009.md measured that two `documents.get` views differ for an inserted 
+      suggestion and the markdown export has no such view.
+  + - [x] \[x\] PT-028 \[PG-01\] Address `pull` and `sync` reading a pending suggestion in the Doc as accepted text: 
+      warn or stop before the file is written; PT-009.md measured that two `documents.get` views differ for an inserted 
+      suggestion and the markdown export has no such view. Completed: 2026-10-27  
+  + - [ ] PT-029 \[PG-01\] Stop `push` while the Doc holds a pending suggestion, instead of the whole replace that drops
+       it; the edit path's `suggestion` check misses a style-change suggestion (PT-028/live.out.txt, the style-change 
+      run, against `Para` in md2gdoc.py).
+  - | `init`: create a native Doc from a markdown file and write the state file | planned | PT-006 |
+  - | `pull`: export the Doc as markdown, normalize, write the file | planned | PT-006 |
+  - | `push`: replace the whole Doc from the file, same link | planned | PT-006; in-place update PT-004 |
+  - | `status`: what changed on each side since the last sync | planned | PT-006 |
+  + | `init`: create a native Doc from a markdown file and write the state file | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md) |
+  + | `pull`: export the Doc as markdown, normalize, write the file | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md) |
+  + | `push`: replace the whole Doc from the file, same link | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md); in-place update PT-003's probe |
+  + | `status`: what changed on each side since the last sync | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); compares the normalized export, since a matching `version` is not proof |
+  - | `--dry-run` on every command | planned | PT-006 |
+  - | `--help` that covers setup, files, and exit codes | planned | PT-006 |
+  - | State file next to the markdown file: Doc id, link, Drive `version`, snapshot | planned | PT-006 |
+  + | `--dry-run` on every command | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); `status --dry-run` reads the local side only |
+  + | `--help` that covers setup, files, and exit codes | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py) |
+  + | State file next to the markdown file: Doc id, link, Drive `version`, snapshot, the file's text at last sync | tested | `FILE.gdoc.json`; [tests/test\_cli.py](https://x.com/../tests/test_cli.py) |
+  - | Push guard: Drive `version` plus normalized-export comparison; no `revisionId` | planned | PT-007; a matching `version` is not proof on its own ([chadkit/work/PT-004.md](https://x.com/../chadkit/work/PT-004.md)) |
+  - | Skip a push when normalized content is unchanged, so no empty revisions | planned | PT-007 |
+  - | Re-pull after a successful push and store the new `version` and snapshot | planned | PT-007 |
+  + | Push guard: normalized-export comparison, exit 3 when the Doc moved; `version` shown, never trusted alone, never `revisionId` | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); a matching `version` is not proof ([chadkit/work/PT-004.md](https://x.com/../chadkit/work/PT-004.md)); `pull` has the mirror guard, `--force` lifts it |
+  + | Skip a push when normalized content is unchanged, so no empty revisions | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py) |
+  + | Re-pull after a successful push and store the new `version` and snapshot | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); after `init` too |
+  - | Single Python file with PEP 723 inline dependencies; `uv run` installs them | built | [md2gdoc.py](https://x.com/../md2gdoc.py) carries the header; no command runs under `uv` yet (PT-006) |
+  - | OAuth desktop client, `drive.file` scope only, token cached after one browser login | built | PT-003 made the client and proved it on both APIs ([chadkit/work/PT-003.md](https://x.com/../chadkit/work/PT-003.md)); the script's own token caching is PT-006 |
+  + | Single Python file with PEP 723 inline dependencies; `uv run` installs them | tested | every command of the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md) ran under `uv run --script` |
+  + | OAuth desktop client, `drive.file` scope only, token cached after one browser login | built | PT-003 made the client and proved it on both APIs ([chadkit/work/PT-003.md](https://x.com/../chadkit/work/PT-003.md)); the script reuses and refreshes the cached token (the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md)); its browser login is the same flow as PT-003's probe, not run from the script yet |
+  - | Open a Doc a human created by hand | idea | needs the `drive` scope on a secondary account or a service account, and a script option to request either; [setup.md](https://x.com/setup.md) "Other setups" |
+  - | Runs unattended: git hook, cron, CI | planned | PT-006 |
+  - | Exit codes documented: 0 ok, 2 conflict, others per `--help` | planned | PT-006 |
+  + | Open a Doc a human created by hand | idea | needs the `drive` scope on a secondary account or a service account, and a script option to request it; `--account NAME` already picks the token (the account half); [setup.md](https://x.com/setup.md) "Other setups" |
+  + | Runs unattended: git hook, cron, CI | built | no browser once `token.json` exists; no hook or CI example yet |
+  + | Exit codes documented: 0 ok, 1 error, 2 conflict, 3 push or pull refused | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py), usage errors included |
+  + | A list item right after a paragraph line, no blank line between | idea | the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md): the export puts a blank line before the list, so after a push the Doc's text differs from the file's until `pull --force` writes the blank line; a fixture and a normalizer rule could reverse it |
+  + | `md` | A markdown file that md2gdoc syncs with a gdoc. "Markdown" stays the name of the format, not of the file 
+      (NAME, PLR-20261211-01) | file, the file, markdown file, until the documents are changed in PT-066's step 5 | \- |
+       domain |
+  + | `gdoc` | A Google Doc that md2gdoc has connected to one md, or to several md that share it, a `file group` (NAME, 
+      PLR-20261211-01) | Doc, the Doc, Google Doc, until the documents are changed in PT-066's step 5 | \- | domain |
+  - | `literal form` | A block's markdown source written into the Doc as plain paragraphs, marks and all, where the Docs API has no request for the real thing: the content is whole on both sides and only the formatting is lost; proposed in [work/PT-062.md](https://x.com/work/PT-062.md), shown as candidates in [tests/test-examples.md](https://x.com/../tests/test-examples.md), not built (PT-063); proposed in PD-005 (R6) as the default for a new code block, rule or quote, an image whose address is not public, and a box ticked or unticked in the file, `[x]` as text in the item, which leaves the box's state different on the two sides | \- | raw form, source form | domain |
+  + | `literal form` | A block's markdown source written into the Doc as plain paragraphs, marks and all, where the Docs API has no request for the real thing: the content is whole on both sides and only the formatting is lost; proposed in [work/PT-062.md](https://x.com/work/PT-062.md), shown as candidates in [tests/test-examples.md](https://x.com/../tests/test-examples.md), not built (PT-063); proposed in PD-005 (R6) as the default for a new code block, rule or quote, and a box ticked or made `[-]` in the file, `[x]`  or `[-]`  as text in the item behind an open box, which leaves the box's state different on the two sides; an untick is written by requests; read back, that text is the tool's only where `local`, the file of the last sync, holds the line in that state, and a person's words anywhere else | \- | raw form, source form | domain |
+  - | `push`: replace the whole Doc from the file, same link | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md); in-place update PT-003's probe |
+  + | `push`: write the file's changes to the Doc, same link: edits in place, else the whole replace | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md); in-place update PT-003's probe |
+  - | Targeted edits through the Docs API so comments and formatting on untouched text survive | planned | PT-009 builds the hybrid with the comments carried over each whole replace ([design.md](https://x.com/design.md) option c); what the API can and cannot do, measured: [chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md) |
+  + | Targeted edits through the Docs API so comments and formatting on untouched text survive | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py) on the `documents.get` of fixtures 04 and 13 (`.doc.json`); the live run in [chadkit/work/PT-009/live-proof.out.txt](https://x.com/../chadkit/work/PT-009/live-proof.out.txt): a changed word, a new box and a new paragraph by 10 requests, both comments still anchored; what falls back to the whole replace and why: [design.md](https://x.com/design.md), "Whole-document replace"; the measurements behind it: [chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md) |
+  + | Comments carried over a whole replace: each written again at its text, its replies after it, the orphan deleted | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); the live run above: the tick's replace carried both comments and the reply; each is authored by the token's user and names the author in its body; one on text the push changed stays an orphan, named in the output; an orphan by another user stays listed, since the API deletes a comment for its author only ([DeleteCommentRequest](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#DeleteCommentRequest), not measured) |
+  - | Write edits as suggestions a person accepts in the Doc | idea | the Docs API's `SUGGEST` write mode, "apply all updates as suggestions" per [WriteControl](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/batchUpdate#WriteControl), measured on one `insertText` ([chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md)); needs the targeted-edit path |
+  + | Write edits as suggestions a person accepts in the Doc | idea | the Docs API's `SUGGEST` write mode, "apply all updates as suggestions" per [WriteControl](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/batchUpdate#WriteControl), measured on one `insertText` ([chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md)); the targeted-edit path it needs exists (PT-009) |
+  - | Comments and suggestions in the Doc | not possible | a whole-document push orphans every comment (it stays in the Doc's comment list, its anchor gone) and drops suggestions and hand formatting; a pending suggestion reads as accepted text on `pull`; an inserted one is detectable by comparing two `documents.get` views ([chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md)); PT-009 is the remedy for the comments, PT-028 for the pull |
+  + | Comments and suggestions in the Doc | workaround | a push that edits lines in place keeps every comment on untouched text (the Sync rows above) and the hand formatting there (probe 5's red word, [chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md)); a whole replace orphans every comment (it stays in the Doc's comment list, its anchor gone) and the script writes each again at its text, re-authored; suggestions and hand formatting still drop on a replace, and an edited paragraph's hand formatting goes with the edit; a pending suggestion reads as accepted text on `pull`; an inserted one is detectable by comparing two `documents.get` views ([chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md)); PT-028 owns the pull |
+  + | `import` | Google's conversion of markdown sent as `text/markdown` into a native Doc, by `files.create` or 
+      `files.update`; what it drops or reshapes is the converter's loss | conversion | upload (for the conversion) | 
+      domain |
+  - - [ ] PT-035 \[PG-04\] Unescape `\+`, `\~` and a `\)` after digits that the export adds and the normalizer leaves in
+       the file today; a fixture pins them, with a `\(` and `\)` the file holds (the import returns them plain) and a 
+      line-start `\+` that stops a bullet.
+  + - [ ] \[x\] PT-035 \[PG-04\] Unescape `\+`, `\~` and a `\)` after digits that the export adds and the normalizer 
+      leaves in the file today; a fixture pins them, with a `\(` and `\)` the file holds (the import returns them plain)
+       and a line-start `\+` that stops a bullet. Completed: 2026-10-30
+  - - From benstein/md2gdoc (PT-017, [similar.md](https://x.com/similar.md)), for PT-006: *account profiles*, `--account NAME` with one token file per name under one client, as the account-selection half of the secondary-account option; setup steps printed by the script itself when the client file is missing; `supportsAllDrives=True` on the create so a folder on a shared drive works. Kept apart from that tool: no `~/.config/md2gdoc/` and no `md2gdoc` command on PATH, so a machine with both has no file in common.  
+  + - From benstein/md2gdoc (PT-017, [similar.md](https://x.com/similar.md)): *account profiles*, `--account NAME`, which PD-002 widens to a client file and token per profile under the config directory; setup steps printed by the script itself when the client file is missing; `supportsAllDrives=True` on the create so a folder on a shared drive works; the config directory `~/.config/md2gdoc/` itself (PT-020). The command name `md2gdoc` is shared with that tool by decision (PD-002).  
+  ```
+
+- **sync 2**: 8 excerpts made as their commits left them: [docs/agents.md](../../../docs/agents.md) aaa6cadc36 part 2;
+  [docs/features.md](../../../docs/features.md) 9686977e02 part 0; [chadkit/tasks.md](../../../chadkit/tasks.md)
+  8dc777b2fc part 0; [docs/features.md](../../../docs/features.md) fc8aaab600 part 1;
+  [docs/agents.md](../../../docs/agents.md) 386eef9809 part 2; [README.md](../../../README.md) b294d9bc2f part 0;
+  [docs/agents.md](../../../docs/agents.md) 8527450621 part 1; [docs/setup.md](../../../docs/setup.md) cc832a5d1b part
+  0; then `md2gdoc sync`. Not run: not run: `sync 1` wrote the gdoc and ended with exit 3.
+- **sync 3**: 8 excerpts made as their commits left them: [docs/features.md](../../../docs/features.md) b22462dbfa part
+  1; [chadkit/goals.md](../../../chadkit/goals.md) 17f41a5b8a part 5; [docs/agents.md](../../../docs/agents.md)
+  60dae461bd part 5; [docs/similar.md](../../../docs/similar.md) 8dc777b2fc part 1;
+  [docs/features.md](../../../docs/features.md) 5d6c869c80 part 3; [docs/features.md](../../../docs/features.md)
+  9f1ce0722a part 3; [README.md](../../../README.md) 60dae461bd part 2; [README.md](../../../README.md) b881fbdaaf part
+  2; then `md2gdoc sync`. Not run: not run: `sync 1` wrote the gdoc and ended with exit 3.
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Not run: not run: `sync 1` wrote the
+  gdoc and ended with exit 3.
+
+**G1 gdoc 2, 20 excerpts** (input from this repository's md files, excerpts of their commits (live8_select.py), a plain
+paragraph between each two; the two runs agree byte for byte):
+
+- **sync 1**: 8 excerpts made as their commits left them: [chadkit/language.md](../../../chadkit/language.md) ad84b5db25
+  part 0; [docs/features.md](../../../docs/features.md) 9d54d79199 part 0; [README.md](../../../README.md) 736e7bce66
+  part 2; [docs/features.md](../../../docs/features.md) 59bc5d9cc0 part 4; [docs/features.md](../../../docs/features.md)
+  bd4f535943 part 0; [docs/features.md](../../../docs/features.md) ade70cb74f part 6;
+  [docs/similar.md](../../../docs/similar.md) 62d28d1c4c part 1; [docs/design.md](../../../docs/design.md) 24ed496862
+  part 3; then `md2gdoc sync`. Exit 3; the way: exit 3 (sync: the gdoc does not read as the file after the write: unit 
+  8,
+  row 'attach|init FILE --doc ID: bind a new or empty markdown file'; case.md.gdoc.json is as it was, so the next sync
+  merges what the gdoc now holds); 85 requests in 1 batch; the closing check: failed: sync: the gdoc does not read as 
+  the
+  file after the write: unit 8, row 'attach|init FILE --doc ID: bind a new or empty markdown file'; case.md.gdoc.json is
+  as it was, so the next sync merges what the gdoc now holds; the gdoc reads as the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  sync: the Doc does not read as the file after the write: unit 8, row 'attach|init FILE --doc ID: bind a new or empty 
+      markdown file'; case.md.gdoc.json is as it was, so the next sync merges what the Doc now holds
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + | `pending suggestion` | A change proposed in the Doc's Suggesting mode and not yet accepted or rejected; the export
+       cannot tell it from the text, so `pull`, `sync` and `init --doc` stop while one exists (PT-028) | - | tracked 
+      change, suggested edit | domain |
+  + | `--version`: the version, one string in the script that [pyproject.toml](https://x.com/../pyproject.toml) reads, and run from md2gdoc's git checkout the commit and its date | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py) (`Version`); a copy committed to another repository prints no commit; the release steps, `vX.Y.Z` tags, in [README.md](https://x.com/../README.md), Release, none cut yet; PT-048 |
+  + - [AGENTS.md](https://x.com/AGENTS.md) - how an AI agent changes this repository: the QA gate before a commit
+  + 
+  + ## Contributing
+  + 
+  + A pull request roughly follows this repository's QA gate, the independent review every change takes before it lands;
+  + [AGENTS.md](https://x.com/AGENTS.md) says how an agent runs it, and a person follows the same steps. A gate record in the pull
+  + request is welcome and not required; the maintainer's gate at merge decides.
+  - | Normalizer: reverse Google's export noise so both sides compare | tested | `normalize()`, fixtures 04, 05, 06; 
+      rules in `design.md` |
+  - | Push form: rewrite the file for Google's import (code runs, hard breaks) | tested | `push_form()`, fixtures 05, 
+      06; rules in `design.md` |
+  + | Normalizer: reverse Google's export noise so both sides compare | tested | `normalize()`, fixtures 04, 05, 06; rules in [design.md](https://x.com/design.md) |
+  + | Push form: rewrite the file for Google's import (code runs, hard breaks) | tested | `push_form()`, fixtures 05, 06; rules in [design.md](https://x.com/design.md) |
+  - | Single Python file with PEP 723 inline dependencies; `uv run` installs them | built | `md2gdoc.py` carries the 
+      header; no command runs under `uv` yet (PT-006) |
+  + | Single Python file with PEP 723 inline dependencies; `uv run` installs them | built | [md2gdoc.py](https://x.com/../md2gdoc.py) carries the header; no command runs under `uv` yet (PT-006) |
+  - | Fenced code blocks (triple backtick) | workaround | fixture 05: a fence at the left margin is pushed as a code run
+       (`design.md` "Push form", built by PT-005); lost: the Doc shows monospace lines with no code background, the 
+      fence style, a trailing blank line |
+  + | Fenced code blocks (triple backtick) | workaround | fixture 05: a fence at the left margin is pushed as a code run ([design.md](https://x.com/design.md) "Push form", built by PT-005); lost: the Doc shows monospace lines with no code background, the fence style, a trailing blank line |
+  - | Trailing whitespace inside a code line | idea | fixture 05 line 27: the export moves a pad space outside the span;
+       an entity was not tried |
+  - | Indented code (four spaces) | idea | fixture 01 `.round2.out.md`: the indent is lost on re-import; the normalizer 
+      could rewrite it to a fence |
+  - | Fenced code inside a list item | idea | sent as it is today and loses its shape; a PT-013 probe kept a code run's 
+      lines in the item; no fixture pins it |
+  + | Trailing whitespace inside a code line | idea | PT-013 [probe 4](https://x.com/../chadkit/work/PT-013/probe-4-whitespace-in-spans.out.md), "Trailing spaces inside code": the export moves them outside the span, so they are no longer code; an entity was not tried |
+  + | Indented code (four spaces) | idea | fixture 01 `.round2.out.md`: the indent is lost on re-import; the push form 
+      could rewrite it to a fence |
+  + | Fenced code inside a list item | idea | sent as it is today and loses its shape (PT-013 [probe 1](https://x.com/../chadkit/work/PT-013/probe-1-raw-fences.out.md), "Fenced in a list"); a code run inside the item keeps its lines ([probe 6](https://x.com/../chadkit/work/PT-013/probe-6-entities-and-lists.out.md)); no test pins it |
+  - | State file next to the markdown file: Doc id, link, Drive `version`, snapshot, the file's text at last sync, `footer: false` after `--no-footer` | tested | `FILE.gdoc.json`; [tests/test_cli.py](https://x.com/../tests/test_cli.py) |
+  + | State file next to the markdown file: Doc id, link, Drive `version`, snapshot, the file's text at last sync, `footer: false` after `--no-footer`, `files` for a file group | tested | `FILE.gdoc.json`; [tests/test_cli.py](https://x.com/../tests/test_cli.py) |
+  - | Change | In place | Whole replace | In an edits-only file |
+  + | Change | In place | Whole replace (rules 1) | In an edits-only file |
+  -   (`MD2GDOC_DEFAULT_ACCOUNT` names the default). This is the account-selection half of the script option
+  -   [setup.md](https://x.com/setup.md) "Other setups" says no task owns; the other half, requesting the `drive` scope, it does not
+  -   have. Also: the setup steps printed by the script itself when the client file is missing
+  +   (`MD2GDOC_DEFAULT_ACCOUNT` names the default). This is the account-selection half of the Secondary-account setup
+  +   in [setup.md](https://x.com/setup.md); the other half, requesting the `drive` scope, it does not have (this project's `--scope`,
+  +   PT-020). Also: the setup steps printed by the script itself when the client file is missing
+  -   and compare normalized text to the snapshot; abort only if the content moved. Skip the push when the normalized
+  -   content is unchanged, so no empty revisions. Do not use `revisionId` (see `similar.md`).
+  +   and compare normalized text to the snapshot; abort only if the content moved. A matching `version` is not proof
+  +   on its own ("What is not proven", item 2); PT-007 decides whether to compare on every push. Skip the push when
+  +   the normalized content is unchanged, so no empty revisions. Do not use `revisionId` (see [similar.md](https://x.com/similar.md)).
+  ```
+
+  The export:
+
+  ```text
+  - | `attach` | `init FILE --doc ID`: bind a new or empty markdown file to a Doc that exists, writing the state file 
+      and a first pull; the only way to sync a Doc the script did not create | \- | \- | domain |
+  + | `pending suggestion` | A change proposed in the Doc's Suggesting mode and not yet accepted or rejected; the export
+       cannot tell it from the text, so `pull`, `sync` and `init --doc` stop while one exists (PT-028) | \- | tracked 
+      change, suggested edit | domain |
+  + | `attach` | `init FILE --doc ID: bind a new or empty markdown file to a Doc that exists, writing the state file and
+       a first pull; the only way to sync a Doc the script did not create` | \- | \- | domain |
+  + | `--version`: the version, one string in the script that [pyproject.toml](https://x.com/../pyproject.toml) reads, and run from md2gdoc's git checkout the commit and its date | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py) (`Version`); a copy committed to another repository prints no commit; the release steps, `vX.Y.Z` tags, in [README.md](https://x.com/../README.md), Release, none cut yet; PT-048 |
+  + - [AGENTS.md](https://x.com/AGENTS.md) \- how an AI agent changes this repository: the QA gate before a commit  
+  + 
+  + ## **Contributing**
+  + 
+  + A pull request roughly follows this repository's QA gate, the independent review every change takes before it lands; [AGENTS.md](https://x.com/AGENTS.md) says how an agent runs it, and a person follows the same steps. A gate record in the pull request is welcome and not required; the maintainer's gate at merge decides.
+  - | Normalizer: reverse Google's export noise so both sides compare | tested | `normalize()`, fixtures 04, 05, 06; 
+      rules in `design.md` |
+  - | Push form: rewrite the file for Google's import (code runs, hard breaks) | tested | `push_form()`, fixtures 05, 
+      06; rules in `design.md` |
+  + | Normalizer: reverse Google's export noise so both sides compare | tested | `normalize()`, fixtures 04, 05, 06; rules in [design.md](https://x.com/design.md) |
+  + | Push form: rewrite the file for Google's import (code runs, hard breaks) | tested | `push_form()`, fixtures 05, 06; rules in [design.md](https://x.com/design.md) |
+  - | Single Python file with PEP 723 inline dependencies; `uv run` installs them | built | `md2gdoc.py` carries the 
+      header; no command runs under `uv` yet (PT-006) |
+  + | Single Python file with PEP 723 inline dependencies; `uv run` installs them | built | [md2gdoc.py](https://x.com/../md2gdoc.py) carries the header; no command runs under `uv` yet (PT-006) |
+  - | Fenced code blocks (triple backtick) | workaround | fixture 05: a fence at the left margin is pushed as a code run
+       (`design.md` "Push form", built by PT-005); lost: the Doc shows monospace lines with no code background, the 
+      fence style, a trailing blank line |
+  + | Fenced code blocks (triple backtick) | workaround | fixture 05: a fence at the left margin is pushed as a code run ([design.md](https://x.com/design.md) "Push form", built by PT-005); lost: the Doc shows monospace lines with no code background, the fence style, a trailing blank line |
+  - | Trailing whitespace inside a code line | idea | fixture 05 line 27: the export moves a pad space outside the span;
+       an entity was not tried |
+  - | Indented code (four spaces) | idea | fixture 01 `.round2.out.md`: the indent is lost on re-import; the normalizer 
+      could rewrite it to a fence |
+  - | Fenced code inside a list item | idea | sent as it is today and loses its shape; a PT-013 probe kept a code run's 
+      lines in the item; no fixture pins it |
+  + | Trailing whitespace inside a code line | idea | PT-013 [probe 4](https://x.com/../chadkit/work/PT-013/probe-4-whitespace-in-spans.out.md), "Trailing spaces inside code": the export moves them outside the span, so they are no longer code; an entity was not tried |
+  + | Indented code (four spaces) | idea | fixture 01 `.round2.out.md`: the indent is lost on re-import; the push form 
+      could rewrite it to a fence |
+  + | Fenced code inside a list item | idea | sent as it is today and loses its shape (PT-013 [probe 1](https://x.com/../chadkit/work/PT-013/probe-1-raw-fences.out.md), "Fenced in a list"); a code run inside the item keeps its lines ([probe 6](https://x.com/../chadkit/work/PT-013/probe-6-entities-and-lists.out.md)); no test pins it |
+  - | State file next to the markdown file: Doc id, link, Drive `version`, snapshot, the file's text at last sync, `footer: false` after `--no-footer` | tested | `FILE.gdoc.json`; [tests/test\_cli.py](https://x.com/../tests/test_cli.py) |
+  + | State file next to the markdown file: Doc id, link, Drive `version`, snapshot, the file's text at last sync, `footer: false` after `--no-footer`, `files` for a file group | tested | `FILE.gdoc.json`; [tests/test\_cli.py](https://x.com/../tests/test_cli.py) |
+  - | Change | In place | Whole replace | In an edits-only file |
+  + | Change | In place | Whole replace (rules 1\) | In an edits-only file |
+  - - Borrow for PT-006: *account profiles*, `--account NAME` with one token file per name (`~/.config/md2gdoc/token-<name>.json`, [md2gdoc.py:60-91](https://github.com/benstein/md2gdoc/blob/main/md2gdoc.py#L60-L91)) under one client, the account chosen at sign-in (`MD2GDOC_DEFAULT_ACCOUNT` names the default). This is the account-selection half of the script option [setup.md](https://x.com/setup.md) "Other setups" says no task owns; the other half, requesting the `drive` scope, it does not have. Also: the setup steps printed by the script itself when the client file is missing ([md2gdoc.py:35-57](https://github.com/benstein/md2gdoc/blob/main/md2gdoc.py#L35-L57)), which is PG-02's "from its own help alone"; `supportsAllDrives=True` on the create, so `--folder` can name a shared drive; `cache_discovery=False` on `build`. The builder's list is [design.md](https://x.com/design.md) "Borrowed pieces".  
+  + - Borrow for PT-006: *account profiles*, `--account NAME` with one token file per name (`~/.config/md2gdoc/token-<name>.json`, [md2gdoc.py:60-91](https://github.com/benstein/md2gdoc/blob/main/md2gdoc.py#L60-L91)) under one client, the account chosen at sign-in (`MD2GDOC_DEFAULT_ACCOUNT` names the default). This is the account-selection half of the Secondary-account setup in [setup.md](https://x.com/setup.md); the other half, requesting the `drive` scope, it does not have (this project's `--scope`, PT-020). Also: the setup steps printed by the script itself when the client file is missing ([md2gdoc.py:35-57](https://github.com/benstein/md2gdoc/blob/main/md2gdoc.py#L35-L57)), which is PG-02's "from its own help alone"; `supportsAllDrives=True` on the create, so `--folder` can name a shared drive; `cache_discovery=False` on `build`. The builder's list is [design.md](https://x.com/design.md) "Borrowed pieces".  
+  - - Push guard: before `files.update`, re-read the Drive `version`; if it differs from the one pulled, export again 
+      and compare normalized text to the snapshot; abort only if the content moved. Skip the push when the normalized 
+      content is unchanged, so no empty revisions. Do not use `revisionId` (see `similar.md`).  
+  + - Push guard: before `files.update`, re-read the Drive `version`; if it differs from the one pulled, export again and compare normalized text to the snapshot; abort only if the content moved. A matching `version` is not proof on its own ("What is not proven", item 2); PT-007 decides whether to compare on every push. Skip the push when the normalized content is unchanged, so no empty revisions. Do not use `revisionId` (see [similar.md](https://x.com/similar.md)).  
+  ```
+
+- **sync 2**: 8 excerpts made as their commits left them: [README.md](../../../README.md) 68174526c9 part 0;
+  [docs/design.md](../../../docs/design.md) fe9186844d part 0; [README.md](../../../README.md) 30ea0409c7 part 0;
+  [chadkit/goals.md](../../../chadkit/goals.md) e3d6fc56e7 part 0; [docs/features.md](../../../docs/features.md)
+  8527450621 part 0; [README.md](../../../README.md) 3d83e6fca0 part 0; [docs/design.md](../../../docs/design.md)
+  24ed496862 part 0; [docs/setup.md](../../../docs/setup.md) 62d28d1c4c part 2; then `md2gdoc sync`. Not run: not run:
+  `sync 1` wrote the gdoc and ended with exit 3.
+- **sync 3**: 4 excerpts made as their commits left them: [docs/features.md](../../../docs/features.md) 62d28d1c4c part
+  1; [README.md](../../../README.md) efec9be700 part 1; [chadkit/goals.md](../../../chadkit/goals.md) 87b558e078 part 0;
+  [README.md](../../../README.md) 8527450621 part 5; then `md2gdoc sync`. Not run: not run: `sync 1` wrote the gdoc and
+  ended with exit 3.
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Not run: not run: `sync 1` wrote the
+  gdoc and ended with exit 3.
+
+**G1 gdoc 3, 7 excerpts** (input from this repository's md files, excerpts of their commits (live8_select.py), a plain
+paragraph between each two; the two runs agree byte for byte):
+
+- **sync 1**: 7 excerpts made as their commits left them: [chadkit/language.md](../../../chadkit/language.md) c057a2df65
+  part 2; [docs/agents.md](../../../docs/agents.md) a9e1b7f5f1 part 0; [docs/features.md](../../../docs/features.md)
+  a9e1b7f5f1 part 1; [docs/features.md](../../../docs/features.md) ad84b5db25 part 0;
+  [docs/similar.md](../../../docs/similar.md) ade70cb74f part 0; [README.md](../../../README.md) 30ea0409c7 part 0;
+  [README.md](../../../README.md) 3d83e6fca0 part 0; then `md2gdoc sync`. Exit 3; the way: exit 3 (sync: the gdoc does
+  not read as the file after the write: unit 22, row 'write, requests|push and sync after a push|how the gdoc was w';
+  case.md.gdoc.json is as it was, so the next sync merges what the gdoc now holds); 175 requests in 1 batch; the closing
+  check: failed: sync: the gdoc does not read as the file after the write: unit 22, row 'write, requests|push and sync
+  after a push|how the gdoc was w'; case.md.gdoc.json is as it was, so the next sync merges what the gdoc now holds; the
+  gdoc reads as the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  sync: the Doc does not read as the file after the write: unit 22, row 'write, requests|push and sync after a push|how 
+      the Doc was w'; case.md.gdoc.json is as it was, so the next sync merges what the Doc now holds
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - | `sync` | Pull, three-way merge against the snapshot, then push; the only command that writes both sides | - | - | 
+      domain |
+  + | `footer` | The three paragraphs at the end of a synced file and its Doc, `md2gdoc sync last change: <date time>`, 
+      the file's path from the repository root, the Doc's link; never a change; off with `--no-footer` (PT-034) | - | - 
+      | domain |
+  + | `Doc-only change` | A sync or pull where the file has not changed since the last sync and the Doc has; the file 
+      keeps its own form and the Doc's changes are carried onto it (PT-034) | - | one-sided pull, Doc-side change | 
+      domain |
+  + | `two forms` | The file's form, `local`, the normalized file with its HTML comments and its own shape, and the 
+      Doc's form, `snapshot`, the normalized export; never compared, a change on one side is carried onto the other by 
+      `replay()` (PT-034) | the file's form, the Doc's form | - | domain |
+  + | `sync` | Pull, three-way merge in the file's form, then push; the only command that writes both sides | - | - | 
+      domain |
+  - | `snapshot` | Normalized content at the last successful sync, kept in the state file; the merge base | - | 
+      baseline, cache | domain |
+  - | `state file` | JSON next to the markdown file: Doc id, link, Drive `version`, snapshot, and the file's normalized 
+      text at the last sync | - | sidecar | domain |
+  + | `snapshot` | The Doc's form at the last successful sync, kept in the state file: the normalized export, from which
+       the Doc's changes are read (`two forms`) | - | baseline, cache, merge base | domain |
+  + | `state file` | JSON next to the markdown file: Doc id, link, Drive `version`, snapshot, the file's normalized text
+       at the last sync (`local`, the file's form), and `footer: false` after `--no-footer` | - | sidecar | domain |
+  + | `write`, `requests` | push and sync after a push | how the Doc was written: `edits`, with the number of 
+      `batchUpdate` requests, or `replace` |
+  + | `why`, `carried`, `unplaced`, `undeleted` | push and sync after a `replace` | why the whole Doc was replaced, one word: `tick`, `nesting`, `list`, `structure`, `layout`, `blank`, `inline`, `mapping`, `suggestion`, `docs_api` ([design.md](https://x.com/design.md), "Whole-document replace"); the comments written again after it, the anchored texts of those with no place left, and the orphans Google refused to delete |
+  - | Targeted edits through the Docs API so comments and formatting on untouched text survive | planned | PT-009 builds the hybrid with the comments carried over each whole replace ([design.md](https://x.com/design.md) option c); what the API can and cannot do, measured: [chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md) |
+  + | Targeted edits through the Docs API so comments and formatting on untouched text survive | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py) on the `documents.get` of fixtures 04 and 13 (`.doc.json`); the live run in [chadkit/work/PT-009/live-proof.out.txt](https://x.com/../chadkit/work/PT-009/live-proof.out.txt): a changed word, a new box and a new paragraph by 10 requests, both comments still anchored; what falls back to the whole replace and why: [design.md](https://x.com/design.md), "Whole-document replace"; the measurements behind it: [chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md) |
+  + | Comments carried over a whole replace: each written again at its text, its replies after it, the orphan deleted | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); the live run above: the tick's replace carried both comments and the reply; each is authored by the token's user and names the author in its body; one on text the push changed stays an orphan, named in the output; an orphan by another user stays listed, since the API deletes a comment for its author only ([DeleteCommentRequest](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#DeleteCommentRequest), not measured) |
+  + | `pull`, `sync` and `init --doc` stop while the Doc holds a pending suggestion, exit 3, nothing written | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); the live run in [chadkit/work/PT-028/live.out.txt](https://x.com/../chadkit/work/PT-028/live.out.txt): an insertion, a deletion and a style change suggested through the API, all three counted from one `documents.get` and refused by every one of the six command forms, while the export shows the insertion and the style change as accepted and the deleted word as kept; without the Docs API, or for a profile Google shows no suggestions to, the command warns and reads on ([tests/test_cli.py](https://x.com/../tests/test_cli.py)); the decision and what is not measured: [chadkit/work/PT-028.md](https://x.com/../chadkit/work/PT-028.md) |
+  - | Write path                 | md -> pandoc docx -> `files.update` (tabs via batchUpdate)                                | Docs API batchUpdate only, incremental block replace; Drive import avoided on purpose    | `files.update` with `text/markdown` media for whole doc; batchUpdate for edits           | `files.create` with `text/markdown` media, `supportsAllDrives`, optional parent folder | Docs API `batchUpdate` for the edit path, `files.update` with `text/markdown` media for the whole replace ([features.md](https://x.com/features.md) "Sync" and "Which push writes what"); for a file of rules 2, a writer that sends only request shapes the round-trip record or the live run proves, else the announced whole replace; of the record's 1,958 file edits, 1,145 go by requests (14 of them the literal form) and 560 by the whole replace (`Record.ALL` in [tests/test_writer.py](https://x.com/../tests/test_writer.py)), [PD-005](https://x.com/l017), R6 |
+  + | Write path                 | md -> pandoc docx -> `files.update` (tabs via batchUpdate)                                | Docs API batchUpdate only, incremental block replace; Drive import avoided on purpose    | `files.update` with `text/markdown` media for whole doc; batchUpdate for edits           | `files.create` with `text/markdown` media, `supportsAllDrives`, optional parent folder | Docs API `batchUpdate` for the edit path, `files.update` with `text/markdown` media for the whole replace ([features.md](https://x.com/features.md) "Sync" and "Which push writes what"); for a file of rules 2, a writer that sends only request shapes the round-trip record or the live run proves, else rewrites the smallest block that holds the change, a rewrite refused until a live run proves its requests, and replaces the whole Doc only when given `--replace`; of 1,812 recorded file edits run on the model of a Doc, 1,294 meet release 0.2.0's goal and 518 are refused ([tests/test-misses.md](https://x.com/../tests/test-misses.md)), [PD-005](https://x.com/l017), R6, and [PD-006](https://x.com/l626) |
+  - and a time the Mac sleeps through runs once at the next wake, by `launchd.plist(5)`; no run here has shown that yet.
+  + and a time the Mac sleeps through runs once at the next wake, by `launchd.plist(5)`. Neither is shown yet: on the
+  + one Mac tried, no schedule started at its time, in three tries, cause unknown, and no run at a wake was seen; check
+  + `md2gdoc auto FILE` after the first time.
+  + Not to be confused with [benstein/md2gdoc](https://github.com/benstein/md2gdoc), a one-way uploader of the same
+  + name; [docs/similar.md](https://x.com/docs/similar.md) says how the two differ and coexist.
+  + 
+  ```
+
+  The export:
+
+  ```text
+  - | `sync` | Pull, three-way merge against the snapshot, then push; the only command that writes both sides | \- | \- 
+      | domain |
+  + | `footer` | The three paragraphs at the end of a synced file and its Doc, `md2gdoc sync last change: <date time>`, 
+      the file's path from the repository root, the Doc's link; never a change; off with `--no-footer` (PT-034) | \- | 
+      \- | domain |
+  + | `Doc-only change` | A sync or pull where the file has not changed since the last sync and the Doc has; the file 
+      keeps its own form and the Doc's changes are carried onto it (PT-034) | \- | one-sided pull, Doc-side change | 
+      domain |
+  + | `two forms` | The file's form, `local`, the normalized file with its HTML comments and its own shape, and the 
+      Doc's form, `snapshot`, the normalized export; never compared, a change on one side is carried onto the other by 
+      `replay()` (PT-034) | the file's form, the Doc's form | \- | domain |
+  + | `sync` | Pull, three-way merge in the file's form, then push; the only command that writes both sides | \- | \- | 
+      domain |
+  - | `snapshot` | Normalized content at the last successful sync, kept in the state file; the merge base | \- | 
+      baseline, cache | domain |
+  - | `state file` | JSON next to the markdown file: Doc id, link, Drive `version`, snapshot, and the file's normalized 
+      text at the last sync | \- | sidecar | domain |
+  + | `snapshot` | The Doc's form at the last successful sync, kept in the state file: the normalized export, from which
+       the Doc's changes are read (`two forms`) | \- | baseline, cache, merge base | domain |
+  + | `state file` | JSON next to the markdown file: Doc id, link, Drive `version`, snapshot, the file's normalized text
+       at the last sync (`local`, the file's form), and `footer: false` after `--no-footer` | \- | sidecar | domain |
+  + | `write, requests` | push and sync after a push | how the Doc was written: `edits`, with the number of 
+      `batchUpdate` requests, or `replace` |
+  + | `why, carried, unplaced, undeleted` | push and sync after a `replace` | why the whole Doc was replaced, one word: `tick`, `nesting`, `list`, `structure`, `layout`, `blank`, `inline`, `mapping`, `suggestion`, `docs_api` ([design.md](https://x.com/design.md), "Whole-document replace"); the comments written again after it, the anchored texts of those with no place left, and the orphans Google refused to delete |
+  - | Targeted edits through the Docs API so comments and formatting on untouched text survive | planned | PT-009 builds the hybrid with the comments carried over each whole replace ([design.md](https://x.com/design.md) option c); what the API can and cannot do, measured: [chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md) |
+  + | Targeted edits through the Docs API so comments and formatting on untouched text survive | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py) on the `documents.get` of fixtures 04 and 13 (`.doc.json`); the live run in [chadkit/work/PT-009/live-proof.out.txt](https://x.com/../chadkit/work/PT-009/live-proof.out.txt): a changed word, a new box and a new paragraph by 10 requests, both comments still anchored; what falls back to the whole replace and why: [design.md](https://x.com/design.md), "Whole-document replace"; the measurements behind it: [chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md) |
+  + | Comments carried over a whole replace: each written again at its text, its replies after it, the orphan deleted | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); the live run above: the tick's replace carried both comments and the reply; each is authored by the token's user and names the author in its body; one on text the push changed stays an orphan, named in the output; an orphan by another user stays listed, since the API deletes a comment for its author only ([DeleteCommentRequest](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#DeleteCommentRequest), not measured) |
+  + | `pull`, `sync` and `init --doc` stop while the Doc holds a pending suggestion, exit 3, nothing written | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); the live run in [chadkit/work/PT-028/live.out.txt](https://x.com/../chadkit/work/PT-028/live.out.txt): an insertion, a deletion and a style change suggested through the API, all three counted from one `documents.get` and refused by every one of the six command forms, while the export shows the insertion and the style change as accepted and the deleted word as kept; without the Docs API, or for a profile Google shows no suggestions to, the command warns and reads on ([tests/test\_cli.py](https://x.com/../tests/test_cli.py)); the decision and what is not measured: [chadkit/work/PT-028.md](https://x.com/../chadkit/work/PT-028.md) |
+  - | Write path | md \-\> pandoc docx \-\> `files.update` (tabs via batchUpdate) | Docs API batchUpdate only, incremental block replace; Drive import avoided on purpose | `files.update` with `text/markdown` media for whole doc; batchUpdate for edits | `files.create` with `text/markdown` media, `supportsAllDrives`, optional parent folder | Docs API `batchUpdate` for the edit path, `files.update` with `text/markdown` media for the whole replace ([features.md](https://x.com/features.md) "Sync" and "Which push writes what"); for a file of rules 2, a writer that sends only request shapes the round-trip record or the live run proves, else the announced whole replace; of the record's 1,958 file edits, 1,145 go by requests (14 of them the literal form) and 560 by the whole replace (`Record.ALL` in [tests/test\_writer.py](https://x.com/../tests/test_writer.py)), [PD-005](https://x.com/l017), R6 |
+  + | Write path | md \-\> pandoc docx \-\> `files.update` (tabs via batchUpdate) | Docs API batchUpdate only, incremental block replace; Drive import avoided on purpose | `files.update` with `text/markdown` media for whole doc; batchUpdate for edits | `files.create` with `text/markdown` media, `supportsAllDrives`, optional parent folder | Docs API `batchUpdate` for the edit path, `files.update` with `text/markdown` media for the whole replace ([features.md](https://x.com/features.md) "Sync" and "Which push writes what"); for a file of rules 2, a writer that sends only request shapes the round-trip record or the live run proves, else rewrites the smallest block that holds the change, a rewrite refused until a live run proves its requests, and replaces the whole Doc only when given `--replace`; of 1,812 recorded file edits run on the model of a Doc, 1,294 meet release 0.2.0's goal and 518 are refused ([tests/test-misses.md](https://x.com/../tests/test-misses.md)), [PD-005](https://x.com/l017), R6, and [PD-006](https://x.com/l626) |
+  - `auto FILE WHEN` gives a file a schedule, so it is synced with nobody there: on macOS it installs the schedule, on Linux and Windows it prints the line to add by hand. `WHEN` is one of `daily 3am`, `every day at 3:30pm`, `daily 15:30`, `weekdays 9am`, `weekends 10am`, `mon,thu 6pm`, `hourly`, `every 2 hours`, `every 15 minutes`, or the five fields of a crontab line, `0 3 * * *`. Inside a crontab line a month or a day of the week may be one name, `jan` or `mon`, never a list or a range of names, `mon-fri`, and a step is at most its field's range, so `*/70` is refused; `@daily` and any phrase not listed here are refused, never guessed. On macOS it installs a launchd agent for the file, a plist in `~/Library/LaunchAgents`, replacing the one the file had, and prints the next run's time; a file group is scheduled by its lead file. The schedule runs only while you are logged in ([Apple's guide](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html)), and a time the Mac sleeps through runs once at the next wake, by `launchd.plist(5)`; no run here has shown that yet. Refused on macOS: a minute field of `*`, a day of the month together with a day of the week unless one of them is `*` or `*/1` (cron runs `0 0 */2 * 1` only when both days match, launchd when either does), and a line that lists more than 600 combinations of minutes, hours, days and months. macOS privacy protections apply to a launchd job and may keep a run from a file in a folder macOS protects (`launchd.plist(5)`, CAVEATS); [Apple's page](https://support.apple.com/guide/mac-help/control-access-to-files-and-folders-on-mac-mchld5a35146/mac) on access to files and folders names Desktop, Documents and Downloads; no run has tried one. On Linux and Windows it installs nothing: it exits 1 and prints what to add by hand, the line for your crontab, or on Windows the `schtasks` command for a daily or weekly time, an hourly step that divides 24 or a minute step that divides 60, and for any other schedule only the program a task you make in Task Scheduler runs; [Microsoft's page](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks-create) says `schtasks` asks for a password unless one is given. The unattended run, `auto FILE --run`, is a sync that never opens a browser, so a token that no longer refreshes ends it with exit 1, and that on a conflict writes neither the file nor the Doc and exits 2: `auto FILE` shows that result, and `sync FILE` by hand then writes both versions to the file. After a conflict, or a token that no longer refreshes, every later run changes nothing until you act, and nothing notifies you: check `md2gdoc auto FILE`. Google not reached is not that: the run tries once more after 5 seconds, then exits 1, the token kept, and the next run tries again. Like any sync, the run takes the whole replace of the Doc when a change needs one, unless the file is an edits-only file, which refuses it with exit 3 (`push --edits-only`, below). `auto FILE --off` exits 1 and keeps the plist when launchd still holds the job 5 seconds after unloading it. Each run adds one line to `auto.log` in the profile's folder; a run that fails before md2gdoc starts, `uv` not found, is only in `auto.out`. What is tested and what no run has proven yet is in [docs/features.md](https://x.com/docs/features.md), Setup and access.
+  + `auto FILE WHEN` gives a file a schedule, so it is synced with nobody there: on macOS it installs the schedule, on Linux and Windows it prints the line to add by hand. `WHEN` is one of `daily 3am`, `every day at 3:30pm`, `daily 15:30`, `weekdays 9am`, `weekends 10am`, `mon,thu 6pm`, `hourly`, `every 2 hours`, `every 15 minutes`, or the five fields of a crontab line, `0 3 * * *`. Inside a crontab line a month or a day of the week may be one name, `jan` or `mon`, never a list or a range of names, `mon-fri`, and a step is at most its field's range, so `*/70` is refused; `@daily` and any phrase not listed here are refused, never guessed. On macOS it installs a launchd agent for the file, a plist in `~/Library/LaunchAgents`, replacing the one the file had, and prints the next run's time; a file group is scheduled by its lead file. The schedule runs only while you are logged in ([Apple's guide](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html)), and a time the Mac sleeps through runs once at the next wake, by `launchd.plist(5)`. Neither is shown yet: on the one Mac tried, no schedule started at its time, in three tries, cause unknown, and no run at a wake was seen; check `md2gdoc auto FILE` after the first time. Refused on macOS: a minute field of `*`, a day of the month together with a day of the week unless one of them is `*` or `*/1` (cron runs `0 0 */2 * 1` only when both days match, launchd when either does), and a line that lists more than 600 combinations of minutes, hours, days and months. macOS privacy protections apply to a launchd job and may keep a run from a file in a folder macOS protects (`launchd.plist(5)`, CAVEATS); [Apple's page](https://support.apple.com/guide/mac-help/control-access-to-files-and-folders-on-mac-mchld5a35146/mac) on access to files and folders names Desktop, Documents and Downloads; no run has tried one. On Linux and Windows it installs nothing: it exits 1 and prints what to add by hand, the line for your crontab, or on Windows the `schtasks` command for a daily or weekly time, an hourly step that divides 24 or a minute step that divides 60, and for any other schedule only the program a task you make in Task Scheduler runs; [Microsoft's page](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks-create) says `schtasks` asks for a password unless one is given. The unattended run, `auto FILE --run`, is a sync that never opens a browser, so a token that no longer refreshes ends it with exit 1, and that on a conflict writes neither the file nor the Doc and exits 2: `auto FILE` shows that result, and `sync FILE` by hand then writes both versions to the file. After a conflict, or a token that no longer refreshes, every later run changes nothing until you act, and nothing notifies you: check `md2gdoc auto FILE`. Google not reached is not that: the run tries once more after 5 seconds, then exits 1, the token kept, and the next run tries again. Like any sync, the run takes the whole replace of the Doc when a change needs one, unless the file is an edits-only file, which refuses it with exit 3 (`push --edits-only`, below). `auto FILE --off` exits 1 and keeps the plist when launchd still holds the job 5 seconds after unloading it. Each run adds one line to `auto.log` in the profile's folder; a run that fails before md2gdoc starts, `uv` not found, is only in `auto.out`. What is tested and what no run has proven yet is in [docs/features.md](https://x.com/docs/features.md), Setup and access.
+  + Not to be confused with [benstein/md2gdoc](https://github.com/benstein/md2gdoc), a one-way uploader of the same name; [docs/similar.md](https://x.com/docs/similar.md) says how the two differ and coexist.
+  + 
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Not run: not run: `sync 1` wrote the
+  gdoc and ended with exit 3.
+
+## G3: proven shapes in places never tried
+
+Asked: Whether a proven shape sent in a place no case or live run tried comes out as the model says, for the request
+kinds most used (delete, insert, code font, green, link, bold), at a paragraph's start, inside, at its end, beside a
+link, a code span and a styled word, in a paragraph, an item and a cell: the looser rule is rejected by one clear case
+of otherwise by position.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-G3.json](item-G3.json).
+
+Gathered from the file:
+
+- G3 places never tried: the import: as the model. `delete and insert`: as the model. `code and green`: as the model.
+  `link and bold`: as the model. `quiet`: as the model.
+
+**G3 places never tried** (input from live.py: words made up, a paragraph, an item or a cell each; the two runs agree
+byte for byte):
+
+- **delete and insert**: 24 edits, each in a paragraph of its own: delete beside a link in a bullet; delete beside a
+  link in a cell; delete beside a link in a para; delete beside a styled word in a bullet; delete beside a styled word
+  in a cell; delete beside a styled word in a para; delete end in a bullet; delete end in a cell; delete end in a para;
+  delete inside in a bullet; delete inside in a cell; delete inside in a para; delete start in a bullet; delete start in
+  a cell; delete start in a para; insert beside a link in a bullet; insert beside a link in a cell; insert beside a
+  styled word in a bullet; insert beside a styled word in a cell; insert end in a bullet; insert end in a cell; insert
+  end in a para; insert start in a bullet; insert start in a cell; then `md2gdoc sync`. Exit 0; the way: requests; 24
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 24 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - - Alpha beta gamma [delta](https://example.com/d)
+  + - Alpha beta [delta](https://example.com/d)
+  - | Alpha beta gamma [delta](https://example.com/d) | two |
+  + | Alpha beta [delta](https://example.com/d) | two |
+  - Alpha beta gamma [delta](https://example.com/d)
+  + Alpha beta [delta](https://example.com/d)
+  - - Alpha beta gamma `delta`
+  + - Alpha beta `delta`
+  - | Alpha beta gamma `delta` | two |
+  + | Alpha beta `delta` | two |
+  - Alpha beta gamma `delta`
+  + Alpha beta `delta`
+  - - Alpha beta gamma [delta](https://example.com/d)
+  + - Alpha beta gamma
+  - | Alpha beta gamma delta | two |
+  + | Alpha beta gamma | two |
+  - Alpha beta gamma `delta`
+  + Alpha beta gamma
+  - - Alpha [beta](https://example.com/b) gamma delta
+  + - Alpha gamma delta
+  - | Alpha beta gamma delta | two |
+  + | Alpha gamma delta | two |
+  - Alpha [beta](https://example.com/b) gamma delta
+  + Alpha gamma delta
+  - - Alpha [beta](https://example.com/b) gamma delta
+  + - [beta](https://example.com/b) gamma delta
+  - | Alpha [beta](https://example.com/b) gamma delta | two |
+  + | [beta](https://example.com/b) gamma delta | two |
+  - Alpha [beta](https://example.com/b) gamma delta
+  + [beta](https://example.com/b) gamma delta
+  - - Alpha [beta](https://example.com/b) gamma delta
+  + - Alpha new [beta](https://example.com/b) gamma delta
+  - | Alpha [beta](https://example.com/b) gamma delta | two |
+  + | Alpha new [beta](https://example.com/b) gamma delta | two |
+  - - Alpha `beta` gamma delta
+  + - Alpha new `beta` gamma delta
+  - | Alpha `beta` gamma delta | two |
+  + | Alpha new `beta` gamma delta | two |
+  - - Alpha beta gamma [delta](https://example.com/d)
+  + - Alpha beta gamma [delta](https://example.com/d) new
+  - | Alpha beta gamma [delta](https://example.com/d) | two |
+  + | Alpha beta gamma [delta](https://example.com/d) new | two |
+  - Alpha beta gamma [delta](https://example.com/d)
+  + Alpha beta gamma [delta](https://example.com/d) new
+  - - [Alpha](https://example.com/a) beta gamma delta
+  + - new [Alpha](https://example.com/a) beta gamma delta
+  - | [Alpha](https://example.com/a) beta gamma delta | two |
+  + | new [Alpha](https://example.com/a) beta gamma delta | two |
+  ```
+
+  The export:
+
+  ```text
+  - - Alpha beta gamma [delta](https://example.com/d)
+  + - Alpha beta [delta](https://example.com/d)
+  - | Alpha beta gamma [delta](https://example.com/d) | two |
+  + | Alpha beta [delta](https://example.com/d) | two |
+  - Alpha beta gamma [delta](https://example.com/d)
+  + Alpha beta [delta](https://example.com/d)
+  - - Alpha beta gamma `delta`
+  + - Alpha beta `delta`
+  - | Alpha beta gamma `delta` | two |
+  + | Alpha beta `delta` | two |
+  - Alpha beta gamma `delta`
+  + Alpha beta `delta`
+  - - Alpha beta gamma [delta](https://example.com/d)
+  + - Alpha beta gamma
+  - | Alpha beta gamma delta | two |
+  + | Alpha beta gamma | two |
+  - Alpha beta gamma `delta`
+  + Alpha beta gamma
+  - - Alpha [beta](https://example.com/b) gamma delta
+  + - Alpha gamma delta
+  - | Alpha beta gamma delta | two |
+  + | Alpha gamma delta | two |
+  - Alpha [beta](https://example.com/b) gamma delta
+  + Alpha gamma delta
+  - - Alpha [beta](https://example.com/b) gamma delta
+  + - [beta](https://example.com/b) gamma delta
+  - | Alpha [beta](https://example.com/b) gamma delta | two |
+  + | [beta](https://example.com/b) gamma delta | two |
+  - Alpha [beta](https://example.com/b) gamma delta
+  + [beta](https://example.com/b) gamma delta
+  - - Alpha [beta](https://example.com/b) gamma delta
+  + - Alpha new [beta](https://example.com/b) gamma delta
+  - | Alpha [beta](https://example.com/b) gamma delta | two |
+  + | Alpha new [beta](https://example.com/b) gamma delta | two |
+  - - Alpha `beta` gamma delta
+  + - Alpha new `beta` gamma delta
+  - | Alpha `beta` gamma delta | two |
+  + | Alpha new `beta` gamma delta | two |
+  - - Alpha beta gamma [delta](https://example.com/d)
+  + - Alpha beta gamma [delta](https://example.com/d) new
+  - | Alpha beta gamma [delta](https://example.com/d) | two |
+  + | Alpha beta gamma [delta](https://example.com/d) new | two |
+  - Alpha beta gamma [delta](https://example.com/d)
+  + Alpha beta gamma [delta](https://example.com/d) new
+  - - [Alpha](https://example.com/a) beta gamma delta
+  + - new [Alpha](https://example.com/a) beta gamma delta
+  - | [Alpha](https://example.com/a) beta gamma delta | two |
+  + | new [Alpha](https://example.com/a) beta gamma delta | two |
+  ```
+
+- **code and green**: 10 edits, each in a paragraph of its own: code beside a link in a bullet; code beside a link in a
+  cell; code beside a link in a para; code beside a styled word in a bullet; code beside a styled word in a cell; code
+  beside a styled word in a para; code end in a bullet; code end in a cell; code inside in a bullet; code inside in a
+  cell; then `md2gdoc sync`. Exit 0; the way: requests; 20 requests in 1 batch; the closing check: passed; the gdoc 
+  reads
+  as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 20 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - - Alpha [beta](https://example.com/b)gamma delta
+  + - Alpha [beta](https://example.com/b)`gamma` delta
+  - | Alpha [beta](https://example.com/b)gamma delta | two |
+  + | Alpha [beta](https://example.com/b)`gamma` delta | two |
+  - Alpha [beta](https://example.com/b)gamma delta
+  + Alpha [beta](https://example.com/b)`gamma` delta
+  - - Alpha **beta**gamma delta
+  + - Alpha **beta**`gamma` delta
+  - | Alpha **beta**gamma delta | two |
+  + | Alpha **beta**`gamma` delta | two |
+  - Alpha **beta**gamma delta
+  + Alpha **beta**`gamma` delta
+  - - Alpha beta gamma delta
+  + - Alpha beta gamma `delta`
+  - | Alpha beta gamma delta | two |
+  + | Alpha beta gamma `delta` | two |
+  - - Alpha beta gamma delta
+  + - Alpha `beta` gamma delta
+  - | Alpha beta gamma delta | two |
+  + | Alpha `beta` gamma delta | two |
+  ```
+
+  The export:
+
+  ```text
+  - - Alpha [beta](https://example.com/b)gamma delta
+  + - Alpha [beta](https://example.com/b)`gamma` delta
+  - | Alpha [beta](https://example.com/b)gamma delta | two |
+  + | Alpha [beta](https://example.com/b)`gamma` delta | two |
+  - Alpha [beta](https://example.com/b)gamma delta
+  + Alpha [beta](https://example.com/b)`gamma` delta
+  - - Alpha **beta**gamma delta
+  + - Alpha **beta**`gamma` delta
+  - | Alpha **beta**gamma delta | two |
+  + | Alpha **beta**`gamma` delta | two |
+  - Alpha **beta**gamma delta
+  + Alpha **beta**`gamma` delta
+  - - Alpha beta gamma delta
+  + - Alpha beta gamma `delta`
+  - | Alpha beta gamma delta | two |
+  + | Alpha beta gamma `delta` | two |
+  - - Alpha beta gamma delta
+  + - Alpha `beta` gamma delta
+  - | Alpha beta gamma delta | two |
+  + | Alpha `beta` gamma delta | two |
+  ```
+
+- **link and bold**: 16 edits, each in a paragraph of its own: bold beside a link in a bullet; bold beside a link in a
+  cell; bold beside a link in a para; bold beside a styled word in a bullet; bold beside a styled word in a cell; bold
+  beside a styled word in a para; bold end in a bullet; bold end in a cell; bold inside in a cell; link beside a styled
+  word in a bullet; link beside a styled word in a cell; link beside a styled word in a para; link end in a bullet; link
+  end in a cell; link inside in a bullet; link inside in a cell; then `md2gdoc sync`. Exit 0; the way: requests; 16
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 16 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - - Alpha [beta](https://example.com/b)gamma delta
+  + - Alpha [beta](https://example.com/b)**gamma** delta
+  - | Alpha [beta](https://example.com/b)gamma delta | two |
+  + | Alpha [beta](https://example.com/b)**gamma** delta | two |
+  - Alpha [beta](https://example.com/b)gamma delta
+  + Alpha [beta](https://example.com/b)**gamma** delta
+  - - Alpha `beta`gamma delta
+  + - Alpha `beta`**gamma** delta
+  - | Alpha `beta`gamma delta | two |
+  + | Alpha `beta`**gamma** delta | two |
+  - Alpha `beta`gamma delta
+  + Alpha `beta`**gamma** delta
+  - - Alpha beta gamma delta
+  + - Alpha beta gamma **delta**
+  - | Alpha beta gamma delta | two |
+  + | Alpha beta gamma **delta** | two |
+  - | Alpha beta gamma delta | two |
+  + | Alpha **beta** gamma delta | two |
+  - - Alpha `beta`gamma delta
+  + - Alpha `beta`[gamma](https://example.com/n) delta
+  - | Alpha `beta`gamma delta | two |
+  + | Alpha `beta`[gamma](https://example.com/n) delta | two |
+  - Alpha `beta`gamma delta
+  + Alpha `beta`[gamma](https://example.com/n) delta
+  - - Alpha beta gamma delta
+  + - Alpha beta gamma [delta](https://example.com/n)
+  - | Alpha beta gamma delta | two |
+  + | Alpha beta gamma [delta](https://example.com/n) | two |
+  - - Alpha beta gamma delta
+  + - Alpha [beta](https://example.com/n) gamma delta
+  - | Alpha beta gamma delta | two |
+  + | Alpha [beta](https://example.com/n) gamma delta | two |
+  ```
+
+  The export:
+
+  ```text
+  - - Alpha [beta](https://example.com/b)gamma delta
+  + - Alpha [beta](https://example.com/b)**gamma** delta
+  - | Alpha [beta](https://example.com/b)gamma delta | two |
+  + | Alpha [beta](https://example.com/b)**gamma** delta | two |
+  - Alpha [beta](https://example.com/b)gamma delta
+  + Alpha [beta](https://example.com/b)**gamma** delta
+  - - Alpha `beta`gamma delta
+  + - Alpha `beta`**gamma** delta
+  - | Alpha `beta`gamma delta | two |
+  + | Alpha `beta`**gamma** delta | two |
+  - Alpha `beta`gamma delta
+  + Alpha `beta`**gamma** delta
+  - - Alpha beta gamma delta
+  + - Alpha beta gamma **delta**
+  - | Alpha beta gamma delta | two |
+  + | Alpha beta gamma **delta** | two |
+  - | Alpha beta gamma delta | two |
+  + | Alpha **beta** gamma delta | two |
+  - - Alpha `beta`gamma delta
+  + - Alpha `beta`[gamma](https://example.com/n) delta
+  - | Alpha `beta`gamma delta | two |
+  + | Alpha `beta`[gamma](https://example.com/n) delta | two |
+  - Alpha `beta`gamma delta
+  + Alpha `beta`[gamma](https://example.com/n) delta
+  - - Alpha beta gamma delta
+  + - Alpha beta gamma [delta](https://example.com/n)
+  - | Alpha beta gamma delta | two |
+  + | Alpha beta gamma [delta](https://example.com/n) | two |
+  - - Alpha beta gamma delta
+  + - Alpha [beta](https://example.com/n) gamma delta
+  - | Alpha beta gamma delta | two |
+  + | Alpha [beta](https://example.com/n) gamma delta | two |
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+## G4: a table's rows
+
+Asked: The table-row batches of `live_batches.json`, a row put in and filled with rows under it, and a row put in a
+table md2gdoc made: what line spacing the new row gets.
+
+Measured: 2 measurements, each on two gdocs; the two runs agree in all 2. The file is [item-G4.json](item-G4.json).
+
+Gathered from the file:
+
+- G4 rows put in, deleted and filled: the import: as the model. `rows put in or deleted`: differs: md2gdoc's exit 3
+  where the model's is 0; no batch sent, where the model's sync sends one. `a row under a row of a style`: differs:
+  md2gdoc's exit 3 where the model's is 0. `a row with a cell of a style`: not run: not run:
+  `a row under a row of a style` wrote the gdoc and ended with exit 3. `quiet`: not run: not run:
+  `a row under a row of a style` wrote the gdoc and ended with exit 3.
+- G4 rows of a table md2gdoc made: the import: as the model. `table made`: as the model. `row put last`: as the model.
+  `row put in the middle`: as the model. `quiet`: as the model.
+
+**G4 rows put in, deleted and filled** (input from live.py: the tables of `live_batches.json`, a row in the middle
+besides; the two runs agree byte for byte):
+
+- **rows put in or deleted**: 7 tables edited: first row; first rows, two; a row in the middle; row in a table of none;
+  last row deleted; last two rows deleted; only row deleted; then `md2gdoc sync`. Exit 3; the way: exit 3 (sync refused:
+  md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The block it is in, the
+  table of 1 row from 'Name|Value|', could not be rewritten either: no row of it but the header stands before and after
+  the change, and no request is measured there. Nothing); the closing check: not run: no requests sent; the gdoc reads 
+  as
+  the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The block it 
+      is in, the table of 1 row from 'Name|Value|', could not be rewritten either: no row of it but the header stands 
+      before and after the change, and no request is measured there. Nothing was written and case.md.gdoc.json is as it 
+      was; `md2gdoc sync --replace case.md` writes the whole md to the gdoc instead, its comments carried. Not in place:
+       md2gdoc has not yet seen Google apply the request it would need there
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + | xi cell | four |
+  + | xi cell | four |
+  + | gamma cell | three |
+  + | xi cell | four |
+  + | xi cell | four |
+  - | beta cell | two |
+  - | beta cell | two |
+  - | gamma cell | three |
+  - | alpha cell | one |
+  ```
+
+- **a row under a row of a style**: 8 tables edited: row last, under a row of bold; row last, under a row of bold whole;
+  row last, under a row of italic; row last, under a row of code; row last, under a row of link; row last, under a row
+  of struck; row last, under a row of bold, code, link (TB-003); row last, under a row of code, link (TB-575); then
+  `md2gdoc sync`. Exit 3; the way: exit 3 (sync: the gdoc does not read as the file after the write: unit 31, row 'xi
+  cell|four|'; case.md.gdoc.json is as it was, so the next sync merges what the gdoc now holds); 24 requests in 1 batch;
+  the closing check: failed: sync: the gdoc does not read as the file after the write: unit 31, row 'xi cell|four|';
+  case.md.gdoc.json is as it was, so the next sync merges what the gdoc now holds; the gdoc reads as the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  sync: the Doc does not read as the file after the write: unit 31, row 'xi cell|four|'; case.md.gdoc.json is as it was,
+       so the next sync merges what the Doc now holds
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - | xi cell | four |
+  - | xi cell | four |
+  - | gamma cell | three |
+  - | xi cell | four |
+  - | xi cell | four |
+  + | beta cell | two |
+  + | beta cell | two |
+  + | gamma cell | three |
+  + | alpha cell | one |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  ```
+
+  The export:
+
+  ```text
+  + | **xi cell** | four |
+  + | **xi cell** | four |
+  + | *xi cell* | four |
+  + | `xi cell` | four |
+  + | xi cell | four |
+  + | ~~xi cell~~ | four |
+  + | xi cell | `four` |
+  + | xi cell | four |
+  ```
+
+- **a row with a cell of a style**: 19 tables edited: row with a cell of italic whole; row with a cell of struck whole;
+  row with a cell of code whole; row with a cell of link whole; row with a cell of bold at the end; row with a cell of
+  bold in the middle; row with a cell of italic at the end; row with a cell of italic in the middle; row with a cell of
+  struck at the end; row with a cell of struck in the middle; row with a cell of code at the end; row with a cell of
+  code in the middle; row with a cell of link at the end; row with a cell of link in the middle; row with a cell of
+  letters beyond ASCII; row with a cell of an emoji; row with a cell of a symbol; row with a cell of a dash and curly
+  quotes; header words changed; then `md2gdoc sync`. Not run: not run: `a row under a row of a style` wrote the gdoc and
+  ended with exit 3.
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Not run: not run:
+  `a row under a row of a style` wrote the gdoc and ended with exit 3.
+
+**G4 rows of a table md2gdoc made** (input from live.py; the two runs agree byte for byte):
+
+- **table made**: a table of a header and one row put in between two paragraphs; then `md2gdoc sync`. Exit 0; the way:
+  requests; 7 requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 7 requests, a block rewrite of the new table of 2 rows from 'Name|Value|'
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + 
+  + | Name | Value |
+  + | --- | --- |
+  + | alpha cell | one |
+  ```
+
+  The export:
+
+  ```text
+  + | Name | Value |
+  + | :---- | :---- |
+  + | alpha cell | one |
+  + 
+  ```
+
+- **row put last**: a row put last in the table md2gdoc made; then `md2gdoc sync`. Exit 0; the way: requests; 3 requests
+  in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + | beta cell | two |
+  ```
+
+  The export:
+
+  ```text
+  + | beta cell | two |
+  ```
+
+- **row put in the middle**: a row put in between the two rows of that table; then `md2gdoc sync`. Exit 0; the way:
+  requests; 3 requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + | xi cell | four |
+  ```
+
+  The export:
+
+  ```text
+  + | xi cell | four |
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+## G5: a relative link and an anchor link
+
+Asked: What Google stores and exports for a relative link and an `#anchor` link: imported, a paragraph that holds one
+edited beside it, a new one put in; and whether a link to a heading leads anywhere in the gdoc as far as the API shows.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-G5.json](item-G5.json).
+
+Gathered from the file:
+
+- G5 a relative link and an anchor link: the import: differs: another gdoc and another export. `words beside them`: as
+  the model. `a new relative link`: as the model. `a new anchor link`: as the model. `a link to the heading by its id`:
+  as the model.
+
+**G5 a relative link and an anchor link** (input from live.py: a heading, a paragraph with a relative link and one with
+a link to the heading's anchor; the two runs agree byte for byte):
+
+- **words beside them**: `insertText` of `new ` right after each link's space, `for more` and `from here` becoming
+  `new for more` and `new from here`, one batch, the later first. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - See [the setup](http://docs/setup.md) for more words.
+  + See [the setup](http://docs/setup.md) new for more words.
+  - Jump to [the heading](#alpha-heading-words) from here.
+  + Jump to [the heading](#alpha-heading-words) new from here.
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "See "{foregroundColor,link,underline}"the setup"" for more words.\n"
+  + "See "{foregroundColor,link,underline}"the setup"" new for more words.\n"
+  - "Jump to "{foregroundColor,link,underline}"the heading"" from here.\n"
+  + "Jump to "{foregroundColor,link,underline}"the heading"" new from here.\n"
+  ```
+
+- **a new relative link**: `updateTextStyle` link [`docs/setup.md`](../../../docs/setup.md) over `Plain`, as the build
+  would send the file's target. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - Plain line of words here.
+  + [Plain](http://docs/setup.md) line of words here.
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "Plain line of words here.\n"
+  + {foregroundColor,link,underline}"Plain"" line of words here.\n"
+  ```
+
+- **a new anchor link**: `updateTextStyle` link `#alpha-heading-words` over `line of`. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - [Plain](http://docs/setup.md) line of words here.
+  + [Plain](http://docs/setup.md) [line of](#alpha-heading-words) words here.
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - {foregroundColor,link,underline}"Plain"" line of words here.\n"
+  + {foregroundColor,link,underline}"Plain"" "{foregroundColor,link,underline}"line of"" words here.\n"
+  ```
+
+- **a link to the heading by its id**: `updateTextStyle` link with the heading's `headingId`, as the read gave it, over
+  `Last line`. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - ## **Alpha heading words**
+  + ## **Alpha heading words** {#alpha-heading-words}
+  - Last line of words here.
+  + [Last line](#alpha-heading-words) of words here.
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "Last line of words here.\n"
+  + {foregroundColor,link,underline}"Last line"" of words here.\n"
+  ```
+
+
+## G6: the delete to the footer, and an open block closed above it
+
+Asked: Plan step 8's list: everything above the footer deleted in one request, the gdoc's first paragraph of each kind,
+a table in it or not; Google's import of an md whose last block md2gdoc closes, a footer under it.
+
+Measured: 9 measurements, each on two gdocs; the two runs agree in all 9. The file is [item-G6.json](item-G6.json).
+
+Gathered from the file:
+
+- G6 everything above the footer deleted, first a paragraph: the import: differs: another gdoc and another export.
+  `emptied`: as the model. `quiet`: as the model.
+- G6 everything above the footer deleted, first a paragraph, a table in it: the import: differs: another gdoc and
+  another export. `emptied`: as the model. `quiet`: as the model.
+- G6 everything above the footer deleted, first a heading: the import: differs: another gdoc and another export.
+  `emptied`: as the model. `quiet`: as the model.
+- G6 everything above the footer deleted, first an item: the import: differs: another gdoc and another export.
+  `emptied`: as the model. `quiet`: as the model.
+- G6 everything above the footer deleted, first a code block: the import: differs: another gdoc and another export.
+  `emptied`: as the model. `quiet`: as the model.
+- G6 an md that ends in an open block, closed with ~~~, a footer under it: the import: differs: another gdoc and another
+  export.
+- G6 an md that ends in an open block, closed with four backticks, a footer under it: the import: differs: another gdoc
+  and another export.
+- G6 an md that ends in an open block, closed with -->, a footer under it: not modelled: the model's import makes no
+  gdoc of the file.
+- G6 an md that ends in an open block, closed with </pre>, a footer under it: not modelled: the model's import makes no
+  gdoc of the file.
+
+**G6 everything above the footer deleted, first a paragraph** (input from live.py: `md2gdoc init`, its state taken over,
+then the md emptied; the two runs agree byte for byte):
+
+- **init**: md2gdoc's own `init`, exit 0.
+- **emptied**: every line of the md above the footer deleted; then `md2gdoc sync`. Exit 0; the way: requests; 3 requests
+  in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Alpha para words.
+  - 
+  - Beta para words.
+  - 
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  - Alpha para words.
+  - 
+  - Beta para words.
+  - 
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+**G6 everything above the footer deleted, first a paragraph, a table in it** (input from live.py: `md2gdoc init`, its
+state taken over, then the md emptied; the two runs agree byte for byte):
+
+- **init**: md2gdoc's own `init`, exit 0.
+- **emptied**: every line of the md above the footer deleted; then `md2gdoc sync`. Exit 0; the way: requests; 3 requests
+  in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Alpha para words.
+  - 
+  - | Name | Value |
+  - | --- | --- |
+  - | alpha cell | one |
+  - 
+  - Beta para words.
+  - 
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  - Alpha para words.
+  - 
+  - | Name | Value |
+  - | :---- | :---- |
+  - | alpha cell | one |
+  - 
+  - Beta para words.
+  - 
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+**G6 everything above the footer deleted, first a heading** (input from live.py: `md2gdoc init`, its state taken over,
+then the md emptied; the two runs agree byte for byte):
+
+- **init**: md2gdoc's own `init`, exit 0.
+- **emptied**: every line of the md above the footer deleted; then `md2gdoc sync`. Exit 0; the way: requests; 3 requests
+  in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - ## Alpha heading words
+  - 
+  - Beta para words.
+  - 
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  - ## **Alpha heading words**
+  - 
+  - Beta para words.
+  - 
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+**G6 everything above the footer deleted, first an item** (input from live.py: `md2gdoc init`, its state taken over,
+then the md emptied; the two runs agree byte for byte):
+
+- **init**: md2gdoc's own `init`, exit 0.
+- **emptied**: every line of the md above the footer deleted; then `md2gdoc sync`. Exit 0; the way: requests; 3 requests
+  in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - - Alpha item one
+  - - Beta item two
+  - 
+  - Gamma para words.
+  - 
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  - - Alpha item one  
+  - - Beta item two
+  - 
+  - Gamma para words.
+  - 
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+**G6 everything above the footer deleted, first a code block** (input from live.py: `md2gdoc init`, its state taken
+over, then the md emptied; the two runs agree byte for byte):
+
+- **init**: md2gdoc's own `init`, exit 0.
+- **emptied**: every line of the md above the footer deleted; then `md2gdoc sync`. Exit 0; the way: requests; 4 requests
+  in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 4 requests
+  ```
+
+  The edit made in the file:
+
+  ````text
+  - ```
+  - alpha = 1
+  - ```
+  - 
+  - Beta para words.
+  - 
+  ````
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  - `alpha = 1`  
+  -  
+  - 
+  - Beta para words.
+  - 
+  +   
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+**G6 an md that ends in an open block, closed with ~~~, a footer under it** (input from live.py: the text md2gdoc sends
+to Google for it (`to_send`), its footer FT-562's; the two runs agree byte for byte):
+
+- The import: the model's import gives another gdoc and another export.
+
+  The export:
+
+  ````text
+  Para one.
+  
+  ```
+  alpha = 1
+  ```
+  
+  Read-only Footer For Sync
+  
+  * md2gdoc sync last change: 0000-00-00 00:00am ZZZ  
+  * `notes/file.md`  
+  * [https\://docs.google.com/document/d/0000/edit](https://docs.google.com/document/d/0000/edit)
+  ````
+
+  The gdoc's paragraphs:
+
+  ```text
+  "Para one.\n"
+  "\n"
+  {foregroundColor}"\ue907"{fontSize,foregroundColor,Roboto Mono}"alpha = 1\n"
+  {foregroundColor}"\ue907""\n"
+  "Read-only Footer For Sync\n"
+  "\n"
+  bullet(●) "md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n"
+  bullet(●) {foregroundColor,Roboto Mono}"notes/file.md""\n"
+  bullet(●) {foregroundColor,link,underline}"https://docs.google.com/document/d/0000/edit""\n"
+  ```
+
+
+**G6 an md that ends in an open block, closed with four backticks, a footer under it** (input from live.py: the text
+md2gdoc sends to Google for it (`to_send`), its footer FT-562's; the two runs agree byte for byte):
+
+- The import: the model's import gives another gdoc and another export.
+
+  The export:
+
+  ````text
+  Para one.
+  
+  ```
+  alpha = 1
+  ```
+  
+  Read-only Footer For Sync
+  
+  * md2gdoc sync last change: 0000-00-00 00:00am ZZZ  
+  * `notes/file.md`  
+  * [https\://docs.google.com/document/d/0000/edit](https://docs.google.com/document/d/0000/edit)
+  ````
+
+  The gdoc's paragraphs:
+
+  ```text
+  "Para one.\n"
+  "\n"
+  {foregroundColor}"\ue907"{fontSize,foregroundColor,Roboto Mono}"alpha = 1\n"
+  {foregroundColor}"\ue907""\n"
+  "Read-only Footer For Sync\n"
+  "\n"
+  bullet(●) "md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n"
+  bullet(●) {foregroundColor,Roboto Mono}"notes/file.md""\n"
+  bullet(●) {foregroundColor,link,underline}"https://docs.google.com/document/d/0000/edit""\n"
+  ```
+
+
+**G6 an md that ends in an open block, closed with -->, a footer under it** (input from live.py: the text md2gdoc sends
+to Google for it (`to_send`), its footer FT-562's; the two runs agree byte for byte):
+
+- The import: the model's import makes no gdoc of the file.
+
+  The export:
+
+  ```text
+  Para one.
+  
+  Read-only Footer For Sync
+  
+  * md2gdoc sync last change: 0000-00-00 00:00am ZZZ  
+  * `notes/file.md`  
+  * [https\://docs.google.com/document/d/0000/edit](https://docs.google.com/document/d/0000/edit)
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  "Para one.\n"
+  "\n"
+  "Read-only Footer For Sync\n"
+  "\n"
+  bullet(●) "md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n"
+  bullet(●) {foregroundColor,Roboto Mono}"notes/file.md""\n"
+  bullet(●) {foregroundColor,link,underline}"https://docs.google.com/document/d/0000/edit""\n"
+  ```
+
+
+**G6 an md that ends in an open block, closed with </pre>, a footer under it** (input from live.py: the text md2gdoc
+sends to Google for it (`to_send`), its footer FT-562's; the two runs agree byte for byte):
+
+- The import: the model's import makes no gdoc of the file.
+
+  The export:
+
+  ```text
+  Para one.
+  
+  alpha
+  
+  Read-only Footer For Sync
+  
+  * md2gdoc sync last change: 0000-00-00 00:00am ZZZ  
+  * `notes/file.md`  
+  * [https\://docs.google.com/document/d/0000/edit](https://docs.google.com/document/d/0000/edit)
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  "Para one.\n"
+  "\n"
+  "alpha\n"
+  "\n"
+  "Read-only Footer For Sync\n"
+  "\n"
+  bullet(●) "md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n"
+  bullet(●) {foregroundColor,Roboto Mono}"notes/file.md""\n"
+  bullet(●) {foregroundColor,link,underline}"https://docs.google.com/document/d/0000/edit""\n"
+  ```
+
+
+## G7: the green of a code span
+
+Asked: A code span that is its paragraph's whole text given its green; `foregroundColor` off over part of a paragraph
+between plain words.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-G7.json](item-G7.json).
+
+Gathered from the file:
+
+- G7 the green of a code span: the import: as the model. `green`: as the model. `green off`: as the model. `quiet`: as
+  the model.
+
+**G7 the green of a code span** (input from live.py; the two runs agree byte for byte):
+
+- **green**: a paragraph's and an item's whole words made a code span, and two code spans between plain words made
+  plain, one beside a link; then `md2gdoc sync`. Exit 0; the way: requests; 7 requests in 1 batch; the closing check:
+  passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 7 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - alpha
+  + `alpha`
+  - Alpha `beta` gamma [words](https://example.com/w).
+  + Alpha beta gamma [words](https://example.com/w).
+  - - delta
+  + - `delta`
+  - Epsilon `zeta` eta words.
+  + Epsilon zeta eta words.
+  ```
+
+  The export:
+
+  ```text
+  - alpha
+  + `alpha`
+  - Alpha `beta` gamma [words](https://example.com/w).
+  + Alpha beta gamma [words](https://example.com/w).
+  - - delta
+  + - `delta`
+  - Epsilon `zeta` eta words.
+  + Epsilon zeta eta words.
+  ```
+
+- **green off**: the recorder's own `updateTextStyle` of `foregroundColor` with no value over `beta`, between plain
+  words, the green md2gdoc left there. Applied.
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+## H1: a new box after a box
+
+Asked: Which new box Google ticks: an open or a ticked item put in after a ticked item, after an open one before a
+ticked one, after a last ticked one; two items in one insert; the first part's G1 pair (the box after it deleted, then
+the new item put in), with one new item and with two.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-H1.json](item-H1.json).
+
+Gathered from the file:
+
+- H1 a new box after a box: the import: as the model. `new boxes`: as the model. `the pair, one newline`: as the model.
+  `the pair, two newlines`: as the model.
+
+**H1 a new box after a box** (input from live.py: lists of two boxes each, a plain paragraph between; the two runs agree
+byte for byte):
+
+- **new boxes**: one batch of `insertText`, the later places first: `\nAnew open` at the end of `Aone ticked`, an open
+  item after a ticked one; `\n[x] Bnew ticked` at the end of `Bone ticked`, a ticked item, by its literal, after a
+  ticked one; `\nCnew open` at the end of `Cone open`, an open item after an open one, before a ticked one;
+  `\n[x] Dnew ticked` at the end of `Done open`, a ticked item after an open one, before a ticked one; `\nEnew open` at
+  the end of `Etwo ticked`, an open item after a last ticked one; `\n[x] Fnew ticked` at the end of `Ftwo ticked`, a
+  ticked item after a last ticked one; `\nGnew one\nGnew two` at the end of `Gone ticked`, two open items after a ticked
+  one, one insert; `\nHnew one\nHnew two` at the end of `Htwo ticked`, two open items after a last ticked one, one
+  insert; `Inew one\nInew two\n` at the start of `Ione ticked`, two open items before a ticked one, at its start.
+  Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  + - [ ] Anew open  
+  + - [ ] \[x\] Bnew ticked  
+  + - [ ] Cnew open  
+  + - [ ] \[x\] Dnew ticked  
+  - - [x] Etwo ticked
+  + - [x] Etwo ticked  
+  + - [ ] Enew open
+  - - [x] Ftwo ticked
+  + - [x] Ftwo ticked  
+  + - [ ] \[x\] Fnew ticked
+  + - [x] Gnew one  
+  + - [ ] Gnew two  
+  - - [x] Htwo ticked
+  + - [x] Htwo ticked  
+  + - [x] Hnew one  
+  + - [ ] Hnew two
+  + - [ ] Inew one  
+  + - [x] Inew two  
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  + bullet(GLYPH_TYPE_UNSPECIFIED) "Anew open\n"
+  + bullet(GLYPH_TYPE_UNSPECIFIED) "[x] Bnew ticked\n"
+  + bullet(GLYPH_TYPE_UNSPECIFIED) "Cnew open\n"
+  + bullet(GLYPH_TYPE_UNSPECIFIED) "[x] Dnew ticked\n"
+  + bullet(GLYPH_TYPE_UNSPECIFIED) "Enew open\n"
+  + bullet(GLYPH_TYPE_UNSPECIFIED) "[x] Fnew ticked\n"
+  + bullet(GLYPH_TYPE_UNSPECIFIED) "Gnew one\n"
+  + bullet(GLYPH_TYPE_UNSPECIFIED) "Gnew two\n"
+  + bullet(GLYPH_TYPE_UNSPECIFIED) "Hnew one\n"
+  + bullet(GLYPH_TYPE_UNSPECIFIED) "Hnew two\n"
+  + bullet(GLYPH_TYPE_UNSPECIFIED) "Inew one\n"
+  + bullet(GLYPH_TYPE_UNSPECIFIED) "Inew two\n"
+  ```
+
+- **the pair, one newline**: the first part's G1 pair with one new item: `Ktwo open` deleted with its newline, then
+  `\n[x] Ktwo ticked` at the end of `Kone ticked`, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - - [ ] Ktwo open
+  + - [ ] \[x\] Ktwo ticked
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - bullet(GLYPH_TYPE_UNSPECIFIED) "Ktwo open\n"
+  + bullet(GLYPH_TYPE_UNSPECIFIED) "[x] Ktwo ticked\n"
+  ```
+
+- **the pair, two newlines**: the same with two new items, as G1 gdoc 1 sent it: `Mtwo open` deleted, then
+  `\n[x] Mtwo ticked\nMthree open` at the end of `Mone ticked`. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - - [ ] Mtwo open
+  + - [x] \[x\] Mtwo ticked  
+  + - [ ] Mthree open
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - bullet(GLYPH_TYPE_UNSPECIFIED) "Mtwo open\n"
+  + bullet(GLYPH_TYPE_UNSPECIFIED) "[x] Mtwo ticked\n"
+  + bullet(GLYPH_TYPE_UNSPECIFIED) "Mthree open\n"
+  ```
+
+
+## H2: a table's rows again
+
+Asked: The first part's G4 again, md2gdoc's new row taking off the styles it takes from the row beside it: under rows of
+a style, of code, a link and plain, last and in the middle; the syncs that did not run; a row under the header row
+alone, last.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-H2.json](item-H2.json).
+
+Gathered from the file:
+
+- H2 rows beside rows of a style, put in, deleted: the import: as the model. `rows beside a row of a style`: as the
+  model. `rows put in or deleted`: as the model. `a row under the header alone`: as the model. `quiet`: as the model.
+
+**H2 rows beside rows of a style, put in, deleted** (input from live.py: the tables of G4 and of rows beside rows of
+code, bold, a link and plain; the two runs agree byte for byte):
+
+- **rows beside a row of a style**: 32 tables edited: row last, under a row of bold; row last, under a row of bold
+  whole; row last, under a row of italic; row last, under a row of code; row last, under a row of link; row last, under
+  a row of struck; row last, under a row of bold, code, link (TB-003); row last, under a row of code, link (TB-575); a
+  row in the middle, under a row of plain; a row in the middle, under a row of bold, under a row; a row in the middle,
+  under a row of code, under a row; a row in the middle, under a row of link, under a row; row last, under a row of
+  plain; row with a cell of italic whole; row with a cell of struck whole; row with a cell of code whole; row with a
+  cell of link whole; row with a cell of bold at the end; row with a cell of bold in the middle; row with a cell of
+  italic at the end; row with a cell of italic in the middle; row with a cell of struck at the end; row with a cell of
+  struck in the middle; row with a cell of code at the end; row with a cell of code in the middle; row with a cell of
+  link at the end; row with a cell of link in the middle; row with a cell of letters beyond ASCII; row with a cell of an
+  emoji; row with a cell of a symbol; row with a cell of a dash and curly quotes; header words changed; then
+  `md2gdoc sync`. Exit 0; the way: requests; 125 requests in 1 batch; the closing check: passed; the gdoc reads as the
+  file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 125 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | *xi* | four |
+  + | ~~xi~~ | four |
+  + | `xi` | four |
+  + | [xi](https://example.com/x) | four |
+  + | a **xi** | four |
+  + | a **xi** b | four |
+  + | a *xi* | four |
+  + | a *xi* b | four |
+  + | a ~~xi~~ | four |
+  + | a ~~xi~~ b | four |
+  + | a `xi` | four |
+  + | a `xi` b | four |
+  + | a [xi](https://example.com/x) | four |
+  + | a [xi](https://example.com/x) b | four |
+  + | café | four |
+  + | 😀 xi | four |
+  + | 5 ± 1 | four |
+  + | “xi” – a | four |
+  - | Name | Value |
+  + | New name | Value |
+  ```
+
+  The export:
+
+  ```text
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | xi cell | four |
+  + | *xi* | four |
+  + | ~~xi~~ | four |
+  + | `xi` | four |
+  + | [xi](https://example.com/x) | four |
+  + | a **xi** | four |
+  + | a **xi** b | four |
+  + | a *xi* | four |
+  + | a *xi* b | four |
+  + | a ~~xi~~ | four |
+  + | a ~~xi~~ b | four |
+  + | a `xi` | four |
+  + | a `xi` b | four |
+  + | a [xi](https://example.com/x) | four |
+  + | a [xi](https://example.com/x) b | four |
+  + | café | four |
+  + | 😀 xi | four |
+  + | 5 ± 1 | four |
+  + | “xi” – a | four |
+  - | Name | Value |
+  + | New name | Value |
+  ```
+
+- **rows put in or deleted**: 6 tables edited: first row; first rows, two; a row in the middle; last row deleted; last
+  two rows deleted; only row deleted; then `md2gdoc sync`. Exit 0; the way: requests; 16 requests in 1 batch; the
+  closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 16 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + | xi cell | four |
+  + | xi cell | four |
+  + | gamma cell | three |
+  + | xi cell | four |
+  - | beta cell | two |
+  - | beta cell | two |
+  - | gamma cell | three |
+  - | alpha cell | one |
+  ```
+
+  The export:
+
+  ```text
+  + | xi cell | four |
+  + | xi cell | four |
+  + | gamma cell | three |
+  + | xi cell | four |
+  - | beta cell | two |
+  - | beta cell | two |
+  - | gamma cell | three |
+  - | alpha cell | one |
+  ```
+
+- **a row under the header alone**: 1 tables edited: row in a table of none; then `md2gdoc sync`. Exit 0; the way:
+  requests; 5 requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 5 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + | xi cell | four |
+  ```
+
+  The export:
+
+  ```text
+  + | xi cell | four |
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+## H3: the first part's G1 excerpts not run
+
+Asked: The step 3 list's excerpts whose syncs the first part did not reach, and those of its first syncs that put a row
+in, md2gdoc's guard of `proven` off for the shapes the gdoc names alone.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-H3.json](item-H3.json).
+
+Gathered from the file:
+
+- H3 gdoc 1, 35 excerpts: the import: differs: another export. `sync 1`: as the model. `sync 2`: as the model. `sync 3`:
+  as the model. `sync 4`: as the model. `quiet`: as the model.
+
+**H3 gdoc 1, 35 excerpts** (input from this repository's md files, excerpts of their commits (live8_select.py
+--remainder), a plain paragraph between each two; the two runs agree byte for byte):
+
+- **sync 1**: 10 excerpts made as their commits left them: [docs/agents.md](../../../docs/agents.md) aaa6cadc36 part 2;
+  [docs/features.md](../../../docs/features.md) 9686977e02 part 0; [chadkit/tasks.md](../../../chadkit/tasks.md)
+  8dc777b2fc part 0; [docs/features.md](../../../docs/features.md) fc8aaab600 part 1;
+  [docs/agents.md](../../../docs/agents.md) 386eef9809 part 2; [README.md](../../../README.md) b294d9bc2f part 0;
+  [docs/agents.md](../../../docs/agents.md) 8527450621 part 1; [docs/setup.md](../../../docs/setup.md) cc832a5d1b part
+  0; [docs/features.md](../../../docs/features.md) b22462dbfa part 1; [chadkit/goals.md](../../../chadkit/goals.md)
+  17f41a5b8a part 5; then `md2gdoc sync`. Exit 0; the way: requests; 228 requests in 1 batch; the closing check: passed;
+  the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 228 requests, a block rewrite of the new run of 5 units from 'Two kinds of Google access', a block rewrite of the run of 5 units from 'PG-04 - Round-trip fidelity is tested, n'
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - | `reason` | every object | one fixed word: `created`, `attached`, `pulled`, `pushed`, `synced`, `status`, 
+      `in_sync`, `nothing_to_push`, `conflict`, `markers`, `refused_doc_changed`, `refused_file_changed`, 
+      `refused_suggestions`, `refused_marks` (a file group's file marks changed in the Doc, or do not fit an edited 
+      `files`: exit 3, nothing written, `message` says which), `error` |
+  + | `reason` | every object | one fixed word: `created`, `attached`, `pulled`, `pushed`, `synced`, `status`, 
+      `in_sync`, `nothing_to_push`, `conflict`, `markers`, `refused_doc_changed`, `refused_file_changed`, 
+      `refused_suggestions`, `refused_marks` (a file group's file marks changed in the Doc, or do not fit an edited 
+      `files`: exit 3, nothing written, `message` says which), `refused_replace` (an edits-only file whose changes need 
+      the whole replace: exit 3, the Doc untouched, `why` the cause; `sync` has written the file by then), `error` |
+  - | `why`, `carried`, `unplaced`, `undeleted` | push and sync after a `replace` | why the whole Doc was replaced, one word: `tick`, `nesting`, `list`, `structure`, `layout`, `blank`, `inline`, `mapping`, `suggestion`, `docs_api` ([design.md](https://x.com/design.md), "Whole-document replace"); the comments written again after it, the anchored texts of those with no place left, and the orphans Google refused to delete |
+  + | `why`, `carried`, `unplaced`, `undeleted` | push and sync after a `replace`; `why` also on `refused_replace` | why the whole Doc was replaced, or would have been, one word: `tick`, `nesting`, `list`, `structure`, `layout`, `blank`, `inline`, `mapping`, `suggestion`, `docs_api` ([features.md](https://x.com/features.md), "Which push writes what", with what to do about each in an edits-only file); the comments written again after it, the anchored texts of those with no place left, and the orphans Google refused to delete |
+  - | Normalizer: reverse Google's export noise so both sides compare | planned | PT-005; rules in `design.md` |
+  + | Normalizer: reverse Google's export noise so both sides compare | tested | `normalize()`, fixtures 04, 05, 06; 
+      rules in `design.md` |
+  + | Push form: rewrite the file for Google's import (code runs, hard breaks) | tested | `push_form()`, fixtures 05, 
+      06; rules in `design.md` |
+  - - [ ] PT-037 [PG-01] Pushes of this repository's task list fall back with `structure` since 2026-10-30: the import 
+      leaves an indented empty paragraph after every item, which the export does not show. Evidence and shape in 
+      chadkit/work/PT-037.md.
+  + - [ ] PT-037 [PG-01] Pushes of this repository's task list take the whole replace (`structure`) since 2026-10-30: 
+      the import leaves an indented empty paragraph after every item, which the export does not show. Evidence and shape
+       in chadkit/work/PT-037.md.
+  - | OAuth desktop client, `drive.file` by default or `drive` per profile, token cached after one browser login | built | PT-003 made the client and proved it on both APIs ([chadkit/work/PT-003.md](https://x.com/../chadkit/work/PT-003.md)); the script reuses and refreshes the cached token (the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md)); its browser login is the same flow as PT-003's probe, not run from the script yet |
+  + | OAuth desktop client, `drive.file` by default or `drive` per profile, token cached after one browser login | built | PT-003 made the client and proved it on both APIs ([chadkit/work/PT-003.md](https://x.com/../chadkit/work/PT-003.md)); the script's browser login, the same flow as PT-003's probe, run by the `tatanka` profile in [chadkit/work/PT-022/](https://x.com/../chadkit/work/PT-022/) (`login.out.txt`); a cached token is reused by every run and refreshed once its hour is up: the default profile's In-production token, made by PT-003's probe on 2026-10-22, refreshed on its eighth day with no browser ([chadkit/work/PT-016/](https://x.com/../chadkit/work/PT-016/), the result in [chadkit/work/PT-003.md](https://x.com/../chadkit/work/PT-003.md)) |
+  -   The recipe is checked against the two references, not yet against a run in a Claude Code session.
+  + - `PostToolUse` fires after every tool, `Bash` included; the recipe's `Edit|Write` matcher is what keeps it to the
+  +   agent's file tools. A change made through the shell, `chadkit task add`, `sed`, a script, fires nothing under
+  +   it; the next `SessionStart` sync carries it, or the agent runs the sync itself after such a command. A second
+  +   group with the `Bash` matcher and `"if": "Bash(chadkit task *)"` would catch the CLI; untried.
+  + - Checked against the two references and against one day of this repository's own sessions, 2026-10-30
+  +   ([chadkit/work/PT-030.md](https://x.com/../chadkit/work/PT-030.md)): each hook was seen firing once, `PostToolUse` on an `Edit` and
+  +   `SessionStart` at a context compaction. Not seen in a session: a `Write`, a conflict, a refusal, a sync near
+  +   the 60 second timeout (syncs by hand took 3 to 6 seconds; the hook runs were not timed).
+  - 
+  - Not to be confused with [benstein/md2gdoc](https://github.com/benstein/md2gdoc), a one-way uploader of the same
+  - name; [docs/similar.md](https://x.com/docs/similar.md) says how the two differ and coexist.
+  + | `taken_over`, `take_over` | `taken_over`: push, sync and `auto FILE --run` on a state of rules 1 that ended at 
+      exit 0, without `--dry-run`, where the take-over was tried; `take_over`: when it was made | `taken_over`: whether 
+      the state was taken over to rules 2 (`false` with a line in `message` saying why, and the next such run tries 
+      again); `take_over`: `write` `replace`, `why`, and the comments' `carried`, `unplaced` and `undeleted` as above |
+  + 
+  + ## Two kinds of Google access
+  + 
+  + Two different credentials touch this project's Docs; do not confuse them.
+  + 
+  + - **The Google Drive connector on a claude.ai account.** Authorised once in claude.ai settings; Anthropic holds the
+  +   OAuth grant and every Claude session on that account gets Drive tools from it. Nothing is stored in this
+  +   repository or on disk. This is what created the Docs behind `tests/fixtures/` and what a spike uses to probe
+  +   Google's converter without any setup. It cannot replace a Doc's content in place, exists only inside a Claude
+  +   session, and carries whatever scope was granted at claude.ai.
+  + - **The script's own OAuth client**, the steps above. Needed for everything from PT-004 onward: in-place update
+  +   on one link, unattended runs with no Claude involved, and the narrow `drive.file` scope. Its `client_secret.json`
+  +   and `token.json` live next to the script and stay out of git.
+  + 
+  + A Doc the connector created is invisible to the script under `drive.file`, and the reverse; each path sees only
+  + what it made.
+  - | `<details>` | not possible | its text merges into the next heading |
+  + | Mermaid and other diagram fences | tested | fixture 14: a code run like any fence, the info string back from the 
+      file's own fence; the Doc shows the source lines, not a diagram |
+  + | Alerts (`> [!NOTE]`, `[!WARNING]`, `[!TIP]` pinned; `[!IMPORTANT]` and `[!CAUTION]` share the syntax) | workaround | fixture 14: the push form gives a quote's lines hard breaks, as a paragraph's, so the marker keeps its own line; without them the marker and the text come back on one line, a plain quote ([chadkit/work/PT-024/alerts-no-breaks.out.md](https://x.com/../chadkit/work/PT-024/alerts-no-breaks.out.md)); the export escapes the marker as `\[\!NOTE\]` and the normalizer unescapes it; two alerts back to back come back as one quote with an empty `>` line between, which GitHub would read as one alert (how it renders the second marker is not measured), a layout GitHub's own page advises against; a paragraph between keeps them apart |
+  + | Math: inline `$...$`, a `$$` block, a math fence | workaround | fixture 14: the export escapes `$`, `\` and `_`, which the normalizer drops; a `$` price outside math survives; lost: a `\$` a person wrote inside a formula comes back without its backslash, dropped by the normalizer like the export's own escapes ([tests/test_normalize.py](https://x.com/../tests/test_normalize.py) pins that part; whether the import drops it first is not measured; the `` $`...`$ `` form is not pinned); the Doc shows the source, not the formula |
+  + | Emoji shortcodes (`:tada:`) | tested | fixture 14: the import turns each into its character, so a pull writes `🎉` 
+      for `:tada:`; GitHub renders both the same |
+  + | Color chips in code spans (`#0969DA`, `rgb()`, `hsl()`) | tested | fixture 14: code spans as any other |
+  + | Mentions, issue references and commit SHAs | tested | fixture 14: plain text (the export escapes `#1`, the 
+      normalizer unescapes it); GitHub links them again |
+  + | `<details>` | not possible | fixtures 01, 14: the tags are dropped; fixture 01's one-line block came back merged 
+      into the heading after it, fixture 14's block, with blank lines inside and a paragraph after, as one paragraph of 
+      its own; what decides which is not measured |
+  - Either side may add a line, edit it, or tick a task done; `sync` reconciles both without losing either side's
+  - change. A true conflict is shown with markers and stops the push; it is never resolved silently.
+  + Either side may add a line, edit it, or tick a task done, and gets its change back after a sync. A true conflict
+  + is shown and stops the sync; it is never resolved silently. The text on either side is never lost: what a sync
+  + replaces stays restorable from that side's history.
+  - ## PG-02 - Reusable by any project
+  + ## PG-02 - Adoptable by any project, person, or agent
+  - One Python file with no repository-specific conventions. `--help` and in-file comments are enough to set it up and
+  - run it. It can run unattended: git hook, cron, CI, no LLM in the loop.
+  + One file that any project can take as is, that a person or an agent can set up and run from its own help alone,
+  + that asks for the least access to Google the job needs, and that runs unattended and deterministically.
+  - ## PG-04 - Round-trip fidelity is tested, not assumed
+  + ## PG-04 - Markdown fidelity is proven and documented
+  - What Google's converter keeps and changes is pinned by `fixtures/`: the normalizer must satisfy
+  - normalize(out) == normalize(in) for every pair. What the converter loses (fenced code) is documented so a user
+  - knows what not to put in a synced file.
+  - 
+  - ## Review
+  - 
+  - 1. Does whole-document replace (PD-001) still hold once comments or suggestions in the Doc matter to someone?
+  - 2. Is the task list still the right first test case, or has a resume or report become the real driver?
+  + As many markdown features as possible survive the round trip. Which ones do is proven by fixtures, not assumed,
+  + and which ones do not is written where a user looks before syncing a file.
+  ```
+
+  The export:
+
+  ```text
+  - | `reason` | every object | one fixed word: `created`, `attached`, `pulled`, `pushed`, `synced`, `status`, 
+      `in_sync`, `nothing_to_push`, `conflict`, `markers`, `refused_doc_changed`, `refused_file_changed`, 
+      `refused_suggestions`, `refused_marks` (a file group's file marks changed in the Doc, or do not fit an edited 
+      `files`: exit 3, nothing written, `message` says which), `error` |
+  + | `reason` | every object | one fixed word: `created`, `attached`, `pulled`, `pushed`, `synced`, `status`, 
+      `in_sync`, `nothing_to_push`, `conflict`, `markers`, `refused_doc_changed`, `refused_file_changed`, 
+      `refused_suggestions`, `refused_marks` (a file group's file marks changed in the Doc, or do not fit an edited 
+      `files`: exit 3, nothing written, `message` says which), `refused_replace` (an edits-only file whose changes need 
+      the whole replace: exit 3, the Doc untouched, `why` the cause; `sync` has written the file by then), `error` |
+  - | `why`, `carried`, `unplaced`, `undeleted` | push and sync after a `replace` | why the whole Doc was replaced, one word: `tick`, `nesting`, `list`, `structure`, `layout`, `blank`, `inline`, `mapping`, `suggestion`, `docs_api` ([design.md](https://x.com/design.md), "Whole-document replace"); the comments written again after it, the anchored texts of those with no place left, and the orphans Google refused to delete |
+  + | `why`, `carried`, `unplaced`, `undeleted` | push and sync after a `replace`; `why` also on `refused_replace` | why the whole Doc was replaced, or would have been, one word: `tick`, `nesting`, `list`, `structure`, `layout`, `blank`, `inline`, `mapping`, `suggestion`, `docs_api` ([features.md](https://x.com/features.md), "Which push writes what", with what to do about each in an edits-only file); the comments written again after it, the anchored texts of those with no place left, and the orphans Google refused to delete |
+  - | Normalizer: reverse Google's export noise so both sides compare | planned | PT-005; rules in `design.md` |
+  + | Normalizer: reverse Google's export noise so both sides compare | tested | `normalize()`, fixtures 04, 05, 06; 
+      rules in `design.md` |
+  + | Push form: rewrite the file for Google's import (code runs, hard breaks) | tested | `push_form()`, fixtures 05, 
+      06; rules in `design.md` |
+  - - [ ] PT-037 \[PG-01\] Pushes of this repository's task list fall back with `structure` since 2026-10-30: the import
+       leaves an indented empty paragraph after every item, which the export does not show. Evidence and shape in 
+      chadkit/work/PT-037.md.  
+  + - [ ] PT-037 \[PG-01\] Pushes of this repository's task list take the whole replace (`structure`) since 2026-10-30: 
+      the import leaves an indented empty paragraph after every item, which the export does not show. Evidence and shape
+       in chadkit/work/PT-037.md.  
+  - | OAuth desktop client, `drive.file` by default or `drive` per profile, token cached after one browser login | built | PT-003 made the client and proved it on both APIs ([chadkit/work/PT-003.md](https://x.com/../chadkit/work/PT-003.md)); the script reuses and refreshes the cached token (the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md)); its browser login is the same flow as PT-003's probe, not run from the script yet |
+  + | OAuth desktop client, `drive.file` by default or `drive` per profile, token cached after one browser login | built | PT-003 made the client and proved it on both APIs ([chadkit/work/PT-003.md](https://x.com/../chadkit/work/PT-003.md)); the script's browser login, the same flow as PT-003's probe, run by the `tatanka` profile in [chadkit/work/PT-022/](https://x.com/../chadkit/work/PT-022/) (`login.out.txt`); a cached token is reused by every run and refreshed once its hour is up: the default profile's In-production token, made by PT-003's probe on 2026-10-22, refreshed on its eighth day with no browser ([chadkit/work/PT-016/](https://x.com/../chadkit/work/PT-016/), the result in [chadkit/work/PT-003.md](https://x.com/../chadkit/work/PT-003.md)) |
+  - - `$CLAUDE_PROJECT_DIR` is the project root where the session started; the default hook timeout is 600 seconds. The 
+      recipe is checked against the two references, not yet against a run in a Claude Code session.
+  + - `$CLAUDE_PROJECT_DIR` is the project root where the session started; the default hook timeout is 600 seconds.  
+  + - `PostToolUse` fires after every tool, `Bash` included; the recipe's `Edit|Write` matcher is what keeps it to the 
+      agent's file tools. A change made through the shell, `chadkit task add`, `sed`, a script, fires nothing under it; 
+      the next `SessionStart` sync carries it, or the agent runs the sync itself after such a command. A second group 
+      with the `Bash` matcher and `"if": "Bash(chadkit task *)"` would catch the CLI; untried.  
+  + - Checked against the two references and against one day of this repository's own sessions, 2026-10-30 ([chadkit/work/PT-030.md](https://x.com/../chadkit/work/PT-030.md)): each hook was seen firing once, `PostToolUse` on an `Edit` and `SessionStart` at a context compaction. Not seen in a session: a `Write`, a conflict, a refusal, a sync near the 60 second timeout (syncs by hand took 3 to 6 seconds; the hook runs were not timed).
+  - 
+  - Not to be confused with [benstein/md2gdoc](https://github.com/benstein/md2gdoc), a one-way uploader of the same name; [docs/similar.md](https://x.com/docs/similar.md) says how the two differ and coexist.
+  + | `taken_over`, `take_over` | `taken_over`: push, sync and `auto FILE --run` on a state of rules 1 that ended at 
+      exit 0, without `--dry-run`, where the take-over was tried; `take_over`: when it was made | `taken_over`: whether 
+      the state was taken over to rules 2 (`false` with a line in `message` saying why, and the next such run tries 
+      again); `take_over`: `write` `replace`, `why`, and the comments' `carried`, `unplaced` and `undeleted` as above |
+  + 
+  + ## **Two kinds of Google access**
+  + 
+  + Two different credentials touch this project's Docs; do not confuse them.
+  + 
+  + - **The Google Drive connector on a claude.ai account.** Authorised once in claude.ai settings; Anthropic holds the 
+      OAuth grant and every Claude session on that account gets Drive tools from it. Nothing is stored in this 
+      repository or on disk. This is what created the Docs behind `tests/fixtures/` and what a spike uses to probe 
+      Google's converter without any setup. It cannot replace a Doc's content in place, exists only inside a Claude 
+      session, and carries whatever scope was granted at claude.ai.  
+  + - **The script's own OAuth client**, the steps above. Needed for everything from PT-004 onward: in-place update on 
+      one link, unattended runs with no Claude involved, and the narrow `drive.file` scope. Its `client_secret.json` and
+       `token.json` live next to the script and stay out of git.
+  + 
+  + A Doc the connector created is invisible to the script under `drive.file`, and the reverse; each path sees only what
+       it made.
+  - | `<details>` | not possible | its text merges into the next heading |
+  + | Mermaid and other diagram fences | tested | fixture 14: a code run like any fence, the info string back from the 
+      file's own fence; the Doc shows the source lines, not a diagram |
+  + | Alerts (`> [!NOTE]`, `[!WARNING]`, `[!TIP]` pinned; `[!IMPORTANT]` and `[!CAUTION]` share the syntax) | workaround | fixture 14: the push form gives a quote's lines hard breaks, as a paragraph's, so the marker keeps its own line; without them the marker and the text come back on one line, a plain quote ([chadkit/work/PT-024/alerts-no-breaks.out.md](https://x.com/../chadkit/work/PT-024/alerts-no-breaks.out.md)); the export escapes the marker as `\[\!NOTE\]` and the normalizer unescapes it; two alerts back to back come back as one quote with an empty `>` line between, which GitHub would read as one alert (how it renders the second marker is not measured), a layout GitHub's own page advises against; a paragraph between keeps them apart |
+  + | Math: inline `$...$`, a `$$` block, a math fence | workaround | fixture 14: the export escapes `$`, `\` and `_`, which the normalizer drops; a `$` price outside math survives; lost: a `\$` a person wrote inside a formula comes back without its backslash, dropped by the normalizer like the export's own escapes ([tests/test\_normalize.py](https://x.com/../tests/test_normalize.py) pins that part; whether the import drops it first is not measured; the ``$`...`$`` form is not pinned); the Doc shows the source, not the formula |
+  + | Emoji shortcodes (`:tada:`) | tested | fixture 14: the import turns each into its character, so a pull writes `🎉` 
+      for `:tada:`; GitHub renders both the same |
+  + | Color chips in code spans (`#0969DA`, `rgb()`, `hsl()`) | tested | fixture 14: code spans as any other |
+  + | Mentions, issue references and commit SHAs | tested | fixture 14: plain text (the export escapes `#1`, the 
+      normalizer unescapes it); GitHub links them again |
+  + | `<details>` | not possible | fixtures 01, 14: the tags are dropped; fixture 01's one-line block came back merged 
+      into the heading after it, fixture 14's block, with blank lines inside and a paragraph after, as one paragraph of 
+      its own; what decides which is not measured |
+  - Either side may add a line, edit it, or tick a task done; `sync` reconciles both without losing either side's 
+      change. A true conflict is shown with markers and stops the push; it is never resolved silently.
+  + Either side may add a line, edit it, or tick a task done, and gets its change back after a sync. A true conflict is 
+      shown and stops the sync; it is never resolved silently. The text on either side is never lost: what a sync 
+      replaces stays restorable from that side's history.
+  - ## **PG-02 \- Reusable by any project**
+  + ## **PG-02 \- Adoptable by any project, person, or agent**
+  - One Python file with no repository-specific conventions. `--help` and in-file comments are enough to set it up and 
+      run it. It can run unattended: git hook, cron, CI, no LLM in the loop.
+  + One file that any project can take as is, that a person or an agent can set up and run from its own help alone, that
+       asks for the least access to Google the job needs, and that runs unattended and deterministically.
+  - ## **PG-04 \- Round-trip fidelity is tested, not assumed**
+  + ## **PG-04 \- Markdown fidelity is proven and documented**
+  - What Google's converter keeps and changes is pinned by `fixtures/`: the normalizer must satisfy normalize(out) \== 
+      normalize(in) for every pair. What the converter loses (fenced code) is documented so a user knows what not to put
+       in a synced file.
+  - 
+  - ## **Review**
+  - 
+  - 1. Does whole-document replace (PD-001) still hold once comments or suggestions in the Doc matter to someone?  
+  - 2. Is the task list still the right first test case, or has a resume or report become the real driver?
+  + As many markdown features as possible survive the round trip. Which ones do is proven by fixtures, not assumed, and 
+      which ones do not is written where a user looks before syncing a file.
+  ```
+
+- **sync 2**: 10 excerpts made as their commits left them: [docs/agents.md](../../../docs/agents.md) 60dae461bd part 5;
+  [docs/similar.md](../../../docs/similar.md) 8dc777b2fc part 1; [docs/features.md](../../../docs/features.md)
+  5d6c869c80 part 3; [docs/features.md](../../../docs/features.md) 9f1ce0722a part 3; [README.md](../../../README.md)
+  60dae461bd part 2; [README.md](../../../README.md) b881fbdaaf part 2; [README.md](../../../README.md) 68174526c9 part
+  0; [docs/design.md](../../../docs/design.md) fe9186844d part 0; [chadkit/goals.md](../../../chadkit/goals.md)
+  e3d6fc56e7 part 0; [docs/features.md](../../../docs/features.md) 8527450621 part 0; then `md2gdoc sync`. Exit 0; the
+  way: requests; 171 requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 171 requests, a block rewrite of the paragraph from 'Any unattended runner is the same shape:', a block rewrite of the list of 4 items from 'Single python file, nothing else needed ', a block rewrite of the new run of 5 units from 'PG-04 - Round-trip fidelity is tested, n', a block rewrite of the new paragraph from 'Rows naming normalize(), push_form(), re'
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Any unattended runner is the same shape: a cron line or a git `post-commit` hook running `md2gdoc sync FILE` on a
+  - machine that logged in once ([setup.md](https://x.com/setup.md)).
+  + ## Unattended runs
+  + 
+  + On a schedule, `md2gdoc auto FILE "daily 3am"` installs the run itself on macOS, a launchd agent; on Linux and
+  + Windows it prints the line to add to the crontab, or the `schtasks` command where one command holds the schedule,
+  + and installs nothing. Either way the
+  + schedule runs `md2gdoc auto FILE --run` on a machine that logged in once ([setup.md](https://x.com/setup.md)): a sync that never
+  + opens a browser and, on a conflict, writes neither the file nor the Doc and exits 2, so no markers land in a file
+  + nobody is looking at. A token that is missing or that Google refuses is exit 1, `error`, and so is every later run
+  + until a command run by hand logs in again; Google not reached is one more try after 5 seconds, then exit 1,
+  + `error`, the token kept, and `message` says which of the two it was. Nothing notifies anyone of either, or of a
+  + conflict: an agent reads `last_run`. The run takes the whole replace of the Doc when a change needs one, unless the
+  + file is an edits-only file (`refused_replace`, exit 3).
+  + Each run adds one JSON line to `auto.log` in the profile's folder, and `md2gdoc auto FILE`
+  + shows the last. A cron line written by hand runs that command too, not `sync`. What is tested and what no run
+  + has proven yet is in [features.md](https://x.com/features.md), Setup and access.
+  + 
+  + On an event, a git `post-commit` hook running `md2gdoc sync FILE` is the shape of the Claude Code hooks above: a
+  + person or an agent is there to read the conflict, so the markers are written.
+  - - Merge is `git merge-file --diff3` with a pure-Python diff3 fallback (`src/gdoc_sync/merge.py`, about 300 lines,
+  + - Merge is `git merge-file --diff3`, else pure-Python diff3 (`src/gdoc_sync/merge.py`, about 300 lines,
+  - | Footer at the end of both sides: the paragraph `Read-only Footer For Sync`, then a `*` bullet list of `md2gdoc sync last change: <date time>`, the file's path from the repository root as a code span, the Doc's link; never a change; a line appended after it stays and the footer moves back to the end; `--no-footer` turns it off and the state file remembers | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py) (`Footer`: init, push, pull, sync, the time rule, an appended line, a list ending the body, a footer of three paragraphs from before PT-047, the option); the time is of the last command that wrote that side, so a Doc-only change refreshes the file's and leaves the Doc's; the live run in [chadkit/work/PT-034/live.out.txt](https://x.com/../chadkit/work/PT-034/live.out.txt); [chadkit/work/PT-034.md](https://x.com/../chadkit/work/PT-034.md); the label and list written by edits after a paragraph and after a checklist, and a Doc with the old footer converted by one whole replace: [chadkit/work/PT-047/live.out.txt](https://x.com/../chadkit/work/PT-047/live.out.txt) |
+  + | Footer at the end of both sides: the paragraph `Read-only Footer For Sync`, then a `*` bullet list of `md2gdoc sync last change: <date time>`, the file's path from the repository root as a code span, the Doc's link; never a change; a line appended after it stays and the footer moves back to the end; `--no-footer` turns it off and the state file remembers | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py) (`Footer`); when each side's time moves and how a footer is recognized: [design.md](https://x.com/design.md), Footer; the live run in [chadkit/work/PT-034/live.out.txt](https://x.com/../chadkit/work/PT-034/live.out.txt); [chadkit/work/PT-034.md](https://x.com/../chadkit/work/PT-034.md); the label and list written by edits after a paragraph and after a checklist, and a Doc with the old footer converted by one whole replace: [chadkit/work/PT-047/live.out.txt](https://x.com/../chadkit/work/PT-047/live.out.txt) |
+  - | The Doc itself | - | a line break inside a paragraph (Shift+Enter), a title or subtitle, an indented paragraph, a 
+      second section (`structure`); a pending suggestion (`suggestion`, the edit path's own guard behind the refusal 
+      `push` and `sync` make first, PT-029); its paragraphs not matching its export (`mapping`); the Docs API not 
+      enabled in the Cloud project (`docs_api`) |
+  + | The Doc itself | - | a line break inside a paragraph (Shift+Enter), a title or subtitle, an indented paragraph (a 
+      loose list's, the loose-list row below), a second section (`structure`); a pending suggestion (`suggestion`, the 
+      edit path's own guard behind the refusal `push` and `sync` make first, PT-029); its paragraphs not matching its 
+      export (`mapping`); the Docs API not enabled in the Cloud project (`docs_api`) |
+  - | A resolved task line `- [-]` | tested | fixture 15: the import makes an open box of it and the export returns `[ ]`; the file keeps its `[-]` on a Doc-only change ([tests/test_cli.py](https://x.com/../tests/test_cli.py) `FileSide`, the live run in [chadkit/work/PT-034/live.out.txt](https://x.com/../chadkit/work/PT-034/live.out.txt)), unless the Doc edits that line's text, which comes back `[ ]`; a push whose hunk holds the line edits in place, the edit path reading it as an open box as the import does, the resolving push restyling that paragraph and reporting the line in `converter_diff`, since the export answers `[ ]` (PT-036; [tests/test_cli.py](https://x.com/../tests/test_cli.py) `Writes`, a resolved line; against the fake Drive only, this repository's list taking the `structure` replace first, PT-037) |
+  + | A resolved task line `- [-]` | tested | fixture 15: the import makes an open box of it and the export returns `[ ]`; the file keeps its `[-]` on a Doc-only change ([tests/test_cli.py](https://x.com/../tests/test_cli.py) `FileSide`, the live run in [chadkit/work/PT-034/live.out.txt](https://x.com/../chadkit/work/PT-034/live.out.txt)), unless the Doc edits that line's text, which comes back `[ ]`; a push whose hunk holds the line edits in place, the edit path reading it as an open box as the import does, the resolving push restyling that paragraph and reporting the line in `converter_diff`, since the export answers `[ ]`, as every whole replace of a list holding one does, the replace sending the file's form (PT-036, PT-037; [tests/test_cli.py](https://x.com/../tests/test_cli.py) `Writes`, a resolved line; live in [chadkit/work/PT-037/syncs.out.txt](https://x.com/../chadkit/work/PT-037/syncs.out.txt)) |
+  - | A loose list (a blank line between items) | tested | fixture 10: the export puts a whitespace-only line before the first item and after each item but the last, which the normalizer reads as blank lines, so the list comes back loose; PT-007's [loose-list probe](https://x.com/../chadkit/work/PT-007/loose-list-probe.out.txt) showed a list loose in one place comes back loose throughout; a tight list stays tight (fixtures 04, 12) and over three round trips (PT-007's [roundtrips probe](https://x.com/../chadkit/work/PT-007/roundtrips-probe.out.txt)) |
+  + | A loose list (a blank line between items) | tested | fixture 10: the export puts a whitespace-only line before the first item and after each item but the last, which the normalizer reads as blank lines, so the list comes back loose; PT-007's [loose-list probe](https://x.com/../chadkit/work/PT-007/loose-list-probe.out.txt) showed a list loose in one place comes back loose throughout, and its import writes an indented empty paragraph between items that the export does not show, so every push of it takes the whole replace (`structure`); a replace sends the file's text, not the Doc's, so a list loose in the Doc alone ends at the next replace, while a list loose in the file keeps every push a replace (PT-037, [tests/test_cli.py](https://x.com/../tests/test_cli.py) `Writes`); a tight list stays tight (fixtures 04, 12) and over three round trips (PT-007's [roundtrips probe](https://x.com/../chadkit/work/PT-007/roundtrips-probe.out.txt)) |
+  + 
+  + `auto FILE WHEN` gives a file a schedule, so it is synced with nobody there: on macOS it installs the schedule,
+  + on Linux and Windows it prints the line to add by hand. `WHEN` is one of
+  + `daily 3am`, `every day at 3:30pm`, `daily 15:30`, `weekdays 9am`, `weekends 10am`, `mon,thu 6pm`, `hourly`,
+  + `every 2 hours`, `every 15 minutes`, or the five fields of a crontab line, `0 3 * * *`. Inside a crontab line a 
+      month
+  + or a day of the week may be one name, `jan` or `mon`, never a list or a range of names, `mon-fri`, and a step is at
+  + most its field's range, so `*/70` is refused; `@daily` and any phrase not listed here are refused, never guessed.
+  + On macOS it installs a launchd agent for the file, a plist in `~/Library/LaunchAgents`, replacing the one the file
+  + had, and prints the next run's time; a file group is scheduled by its lead file. The schedule runs only while you
+  + are logged in
+  + ([Apple's guide](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html)),
+  + and a time the Mac sleeps through runs once at the next wake, by `launchd.plist(5)`; no run here has shown that yet.
+  + Refused on macOS: a minute field of
+  + `*`, a day of the month together with a day of the week unless one of them is `*` or `*/1` (cron runs `0 0 */2 * 1`
+  + only when both days match, launchd when either does), and a line that lists more than 600 combinations of
+  + minutes, hours, days and months. macOS privacy protections apply to a launchd job and may keep a run from a file in
+  + a folder macOS protects (`launchd.plist(5)`, CAVEATS);
+  + [Apple's page](https://support.apple.com/guide/mac-help/control-access-to-files-and-folders-on-mac-mchld5a35146/mac)
+  + on access to files and folders names Desktop, Documents and Downloads; no run has tried one.
+  + On Linux and Windows it installs nothing: it exits 1 and prints what to add by hand, the line for your crontab, or
+  + on Windows the `schtasks` command for a daily or weekly time, an hourly step that divides 24 or a minute step that
+  + divides 60, and for any other schedule only the program a task you make in Task Scheduler runs;
+  + [Microsoft's page](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks-create) says `schtasks` asks for a password unless one is given.
+  + The unattended run, `auto FILE --run`, is a sync that
+  + never opens a browser, so a token that no longer refreshes ends it with exit 1, and that on a conflict writes
+  + neither the file nor the Doc and exits 2: `auto FILE` shows that result, and `sync FILE` by hand then writes both
+  + versions to the file. After a conflict, or a token that no longer refreshes, every later run changes nothing until
+  + you act, and nothing notifies you: check `md2gdoc auto FILE`. Google not reached is not that: the run tries once 
+      more
+  + after 5 seconds, then exits 1, the token kept, and the next run tries again. Like any sync, the run takes the whole
+  + replace of the Doc when a change needs one, unless the file is an edits-only file, which refuses it with exit 3
+  + (`push --edits-only`, below).
+  + `auto FILE --off` exits 1 and keeps the plist when launchd still holds the job 5 seconds after unloading it.
+  + Each run adds one line to `auto.log` in the profile's folder; a run that fails before md2gdoc starts, `uv` not
+  + found, is only in `auto.out`. What
+  + is tested and what no run has proven yet is in [docs/features.md](https://x.com/docs/features.md), Setup and access.
+  - uv run --script md2gdoc.py init tasks.md     # create the Doc, write tasks.md.gdoc.json, print the link
+  - uv run --script md2gdoc.py status tasks.md   # which side changed since the last sync
+  - uv run --script md2gdoc.py push tasks.md     # replace the Doc from the file; refused if the Doc moved
+  - uv run --script md2gdoc.py pull tasks.md     # write the Doc's content to the file
+  - uv run --script md2gdoc.py sync tasks.md     # merge both sides' changes; a conflict is marked in the file, exit 2
+  - uv run --script md2gdoc.py --help            # setup, files, exit codes; --dry-run on every command
+  + curl -O https://raw.githubusercontent.com/chadn/md2gdoc/main/md2gdoc.py    # the one file, then
+  + uv run --script md2gdoc.py --help                                           # uv installs its three dependencies
+  + 
+  + uv tool install git+https://github.com/chadn/md2gdoc                        # or: the command md2gdoc on PATH
+  + md2gdoc --help
+  + 
+  + pip install google-api-python-client google-auth-oauthlib google-auth-httplib2   # or: plain Python
+  + python md2gdoc.py --help
+  - - Features are well documented - clearly found, clearly explained, and tested.
+  - - Supports the markdown features people use most, especially project mgmt ones like todo lists, documenting both
+  -   the supported and the unsupported ones in [docs/features.md](https://x.com/docs/features.md)
+  + - [Features](https://x.com/docs/features.md) are well documented - clearly found, clearly explained, tested, and
+  +   [examples](https://x.com/docs/examples.md).
+  -    and the export comparison cannot be skipped on its word. The UI edit, the case the guard exists for, is
+  -    PT-018's reading on the kept probe Doc; PT-007 settles the guard's shape once it is in.
+  +    and the export comparison cannot be skipped on its word. The UI edit, the case the guard exists for, was read
+  +    by PT-018 the same day: one cosmetic edit in the Docs UI (a bolded phrase) moved `version` from 10 to 15
+  +    within about 100 seconds and to 17 three minutes later, with `modifiedTime` following in two steps, so a UI
+  +    edit does move it, late and by several steps. Settled: `version` is a changed-since signal that may lag, never
+  +    an unchanged proof; the guard compares the export (PT-006), and PT-007 may use a moved `version` only as a
+  +    reason to look sooner.
+  + ## PG-04 - Round-trip fidelity is tested, not assumed
+  + 
+  + What Google's converter keeps and changes is pinned by `fixtures/`: the normalizer must satisfy
+  + normalize(out) == normalize(in) for every pair. What the converter loses (fenced code) is documented so a user
+  + knows what not to put in a synced file.
+  + 
+  + ## Review
+  + 
+  + 1. Does whole-document replace (PD-001) still hold once comments or suggestions in the Doc matter to someone?
+  + 2. Is the task list still the right first test case, or has a resume or report become the real driver?
+  + 
+  + 
+  + Rows naming `normalize()`, `push_form()`, `replay()` or `merge3()` hold for a file of rules 1 alone, one synced by
+  + release 0.1.0 and not yet taken over; a file `init` makes now, and every file after its take-over, follows the row
+  + "PD-005's rules 2" below.
+  ```
+
+  The export:
+
+  ```text
+  - Any unattended runner is the same shape: a cron line or a git `post-commit` hook running `md2gdoc sync FILE` on a machine that logged in once ([setup.md](https://x.com/setup.md)).
+  + ## **Unattended runs**
+  + 
+  + On a schedule, `md2gdoc auto FILE "daily 3am"` installs the run itself on macOS, a launchd agent; on Linux and Windows it prints the line to add to the crontab, or the `schtasks` command where one command holds the schedule, and installs nothing. Either way the schedule runs `md2gdoc auto FILE --run` on a machine that logged in once ([setup.md](https://x.com/setup.md)): a sync that never opens a browser and, on a conflict, writes neither the file nor the Doc and exits 2, so no markers land in a file nobody is looking at. A token that is missing or that Google refuses is exit 1, `error`, and so is every later run until a command run by hand logs in again; Google not reached is one more try after 5 seconds, then exit 1, `error`, the token kept, and `message` says which of the two it was. Nothing notifies anyone of either, or of a conflict: an agent reads `last_run`. The run takes the whole replace of the Doc when a change needs one, unless the file is an edits-only file (`refused_replace`, exit 3). Each run adds one JSON line to `auto.log` in the profile's folder, and `md2gdoc auto FILE` shows the last. A cron line written by hand runs that command too, not `sync`. What is tested and what no run has proven yet is in [features.md](https://x.com/features.md), Setup and access.
+  + 
+  + On an event, a git `post-commit` hook running `md2gdoc sync FILE` is the shape of the Claude Code hooks above: a 
+      person or an agent is there to read the conflict, so the markers are written.
+  - - Merge is `git merge-file --diff3` with a pure-Python diff3 fallback (`src/gdoc_sync/merge.py`, about 300 lines, no
+       Google dependency). Conflicts leave git-style markers or a `.remote.md` sidecar and set a sticky conflict state 
+      until `resolve`. Backups kept (20). Refuses to push if the file shrank below 20% or the Doc rendered below 50% of 
+      the baseline, a cheap guard against pushing an empty file.  
+  + - Merge is `git merge-file --diff3`, else pure-Python diff3 (`src/gdoc_sync/merge.py`, about 300 lines, no Google 
+      dependency). Conflicts leave git-style markers or a `.remote.md` sidecar and set a sticky conflict state until 
+      `resolve`. Backups kept (20). Refuses to push if the file shrank below 20% or the Doc rendered below 50% of the 
+      baseline, a cheap guard against pushing an empty file.  
+  - | Footer at the end of both sides: the paragraph `Read-only Footer For Sync`, then a `*` bullet list of `md2gdoc sync last change: <date time>`, the file's path from the repository root as a code span, the Doc's link; never a change; a line appended after it stays and the footer moves back to the end; `--no-footer` turns it off and the state file remembers | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py) (`Footer`: init, push, pull, sync, the time rule, an appended line, a list ending the body, a footer of three paragraphs from before PT-047, the option); the time is of the last command that wrote that side, so a Doc-only change refreshes the file's and leaves the Doc's; the live run in [chadkit/work/PT-034/live.out.txt](https://x.com/../chadkit/work/PT-034/live.out.txt); [chadkit/work/PT-034.md](https://x.com/../chadkit/work/PT-034.md); the label and list written by edits after a paragraph and after a checklist, and a Doc with the old footer converted by one whole replace: [chadkit/work/PT-047/live.out.txt](https://x.com/../chadkit/work/PT-047/live.out.txt) |
+  + | Footer at the end of both sides: the paragraph `Read-only Footer For Sync`, then a `*` bullet list of `md2gdoc sync last change: <date time>`, the file's path from the repository root as a code span, the Doc's link; never a change; a line appended after it stays and the footer moves back to the end; `--no-footer` turns it off and the state file remembers | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py) (`Footer`); when each side's time moves and how a footer is recognized: [design.md](https://x.com/design.md), Footer; the live run in [chadkit/work/PT-034/live.out.txt](https://x.com/../chadkit/work/PT-034/live.out.txt); [chadkit/work/PT-034.md](https://x.com/../chadkit/work/PT-034.md); the label and list written by edits after a paragraph and after a checklist, and a Doc with the old footer converted by one whole replace: [chadkit/work/PT-047/live.out.txt](https://x.com/../chadkit/work/PT-047/live.out.txt) |
+  - | The Doc itself | \- | a line break inside a paragraph (Shift+Enter), a title or subtitle, an indented paragraph, a
+       second section (`structure`); a pending suggestion (`suggestion`, the edit path's own guard behind the refusal 
+      `push` and `sync` make first, PT-029); its paragraphs not matching its export (`mapping`); the Docs API not 
+      enabled in the Cloud project (`docs_api`) |
+  + | The Doc itself | \- | a line break inside a paragraph (Shift+Enter), a title or subtitle, an indented paragraph (a
+       loose list's, the loose-list row below), a second section (`structure`); a pending suggestion (`suggestion`, the 
+      edit path's own guard behind the refusal `push` and `sync` make first, PT-029); its paragraphs not matching its 
+      export (`mapping`); the Docs API not enabled in the Cloud project (`docs_api`) |
+  - | A resolved task line `- [-]` | tested | fixture 15: the import makes an open box of it and the export returns `[ ]`; the file keeps its `[-]` on a Doc-only change ([tests/test\_cli.py](https://x.com/../tests/test_cli.py) `FileSide`, the live run in [chadkit/work/PT-034/live.out.txt](https://x.com/../chadkit/work/PT-034/live.out.txt)), unless the Doc edits that line's text, which comes back `[ ]`; a push whose hunk holds the line edits in place, the edit path reading it as an open box as the import does, the resolving push restyling that paragraph and reporting the line in `converter_diff`, since the export answers `[ ]` (PT-036; [tests/test\_cli.py](https://x.com/../tests/test_cli.py) `Writes`, a resolved line; against the fake Drive only, this repository's list taking the `structure` replace first, PT-037) |
+  + | A resolved task line `- [-]` | tested | fixture 15: the import makes an open box of it and the export returns `[ ]`; the file keeps its `[-]` on a Doc-only change ([tests/test\_cli.py](https://x.com/../tests/test_cli.py) `FileSide`, the live run in [chadkit/work/PT-034/live.out.txt](https://x.com/../chadkit/work/PT-034/live.out.txt)), unless the Doc edits that line's text, which comes back `[ ]`; a push whose hunk holds the line edits in place, the edit path reading it as an open box as the import does, the resolving push restyling that paragraph and reporting the line in `converter_diff`, since the export answers `[ ]`, as every whole replace of a list holding one does, the replace sending the file's form (PT-036, PT-037; [tests/test\_cli.py](https://x.com/../tests/test_cli.py) `Writes`, a resolved line; live in [chadkit/work/PT-037/syncs.out.txt](https://x.com/../chadkit/work/PT-037/syncs.out.txt)) |
+  - | A loose list (a blank line between items) | tested | fixture 10: the export puts a whitespace-only line before the first item and after each item but the last, which the normalizer reads as blank lines, so the list comes back loose; PT-007's [loose-list probe](https://x.com/../chadkit/work/PT-007/loose-list-probe.out.txt) showed a list loose in one place comes back loose throughout; a tight list stays tight (fixtures 04, 12\) and over three round trips (PT-007's [roundtrips probe](https://x.com/../chadkit/work/PT-007/roundtrips-probe.out.txt)) |
+  + | A loose list (a blank line between items) | tested | fixture 10: the export puts a whitespace-only line before the first item and after each item but the last, which the normalizer reads as blank lines, so the list comes back loose; PT-007's [loose-list probe](https://x.com/../chadkit/work/PT-007/loose-list-probe.out.txt) showed a list loose in one place comes back loose throughout, and its import writes an indented empty paragraph between items that the export does not show, so every push of it takes the whole replace (`structure`); a replace sends the file's text, not the Doc's, so a list loose in the Doc alone ends at the next replace, while a list loose in the file keeps every push a replace (PT-037, [tests/test\_cli.py](https://x.com/../tests/test_cli.py) `Writes`); a tight list stays tight (fixtures 04, 12\) and over three round trips (PT-007's [roundtrips probe](https://x.com/../chadkit/work/PT-007/roundtrips-probe.out.txt)) |
+  + 
+  + `auto FILE WHEN` gives a file a schedule, so it is synced with nobody there: on macOS it installs the schedule, on Linux and Windows it prints the line to add by hand. `WHEN` is one of `daily 3am`, `every day at 3:30pm`, `daily 15:30`, `weekdays 9am`, `weekends 10am`, `mon,thu 6pm`, `hourly`, `every 2 hours`, `every 15 minutes`, or the five fields of a crontab line, `0 3 * * *`. Inside a crontab line a month or a day of the week may be one name, `jan` or `mon`, never a list or a range of names, `mon-fri`, and a step is at most its field's range, so `*/70` is refused; `@daily` and any phrase not listed here are refused, never guessed. On macOS it installs a launchd agent for the file, a plist in `~/Library/LaunchAgents`, replacing the one the file had, and prints the next run's time; a file group is scheduled by its lead file. The schedule runs only while you are logged in ([Apple's guide](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html)), and a time the Mac sleeps through runs once at the next wake, by `launchd.plist(5)`; no run here has shown that yet. Refused on macOS: a minute field of `*`, a day of the month together with a day of the week unless one of them is `*` or `*/1` (cron runs `0 0 */2 * 1` only when both days match, launchd when either does), and a line that lists more than 600 combinations of minutes, hours, days and months. macOS privacy protections apply to a launchd job and may keep a run from a file in a folder macOS protects (`launchd.plist(5)`, CAVEATS); [Apple's page](https://support.apple.com/guide/mac-help/control-access-to-files-and-folders-on-mac-mchld5a35146/mac) on access to files and folders names Desktop, Documents and Downloads; no run has tried one. On Linux and Windows it installs nothing: it exits 1 and prints what to add by hand, the line for your crontab, or on Windows the `schtasks` command for a daily or weekly time, an hourly step that divides 24 or a minute step that divides 60, and for any other schedule only the program a task you make in Task Scheduler runs; [Microsoft's page](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/schtasks-create) says `schtasks` asks for a password unless one is given. The unattended run, `auto FILE --run`, is a sync that never opens a browser, so a token that no longer refreshes ends it with exit 1, and that on a conflict writes neither the file nor the Doc and exits 2: `auto FILE` shows that result, and `sync FILE` by hand then writes both versions to the file. After a conflict, or a token that no longer refreshes, every later run changes nothing until you act, and nothing notifies you: check `md2gdoc auto FILE`. Google not reached is not that: the run tries once more after 5 seconds, then exits 1, the token kept, and the next run tries again. Like any sync, the run takes the whole replace of the Doc when a change needs one, unless the file is an edits-only file, which refuses it with exit 3 (`push --edits-only`, below). `auto FILE --off` exits 1 and keeps the plist when launchd still holds the job 5 seconds after unloading it. Each run adds one line to `auto.log` in the profile's folder; a run that fails before md2gdoc starts, `uv` not found, is only in `auto.out`. What is tested and what no run has proven yet is in [docs/features.md](https://x.com/docs/features.md), Setup and access.
+  - uv run --script md2gdoc.py init tasks.md     # create the Doc, write tasks.md.gdoc.json, print the link
+  - uv run --script md2gdoc.py status tasks.md   # which side changed since the last sync
+  - uv run --script md2gdoc.py push tasks.md     # replace the Doc from the file; refused if the Doc moved
+  - uv run --script md2gdoc.py pull tasks.md     # write the Doc's content to the file
+  - uv run --script md2gdoc.py sync tasks.md     # merge both sides' changes; a conflict is marked in the file, exit 2
+  - uv run --script md2gdoc.py --help            # setup, files, exit codes; --dry-run on every command
+  + curl -O https://raw.githubusercontent.com/chadn/md2gdoc/main/md2gdoc.py    # the one file, then
+  + uv run --script md2gdoc.py --help                                           # uv installs its three dependencies
+  + 
+  + uv tool install git+https://github.com/chadn/md2gdoc                        # or: the command md2gdoc on PATH
+  + md2gdoc --help
+  + 
+  + pip install google-api-python-client google-auth-oauthlib google-auth-httplib2   # or: plain Python
+  + python md2gdoc.py --help
+  - - Features are well documented \- clearly found, clearly explained, and tested.  
+  - - Supports the markdown features people use most, especially project mgmt ones like todo lists, documenting both the supported and the unsupported ones in [docs/features.md](https://x.com/docs/features.md)
+  + - [Features](https://x.com/docs/features.md) are well documented \- clearly found, clearly explained, tested, and [examples](https://x.com/docs/examples.md).
+  - 2. The Drive `version` integer from `files.get` moves on every UI edit, including cosmetic ones, so it is a safe but noisy push guard; pair it with an export equality check. Probed 2026-10-22 by PT-004 ([chadkit/work/PT-004.md](https://x.com/../chadkit/work/PT-004.md)) for API edits: a Docs API `batchUpdate`, style-only or `insertText`, moved neither `version` nor `modifiedTime` within about 30 seconds, although it wrote a revision; `files.update` moved `version` at once. So a matching `version` does not prove the Doc unchanged, and the export comparison cannot be skipped on its word. The UI edit, the case the guard exists for, is PT-018's reading on the kept probe Doc; PT-007 settles the guard's shape once it is in.  
+  + 2. The Drive `version` integer from `files.get` moves on every UI edit, including cosmetic ones, so it is a safe but noisy push guard; pair it with an export equality check. Probed 2026-10-22 by PT-004 ([chadkit/work/PT-004.md](https://x.com/../chadkit/work/PT-004.md)) for API edits: a Docs API `batchUpdate`, style-only or `insertText`, moved neither `version` nor `modifiedTime` within about 30 seconds, although it wrote a revision; `files.update` moved `version` at once. So a matching `version` does not prove the Doc unchanged, and the export comparison cannot be skipped on its word. The UI edit, the case the guard exists for, was read by PT-018 the same day: one cosmetic edit in the Docs UI (a bolded phrase) moved `version` from 10 to 15 within about 100 seconds and to 17 three minutes later, with `modifiedTime` following in two steps, so a UI edit does move it, late and by several steps. Settled: `version` is a changed-since signal that may lag, never an unchanged proof; the guard compares the export (PT-006), and PT-007 may use a moved `version` only as a reason to look sooner.  
+  + ## **PG-04 \- Round-trip fidelity is tested, not assumed**
+  + 
+  + What Google's converter keeps and changes is pinned by `fixtures/`: the normalizer must satisfy normalize(out) \== 
+      normalize(in) for every pair. What the converter loses (fenced code) is documented so a user knows what not to put
+       in a synced file.
+  + 
+  + ## **Review**
+  + 
+  + 1. Does whole-document replace (PD-001) still hold once comments or suggestions in the Doc matter to someone?  
+  + 2. Is the task list still the right first test case, or has a resume or report become the real driver?
+  + 
+  + 
+  + Rows naming `normalize()`, `push_form()`, `replay()` or `merge3()` hold for a file of rules 1 alone, one synced by 
+      release 0.1.0 and not yet taken over; a file `init` makes now, and every file after its take-over, follows the row
+       "PD-005's rules 2" below.
+  ```
+
+- **sync 3**: 10 excerpts made as their commits left them: [docs/design.md](../../../docs/design.md) 24ed496862 part 0;
+  [docs/setup.md](../../../docs/setup.md) 62d28d1c4c part 2; [docs/features.md](../../../docs/features.md) 62d28d1c4c
+  part 1; [README.md](../../../README.md) efec9be700 part 1; [chadkit/goals.md](../../../chadkit/goals.md) 87b558e078
+  part 0; [README.md](../../../README.md) 8527450621 part 5; [docs/features.md](../../../docs/features.md) 9e5da418ee
+  part 6; [docs/features.md](../../../docs/features.md) a9e1b7f5f1 part 4;
+  [chadkit/language.md](../../../chadkit/language.md) 03aba7b2ee part 0;
+  [chadkit/language.md](../../../chadkit/language.md) ad84b5db25 part 0; then `md2gdoc sync`. Exit 0; the way: requests;
+  214 requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 214 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  -    but noisy push guard; pair it with an export equality check.
+  +    but noisy push guard; pair it with an export equality check. Probed 2026-10-22 by PT-004
+  +    ([chadkit/work/PT-004.md](https://x.com/../chadkit/work/PT-004.md)) for API edits: a Docs API `batchUpdate`, style-only or
+  +    `insertText`, moved neither `version` nor `modifiedTime` within about 30 seconds, although it wrote a
+  +    revision; `files.update` moved `version` at once. So a matching `version` does not prove the Doc unchanged,
+  +    and the export comparison cannot be skipped on its word. The UI edit, the case the guard exists for, is
+  +    PT-018's reading on the kept probe Doc; PT-007 settles the guard's shape once it is in.
+  - `client_secret.json` and `token.json` stay out of git; [.gitignore](https://x.com/../.gitignore) lists both.
+  + `client_secret.json` and `token.json` live in the profile's folder, outside every repository; the state file beside
+  + the markdown is the only file the script writes into one.
+  - | Open a Doc a human created by hand | planned | PT-020 adds `--scope drive` per profile, PT-022 proves it with a second account; [setup.md](https://x.com/setup.md) "Other setups" |
+  + | Open a Doc a human created by hand | built | `--scope drive` at a profile's first login (PT-020), unproven until PT-022 runs it with a second account; [setup.md](https://x.com/setup.md) "Other setups" |
+  - Setup, once: [docs/setup.md](https://x.com/docs/setup.md). `sync`, the three-way merge, is PT-007.
+  + Setup, once: [docs/setup.md](https://x.com/docs/setup.md).
+  - ## PG-02 - Adoptable by any project, person, or agent
+  + ## PG-02 - Runs for anyone, on any desktop
+  - Built and switched off: the next release's sync rules
+  - ([PD-005](https://x.com/l894)), a merge of both sides' changes with rules on units
+  - and a writer that edits inside a code block, a table or a list and takes the whole replace, announcing why, where no
+  - request the round-trip record proves writes the change: an insert holding a comma, an apostrophe or a letter beyond
+  - ASCII among them, until measured live. Of the record's 1,958 file edits, 825 would go by requests and 866 by the
+  - whole replace ([tests/test_writer.py](https://x.com/tests/test_writer.py), `Record`). No command uses them yet (`TAKE_OVER` in
+  - [md2gdoc.py](https://x.com/md2gdoc.py)), so everything above is what a sync does today.
+  + The sync rules of [PD-005](https://x.com/l894), rules 2, are switched on
+  + (`TAKE_OVER` in [md2gdoc.py](https://x.com/md2gdoc.py)): each side is compared only with its own last text, a change made in the Doc
+  + is carried into the file's own lines, both sides' changes are merged with rules on units, and a writer edits inside 
+      a
+  + code block, a table or a list by requests whose shape the round-trip record or the live run
+  + ([tests/roundtrip/live/README.md](https://x.com/tests/roundtrip/live/README.md)) proves; any other change takes the whole replace,
+  + announced with its reason. `init` makes a file of rules 2. A file synced by release 0.1.0 is of rules 1 and is 
+      synced
+  + by 0.1.0's rules, with this version's fixes to them, until a `sync`, `push` or `auto FILE --run` of it ends with 
+      both
+  + sides in sync; that run then writes the Doc again once from the file as written, an announced whole replace with the
+  + comments carried over, each written again by you naming its author; formatting made by hand in the Doc is lost and 
+      every
+  + heading gets a new link, as with any whole replace, and the file is of rules 2 from then on. `pull`, `status`, a dry
+  + run, a conflict or a refusal leave it of rules 1, and so does an edits-only file until a run given `--replace`; the 
+      run
+  + prints why it did not take it over.
+  - | `init`: create a native Doc from a markdown file and write the state file | planned | PT-006 |
+  - | `pull`: export the Doc as markdown, normalize, write the file | planned | PT-006 |
+  - | `push`: replace the whole Doc from the file, same link | planned | PT-006; in-place update PT-004 |
+  - | `status`: what changed on each side since the last sync | planned | PT-006 |
+  + | `init`: create a native Doc from a markdown file and write the state file | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md) |
+  + | `pull`: export the Doc as markdown, normalize, write the file | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md) |
+  + | `push`: replace the whole Doc from the file, same link | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md); in-place update PT-003's probe |
+  + | `status`: what changed on each side since the last sync | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); compares the normalized export, since a matching `version` is not proof |
+  - | `--dry-run` on every command | planned | PT-006 |
+  - | `--help` that covers setup, files, and exit codes | planned | PT-006 |
+  - | State file next to the markdown file: Doc id, link, Drive `version`, snapshot | planned | PT-006 |
+  + | `--dry-run` on every command | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); `status --dry-run` reads the local side only |
+  + | `--help` that covers setup, files, and exit codes | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py) |
+  + | State file next to the markdown file: Doc id, link, Drive `version`, snapshot, the file's text at last sync | tested | `FILE.gdoc.json`; [tests/test_cli.py](https://x.com/../tests/test_cli.py) |
+  - | Push guard: Drive `version` plus normalized-export comparison; no `revisionId` | planned | PT-007; a matching `version` is not proof on its own ([chadkit/work/PT-004.md](https://x.com/../chadkit/work/PT-004.md)) |
+  - | Skip a push when normalized content is unchanged, so no empty revisions | planned | PT-007 |
+  - | Re-pull after a successful push and store the new `version` and snapshot | planned | PT-007 |
+  + | Push guard: normalized-export comparison, exit 3 when the Doc moved; `version` shown, never trusted alone, never `revisionId` | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); a matching `version` is not proof ([chadkit/work/PT-004.md](https://x.com/../chadkit/work/PT-004.md)); `pull` has the mirror guard, `--force` lifts it |
+  + | Skip a push when normalized content is unchanged, so no empty revisions | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py) |
+  + | Re-pull after a successful push and store the new `version` and snapshot | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); after `init` too |
+  - | Single Python file with PEP 723 inline dependencies; `uv run` installs them | built | [md2gdoc.py](https://x.com/../md2gdoc.py) carries the header; no command runs under `uv` yet (PT-006) |
+  - | OAuth desktop client, `drive.file` scope only, token cached after one browser login | built | PT-003 made the client and proved it on both APIs ([chadkit/work/PT-003.md](https://x.com/../chadkit/work/PT-003.md)); the script's own token caching is PT-006 |
+  + | Single Python file with PEP 723 inline dependencies; `uv run` installs them | tested | every command of the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md) ran under `uv run --script` |
+  + | OAuth desktop client, `drive.file` scope only, token cached after one browser login | built | PT-003 made the client and proved it on both APIs ([chadkit/work/PT-003.md](https://x.com/../chadkit/work/PT-003.md)); the script reuses and refreshes the cached token (the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md)); its browser login is the same flow as PT-003's probe, not run from the script yet |
+  - | Open a Doc a human created by hand | idea | needs the `drive` scope on a secondary account or a service account, and a script option to request either; [setup.md](https://x.com/setup.md) "Other setups" |
+  - | Runs unattended: git hook, cron, CI | planned | PT-006 |
+  - | Exit codes documented: 0 ok, 2 conflict, others per `--help` | planned | PT-006 |
+  + | Open a Doc a human created by hand | idea | needs the `drive` scope on a secondary account or a service account, and a script option to request it; `--account NAME` already picks the token (the account half); [setup.md](https://x.com/setup.md) "Other setups" |
+  + | Runs unattended: git hook, cron, CI | built | no browser once `token.json` exists; no hook or CI example yet |
+  + | Exit codes documented: 0 ok, 1 error, 2 conflict, 3 push or pull refused | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py), usage errors included |
+  + | A list item right after a paragraph line, no blank line between | idea | the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md): the export puts a blank line before the list, so after a push the Doc's text differs from the file's until `pull --force` writes the blank line; a fixture and a normalizer rule could reverse it |
+  - | `push`: replace the whole Doc from the file, same link | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md); in-place update PT-003's probe |
+  + | `push`: write the file's changes to the Doc, same link: edits in place, else the whole replace | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md); in-place update PT-003's probe |
+  - | Targeted edits through the Docs API so comments and formatting on untouched text survive | planned | PT-009 builds the hybrid with the comments carried over each whole replace ([design.md](https://x.com/design.md) option c); what the API can and cannot do, measured: [chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md) |
+  + | Targeted edits through the Docs API so comments and formatting on untouched text survive | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py) on the `documents.get` of fixtures 04 and 13 (`.doc.json`); the live run in [chadkit/work/PT-009/live-proof.out.txt](https://x.com/../chadkit/work/PT-009/live-proof.out.txt): a changed word, a new box and a new paragraph by 10 requests, both comments still anchored; what falls back to the whole replace and why: [design.md](https://x.com/design.md), "Whole-document replace"; the measurements behind it: [chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md) |
+  + | Comments carried over a whole replace: each written again at its text, its replies after it, the orphan deleted | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); the live run above: the tick's replace carried both comments and the reply; each is authored by the token's user and names the author in its body; one on text the push changed stays an orphan, named in the output; an orphan by another user stays listed, since the API deletes a comment for its author only ([DeleteCommentRequest](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#DeleteCommentRequest), not measured) |
+  - | Write edits as suggestions a person accepts in the Doc | idea | the Docs API's `SUGGEST` write mode, "apply all updates as suggestions" per [WriteControl](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/batchUpdate#WriteControl), measured on one `insertText` ([chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md)); needs the targeted-edit path |
+  + | Write edits as suggestions a person accepts in the Doc | idea | the Docs API's `SUGGEST` write mode, "apply all updates as suggestions" per [WriteControl](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/batchUpdate#WriteControl), measured on one `insertText` ([chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md)); the targeted-edit path it needs exists (PT-009) |
+  - | Comments and suggestions in the Doc | not possible | a whole-document push orphans every comment (it stays in the Doc's comment list, its anchor gone) and drops suggestions and hand formatting; a pending suggestion reads as accepted text on `pull`; an inserted one is detectable by comparing two `documents.get` views ([chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md)); PT-009 is the remedy for the comments, PT-028 for the pull |
+  + | Comments and suggestions in the Doc | workaround | a push that edits lines in place keeps every comment on untouched text (the Sync rows above) and the hand formatting there (probe 5's red word, [chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md)); a whole replace orphans every comment (it stays in the Doc's comment list, its anchor gone) and the script writes each again at its text, re-authored; suggestions and hand formatting still drop on a replace, and an edited paragraph's hand formatting goes with the edit; a pending suggestion reads as accepted text on `pull`; an inserted one is detectable by comparing two `documents.get` views ([chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md)); PT-028 owns the pull |
+  + | `import` | Google's conversion of markdown sent as `text/markdown` into a native Doc, by `files.create` or 
+      `files.update`; what it drops or reshapes is the converter's loss | conversion | upload (for the conversion) | 
+      domain |
+  + | `pending suggestion` | A change proposed in the Doc's Suggesting mode and not yet accepted or rejected; the export
+       cannot tell it from the text, so `pull`, `sync` and `init --doc` stop while one exists (PT-028) | - | tracked 
+      change, suggested edit | domain |
+  ```
+
+  The export:
+
+  ```text
+  - 2. The Drive `version` integer from `files.get` moves on every UI edit, including cosmetic ones, so it is a safe but
+       noisy push guard; pair it with an export equality check.  
+  + 2. The Drive `version` integer from `files.get` moves on every UI edit, including cosmetic ones, so it is a safe but noisy push guard; pair it with an export equality check. Probed 2026-10-22 by PT-004 ([chadkit/work/PT-004.md](https://x.com/../chadkit/work/PT-004.md)) for API edits: a Docs API `batchUpdate`, style-only or `insertText`, moved neither `version` nor `modifiedTime` within about 30 seconds, although it wrote a revision; `files.update` moved `version` at once. So a matching `version` does not prove the Doc unchanged, and the export comparison cannot be skipped on its word. The UI edit, the case the guard exists for, is PT-018's reading on the kept probe Doc; PT-007 settles the guard's shape once it is in.  
+  - `client_secret.json` and `token.json` stay out of git; [.gitignore](https://x.com/../.gitignore) lists both.
+  + `client_secret.json` and `token.json` live in the profile's folder, outside every repository; the state file beside 
+      the markdown is the only file the script writes into one.
+  - | Open a Doc a human created by hand | planned | PT-020 adds `--scope drive` per profile, PT-022 proves it with a second account; [setup.md](https://x.com/setup.md) "Other setups" |
+  + | Open a Doc a human created by hand | built | `--scope drive` at a profile's first login (PT-020), unproven until PT-022 runs it with a second account; [setup.md](https://x.com/setup.md) "Other setups" |
+  - Setup, once: [docs/setup.md](https://x.com/docs/setup.md). `sync`, the three-way merge, is PT-007.
+  + Setup, once: [docs/setup.md](https://x.com/docs/setup.md).
+  - ## **PG-02 \- Adoptable by any project, person, or agent**
+  + ## **PG-02 \- Runs for anyone, on any desktop**
+  - Built and switched off: the next release's sync rules ([PD-005](https://x.com/l894)), a merge of both sides' changes with rules on units and a writer that edits inside a code block, a table or a list and takes the whole replace, announcing why, where no request the round-trip record proves writes the change: an insert holding a comma, an apostrophe or a letter beyond ASCII among them, until measured live. Of the record's 1,958 file edits, 825 would go by requests and 866 by the whole replace ([tests/test\_writer.py](https://x.com/tests/test_writer.py), `Record`). No command uses them yet (`TAKE_OVER` in [md2gdoc.py](https://x.com/md2gdoc.py)), so everything above is what a sync does today.
+  + The sync rules of [PD-005](https://x.com/l894), rules 2, are switched on (`TAKE_OVER` in [md2gdoc.py](https://x.com/md2gdoc.py)): each side is compared only with its own last text, a change made in the Doc is carried into the file's own lines, both sides' changes are merged with rules on units, and a writer edits inside a code block, a table or a list by requests whose shape the round-trip record or the live run ([tests/roundtrip/live/README.md](https://x.com/tests/roundtrip/live/README.md)) proves; any other change takes the whole replace, announced with its reason. `init` makes a file of rules 2\. A file synced by release 0.1.0 is of rules 1 and is synced by 0.1.0's rules, with this version's fixes to them, until a `sync`, `push` or `auto FILE --run` of it ends with both sides in sync; that run then writes the Doc again once from the file as written, an announced whole replace with the comments carried over, each written again by you naming its author; formatting made by hand in the Doc is lost and every heading gets a new link, as with any whole replace, and the file is of rules 2 from then on. `pull`, `status`, a dry run, a conflict or a refusal leave it of rules 1, and so does an edits-only file until a run given `--replace`; the run prints why it did not take it over.
+  - | `init`: create a native Doc from a markdown file and write the state file | planned | PT-006 |
+  - | `pull`: export the Doc as markdown, normalize, write the file | planned | PT-006 |
+  - | `push`: replace the whole Doc from the file, same link | planned | PT-006; in-place update PT-004 |
+  - | `status`: what changed on each side since the last sync | planned | PT-006 |
+  + | `init`: create a native Doc from a markdown file and write the state file | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md) |
+  + | `pull`: export the Doc as markdown, normalize, write the file | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md) |
+  + | `push`: replace the whole Doc from the file, same link | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md); in-place update PT-003's probe |
+  + | `status`: what changed on each side since the last sync | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); compares the normalized export, since a matching `version` is not proof |
+  - | `--dry-run` on every command | planned | PT-006 |
+  - | `--help` that covers setup, files, and exit codes | planned | PT-006 |
+  - | State file next to the markdown file: Doc id, link, Drive `version`, snapshot | planned | PT-006 |
+  + | `--dry-run` on every command | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); `status --dry-run` reads the local side only |
+  + | `--help` that covers setup, files, and exit codes | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py) |
+  + | State file next to the markdown file: Doc id, link, Drive `version`, snapshot, the file's text at last sync | tested | `FILE.gdoc.json`; [tests/test\_cli.py](https://x.com/../tests/test_cli.py) |
+  - | Push guard: Drive `version` plus normalized-export comparison; no `revisionId` | planned | PT-007; a matching `version` is not proof on its own ([chadkit/work/PT-004.md](https://x.com/../chadkit/work/PT-004.md)) |
+  - | Skip a push when normalized content is unchanged, so no empty revisions | planned | PT-007 |
+  - | Re-pull after a successful push and store the new `version` and snapshot | planned | PT-007 |
+  + | Push guard: normalized-export comparison, exit 3 when the Doc moved; `version` shown, never trusted alone, never `revisionId` | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); a matching `version` is not proof ([chadkit/work/PT-004.md](https://x.com/../chadkit/work/PT-004.md)); `pull` has the mirror guard, `--force` lifts it |
+  + | Skip a push when normalized content is unchanged, so no empty revisions | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py) |
+  + | Re-pull after a successful push and store the new `version` and snapshot | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); after `init` too |
+  - | Single Python file with PEP 723 inline dependencies; `uv run` installs them | built | [md2gdoc.py](https://x.com/../md2gdoc.py) carries the header; no command runs under `uv` yet (PT-006) |
+  - | OAuth desktop client, `drive.file` scope only, token cached after one browser login | built | PT-003 made the client and proved it on both APIs ([chadkit/work/PT-003.md](https://x.com/../chadkit/work/PT-003.md)); the script's own token caching is PT-006 |
+  + | Single Python file with PEP 723 inline dependencies; `uv run` installs them | tested | every command of the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md) ran under `uv run --script` |
+  + | OAuth desktop client, `drive.file` scope only, token cached after one browser login | built | PT-003 made the client and proved it on both APIs ([chadkit/work/PT-003.md](https://x.com/../chadkit/work/PT-003.md)); the script reuses and refreshes the cached token (the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md)); its browser login is the same flow as PT-003's probe, not run from the script yet |
+  - | Open a Doc a human created by hand | idea | needs the `drive` scope on a secondary account or a service account, and a script option to request either; [setup.md](https://x.com/setup.md) "Other setups" |
+  - | Runs unattended: git hook, cron, CI | planned | PT-006 |
+  - | Exit codes documented: 0 ok, 2 conflict, others per `--help` | planned | PT-006 |
+  + | Open a Doc a human created by hand | idea | needs the `drive` scope on a secondary account or a service account, and a script option to request it; `--account NAME` already picks the token (the account half); [setup.md](https://x.com/setup.md) "Other setups" |
+  + | Runs unattended: git hook, cron, CI | built | no browser once `token.json` exists; no hook or CI example yet |
+  + | Exit codes documented: 0 ok, 1 error, 2 conflict, 3 push or pull refused | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py), usage errors included |
+  + | A list item right after a paragraph line, no blank line between | idea | the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md): the export puts a blank line before the list, so after a push the Doc's text differs from the file's until `pull --force` writes the blank line; a fixture and a normalizer rule could reverse it |
+  - | `push`: replace the whole Doc from the file, same link | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md); in-place update PT-003's probe |
+  + | `push`: write the file's changes to the Doc, same link: edits in place, else the whole replace | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); the real run in [chadkit/work/PT-006.md](https://x.com/../chadkit/work/PT-006.md); in-place update PT-003's probe |
+  - | Targeted edits through the Docs API so comments and formatting on untouched text survive | planned | PT-009 builds the hybrid with the comments carried over each whole replace ([design.md](https://x.com/design.md) option c); what the API can and cannot do, measured: [chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md) |
+  + | Targeted edits through the Docs API so comments and formatting on untouched text survive | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py) on the `documents.get` of fixtures 04 and 13 (`.doc.json`); the live run in [chadkit/work/PT-009/live-proof.out.txt](https://x.com/../chadkit/work/PT-009/live-proof.out.txt): a changed word, a new box and a new paragraph by 10 requests, both comments still anchored; what falls back to the whole replace and why: [design.md](https://x.com/design.md), "Whole-document replace"; the measurements behind it: [chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md) |
+  + | Comments carried over a whole replace: each written again at its text, its replies after it, the orphan deleted | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); the live run above: the tick's replace carried both comments and the reply; each is authored by the token's user and names the author in its body; one on text the push changed stays an orphan, named in the output; an orphan by another user stays listed, since the API deletes a comment for its author only ([DeleteCommentRequest](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#DeleteCommentRequest), not measured) |
+  - | Write edits as suggestions a person accepts in the Doc | idea | the Docs API's `SUGGEST` write mode, "apply all updates as suggestions" per [WriteControl](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/batchUpdate#WriteControl), measured on one `insertText` ([chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md)); needs the targeted-edit path |
+  + | Write edits as suggestions a person accepts in the Doc | idea | the Docs API's `SUGGEST` write mode, "apply all updates as suggestions" per [WriteControl](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/batchUpdate#WriteControl), measured on one `insertText` ([chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md)); the targeted-edit path it needs exists (PT-009) |
+  - | Comments and suggestions in the Doc | not possible | a whole-document push orphans every comment (it stays in the Doc's comment list, its anchor gone) and drops suggestions and hand formatting; a pending suggestion reads as accepted text on `pull`; an inserted one is detectable by comparing two `documents.get` views ([chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md)); PT-009 is the remedy for the comments, PT-028 for the pull |
+  + | Comments and suggestions in the Doc | workaround | a push that edits lines in place keeps every comment on untouched text (the Sync rows above) and the hand formatting there (probe 5's red word, [chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md)); a whole replace orphans every comment (it stays in the Doc's comment list, its anchor gone) and the script writes each again at its text, re-authored; suggestions and hand formatting still drop on a replace, and an edited paragraph's hand formatting goes with the edit; a pending suggestion reads as accepted text on `pull`; an inserted one is detectable by comparing two `documents.get` views ([chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md)); PT-028 owns the pull |
+  + | `import` | Google's conversion of markdown sent as `text/markdown` into a native Doc, by `files.create` or 
+      `files.update`; what it drops or reshapes is the converter's loss | conversion | upload (for the conversion) | 
+      domain |
+  + | `pending suggestion` | A change proposed in the Doc's Suggesting mode and not yet accepted or rejected; the export
+       cannot tell it from the text, so `pull`, `sync` and `init --doc` stop while one exists (PT-028) | \- | tracked 
+      change, suggested edit | domain |
+  ```
+
+- **sync 4**: 5 excerpts made as their commits left them: [docs/features.md](../../../docs/features.md) 9d54d79199 part
+  0; [chadkit/language.md](../../../chadkit/language.md) c057a2df65 part 2; [docs/agents.md](../../../docs/agents.md)
+  a9e1b7f5f1 part 0; [docs/features.md](../../../docs/features.md) a9e1b7f5f1 part 1;
+  [docs/features.md](../../../docs/features.md) ad84b5db25 part 0; then `md2gdoc sync`. Exit 0; the way: requests; 168
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 168 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + | `--version`: the version, one string in the script that [pyproject.toml](https://x.com/../pyproject.toml) reads, and run from md2gdoc's git checkout the commit and its date | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py) (`Version`); a copy committed to another repository prints no commit; the release steps, `vX.Y.Z` tags, in [README.md](https://x.com/../README.md), Release, none cut yet; PT-048 |
+  - | `sync` | Pull, three-way merge against the snapshot, then push; the only command that writes both sides | - | - | 
+      domain |
+  + | `footer` | The three paragraphs at the end of a synced file and its Doc, `md2gdoc sync last change: <date time>`, 
+      the file's path from the repository root, the Doc's link; never a change; off with `--no-footer` (PT-034) | - | - 
+      | domain |
+  + | `Doc-only change` | A sync or pull where the file has not changed since the last sync and the Doc has; the file 
+      keeps its own form and the Doc's changes are carried onto it (PT-034) | - | one-sided pull, Doc-side change | 
+      domain |
+  + | `two forms` | The file's form, `local`, the normalized file with its HTML comments and its own shape, and the 
+      Doc's form, `snapshot`, the normalized export; never compared, a change on one side is carried onto the other by 
+      `replay()` (PT-034) | the file's form, the Doc's form | - | domain |
+  + | `sync` | Pull, three-way merge in the file's form, then push; the only command that writes both sides | - | - | 
+      domain |
+  - | `snapshot` | Normalized content at the last successful sync, kept in the state file; the merge base | - | 
+      baseline, cache | domain |
+  - | `state file` | JSON next to the markdown file: Doc id, link, Drive `version`, snapshot, and the file's normalized 
+      text at the last sync | - | sidecar | domain |
+  + | `snapshot` | The Doc's form at the last successful sync, kept in the state file: the normalized export, from which
+       the Doc's changes are read (`two forms`) | - | baseline, cache, merge base | domain |
+  + | `state file` | JSON next to the markdown file: Doc id, link, Drive `version`, snapshot, the file's normalized text
+       at the last sync (`local`, the file's form), and `footer: false` after `--no-footer` | - | sidecar | domain |
+  + | `write`, `requests` | push and sync after a push | how the Doc was written: `edits`, with the number of 
+      `batchUpdate` requests, or `replace` |
+  + | `why`, `carried`, `unplaced`, `undeleted` | push and sync after a `replace` | why the whole Doc was replaced, one word: `tick`, `nesting`, `list`, `structure`, `layout`, `blank`, `inline`, `mapping`, `suggestion`, `docs_api` ([design.md](https://x.com/design.md), "Whole-document replace"); the comments written again after it, the anchored texts of those with no place left, and the orphans Google refused to delete |
+  - | Targeted edits through the Docs API so comments and formatting on untouched text survive | planned | PT-009 builds the hybrid with the comments carried over each whole replace ([design.md](https://x.com/design.md) option c); what the API can and cannot do, measured: [chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md) |
+  + | Targeted edits through the Docs API so comments and formatting on untouched text survive | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py) on the `documents.get` of fixtures 04 and 13 (`.doc.json`); the live run in [chadkit/work/PT-009/live-proof.out.txt](https://x.com/../chadkit/work/PT-009/live-proof.out.txt): a changed word, a new box and a new paragraph by 10 requests, both comments still anchored; what falls back to the whole replace and why: [design.md](https://x.com/design.md), "Whole-document replace"; the measurements behind it: [chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md) |
+  + | Comments carried over a whole replace: each written again at its text, its replies after it, the orphan deleted | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); the live run above: the tick's replace carried both comments and the reply; each is authored by the token's user and names the author in its body; one on text the push changed stays an orphan, named in the output; an orphan by another user stays listed, since the API deletes a comment for its author only ([DeleteCommentRequest](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#DeleteCommentRequest), not measured) |
+  + | `pull`, `sync` and `init --doc` stop while the Doc holds a pending suggestion, exit 3, nothing written | tested | [tests/test_cli.py](https://x.com/../tests/test_cli.py); the live run in [chadkit/work/PT-028/live.out.txt](https://x.com/../chadkit/work/PT-028/live.out.txt): an insertion, a deletion and a style change suggested through the API, all three counted from one `documents.get` and refused by every one of the six command forms, while the export shows the insertion and the style change as accepted and the deleted word as kept; without the Docs API, or for a profile Google shows no suggestions to, the command warns and reads on ([tests/test_cli.py](https://x.com/../tests/test_cli.py)); the decision and what is not measured: [chadkit/work/PT-028.md](https://x.com/../chadkit/work/PT-028.md) |
+  ```
+
+  The export:
+
+  ```text
+  + | `--version`: the version, one string in the script that [pyproject.toml](https://x.com/../pyproject.toml) reads, and run from md2gdoc's git checkout the commit and its date | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py) (`Version`); a copy committed to another repository prints no commit; the release steps, `vX.Y.Z` tags, in [README.md](https://x.com/../README.md), Release, none cut yet; PT-048 |
+  - | `sync` | Pull, three-way merge against the snapshot, then push; the only command that writes both sides | \- | \- 
+      | domain |
+  + | `footer` | The three paragraphs at the end of a synced file and its Doc, `md2gdoc sync last change: <date time>`, 
+      the file's path from the repository root, the Doc's link; never a change; off with `--no-footer` (PT-034) | \- | 
+      \- | domain |
+  + | `Doc-only change` | A sync or pull where the file has not changed since the last sync and the Doc has; the file 
+      keeps its own form and the Doc's changes are carried onto it (PT-034) | \- | one-sided pull, Doc-side change | 
+      domain |
+  + | `two forms` | The file's form, `local`, the normalized file with its HTML comments and its own shape, and the 
+      Doc's form, `snapshot`, the normalized export; never compared, a change on one side is carried onto the other by 
+      `replay()` (PT-034) | the file's form, the Doc's form | \- | domain |
+  + | `sync` | Pull, three-way merge in the file's form, then push; the only command that writes both sides | \- | \- | 
+      domain |
+  - | `snapshot` | Normalized content at the last successful sync, kept in the state file; the merge base | \- | 
+      baseline, cache | domain |
+  - | `state file` | JSON next to the markdown file: Doc id, link, Drive `version`, snapshot, and the file's normalized 
+      text at the last sync | \- | sidecar | domain |
+  + | `snapshot` | The Doc's form at the last successful sync, kept in the state file: the normalized export, from which
+       the Doc's changes are read (`two forms`) | \- | baseline, cache, merge base | domain |
+  + | `state file` | JSON next to the markdown file: Doc id, link, Drive `version`, snapshot, the file's normalized text
+       at the last sync (`local`, the file's form), and `footer: false` after `--no-footer` | \- | sidecar | domain |
+  + | `write`, `requests` | push and sync after a push | how the Doc was written: `edits`, with the number of 
+      `batchUpdate` requests, or `replace` |
+  + | `why`, `carried`, `unplaced`, `undeleted` | push and sync after a `replace` | why the whole Doc was replaced, one word: `tick`, `nesting`, `list`, `structure`, `layout`, `blank`, `inline`, `mapping`, `suggestion`, `docs_api` ([design.md](https://x.com/design.md), "Whole-document replace"); the comments written again after it, the anchored texts of those with no place left, and the orphans Google refused to delete |
+  - | Targeted edits through the Docs API so comments and formatting on untouched text survive | planned | PT-009 builds the hybrid with the comments carried over each whole replace ([design.md](https://x.com/design.md) option c); what the API can and cannot do, measured: [chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md) |
+  + | Targeted edits through the Docs API so comments and formatting on untouched text survive | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py) on the `documents.get` of fixtures 04 and 13 (`.doc.json`); the live run in [chadkit/work/PT-009/live-proof.out.txt](https://x.com/../chadkit/work/PT-009/live-proof.out.txt): a changed word, a new box and a new paragraph by 10 requests, both comments still anchored; what falls back to the whole replace and why: [design.md](https://x.com/design.md), "Whole-document replace"; the measurements behind it: [chadkit/work/PT-009.md](https://x.com/../chadkit/work/PT-009.md) |
+  + | Comments carried over a whole replace: each written again at its text, its replies after it, the orphan deleted | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); the live run above: the tick's replace carried both comments and the reply; each is authored by the token's user and names the author in its body; one on text the push changed stays an orphan, named in the output; an orphan by another user stays listed, since the API deletes a comment for its author only ([DeleteCommentRequest](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request#DeleteCommentRequest), not measured) |
+  + | `pull`, `sync` and `init --doc` stop while the Doc holds a pending suggestion, exit 3, nothing written | tested | [tests/test\_cli.py](https://x.com/../tests/test_cli.py); the live run in [chadkit/work/PT-028/live.out.txt](https://x.com/../chadkit/work/PT-028/live.out.txt): an insertion, a deletion and a style change suggested through the API, all three counted from one `documents.get` and refused by every one of the six command forms, while the export shows the insertion and the style change as accepted and the deleted word as kept; without the Docs API, or for a profile Google shows no suggestions to, the command warns and reads on ([tests/test\_cli.py](https://x.com/../tests/test_cli.py)); the decision and what is not measured: [chadkit/work/PT-028.md](https://x.com/../chadkit/work/PT-028.md) |
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+## H4: other relative link targets
+
+Asked: What Google stores and exports for `../x.md`, `./x.md`, `/x`, `x.md#part` and `folder/`, imported and by request.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-H4.json](item-H4.json).
+
+Gathered from the file:
+
+- H4 other relative link targets: the import: differs: another export. `up and dot`: as the model. `part and folder`: as
+  the model. `root`: as the model.
+
+**H4 other relative link targets** (input from live.py: a paragraph with a link of each form; the two runs agree byte
+for byte):
+
+- **up and dot**: `updateTextStyle` link `../x.md` over `six` and `./x.md` over `seven`, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - Plain words six seven eight nine ten.
+  + Plain words [six](../x.md) [seven](./x.md) eight nine ten.
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "Plain words six seven eight nine ten.\n"
+  + "Plain words "{foregroundColor,link,underline}"six"" "{foregroundColor,link,underline}"seven"" eight nine ten.\n"
+  ```
+
+- **part and folder**: `updateTextStyle` link `x.md#part` over `nine` and `folder/` over `ten`, one batch. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - Plain words [six](../x.md) [seven](./x.md) eight nine ten.
+  + Plain words [six](../x.md) [seven](./x.md) eight [nine](http://x.md#part) [ten](http://folder/).
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "Plain words "{foregroundColor,link,underline}"six"" "{foregroundColor,link,underline}"seven"" eight nine ten.\n"
+  + "Plain words "{foregroundColor,link,underline}"six"" "{foregroundColor,link,underline}"seven"" eight 
+      "{foregroundColor,link,underline}"nine"" "{foregroundColor,link,underline}"ten"".\n"
+  ```
+
+- **root**: `updateTextStyle` link `/x` over `eight`. Applied.
+  The model gives the same gdoc and the same export.
+
+  The export:
+
+  ```text
+  - Plain words [six](../x.md) [seven](./x.md) eight [nine](http://x.md#part) [ten](http://folder/).
+  + Plain words [six](../x.md) [seven](./x.md) [eight](http:///x) [nine](http://x.md#part) [ten](http://folder/).
+  ```
+
+  The gdoc's paragraphs:
+
+  ```text
+  - "Plain words "{foregroundColor,link,underline}"six"" "{foregroundColor,link,underline}"seven"" eight 
+      "{foregroundColor,link,underline}"nine"" "{foregroundColor,link,underline}"ten"".\n"
+  + "Plain words "{foregroundColor,link,underline}"six"" "{foregroundColor,link,underline}"seven"" 
+      "{foregroundColor,link,underline}"eight"" "{foregroundColor,link,underline}"nine"" 
+      "{foregroundColor,link,underline}"ten"".\n"
+  ```
+
+
+## J1: [chadkit/tasks.md](../../../chadkit/tasks.md), 10 whole commits, the guard on
+
+Asked: Whether md2gdoc as built, its guard of `proven` on, writes whole commits of this repository's
+[chadkit/tasks.md](../../../chadkit/tasks.md) one after another as the model says, links as written, the shapes only the
+looser rule sends among them, and a sync after them is quiet.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-J1.json](item-J1.json).
+
+Gathered from the file:
+
+- J1 [chadkit/tasks.md](../../../chadkit/tasks.md), 10 commits: the import: as the model. `commit cc832a5d1b`: as the
+  model. `commit 74746143bc`: as the model. `commit 9686977e02`: as the model. `commit 59bc5d9cc0`: as the model.
+  `commit 9aec44aaae`: as the model. `commit 8cbbbb61e7`: as the model. `commit 19f811ebe9`: as the model.
+  `commit 9be55906ec`: as the model. `commit 24ed496862`: as the model. `commit 3d83e6fca0`: as the model. `quiet`: as
+  the model.
+
+**J1 [chadkit/tasks.md](../../../chadkit/tasks.md), 10 commits** (input from this repository's
+[chadkit/tasks.md](../../../chadkit/tasks.md) before commit cc832a5d1b, its links as written; the two runs agree byte
+for byte):
+
+- **commit cc832a5d1b**: the md made as commit cc832a5d1b left it; then `md2gdoc sync`. Exit 0; the way: literal; 1
+  request in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 1 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + - [x] PT-014 [PG-02] [#docs] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector
+       behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21
+  ```
+
+  The export:
+
+  ```text
+  - - [ ] PT-013 \[PG-04\] \[\#spike\] Code blocks, single backtick and triple backtick: find a treatment better than 
+      not possible; candidates and edge cases in PT-013.md. Close by promotion.
+  + - [ ] PT-013 \[PG-04\] \[\#spike\] Code blocks, single backtick and triple backtick: find a treatment better than 
+      not possible; candidates and edge cases in PT-013.md. Close by promotion.  
+  + - [ ] \[x\] PT-014 \[PG-02\] \[\#docs\] Document the two kinds of Google access in docs/setup.md: the claude.ai 
+      Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21
+  ```
+
+- **commit 74746143bc**: the md made as commit 74746143bc left it; then `md2gdoc sync`. Exit 0; the way: literal; 5
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 5 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - - [ ] PT-005 [PG-04] Write the normalizer with tests/fixtures/ as its test cases: normalize(out) == normalize(in) 
+      for every pair, checkbox state preserved (rules in docs/design.md "Script design").
+  + - [ ] PT-005 [PG-04] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities 
+      in tests/fixtures/README.md hold for every pair (rules in docs/design.md "Script design").
+  - - [ ] PT-013 [PG-04] [#spike] Code blocks, single backtick and triple backtick: find a treatment better than not 
+      possible; candidates and edge cases in PT-013.md. Close by promotion.
+  + - [x] PT-013 [PG-04] [#spike] Code blocks, single backtick and triple backtick: find a treatment better than not 
+      possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-21
+  + - [ ] PT-015 [PG-03,PG-04] [#qa-gate] Evidence-citation check in the gate script: every fixture docs/features.md 
+      cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, 
+      PLR-20261021-07).
+  ```
+
+  The export:
+
+  ```text
+  - - [ ] PT-005 \[PG-04\] Write the normalizer with tests/fixtures/ as its test cases: normalize(out) \== normalize(in)
+       for every pair, checkbox state preserved (rules in docs/design.md "Script design").  
+  + - [ ] PT-005 \[PG-04\] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities
+       in tests/fixtures/README.md hold for every pair (rules in docs/design.md "Script design").  
+  - - [ ] PT-013 \[PG-04\] \[\#spike\] Code blocks, single backtick and triple backtick: find a treatment better than 
+      not possible; candidates and edge cases in PT-013.md. Close by promotion.  
+  - - [ ] \[x\] PT-014 \[PG-02\] \[\#docs\] Document the two kinds of Google access in docs/setup.md: the claude.ai 
+      Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21
+  + - [ ] \[x\] PT-013 \[PG-04\] \[\#spike\] Code blocks, single backtick and triple backtick: find a treatment better 
+      than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-21  
+  + - [ ] \[x\] PT-014 \[PG-02\] \[\#docs\] Document the two kinds of Google access in docs/setup.md: the claude.ai 
+      Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21  
+  + - [ ] PT-015 \[PG-03,PG-04\] \[\#qa-gate\] Evidence-citation check in the gate script: every fixture 
+      docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice 
+      (PLR-20261021-05, PLR-20261021-07).
+  ```
+
+- **commit 9686977e02**: the md made as commit 9686977e02 left it; then `md2gdoc sync`. Exit 0; the way: literal; 2
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 2 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - - [ ] PT-005 [PG-04] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities 
+      in tests/fixtures/README.md hold for every pair (rules in docs/design.md "Script design").
+  + - [x] PT-005 [PG-04,PG-02] Write the normalizer and the push form with tests/fixtures/ as the test cases: the 
+      equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md "Script design"). Completed: 
+      2026-10-21
+  ```
+
+  The export:
+
+  ```text
+  - - [ ] PT-005 \[PG-04\] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities
+       in tests/fixtures/README.md hold for every pair (rules in docs/design.md "Script design").  
+  + - [ ] \[x\] PT-005 \[PG-04,PG-02\] Write the normalizer and the push form with tests/fixtures/ as the test cases: 
+      the equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md "Script design"). 
+      Completed: 2026-10-21  
+  ```
+
+- **commit 59bc5d9cc0**: the md made as commit 59bc5d9cc0 left it; then `md2gdoc sync`. Exit 0; the way: requests; 2
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 2 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - - [x] PT-013 [PG-04] [#spike] Code blocks, single backtick and triple backtick: find a treatment better than not 
+      possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-21
+  + - [x] PT-013 [PG-04] [#spike] Code blocks, single backtick and triple backtick: find a treatment better than not 
+      possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-22
+  ```
+
+  The export:
+
+  ```text
+  - - [ ] \[x\] PT-013 \[PG-04\] \[\#spike\] Code blocks, single backtick and triple backtick: find a treatment better 
+      than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-21  
+  + - [ ] \[x\] PT-013 \[PG-04\] \[\#spike\] Code blocks, single backtick and triple backtick: find a treatment better 
+      than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-22  
+  ```
+
+- **commit 9aec44aaae**: the md made as commit 9aec44aaae left it; then `md2gdoc sync`. Exit 0; the way: literal; 6
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 6 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - - [ ] PT-003 [PG-02] Create the Google Cloud OAuth desktop client with the `drive.file` scope and save 
+      `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md).
+  + - [x] PT-003 [PG-02] Create the Google Cloud OAuth desktop client with the `drive.file` scope, Drive and Docs APIs 
+      enabled, and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md). 
+      Completed: 2026-10-22
+  ```
+
+  The export:
+
+  ```text
+  - - [ ] PT-003 \[PG-02\] Create the Google Cloud OAuth desktop client with the `drive.file` scope and save 
+      `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md).  
+  + - [ ] \[x\] PT-003 \[PG-02\] Create the Google Cloud OAuth desktop client with the `drive.file` scope, Drive and 
+      Docs APIs enabled, and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc 
+      (docs/setup.md). Completed: 2026-10-22  
+  ```
+
+- **commit 8cbbbb61e7**: the md made as commit 8cbbbb61e7 left it; then `md2gdoc sync`. Exit 0; the way: requests; 1
+  request in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 1 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + - [ ] PT-016 [PG-02] After 2026-10-29, prove the In-production token of 2026-10-22 still refreshes with no browser 
+      login (chadkit/work/PT-003/probe.py), then close the To verify line in docs/setup.md and record the result in 
+      PT-003.md.
+  ```
+
+  The export:
+
+  ```text
+  - - [ ] PT-015 \[PG-03,PG-04\] \[\#qa-gate\] Evidence-citation check in the gate script: every fixture 
+      docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice 
+      (PLR-20261021-05, PLR-20261021-07).
+  + - [ ] PT-015 \[PG-03,PG-04\] \[\#qa-gate\] Evidence-citation check in the gate script: every fixture 
+      docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice 
+      (PLR-20261021-05, PLR-20261021-07).  
+  + - [ ] PT-016 \[PG-02\] After 2026-10-29, prove the In-production token of 2026-10-22 still refreshes with no browser
+       login (chadkit/work/PT-003/probe.py), then close the To verify line in docs/setup.md and record the result in 
+      PT-003.md.
+  ```
+
+- **commit 19f811ebe9**: the md made as commit 19f811ebe9 left it; then `md2gdoc sync`. Exit 0; the way: requests; 1
+  request in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 1 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + - [ ] PT-017 [PG-02] [#docs] Review benstein/md2gdoc (same name; one-way md to Doc through the Drive importer, 
+      drive.file, multi-account, 5 stars) as a column in docs/similar.md: what it does that this tool should borrow or 
+      avoid, and how the two coexist by name.
+  ```
+
+  The export:
+
+  ```text
+  - - [ ] PT-016 \[PG-02\] After 2026-10-29, prove the In-production token of 2026-10-22 still refreshes with no browser
+       login (chadkit/work/PT-003/probe.py), then close the To verify line in docs/setup.md and record the result in 
+      PT-003.md.
+  + - [ ] PT-016 \[PG-02\] After 2026-10-29, prove the In-production token of 2026-10-22 still refreshes with no browser
+       login (chadkit/work/PT-003/probe.py), then close the To verify line in docs/setup.md and record the result in 
+      PT-003.md.  
+  + - [ ] PT-017 \[PG-02\] \[\#docs\] Review benstein/md2gdoc (same name; one-way md to Doc through the Drive importer, 
+      drive.file, multi-account, 5 stars) as a column in docs/similar.md: what it does that this tool should borrow or 
+      avoid, and how the two coexist by name.
+  ```
+
+- **commit 9be55906ec**: the md made as commit 9be55906ec left it; then `md2gdoc sync`. Exit 0; the way: literal; 2
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 2 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - - [ ] PT-015 [PG-03,PG-04] [#qa-gate] Evidence-citation check in the gate script: every fixture docs/features.md 
+      cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, 
+      PLR-20261021-07).
+  + - [x] PT-015 [PG-03,PG-04] [#qa-gate] Evidence-citation check in the gate script: every fixture docs/features.md 
+      cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, 
+      PLR-20261021-07). Completed: 2026-10-22
+  ```
+
+  The export:
+
+  ```text
+  - - [ ] PT-015 \[PG-03,PG-04\] \[\#qa-gate\] Evidence-citation check in the gate script: every fixture 
+      docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice 
+      (PLR-20261021-05, PLR-20261021-07).  
+  + - [ ] \[x\] PT-015 \[PG-03,PG-04\] \[\#qa-gate\] Evidence-citation check in the gate script: every fixture 
+      docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice 
+      (PLR-20261021-05, PLR-20261021-07). Completed: 2026-10-22  
+  ```
+
+- **commit 24ed496862**: the md made as commit 24ed496862 left it; then `md2gdoc sync`. Exit 0; the way: literal; 7
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 7 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - - [ ] PT-004 [PG-01] [needs:PT-003] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps 
+      the Doc's link, and settle the other two items under docs/design.md "What is not proven".
+  + - [x] PT-004 [PG-01,PG-04] [needs:PT-003] Prove on a scratch Doc that in-place `files.update` with `text/markdown` 
+      keeps the Doc's link, and settle the other two items under docs/design.md "What is not proven". Completed: 
+      2026-10-22
+  + - [ ] PT-018 [PG-01] [needs:PT-004] Read the Drive version after a cosmetic edit made in the Docs UI on PT-004's 
+      kept Doc (chadkit/work/PT-004.md, the command at its end), at once and a minute later; settle design.md item 2 
+      either way and trash the Doc.
+  ```
+
+  The export:
+
+  ```text
+  - - [ ] PT-004 \[PG-01\] \[needs:PT-003\] Prove on a scratch Doc that in-place `files.update` with `text/markdown` 
+      keeps the Doc's link, and settle the other two items under docs/design.md "What is not proven".  
+  + - [ ] \[x\] PT-004 \[PG-01,PG-04\] \[needs:PT-003\] Prove on a scratch Doc that in-place `files.update` with 
+      `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md "What is not proven". 
+      Completed: 2026-10-22  
+  - - [ ] PT-017 \[PG-02\] \[\#docs\] Review benstein/md2gdoc (same name; one-way md to Doc through the Drive importer, 
+      drive.file, multi-account, 5 stars) as a column in docs/similar.md: what it does that this tool should borrow or 
+      avoid, and how the two coexist by name.
+  + - [ ] PT-017 \[PG-02\] \[\#docs\] Review benstein/md2gdoc (same name; one-way md to Doc through the Drive importer, 
+      drive.file, multi-account, 5 stars) as a column in docs/similar.md: what it does that this tool should borrow or 
+      avoid, and how the two coexist by name.  
+  + - [ ] PT-018 \[PG-01\] \[needs:PT-004\] Read the Drive version after a cosmetic edit made in the Docs UI on PT-004's
+       kept Doc (chadkit/work/PT-004.md, the command at its end), at once and a minute later; settle design.md item 2 
+      either way and trash the Doc.
+  ```
+
+- **commit 3d83e6fca0**: the md made as commit 3d83e6fca0 left it; then `md2gdoc sync`. Exit 0; the way: literal; 2
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 2 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - - [ ] PT-017 [PG-02] [#docs] Review benstein/md2gdoc (same name; one-way md to Doc through the Drive importer, 
+      drive.file, multi-account, 5 stars) as a column in docs/similar.md: what it does that this tool should borrow or 
+      avoid, and how the two coexist by name.
+  + - [x] PT-017 [PG-02] [#docs] Review benstein/md2gdoc (same name; one-way md to Doc through the Drive importer, 
+      drive.file, multi-account, 5 stars) as a column in docs/similar.md: what it does that this tool should borrow or 
+      avoid, and how the two coexist by name. Completed: 2026-10-22
+  ```
+
+  The export:
+
+  ```text
+  - - [ ] PT-017 \[PG-02\] \[\#docs\] Review benstein/md2gdoc (same name; one-way md to Doc through the Drive importer, 
+      drive.file, multi-account, 5 stars) as a column in docs/similar.md: what it does that this tool should borrow or 
+      avoid, and how the two coexist by name.  
+  + - [ ] \[x\] PT-017 \[PG-02\] \[\#docs\] Review benstein/md2gdoc (same name; one-way md to Doc through the Drive 
+      importer, drive.file, multi-account, 5 stars) as a column in docs/similar.md: what it does that this tool should 
+      borrow or avoid, and how the two coexist by name. Completed: 2026-10-22  
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+## J2: [docs/agents.md](../../../docs/agents.md), 3 whole commits, the guard on
+
+Asked: Whether md2gdoc as built, its guard of `proven` on, writes whole commits of this repository's
+[docs/agents.md](../../../docs/agents.md) one after another as the model says, links as written, the shapes only the
+looser rule sends among them, and a sync after them is quiet.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-J2.json](item-J2.json).
+
+Gathered from the file:
+
+- J2 [docs/agents.md](../../../docs/agents.md), 3 commits: the import: as the model. `commit bc6df1e047`: as the model.
+  `commit 8527450621`: as the model. `commit ade70cb74f`: as the model. `quiet`: as the model.
+
+**J2 [docs/agents.md](../../../docs/agents.md), 3 commits** (input from this repository's
+[docs/agents.md](../../../docs/agents.md) before commit bc6df1e047, its links as written; the two runs agree byte for
+byte):
+
+- **commit bc6df1e047**: the md made as commit bc6df1e047 left it; then `md2gdoc sync`. Exit 0; the way: requests; 33
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 33 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - | `reason` | every object | one fixed word: `created`, `attached`, `pulled`, `pushed`, `synced`, `status`, 
+      `in_sync`, `nothing_to_push`, `conflict`, `markers`, `refused_doc_changed`, `refused_file_changed`, 
+      `refused_suggestions`, `refused_marks` (a file group's file marks changed in the Doc, or do not fit an edited 
+      `files`: exit 3, nothing written, `message` says which), `refused_replace` (an edits-only file whose changes need 
+      the whole replace: exit 3, the Doc untouched, `why` the cause; `sync` has written the file by then), `error`; from
+       `auto`: `scheduled`, `schedule` (`auto FILE` with one), `no_schedule` (`auto FILE` and `auto FILE --off` without 
+      one), `unscheduled`, `schedules` (`--list`), `by_hand` (Linux and Windows: exit 1, nothing installed), and from 
+      `auto FILE --run` the words of `sync` |
+  + | `reason` | every object | one fixed word: `created`, `attached`, `pulled`, `pushed`, `synced`, `status`, 
+      `in_sync`, `nothing_to_push`, `conflict`, `markers`, `refused_doc_changed`, `refused_file_changed`, 
+      `refused_suggestions`, `refused_marks` (a file group's file marks changed in the Doc, or do not fit an edited 
+      `files`: exit 3, nothing written, `message` says which), `refused_replace` (an edits-only file whose changes need 
+      the whole replace: exit 3, the Doc untouched, `why` the cause; `sync` has written the file by then), `error`; from
+       `auto`: `scheduled`, `schedule` (`auto FILE` with one), `no_schedule` (`auto FILE` and `auto FILE --off` without 
+      one), `unscheduled`, `schedules` (`--list`), `by_hand` (Linux and Windows: exit 1, nothing installed), and from 
+      `auto FILE --run` the words of `sync`; on a state of rules 2 alone ([PD-005](l594.md)), which no command makes 
+      while `TAKE_OVER` is off: `taken_over` (exit 0, the take-over's whole replace), `conflict_unmarkable` (exit 2, a 
+      conflict whose markers would not read back as written, nothing written), `refused_doc_emptied` (exit 3, the Doc 
+      emptied of words since the last sync, nothing written; `message` names `md2gdoc pull --force` and `md2gdoc sync 
+      --replace`), `refused_requests` (exit 3, Google refused the batch, nothing written), `check_failed` (exit 3, the 
+      Doc does not read as the file after the write, the state file as it was) |
+  - | `why`, `carried`, `unplaced`, `undeleted` | push and sync after a `replace`; `why` also on `refused_replace` | why
+       the whole Doc was replaced, or would have been, one word: `tick`, `nesting`, `list`, `structure`, `layout`, 
+      `blank`, `inline`, `mapping`, `suggestion`, `docs_api` ([features.md](features.md), "Which push writes what", with
+       what to do about each in an edits-only file); the comments written again after it, the anchored texts of those 
+      with no place left, and the orphans Google refused to delete |
+  + | `why`, `carried`, `unplaced`, `undeleted` | push and sync after a `replace`; `why` also on `refused_replace` | why
+       the whole Doc was replaced, or would have been, one word: `tick`, `nesting`, `list`, `structure`, `layout`, 
+      `blank`, `inline`, `mapping`, `suggestion`, `docs_api` ([features.md](features.md), "Which push writes what", with
+       what to do about each in an edits-only file); on a state of rules 2, a sentence naming the reason instead; the 
+      comments written again after it, the anchored texts of those with no place left, and the orphans Google refused to
+       delete |
+  ```
+
+  The export:
+
+  ```text
+  - | `reason` | every object | one fixed word: `created`, `attached`, `pulled`, `pushed`, `synced`, `status`, 
+      `in_sync`, `nothing_to_push`, `conflict`, `markers`, `refused_doc_changed`, `refused_file_changed`, 
+      `refused_suggestions`, `refused_marks` (a file group's file marks changed in the Doc, or do not fit an edited 
+      `files`: exit 3, nothing written, `message` says which), `refused_replace` (an edits-only file whose changes need 
+      the whole replace: exit 3, the Doc untouched, `why` the cause; `sync` has written the file by then), `error`; from
+       `auto`: `scheduled`, `schedule` (`auto FILE` with one), `no_schedule` (`auto FILE` and `auto FILE --off` without 
+      one), `unscheduled`, `schedules` (`--list`), `by_hand` (Linux and Windows: exit 1, nothing installed), and from 
+      `auto FILE --run` the words of `sync` |
+  + | `reason` | every object | one fixed word: `created`, `attached`, `pulled`, `pushed`, `synced`, `status`, `in_sync`, `nothing_to_push`, `conflict`, `markers`, `refused_doc_changed`, `refused_file_changed`, `refused_suggestions`, `refused_marks` (a file group's file marks changed in the Doc, or do not fit an edited `files`: exit 3, nothing written, `message` says which), `refused_replace` (an edits-only file whose changes need the whole replace: exit 3, the Doc untouched, `why` the cause; `sync` has written the file by then), `error`; from `auto`: `scheduled`, `schedule` (`auto FILE` with one), `no_schedule` (`auto FILE` and `auto FILE --off` without one), `unscheduled`, `schedules` (`--list`), `by_hand` (Linux and Windows: exit 1, nothing installed), and from `auto FILE --run` the words of `sync`; on a state of rules 2 alone ([PD-005](http://l594.md)), which no command makes while `TAKE_OVER` is off: `taken_over` (exit 0, the take-over's whole replace), `conflict_unmarkable` (exit 2, a conflict whose markers would not read back as written, nothing written), `refused_doc_emptied` (exit 3, the Doc emptied of words since the last sync, nothing written; `message` names `md2gdoc pull --force` and `md2gdoc sync --replace`), `refused_requests` (exit 3, Google refused the batch, nothing written), `check_failed` (exit 3, the Doc does not read as the file after the write, the state file as it was) |
+  - | `why`, `carried`, `unplaced`, `undeleted` | push and sync after a `replace`; `why` also on `refused_replace` | why the whole Doc was replaced, or would have been, one word: `tick`, `nesting`, `list`, `structure`, `layout`, `blank`, `inline`, `mapping`, `suggestion`, `docs_api` ([features.md](http://features.md), "Which push writes what", with what to do about each in an edits-only file); the comments written again after it, the anchored texts of those with no place left, and the orphans Google refused to delete |
+  + | `why`, `carried`, `unplaced`, `undeleted` | push and sync after a `replace`; `why` also on `refused_replace` | why the whole Doc was replaced, or would have been, one word: `tick`, `nesting`, `list`, `structure`, `layout`, `blank`, `inline`, `mapping`, `suggestion`, `docs_api` ([features.md](http://features.md), "Which push writes what", with what to do about each in an edits-only file); on a state of rules 2, a sentence naming the reason instead; the comments written again after it, the anchored texts of those with no place left, and the orphans Google refused to delete |
+  ```
+
+- **commit 8527450621**: the md made as commit 8527450621 left it; then `md2gdoc sync`. Exit 0; the way: requests; 83
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 83 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - | `reason` | every object | one fixed word: `created`, `attached`, `pulled`, `pushed`, `synced`, `status`, 
+      `in_sync`, `nothing_to_push`, `conflict`, `markers`, `refused_doc_changed`, `refused_file_changed`, 
+      `refused_suggestions`, `refused_marks` (a file group's file marks changed in the Doc, or do not fit an edited 
+      `files`: exit 3, nothing written, `message` says which), `refused_replace` (an edits-only file whose changes need 
+      the whole replace: exit 3, the Doc untouched, `why` the cause; `sync` has written the file by then), `error`; from
+       `auto`: `scheduled`, `schedule` (`auto FILE` with one), `no_schedule` (`auto FILE` and `auto FILE --off` without 
+      one), `unscheduled`, `schedules` (`--list`), `by_hand` (Linux and Windows: exit 1, nothing installed), and from 
+      `auto FILE --run` the words of `sync`; on a state of rules 2 alone ([PD-005](l594.md)), which no command makes 
+      while `TAKE_OVER` is off: `taken_over` (exit 0, the take-over's whole replace), `conflict_unmarkable` (exit 2, a 
+      conflict whose markers would not read back as written, nothing written), `refused_doc_emptied` (exit 3, the Doc 
+      emptied of words since the last sync, nothing written; `message` names `md2gdoc pull --force` and `md2gdoc sync 
+      --replace`), `refused_requests` (exit 3, Google refused the batch, nothing written), `check_failed` (exit 3, the 
+      Doc does not read as the file after the write, the state file as it was) |
+  + | `reason` | every object | one fixed word: `created`, `attached`, `pulled`, `pushed`, `synced`, `status`, 
+      `in_sync`, `nothing_to_push`, `conflict`, `markers`, `refused_doc_changed`, `refused_file_changed`, 
+      `refused_suggestions`, `refused_marks` (a file group's file marks changed in the Doc, or do not fit an edited 
+      `files`: exit 3, nothing written, `message` says which), `refused_replace` (an edits-only file whose changes need 
+      the whole replace: exit 3, the Doc untouched, `why` the cause; `sync` has written the file by then), `error`; from
+       `auto`: `scheduled`, `schedule` (`auto FILE` with one), `no_schedule` (`auto FILE` and `auto FILE --off` without 
+      one), `unscheduled`, `schedules` (`--list`), `by_hand` (Linux and Windows: exit 1, nothing installed), and from 
+      `auto FILE --run` the words of `sync`; `taken_over` (exit 0: a `sync`, `push` or `auto FILE --run` on a state of 
+      rules 1 ended with both sides in sync and took it over to rules 2 by one whole replace, [PD-005](l594.md), R9); on
+       a state of rules 2 alone, which `init` makes and the take-over makes of one of rules 1: `conflict_unmarkable` 
+      (exit 2, a conflict whose markers would not read back as written, nothing written), `refused_doc_emptied` (exit 3,
+       the Doc emptied of words since the last sync, nothing written; `message` names `md2gdoc pull --force` and 
+      `md2gdoc sync --replace`), `refused_requests` (exit 3, Google refused the batch, nothing written), `check_failed` 
+      (exit 3, the Doc does not read as the file after the write, the state file as it was); on a state of rules 1 whose
+       take-over was interrupted: `take_over_unfinished` (exit 0, `status` and a dry run: the next `sync` finishes it), 
+      `refused_take_over_unfinished` (exit 3, `pull`: nothing written until a `sync` finishes it), 
+      `refused_take_over_changed` (exit 3, nothing written: the Doc may have changed since the interrupted run, or the 
+      state file's `taking_over` cannot be read; `sync --replace` sends the file and overwrites the Doc's changes) |
+  + | `taken_over`, `take_over` | `taken_over`: push, sync and `auto FILE --run` on a state of rules 1 that ended at 
+      exit 0, without `--dry-run`, where the take-over was tried; `take_over`: when it was made | `taken_over`: whether 
+      the state was taken over to rules 2 (`false` with a line in `message` saying why, and the next such run tries 
+      again); `take_over`: `write` `replace`, `why`, and the comments' `carried`, `unplaced` and `undeleted` as above |
+  ```
+
+  The export:
+
+  ```text
+  - | `reason` | every object | one fixed word: `created`, `attached`, `pulled`, `pushed`, `synced`, `status`, `in_sync`, `nothing_to_push`, `conflict`, `markers`, `refused_doc_changed`, `refused_file_changed`, `refused_suggestions`, `refused_marks` (a file group's file marks changed in the Doc, or do not fit an edited `files`: exit 3, nothing written, `message` says which), `refused_replace` (an edits-only file whose changes need the whole replace: exit 3, the Doc untouched, `why` the cause; `sync` has written the file by then), `error`; from `auto`: `scheduled`, `schedule` (`auto FILE` with one), `no_schedule` (`auto FILE` and `auto FILE --off` without one), `unscheduled`, `schedules` (`--list`), `by_hand` (Linux and Windows: exit 1, nothing installed), and from `auto FILE --run` the words of `sync`; on a state of rules 2 alone ([PD-005](http://l594.md)), which no command makes while `TAKE_OVER` is off: `taken_over` (exit 0, the take-over's whole replace), `conflict_unmarkable` (exit 2, a conflict whose markers would not read back as written, nothing written), `refused_doc_emptied` (exit 3, the Doc emptied of words since the last sync, nothing written; `message` names `md2gdoc pull --force` and `md2gdoc sync --replace`), `refused_requests` (exit 3, Google refused the batch, nothing written), `check_failed` (exit 3, the Doc does not read as the file after the write, the state file as it was) |
+  + | `reason` | every object | one fixed word: `created`, `attached`, `pulled`, `pushed`, `synced`, `status`, `in_sync`, `nothing_to_push`, `conflict`, `markers`, `refused_doc_changed`, `refused_file_changed`, `refused_suggestions`, `refused_marks` (a file group's file marks changed in the Doc, or do not fit an edited `files`: exit 3, nothing written, `message` says which), `refused_replace` (an edits-only file whose changes need the whole replace: exit 3, the Doc untouched, `why` the cause; `sync` has written the file by then), `error`; from `auto`: `scheduled`, `schedule` (`auto FILE` with one), `no_schedule` (`auto FILE` and `auto FILE --off` without one), `unscheduled`, `schedules` (`--list`), `by_hand` (Linux and Windows: exit 1, nothing installed), and from `auto FILE --run` the words of `sync`; `taken_over` (exit 0: a `sync`, `push` or `auto FILE --run` on a state of rules 1 ended with both sides in sync and took it over to rules 2 by one whole replace, [PD-005](http://l594.md), R9); on a state of rules 2 alone, which `init` makes and the take-over makes of one of rules 1: `conflict_unmarkable` (exit 2, a conflict whose markers would not read back as written, nothing written), `refused_doc_emptied` (exit 3, the Doc emptied of words since the last sync, nothing written; `message` names `md2gdoc pull --force` and `md2gdoc sync --replace`), `refused_requests` (exit 3, Google refused the batch, nothing written), `check_failed` (exit 3, the Doc does not read as the file after the write, the state file as it was); on a state of rules 1 whose take-over was interrupted: `take_over_unfinished` (exit 0, `status` and a dry run: the next `sync` finishes it), `refused_take_over_unfinished` (exit 3, `pull`: nothing written until a `sync` finishes it), `refused_take_over_changed` (exit 3, nothing written: the Doc may have changed since the interrupted run, or the state file's `taking_over` cannot be read; `sync --replace` sends the file and overwrites the Doc's changes) |
+  + | `taken_over`, `take_over` | `taken_over`: push, sync and `auto FILE --run` on a state of rules 1 that ended at 
+      exit 0, without `--dry-run`, where the take-over was tried; `take_over`: when it was made | `taken_over`: whether 
+      the state was taken over to rules 2 (`false` with a line in `message` saying why, and the next such run tries 
+      again); `take_over`: `write` `replace`, `why`, and the comments' `carried`, `unplaced` and `undeleted` as above |
+  ```
+
+- **commit ade70cb74f**: the md made as commit ade70cb74f left it; then `md2gdoc sync`. Exit 0; the way: requests; 121
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 121 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - | `reason` | every object | one fixed word: `created`, `attached`, `pulled`, `pushed`, `synced`, `status`, 
+      `in_sync`, `nothing_to_push`, `conflict`, `markers`, `refused_doc_changed`, `refused_file_changed`, 
+      `refused_suggestions`, `refused_marks` (a file group's file marks changed in the Doc, or do not fit an edited 
+      `files`: exit 3, nothing written, `message` says which), `refused_replace` (an edits-only file whose changes need 
+      the whole replace: exit 3, the Doc untouched, `why` the cause; `sync` has written the file by then), `error`; from
+       `auto`: `scheduled`, `schedule` (`auto FILE` with one), `no_schedule` (`auto FILE` and `auto FILE --off` without 
+      one), `unscheduled`, `schedules` (`--list`), `by_hand` (Linux and Windows: exit 1, nothing installed), and from 
+      `auto FILE --run` the words of `sync`; `taken_over` (exit 0: a `sync`, `push` or `auto FILE --run` on a state of 
+      rules 1 ended with both sides in sync and took it over to rules 2 by one whole replace, [PD-005](l594.md), R9); on
+       a state of rules 2 alone, which `init` makes and the take-over makes of one of rules 1: `conflict_unmarkable` 
+      (exit 2, a conflict whose markers would not read back as written, nothing written), `refused_doc_emptied` (exit 3,
+       the Doc emptied of words since the last sync, nothing written; `message` names `md2gdoc pull --force` and 
+      `md2gdoc sync --replace`), `refused_requests` (exit 3, Google refused the batch, nothing written), `check_failed` 
+      (exit 3, the Doc does not read as the file after the write, the state file as it was); on a state of rules 1 whose
+       take-over was interrupted: `take_over_unfinished` (exit 0, `status` and a dry run: the next `sync` finishes it), 
+      `refused_take_over_unfinished` (exit 3, `pull`: nothing written until a `sync` finishes it), 
+      `refused_take_over_changed` (exit 3, nothing written: the Doc may have changed since the interrupted run, or the 
+      state file's `taking_over` cannot be read; `sync --replace` sends the file and overwrites the Doc's changes) |
+  + | `reason` | every object | one fixed word: `created`, `attached`, `pulled`, `pushed`, `synced`, `status`, 
+      `in_sync`, `nothing_to_push`, `conflict`, `markers`, `refused_doc_changed`, `refused_file_changed`, 
+      `refused_suggestions`, `refused_marks` (a file group's file marks changed in the Doc, or do not fit an edited 
+      `files`: exit 3, nothing written, `message` says which), `refused_replace` (on a state of rules 1, an edits-only 
+      file whose changes need the whole replace: exit 3, the Doc untouched, `why` the cause; `sync` has written the file
+       by then), `error`; from `auto`: `scheduled`, `schedule` (`auto FILE` with one), `no_schedule` (`auto FILE` and 
+      `auto FILE --off` without one), `unscheduled`, `schedules` (`--list`), `by_hand` (Linux and Windows: exit 1, 
+      nothing installed), and from `auto FILE --run` the words of `sync`; `taken_over` (exit 0: a `sync`, `push` or 
+      `auto FILE --run` on a state of rules 1 ended with both sides in sync and took it over to rules 2 by one whole 
+      replace, [PD-005](l594.md), R9); on a state of rules 2 alone, which `init` makes and the take-over makes of one of
+       rules 1: `conflict_unmarkable` (exit 2, a conflict whose markers would not read back as written, nothing 
+      written), `refused_doc_emptied` (exit 3, the Doc emptied of words since the last sync, nothing written; `message` 
+      names `md2gdoc pull --force` and `md2gdoc sync --replace`), `refused_requests` (exit 3, Google refused the batch, 
+      nothing written), `refused_block` (exit 3, a change written neither in place nor by its block rewrite, which is 
+      every change not written in place until the live run proves the rewrite's requests ([PD-006](l540.md)): nothing 
+      written on either side, the state file as it was, `block` names the block, `why` why it is not rewritten, `cause` 
+      why the change is not written in place, and `message` names the way out, `md2gdoc sync --replace FILE` (`push 
+      --replace` from a push); a dry run answers the same), `check_failed` (exit 3, the Doc does not read as the file 
+      after the write, the state file as it was); on a state of rules 1 whose take-over was interrupted: 
+      `take_over_unfinished` (exit 0, `status` and a dry run: the next `sync` finishes it), 
+      `refused_take_over_unfinished` (exit 3, `pull`: nothing written until a `sync` finishes it), 
+      `refused_take_over_changed` (exit 3, nothing written: the Doc may have changed since the interrupted run, or the 
+      state file's `taking_over` cannot be read; `sync --replace` sends the file and overwrites the Doc's changes) |
+  - | `write`, `requests` | push and sync after a push | how the Doc was written: `edits`, with the number of 
+      `batchUpdate` requests, or `replace` |
+  - | `why`, `carried`, `unplaced`, `undeleted` | push and sync after a `replace`; `why` also on `refused_replace` | why
+       the whole Doc was replaced, or would have been, one word: `tick`, `nesting`, `list`, `structure`, `layout`, 
+      `blank`, `inline`, `mapping`, `suggestion`, `docs_api` ([features.md](features.md), "Which push writes what", with
+       what to do about each in an edits-only file); on a state of rules 2, a sentence naming the reason instead; the 
+      comments written again after it, the anchored texts of those with no place left, and the orphans Google refused to
+       delete |
+  + | `write`, `requests` | push and sync after a push | how the Doc was written: `edits`, with the number of 
+      `batchUpdate` requests, or `replace`; on a state of rules 2 also `block`, edits with a block rewrite in the same 
+      batch, and on a dry run `blocks`, the names of the blocks it would rewrite; `replace` there only for a run given 
+      `--replace` or the take-over |
+  + | `why`, `carried`, `unplaced`, `undeleted` | push and sync after a `replace`; `carried`, `unplaced`, `undeleted` 
+      also after a `block` that rewrote a block holding comments; `why` also on `refused_replace` and `refused_block` | 
+      why the whole Doc was replaced, or would have been, one word: `tick`, `nesting`, `list`, `structure`, `layout`, 
+      `blank`, `inline`, `mapping`, `suggestion`, `docs_api` ([features.md](features.md), "Which push writes what", with
+       what to do about each in an edits-only file); on a state of rules 2, a sentence naming the reason instead, which 
+      after a `replace` is a run given `--replace`, and on `refused_block` why the block is not rewritten; the comments 
+      written again after it, the anchored texts of those with no place left, and the orphans Google refused to delete |
+  - conflict: an agent reads `last_run`. The run takes the whole replace of the Doc when a change needs one, unless the
+  - file is an edits-only file (`refused_replace`, exit 3).
+  + conflict: an agent reads `last_run`. On a state of rules 1 the run takes the whole replace of the Doc when a change
+  + needs one, unless the file is an edits-only file (`refused_replace`, exit 3); on a state of rules 2 a change it 
+      cannot
+  + write in place is refused (`refused_block`, exit 3, nothing written).
+  ```
+
+  The export:
+
+  ```text
+  - | `reason` | every object | one fixed word: `created`, `attached`, `pulled`, `pushed`, `synced`, `status`, `in_sync`, `nothing_to_push`, `conflict`, `markers`, `refused_doc_changed`, `refused_file_changed`, `refused_suggestions`, `refused_marks` (a file group's file marks changed in the Doc, or do not fit an edited `files`: exit 3, nothing written, `message` says which), `refused_replace` (an edits-only file whose changes need the whole replace: exit 3, the Doc untouched, `why` the cause; `sync` has written the file by then), `error`; from `auto`: `scheduled`, `schedule` (`auto FILE` with one), `no_schedule` (`auto FILE` and `auto FILE --off` without one), `unscheduled`, `schedules` (`--list`), `by_hand` (Linux and Windows: exit 1, nothing installed), and from `auto FILE --run` the words of `sync`; `taken_over` (exit 0: a `sync`, `push` or `auto FILE --run` on a state of rules 1 ended with both sides in sync and took it over to rules 2 by one whole replace, [PD-005](http://l594.md), R9); on a state of rules 2 alone, which `init` makes and the take-over makes of one of rules 1: `conflict_unmarkable` (exit 2, a conflict whose markers would not read back as written, nothing written), `refused_doc_emptied` (exit 3, the Doc emptied of words since the last sync, nothing written; `message` names `md2gdoc pull --force` and `md2gdoc sync --replace`), `refused_requests` (exit 3, Google refused the batch, nothing written), `check_failed` (exit 3, the Doc does not read as the file after the write, the state file as it was); on a state of rules 1 whose take-over was interrupted: `take_over_unfinished` (exit 0, `status` and a dry run: the next `sync` finishes it), `refused_take_over_unfinished` (exit 3, `pull`: nothing written until a `sync` finishes it), `refused_take_over_changed` (exit 3, nothing written: the Doc may have changed since the interrupted run, or the state file's `taking_over` cannot be read; `sync --replace` sends the file and overwrites the Doc's changes) |
+  + | `reason` | every object | one fixed word: `created`, `attached`, `pulled`, `pushed`, `synced`, `status`, `in_sync`, `nothing_to_push`, `conflict`, `markers`, `refused_doc_changed`, `refused_file_changed`, `refused_suggestions`, `refused_marks` (a file group's file marks changed in the Doc, or do not fit an edited `files`: exit 3, nothing written, `message` says which), `refused_replace` (on a state of rules 1, an edits-only file whose changes need the whole replace: exit 3, the Doc untouched, `why` the cause; `sync` has written the file by then), `error`; from `auto`: `scheduled`, `schedule` (`auto FILE` with one), `no_schedule` (`auto FILE` and `auto FILE --off` without one), `unscheduled`, `schedules` (`--list`), `by_hand` (Linux and Windows: exit 1, nothing installed), and from `auto FILE --run` the words of `sync`; `taken_over` (exit 0: a `sync`, `push` or `auto FILE --run` on a state of rules 1 ended with both sides in sync and took it over to rules 2 by one whole replace, [PD-005](http://l594.md), R9); on a state of rules 2 alone, which `init` makes and the take-over makes of one of rules 1: `conflict_unmarkable` (exit 2, a conflict whose markers would not read back as written, nothing written), `refused_doc_emptied` (exit 3, the Doc emptied of words since the last sync, nothing written; `message` names `md2gdoc pull --force` and `md2gdoc sync --replace`), `refused_requests` (exit 3, Google refused the batch, nothing written), `refused_block` (exit 3, a change written neither in place nor by its block rewrite, which is every change not written in place until the live run proves the rewrite's requests ([PD-006](http://l540.md)): nothing written on either side, the state file as it was, `block` names the block, `why` why it is not rewritten, `cause` why the change is not written in place, and `message` names the way out, `md2gdoc sync --replace FILE` (`push --replace` from a push); a dry run answers the same), `check_failed` (exit 3, the Doc does not read as the file after the write, the state file as it was); on a state of rules 1 whose take-over was interrupted: `take_over_unfinished` (exit 0, `status` and a dry run: the next `sync` finishes it), `refused_take_over_unfinished` (exit 3, `pull`: nothing written until a `sync` finishes it), `refused_take_over_changed` (exit 3, nothing written: the Doc may have changed since the interrupted run, or the state file's `taking_over` cannot be read; `sync --replace` sends the file and overwrites the Doc's changes) |
+  - | `write`, `requests` | push and sync after a push | how the Doc was written: `edits`, with the number of 
+      `batchUpdate` requests, or `replace` |
+  - | `why`, `carried`, `unplaced`, `undeleted` | push and sync after a `replace`; `why` also on `refused_replace` | why the whole Doc was replaced, or would have been, one word: `tick`, `nesting`, `list`, `structure`, `layout`, `blank`, `inline`, `mapping`, `suggestion`, `docs_api` ([features.md](http://features.md), "Which push writes what", with what to do about each in an edits-only file); on a state of rules 2, a sentence naming the reason instead; the comments written again after it, the anchored texts of those with no place left, and the orphans Google refused to delete |
+  + | `write`, `requests` | push and sync after a push | how the Doc was written: `edits`, with the number of 
+      `batchUpdate` requests, or `replace`; on a state of rules 2 also `block`, edits with a block rewrite in the same 
+      batch, and on a dry run `blocks`, the names of the blocks it would rewrite; `replace` there only for a run given 
+      `--replace` or the take-over |
+  + | `why`, `carried`, `unplaced`, `undeleted` | push and sync after a `replace`; `carried`, `unplaced`, `undeleted` also after a `block` that rewrote a block holding comments; `why` also on `refused_replace` and `refused_block` | why the whole Doc was replaced, or would have been, one word: `tick`, `nesting`, `list`, `structure`, `layout`, `blank`, `inline`, `mapping`, `suggestion`, `docs_api` ([features.md](http://features.md), "Which push writes what", with what to do about each in an edits-only file); on a state of rules 2, a sentence naming the reason instead, which after a `replace` is a run given `--replace`, and on `refused_block` why the block is not rewritten; the comments written again after it, the anchored texts of those with no place left, and the orphans Google refused to delete |
+  - On a schedule, `md2gdoc auto FILE "daily 3am"` installs the run itself on macOS, a launchd agent; on Linux and Windows it prints the line to add to the crontab, or the `schtasks` command where one command holds the schedule, and installs nothing. Either way the schedule runs `md2gdoc auto FILE --run` on a machine that logged in once ([setup.md](http://setup.md)): a sync that never opens a browser and, on a conflict, writes neither the file nor the Doc and exits 2, so no markers land in a file nobody is looking at. A token that is missing or that Google refuses is exit 1, `error`, and so is every later run until a command run by hand logs in again; Google not reached is one more try after 5 seconds, then exit 1, `error`, the token kept, and `message` says which of the two it was. Nothing notifies anyone of either, or of a conflict: an agent reads `last_run`. The run takes the whole replace of the Doc when a change needs one, unless the file is an edits-only file (`refused_replace`, exit 3). Each run adds one JSON line to `auto.log` in the profile's folder, and `md2gdoc auto FILE` shows the last. A cron line written by hand runs that command too, not `sync`. What is tested and what no run has proven yet is in [features.md](http://features.md), Setup and access.
+  + On a schedule, `md2gdoc auto FILE "daily 3am"` installs the run itself on macOS, a launchd agent; on Linux and Windows it prints the line to add to the crontab, or the `schtasks` command where one command holds the schedule, and installs nothing. Either way the schedule runs `md2gdoc auto FILE --run` on a machine that logged in once ([setup.md](http://setup.md)): a sync that never opens a browser and, on a conflict, writes neither the file nor the Doc and exits 2, so no markers land in a file nobody is looking at. A token that is missing or that Google refuses is exit 1, `error`, and so is every later run until a command run by hand logs in again; Google not reached is one more try after 5 seconds, then exit 1, `error`, the token kept, and `message` says which of the two it was. Nothing notifies anyone of either, or of a conflict: an agent reads `last_run`. On a state of rules 1 the run takes the whole replace of the Doc when a change needs one, unless the file is an edits-only file (`refused_replace`, exit 3); on a state of rules 2 a change it cannot write in place is refused (`refused_block`, exit 3, nothing written). Each run adds one JSON line to `auto.log` in the profile's folder, and `md2gdoc auto FILE` shows the last. A cron line written by hand runs that command too, not `sync`. What is tested and what no run has proven yet is in [features.md](http://features.md), Setup and access.
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+## J3: [docs/design.md](../../../docs/design.md), 1 whole commits, the guard on
+
+Asked: Whether md2gdoc as built, its guard of `proven` on, writes whole commits of this repository's
+[docs/design.md](../../../docs/design.md) one after another as the model says, links as written, the shapes only the
+looser rule sends among them, and a sync after them is quiet.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-J3.json](item-J3.json).
+
+Gathered from the file:
+
+- J3 [docs/design.md](../../../docs/design.md), 1 commit: the import: differs: another gdoc and another export.
+  `commit 473908b4cf`: as the model. `quiet`: as the model.
+
+**J3 [docs/design.md](../../../docs/design.md), 1 commit** (input from this repository's
+[docs/design.md](../../../docs/design.md) before commit 473908b4cf, its links as written; the two runs agree byte for
+byte):
+
+- **commit 473908b4cf**: the md made as commit 473908b4cf left it; then `md2gdoc sync`. Exit 0; the way: requests; 14
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 14 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  -   needs, those of stages 4 and 5 of the live run admitted by one rule (`stage_rule()` in
+  +   needs, those of stages 4 to 6 of the live run admitted by one rule (`stage_rule()` in
+  -   (`_rewrite_items()`), and a colour a person set is put back (`_put_colors()`); every batch, in place or a
+  -   rewrite, passes one check before it is sent, which refuses it where it would lose or spread formatting a person 
+      set
+  +   (`_rewrite_items()`), and a colour a person set is put back (`_put_colors()`), a code
+  +   span's green in place too (`_span_colors()`); every batch, in place or a rewrite, passes one check
+  +   before it is sent, which refuses it where it would lose or spread formatting a person set
+  ```
+
+  The export:
+
+  ```text
+  - - Release B ([PD-005](http://l594.md)), switched on (`TAKE_OVER`) since 2026-12-09: a state of rules 2 is read by one reader of markdown, the Doc's change carried into the file's own lines (`carry_checked()`), both sides merged by `merge_b()`, and the file's change written by R6's writer (`plan_b()`, `push_b()`), which sends only request shapes the round-trip record or the live run proves; a change it cannot write in place, its reasons in `WHOLE`, goes to the block layer of [PD-006](http://l540.md) (`plan_blocks()`, `_rewrite_block()`), which rewrites the smallest block that holds it, else refuses, exit 3, nothing written on either side (`_refused_block()`); a rewrite is sent where `proven()` holds every request shape it needs, those of stages 4 and 5 of the live run admitted by one rule (`stage_rule()` in [tests/test\_docmodel.py](../tests/test_docmodel.py); [PT-066](../chadkit/work/PT-066.md), plan step 6), and keeps the Doc's code blocks, their lines written between their two marks (`_rewrite_around_code()`), since Google drops the code mark from an insert; a flat list's changed items are rewritten inside their list (`_rewrite_items()`), and a colour a person set is put back (`_put_colors()`); every batch, in place or a rewrite, passes one check before it is sent, which refuses it where it would lose or spread formatting a person set (`checked()`, `_formatting_lost()`); a new code block, rule or quote right after a plain paragraph of one line, its lines of `LITERAL_CHARS` alone, is written as its lines in plain text, the literal form (`_new_literal()`), and read back as its block where `local` holds it (`_literal_at()`); a new code block, rule or quote elsewhere, a changed code language, or a rewrite of a block holding a nested list, a table, a rule or a quote is refused, but for a table made between two plain paragraphs (`_new_table()`) or deleted whole (`_delete_whole()`). The whole replace (`_replace_b()`) is a run given `--replace` alone. `init` makes a state of rules 2 (`_init_b()`, `_attach_b()`). A state of rules 1 syncs by the paths above until a `sync` or `push` of them, `auto FILE --run` included, ends at exit 0 with both sides in sync; that run then takes it over (`_taking_over()`, `_take_over()`): one announced whole replace from the file as written, the comments carried over, and the state becomes rules 2\. `pull`, `status`, a dry run, a conflict or a refusal leave rules 1\. The take-over marks the state with `taking_over` before it writes the Doc, so a run cut short is finished by the next `sync`, or stops with exit 3 where the Doc may have changed since, the way out `sync --replace`; `pull` refuses meanwhile (`TakeOverCutShort`). With the Docs API off, `init` makes a state of rules 1\. Proven offline in [tests/test\_release\_b.py](../tests/test_release_b.py) (`TakeOver`, `SwitchedOn`) and [tests/test\_writer.py](../tests/test_writer.py) (`AsUsersRunIt`), while release A's tests run with the switch off; measured on Google by the live run, [tests/roundtrip/live/README.md](../tests/roundtrip/live/README.md), the take-over in its item M6.
+  + - Release B ([PD-005](http://l594.md)), switched on (`TAKE_OVER`) since 2026-12-09: a state of rules 2 is read by one reader of markdown, the Doc's change carried into the file's own lines (`carry_checked()`), both sides merged by `merge_b()`, and the file's change written by R6's writer (`plan_b()`, `push_b()`), which sends only request shapes the round-trip record or the live run proves; a change it cannot write in place, its reasons in `WHOLE`, goes to the block layer of [PD-006](http://l540.md) (`plan_blocks()`, `_rewrite_block()`), which rewrites the smallest block that holds it, else refuses, exit 3, nothing written on either side (`_refused_block()`); a rewrite is sent where `proven()` holds every request shape it needs, those of stages 4 to 6 of the live run admitted by one rule (`stage_rule()` in [tests/test\_docmodel.py](../tests/test_docmodel.py); [PT-066](../chadkit/work/PT-066.md), plan step 6), and keeps the Doc's code blocks, their lines written between their two marks (`_rewrite_around_code()`), since Google drops the code mark from an insert; a flat list's changed items are rewritten inside their list (`_rewrite_items()`), and a colour a person set is put back (`_put_colors()`), a code span's green in place too (`_span_colors()`); every batch, in place or a rewrite, passes one check before it is sent, which refuses it where it would lose or spread formatting a person set (`checked()`, `_formatting_lost()`); a new code block, rule or quote right after a plain paragraph of one line, its lines of `LITERAL_CHARS` alone, is written as its lines in plain text, the literal form (`_new_literal()`), and read back as its block where `local` holds it (`_literal_at()`); a new code block, rule or quote elsewhere, a changed code language, or a rewrite of a block holding a nested list, a table, a rule or a quote is refused, but for a table made between two plain paragraphs (`_new_table()`) or deleted whole (`_delete_whole()`). The whole replace (`_replace_b()`) is a run given `--replace` alone. `init` makes a state of rules 2 (`_init_b()`, `_attach_b()`). A state of rules 1 syncs by the paths above until a `sync` or `push` of them, `auto FILE --run` included, ends at exit 0 with both sides in sync; that run then takes it over (`_taking_over()`, `_take_over()`): one announced whole replace from the file as written, the comments carried over, and the state becomes rules 2\. `pull`, `status`, a dry run, a conflict or a refusal leave rules 1\. The take-over marks the state with `taking_over` before it writes the Doc, so a run cut short is finished by the next `sync`, or stops with exit 3 where the Doc may have changed since, the way out `sync --replace`; `pull` refuses meanwhile (`TakeOverCutShort`). With the Docs API off, `init` makes a state of rules 1\. Proven offline in [tests/test\_release\_b.py](../tests/test_release_b.py) (`TakeOver`, `SwitchedOn`) and [tests/test\_writer.py](../tests/test_writer.py) (`AsUsersRunIt`), while release A's tests run with the switch off; measured on Google by the live run, [tests/roundtrip/live/README.md](../tests/roundtrip/live/README.md), the take-over in its item M6.
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+## J4: small cases the chains do not reach
+
+Asked: On Google, with the guard on: relative and anchor links written and pulled, the md's spelling kept; a link by a
+heading's id, its `{#slug}` read off; the refusals of `_inner_link_lost`, `_edge_backtick` and `_cell_aside`, each
+writing nothing.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-J4.json](item-J4.json).
+
+Gathered from the file:
+
+- J4 links, spans, a heading's id, a backtick, a spaced cell: the import: as the model. `links written`: as the model.
+  `spans made plain`: as the model. `a word beside a relative link`: as the model. `pull`: as the model.
+  `a link to the heading by its id`: as the model. `the heading's id carried`: as the model. `quiet, the heading's id`:
+  as the model. `the id's paragraph edited`: as the model. `a backtick-edged span`: as the model.
+  `a cell spaced by hand`: as the model. `quiet, the spaced cell`: as the model. `the spaced cell's words moved`: as the
+  model. `quiet`: as the model.
+
+**J4 links, spans, a heading's id, a backtick, a spaced cell** (input from live.py: a heading, relative and anchor
+links, plain lines and a table of two rows; the two runs agree byte for byte):
+
+- **links written**: words put in beside [`docs/setup.md`](../../../docs/setup.md), `[Plain](folder/)` made and
+  `[new](./x.md)` put in; then `md2gdoc sync`. Exit 0; the way: requests; 4 requests in 1 batch; the closing check:
+  passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 4 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - See [the setup](docs/setup.md) for more words.
+  + See [the setup](docs/setup.md) for more new words.
+  - Up [the parent](../x.md) and [the part](x.md#part) words.
+  + Up [the parent](../x.md) and [new](./x.md) and [the part](x.md#part) words.
+  - Plain line of words here.
+  + [Plain](folder/) line of words here.
+  ```
+
+  The export:
+
+  ```text
+  - See [the setup](http://docs/setup.md) for more words.
+  + See [the setup](http://docs/setup.md) for more new words.
+  - Up [the parent](../x.md) and [the part](http://x.md#part) words.
+  + Up [the parent](../x.md) and [new](./x.md) and [the part](http://x.md#part) words.
+  - Plain line of words here.
+  + [Plain](http://folder/) line of words here.
+  ```
+
+- **spans made plain**: `span one`, right after a link, and `span two`, right after bold words, made plain; then
+  `md2gdoc sync`. Exit 0; the way: requests; 4 requests in 1 batch; the closing check: passed; the gdoc reads as the 
+  file
+  after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 4 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Mixed [the setup](docs/setup.md)`span one` plain words and **bold**`span two` here.
+  + Mixed [the setup](docs/setup.md)span one plain words and **bold**span two here.
+  ```
+
+  The export:
+
+  ```text
+  - Mixed [the setup](http://docs/setup.md)`span one` plain words and **bold**`span two` here.
+  + Mixed [the setup](http://docs/setup.md)span one plain words and **bold**span two here.
+  ```
+
+- **a word beside a relative link**: the recorder's own `insertText` of `Edited ` before `more new words`. Applied.
+
+  The export:
+
+  ```text
+  - See [the setup](http://docs/setup.md) for more new words.
+  + See [the setup](http://docs/setup.md) for Edited more new words.
+  ```
+
+- **pull**: `md2gdoc pull`: the gdoc's word carried, every link as the md spells it. Exit 0; the way: nothing written;
+  the closing check: not run: no requests sent; the gdoc reads as the file after: yes; the gdoc's edit carried: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  pulled case.md: changed
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - See [the setup](docs/setup.md) for more new words.
+  + See [the setup](docs/setup.md) for Edited more new words.
+  ```
+
+- **a link to the heading by its id**: `updateTextStyle` link with the heading's `headingId` over `Last`. Applied.
+
+  The export:
+
+  ```text
+  - ## **Alpha heading words**
+  + ## **Alpha heading words** {#alpha-heading-words}
+  - Last line of words here.
+  + [Last](#alpha-heading-words) line of words here.
+  ```
+
+- **the heading's id carried**: `md2gdoc sync`: the link carried as `#alpha-heading-words`, the heading as the md has
+  it, without the `{#slug}` the export adds. Exit 0; the way: nothing written; the closing check: not run: no requests
+  sent; the gdoc reads as the file after: no; the gdoc's edit carried: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk: pulled, nothing to push
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - Last line of words here.
+  + [Last](#alpha-heading-words) line of words here.
+  ```
+
+- **quiet, the heading's id**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way:
+  nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: no; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **the id's paragraph edited**: `of words here` made `of more words here` in that paragraph: refused, the link by id
+  kept. Exit 3; the way: exit 3 (sync refused: md2gdoc cannot yet write this change to the gdoc without risking the
+  gdoc's other content. The block it is in, the paragraph from 'Last line of words here.', could not be rewritten
+  either: the write would lose formatting set in the gdoc, which no request is proven to put back there ('L); the
+  closing check: not run: no requests sent; the gdoc reads as the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The block it 
+      is in, the paragraph from 'Last line of words here.', could not be rewritten either: the write would lose 
+      formatting set in the gdoc, which no request is proven to put back there ('Last': a link to a heading or a 
+      bookmark of the gdoc, which the md writes as an address). Nothing was written and case.md.gdoc.json is as it was; 
+      `md2gdoc sync --replace case.md` writes the whole md to the gdoc instead, its comments carried. Not in place: 
+      formatting set in the gdoc that the write would lose ('Last': a link to a heading or a bookmark of the gdoc, which
+       the md writes as an address)
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - [Last](#alpha-heading-words) line of words here.
+  + [Last](#alpha-heading-words) line of more words here.
+  ```
+
+- **a backtick-edged span**: `` `` ` = _ `` `` put in the plain line: refused, nothing written. Exit 3; the way: exit 3
+  (sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The block it
+  is in, the gdoc, could not be rewritten either: md2gdoc cannot rewrite a block that holds a code span that opens or
+  ends with a backtick, which Google's export writes with no space i); the closing check: not run: no requests sent; the
+  gdoc reads as the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The block it 
+      is in, the gdoc, could not be rewritten either: md2gdoc cannot rewrite a block that holds a code span that opens 
+      or ends with a backtick, which Google's export writes with no space inside its fence (CS-002 raw), so that the 
+      gdoc after any write would not read as the md. Nothing was written and case.md.gdoc.json is as it was; `md2gdoc 
+      sync --replace case.md` writes the whole md to the gdoc instead, its comments carried. Not in place: a change the 
+      writer is not proven for (a code span that opens or ends with a backtick, which Google's export writes with no 
+      space inside its fence (CS-002 raw), so that the gdoc after any write would not read as the md)
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - [Plain](folder/) line of words here.
+  + [Plain](folder/) line `` ` = _ `` of words here.
+  - [Last](#alpha-heading-words) line of more words here.
+  + [Last](#alpha-heading-words) line of words here.
+  ```
+
+- **a cell spaced by hand**: `updateParagraphStyle` `spaceAbove` 12 PT on the cell `spaced word`. Applied.
+- **quiet, the spaced cell**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way:
+  nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: no; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - [Plain](folder/) line `` ` = _ `` of words here.
+  + [Plain](folder/) line of words here.
+  ```
+
+- **the spaced cell's words moved**: the two body rows' first cells exchanged: refused, the spacing a person set kept.
+  Exit 3; the way: exit 3 (sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's
+  other content. The block it is in, the table of 3 rows from 'Name|Value|', could not be rewritten either: the write
+  would lose formatting set in the gdoc, which no request is proven to put back there ('plain ce); the closing check:
+  not run: no requests sent; the gdoc reads as the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The block it 
+      is in, the table of 3 rows from 'Name|Value|', could not be rewritten either: the write would lose formatting set 
+      in the gdoc, which no request is proven to put back there ('plain cell one': spaceAbove set on its table row, 
+      which would hold another row's words). Nothing was written and case.md.gdoc.json is as it was; `md2gdoc sync 
+      --replace case.md` writes the whole md to the gdoc instead, its comments carried. Not in place: formatting set in 
+      the gdoc that the write would lose ('plain cell one': spaceAbove set on its table row, which would hold another 
+      row's words)
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - | spaced word | one |
+  - | plain cell | two |
+  + | plain cell | one |
+  + | spaced word | two |
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: no; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - | plain cell | one |
+  - | spaced word | two |
+  + | spaced word | one |
+  + | plain cell | two |
+  ```
+
+
+## J5: [docs/similar.md](../../../docs/similar.md), 2 whole commits, the guard on
+
+Asked: Whether md2gdoc as built, its guard of `proven` on, writes whole commits of this repository's
+[docs/similar.md](../../../docs/similar.md) one after another as the model says, links as written, the shapes only the
+looser rule sends among them, and a sync after them is quiet.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-J5.json](item-J5.json).
+
+Gathered from the file:
+
+- J5 [docs/similar.md](../../../docs/similar.md), 2 commits: the import: as the model. `commit d6b6933a86`: as the
+  model. `commit 11235e68f3`: as the model. `quiet`: as the model.
+
+**J5 [docs/similar.md](../../../docs/similar.md), 2 commits** (input from this repository's
+[docs/similar.md](../../../docs/similar.md) before commit d6b6933a86, its links as written; the two runs agree byte for
+byte):
+
+- **commit d6b6933a86**: the md made as commit d6b6933a86 left it; then `md2gdoc sync`. Exit 0; the way: requests; 21
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 21 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - | [Drive connector in Claude](https://support.claude.com/en/articles/10166901-using-the-google-workspace-connectors) | md or html upload, new Doc each time               | markdown render, or export        | no, metadata only    | no             | no setup; what PT-002 tested                                                                        |
+  + | [Drive connector in Claude](https://support.claude.com/en/articles/10166901-using-the-google-workspace-connectors) | md or html import, new Doc each time               | markdown render, or export        | no, metadata only    | no             | no setup; what PT-002 tested                                                                        |
+  - | [`.md` edited natively in Drive](https://workspaceupdates.googleblog.com/2026/10/preview-edit-and-collaborate-on-Markdown-files-natively-across-Drive-and-Docs.html) | upload `.md` as is                                 | as is                             | Docs UI, Oct 2026    | n/a            | not a native Doc, so out of scope by the Direction, but it removes the conversion loss entirely          |
+  + | [`.md` edited natively in Drive](https://workspaceupdates.googleblog.com/2026/10/preview-edit-and-collaborate-on-Markdown-files-natively-across-Drive-and-Docs.html) | store `.md` as is                                  | as is                             | Docs UI, Oct 2026    | n/a            | not a native Doc, so out of scope by the Direction, but it removes the conversion loss entirely          |
+  - | Purpose                    | Two-way md/Doc sync with comments as CriticMarkup
+                                               | Push md, pull reviewer comments and edits, keep comment anchors
+                                | Token-efficient CLI and MCP server for AI agents on Docs, Drive, Sheets
+                         | One-way: upload a markdown file as a new Doc and print its URL; made for sharing LLM drafts |
+       Two-way sync of one task list, reusable single file                                       |
+  + | Purpose                    | Two-way md/Doc sync with comments as CriticMarkup
+                                               | Push md, pull reviewer comments and edits, keep comment anchors
+                                | Token-efficient CLI and MCP server for AI agents on Docs, Drive, Sheets
+                         | One-way: import a markdown file as a new Doc and print its URL; made for sharing LLM drafts |
+       Two-way sync of one task list, reusable single file                                       |
+  - | Change detection           | two snapshots (local, remote); rejects revisionId as churny; sha256 text fingerprint
+            | two snapshots in `.sync/`, content equality                                              | Drive `version`
+       integer stamped in frontmatter; no snapshot                               | none | normalized export compared on 
+      every push and status, the file's text on pull; Drive `version` shown, never trusted alone (PT-004: it lags) |
+  + | Change detection           | two snapshots (file, Doc); rejects revisionId as churny; sha256 text fingerprint
+                | two snapshots in `.sync/`, content equality                                              | Drive 
+      `version` integer stamped in frontmatter; no snapshot                               | none
+                                                            | normalized export compared on every push and status, the 
+      file's text on pull; Drive `version` shown, never trusted alone (PT-004: it lags) |
+  - | Conflict handling          | git-style markers, sticky conflict state, `resolve` command, backups kept
+                       | `.remote.md` sidecar, push refuses unless `--force`                                      | exit
+       3, manual pull-to-new-path and `diff`                                                | none | `<<<<<<< 
+      api-edited` / `>>>>>>> hand-edited` markers, exit 2, no push                     |
+  + | Conflict handling          | git-style markers, sticky conflict state, `resolve` command, backups kept
+                       | a `.remote.md` beside the file, push refuses unless `--force`                            | exit
+       3, manual pull-to-new-path and `diff`                                                | none | `<<<<<<< 
+      api-edited` / `>>>>>>> hand-edited` markers, exit 2, no push                     |
+  - | Main risk for this project | pandoc dependency, no checkboxes, whole-doc replace anyway
+                                      | no auto-merge, push alignment breaks on any remote structural edit
+                             | no merge, false conflicts on cosmetic Docs edits
+                                                | the name: a `md2gdoc` on PATH and `~/.config/md2gdoc/` are benstein's;
+       see Per-tool notes | unproven in-place update, normalizer coverage                                             |
+  + | Main risk for this project | pandoc dependency, no checkboxes, whole-doc replace anyway
+                                      | no auto-merge, push alignment breaks on any structural edit in the Doc
+                         | no merge, false conflicts on cosmetic Docs edits                                          | 
+      the name: a `md2gdoc` on PATH and `~/.config/md2gdoc/` are benstein's; see Per-tool notes | unproven in-place 
+      update, normalizer coverage                                           |
+  - - Merge is `git merge-file --diff3`, else pure-Python diff3 (`src/gdoc_sync/merge.py`, about 300 lines,
+  -   no Google dependency). Conflicts leave git-style markers or a `.remote.md` sidecar and set a sticky conflict state
+  -   until `resolve`. Backups kept (20). Refuses to push if the file shrank below 20% or the Doc rendered below 50% of
+  -   the baseline, a cheap guard against pushing an empty file.
+  + - Merge is `git merge-file --diff3`, else pure-Python diff3 (`src/gdoc_sync/merge.py`, about 300 lines, no Google
+  +   dependency). Conflicts leave git-style markers or a `.remote.md` beside the file and set a sticky conflict state 
+      until
+  +   `resolve`. Backups kept (20). Refuses to push if the file shrank below 20% or the Doc rendered below 50% of the 
+      last
+  +   sync, a cheap guard against pushing an empty file.
+  ```
+
+  The export:
+
+  ```text
+  - | [Drive connector in Claude](https://support.claude.com/en/articles/10166901-using-the-google-workspace-connectors) | md or html upload, new Doc each time | markdown render, or export | no, metadata only | no | no setup; what PT-002 tested |
+  + | [Drive connector in Claude](https://support.claude.com/en/articles/10166901-using-the-google-workspace-connectors) | md or html import, new Doc each time | markdown render, or export | no, metadata only | no | no setup; what PT-002 tested |
+  - | [`.md` edited natively in Drive](https://workspaceupdates.googleblog.com/2026/10/preview-edit-and-collaborate-on-Markdown-files-natively-across-Drive-and-Docs.html) | upload `.md` as is | as is | Docs UI, Oct 2026 | n/a | not a native Doc, so out of scope by the Direction, but it removes the conversion loss entirely |
+  + | [`.md` edited natively in Drive](https://workspaceupdates.googleblog.com/2026/10/preview-edit-and-collaborate-on-Markdown-files-natively-across-Drive-and-Docs.html) | store `.md` as is | as is | Docs UI, Oct 2026 | n/a | not a native Doc, so out of scope by the Direction, but it removes the conversion loss entirely |
+  - | Purpose | Two-way md/Doc sync with comments as CriticMarkup | Push md, pull reviewer comments and edits, keep 
+      comment anchors | Token-efficient CLI and MCP server for AI agents on Docs, Drive, Sheets | One-way: upload a 
+      markdown file as a new Doc and print its URL; made for sharing LLM drafts | Two-way sync of one task list, 
+      reusable single file |
+  + | Purpose | Two-way md/Doc sync with comments as CriticMarkup | Push md, pull reviewer comments and edits, keep 
+      comment anchors | Token-efficient CLI and MCP server for AI agents on Docs, Drive, Sheets | One-way: import a 
+      markdown file as a new Doc and print its URL; made for sharing LLM drafts | Two-way sync of one task list, 
+      reusable single file |
+  - | Change detection | two snapshots (local, remote); rejects revisionId as churny; sha256 text fingerprint | two 
+      snapshots in `.sync/`, content equality | Drive `version` integer stamped in frontmatter; no snapshot | none | 
+      normalized export compared on every push and status, the file's text on pull; Drive `version` shown, never trusted
+       alone (PT-004: it lags) |
+  + | Change detection | two snapshots (file, Doc); rejects revisionId as churny; sha256 text fingerprint | two 
+      snapshots in `.sync/`, content equality | Drive `version` integer stamped in frontmatter; no snapshot | none | 
+      normalized export compared on every push and status, the file's text on pull; Drive `version` shown, never trusted
+       alone (PT-004: it lags) |
+  - | Conflict handling | git-style markers, sticky conflict state, `resolve` command, backups kept | `.remote.md` 
+      sidecar, push refuses unless `--force` | exit 3, manual pull-to-new-path and `diff` | none | `<<<<<<< api-edited` 
+      / `>>>>>>> hand-edited` markers, exit 2, no push |
+  + | Conflict handling | git-style markers, sticky conflict state, `resolve` command, backups kept | a `.remote.md` 
+      beside the file, push refuses unless `--force` | exit 3, manual pull-to-new-path and `diff` | none | `<<<<<<< 
+      api-edited` / `>>>>>>> hand-edited` markers, exit 2, no push |
+  - | Main risk for this project | pandoc dependency, no checkboxes, whole-doc replace anyway | no auto-merge, push 
+      alignment breaks on any remote structural edit | no merge, false conflicts on cosmetic Docs edits | the name: a 
+      `md2gdoc` on PATH and `~/.config/md2gdoc/` are benstein's; see Per-tool notes | unproven in-place update, 
+      normalizer coverage |
+  + | Main risk for this project | pandoc dependency, no checkboxes, whole-doc replace anyway | no auto-merge, push 
+      alignment breaks on any structural edit in the Doc | no merge, false conflicts on cosmetic Docs edits | the name: 
+      a `md2gdoc` on PATH and `~/.config/md2gdoc/` are benstein's; see Per-tool notes | unproven in-place update, 
+      normalizer coverage |
+  - - Merge is `git merge-file --diff3`, else pure-Python diff3 (`src/gdoc_sync/merge.py`, about 300 lines, no Google 
+      dependency). Conflicts leave git-style markers or a `.remote.md` sidecar and set a sticky conflict state until 
+      `resolve`. Backups kept (20). Refuses to push if the file shrank below 20% or the Doc rendered below 50% of the 
+      baseline, a cheap guard against pushing an empty file.  
+  + - Merge is `git merge-file --diff3`, else pure-Python diff3 (`src/gdoc_sync/merge.py`, about 300 lines, no Google 
+      dependency). Conflicts leave git-style markers or a `.remote.md` beside the file and set a sticky conflict state 
+      until `resolve`. Backups kept (20). Refuses to push if the file shrank below 20% or the Doc rendered below 50% of 
+      the last sync, a cheap guard against pushing an empty file.  
+  ```
+
+- **commit 11235e68f3**: the md made as commit 11235e68f3 left it; then `md2gdoc sync`. Exit 0; the way: requests; 74
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 74 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - | [Docs API + Drive API, own script](https://developers.google.com/workspace/drive/api/guides/manage-uploads) | `files.update` with `text/markdown` keeps the link | `files.export` as `text/markdown` | yes                  | no             | needs an OAuth client; in-place markdown replace proven by gdoc below; PT-004 confirms it here                     |
+  + | [Docs API + Drive API, own script](https://developers.google.com/workspace/drive/api/guides/manage-uploads) | `files.update` with `text/markdown` keeps the link | `files.export` as `text/markdown` | yes                  | no             | needs an OAuth client; in-place markdown replace proven by gdoc below; PT-003's probe confirms it here                     |
+  - this project builds ("This project"). All four are single-maintainer alpha projects; none but this project tests
+  - checkboxes.
+  + this project builds ("This project", each cell read against [features.md](features.md) and the fixtures that back
+  + it on 2026-11-06, PT-042). All four are single-maintainer alpha projects; none but this project tests checkboxes.
+  - | Purpose                    | Two-way md/Doc sync with comments as CriticMarkup
+                                               | Push md, pull reviewer comments and edits, keep comment anchors
+                                | Token-efficient CLI and MCP server for AI agents on Docs, Drive, Sheets
+                         | One-way: import a markdown file as a new Doc and print its URL; made for sharing LLM drafts |
+       Two-way sync of one task list, reusable single file                                       |
+  - | Maturity                   | 4 stars, pushed 2026-09-30, MIT, 1 contributor, 424 tests, v0.9 alpha
+                           | 1 star, last commit 2026-08-07, MIT, 2 contributors, 135 tests, v0.2 alpha               | 
+      20 stars, pushed 2026-10-18, MIT claimed but no license file, 5 contributors, ~1,850 tests| 5 stars, 2 commits, 
+      both 2026-04-07, MIT with a license file, 1 contributor, no tests (six files in the tree) | none yet
+                                                                                        |
+  - | Auth and scopes            | OAuth desktop; full `drive` + `documents`
+                                                       | OAuth desktop; full `drive`
+                                                                    | OAuth desktop; full `drive` + `documents`
+                                                       | OAuth desktop; `drive.file` only; one token per named account |
+       OAuth desktop; `drive.file` by default, `drive` per profile                               |
+  - | Write path                 | md -> pandoc docx -> `files.update` (tabs via batchUpdate)
+                                      | Docs API batchUpdate only, incremental block replace; Drive import avoided on 
+      purpose    | `files.update` with `text/markdown` media for whole doc; batchUpdate for edits           | 
+      `files.create` with `text/markdown` media, `supportsAllDrives`, optional parent folder | `files.update` with 
+      `text/markdown` media, whole doc                                      |
+  - | Update keeps link          | yes
+                                                                                             | yes
+                                                                                            | yes
+                                                                                             | n/a: no update, a new Doc
+       every run | yes (same call as gdoc)                                                                   |
+  - | Read path                  | `documents.get` + own JSON-to-md renderer
+                                                       | `files.export` text/markdown + cleanup + mdformat
+                                              | `files.export` text/markdown, raw
+                                                               | none | `files.export` text/markdown + normalizer
+                                                       |
+  - | Sync direction             | two-way (`sync`, `watch`) plus push/pull
+                                                        | two-way, asymmetric: pull overwrites or drops a `.remote.md`
+                                   | one-way push, one-way pull; Claude Code hooks auto-pull/push
+                                    | one-way, create only | two-way (`sync`) plus push/pull
+                                                                 |
+  - | Change detection           | two snapshots (file, Doc); rejects revisionId as churny; sha256 text fingerprint
+                | two snapshots in `.sync/`, content equality                                              | Drive 
+      `version` integer stamped in frontmatter; no snapshot                               | none
+                                                            | normalized export compared on every push and status, the 
+      file's text on pull; Drive `version` shown, never trusted alone (PT-004: it lags) |
+  - | Merge                      | three-way `git merge-file --diff3`, else pure-Python diff3
+                                      | none: human merges the `.remote.md`
+                                                            | none: refuse or `--force` last-writer-wins
+                                                      | none | three-way on normalized lines
+                                                                   |
+  - | Conflict handling          | git-style markers, sticky conflict state, `resolve` command, backups kept
+                       | a `.remote.md` beside the file, push refuses unless `--force`                            | exit
+       3, manual pull-to-new-path and `diff`                                                | none | `<<<<<<< 
+      api-edited` / `>>>>>>> hand-edited` markers, exit 2, no push                     |
+  - | Export noise normalization | n/a (does not use export)
+                                                                       | `clean()`: strips 20 backslash escapes, 
+      collapses blanks, code-font to fences; mdformat  | only for diff display
+                                                                           | n/a (does not read) | heading bold, 
+      escapes, autolinks, trailing spaces, nesting (list in Script design)        |
+  - | Checkboxes                 | no; pandoc would emit glyphs
+                                                                    | no; `[ ]` kept as literal text
+                                                                 | no; refuses glyph lists
+                                                                         | not mentioned; the same importer converts 
+      them (fixture 04), untested there | yes, proven through Google's converter both ways
+                                                |
+  - | Markdown coverage          | widest: tables, fenced code, images, footnotes, LaTeX, callouts, tabs; no blockquotes
+           | headings, lists, tables, fenced code byte-perfect, blockquote; images dropped on push    | headings, lists,
+       fenced code, tables, blockquote, HR, images; no footnotes               | README: headings, bold, italic, lists, 
+      links, tables, fenced code, blockquotes; says footnotes may not survive, which fixture 01 contradicts | what the 
+      converter keeps; code runs for fences                                            |
+  - | Comments                   | pulled as CriticMarkup, replies and resolves pushed
+                                             | read-only to `<file>.comments.md`, warns before overwriting an anchor
+                          | full comments API, anchored in preview program, suggestions via batchUpdate              | 
+      none | none; lost on push                                                                        |
+  - | State and config           | YAML state in `~/.local/state`, bases and backups, config YAML, multi-file, `watch`
+             | Doc id in md frontmatter, snapshots in `.sync/`, no config                               | Doc id and 
+      version in frontmatter, per-machine state JSON, config JSON                    | stateless; `client_secrets.json` 
+      and `token-<account>.json` under `~/.config/md2gdoc/`, default account from `MD2GDOC_DEFAULT_ACCOUNT` | one state 
+      file JSON next to the md                                                           |
+  - | CLI UX                     | 18 subcommands, dry-run only on one, exit codes 1/2/3/130
+                                       | push/pull/status/clone, no dry-run, exit 0/1
+                                                   | ~45 subcommands, four output modes, no dry-run, `--help` 
+      self-updates over the network    | one command with `--account`, `--name`, `--folder`; no dry-run; setup steps 
+      printed when the client file is missing; a Claude Code `/to-gdoc` slash command | init/pull/push/sync/status, 
+      `--dry-run` on all, documented exit codes                     |
+  - | Dependencies               | google client libs, PyYAML, external pandoc and git
+                                             | google client libs, markdown-it-py, mdformat-gfm, python-frontmatter
+                           | google client libs, requests                                                              |
+       google client libs only, PEP 723 inline, `uv` shebang; `install.sh` makes a venv when `uv` is absent | google 
+      client libs only, PEP 723 inline                                                   |
+  - | Size                       | package, ~20 modules
+                                                                            | package, ~15 modules
+                                                                           | 5,600-line cli.py plus package
+                                                                  | one file, 175 lines | one file, grows as needed 
+      (PD-002)                                                        |
+  - | Main risk for this project | pandoc dependency, no checkboxes, whole-doc replace anyway
+                                      | no auto-merge, push alignment breaks on any structural edit in the Doc
+                         | no merge, false conflicts on cosmetic Docs edits                                          | 
+      the name: a `md2gdoc` on PATH and `~/.config/md2gdoc/` are benstein's; see Per-tool notes | unproven in-place 
+      update, normalizer coverage                                           |
+  + | Purpose                    | Two-way md/Doc sync with comments as CriticMarkup
+                                               | Push md, pull reviewer comments and edits, keep comment anchors
+                                | Token-efficient CLI and MCP server for AI agents on Docs, Drive, Sheets
+                         | One-way: import a markdown file as a new Doc and print its URL; made for sharing LLM drafts |
+       Two-way sync of one markdown file with one Doc, reusable single file (PG-01, PG-02) |
+  + | Maturity                   | 4 stars, pushed 2026-09-30, MIT, 1 contributor, 424 tests, v0.9 alpha
+                           | 1 star, last commit 2026-08-07, MIT, 2 contributors, 135 tests, v0.2 alpha               | 
+      20 stars, pushed 2026-10-18, MIT claimed but no license file, 5 contributors, ~1,850 tests| 5 stars, 2 commits, 
+      both 2026-04-07, MIT with a license file, 1 contributor, no tests (six files in the tree) | 0 stars, pushed 
+      2026-10-30, MIT with a license file, 1 contributor, 131 tests (125 at that push), 0.1.0, no release yet (GitHub 
+      and the tree on 2026-11-06); CI on three OSes ([features.md](features.md) "Setup and access") |
+  + | Auth and scopes            | OAuth desktop; full `drive` + `documents`
+                                                       | OAuth desktop; full `drive`
+                                                                    | OAuth desktop; full `drive` + `documents`
+                                                       | OAuth desktop; `drive.file` only; one token per named account |
+       OAuth desktop; `drive.file` by default, `drive` per profile ([features.md](features.md) "Setup and access") |
+  + | Write path                 | md -> pandoc docx -> `files.update` (tabs via batchUpdate)
+                                      | Docs API batchUpdate only, incremental block replace; Drive import avoided on 
+      purpose    | `files.update` with `text/markdown` media for whole doc; batchUpdate for edits           | 
+      `files.create` with `text/markdown` media, `supportsAllDrives`, optional parent folder | Docs API `batchUpdate` 
+      for the edit path, `files.update` with `text/markdown` media for the whole replace ([features.md](features.md) 
+      "Sync" and "Which push writes what") |
+  + | Update keeps link          | yes
+                                                                                             | yes
+                                                                                            | yes
+                                                                                             | n/a: no update, a new Doc
+       every run | yes (same call as gdoc; PT-003's probe, [features.md](features.md) "Sync") |
+  + | Read path                  | `documents.get` + own JSON-to-md renderer
+                                                       | `files.export` text/markdown + cleanup + mdformat
+                                              | `files.export` text/markdown, raw
+                                                               | none | `files.export` text/markdown + normalizer 
+      ([features.md](features.md) "Sync") |
+  + | Sync direction             | two-way (`sync`, `watch`) plus push/pull
+                                                        | two-way, asymmetric: pull overwrites or drops a `.remote.md`
+                                   | one-way push, one-way pull; Claude Code hooks auto-pull/push
+                                    | one-way, create only | two-way (`sync`) plus push/pull ([features.md](features.md)
+       "Sync") |
+  + | Change detection           | two snapshots (file, Doc); rejects revisionId as churny; sha256 text fingerprint
+                | two snapshots in `.sync/`, content equality                                              | Drive 
+      `version` integer stamped in frontmatter; no snapshot                               | none
+                                                            | normalized export compared on every push and status, the 
+      file's text on pull; Drive `version` shown, never trusted alone (PT-004: it lags; [features.md](features.md) 
+      "Sync") |
+  + | Merge                      | three-way `git merge-file --diff3`, else pure-Python diff3
+                                      | none: human merges the `.remote.md`
+                                                            | none: refuse or `--force` last-writer-wins
+                                                      | none | three-way in the file's form, the Doc's changes carried 
+      onto it ([features.md](features.md) "Sync") |
+  + | Conflict handling          | git-style markers, sticky conflict state, `resolve` command, backups kept
+                       | a `.remote.md` beside the file, push refuses unless `--force`                            | exit
+       3, manual pull-to-new-path and `diff`                                                | none | `<<<<<<< 
+      api-edited` / `>>>>>>> hand-edited` markers, exit 2, no push ([features.md](features.md) "Sync") |
+  + | Export noise normalization | n/a (does not use export)
+                                                                       | `clean()`: strips 20 backslash escapes, 
+      collapses blanks, code-font to fences; mdformat  | only for diff display
+                                                                           | n/a (does not read) | heading bold, 
+      escapes, autolinks, table delimiters, trailing spaces, nesting, code runs back to fences (the rules in 
+      [design.md](design.md) "Script design", the losses in [features.md](features.md) "Markdown through Google's 
+      converter") |
+  + | Checkboxes                 | no; pandoc would emit glyphs
+                                                                    | no; `[ ]` kept as literal text
+                                                                 | no; refuses glyph lists
+                                                                         | not mentioned; the same importer converts 
+      them (fixture 04), untested there | yes, proven through Google's converter both ways (fixture 04, its 
+      `.after-ui-edit.out.md` a tick made in the Docs UI, and fixture 08) |
+  + | Markdown coverage          | widest: tables, fenced code, images, footnotes, LaTeX, callouts, tabs; no blockquotes
+           | headings, lists, tables, fenced code byte-perfect, blockquote; images dropped on push    | headings, lists,
+       fenced code, tables, blockquote, HR, images; no footnotes               | README: headings, bold, italic, lists, 
+      links, tables, fenced code, blockquotes; says footnotes may not survive, which fixture 01 contradicts | what the 
+      converter keeps, one row per feature in [features.md](features.md) "Markdown through Google's converter"; code 
+      runs for fences (fixture 05) |
+  + | Comments                   | pulled as CriticMarkup, replies and resolves pushed
+                                             | read-only to `<file>.comments.md`, warns before overwriting an anchor
+                          | full comments API, anchored in preview program, suggestions via batchUpdate              | 
+      none | kept on untouched text by the edit path, written again at their text after a whole replace; a pending 
+      suggestion stops every write where the Docs API sees it ([features.md](features.md) "Sync") |
+  + | State and config           | YAML state in `~/.local/state`, bases and backups, config YAML, multi-file, `watch`
+             | Doc id in md frontmatter, snapshots in `.sync/`, no config                               | Doc id and 
+      version in frontmatter, per-machine state JSON, config JSON                    | stateless; `client_secrets.json` 
+      and `token-<account>.json` under `~/.config/md2gdoc/`, default account from `MD2GDOC_DEFAULT_ACCOUNT` | one state 
+      file JSON next to the md; a client file and token per profile under `~/.config/md2gdoc/` 
+      ([features.md](features.md) "Setup and access") |
+  + | CLI UX                     | 18 subcommands, dry-run only on one, exit codes 1/2/3/130
+                                       | push/pull/status/clone, no dry-run, exit 0/1
+                                                   | ~45 subcommands, four output modes, no dry-run, `--help` 
+      self-updates over the network    | one command with `--account`, `--name`, `--folder`; no dry-run; setup steps 
+      printed when the client file is missing; a Claude Code `/to-gdoc` slash command | init/pull/push/sync/status, 
+      `--dry-run` and `--json` on all, exit codes 0/1/2/3 documented, `uv tool install` ([features.md](features.md) 
+      "Sync" and "Setup and access") |
+  + | Dependencies               | google client libs, PyYAML, external pandoc and git
+                                             | google client libs, markdown-it-py, mdformat-gfm, python-frontmatter
+                           | google client libs, requests                                                              |
+       google client libs only, PEP 723 inline, `uv` shebang; `install.sh` makes a venv when `uv` is absent | three 
+      google client libs only, PEP 723 inline, `uv run --script` ([features.md](features.md) "Setup and access") |
+  + | Size                       | package, ~20 modules
+                                                                            | package, ~15 modules
+                                                                           | 5,600-line cli.py plus package
+                                                                  | one file, 175 lines | one file, 1,636 lines on 
+      2026-11-06, grows as needed (PD-002) |
+  + | Main risk for this project | pandoc dependency, no checkboxes, whole-doc replace anyway
+                                      | no auto-merge, push alignment breaks on any structural edit in the Doc
+                         | no merge, false conflicts on cosmetic Docs edits                                          | 
+      the name: a `md2gdoc` on PATH and `~/.config/md2gdoc/` are benstein's; see Per-tool notes | a whole replace drops 
+      hand formatting, and suggestions the guard cannot see; the converter is Google's, its rules known only as far as 
+      the fixtures pin them ([features.md](features.md): its preface, and the row on comments and suggestions under 
+      "Markdown through Google's converter") |
+  - - Borrow for PT-006: *account profiles*, `--account NAME` with one token file per name
+  + - Borrowed (PT-006, PT-020): *account profiles*, `--account NAME` with one token file per name
+  ```
+
+  The export:
+
+  ```text
+  - | [Docs API \+ Drive API, own script](https://developers.google.com/workspace/drive/api/guides/manage-uploads) | `files.update` with `text/markdown` keeps the link | `files.export` as `text/markdown` | yes | no | needs an OAuth client; in-place markdown replace proven by gdoc below; PT-004 confirms it here |
+  + | [Docs API \+ Drive API, own script](https://developers.google.com/workspace/drive/api/guides/manage-uploads) | `files.update` with `text/markdown` keeps the link | `files.export` as `text/markdown` | yes | no | needs an OAuth client; in-place markdown replace proven by gdoc below; PT-003's probe confirms it here |
+  - Four open-source markdown to Google Docs tools, three cloned and read against one rubric on 2026-10-21 (PT-002) and 
+      the fourth, which shares this project's name, read the same way on 2026-10-22 (PT-017), compared with what this 
+      project builds ("This project"). All four are single-maintainer alpha projects; none but this project tests 
+      checkboxes.
+  + Four open-source markdown to Google Docs tools, three cloned and read against one rubric on 2026-10-21 (PT-002) and the fourth, which shares this project's name, read the same way on 2026-10-22 (PT-017), compared with what this project builds ("This project", each cell read against [features.md](http://features.md) and the fixtures that back it on 2026-11-06, PT-042). All four are single-maintainer alpha projects; none but this project tests checkboxes.
+  - | Purpose | Two-way md/Doc sync with comments as CriticMarkup | Push md, pull reviewer comments and edits, keep 
+      comment anchors | Token-efficient CLI and MCP server for AI agents on Docs, Drive, Sheets | One-way: import a 
+      markdown file as a new Doc and print its URL; made for sharing LLM drafts | Two-way sync of one task list, 
+      reusable single file |
+  - | Maturity | 4 stars, pushed 2026-09-30, MIT, 1 contributor, 424 tests, v0.9 alpha | 1 star, last commit 2026-08-07,
+       MIT, 2 contributors, 135 tests, v0.2 alpha | 20 stars, pushed 2026-10-18, MIT claimed but no license file, 5 
+      contributors, \~1,850 tests | 5 stars, 2 commits, both 2026-04-07, MIT with a license file, 1 contributor, no 
+      tests (six files in the tree) | none yet |
+  - | Auth and scopes | OAuth desktop; full `drive` \+ `documents` | OAuth desktop; full `drive` | OAuth desktop; full 
+      `drive` \+ `documents` | OAuth desktop; `drive.file` only; one token per named account | OAuth desktop; 
+      `drive.file` by default, `drive` per profile |
+  - | Write path | md \-\> pandoc docx \-\> `files.update` (tabs via batchUpdate) | Docs API batchUpdate only, 
+      incremental block replace; Drive import avoided on purpose | `files.update` with `text/markdown` media for whole 
+      doc; batchUpdate for edits | `files.create` with `text/markdown` media, `supportsAllDrives`, optional parent 
+      folder | `files.update` with `text/markdown` media, whole doc |
+  - | Update keeps link | yes | yes | yes | n/a: no update, a new Doc every run | yes (same call as gdoc) |
+  - | Read path | `documents.get` \+ own JSON-to-md renderer | `files.export` text/markdown \+ cleanup \+ mdformat | 
+      `files.export` text/markdown, raw | none | `files.export` text/markdown \+ normalizer |
+  - | Sync direction | two-way (`sync`, `watch`) plus push/pull | two-way, asymmetric: pull overwrites or drops a 
+      `.remote.md` | one-way push, one-way pull; Claude Code hooks auto-pull/push | one-way, create only | two-way 
+      (`sync`) plus push/pull |
+  - | Change detection | two snapshots (file, Doc); rejects revisionId as churny; sha256 text fingerprint | two 
+      snapshots in `.sync/`, content equality | Drive `version` integer stamped in frontmatter; no snapshot | none | 
+      normalized export compared on every push and status, the file's text on pull; Drive `version` shown, never trusted
+       alone (PT-004: it lags) |
+  - | Merge | three-way `git merge-file --diff3`, else pure-Python diff3 | none: human merges the `.remote.md` | none: 
+      refuse or `--force` last-writer-wins | none | three-way on normalized lines |
+  - | Conflict handling | git-style markers, sticky conflict state, `resolve` command, backups kept | a `.remote.md` 
+      beside the file, push refuses unless `--force` | exit 3, manual pull-to-new-path and `diff` | none | `<<<<<<< 
+      api-edited` / `>>>>>>> hand-edited` markers, exit 2, no push |
+  - | Export noise normalization | n/a (does not use export) | `clean()`: strips 20 backslash escapes, collapses blanks,
+       code-font to fences; mdformat | only for diff display | n/a (does not read) | heading bold, escapes, autolinks, 
+      trailing spaces, nesting (list in Script design) |
+  - | Checkboxes | no; pandoc would emit glyphs | no; `[ ]` kept as literal text | no; refuses glyph lists | not 
+      mentioned; the same importer converts them (fixture 04), untested there | yes, proven through Google's converter 
+      both ways |
+  - | Markdown coverage | widest: tables, fenced code, images, footnotes, LaTeX, callouts, tabs; no blockquotes | 
+      headings, lists, tables, fenced code byte-perfect, blockquote; images dropped on push | headings, lists, fenced 
+      code, tables, blockquote, HR, images; no footnotes | README: headings, bold, italic, lists, links, tables, fenced 
+      code, blockquotes; says footnotes may not survive, which fixture 01 contradicts | what the converter keeps; code 
+      runs for fences |
+  - | Comments | pulled as CriticMarkup, replies and resolves pushed | read-only to `<file>.comments.md`, warns before 
+      overwriting an anchor | full comments API, anchored in preview program, suggestions via batchUpdate | none | none;
+       lost on push |
+  - | State and config | YAML state in `~/.local/state`, bases and backups, config YAML, multi-file, `watch` | Doc id in
+       md frontmatter, snapshots in `.sync/`, no config | Doc id and version in frontmatter, per-machine state JSON, 
+      config JSON | stateless; `client_secrets.json` and `token-<account>.json` under `~/.config/md2gdoc/`, default 
+      account from `MD2GDOC_DEFAULT_ACCOUNT` | one state file JSON next to the md |
+  - | CLI UX | 18 subcommands, dry-run only on one, exit codes 1/2/3/130 | push/pull/status/clone, no dry-run, exit 0/1 
+      | \~45 subcommands, four output modes, no dry-run, `--help` self-updates over the network | one command with 
+      `--account`, `--name`, `--folder`; no dry-run; setup steps printed when the client file is missing; a Claude Code 
+      `/to-gdoc` slash command | init/pull/push/sync/status, `--dry-run` on all, documented exit codes |
+  - | Dependencies | google client libs, PyYAML, external pandoc and git | google client libs, markdown-it-py, 
+      mdformat-gfm, python-frontmatter | google client libs, requests | google client libs only, PEP 723 inline, `uv` 
+      shebang; `install.sh` makes a venv when `uv` is absent | google client libs only, PEP 723 inline |
+  - | Size | package, \~20 modules | package, \~15 modules | 5,600-line cli.py plus package | one file, 175 lines | one 
+      file, grows as needed (PD-002) |
+  - | Main risk for this project | pandoc dependency, no checkboxes, whole-doc replace anyway | no auto-merge, push 
+      alignment breaks on any structural edit in the Doc | no merge, false conflicts on cosmetic Docs edits | the name: 
+      a `md2gdoc` on PATH and `~/.config/md2gdoc/` are benstein's; see Per-tool notes | unproven in-place update, 
+      normalizer coverage |
+  + | Purpose | Two-way md/Doc sync with comments as CriticMarkup | Push md, pull reviewer comments and edits, keep 
+      comment anchors | Token-efficient CLI and MCP server for AI agents on Docs, Drive, Sheets | One-way: import a 
+      markdown file as a new Doc and print its URL; made for sharing LLM drafts | Two-way sync of one markdown file with
+       one Doc, reusable single file (PG-01, PG-02) |
+  + | Maturity | 4 stars, pushed 2026-09-30, MIT, 1 contributor, 424 tests, v0.9 alpha | 1 star, last commit 2026-08-07, MIT, 2 contributors, 135 tests, v0.2 alpha | 20 stars, pushed 2026-10-18, MIT claimed but no license file, 5 contributors, \~1,850 tests | 5 stars, 2 commits, both 2026-04-07, MIT with a license file, 1 contributor, no tests (six files in the tree) | 0 stars, pushed 2026-10-30, MIT with a license file, 1 contributor, 131 tests (125 at that push), 0.1.0, no release yet (GitHub and the tree on 2026-11-06); CI on three OSes ([features.md](http://features.md) "Setup and access") |
+  + | Auth and scopes | OAuth desktop; full `drive` \+ `documents` | OAuth desktop; full `drive` | OAuth desktop; full `drive` \+ `documents` | OAuth desktop; `drive.file` only; one token per named account | OAuth desktop; `drive.file` by default, `drive` per profile ([features.md](http://features.md) "Setup and access") |
+  + | Write path | md \-\> pandoc docx \-\> `files.update` (tabs via batchUpdate) | Docs API batchUpdate only, incremental block replace; Drive import avoided on purpose | `files.update` with `text/markdown` media for whole doc; batchUpdate for edits | `files.create` with `text/markdown` media, `supportsAllDrives`, optional parent folder | Docs API `batchUpdate` for the edit path, `files.update` with `text/markdown` media for the whole replace ([features.md](http://features.md) "Sync" and "Which push writes what") |
+  + | Update keeps link | yes | yes | yes | n/a: no update, a new Doc every run | yes (same call as gdoc; PT-003's probe, [features.md](http://features.md) "Sync") |
+  + | Read path | `documents.get` \+ own JSON-to-md renderer | `files.export` text/markdown \+ cleanup \+ mdformat | `files.export` text/markdown, raw | none | `files.export` text/markdown \+ normalizer ([features.md](http://features.md) "Sync") |
+  + | Sync direction | two-way (`sync`, `watch`) plus push/pull | two-way, asymmetric: pull overwrites or drops a `.remote.md` | one-way push, one-way pull; Claude Code hooks auto-pull/push | one-way, create only | two-way (`sync`) plus push/pull ([features.md](http://features.md) "Sync") |
+  + | Change detection | two snapshots (file, Doc); rejects revisionId as churny; sha256 text fingerprint | two snapshots in `.sync/`, content equality | Drive `version` integer stamped in frontmatter; no snapshot | none | normalized export compared on every push and status, the file's text on pull; Drive `version` shown, never trusted alone (PT-004: it lags; [features.md](http://features.md) "Sync") |
+  + | Merge | three-way `git merge-file --diff3`, else pure-Python diff3 | none: human merges the `.remote.md` | none: refuse or `--force` last-writer-wins | none | three-way in the file's form, the Doc's changes carried onto it ([features.md](http://features.md) "Sync") |
+  + | Conflict handling | git-style markers, sticky conflict state, `resolve` command, backups kept | a `.remote.md` beside the file, push refuses unless `--force` | exit 3, manual pull-to-new-path and `diff` | none | `<<<<<<< api-edited` / `>>>>>>> hand-edited` markers, exit 2, no push ([features.md](http://features.md) "Sync") |
+  + | Export noise normalization | n/a (does not use export) | `clean()`: strips 20 backslash escapes, collapses blanks, code-font to fences; mdformat | only for diff display | n/a (does not read) | heading bold, escapes, autolinks, table delimiters, trailing spaces, nesting, code runs back to fences (the rules in [design.md](http://design.md) "Script design", the losses in [features.md](http://features.md) "Markdown through Google's converter") |
+  + | Checkboxes | no; pandoc would emit glyphs | no; `[ ]` kept as literal text | no; refuses glyph lists | not 
+      mentioned; the same importer converts them (fixture 04), untested there | yes, proven through Google's converter 
+      both ways (fixture 04, its `.after-ui-edit.out.md` a tick made in the Docs UI, and fixture 08\) |
+  + | Markdown coverage | widest: tables, fenced code, images, footnotes, LaTeX, callouts, tabs; no blockquotes | headings, lists, tables, fenced code byte-perfect, blockquote; images dropped on push | headings, lists, fenced code, tables, blockquote, HR, images; no footnotes | README: headings, bold, italic, lists, links, tables, fenced code, blockquotes; says footnotes may not survive, which fixture 01 contradicts | what the converter keeps, one row per feature in [features.md](http://features.md) "Markdown through Google's converter"; code runs for fences (fixture 05\) |
+  + | Comments | pulled as CriticMarkup, replies and resolves pushed | read-only to `<file>.comments.md`, warns before overwriting an anchor | full comments API, anchored in preview program, suggestions via batchUpdate | none | kept on untouched text by the edit path, written again at their text after a whole replace; a pending suggestion stops every write where the Docs API sees it ([features.md](http://features.md) "Sync") |
+  + | State and config | YAML state in `~/.local/state`, bases and backups, config YAML, multi-file, `watch` | Doc id in md frontmatter, snapshots in `.sync/`, no config | Doc id and version in frontmatter, per-machine state JSON, config JSON | stateless; `client_secrets.json` and `token-<account>.json` under `~/.config/md2gdoc/`, default account from `MD2GDOC_DEFAULT_ACCOUNT` | one state file JSON next to the md; a client file and token per profile under `~/.config/md2gdoc/` ([features.md](http://features.md) "Setup and access") |
+  + | CLI UX | 18 subcommands, dry-run only on one, exit codes 1/2/3/130 | push/pull/status/clone, no dry-run, exit 0/1 | \~45 subcommands, four output modes, no dry-run, `--help` self-updates over the network | one command with `--account`, `--name`, `--folder`; no dry-run; setup steps printed when the client file is missing; a Claude Code `/to-gdoc` slash command | init/pull/push/sync/status, `--dry-run` and `--json` on all, exit codes 0/1/2/3 documented, `uv tool install` ([features.md](http://features.md) "Sync" and "Setup and access") |
+  + | Dependencies | google client libs, PyYAML, external pandoc and git | google client libs, markdown-it-py, mdformat-gfm, python-frontmatter | google client libs, requests | google client libs only, PEP 723 inline, `uv` shebang; `install.sh` makes a venv when `uv` is absent | three google client libs only, PEP 723 inline, `uv run --script` ([features.md](http://features.md) "Setup and access") |
+  + | Size | package, \~20 modules | package, \~15 modules | 5,600-line cli.py plus package | one file, 175 lines | one 
+      file, 1,636 lines on 2026-11-06, grows as needed (PD-002) |
+  + | Main risk for this project | pandoc dependency, no checkboxes, whole-doc replace anyway | no auto-merge, push alignment breaks on any structural edit in the Doc | no merge, false conflicts on cosmetic Docs edits | the name: a `md2gdoc` on PATH and `~/.config/md2gdoc/` are benstein's; see Per-tool notes | a whole replace drops hand formatting, and suggestions the guard cannot see; the converter is Google's, its rules known only as far as the fixtures pin them ([features.md](http://features.md): its preface, and the row on comments and suggestions under "Markdown through Google's converter") |
+  - - Borrow for PT-006: *account profiles*, `--account NAME` with one token file per name (`~/.config/md2gdoc/token-<name>.json`, [md2gdoc.py:60-91](https://github.com/benstein/md2gdoc/blob/main/md2gdoc.py#L60-L91)) under one client, the account chosen at sign-in (`MD2GDOC_DEFAULT_ACCOUNT` names the default). This is the account-selection half of the Secondary-account setup in [setup.md](http://setup.md); the other half, requesting the `drive` scope, it does not have (this project's `--scope`, PT-020). Also: the setup steps printed by the script itself when the client file is missing ([md2gdoc.py:35-57](https://github.com/benstein/md2gdoc/blob/main/md2gdoc.py#L35-L57)), which is PG-02's "from its own help alone"; `supportsAllDrives=True` on the create, so `--folder` can name a shared drive; `cache_discovery=False` on `build`. The builder's list is [design.md](http://design.md) "Borrowed pieces".  
+  + - Borrowed (PT-006, PT-020): *account profiles*, `--account NAME` with one token file per name (`~/.config/md2gdoc/token-<name>.json`, [md2gdoc.py:60-91](https://github.com/benstein/md2gdoc/blob/main/md2gdoc.py#L60-L91)) under one client, the account chosen at sign-in (`MD2GDOC_DEFAULT_ACCOUNT` names the default). This is the account-selection half of the Secondary-account setup in [setup.md](http://setup.md); the other half, requesting the `drive` scope, it does not have (this project's `--scope`, PT-020). Also: the setup steps printed by the script itself when the client file is missing ([md2gdoc.py:35-57](https://github.com/benstein/md2gdoc/blob/main/md2gdoc.py#L35-L57)), which is PG-02's "from its own help alone"; `supportsAllDrives=True` on the create, so `--folder` can name a shared drive; `cache_discovery=False` on `build`. The builder's list is [design.md](http://design.md) "Borrowed pieces".  
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+## L1: link targets no request has written
+
+Asked: What Google stores and exports for link targets md2gdoc's own requests have not written, each put on by md2gdoc's
+`sync`: mailto, plain and with a subject, in a paragraph, an item and a cell, in a paragraph split in two and one made a
+heading; real http and https hosts with a path, a query, a fragment and an escape; `/x`, `x.md#part`, `x.md?q=1`,
+`a%20b.md`, `%C3%BCber.md` and `guide/setup.md`; then a word changed beside each, and quiet syncs.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-L1.json](item-L1.json).
+
+Gathered from the file:
+
+- L1 link targets no request has written: the import: as the model. `links put in`: as the model. `split and heading`:
+  as the model. `quiet, the links`: as the model. `words beside each`: as the model. `quiet`: as the model.
+
+**L1 link targets no request has written** (input from live.py: plain paragraphs, a list, a table, a paragraph and a
+heading-to-be that hold a mailto link; the two runs agree byte for byte):
+
+- **links put in**: a new link on a word of each plain paragraph, the item and the cell: mailto plain and with a
+  subject, http and https hosts with a path, a query and a fragment, an http host with a path, `/x`, `x.md#part`,
+  `x.md?q=1`, `a%20b.md`, `%C3%BCber.md` and `guide/setup.md`; then `md2gdoc sync`. Exit 0; the way: requests; 13
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 13 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Mail line of words here.
+  + [Mail](mailto:alice@example.com) line of words here.
+  - Subject line of words here.
+  + [Subject](mailto:bob@example.org?subject=Hello%20there) line of words here.
+  - Http line of words here.
+  + [Http](http://www.example.com/docs/page.html?id=7&v=2#top) line of words here.
+  - Hpath line of words here.
+  + [Hpath](http://example.net/one/two) line of words here.
+  - Https line of words here.
+  + [Https](https://www.example.org/a%20b/c?x=1&y=two#sec) line of words here.
+  - Root line of words here.
+  + [Root](/x) line of words here.
+  - Part line of words here.
+  + [Part](x.md#part) line of words here.
+  - Query line of words here.
+  + [Query](x.md?q=1) line of words here.
+  - Space line of words here.
+  + [Space](a%20b.md) line of words here.
+  - Accent line of words here.
+  + [Accent](%C3%BCber.md) line of words here.
+  - Dir line of words here.
+  + [Dir](guide/setup.md) line of words here.
+  - - Item mail words here.
+  + - Item [mail](mailto:carol@example.net) words here.
+  - | cell mail | one |
+  + | cell [mail](mailto:dave@example.com) | one |
+  ```
+
+  The export:
+
+  ```text
+  - Mail line of words here.
+  + [Mail](mailto:alice@example.com) line of words here.
+  - Subject line of words here.
+  + [Subject](mailto:bob@example.org?subject=Hello%20there) line of words here.
+  - Http line of words here.
+  + [Http](http://www.example.com/docs/page.html?id=7&v=2#top) line of words here.
+  - Hpath line of words here.
+  + [Hpath](http://example.net/one/two) line of words here.
+  - Https line of words here.
+  + [Https](https://www.example.org/a%20b/c?x=1&y=two#sec) line of words here.
+  - Root line of words here.
+  + [Root](http:///x) line of words here.
+  - Part line of words here.
+  + [Part](http://x.md#part) line of words here.
+  - Query line of words here.
+  + [Query](http://x.md?q=1) line of words here.
+  - Space line of words here.
+  + [Space](http://a%20b.md) line of words here.
+  - Accent line of words here.
+  + [Accent](http://%C3%BCber.md) line of words here.
+  - Dir line of words here.
+  + [Dir](http://guide/setup.md) line of words here.
+  - - Item mail words here.  
+  + - Item [mail](mailto:carol@example.net) words here.  
+  - | cell mail | one |
+  + | cell [mail](mailto:dave@example.com) | one |
+  ```
+
+- **split and heading**: the paragraph holding `mailto:desk@example.com` split in two, the one holding
+  `mailto:team@example.org` made a heading; then `md2gdoc sync`. Exit 0; the way: requests; 5 requests in 1 batch; the
+  closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 5 requests, a block rewrite of the run of 2 units from 'Write the desk now. Second sentence here'
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Write [the desk](mailto:desk@example.com) now. Second sentence here.
+  + Write [the desk](mailto:desk@example.com) now.
+  - Reach [the team](mailto:team@example.org) today.
+  + Second sentence here.
+  + 
+  + ## Reach [the team](mailto:team@example.org) today.
+  ```
+
+  The export:
+
+  ```text
+  - Write [the desk](mailto:desk@example.com) now. Second sentence here.
+  + Write [the desk](mailto:desk@example.com) now.
+  - Reach [the team](mailto:team@example.org) today.
+  + Second sentence here.
+  + 
+  + ## **Reach [the team](mailto:team@example.org) today.**
+  ```
+
+- **quiet, the links**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing
+  written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **words beside each**: a word put in or changed beside each link; then `md2gdoc sync`. Exit 0; the way: requests; 15
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 15 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - [Mail](mailto:alice@example.com) line of words here.
+  + [Mail](mailto:alice@example.com) line of new words here.
+  - [Subject](mailto:bob@example.org?subject=Hello%20there) line of words here.
+  + [Subject](mailto:bob@example.org?subject=Hello%20there) line of new words here.
+  - [Http](http://www.example.com/docs/page.html?id=7&v=2#top) line of words here.
+  + [Http](http://www.example.com/docs/page.html?id=7&v=2#top) line of new words here.
+  - [Hpath](http://example.net/one/two) line of words here.
+  + [Hpath](http://example.net/one/two) line of new words here.
+  - [Https](https://www.example.org/a%20b/c?x=1&y=two#sec) line of words here.
+  + [Https](https://www.example.org/a%20b/c?x=1&y=two#sec) line of new words here.
+  - [Root](/x) line of words here.
+  + [Root](/x) line of new words here.
+  - [Part](x.md#part) line of words here.
+  + [Part](x.md#part) line of new words here.
+  - [Query](x.md?q=1) line of words here.
+  + [Query](x.md?q=1) line of new words here.
+  - [Space](a%20b.md) line of words here.
+  + [Space](a%20b.md) line of new words here.
+  - [Accent](%C3%BCber.md) line of words here.
+  + [Accent](%C3%BCber.md) line of new words here.
+  - [Dir](guide/setup.md) line of words here.
+  + [Dir](guide/setup.md) line of new words here.
+  - - Item [mail](mailto:carol@example.net) words here.
+  + - Item [mail](mailto:carol@example.net) new words here.
+  - | cell [mail](mailto:dave@example.com) | one |
+  + | cell [mail](mailto:dave@example.com) more | one |
+  - Second sentence here.
+  + Second new sentence here.
+  - ## Reach [the team](mailto:team@example.org) today.
+  + ## Reach [the team](mailto:team@example.org) today too.
+  ```
+
+  The export:
+
+  ```text
+  - [Mail](mailto:alice@example.com) line of words here.
+  + [Mail](mailto:alice@example.com) line of new words here.
+  - [Subject](mailto:bob@example.org?subject=Hello%20there) line of words here.
+  + [Subject](mailto:bob@example.org?subject=Hello%20there) line of new words here.
+  - [Http](http://www.example.com/docs/page.html?id=7&v=2#top) line of words here.
+  + [Http](http://www.example.com/docs/page.html?id=7&v=2#top) line of new words here.
+  - [Hpath](http://example.net/one/two) line of words here.
+  + [Hpath](http://example.net/one/two) line of new words here.
+  - [Https](https://www.example.org/a%20b/c?x=1&y=two#sec) line of words here.
+  + [Https](https://www.example.org/a%20b/c?x=1&y=two#sec) line of new words here.
+  - [Root](http:///x) line of words here.
+  + [Root](http:///x) line of new words here.
+  - [Part](http://x.md#part) line of words here.
+  + [Part](http://x.md#part) line of new words here.
+  - [Query](http://x.md?q=1) line of words here.
+  + [Query](http://x.md?q=1) line of new words here.
+  - [Space](http://a%20b.md) line of words here.
+  + [Space](http://a%20b.md) line of new words here.
+  - [Accent](http://%C3%BCber.md) line of words here.
+  + [Accent](http://%C3%BCber.md) line of new words here.
+  - [Dir](http://guide/setup.md) line of words here.
+  + [Dir](http://guide/setup.md) line of new words here.
+  - - Item [mail](mailto:carol@example.net) words here.  
+  + - Item [mail](mailto:carol@example.net) new words here.  
+  - | cell [mail](mailto:dave@example.com) | one |
+  + | cell [mail](mailto:dave@example.com) more | one |
+  - Second sentence here.
+  + Second new sentence here.
+  - ## **Reach [the team](mailto:team@example.org) today.**
+  + ## **Reach [the team](mailto:team@example.org) today too.**
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+## L2: the rest of a URL's characters
+
+Asked: What Google stores and exports for the characters a URL may hold that L1 did not send, each target put on by
+md2gdoc's `sync`: a port, a user part, every sub-delimiter, `:` and `@` in a path, a query and a fragment, an IPv4 host,
+`localhost`, a host in capitals, a Google gdocs heading link, a non-ASCII path, an anchor with `.` `_` `:` and `ü`, a
+relative target with `, + @ =`, and mailto with two addresses, a cc and a body; then a word changed beside each, and
+quiet syncs.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-L2.json](item-L2.json).
+
+Gathered from the file:
+
+- L2 the rest of a URL's characters: the import: as the model. `likely targets put in`: as the model.
+  `the other targets put in`: as the model. `quiet, the links`: as the model. `words beside each`: as the model.
+  `quiet`: as the model.
+
+**L2 the rest of a URL's characters** (input from live.py: plain paragraphs, one for each target; the two runs agree
+byte for byte):
+
+- **likely targets put in**: a new link on the first word of each of ten paragraphs: a host in capitals, a port,
+  `localhost`, an IPv4 host, a Google gdocs heading link, `, ; = +` in a path and a query, an unescaped non-ASCII path,
+  an anchor with `.` `_` `:` and `ü`, a relative target with `, + @ =`, mailto with two addresses; then `md2gdoc sync`.
+  Exit 0; the way: requests; 10 requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 10 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Caps line of words here.
+  + [Caps](https://Example.COM/Docs/Page) line of words here.
+  - Port line of words here.
+  + [Port](https://example.com:8080/a/b?x=1) line of words here.
+  - Local line of words here.
+  + [Local](http://localhost:8000/) line of words here.
+  - Ip line of words here.
+  + [Ip](https://127.0.0.1/x) line of words here.
+  - Heading line of words here.
+  + [Heading](https://docs.google.com/document/d/000000000000000000000000000000/edit#heading=h.abc123) line of words here.
+  - Subdelims line of words here.
+  + [Subdelims](https://example.org/a,b;c=d/e+f?q=1,2&r=a+b#frag) line of words here.
+  - Accent line of words here.
+  + [Accent](https://example.net/über/straße) line of words here.
+  - Anchor line of words here.
+  + [Anchor](#my.anchor_x:ü) line of words here.
+  - Relative line of words here.
+  + [Relative](docs/a,b+c@d=e.md) line of words here.
+  - Two line of words here.
+  + [Two](mailto:alice@example.com,bob@example.org) line of words here.
+  ```
+
+  The export:
+
+  ```text
+  - Caps line of words here.
+  + [Caps](https://Example.COM/Docs/Page) line of words here.
+  - Port line of words here.
+  + [Port](https://example.com:8080/a/b?x=1) line of words here.
+  - Local line of words here.
+  + [Local](http://localhost:8000/) line of words here.
+  - Ip line of words here.
+  + [Ip](https://127.0.0.1/x) line of words here.
+  - Heading line of words here.
+  + [Heading](https://docs.google.com/document/d/000000000000000000000000000000/edit#heading=h.abc123) line of words here.
+  - Subdelims line of words here.
+  + [Subdelims](https://example.org/a,b;c=d/e+f?q=1,2&r=a+b#frag) line of words here.
+  - Accent line of words here.
+  + [Accent](https://example.net/%C3%BCber/stra%C3%9Fe) line of words here.
+  - Anchor line of words here.
+  + [Anchor](#my.anchor_x:%C3%BC) line of words here.
+  - Relative line of words here.
+  + [Relative](http://docs/a,b+c@d=e.md) line of words here.
+  - Two line of words here.
+  + [Two](mailto:alice@example.com,bob@example.org) line of words here.
+  ```
+
+- **the other targets put in**: the same on five more: a user part, every sub-delimiter and `: @` in a path, in a query
+  and in a fragment, mailto with a cc and a body; then `md2gdoc sync`. Exit 0; the way: requests; 5 requests in 1 batch;
+  the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 5 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - User line of words here.
+  + [User](https://user:pass@example.com/x) line of words here.
+  - Path line of words here.
+  + [Path](https://example.com/a:b@c!d$e&f'g(h)i*j~k%2F) line of words here.
+  - Query line of words here.
+  + [Query](https://example.com/x?a=b!c$d&e='f'(g)*h;i/j?k:l@m) line of words here.
+  - Fragment line of words here.
+  + [Fragment](https://example.com/x#a!b$c&d'e(f)g*h+i,j;k=l:m@n/o?p) line of words here.
+  - Mailcc line of words here.
+  + [Mailcc](mailto:carol@example.net?cc=dave@example.com&body=Hello%20there) line of words here.
+  ```
+
+  The export:
+
+  ```text
+  - User line of words here.
+  + [User](https://user:pass@example.com/x) line of words here.
+  - Path line of words here.
+  + [Path](https://example.com/a:b@c!d$e&f'g\(h\)i*j~k%2F) line of words here.
+  - Query line of words here.
+  + [Query](https://example.com/x?a=b!c$d&e='f'\(g\)*h;i/j?k:l@m) line of words here.
+  - Fragment line of words here.
+  + [Fragment](https://example.com/x#a!b$c&d'e\(f\)g*h+i,j;k=l:m@n/o?p) line of words here.
+  - Mailcc line of words here.
+  + [Mailcc](mailto:carol@example.net?cc=dave@example.com&body=Hello%20there) line of words here.
+  ```
+
+- **quiet, the links**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing
+  written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **words beside each**: a word put in beside each link; then `md2gdoc sync`. Exit 0; the way: requests; 15 requests in
+  1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 15 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - [Caps](https://Example.COM/Docs/Page) line of words here.
+  + [Caps](https://Example.COM/Docs/Page) line of new words here.
+  - [Port](https://example.com:8080/a/b?x=1) line of words here.
+  + [Port](https://example.com:8080/a/b?x=1) line of new words here.
+  - [Local](http://localhost:8000/) line of words here.
+  + [Local](http://localhost:8000/) line of new words here.
+  - [Ip](https://127.0.0.1/x) line of words here.
+  + [Ip](https://127.0.0.1/x) line of new words here.
+  - [Heading](https://docs.google.com/document/d/000000000000000000000000000000/edit#heading=h.abc123) line of words here.
+  + [Heading](https://docs.google.com/document/d/000000000000000000000000000000/edit#heading=h.abc123) line of new words here.
+  - [Subdelims](https://example.org/a,b;c=d/e+f?q=1,2&r=a+b#frag) line of words here.
+  + [Subdelims](https://example.org/a,b;c=d/e+f?q=1,2&r=a+b#frag) line of new words here.
+  - [Accent](https://example.net/über/straße) line of words here.
+  + [Accent](https://example.net/über/straße) line of new words here.
+  - [Anchor](#my.anchor_x:ü) line of words here.
+  + [Anchor](#my.anchor_x:ü) line of new words here.
+  - [Relative](docs/a,b+c@d=e.md) line of words here.
+  + [Relative](docs/a,b+c@d=e.md) line of new words here.
+  - [Two](mailto:alice@example.com,bob@example.org) line of words here.
+  + [Two](mailto:alice@example.com,bob@example.org) line of new words here.
+  - [User](https://user:pass@example.com/x) line of words here.
+  + [User](https://user:pass@example.com/x) line of new words here.
+  - [Path](https://example.com/a:b@c!d$e&f'g(h)i*j~k%2F) line of words here.
+  + [Path](https://example.com/a:b@c!d$e&f'g(h)i*j~k%2F) line of new words here.
+  - [Query](https://example.com/x?a=b!c$d&e='f'(g)*h;i/j?k:l@m) line of words here.
+  + [Query](https://example.com/x?a=b!c$d&e='f'(g)*h;i/j?k:l@m) line of new words here.
+  - [Fragment](https://example.com/x#a!b$c&d'e(f)g*h+i,j;k=l:m@n/o?p) line of words here.
+  + [Fragment](https://example.com/x#a!b$c&d'e(f)g*h+i,j;k=l:m@n/o?p) line of new words here.
+  - [Mailcc](mailto:carol@example.net?cc=dave@example.com&body=Hello%20there) line of words here.
+  + [Mailcc](mailto:carol@example.net?cc=dave@example.com&body=Hello%20there) line of new words here.
+  ```
+
+  The export:
+
+  ```text
+  - [Caps](https://Example.COM/Docs/Page) line of words here.
+  + [Caps](https://Example.COM/Docs/Page) line of new words here.
+  - [Port](https://example.com:8080/a/b?x=1) line of words here.
+  + [Port](https://example.com:8080/a/b?x=1) line of new words here.
+  - [Local](http://localhost:8000/) line of words here.
+  + [Local](http://localhost:8000/) line of new words here.
+  - [Ip](https://127.0.0.1/x) line of words here.
+  + [Ip](https://127.0.0.1/x) line of new words here.
+  - [Heading](https://docs.google.com/document/d/000000000000000000000000000000/edit#heading=h.abc123) line of words here.
+  + [Heading](https://docs.google.com/document/d/000000000000000000000000000000/edit#heading=h.abc123) line of new words here.
+  - [Subdelims](https://example.org/a,b;c=d/e+f?q=1,2&r=a+b#frag) line of words here.
+  + [Subdelims](https://example.org/a,b;c=d/e+f?q=1,2&r=a+b#frag) line of new words here.
+  - [Accent](https://example.net/%C3%BCber/stra%C3%9Fe) line of words here.
+  + [Accent](https://example.net/%C3%BCber/stra%C3%9Fe) line of new words here.
+  - [Anchor](#my.anchor_x:%C3%BC) line of words here.
+  + [Anchor](#my.anchor_x:%C3%BC) line of new words here.
+  - [Relative](http://docs/a,b+c@d=e.md) line of words here.
+  + [Relative](http://docs/a,b+c@d=e.md) line of new words here.
+  - [Two](mailto:alice@example.com,bob@example.org) line of words here.
+  + [Two](mailto:alice@example.com,bob@example.org) line of new words here.
+  - [User](https://user:pass@example.com/x) line of words here.
+  + [User](https://user:pass@example.com/x) line of new words here.
+  - [Path](https://example.com/a:b@c!d$e&f'g\(h\)i*j~k%2F) line of words here.
+  + [Path](https://example.com/a:b@c!d$e&f'g\(h\)i*j~k%2F) line of new words here.
+  - [Query](https://example.com/x?a=b!c$d&e='f'\(g\)*h;i/j?k:l@m) line of words here.
+  + [Query](https://example.com/x?a=b!c$d&e='f'\(g\)*h;i/j?k:l@m) line of new words here.
+  - [Fragment](https://example.com/x#a!b$c&d'e\(f\)g*h+i,j;k=l:m@n/o?p) line of words here.
+  + [Fragment](https://example.com/x#a!b$c&d'e\(f\)g*h+i,j;k=l:m@n/o?p) line of new words here.
+  - [Mailcc](mailto:carol@example.net?cc=dave@example.com&body=Hello%20there) line of words here.
+  + [Mailcc](mailto:carol@example.net?cc=dave@example.com&body=Hello%20there) line of new words here.
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+## L3: task lists of three items or more rewritten
+
+Asked: Whether Google writes an open task list of three items or more as the model says when md2gdoc rewrites it by its
+block, the list put back into its emptied first box by one insert: lists of 3, 5 and 8 items, one with `[-]` tasks, one
+with bold words, a code span and a link in items no move rewrites, each task moved one place or more; a quiet sync after
+each.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-L3.json](item-L3.json).
+
+Gathered from the file:
+
+- L3 task lists of three items or more rewritten: the import: as the model. `moves 1`: as the model. `quiet, moves 1`:
+  as the model. `moves 2`: as the model. `quiet`: as the model.
+
+**L3 task lists of three items or more rewritten** (input from live.py: three open task lists of 3, 5 and 8 items, plain
+paragraphs between; the two runs agree byte for byte):
+
+- **moves 1**: T2 of the 8 moved down three places, T5 of the 5 up two, the last of the 3 to the top; then
+  `md2gdoc sync`. Exit 0; the way: requests; 6 requests in 1 batch; the closing check: passed; the gdoc reads as the 
+  file
+  after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 6 requests, a block rewrite of the list of 3 items from 'Ka first task.', a block rewrite of the list of 8 items from 'Na first task.'
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + - [ ] Kc third task.
+  - - [ ] Kc third task.
+  + - [ ] Me fifth task.
+  - - [ ] Me fifth task.
+  - - [ ] Nb second task.
+  + - [ ] Nb second task.
+  ```
+
+  The export:
+
+  ```text
+  + - [ ] Kc third task.  
+  - - [ ] Kb second task.  
+  - - [ ] Kc third task.
+  + - [ ] Kb second task.
+  + - [ ] Me fifth task.  
+  - - [ ] Md fourth task.  
+  - - [ ] Me fifth task.
+  + - [ ] Md fourth task.
+  - - [ ] Nb second task.  
+  + - [ ] Nb second task.  
+  ```
+
+- **quiet, moves 1**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing
+  written; the closing check: not run: no requests sent; the gdoc reads as the file after: no; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **moves 2**: T3 and T4 of the 8 moved to the top, T3 of the 5 to the bottom, the last of the 3 to the top; then
+  `md2gdoc sync`. Exit 0; the way: literal; 6 requests in 1 batch; the closing check: passed; the gdoc reads as the file
+  after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 6 requests, a block rewrite of the list of 3 items from 'Kc third task.'
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + - [ ] Kb second task.
+  - - [ ] Kb second task.
+  + - [-] Md fourth task.
+  - - [-] Md fourth task.
+  - - [ ] Na first task.
+  + - [ ] Na first task.
+  ```
+
+  The export:
+
+  ```text
+  + - [ ] Kb second task.  
+  - - [ ] Ka first task.  
+  - - [ ] Kb second task.
+  + - [ ] Ka first task.
+  - - [ ] Mc third task.  
+  - - [ ] Md fourth task.
+  + - [ ] \[-\] Md fourth task.  
+  + - [ ] Mc third task.
+  - - [ ] Na first task.  
+  + - [ ] Na first task.  
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: no; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+## K1: new tasks after a ticked one, one insert each
+
+Asked: Whether two or more tasks put in right after a ticked one, each by an insert of its own, one newline and its
+words at the ticked box's end, the last first, come out open as the one task such an insert makes does (H1), the ticks
+around them kept: 2, 3 and 8 at once, between two ticked ones, at a list's end, ticked ones by the literal, code, a link
+and bold in their words, beside a delete and another edit in the same batch; and a sync after each quiet.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-K1.json](item-K1.json).
+
+Gathered from the file:
+
+- K1 new tasks after a ticked one: the import: as the model. `two after the first, three between two ticked`: as the
+  model. `quiet, two after the first, three between two ticked`: as the model. `eight at once, two at a list's end`: as
+  the model. `quiet, eight at once, two at a list's end`: as the model.
+  `ticked, styled, beside a delete and another edit`: as the model.
+  `quiet, ticked, styled, beside a delete and another edit`: as the model.
+
+**K1 new tasks after a ticked one** (input from live.py: made-up task lists, a plain paragraph between each two; the two
+runs agree byte for byte):
+
+- **two after the first, three between two ticked**: two tasks put in after the first ticked task of the release list,
+  and three between its two ticked ones `Update the changelog` and `Run the smoke tests`; then `md2gdoc sync`. Exit 0;
+  the way: requests; 5 requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 5 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + - [ ] Freeze the branch
+  + - [ ] Bump the version number
+  + - [ ] Check the licence headers
+  + - [ ] Rebuild the docs site
+  + - [ ] Sign the artefacts
+  ```
+
+  The export:
+
+  ```text
+  + - [ ] Freeze the branch  
+  + - [ ] Bump the version number  
+  + - [ ] Check the licence headers  
+  + - [ ] Rebuild the docs site  
+  + - [ ] Sign the artefacts  
+  ```
+
+- **quiet, two after the first, three between two ticked**: `md2gdoc sync` again at once: it must say in sync and send
+  nothing. Exit 0; the way: nothing written; the closing check: not run: no requests sent; the gdoc reads as the file
+  after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **eight at once, two at a list's end**: eight tasks put in at once after `Clean the oven`, ticked above and below; two
+  after `Replace the filter`, the list's last, ticked; then `md2gdoc sync`. Exit 0; the way: requests; 10 requests in 1
+  batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 10 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + - [ ] Pack box 1 of the archive
+  + - [ ] Pack box 2 of the archive
+  + - [ ] Pack box 3 of the archive
+  + - [ ] Pack box 4 of the archive
+  + - [ ] Pack box 5 of the archive
+  + - [ ] Pack box 6 of the archive
+  + - [ ] Pack box 7 of the archive
+  + - [ ] Pack box 8 of the archive
+  + - [ ] Fix the cupboard door
+  + - [ ] Sharpen the knives
+  ```
+
+  The export:
+
+  ```text
+  - - [x] Replace the filter
+  + - [ ] Pack box 1 of the archive  
+  + - [ ] Pack box 2 of the archive  
+  + - [ ] Pack box 3 of the archive  
+  + - [ ] Pack box 4 of the archive  
+  + - [ ] Pack box 5 of the archive  
+  + - [ ] Pack box 6 of the archive  
+  + - [ ] Pack box 7 of the archive  
+  + - [ ] Pack box 8 of the archive  
+  + - [x] Replace the filter  
+  + - [ ] Fix the cupboard door  
+  + - [ ] Sharpen the knives
+  ```
+
+- **quiet, eight at once, two at a list's end**: `md2gdoc sync` again at once: it must say in sync and send nothing.
+  Exit 0; the way: nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes;
+  quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **ticked, styled, beside a delete and another edit**: after `Book the venue` three tasks, the first and last ticked in
+  the md, then after `Print the badges` three with code, a link and bold words; `Confirm catering` deleted, between two
+  of the new ones' places, in the same batch; after `Rotate the backup disks` two tasks; and a word of `Sep 03` changed;
+  then `md2gdoc sync`. Exit 0; the way: literal; 14 requests in 1 batch; the closing check: passed; the gdoc reads as 
+  the
+  file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 14 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Sep 01 para words.
+  + Sep 01 para words again.
+  + - [x] Pay the deposit
+  + - [ ] Choose the menu
+  + - [x] Hire a photographer
+  - - [ ] Confirm catering
+  + - [ ] Run `make check` on the kiosk
+  + - [ ] Post the [venue map](https://example.com/map) online
+  + - [ ] Ask for **dietary** needs
+  + - [ ] Test a restore
+  + - [ ] Label the old disks
+  ```
+
+  The export:
+
+  ```text
+  - Sep 01 para words.
+  + Sep 01 para words again.
+  + - [ ] \[x\] Pay the deposit  
+  + - [ ] Choose the menu  
+  + - [ ] \[x\] Hire a photographer  
+  - - [ ] Confirm catering  
+  - - [x] Print the badges
+  + - [x] Print the badges  
+  + - [ ] Run `make check` on the kiosk  
+  + - [ ] Post the [venue map](https://example.com/map) online  
+  + - [ ] Ask for **dietary** needs
+  + - [ ] Test a restore  
+  + - [ ] Label the old disks  
+  ```
+
+- **quiet, ticked, styled, beside a delete and another edit**: `md2gdoc sync` again at once: it must say in sync and
+  send nothing. Exit 0; the way: nothing written; the closing check: not run: no requests sent; the gdoc reads as the
+  file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+## K2: tasks deleted and moved inside a list
+
+Asked: Whether one or more tasks deleted between two others of one list, ticked above, below or both, leave each other
+task's tick as it was, as the model says; a list with no box, written in place where it was the block rewrite; styled
+words deleted; a task moved inside a list, a delete and an insert.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-K2.json](item-K2.json).
+
+Gathered from the file:
+
+- K2 tasks deleted and moved inside a list: the import: as the model.
+  `one between ticked ones, one ticked above and open below`: as the model.
+  `quiet, one between ticked ones, one ticked above and open below`: as the model.
+  `two and three side by side, a styled one`: as the model. `quiet, two and three side by side, a styled one`: as the
+  model. `moves inside a list`: as the model. `quiet, moves inside a list`: as the model.
+
+**K2 tasks deleted and moved inside a list** (input from live.py: made-up task lists, a plain paragraph between each
+two; the two runs agree byte for byte):
+
+- **one between ticked ones, one ticked above and open below**: `Feed the cat` deleted, ticked above and below;
+  `Paint the fence` deleted, open above and below; `Buy bread` deleted from a list with no box, which was the block
+  rewrite before; then `md2gdoc sync`. Exit 0; the way: requests; 3 requests in 1 batch; the closing check: passed; the
+  gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - - [ ] Feed the cat
+  - - [x] Paint the fence
+  - - Buy bread
+  ```
+
+  The export:
+
+  ```text
+  - - [ ] Feed the cat  
+  - - [x] Paint the fence  
+  - - Buy bread  
+  ```
+
+- **quiet, one between ticked ones, one ticked above and open below**: `md2gdoc sync` again at once: it must say in sync
+  and send nothing. Exit 0; the way: nothing written; the closing check: not run: no requests sent; the gdoc reads as 
+  the
+  file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **two and three side by side, a styled one**: `Sweep the porch` and `Wash the car` deleted, ticked above and below;
+  `Pay the gas bill` and `Fix the gate latch`, code and bold, deleted; `Buy eggs` deleted; then `md2gdoc sync`. Exit 0;
+  the way: requests; 5 requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 5 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - - [x] Sweep the porch
+  - - [ ] Wash the car
+  - - [x] Pay the `gas` bill
+  - - [ ] Fix the **gate** latch
+  - - Buy eggs
+  ```
+
+  The export:
+
+  ```text
+  - - [x] Sweep the porch  
+  - - [ ] Wash the car  
+  - - [x] Pay the `gas` bill  
+  - - [ ] Fix the **gate** latch  
+  - - Buy eggs  
+  ```
+
+- **quiet, two and three side by side, a styled one**: `md2gdoc sync` again at once: it must say in sync and send
+  nothing. Exit 0; the way: nothing written; the closing check: not run: no requests sent; the gdoc reads as the file
+  after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **moves inside a list**: `Find a hotel` moved down past `Rent a car`, between two open tasks under a ticked one; and
+  two tasks put in after `Empty the bins`, ticked, where two tasks were deleted after it in the sync before; then
+  `md2gdoc sync`. Exit 0; the way: requests; 4 requests in 1 batch; the closing check: passed; the gdoc reads as the 
+  file
+  after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 4 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + - [ ] Oil the hinges
+  + - [ ] Check the smoke alarm
+  + - [ ] Rent a car
+  - - [ ] Rent a car
+  ```
+
+  The export:
+
+  ```text
+  + - [ ] Oil the hinges  
+  + - [ ] Check the smoke alarm  
+  + - [ ] Rent a car  
+  - - [ ] Rent a car  
+  ```
+
+- **quiet, moves inside a list**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way:
+  nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+## K3: a ticked box made open between two boxes
+
+Asked: Whether R6's untick, the bullet taken off and made again over the item's text, of a ticked box between two
+others, ticked or open, made `[ ]` or `[-]`, leaves it a box in its place and its neighbours' ticks as they were, as the
+model says, its list id a new one; then edits beside it, and a quiet sync.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-K3.json](item-K3.json).
+
+Gathered from the file:
+
+- K3 a ticked box made open between two boxes: the import: as the model. `unticks between two boxes`: as the model.
+  `quiet, unticks between two boxes`: as the model. `beside an unticked item`: as the model.
+  `quiet, beside an unticked item`: as the model.
+
+**K3 a ticked box made open between two boxes** (input from live.py: made-up task lists, a plain paragraph between each
+two; the two runs agree byte for byte):
+
+- **unticks between two boxes**: `File the receipts` made `[ ]`, ticked above and below; `Dust the shelves` made `[ ]`,
+  open above and below; `Wipe the fridge seals`, code words, made `[-]`, ticked above, open below; then `md2gdoc sync`.
+  Exit 0; the way: literal; 7 requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 7 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - - [x] File the receipts
+  + - [ ] File the receipts
+  - - [x] Dust the shelves
+  + - [ ] Dust the shelves
+  - - [x] Wipe the `fridge` seals
+  + - [-] Wipe the `fridge` seals
+  ```
+
+  The export:
+
+  ```text
+  - - [x] File the receipts  
+  + - [ ] File the receipts  
+  - - [x] Dust the shelves  
+  + - [ ] Dust the shelves  
+  - - [x] Wipe the `fridge` seals  
+  + - [ ] \[-\] Wipe the `fridge` seals  
+  ```
+
+- **quiet, unticks between two boxes**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the
+  way: nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **beside an unticked item**: after the unticks: `File the receipts` reworded, a task put in after `Dust the shelves`,
+  and `Restock the pantry` reworded; then `md2gdoc sync`. Exit 0; the way: requests; 3 requests in 1 batch; the closing
+  check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - - [ ] File the receipts
+  + - [ ] File the tax receipts
+  + - [ ] Polish the mirrors
+  - - [ ] Restock the pantry
+  + - [ ] Restock the pantry shelves
+  ```
+
+  The export:
+
+  ```text
+  - - [ ] File the receipts  
+  + - [ ] File the tax receipts  
+  + - [ ] Polish the mirrors  
+  - - [ ] Restock the pantry
+  + - [ ] Restock the pantry shelves
+  ```
+
+- **quiet, beside an unticked item**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the
+  way: nothing written; the closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+## K4: real edits of [chadkit/tasks.md](../../../chadkit/tasks.md) that step 4 frees
+
+Asked: Whether the excerpts of this repository's commits that step 4 frees on the model, ten, synced in commit order,
+come out as the model says, and a sync after each is quiet.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-K4.json](item-K4.json).
+
+Gathered from the file:
+
+- K4 10 excerpts of [chadkit/tasks.md](../../../chadkit/tasks.md): the import: differs: another gdoc and another export.
+  `sync 1`: as the model, but the export's escapes. `quiet, sync 1`: as the model. `sync 2`: as the model, but the
+  export's escapes. `quiet, sync 2`: as the model. `sync 3`: as the model, but the export's escapes. `quiet, sync 3`: as
+  the model.
+
+**K4 10 excerpts of [chadkit/tasks.md](../../../chadkit/tasks.md)** (input from this repository's
+[chadkit/tasks.md](../../../chadkit/tasks.md), an excerpt of each commit step 4 frees, a plain paragraph between each
+two; the two runs agree byte for byte):
+
+- **sync 1**: 3 excerpts made as their commits left them: [chadkit/tasks.md](../../../chadkit/tasks.md) b294d9bc2f part
+  0; [chadkit/tasks.md](../../../chadkit/tasks.md) fb69a78835 part 1; [chadkit/tasks.md](../../../chadkit/tasks.md)
+  e7d14daf9b part 0; then `md2gdoc sync`. Exit 0; the way: literal; 35 requests in 1 batch; the closing check: passed;
+  the gdoc reads as the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 35 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + - [x] PT-019 [PG-02,PG-01,PG-04] Set the architecture direction: the end state the script is built toward, every 
+      assumption in the docs and code reviewed against it; PD-002 and PT-019.md. Completed: 2026-10-22
+  + - [ ] PT-020 [PG-02] [needs:PT-019] Config directory and account profiles in code and docs: client file, token and 
+      scope per profile under the per-user config directory, `--account`, `--scope`; the shape is PD-002.
+  + - [ ] PT-021 [PG-02] [needs:PT-019] README Install and Usage sections, concise with examples, every environment 
+      variable and file listed; the `pyproject.toml` for `uv tool install`; the shape is PD-002.
+  + - [ ] PT-022 [PG-02,PG-01] [needs:PT-020] Prove the `drive`-scope path for existing Docs end to end with a second 
+      Google account, then land Name's setup.md text for it; the shape is PD-002.
+  + - [ ] PT-023 [PG-04] [needs:PT-005] GFM coverage: a fixture pair per GitHub Flavored Markdown feature not yet pinned
+       (task lists are), features.md rows for each; PD-002 names GFM as the flavour.
+  + - [ ] PT-024 [PG-04] [needs:PT-005] GitHub.com platform layer coverage: fixtures and rows for what GitHub renders 
+      beyond GFM (mermaid, alerts, math, emoji, footnotes already pinned); PD-002.
+  + - [ ] PT-025 [PG-02] [needs:PT-020] Windows, macOS and Linux: CI running the tests on all three, CRLF files read and
+       written as found, UTF-8 forced on stdout and stderr, the config directory on Windows; PD-002.
+  + - [ ] PT-026 [PG-02] [needs:PT-007] --json on every command for agents (status, diffs, exit reasons as one object) 
+      and a documented Claude Code hook recipe in docs/, not code in the script; PD-002.
+  + - [ ] PT-033 [PG-03] [#qa-gate] Take a-repos's fixed block of the linked-references check into 
+      scripts/gate-checks.sh: the failure guard this copy lacks, the leading dots of a relative reference kept, a 
+      reference-style link not reported; the defects are PLR-20261028-01.
+  + - [ ] PT-034 [PG-01,PG-04,PG-02] On a Doc-only change, sync and pull put the Doc's changes into the file instead of 
+      the export over it, so an HTML comment survives; plus PT-031's footer on both sides, with an option to leave it 
+      out. Mechanism in chadkit/work/PT-034.md.
+  + - [ ] PT-035 [PG-04] Unescape `\+`, `\~` and a `\)` after digits that the export adds and the normalizer leaves in 
+      the file today; a fixture pins them, with a `\(` and `\)` the file holds (the import returns them plain) and a 
+      line-start `\+` that stops a bullet.
+  + - [x] PT-049 [PG-03] [#qa-gate] Improve-it round on the documentation gate: one a-repos improve-it.md round, in-use 
+      scope, on this project use of the documentation focus, asked in PLR-20261116-01 (a-repos/PT-008), agreed in 
+      PLR-20261116-02. Work file chadkit/work/PT-049.md. Completed: 2026-11-16
+  + - [ ] PT-050 [PG-03] [#qa-gate] Checks judge untracked files: scripts/gate-checks.sh reads new untracked files in 
+      its long-line, em-dash and linked-reference checks, as it does a tracked file added lines; PT-049 round 1, P2, 
+      after PLR-20261110-05.
+  ```
+
+  The export:
+
+  ```text
+  - - [x] PT-018 \[PG-01\] \[needs:PT-004\] Read the Drive version after a cosmetic edit made in the Docs UI on PT-004's
+       kept Doc (chadkit/work/PT-004.md, the command at its end), at once and a minute later; settle design.md item 2 
+      either way and trash the Doc. Completed: 2026-10-22
+  + - [x] PT-018 \[PG-01\] \[needs:PT-004\] Read the Drive version after a cosmetic edit made in the Docs UI on PT-004's
+       kept Doc (chadkit/work/PT-004.md, the command at its end), at once and a minute later; settle design.md item 2 
+      either way and trash the Doc. Completed: 2026-10-22  
+  + - [ ] \[x\] PT-019 \[PG-02,PG-01,PG-04\] Set the architecture direction: the end state the script is built toward, 
+      every assumption in the docs and code reviewed against it; PD-002 and PT-019.md. Completed: 2026-10-22  
+  + - [ ] PT-020 \[PG-02\] \[needs:PT-019\] Config directory and account profiles in code and docs: client file, token 
+      and scope per profile under the per-user config directory, `--account`, `--scope`; the shape is PD-002.  
+  + - [ ] PT-021 \[PG-02\] \[needs:PT-019\] README Install and Usage sections, concise with examples, every environment 
+      variable and file listed; the `pyproject.toml` for `uv tool install`; the shape is PD-002.  
+  + - [ ] PT-022 \[PG-02,PG-01\] \[needs:PT-020\] Prove the `drive`\-scope path for existing Docs end to end with a 
+      second Google account, then land Name's setup.md text for it; the shape is PD-002.  
+  + - [ ] PT-023 \[PG-04\] \[needs:PT-005\] GFM coverage: a fixture pair per GitHub Flavored Markdown feature not yet 
+      pinned (task lists are), features.md rows for each; PD-002 names GFM as the flavour.  
+  + - [ ] PT-024 \[PG-04\] \[needs:PT-005\] GitHub.com platform layer coverage: fixtures and rows for what GitHub 
+      renders beyond GFM (mermaid, alerts, math, emoji, footnotes already pinned); PD-002.  
+  + - [ ] PT-025 \[PG-02\] \[needs:PT-020\] Windows, macOS and Linux: CI running the tests on all three, CRLF files read
+       and written as found, UTF-8 forced on stdout and stderr, the config directory on Windows; PD-002.  
+  + - [ ] PT-026 \[PG-02\] \[needs:PT-007\] \--json on every command for agents (status, diffs, exit reasons as one 
+      object) and a documented Claude Code hook recipe in docs/, not code in the script; PD-002.
+  - - [x] PT-032 \[PG-03,PG-04\] Adopt the shared documentation gate by reference: the config names it, the local gate 
+      file gains a Documentation heading, the next prose change is the first run. Mechanism in chadkit/work/PT-032.md. 
+      Completed: 2026-10-28
+  + - [x] PT-032 \[PG-03,PG-04\] Adopt the shared documentation gate by reference: the config names it, the local gate 
+      file gains a Documentation heading, the next prose change is the first run. Mechanism in chadkit/work/PT-032.md. 
+      Completed: 2026-10-28  
+  + - [ ] PT-033 \[PG-03\] \[\#qa-gate\] Take a-repos's fixed block of the linked-references check into 
+      scripts/gate-checks.sh: the failure guard this copy lacks, the leading dots of a relative reference kept, a 
+      reference-style link not reported; the defects are PLR-20261028-01.  
+  + - [ ] PT-034 \[PG-01,PG-04,PG-02\] On a Doc-only change, sync and pull put the Doc's changes into the file instead 
+      of the export over it, so an HTML comment survives; plus PT-031's footer on both sides, with an option to leave it
+       out. Mechanism in chadkit/work/PT-034.md.  
+  + - [ ] PT-035 \[PG-04\] Unescape `\+`, `\~` and a `\)` after digits that the export adds and the normalizer leaves in
+       the file today; a fixture pins them, with a `\(` and `\)` the file holds (the import returns them plain) and a 
+      line-start `\+` that stops a bullet.
+  - - [x] PT-048 \[PG-02\] Version option and releases: md2gdoc \--version printing the version, and on a run from a git
+       checkout its commit and date; one version string, and a Release section as chadkit's README has. Asked by Name, 
+      PLR-20261112-03. Completed: 2026-11-12
+  + - [x] PT-048 \[PG-02\] Version option and releases: md2gdoc \--version printing the version, and on a run from a git
+       checkout its commit and date; one version string, and a Release section as chadkit's README has. Asked by Name, 
+      PLR-20261112-03. Completed: 2026-11-12  
+  + - [ ] \[x\] PT-049 \[PG-03\] \[\#qa-gate\] Improve-it round on the documentation gate: one a-repos improve-it.md 
+      round, in-use scope, on this project use of the documentation focus, asked in PLR-20261116-01 (a-repos/PT-008), 
+      agreed in PLR-20261116-02. Work file chadkit/work/PT-049.md. Completed: 2026-11-16  
+  + - [ ] PT-050 \[PG-03\] \[\#qa-gate\] Checks judge untracked files: scripts/gate-checks.sh reads new untracked files 
+      in its long-line, em-dash and linked-reference checks, as it does a tracked file added lines; PT-049 round 1, P2, 
+      after PLR-20261110-05.
+  ```
+
+- **quiet, sync 1**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing
+  written; the closing check: not run: no requests sent; the gdoc reads as the file after: no; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **sync 2**: 3 excerpts made as their commits left them: [chadkit/tasks.md](../../../chadkit/tasks.md) f97177bc3e part
+  0; [chadkit/tasks.md](../../../chadkit/tasks.md) 0dad51354b part 0; [chadkit/tasks.md](../../../chadkit/tasks.md)
+  ac8bd03771 part 0; then `md2gdoc sync`. Exit 0; the way: literal; 13 requests in 1 batch; the closing check: passed;
+  the gdoc reads as the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 13 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - - [ ] PT-055 [PG-01] Edits past a table: let the edit path step over an unchanged table, code block, quote, rule or 
+      image, so a push that changes other lines edits in place and such a file can be edits-only; found by PT-052, ok in
+       PLR-20261125-01.
+  + - [x] PT-055 [PG-01] Edits past a table: let the edit path step over an unchanged table, code block, quote, rule or 
+      image, so a push that changes other lines edits in place and such a file can be edits-only; found by PT-052, ok in
+       PLR-20261125-01. Completed: 2026-11-25
+  + - [ ] PT-056 [PG-01] Lines added before the first paragraph: generated edits show them taking the wrong style in the
+       test double, with no block near; probe a real Doc first, then fix the edit path or the double; found by the 
+      PT-055 gate, ok in PLR-20261125-04.
+  + - [ ] PT-057 [PG-01] State files outlive the rules: on load, normalize the stored local and snapshot again by the 
+      current rules, and keep a rules number there so status says when one was refreshed; an old one read unchanged 
+      lines as changed; ok in PLR-20261126-01.
+  + - [ ] PT-058 [PG-04,PG-02] [#docs] Examples file: docs/examples.md synced to a Google Doc Name makes public, the 
+      most common markdown features at its top, then the workarounds such as a fenced code block; from Name's draft and 
+      README lines; asked in PLR-20261203-01.
+  + - [ ] PT-059 [PG-01,PG-04] Footer improvement: the label becomes the heading Read-only Footer - DO NOT EDIT BELOW, 
+      level 2 by default, a level changed to 1, 3, 4 or 5 kept by sync while the words stay; asked in PLR-20261203-01. 
+      Work file chadkit/work/PT-059.md.
+  + - [ ] PT-060 [PG-01,PG-04] Feature improvements: a resolved task line shown as resolved in the Doc, a blank line 
+      between two lists kept there, and what the other 0.2.0 tasks turn up; asked in PLR-20261203-01. Work file 
+      chadkit/work/PT-060.md.
+  + - [ ] PT-061 [PG-02] [priority:low] Second person's setup: one person other than Name sets the tool up from the 
+      README alone, and what stopped them is recorded and fixed; the first proof of PG-02; ok in PLR-20261203-01.
+  + - [ ] PT-062 [PG-01,PG-04,PG-02] [needs:PT-051,PT-058,PT-059,PT-060] Release 0.2.0: the feature for a sync Name can 
+      use on long Docs, no whole replace and no content changed either way; asked in PLR-20261203-01. Members, proposed 
+      scope and open questions in chadkit/work/PT-062.md.
+  - - [ ] PT-062 [PG-01,PG-04,PG-02] [needs:PT-051,PT-058,PT-059,PT-060,PT-063,PT-064] Release 0.2.0: the feature for a 
+      sync Name can use on long Docs, no whole replace and no content changed either way; asked in PLR-20261203-01. 
+      Members, proposed scope and open questions in chadkit/work/PT-062.md.
+  - - [ ] PT-063 [PG-01,PG-04] No whole replace: every change an edits-only file refuses is written by edits, and where 
+      no request writes the real thing the markdown source goes to the Doc as plain text; ok in PLR-20261203-05. Scope 
+      in chadkit/work/PT-062.md, proposal 1.
+  - - [ ] PT-064 [PG-04,PG-01] Content round-trip test: for every fixture, file to Doc, an edit in the Doc, and back, 
+      and the same the other way, failing when any content differs, the footer aside; ok in PLR-20261203-05. Scope in 
+      chadkit/work/PT-062.md, proposal 2.
+  + - [ ] PT-062 [PG-01,PG-04,PG-02] [needs:PT-051,PT-058,PT-059,PT-060,PT-063,PT-064,PT-065,PT-066] Release 0.2.0: the 
+      feature for a sync Name can use on long Docs, no whole replace and no content changed either way; asked in 
+      PLR-20261203-01. Members, proposed scope and open questions in chadkit/work/PT-062.md.
+  + - [ ] PT-063 [PG-01,PG-04] [needs:PT-066] No whole replace: every change an edits-only file refuses is written by 
+      edits, the rows that lose content on every push are fixed (ok in PLR-20261203-09), else its markdown source goes 
+      as plain text; ok in PLR-20261203-05. Scope in chadkit/work/PT-062.md.
+  + - [ ] PT-064 [PG-04,PG-01] [needs:PT-066] Content round-trip test: for every fixture, file to Doc, an edit in the 
+      Doc, and back, and the same the other way, failing when any content differs, the footer aside; ok in 
+      PLR-20261203-05. Scope in chadkit/work/PT-062.md, proposal 2.
+  + - [ ] PT-065 [PG-02,PG-05] [#docs] Key concepts: the few things a user reads first, starting with edits in place 
+      against the whole replace and what --edits-only means; its own doc or another's first section, linked from the 
+      README and docs/examples.md; asked in PLR-20261203-09.
+  + - [ ] PT-066 [PG-04,PG-01] Test examples file: one large test-examples.md synced to a Doc, each feature in it, 
+      several implementations where unsure, for Name to mark approved, fail or maybe side by side; settles content 
+      against formatting; asked in PLR-20261203-09.
+  ```
+
+  The export:
+
+  ```text
+  - - [ ] PT-055 \[PG-01\] Edits past a table: let the edit path step over an unchanged table, code block, quote, rule 
+      or image, so a push that changes other lines edits in place and such a file can be edits-only; found by PT-052, ok
+       in PLR-20261125-01.
+  + - [ ] \[x\] PT-055 \[PG-01\] Edits past a table: let the edit path step over an unchanged table, code block, quote, 
+      rule or image, so a push that changes other lines edits in place and such a file can be edits-only; found by 
+      PT-052, ok in PLR-20261125-01. Completed: 2026-11-25  
+  + - [ ] PT-056 \[PG-01\] Lines added before the first paragraph: generated edits show them taking the wrong style in 
+      the test double, with no block near; probe a real Doc first, then fix the edit path or the double; found by the 
+      PT-055 gate, ok in PLR-20261125-04.  
+  + - [ ] PT-057 \[PG-01\] State files outlive the rules: on load, normalize the stored local and snapshot again by the 
+      current rules, and keep a rules number there so status says when one was refreshed; an old one read unchanged 
+      lines as changed; ok in PLR-20261126-01.
+  - - [x] PT-057 \[PG-01\] State files outlive the rules: on load, normalize the stored local and snapshot again by the 
+      current rules, and keep a rules number there so status says when one was refreshed; an old one read unchanged 
+      lines as changed; ok in PLR-20261126-01. Completed: 2026-11-26
+  + - [x] PT-057 \[PG-01\] State files outlive the rules: on load, normalize the stored local and snapshot again by the 
+      current rules, and keep a rules number there so status says when one was refreshed; an old one read unchanged 
+      lines as changed; ok in PLR-20261126-01. Completed: 2026-11-26  
+  + - [ ] PT-058 \[PG-04,PG-02\] \[\#docs\] Examples file: docs/examples.md synced to a Google Doc Name makes public, 
+      the most common markdown features at its top, then the workarounds such as a fenced code block; from Name's draft 
+      and README lines; asked in PLR-20261203-01.  
+  + - [ ] PT-059 \[PG-01,PG-04\] Footer improvement: the label becomes the heading Read-only Footer \- DO NOT EDIT 
+      BELOW, level 2 by default, a level changed to 1, 3, 4 or 5 kept by sync while the words stay; asked in 
+      PLR-20261203-01. Work file chadkit/work/PT-059.md.  
+  + - [ ] PT-060 \[PG-01,PG-04\] Feature improvements: a resolved task line shown as resolved in the Doc, a blank line 
+      between two lists kept there, and what the other 0.2.0 tasks turn up; asked in PLR-20261203-01. Work file 
+      chadkit/work/PT-060.md.  
+  + - [ ] PT-061 \[PG-02\] \[priority:low\] Second person's setup: one person other than Name sets the tool up from the 
+      README alone, and what stopped them is recorded and fixed; the first proof of PG-02; ok in PLR-20261203-01.  
+  + - [ ] PT-062 \[PG-01,PG-04,PG-02\] \[needs:PT-051,PT-058,PT-059,PT-060\] Release 0.2.0: the feature for a sync Name 
+      can use on long Docs, no whole replace and no content changed either way; asked in PLR-20261203-01. Members, 
+      proposed scope and open questions in chadkit/work/PT-062.md.
+  - - [ ] PT-062 \[PG-01,PG-04,PG-02\] \[needs:PT-051,PT-058,PT-059,PT-060,PT-063,PT-064\] Release 0.2.0: the feature 
+      for a sync Name can use on long Docs, no whole replace and no content changed either way; asked in 
+      PLR-20261203-01. Members, proposed scope and open questions in chadkit/work/PT-062.md.  
+  - - [ ] PT-063 \[PG-01,PG-04\] No whole replace: every change an edits-only file refuses is written by edits, and 
+      where no request writes the real thing the markdown source goes to the Doc as plain text; ok in PLR-20261203-05. 
+      Scope in chadkit/work/PT-062.md, proposal 1\.  
+  - - [ ] PT-064 \[PG-04,PG-01\] Content round-trip test: for every fixture, file to Doc, an edit in the Doc, and back, 
+      and the same the other way, failing when any content differs, the footer aside; ok in PLR-20261203-05. Scope in 
+      chadkit/work/PT-062.md, proposal 2\.
+  + - [ ] PT-062 \[PG-01,PG-04,PG-02\] \[needs:PT-051,PT-058,PT-059,PT-060,PT-063,PT-064,PT-065,PT-066\] Release 0.2.0: 
+      the feature for a sync Name can use on long Docs, no whole replace and no content changed either way; asked in 
+      PLR-20261203-01. Members, proposed scope and open questions in chadkit/work/PT-062.md.  
+  + - [ ] PT-063 \[PG-01,PG-04\] \[needs:PT-066\] No whole replace: every change an edits-only file refuses is written 
+      by edits, the rows that lose content on every push are fixed (ok in PLR-20261203-09), else its markdown source 
+      goes as plain text; ok in PLR-20261203-05. Scope in chadkit/work/PT-062.md.  
+  + - [ ] PT-064 \[PG-04,PG-01\] \[needs:PT-066\] Content round-trip test: for every fixture, file to Doc, an edit in 
+      the Doc, and back, and the same the other way, failing when any content differs, the footer aside; ok in 
+      PLR-20261203-05. Scope in chadkit/work/PT-062.md, proposal 2\.  
+  + - [ ] PT-065 \[PG-02,PG-05\] \[\#docs\] Key concepts: the few things a user reads first, starting with edits in 
+      place against the whole replace and what \--edits-only means; its own doc or another's first section, linked from 
+      the README and docs/examples.md; asked in PLR-20261203-09.  
+  + - [ ] PT-066 \[PG-04,PG-01\] Test examples file: one large test-examples.md synced to a Doc, each feature in it, 
+      several implementations where unsure, for Name to mark approved, fail or maybe side by side; settles content 
+      against formatting; asked in PLR-20261203-09.
+  ```
+
+- **quiet, sync 2**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing
+  written; the closing check: not run: no requests sent; the gdoc reads as the file after: no; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+- **sync 3**: 4 excerpts made as their commits left them: [chadkit/tasks.md](../../../chadkit/tasks.md) d3eef247ea part
+  1; [chadkit/tasks.md](../../../chadkit/tasks.md) fc8aaab600 part 2; [chadkit/tasks.md](../../../chadkit/tasks.md)
+  11235e68f3 part 2; [chadkit/tasks.md](../../../chadkit/tasks.md) bd4f535943 part 3; then `md2gdoc sync`. Exit 0; the
+  way: literal; 23 requests in 1 batch; the closing check: passed; the gdoc reads as the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 23 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + - [ ] PT-074 [PG-01] [#design] Missing footer handling: when a gdoc that had the md2gdoc footer has lost it, sync 
+      stops and says the footer is missing, with a way to put it back; after 0.2.0; asked in PLR-20261211-06.
+  + - [ ] PT-075 [PG-05] [#docs] Account names out of the repository: take the account handle and the second account's 
+      profile name out of the tracked files, evidence files and docs/features.md among them; old commits keep them; 
+      asked in PLR-20261211-09.
+  + - [ ] PT-036 [PG-01] [needs:PT-034] A push whose hunk holds a resolved line, `- [-]`, the push that resolves a task 
+      or edits a resolved line's text, edits the Doc in place instead of the whole replace (`layout`) it takes today. 
+      Cause and shape in chadkit/work/PT-036.md.
+  + - [x] PT-042 [PG-05,PG-04,PG-03] [#docs,#qa-gate] Connect docs/similar.md "Custom tools on GitHub" to 
+      docs/features.md and tests/fixtures/: each claim in the This project column backed by the row or fixture that 
+      proves it, stale cells listed. Findings in chadkit/work/PT-042.md. Completed: 2026-11-06
+  + - [x] PT-043 [PG-02,PG-03,PG-05] [#qa-gate] Local copy of shared workflows: opt in so a clone holds the gate it 
+      references and a contributor can roughly follow it without a-repos or the chadkit CLI; built after a-repos's copy 
+      script ships (PLR-20261106-03). Shape in chadkit/work/PT-043.md. Completed: 2026-11-09
+  - - [x] PT-043 [PG-02,PG-03,PG-05] [#qa-gate] Local copy of shared workflows: opt in so a clone holds the gate it 
+      references and a contributor can roughly follow it without a-repos or the chadkit CLI; built after a-repos's copy 
+      script ships (PLR-20261106-03). Shape in chadkit/work/PT-043.md. Completed: 2026-11-09
+  + - [x] PT-044 [PG-01,PG-04] Several markdown files, one Doc: enable tracking 2 or more markdown files together with a
+       single Google Doc. Asked by Name, PLR-20261110-01; as a file group, PD-003; work file chadkit/work/PT-044.md. 
+      Completed: 2026-11-10
+  ```
+
+  The export:
+
+  ```text
+  - - [x] PT-073 \[PG-04,PG-05\] \[\#design\] Clarified 0.2.0 Goal: Name revisited wording to be more accurate and less 
+      ambiguous. The rule now in PT-062.md, PG-04 and its standing question; PLR-20261211-02. Completed: 2026-12-11
+  + - [x] PT-073 \[PG-04,PG-05\] \[\#design\] Clarified 0.2.0 Goal: Name revisited wording to be more accurate and less 
+      ambiguous. The rule now in PT-062.md, PG-04 and its standing question; PLR-20261211-02. Completed: 2026-12-11  
+  + - [ ] PT-074 \[PG-01\] \[\#design\] Missing footer handling: when a gdoc that had the md2gdoc footer has lost it, 
+      sync stops and says the footer is missing, with a way to put it back; after 0.2.0; asked in PLR-20261211-06.  
+  + - [ ] PT-075 \[PG-05\] \[\#docs\] Account names out of the repository: take the account handle and the second 
+      account's profile name out of the tracked files, evidence files and docs/features.md among them; old commits keep 
+      them; asked in PLR-20261211-09.
+  - - [x] PT-035 \[PG-04\] Unescape `\+`, `\~` and a `\)` after digits that the export adds and the normalizer leaves in
+       the file today; a fixture pins them, with a `\(` and `\)` the file holds (the import returns them plain) and a 
+      line-start `\+` that stops a bullet. Completed: 2026-10-30
+  + - [x] PT-035 \[PG-04\] Unescape `\+`, `\~` and a `\)` after digits that the export adds and the normalizer leaves in
+       the file today; a fixture pins them, with a `\(` and `\)` the file holds (the import returns them plain) and a 
+      line-start `\+` that stops a bullet. Completed: 2026-10-30  
+  + - [ ] PT-036 \[PG-01\] \[needs:PT-034\] A push whose hunk holds a resolved line, `- [-]`, the push that resolves a 
+      task or edits a resolved line's text, edits the Doc in place instead of the whole replace (`layout`) it takes 
+      today. Cause and shape in chadkit/work/PT-036.md.
+  - - [x] PT-041 \[PG-05\] Sweep the Avoid-form uses chadkit language check lists (41 hits in 9 files, the check 
+      scanning README.md, docs/, chadkit/work/ and the chadkit task, goal, language and workflow files, 2026-11-04): 
+      reword where the term is meant, prune language.md's Avoid lists where the ordinary word is. Completed: 2026-11-04
+  + - [x] PT-041 \[PG-05\] Sweep the Avoid-form uses chadkit language check lists (41 hits in 9 files, the check 
+      scanning README.md, docs/, chadkit/work/ and the chadkit task, goal, language and workflow files, 2026-11-04): 
+      reword where the term is meant, prune language.md's Avoid lists where the ordinary word is. Completed: 2026-11-04
+        
+  + - [ ] \[x\] PT-042 \[PG-05,PG-04,PG-03\] \[\#docs,\#qa-gate\] Connect docs/similar.md "Custom tools on GitHub" to 
+      docs/features.md and tests/fixtures/: each claim in the This project column backed by the row or fixture that 
+      proves it, stale cells listed. Findings in chadkit/work/PT-042.md. Completed: 2026-11-06
+  - - [x] PT-042 \[PG-05,PG-04,PG-03\] \[\#docs,\#qa-gate\] Connect docs/similar.md "Custom tools on GitHub" to 
+      docs/features.md and tests/fixtures/: each claim in the This project column backed by the row or fixture that 
+      proves it, stale cells listed. Findings in chadkit/work/PT-042.md. Completed: 2026-11-06
+  + - [x] PT-042 \[PG-05,PG-04,PG-03\] \[\#docs,\#qa-gate\] Connect docs/similar.md "Custom tools on GitHub" to 
+      docs/features.md and tests/fixtures/: each claim in the This project column backed by the row or fixture that 
+      proves it, stale cells listed. Findings in chadkit/work/PT-042.md. Completed: 2026-11-06  
+  + - [ ] \[x\] PT-043 \[PG-02,PG-03,PG-05\] \[\#qa-gate\] Local copy of shared workflows: opt in so a clone holds the 
+      gate it references and a contributor can roughly follow it without a-repos or the chadkit CLI; built after 
+      a-repos's copy script ships (PLR-20261106-03). Shape in chadkit/work/PT-043.md. Completed: 2026-11-09
+  - - [x] PT-043 \[PG-02,PG-03,PG-05\] \[\#qa-gate\] Local copy of shared workflows: opt in so a clone holds the gate it
+       references and a contributor can roughly follow it without a-repos or the chadkit CLI; built after a-repos's copy
+       script ships (PLR-20261106-03). Shape in chadkit/work/PT-043.md. Completed: 2026-11-09
+  + - [x] PT-044 \[PG-01,PG-04\] Several markdown files, one Doc: enable tracking 2 or more markdown files together with
+       a single Google Doc. Asked by Name, PLR-20261110-01; as a file group, PD-003; work file chadkit/work/PT-044.md. 
+      Completed: 2026-11-10
+  ```
+
+- **quiet, sync 3**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing
+  written; the closing check: not run: no requests sent; the gdoc reads as the file after: no; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
 ## Stage 4: the request shapes it sent
 
 Each request shape a batch of stage 4 held that md2gdoc's `SHAPES` did not hold when it was sent, counted by
@@ -15561,7 +21043,7 @@ paragraph, text, between edge and edge, over plain`:
 - `createParagraphBullets BULLET_CHECKBOX on a para paragraph, paras, between empty and empty`: sent in 1 measurement,
   matched in 1; in `SHAPES`.
 - `createParagraphBullets BULLET_CHECKBOX on a para paragraph, text, between box and box`: sent in 1 measurement,
-  matched in 1; not in `SHAPES`: the model gives a step that sent it, or an earlier recorded one, otherwise than Google.
+  matched in 1; in `SHAPES`.
 - `createParagraphBullets BULLET_DISC_CIRCLE_SQUARE on a ordered paragraph, paras, between empty and empty`: sent in 1
   measurement, matched in 1; sent only in batches md2gdoc does not plan for the edit (by hand or forced): E2 lists; not
   in `SHAPES`: every step that sent it left its file wrong.
@@ -15598,8 +21080,8 @@ paragraph, text, between edge and edge, over plain`:
   not in `SHAPES`: the model gave the gdoc of no step that sent it before it was changed for the answers.
 - `deleteParagraphBullets on a box paragraph, paras, between empty and empty`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
-- `deleteParagraphBullets on a box paragraph, text, between box and box`: sent in 1 measurement, matched in 1; not in
-  `SHAPES`: the model gives a step that sent it, or an earlier recorded one, otherwise than Google.
+- `deleteParagraphBullets on a box paragraph, text, between box and box`: sent in 1 measurement, matched in 1; in
+  `SHAPES`.
 - `deleteParagraphBullets on a bullet paragraph, text, between code and empty`: sent in 1 measurement, matched in 1; in
   `SHAPES`.
 - `deleteParagraphBullets on a bullet paragraph, text, between empty and bullet`: sent in 1 measurement, matched in 1;

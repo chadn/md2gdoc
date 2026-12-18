@@ -36,10 +36,20 @@ Stages 4 to 6 run under caps of gdocs and calls, in a ledger the command line na
 block rewrite, stage 5 the batches of the md edits still refused, as md2gdoc plans them, recipes written by hand and
 the literal form. tests/test_docmodel.py holds the three in its proof, a shape of theirs admitted by `stage_rule`.
 
+Stage 7, the fourth live run, sends md2gdoc's own batches, its guard of `proven` off for the shapes a measurement's
+`allow` names alone (on for every other, and for all of a measurement that names none, the J items), and of
+`sendable_target` for the link targets its `targets` names alone (L1); it holds each step to the model's answer, the
+measurement run on the model of a gdoc right before its runs (`model_answer`, `verdicts`); tests/test_docmodel.py's
+`stage_rule(7)` reads it.
+
+Stage 8, the fifth live run (PT-066, step 4 of the plan of 2026-12-15), does as stage 7 with PT-066 step 4's writes
+of a task list, then held shut by a guard of their own, lifted for the run alone (the measurements' `lift`): items K1
+to K4.
+
   uv run --script tests/roundtrip/live.py token
   python3 tests/roundtrip/live.py dry [--item ID ...]
-  uv run --script tests/roundtrip/live.py run --stage 1..6 --limit N [--item ID ...] [--again] [--ledger PATH]
-  uv run --script tests/roundtrip/live.py verify --stage 4|5|6 --ledger PATH
+  uv run --script tests/roundtrip/live.py run --stage 1..8 --limit N [--item ID ...] [--again] [--ledger PATH]
+  uv run --script tests/roundtrip/live.py verify --stage 4..8 --ledger PATH
   uv run --script tests/roundtrip/live.py leftover | sweep
   python3 tests/roundtrip/live.py status | readme [--check]
 """
@@ -87,7 +97,7 @@ DOC_NAME = NAME + " {}"
 # no further Doc is created. The ids of the Docs not yet trashed are kept beside it.
 LEDGER, ALIVE = "docs-step-3-live.json", "live-docs-alive.json"
 CEILING = 700
-STAGE_MOST = {1: 80, 2: 130, 3: 240, 4: 150, 5: 150, 6: 150}  # the most a stage's `--limit` may be
+STAGE_MOST = {1: 80, 2: 130, 3: 240, 4: 150, 5: 150, 6: 150, 7: 150, 8: 30}  # the most a stage's `--limit` may be
 # Stage 4 (PT-066 plan step 5) runs under the session's terms of PLR-20261212-01 besides: at most CAPS gdocs and calls
 # to Google, every call counted (each try of it) in a ledger the command line names, outside the repository, which
 # lists every gdoc made, when, and when it was trashed; the run stops before a call that would pass a cap, keeping a
@@ -2732,6 +2742,2124 @@ STAGE_6 = {  # in the order of worth the brief gives
 ITEMS.update(STAGE_6)
 
 
+# ---- stage 7: the fourth live run (PT-066, "The plan of 2026-12-15", step 3)
+
+# The step 3 list (PT-066, "The step 3 list"): the shapes the replay's peels free commits by, under the rule proposed in
+# PD-006 (`rule`, 54) and under the proof rule as it stands (`proof`, the 51 of its 101 not among the 54), each in the
+# order of its peel's steps, as `replay.py` wrote them to `step2_all.json` (`peel` and `peel-proof`, this repository's
+# files); then the shapes the proposed rule sends that nothing proves (`hold`, the 33 of the 74 of `hold_sent.json` in
+# neither list), most commits first
+STEP_3_LIST = (
+    ('rule', ('insertText', '\nw+', 'box', 'end', 'plain', 'edge', '')),
+    ('rule', ('deleteContentRange', '', 'cell', 'text', 'edge', 'edge', 'link')),
+    ('rule', ('deleteContentRange', '', 'cell', 'text', 'edge', 'edge', 'styled')),
+    ('rule', ('deleteContentRange', '', 'box', 'text', 'edge', 'edge', 'styled')),
+    ('rule', ('insertTableRow', 'below', 'body row', '', '', 'body row', 'foregroundColor,styled,weightedFontFamily')),
+    ('rule', ('updateTextStyle', 'foregroundColor on', 'cell', 'text', 'edge', 'edge', 'plain')),
+    ('rule', ('updateTextStyle', 'weightedFontFamily on', 'cell', 'text', 'edge', 'edge', 'plain')),
+    ('rule', ('deleteContentRange', '', 'bullet', 'part', 'plain', 'plain', 'styled')),
+    ('rule', ('deleteContentRange', '', 'cell', 'part', 'plain', 'plain', 'link')),
+    ('rule', ('insertTableRow', 'above', 'body row', '', '', 'body row', '')),
+    ('rule', ('insertTableRow', 'below', 'body row', '', '', 'body row', 'foregroundColor,link,underline')),
+    ('rule', ('insertTableRow', 'below', 'body row', '', '', 'body row', 'foregroundColor,link,styled,underline,'
+        'weightedFontFamily')),
+    ('rule', ('updateTextStyle', 'link on', 'cell', 'text', 'edge', 'edge', 'plain')),
+    ('rule', ('deleteContentRange', '', 'box', 'paras', 'edge', 'edge', 'styled')),
+    ('rule', ('deleteContentRange', '', 'box', 'part', 'plain', 'plain', 'styled')),
+    ('rule', ('deleteContentRange', '', 'cell', 'part', 'plain', 'edge', 'link')),
+    ('rule', ('insertTableRow', 'below', 'body row', '', '', 'edge', 'foregroundColor,styled,weightedFontFamily')),
+    ('rule', ('insertText', 'w spaces', 'cell', 'start', 'edge', 'edge', '')),
+    ('rule', ('deleteContentRange', '', 'bullet', 'paras', 'edge', 'edge', 'styled')),
+    ('rule', ('deleteContentRange', '', 'cell', 'part', 'plain', 'plain', 'styled')),
+    ('rule', ('deleteContentRange', '', 'para', 'paras', 'edge', 'plain', 'link')),
+    ('rule', ('insertTableRow', 'below', 'body row', '', '', 'body row', 'foregroundColor,italic,styled,'
+        'weightedFontFamily')),
+    ('rule', ('insertTableRow', 'below', 'body row', '', '', 'edge', 'foregroundColor,link,styled,underline,'
+        'weightedFontFamily')),
+    ('rule', ('insertText', '\nw+\n\nw+\n\nw', 'para', 'end', 'plain', 'edge', '')),
+    ('rule', ('insertText', 'w astral', 'cell', 'start', 'edge', 'edge', '')),
+    ('rule', ('insertText', 'w\nw', 'heading', 'start', 'edge', 'edge', '')),
+    ('rule', ('insertText', 'w\nw\n\nw', 'para', 'start', 'edge', 'edge', '')),
+    ('rule', ('updateTextStyle', 'weightedFontFamily off', 'bullet', 'part', 'styled', 'plain', 'styled')),
+    ('rule', ('updateTextStyle', 'weightedFontFamily off', 'cell', 'part', 'styled', 'plain', 'styled')),
+    ('rule', ('updateTextStyle', 'weightedFontFamily off', 'cell', 'text', 'edge', 'edge', 'plain')),
+    ('rule', ('deleteContentRange', '', 'cell', 'part', 'edge', 'styled', 'styled')),
+    ('rule', ('updateTextStyle', 'weightedFontFamily on', 'cell', 'part', 'edge', 'styled', 'styled')),
+    ('rule', ('insertTableRow', 'below', 'body row', '', '', 'edge', 'foregroundColor,link,underline')),
+    ('rule', ('updateTextStyle', 'link on', 'cell', 'part', 'link', 'link', 'link')),
+    ('rule', ('updateTextStyle', 'weightedFontFamily on', 'cell', 'part', 'link', 'link', 'link')),
+    ('rule', ('updateTextStyle', 'link on', 'cell', 'part', 'link', 'edge', 'link')),
+    ('rule', ('insertText', '\n\nw punctuation', 'para', 'end', 'plain', 'edge', '')),
+    ('rule', ('insertText', '\nw+ spaces', 'code', 'end', 'styled', 'edge', '')),
+    ('rule', ('insertText', '\nw+', 'bullet', 'end', 'plain', 'edge', '')),
+    ('rule', ('updateParagraphStyle', 'heading', 'bullet', 'text', 'bullet', 'bullet', '')),
+    ('rule', ('updateTextStyle', 'weightedFontFamily off', 'cell', 'part', 'edge', 'plain', 'styled')),
+    ('rule', ('updateTextStyle', 'weightedFontFamily off', 'cell', 'part', 'plain', 'edge', 'styled')),
+    ('rule', ('deleteContentRange', '', 'cell', 'part', 'edge', 'plain', 'link')),
+    ('rule', ('updateTextStyle', 'weightedFontFamily off', 'cell', 'part', 'styled', 'styled', 'styled')),
+    ('rule', ('updateTextStyle', 'weightedFontFamily on', 'cell', 'part', 'plain', 'plain', 'styled')),
+    ('rule', ('insertText', '\n\nw+', 'box', 'end', 'plain', 'edge', '')),
+    ('rule', ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,'
+        'spaceAbove,spaceBelow,spacingMode', 'para', 'paras', 'box', 'empty', '')),
+    ('rule', ('updateTextStyle', 'foregroundColor on', 'para', 'text', 'edge', 'edge', 'plain')),
+    ('rule', ('updateTextStyle', 'bold off', 'cell', 'part', 'edge', 'plain', 'styled')),
+    ('rule', ('updateTextStyle', 'bold off', 'cell', 'part', 'styled', 'edge', 'styled')),
+    ('rule', ('updateTextStyle', 'bold off', 'cell', 'text', 'edge', 'edge', 'styled')),
+    ('rule', ('updateTextStyle', 'weightedFontFamily off', 'cell', 'part', 'edge', 'plain', 'plain')),
+    ('rule', ('updateTextStyle', 'weightedFontFamily off', 'cell', 'part', 'plain', 'edge', 'plain')),
+    ('rule', ('updateTextStyle', 'weightedFontFamily off', 'cell', 'part', 'plain', 'plain', 'plain')),
+    ('proof', ('updateTextStyle', 'weightedFontFamily on', 'box', 'part', 'plain', 'plain', 'plain')),
+    ('proof', ('updateTextStyle', 'foregroundColor on', 'cell', 'part', 'plain', 'plain', 'plain')),
+    ('proof', ('updateTextStyle', 'link on', 'cell', 'part', 'plain', 'plain', 'plain')),
+    ('proof', ('updateTextStyle', 'weightedFontFamily on', 'cell', 'part', 'plain', 'plain', 'plain')),
+    ('proof', ('updateTextStyle', 'foregroundColor on', 'cell', 'part', 'plain', 'edge', 'plain')),
+    ('proof', ('updateTextStyle', 'weightedFontFamily on', 'cell', 'part', 'plain', 'edge', 'plain')),
+    ('proof', ('updateTextStyle', 'link on', 'cell', 'part', 'plain', 'edge', 'plain')),
+    ('proof', ('updateTextStyle', 'weightedFontFamily on', 'bullet', 'part', 'plain', 'plain', 'plain')),
+    ('proof', ('updateTextStyle', 'italic on', 'cell', 'part', 'plain', 'plain', 'plain')),
+    ('proof', ('updateTextStyle', 'link on', 'bullet', 'part', 'plain', 'plain', 'plain')),
+    ('proof', ('deleteContentRange', '', 'cell', 'part', 'plain', 'plain', 'plain')),
+    ('proof', ('insertText', 'w', 'cell', 'inside', 'plain', 'styled', '')),
+    ('proof', ('deleteContentRange', '', 'cell', 'part', 'plain', 'edge', 'plain')),
+    ('proof', ('deleteContentRange', '', 'ordered', 'part', 'plain', 'plain', 'plain')),
+    ('proof', ('insertText', 'w punctuation', 'para', 'start', 'edge', 'edge', '')),
+    ('proof', ('insertText', 'w\n\nw+', 'para', 'start', 'edge', 'edge', '')),
+    ('proof', ('updateParagraphStyle', 'heading', 'para', 'text', 'para', 'para', '')),
+    ('proof', ('createParagraphBullets', 'NUMBERED_DECIMAL_ALPHA_ROMAN', 'para', 'paras', 'heading', 'empty', '')),
+    ('proof', ('updateParagraphStyle', 'normal', 'heading', 'text', 'para', 'cell', '')),
+    ('proof', ('updateTextStyle', 'italic on', 'cell', 'part', 'plain', 'edge', 'plain')),
+    ('proof', ('deleteContentRange', '', 'bullet', 'part', 'plain', 'plain', 'link')),
+    ('proof', ('updateTextStyle', 'italic on', 'bullet', 'part', 'plain', 'plain', 'plain')),
+    ('proof', ('createParagraphBullets', 'BULLET_ARROW_DIAMOND_DISC', 'para', 'paras', 'heading', 'heading', '')),
+    ('proof', ('deleteContentRange', '', 'bullet', 'paras', 'edge', 'edge', 'link')),
+    ('proof', ('deleteParagraphBullets', '', 'bullet', 'paras', 'heading', 'heading', '')),
+    ('proof', ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,'
+        'spaceAbove,spaceBelow,spacingMode', 'para', 'paras', 'heading', 'heading', '')),
+    ('proof', ('updateTextStyle', 'foregroundColor on', 'bullet', 'part', 'plain', 'plain', 'plain')),
+    ('proof', ('insertText', 'w', 'cell', 'start', 'edge', 'styled', '')),
+    ('proof', ('deleteContentRange', '', 'bullet', 'part', 'plain', 'link', 'plain')),
+    ('proof', ('insertText', 'w', 'bullet', 'inside', 'plain', 'link', '')),
+    ('proof', ('deleteParagraphBullets', '', 'bullet', 'paras', 'bullet', 'heading', '')),
+    ('proof', ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,'
+        'spaceAbove,spaceBelow,spacingMode', 'para', 'paras', 'bullet', 'heading', '')),
+    ('proof', ('updateParagraphStyle', 'heading', 'para', 'text', 'empty', 'para', '')),
+    ('proof', ('updateTextStyle', 'link on', 'ordered', 'part', 'plain', 'plain', 'plain')),
+    ('proof', ('updateTextStyle', 'weightedFontFamily on', 'ordered', 'part', 'plain', 'plain', 'plain')),
+    ('proof', ('deleteContentRange', '', 'bullet', 'part', 'styled', 'plain', 'plain')),
+    ('proof', ('insertText', 'w', 'bullet', 'inside', 'styled', 'plain', '')),
+    ('proof', ('deleteContentRange', '', 'cell', 'part', 'styled', 'edge', 'styled')),
+    ('proof', ('insertText', 'w', 'cell', 'end', 'styled', 'edge', '')),
+    ('proof', ('updateTextStyle', 'weightedFontFamily on', 'cell', 'part', 'styled', 'edge', 'styled')),
+    ('proof', ('deleteContentRange', '', 'heading', 'paras', 'edge', 'edge', 'styled')),
+    ('proof', ('deleteParagraphBullets', '', 'heading', 'paras', 'para', 'empty', '')),
+    ('proof', ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,'
+        'spaceAbove,spaceBelow,spacingMode', 'heading', 'paras', 'para', 'empty', '')),
+    ('proof', ('deleteContentRange', '', 'cell', 'part', 'link', 'plain', 'plain')),
+    ('proof', ('insertText', 'w', 'cell', 'inside', 'link', 'plain', '')),
+    ('proof', ('insertText', 'w', 'cell', 'end', 'link', 'edge', '')),
+    ('proof', ('deleteContentRange', '', 'cell', 'part', 'link', 'edge', 'plain')),
+    ('proof', ('insertText', 'w', 'cell', 'inside', 'styled', 'plain', '')),
+    ('proof', ('deleteParagraphBullets', '', 'box', 'paras', 'box', 'empty', '')),
+    ('proof', ('deleteParagraphBullets', '', 'heading', 'paras', 'bullet', 'empty', '')),
+    ('proof', ('updateParagraphStyle', 'fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,'
+        'spaceAbove,spaceBelow,spacingMode', 'heading', 'paras', 'bullet', 'empty', '')),
+    ('hold', ('updateTextStyle', 'foregroundColor on', 'box', 'part', 'plain', 'plain', 'plain')),
+    ('hold', ('deleteContentRange', '', 'cell', 'part', 'plain', 'edge', 'styled')),
+    ('hold', ('deleteContentRange', '', 'para', 'part', 'plain', 'plain', 'link')),
+    ('hold', ('deleteContentRange', '', 'cell', 'part', 'edge', 'plain', 'styled')),
+    ('hold', ('updateTextStyle', 'weightedFontFamily off', 'cell', 'part', 'styled', 'edge', 'styled')),
+    ('hold', ('updateTextStyle', 'foregroundColor on', 'ordered', 'part', 'plain', 'plain', 'plain')),
+    ('hold', ('insertText', 'w', 'para', 'inside', 'styled', 'plain', '')),
+    ('hold', ('updateTextStyle', 'weightedFontFamily off', 'para', 'part', 'styled', 'plain', 'styled')),
+    ('hold', ('updateTextStyle', 'weightedFontFamily off', 'para', 'part', 'styled', 'styled', 'styled')),
+    ('hold', ('updateTextStyle', 'weightedFontFamily on', 'para', 'part', 'plain', 'plain', 'styled')),
+    ('hold', ('updateTextStyle', 'weightedFontFamily off', 'cell', 'part', 'plain', 'plain', 'styled')),
+    ('hold', ('deleteContentRange', '', 'cell', 'part', 'styled', 'plain', 'plain')),
+    ('hold', ('updateTextStyle', 'weightedFontFamily on', 'cell', 'part', 'plain', 'edge', 'styled')),
+    ('hold', ('deleteParagraphBullets', '', 'bullet', 'text', 'bullet', 'heading', '')),
+    ('hold', ('updateParagraphStyle', 'normal', 'bullet', 'text', 'bullet', 'heading', '')),
+    ('hold', ('deleteContentRange', '', 'para', 'part', 'plain', 'edge', 'styled')),
+    ('hold', ('deleteContentRange', '', 'para', 'part', 'styled', 'plain', 'plain')),
+    ('hold', ('updateTextStyle', 'foregroundColor on', 'para', 'part', 'plain', 'plain', 'styled')),
+    ('hold', ('deleteContentRange', '', 'cell', 'part', 'styled', 'plain', 'link')),
+    ('hold', ('updateTextStyle', 'weightedFontFamily off', 'bullet', 'part', 'plain', 'plain', 'styled')),
+    ('hold', ('deleteContentRange', '', 'bullet', 'part', 'plain', 'styled', 'link')),
+    ('hold', ('insertText', 'w', 'bullet', 'inside', 'plain', 'styled', '')),
+    ('hold', ('updateTextStyle', 'foregroundColor on', 'bullet', 'part', 'plain', 'styled', 'plain')),
+    ('hold', ('updateTextStyle', 'weightedFontFamily on', 'bullet', 'part', 'plain', 'styled', 'plain')),
+    ('hold', ('deleteContentRange', '', 'cell', 'part', 'plain', 'link', 'link')),
+    ('hold', ('insertText', 'w', 'cell', 'inside', 'plain', 'link', '')),
+    ('hold', ('updateTextStyle', 'link on', 'cell', 'part', 'plain', 'link', 'link')),
+    ('hold', ('deleteContentRange', '', 'heading', 'part', 'plain', 'edge', 'plain')),
+    ('hold', ('updateTextStyle', 'weightedFontFamily off', 'para', 'part', 'plain', 'plain', 'plain')),
+    ('hold', ('deleteContentRange', '', 'para', 'part', 'edge', 'plain', 'link')),
+    ('hold', ('updateTextStyle', 'weightedFontFamily on', 'cell', 'part', 'styled', 'plain', 'styled')),
+    ('hold', ('deleteContentRange', '', 'cell', 'part', 'link', 'plain', 'styled')),
+    ('hold', ('insertText', 'w spaces', 'cell', 'inside', 'link', 'plain', '')),
+)
+STEP_3_SHAPES = frozenset(s for _, s in STEP_3_LIST)
+PLACE = (("Para before the block.\n\n", "\n\nPara after the block.\n"))  # what each excerpt stood between when picked
+
+
+_PAIRS: dict = {}
+
+
+def _neutral(text: str) -> str:
+    """A link target the item file's leak check reads as an id (a decision's file name, a gdoc's address) made a short
+    one of its own, the same for the same target in every version, so no file holds it; the link stays a link, and a
+    relative one relative (`lNNN.md`)."""
+    import zlib  # noqa: PLC0415
+
+    def own(m: re.Match) -> str:
+        target = m.group(1)
+        if not rt.leaks(target):
+            return m.group(0)
+        n = zlib.crc32(target.encode()) % 1000
+        return f"](https://x.com/l{n:03d})" if re.match(r"https?://", target) else f"](l{n:03d}.md)"
+    return re.sub(r"\]\(([^)\s]+)\)", own, text)
+
+
+def commit_pair(file: str, commit: str, https: bool = True) -> tuple[str, str]:
+    """This repository's file before and after the commit, as the real-edit replay reads them (`replay.versions`, up to
+    its pin, the footer cut and a last paragraph in its place), with a link target that reads as an id made neutral
+    (`_neutral`); with `https`, every relative link target made absolute, as stage 7's first part had them, else each
+    as the commit wrote it (J1 to J3)."""
+    import replay  # noqa: PLC0415 - read where stage 7 needs it
+    if (file, https) not in _PAIRS:
+        pairs, prev = {}, None
+        for h, t in replay.versions({"repo": str(ROOT), "file": file, "last": replay.PIN, "outside": False}, https):
+            t = _neutral(t) if t is not None else None
+            if prev is not None and t is not None and prev != t:
+                pairs[h] = (prev, t)
+            prev = t
+        _PAIRS[file, https] = pairs
+    hits = [v for h, v in _PAIRS[file, https].items() if h.startswith(commit)]
+    if len(hits) != 1:
+        raise ValueError(f"{file}: {len(hits)} commits of the replay start with {commit}")
+    return hits[0]
+
+
+def _blocks(us: list[dict]) -> list[list[dict]]:
+    """A text's units by block: a table's rows, a list's items (one blank line between two at most), else one unit."""
+    out: list[list[dict]] = []
+    for u in us:
+        k = u["kind"][0]
+        if out and k in ("row", "item") and out[-1][-1]["kind"][0] == k and \
+                u["map"][0] - out[-1][-1]["map"][1] <= (0 if k == "row" else 1):
+            out[-1].append(u)
+        else:
+            out.append([u])
+    return out
+
+
+def excerpts(before: str, after: str) -> list[tuple[str, str]]:
+    """A commit's change cut to excerpts, each as it stood and as the commit left it: for each changed run of lines
+    the blocks it touches and one block on each side, a table or a list of more than six cut to its header and the
+    rows or items within two of those it touches (a block beside it to the two next to it); then, where there are
+    several, all of them in one excerpt. Picked by chadkit/work/PT-066/live8_select.py."""
+    a, b = before.split("\n"), after.split("\n")
+    bl = _blocks(md2gdoc.units(before, front_matter=False)[0])
+    flat = [(n, k, u) for n, g in enumerate(bl) for k, u in enumerate(g)]
+    hunks = []
+    for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op == "equal" or not any(x.strip() for x in a[i1:i2] + b[j1:j2]) or not flat:
+            continue
+        pad = 1 if i1 == i2 else 0
+        hit = [(n, k) for n, k, u in flat if u["map"][0] < max(i2, i1 + 1) + pad and u["map"][1] > i1 - pad]
+        hit = hit or [(n, k) for n, k, u in flat if u["map"][0] >= i1][:1] or [flat[-1][:2]]
+        n0, n1 = hit[0][0], hit[-1][0]
+        lines = set(range(i1, i2))
+        for n in range(max(n0 - 1, 0), min(n1 + 1, len(bl) - 1) + 1):
+            g, ks = bl[n], [k for m, k in hit if m == n]
+            if ks and len(g) > 6:
+                keep = set(range(max(min(ks) - 2, 0), min(max(ks) + 3, len(g))))
+            elif not ks and len(g) > 3:
+                keep = set(range(len(g) - 2, len(g))) if n < n0 else {0, 1}
+            else:
+                keep = set(range(len(g)))
+            if g[0]["kind"][0] == "row":
+                keep.add(0)
+            for k in keep:
+                lines |= set(range(*g[k]["map"]))
+        if lines:
+            hunks.append((i1, i2, j1, j2, lines))
+    out = []
+    for group in [[h] for h in hunks] + ([hunks] if len(hunks) > 1 else []):
+        lines = set().union(*(h[4] for h in group))
+        keep = [x for x in range(min(lines), max(lines) + 1) if x in lines or not (
+            a[x].lstrip().startswith(("|", "-", "*", "+")) or re.match(r"\s*\d+[.)] ", a[x]))]
+        cut, at = [], 0
+        for i1, i2, j1, j2, _ in group:
+            cut += [a[x] for x in keep if at <= x < i1] + b[j1:j2]
+            at = i2
+        cut += [a[x] for x in keep if x >= at]
+        pair = ("\n".join(a[x] for x in keep).strip("\n"), "\n".join(cut).strip("\n"))
+        if pair[0] != pair[1]:
+            out.append(pair)
+    return out
+
+
+def excerpt(file: str, commit: str, k: int) -> tuple[str, str]:
+    return excerpts(*commit_pair(file, commit))[k]
+
+
+def sep(n: int) -> str:
+    return f"Sep {n:02d} para words."
+
+
+def packed(parts: list[str]) -> str:
+    """Excerpts in one file, a plain paragraph between each two and at each end, as each stood when picked."""
+    body = "\n\n".join(f"{p}\n\n{sep(n)}" for n, p in enumerate(parts[:-1], 1)) + ("\n\n" if len(parts) > 1 else "")
+    return PLACE[0] + body + parts[-1] + PLACE[1]
+
+
+def pack_text(picks: list[tuple], done: set) -> str:
+    """The file of a gdoc of picks, each pick (file, commit, k) as the commit left it where it is in `done`."""
+    return packed([excerpt(*p)[1 if tuple(p) in done else 0] for p in picks])
+
+
+def _picks_edit(picks: list[tuple], these: tuple):
+    """The md of these picks with this sync's made besides those synced so far (`CURRENT["done"]`)."""
+    return lambda text: pack_text(picks, {*map(tuple, CURRENT["done"]), *map(tuple, these)})
+
+
+def quiet_last() -> dict:
+    return {**sync_step("quiet", "`md2gdoc sync` again at once: it must say in sync and send nothing", expect="quiet"),
+            "edits": (), "writes": False}
+
+
+def named_by_model(before: str, after: str, may) -> list[tuple]:
+    """The shapes md2gdoc's push sends for the change on the model's import of `before`, with `may` letting through
+    what `proven` does not, that `proven` does not hold: the shapes a measurement names (`allowed`)."""
+    W, D = _writer_tests()
+    doc = D.Doc.parse(before, exact=False)
+    get, export = doc.get(), doc.export()
+    keep = md2gdoc.proven
+    md2gdoc.proven = lambda shape: keep(shape) or may(shape)
+    try:
+        plan = W.planned(md2gdoc, before, get, export, after)
+    finally:
+        md2gdoc.proven = keep
+    if plan is None or isinstance(plan, md2gdoc.Refusal):
+        raise ValueError(f"md2gdoc writes no batch for it on the model: {plan}")
+    return sorted({s for s in md2gdoc.request_shapes(get, plan.requests()) if not md2gdoc.proven(s)})
+
+
+def G(name: str, markdown: str, source: str, steps: list[dict], allow, **more) -> dict:
+    """A product run of stage 7: md2gdoc's own `sync`, its guard of `proven` off for the shapes `allow` names alone,
+    the gdoc read by md2gdoc's own settled reads. `allow` given as a call (`named_by_model`) that md2gdoc can no
+    longer plan, a change it refuses since the run showed it wrong (H2's row under the header alone), is the list the
+    run named, from its stored measurement."""
+    if callable(allow):
+        try:
+            allow = allow()
+        except ValueError:
+            item = name.split(" ")[0]
+            allow = [tuple(x) for x in (((load_item(item) or {}).get("measurements") or {}).get(name) or {}).get(
+                "allowed", [])]
+    return {**OWN_P(name, markdown, source, steps, **more), "allow": sorted({tuple(s) for s in allow})}
+
+
+# G1 and G2: the step 3 list and the shapes the rule sends that nothing proves, each in an excerpt of a commit of this
+# repository whose batch sends it, as live8_select.py packed them: per gdoc its syncs, each a list of picks (file,
+# commit, the excerpt's number), and the shapes it names (numbers of STEP_3_LIST)
+G1_GDOCS = (
+    (
+        (
+            (
+                ('chadkit/tasks.md', 'ad84b5db25', 0),
+                ('docs/features.md', '9e5da418ee', 6),
+                ('chadkit/language.md', 'a78f1df79c', 0),
+                ('chadkit/language.md', '484fbffa09', 0),
+                ('docs/features.md', 'a9e1b7f5f1', 4),
+                ('chadkit/language.md', '03aba7b2ee', 0),
+                ('chadkit/tasks.md', '03aba7b2ee', 0),
+                ('docs/design.md', 'b294d9bc2f', 2),
+            ),
+            (
+                ('docs/agents.md', 'aaa6cadc36', 2),
+                ('docs/features.md', '9686977e02', 0),
+                ('chadkit/tasks.md', '8dc777b2fc', 0),
+                ('docs/features.md', 'fc8aaab600', 1),
+                ('docs/agents.md', '386eef9809', 2),
+                ('README.md', 'b294d9bc2f', 0),
+                ('docs/agents.md', '8527450621', 1),
+                ('docs/setup.md', 'cc832a5d1b', 0),
+            ),
+            (
+                ('docs/features.md', 'b22462dbfa', 1),
+                ('chadkit/goals.md', '17f41a5b8a', 5),
+                ('docs/agents.md', '60dae461bd', 5),
+                ('docs/similar.md', '8dc777b2fc', 1),
+                ('docs/features.md', '5d6c869c80', 3),
+                ('docs/features.md', '9f1ce0722a', 3),
+                ('README.md', '60dae461bd', 2),
+                ('README.md', 'b881fbdaaf', 2),
+            ),
+        ),
+        (
+            0,
+            1,
+            2,
+            3,
+            5,
+            6,
+            7,
+            8,
+            9,
+            11,
+            12,
+            13,
+            14,
+            15,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            36,
+            37,
+            38,
+            43,
+            44,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            70,
+            73,
+            75,
+            80,
+            81,
+            86,
+            89,
+            90,
+            92,
+            94,
+            95,
+            96,
+            101,
+            105,
+            106,
+            116,
+            117,
+            123,
+        ),
+    ),
+    (
+        (
+            (
+                ('chadkit/language.md', 'ad84b5db25', 0),
+                ('docs/features.md', '9d54d79199', 0),
+                ('README.md', '736e7bce66', 2),
+                ('docs/features.md', '59bc5d9cc0', 4),
+                ('docs/features.md', 'bd4f535943', 0),
+                ('docs/features.md', 'ade70cb74f', 6),
+                ('docs/similar.md', '62d28d1c4c', 1),
+                ('docs/design.md', '24ed496862', 3),
+            ),
+            (
+                ('README.md', '68174526c9', 0),
+                ('docs/design.md', 'fe9186844d', 0),
+                ('README.md', '30ea0409c7', 0),
+                ('chadkit/goals.md', 'e3d6fc56e7', 0),
+                ('docs/features.md', '8527450621', 0),
+                ('README.md', '3d83e6fca0', 0),
+                ('docs/design.md', '24ed496862', 0),
+                ('docs/setup.md', '62d28d1c4c', 2),
+            ),
+            (
+                ('docs/features.md', '62d28d1c4c', 1),
+                ('README.md', 'efec9be700', 1),
+                ('chadkit/goals.md', '87b558e078', 0),
+                ('README.md', '8527450621', 5),
+            ),
+        ),
+        (
+            2,
+            4,
+            5,
+            6,
+            32,
+            33,
+            34,
+            38,
+            39,
+            40,
+            41,
+            43,
+            44,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            56,
+            57,
+            60,
+            61,
+            63,
+            64,
+            67,
+            68,
+            70,
+            71,
+            72,
+            74,
+            77,
+            80,
+            84,
+            85,
+            87,
+            88,
+            92,
+            99,
+            100,
+            103,
+            104,
+            107,
+            108,
+            109,
+            110,
+            115,
+            120,
+            124,
+            132,
+            134,
+        ),
+    ),
+    (
+        (
+            (
+                ('chadkit/language.md', 'c057a2df65', 2),
+                ('docs/agents.md', 'a9e1b7f5f1', 0),
+                ('docs/features.md', 'a9e1b7f5f1', 1),
+                ('docs/features.md', 'ad84b5db25', 0),
+                ('docs/similar.md', 'ade70cb74f', 0),
+                ('README.md', '30ea0409c7', 0),
+                ('README.md', '3d83e6fca0', 0),
+            ),
+        ),
+        (
+            2,
+            4,
+            5,
+            6,
+            10,
+            12,
+            16,
+            33,
+            34,
+            35,
+            42,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            91,
+            92,
+            93,
+            99,
+            111,
+            112,
+            113,
+            114,
+            118,
+            119,
+            121,
+            122,
+            129,
+            130,
+            131,
+        ),
+    ),
+)
+
+
+def item_g1() -> list[dict]:
+    out = []
+    for n, (syncs, names) in enumerate(G1_GDOCS, 1):
+        picks = [p for sync in syncs for p in sync]
+        steps = [{**sync_step(f"sync {k}", f"{len(sync)} excerpts made as their commits left them: " + "; ".join(
+            f"{f} {c} part {x}" for f, c, x in sync) + "; then `md2gdoc sync`", _picks_edit(picks, sync)),
+            "edits": tuple(map(tuple, sync)), "writes": True} for k, sync in enumerate(syncs, 1)]
+        out.append(G(f"G1 gdoc {n}, {len(picks)} excerpts", pack_text(picks, set()), "this repository's md files, "
+                     "excerpts of their commits (live8_select.py), a plain paragraph between each two",
+                     [*steps, quiet_last()], [STEP_3_LIST[x][1] for x in names], picks=picks))
+    return out
+
+
+# G3: proven shapes in places never tried, for the request kinds most used, as live8_select.py `places` picked them:
+# (the request it is for, the place, the kind of paragraph, the words as they stood, the words edited)
+G3_EDITS = (
+    (
+        'bold',
+        'beside a link',
+        'bullet',
+        'Alpha [beta](https://example.com/b)gamma delta',
+        'Alpha [beta](https://example.com/b)**gamma** delta',
+    ),
+    (
+        'bold',
+        'beside a link',
+        'cell',
+        'Alpha [beta](https://example.com/b)gamma delta',
+        'Alpha [beta](https://example.com/b)**gamma** delta',
+    ),
+    (
+        'bold',
+        'beside a link',
+        'para',
+        'Alpha [beta](https://example.com/b)gamma delta',
+        'Alpha [beta](https://example.com/b)**gamma** delta',
+    ),
+    ('bold', 'beside a styled word', 'bullet', 'Alpha `beta`gamma delta', 'Alpha `beta`**gamma** delta'),
+    ('bold', 'beside a styled word', 'cell', 'Alpha `beta`gamma delta', 'Alpha `beta`**gamma** delta'),
+    ('bold', 'beside a styled word', 'para', 'Alpha `beta`gamma delta', 'Alpha `beta`**gamma** delta'),
+    ('bold', 'end', 'bullet', 'Alpha beta gamma delta', 'Alpha beta gamma **delta**'),
+    ('bold', 'end', 'cell', 'Alpha beta gamma delta', 'Alpha beta gamma **delta**'),
+    ('bold', 'inside', 'cell', 'Alpha beta gamma delta', 'Alpha **beta** gamma delta'),
+    (
+        'code',
+        'beside a link',
+        'bullet',
+        'Alpha [beta](https://example.com/b)gamma delta',
+        'Alpha [beta](https://example.com/b)`gamma` delta',
+    ),
+    (
+        'code',
+        'beside a link',
+        'cell',
+        'Alpha [beta](https://example.com/b)gamma delta',
+        'Alpha [beta](https://example.com/b)`gamma` delta',
+    ),
+    (
+        'code',
+        'beside a link',
+        'para',
+        'Alpha [beta](https://example.com/b)gamma delta',
+        'Alpha [beta](https://example.com/b)`gamma` delta',
+    ),
+    ('code', 'beside a styled word', 'bullet', 'Alpha **beta**gamma delta', 'Alpha **beta**`gamma` delta'),
+    ('code', 'beside a styled word', 'cell', 'Alpha **beta**gamma delta', 'Alpha **beta**`gamma` delta'),
+    ('code', 'beside a styled word', 'para', 'Alpha **beta**gamma delta', 'Alpha **beta**`gamma` delta'),
+    ('code', 'end', 'bullet', 'Alpha beta gamma delta', 'Alpha beta gamma `delta`'),
+    ('code', 'end', 'cell', 'Alpha beta gamma delta', 'Alpha beta gamma `delta`'),
+    ('code', 'inside', 'bullet', 'Alpha beta gamma delta', 'Alpha `beta` gamma delta'),
+    ('code', 'inside', 'cell', 'Alpha beta gamma delta', 'Alpha `beta` gamma delta'),
+    (
+        'delete',
+        'beside a link',
+        'bullet',
+        'Alpha beta gamma [delta](https://example.com/d)',
+        'Alpha beta [delta](https://example.com/d)',
+    ),
+    (
+        'delete',
+        'beside a link',
+        'cell',
+        'Alpha beta gamma [delta](https://example.com/d)',
+        'Alpha beta [delta](https://example.com/d)',
+    ),
+    (
+        'delete',
+        'beside a link',
+        'para',
+        'Alpha beta gamma [delta](https://example.com/d)',
+        'Alpha beta [delta](https://example.com/d)',
+    ),
+    ('delete', 'beside a styled word', 'bullet', 'Alpha beta gamma `delta`', 'Alpha beta `delta`'),
+    ('delete', 'beside a styled word', 'cell', 'Alpha beta gamma `delta`', 'Alpha beta `delta`'),
+    ('delete', 'beside a styled word', 'para', 'Alpha beta gamma `delta`', 'Alpha beta `delta`'),
+    ('delete', 'end', 'bullet', 'Alpha beta gamma [delta](https://example.com/d)', 'Alpha beta gamma'),
+    ('delete', 'end', 'cell', 'Alpha beta gamma delta', 'Alpha beta gamma'),
+    ('delete', 'end', 'para', 'Alpha beta gamma `delta`', 'Alpha beta gamma'),
+    ('delete', 'inside', 'bullet', 'Alpha [beta](https://example.com/b) gamma delta', 'Alpha gamma delta'),
+    ('delete', 'inside', 'cell', 'Alpha beta gamma delta', 'Alpha gamma delta'),
+    ('delete', 'inside', 'para', 'Alpha [beta](https://example.com/b) gamma delta', 'Alpha gamma delta'),
+    (
+        'delete',
+        'start',
+        'bullet',
+        'Alpha [beta](https://example.com/b) gamma delta',
+        '[beta](https://example.com/b) gamma delta',
+    ),
+    (
+        'delete',
+        'start',
+        'cell',
+        'Alpha [beta](https://example.com/b) gamma delta',
+        '[beta](https://example.com/b) gamma delta',
+    ),
+    (
+        'delete',
+        'start',
+        'para',
+        'Alpha [beta](https://example.com/b) gamma delta',
+        '[beta](https://example.com/b) gamma delta',
+    ),
+    (
+        'insert',
+        'beside a link',
+        'bullet',
+        'Alpha [beta](https://example.com/b) gamma delta',
+        'Alpha new [beta](https://example.com/b) gamma delta',
+    ),
+    (
+        'insert',
+        'beside a link',
+        'cell',
+        'Alpha [beta](https://example.com/b) gamma delta',
+        'Alpha new [beta](https://example.com/b) gamma delta',
+    ),
+    ('insert', 'beside a styled word', 'bullet', 'Alpha `beta` gamma delta', 'Alpha new `beta` gamma delta'),
+    ('insert', 'beside a styled word', 'cell', 'Alpha `beta` gamma delta', 'Alpha new `beta` gamma delta'),
+    (
+        'insert',
+        'end',
+        'bullet',
+        'Alpha beta gamma [delta](https://example.com/d)',
+        'Alpha beta gamma [delta](https://example.com/d) new',
+    ),
+    (
+        'insert',
+        'end',
+        'cell',
+        'Alpha beta gamma [delta](https://example.com/d)',
+        'Alpha beta gamma [delta](https://example.com/d) new',
+    ),
+    (
+        'insert',
+        'end',
+        'para',
+        'Alpha beta gamma [delta](https://example.com/d)',
+        'Alpha beta gamma [delta](https://example.com/d) new',
+    ),
+    (
+        'insert',
+        'start',
+        'bullet',
+        '[Alpha](https://example.com/a) beta gamma delta',
+        'new [Alpha](https://example.com/a) beta gamma delta',
+    ),
+    (
+        'insert',
+        'start',
+        'cell',
+        '[Alpha](https://example.com/a) beta gamma delta',
+        'new [Alpha](https://example.com/a) beta gamma delta',
+    ),
+    (
+        'link',
+        'beside a styled word',
+        'bullet',
+        'Alpha `beta`gamma delta',
+        'Alpha `beta`[gamma](https://example.com/n) delta',
+    ),
+    (
+        'link',
+        'beside a styled word',
+        'cell',
+        'Alpha `beta`gamma delta',
+        'Alpha `beta`[gamma](https://example.com/n) delta',
+    ),
+    (
+        'link',
+        'beside a styled word',
+        'para',
+        'Alpha `beta`gamma delta',
+        'Alpha `beta`[gamma](https://example.com/n) delta',
+    ),
+    ('link', 'end', 'bullet', 'Alpha beta gamma delta', 'Alpha beta gamma [delta](https://example.com/n)'),
+    ('link', 'end', 'cell', 'Alpha beta gamma delta', 'Alpha beta gamma [delta](https://example.com/n)'),
+    ('link', 'inside', 'bullet', 'Alpha beta gamma delta', 'Alpha [beta](https://example.com/n) gamma delta'),
+    ('link', 'inside', 'cell', 'Alpha beta gamma delta', 'Alpha [beta](https://example.com/n) gamma delta'),
+)
+G3_SYNCS = (("delete", "insert"), ("code", "green"), ("link", "bold"))
+
+
+def one_place(kind: str, words: str) -> str:
+    return {"para": words, "bullet": f"- {words}", "cell": f"| Name | Value |\n| --- | --- |\n| {words} | two |"}[kind]
+
+
+def places_text(edits: tuple, done: set) -> str:
+    return packed([one_place(k, new if n in done else old) for n, (_, _, k, old, new) in enumerate(edits)])
+
+
+def _places_edit(edits: tuple, these: tuple):
+    return lambda text: places_text(edits, {*CURRENT["done"], *these})
+
+
+def item_g3() -> list[dict]:
+    edits, steps = G3_EDITS, []
+    if not edits:
+        return []
+    for kinds in G3_SYNCS:
+        these = tuple(n for n, e in enumerate(edits) if e[0] in kinds)
+        said = "; ".join(f"{edits[n][0]} {edits[n][1]} in a {edits[n][2]}" for n in these)
+        steps.append({**sync_step(" and ".join(kinds), f"{len(these)} edits, each in a paragraph of its own: {said}; "
+                                  "then `md2gdoc sync`", _places_edit(edits, these)), "edits": these, "writes": True})
+    first, last = places_text(edits, set()), places_text(edits, set(range(len(edits))))
+    return [G("G3 places never tried", first, OWN + ": words made up, a paragraph, an item or a cell each",
+              [*steps, quiet_last()], named_by_model(first, last, lambda s: True))]
+
+
+# G4: a table's rows, the batches of PT-066 "Step 1 of the plan of 2026-12-15 built" (`live_batches.json`)
+ROW = ("| alpha cell | one |", "| beta cell | two |", "| gamma cell | three |", "| xi cell | four |")
+ROW_HEAD = "| Name | Value |\n| --- | --- |"
+_ROW_STYLES = (("bold", "**alpha** cell"), ("bold whole", "**alpha**"), ("italic", "*alpha* cell"),
+               ("code", "`alpha` cell"), ("link", "[alpha](https://example.com/x) cell"), ("struck", "~~alpha~~ cell"),
+               ("bold, code, link (TB-003)", "alpha **bold** cell | `code` and [link](https://example.com/page)"),
+               ("code, link (TB-575)", "alpha cell | A `code` and [link](https://example.com/page)"))
+_CELLS = (("italic whole", "*xi*"), ("struck whole", "~~xi~~"), ("code whole", "`xi`"),
+          ("link whole", "[xi](https://example.com/x)"),
+          *((f"{k} {w}", f"{pre}{t}{post}") for k, t in (("bold", "**xi**"), ("italic", "*xi*"), ("struck", "~~xi~~"),
+                                                         ("code", "`xi`"), ("link", "[xi](https://example.com/x)"))
+            for w, pre, post in (("at the end", "a ", ""), ("in the middle", "a ", " b"))),
+          ("letters beyond ASCII", "café"), ("an emoji", "\U0001F600 xi"), ("a symbol", "5 ± 1"),
+          ("a dash and curly quotes", "“xi” – a"))
+
+
+def row_tables() -> tuple:
+    """(what, the table as it stands, as edited), by the sync that sends it: rows put in or deleted; a row of a style
+    above a row put last; a row put in with a cell of a style, of a class of character or with the header changed.
+    The table under a column centred is left out: the model's import centres no column, so its batch is not the one
+    `live_batches.json` holds."""
+    a, b, c, x = ROW
+    t = lambda *rows, head=ROW_HEAD: "\n".join((head, *rows))  # noqa: E731
+    rows = [("first row", t(a, b), t(x, a, b)), ("first rows, two", t(a, b), t(x, c, a, b)),
+            ("a row in the middle", t(a, b, c), t(a, x, b, c)), ("row in a table of none", t(), t(x)),
+            ("last row deleted", t(a, b), t(a)), ("last two rows deleted", t(a, b, c), t(a)),
+            ("only row deleted", t(a), t())]
+    styles = []
+    for what, cell in _ROW_STYLES:
+        row = f"| {cell} |" if "|" in cell else f"| {cell} | one |"
+        styles.append((f"row last, under a row of {what}", t(row), t(row, x)))
+    cells = [(f"row with a cell of {what}", t(a, b), t(a, f"| {cell} | four |", b)) for what, cell in _CELLS]
+    cells.append(("header words changed", t(a), t(a, head=ROW_HEAD.replace("Name", "New name"))))
+    return (tuple(rows), tuple(styles), tuple(cells))
+
+
+def _tables_edit(groups: tuple, these: int):
+    def edit(text: str) -> str:
+        done = {*CURRENT["done"], *(n for n in range(len(groups)) if n == these)}
+        return packed([e[2] if n in done else e[1] for n, g in enumerate(groups) for e in g])
+    return edit
+
+
+MADE = "Alpha para words.\n\n{}Beta para words."
+
+
+def item_g4() -> list[dict]:
+    groups = row_tables()
+    first = packed([e[1] for g in groups for e in g])
+    last = packed([e[2] for g in groups for e in g])
+    steps = [{**sync_step(name, f"{len(g)} tables edited: " + "; ".join(e[0] for e in g) + "; then `md2gdoc sync`",
+                          _tables_edit(groups, n)), "edits": (n,), "writes": True}
+             for n, (name, g) in enumerate(zip(("rows put in or deleted", "a row under a row of a style",
+                                                "a row with a cell of a style"), groups))]
+    a, b, c, x = ROW
+    made = [MADE.format(""), MADE.format(f"{ROW_HEAD}\n{a}\n\n"), MADE.format(f"{ROW_HEAD}\n{a}\n{b}\n\n"),
+            MADE.format(f"{ROW_HEAD}\n{a}\n{x}\n{b}\n\n")]
+    made = [PLACE[0] + t + PLACE[1] for t in made]
+    made_steps = [{**sync_step(name, what + "; then `md2gdoc sync`", (lambda t: lambda _: t)(made[k])),
+                   "edits": (), "writes": True} for k, (name, what) in enumerate((
+                       ("table made", "a table of a header and one row put in between two paragraphs"),
+                       ("row put last", "a row put last in the table md2gdoc made"),
+                       ("row put in the middle", "a row put in between the two rows of that table")), 1)]
+    return [G("G4 rows put in, deleted and filled", first, OWN + ": the tables of `live_batches.json`, a row in the "
+              "middle besides", [*steps, quiet_last()], lambda: named_by_model(first, last, lambda s: True)),
+            G("G4 rows of a table md2gdoc made", made[0], OWN, [*made_steps, quiet_last()],
+              lambda: sorted({s for k in range(3) for s in named_by_model(made[k], made[k + 1], lambda s: True)}))]
+
+
+# G5: a relative link and an `#anchor` link, by the recorder's own requests, since md2gdoc refuses an edit of either
+LINKS = """Para before the block.
+
+## Alpha heading words
+
+See [the setup](docs/setup.md) for more words.
+
+Jump to [the heading](#alpha-heading-words) from here.
+
+Plain line of words here.
+
+Last line of words here.
+
+Para after the block.
+"""
+
+
+def _link_on(needle: str, link_of):
+    def plan(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+        return [styled(d.start(needle), d.end(needle), {"link": link_of(d)})]
+    return plan
+
+
+def heading_id(d: pilot.Doc, words: str) -> str:
+    for el in d.doc["body"]["content"]:
+        p = el.get("paragraph", {})
+        if "".join(e.get("textRun", {}).get("content", "") for e in p.get("elements", [])).startswith(words):
+            return p.get("paragraphStyle", {}).get("headingId", "")
+    raise NoPlace(f"no heading of {words!r}")
+
+
+def item_g5() -> list[dict]:
+    return [M("G5 a relative link and an anchor link", LINKS, OWN + ": a heading, a paragraph with a relative link and "
+              "one with a link to the heading's anchor", [
+                  S("words beside them", "`insertText` of `new ` right after each link's space, `for more` and `from "
+                    "here` becoming `new for more` and `new from here`, one batch, the later first",
+                    lambda d, f: [ins(d.start("from here"), "new "), ins(d.start("for more"), "new ")]),
+                  S("a new relative link", "`updateTextStyle` link `docs/setup.md` over `Plain`, as the build would "
+                    "send the file's target", _link_on("Plain", lambda d: {"url": "docs/setup.md"})),
+                  S("a new anchor link", "`updateTextStyle` link `#alpha-heading-words` over `line of`",
+                    _link_on("line of", lambda d: {"url": "#alpha-heading-words"})),
+                  S("a link to the heading by its id", "`updateTextStyle` link with the heading's `headingId`, as "
+                    "the read gave it, over `Last line`",
+                    _link_on("Last line", lambda d: {"headingId": heading_id(d, "Alpha heading words")}),
+                    sure=False)])]
+
+
+# G6: plan step 8, first part: everything above the footer deleted, its first paragraph of each kind; imports of an md
+# closed, a footer under each
+EMPTIED = (("a paragraph", "Alpha para words.\n\nBeta para words.\n"),
+           ("a paragraph, a table in it", f"Alpha para words.\n\n{ROW_HEAD}\n{ROW[0]}\n\nBeta para words.\n"),
+           ("a heading", "## Alpha heading words\n\nBeta para words.\n"),
+           ("an item", "- Alpha item one\n- Beta item two\n\nGamma para words.\n"),
+           ("a code block", "```\nalpha = 1\n```\n\nBeta para words.\n"))
+OPEN_ENDS = (("~~~", "Para one.\n\n~~~\nalpha = 1\n"), ("four backticks", "Para one.\n\n````\nalpha = 1\n"),
+             ("-->", "Para one.\n\n<!-- alpha\nbeta\n"), ("</pre>", "Para one.\n\n<pre>\nalpha\n"))
+OPEN_ENDS_LATER = (("</script>", "<script>\nalpha\n"), ("</style>", "<style>\nalpha\n"),
+                   ("</textarea>", "<textarea>\nalpha\n"), ("?>", "<?alpha\n"), ("]]>", "<![CDATA[alpha\n"),
+                   (">", "<!ALPHA\n"))  # untested on Google too; the second run's (`NOT_MEASURED`)
+FOOTER_LINES = [md2gdoc.FOOTER_MARK + CLOCK.format(0), "`notes/file.md`",
+                "https://docs.google.com/document/d/0000/edit"]
+
+
+def _to_the_footer(shape: tuple) -> bool:
+    return shape[0] == "deleteContentRange" and shape[1].startswith("to the footer")
+
+
+def _emptied_named(body: str) -> list[tuple]:
+    """The shapes of the delete to the footer, as md2gdoc plans it on the model's import of the file with a footer."""
+    W, D = _writer_tests()
+    text = md2gdoc.with_footer(body, FOOTER_LINES)
+    doc = D.Doc.parse(text, exact=False)
+    get, export = doc.get(), doc.export()
+    keep = md2gdoc.proven
+    md2gdoc.proven = lambda shape: keep(shape) or _to_the_footer(shape)
+    try:
+        plan = md2gdoc._emptied(get, export, md2gdoc._Apart(body, FOOTER_LINES), md2gdoc._Apart("", FOOTER_LINES), {})
+    finally:
+        md2gdoc.proven = keep
+    if plan is None:
+        raise ValueError("md2gdoc plans no delete to the footer on the model")
+    return [s for s in md2gdoc.request_shapes(get, plan.requests()) if _to_the_footer(s)]
+
+
+def item_g6() -> list[dict]:
+    out = []
+    for what, body in EMPTIED:
+        out.append({**G(f"G6 everything above the footer deleted, first {what}", body, OWN + ": `md2gdoc init`, its "
+                        "state taken over, then the md emptied", [
+                            {**sync_step("emptied", "every line of the md above the footer deleted; then `md2gdoc "
+                                         "sync`", lambda t: t[t.index(md2gdoc.FOOTER_LABEL):]),
+                             "edits": (), "writes": True}, quiet_last()], _emptied_named(body), setup="init_taken")})
+    for what, body in OPEN_ENDS:
+        sent = md2gdoc.to_send(body, FOOTER_LINES)
+        out.append(M(f"G6 an md that ends in an open block, closed with {what}, a footer under it", sent,
+                     OWN + ": the text md2gdoc sends to Google for it (`to_send`), its footer FT-562's", [],
+                     seen="file.md"))
+    return out
+
+
+# G7: the code span's green. md2gdoc takes a span's green off with its code font only by the reset of the paragraph's
+# whole text, where that takes nothing else off (`_span_colors`): beside a link, whose colour and underline the reset
+# would take, the words stay green, and the request a build would send for them is sent by hand
+GREEN = """Para before the block.
+
+alpha
+
+Alpha `beta` gamma [words](https://example.com/w).
+
+- delta
+
+Epsilon `zeta` eta words.
+
+Para after the block.
+"""
+GREEN_EDITED = GREEN.replace("\nalpha\n", "\n`alpha`\n").replace("Alpha `beta` gamma", "Alpha beta gamma").replace(
+    "- delta", "- `delta`").replace("Epsilon `zeta` eta", "Epsilon zeta eta")
+
+
+def _green_off(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+    return [{"updateTextStyle": {"range": {"startIndex": d.start("beta gamma"), "endIndex": d.start("beta gamma") + 4},
+                                 "textStyle": {}, "fields": "foregroundColor"}}]
+
+
+def item_g7() -> list[dict]:
+    return [G("G7 the green of a code span", GREEN, OWN, [
+        {**sync_step("green", "a paragraph's and an item's whole words made a code span, and two code spans between "
+                     "plain words made plain, one beside a link; then `md2gdoc sync`", lambda t: GREEN_EDITED),
+         "edits": (), "writes": True},
+        doc_step("green off", "the recorder's own `updateTextStyle` of `foregroundColor` with no value over `beta`, "
+                 "between plain words, the green md2gdoc left there", _green_off), quiet_last()],
+        named_by_model(GREEN, GREEN_EDITED, lambda s: True))]
+
+
+# J1 to J3 and J5: the fourth live run's last part (PT-066, the plan of 2026-12-15, step 3): runs of consecutive
+# whole commits of this repository's md files, links as each commit wrote them (`commit_pair(..., https=False)`), each
+# written by md2gdoc's own `sync` as it is built, its guard of `proven` on (no shape named), a quiet sync at the end of
+# the gdoc. J1 is the chain G8 held, chadkit/tasks.md's ten commits, which G8 was to run with its guard off for three
+# shapes of the step 3 list: all three are proven since, so G8 is J1 and is gone. J2, J3 and J5 were chosen on the
+# model, each commit synced after the one before, for the shapes only the looser rule sends: the code span's green
+# taken off words in a cell (`_greens_mended`), a bullet's words deleted and styled beside a link, links of every form
+J_CHAINS = (
+    ("J1", "chadkit/tasks.md", ("cc832a5d1b", "74746143bc", "9686977e02", "59bc5d9cc0", "9aec44aaae", "8cbbbb61e7",
+                                "19f811ebe9", "9be55906ec", "24ed496862", "3d83e6fca0")),
+    ("J2", "docs/agents.md", ("bc6df1e047", "8527450621", "ade70cb74f")),
+    ("J3", "docs/design.md", ("473908b4cf",)),
+    ("J5", "docs/similar.md", ("d6b6933a86", "11235e68f3")),  # after J4's small cases: more of the cell's green
+)
+# (README.md's c057a2df65 and 5aff49e4db, which take the green off words beside a link in a paragraph, are not a
+# chain: README.md's line `md2gdoc sync last change: <date time>` is masked as a footer's time in the record, of
+# another length, so the model's batch lands elsewhere on the stored gdoc and every verdict after it differs; J4 holds
+# those shapes in a paragraph of its own)
+
+
+def chain_of(item: str) -> list[dict]:
+    """One J chain: the md as each commit left it, synced one after another, then a quiet sync."""
+    name, file, commits = next(x for x in J_CHAINS if x[0] == item)
+    pairs = [commit_pair(file, c, https=False) for c in commits]
+    for (_, after), (before, _) in zip(pairs, pairs[1:]):
+        if after != before:
+            raise ValueError(f"{item}: {file}'s commits are not consecutive")
+    steps = [{**sync_step(f"commit {c}", f"the md made as commit {c} left it; then `md2gdoc sync`",
+                          (lambda t: lambda _: t)(after)), "edits": (), "writes": True}
+             for c, (_, after) in zip(commits, pairs)]
+    return [G(f"{name} {file}, {len(commits)} commit{'s' if len(commits) > 1 else ''}", pairs[0][0],
+              f"this repository's {file} before commit {commits[0]}, its links as written", [*steps, quiet_last()],
+              ())]
+
+
+# J4: the small cases the chains do not reach: code spans made plain beside a link and bold words (the green taken
+# off the words alone); links of each form written; a word the gdoc puts beside a relative link
+# pulled, the md's spelling of every link kept; a link to the heading by its id put in by hand, which the export
+# writes `#slug` with `{#slug}` on the heading (`anchors_dropped`), then its paragraph edited in the md (refused,
+# `_inner_link_lost`); a code span edged by a backtick put in (refused, `_edge_backtick`); a cell's paragraph spaced by
+# hand, its words then moved to another cell (refused, `_cell_aside`). Each refusal writes nothing on either side
+J4_MD = """Para before the block.
+
+## Alpha heading words
+
+See [the setup](docs/setup.md) for more words.
+
+Up [the parent](../x.md) and [the part](x.md#part) words.
+
+Jump to [the heading](#alpha-heading-words) from here.
+
+Plain line of words here.
+
+Last line of words here.
+
+Mixed [the setup](docs/setup.md)`span one` plain words and **bold**`span two` here.
+
+| Name | Value |
+| --- | --- |
+| spaced word | one |
+| plain cell | two |
+
+Para after the block.
+"""
+J4_LINKS = (("for more words", "for more new words"), ("Plain line", "[Plain](folder/) line"),
+            ("Up [the parent](../x.md) and", "Up [the parent](../x.md) and [new](./x.md) and"))
+
+
+def _spaced(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+    return [{"updateParagraphStyle": {"range": {"startIndex": d.start("spaced word"), "endIndex": d.end("spaced word")},
+                                      "paragraphStyle": {"spaceAbove": {"magnitude": 12, "unit": "PT"}},
+                                      "fields": "spaceAbove"}}]
+
+
+def item_j4() -> list[dict]:
+    return [G("J4 links, spans, a heading's id, a backtick, a spaced cell", J4_MD, OWN + ": a heading, relative and "
+              "anchor "
+              "links, plain lines and a table of two rows", [
+                  {**sync_step("links written", "words put in beside `docs/setup.md`, `[Plain](folder/)` made and "
+                               "`[new](./x.md)` put in; then `md2gdoc sync`", _swaps(*J4_LINKS)),
+                   "edits": (), "writes": True},
+                  {**sync_step("spans made plain", "`span one`, right after a link, and `span two`, right after bold "
+                               "words, made plain; then `md2gdoc sync`",
+                               _swaps(("`span one`", "span one"), ("`span two`", "span two"))),
+                   "edits": (), "writes": True},
+                  doc_step("a word beside a relative link", "the recorder's own `insertText` of `Edited ` before "
+                           "`more new words`", lambda d, f: [ins(d.start("more new words"), "Edited ")]),
+                  {**sync_step("pull", "`md2gdoc pull`: the gdoc's word carried, every link as the md spells it",
+                               argv=("pull",), expect="carried",
+                               carried="See [the setup](docs/setup.md) for Edited more new words."),
+                   "edits": (), "writes": False},
+                  doc_step("a link to the heading by its id", "`updateTextStyle` link with the heading's `headingId` "
+                           "over `Last`", _link_on("Last", lambda d: {"headingId": heading_id(
+                               d, "Alpha heading words")})),
+                  {**sync_step("the heading's id carried", "`md2gdoc sync`: the link carried as "
+                               "`#alpha-heading-words`, "
+                               "the heading as the md has it, without the `{#slug}` the export adds",
+                               expect="carried", carried="[Last](#alpha-heading-words) line of words here."),
+                   "edits": (), "writes": False},
+                  {**quiet_last(), "name": "quiet, the heading's id"},
+                  {**sync_step("the id's paragraph edited", "`of words here` made `of more words here` in that "
+                               "paragraph: refused, the link by id kept", _swaps(("words) line of words here",
+                                                                                  "words) line of more words here"))),
+                   "edits": (), "writes": False},
+                  {**sync_step("a backtick-edged span", "`` `` ` = _ `` `` put in the plain line: refused, nothing "
+                               "written", _swaps(("line of words here.", "line `` ` = _ `` of words here."))),
+                   "edits": (), "writes": False},
+                  doc_step("a cell spaced by hand", "`updateParagraphStyle` `spaceAbove` 12 PT on the cell `spaced "
+                           "word`", _spaced),
+                  {**quiet_last(), "name": "quiet, the spaced cell"},
+                  {**sync_step("the spaced cell's words moved", "the two body rows' first cells exchanged: refused, "
+                               "the spacing a person set kept",
+                               _swaps(("| spaced word | one |", "| plain cell | one |"),
+                                      ("| plain cell | two |", "| spaced word | two |"))),
+                   "edits": (), "writes": False},
+                  quiet_last()], ())]
+
+
+# L1: link targets md2gdoc's own requests have not written, which `md2gdoc.sendable_target` refuses until a run
+# measures them: mailto (plain and with a subject; new in a paragraph, an item and a cell; in a paragraph split in two
+# and in one made a heading, as a5918f3 wrote them), real http and https hosts with a path, a query and a fragment
+# (and an escape in the https one), an http host with a path alone, and six targets with no scheme whose `http://`
+# forms no request of md2gdoc's sent (`/x`, `x.md#part`, `x.md?q=1`, `a%20b.md`, `%C3%BCber.md`, and a folder and a
+# name, `guide/setup.md`, which G5 put on by hand alone). Reserved example domains and made-up names alone. Each new
+# link put in by one sync, the export read; the split and the heading; quiet; a word changed beside each; quiet
+L1_MD = """Para before the block.
+
+Mail line of words here.
+
+Subject line of words here.
+
+Http line of words here.
+
+Hpath line of words here.
+
+Https line of words here.
+
+Root line of words here.
+
+Part line of words here.
+
+Query line of words here.
+
+Space line of words here.
+
+Accent line of words here.
+
+Dir line of words here.
+
+- Item mail words here.
+- Item other words here.
+
+| Name | Value |
+| --- | --- |
+| cell mail | one |
+| plain cell | two |
+
+Write [the desk](mailto:desk@example.com) now. Second sentence here.
+
+Reach [the team](mailto:team@example.org) today.
+
+Para after the block.
+"""
+L1_LINKS = (("Mail line", "[Mail](mailto:alice@example.com) line"),
+            ("Subject line", "[Subject](mailto:bob@example.org?subject=Hello%20there) line"),
+            ("Http line", "[Http](http://www.example.com/docs/page.html?id=7&v=2#top) line"),
+            ("Hpath line", "[Hpath](http://example.net/one/two) line"),
+            ("Https line", "[Https](https://www.example.org/a%20b/c?x=1&y=two#sec) line"),
+            ("Root line", "[Root](/x) line"), ("Part line", "[Part](x.md#part) line"),
+            ("Query line", "[Query](x.md?q=1) line"), ("Space line", "[Space](a%20b.md) line"),
+            ("Accent line", "[Accent](%C3%BCber.md) line"), ("Dir line", "[Dir](guide/setup.md) line"),
+            ("Item mail words", "Item [mail](mailto:carol@example.net) words"),
+            ("| cell mail |", "| cell [mail](mailto:dave@example.com) |"))
+L1_SPLIT = (("now. Second sentence", "now.\n\nSecond sentence"),
+            ("Reach [the team](mailto:team@example.org) today.", "## Reach [the team](mailto:team@example.org) today."))
+L1_BESIDE = (*((f"{new.split(' line')[0]} line of words here.", f"{new.split(' line')[0]} line of new words here.")
+               for _, new in L1_LINKS[:11]),
+             ("[mail](mailto:carol@example.net) words here.", "[mail](mailto:carol@example.net) new words here."),
+             ("[mail](mailto:dave@example.com) |", "[mail](mailto:dave@example.com) more |"),
+             ("Second sentence here.", "Second new sentence here."),
+             ("team@example.org) today.", "team@example.org) today too."))
+
+
+def _l1_targets() -> tuple:
+    """The targets as the gdoc holds them (`md2gdoc.doc_target`) that `md2gdoc.sendable_target` refuses: L1's to
+    send."""
+    found = re.findall(r"\]\(([^)]*)\)", "".join(new for _, new in L1_LINKS) + L1_MD)
+    return tuple(sorted({md2gdoc.doc_target(t) for t in found} - {
+        u for u in map(md2gdoc.doc_target, found) if md2gdoc.sendable_target(u)}))
+
+
+@contextlib.contextmanager
+def targets_sent(targets):
+    """`md2gdoc.sendable_target` letting these link targets through as well, for a measurement that sends them."""
+    keep, named = md2gdoc.sendable_target, frozenset(targets or ())
+    if named:
+        md2gdoc.sendable_target = lambda url: keep(url) or url in named
+    try:
+        yield
+    finally:
+        md2gdoc.sendable_target = keep
+
+
+def item_l1() -> list[dict]:
+    mds = [L1_MD]
+    for edit in (_swaps(*L1_LINKS), _swaps(*L1_SPLIT), _swaps(*L1_BESIDE)):
+        mds.append(edit(mds[-1]))
+    targets = _l1_targets()
+
+    def allow():
+        with targets_sent(targets):
+            return sorted({s for a, b in zip(mds, mds[1:]) for s in named_by_model(a, b, lambda s: True)})
+    return [G("L1 link targets no request has written", L1_MD, OWN + ": plain paragraphs, a list, a table, a "
+              "paragraph and a heading-to-be that hold a mailto link", [
+                  {**sync_step("links put in", "a new link on a word of each plain paragraph, the item and the cell: "
+                               "mailto plain and with a subject, http and https hosts with a path, a query and a "
+                               "fragment, an http host with a path, `/x`, `x.md#part`, `x.md?q=1`, `a%20b.md`, "
+                               "`%C3%BCber.md` and `guide/setup.md`; then `md2gdoc sync`", _swaps(*L1_LINKS)),
+                   "edits": (), "writes": True},
+                  {**sync_step("split and heading", "the paragraph holding `mailto:desk@example.com` split in two, the "
+                               "one holding `mailto:team@example.org` made a heading; then `md2gdoc sync`",
+                               _swaps(*L1_SPLIT)), "edits": (), "writes": True},
+                  {**quiet_last(), "name": "quiet, the links"},
+                  {**sync_step("words beside each", "a word put in or changed beside each link; then `md2gdoc sync`",
+                               _swaps(*L1_BESIDE)), "edits": (), "writes": True},
+                  quiet_last()], allow, targets=targets)]
+
+
+# L2: what is left of a URL after L1, each character RFC 3986 allows packed into a few targets, in the part where it is
+# allowed: a host with a port, a user part, a path, a query and a fragment (`: @ ! $ & ' ( ) * + , ; = ~ / ?` and an
+# escape); an IPv4 host, `localhost` with a port, a host in capitals, a Google Docs heading link of a made-up id, an
+# unescaped non-ASCII letter in a path (md2gdoc's reader escapes it, `%C3%BC`), an `#anchor` with `.`, `_`, `:` and a
+# non-ASCII letter, a relative target with `,` `+` `@` `=`, and mailto with two addresses, a cc and a body. Every one
+# reads the same with and without `<...>`, so the md writes it bare; the export escapes a parenthesis, `\(`, which
+# md2gdoc reads through. Reserved domains and made-up names alone. The likely ones put in by the first sync, the rest by
+# a second, so that a refusal by Google of the second costs nothing of the first; a quiet sync; a word changed beside
+# each; a quiet sync
+L2_FIRST = (("Caps", "https://Example.COM/Docs/Page"), ("Port", "https://example.com:8080/a/b?x=1"),
+            ("Local", "http://localhost:8000/"), ("Ip", "https://127.0.0.1/x"),
+            ("Heading", "https://docs.google.com/document/d/000000000000000000000000000000/edit#heading=h.abc123"),
+            ("Subdelims", "https://example.org/a,b;c=d/e+f?q=1,2&r=a+b#frag"),
+            ("Accent", "https://example.net/\u00fcber/stra\u00dfe"), ("Anchor", "#my.anchor_x:\u00fc"),
+            ("Relative", "docs/a,b+c@d=e.md"), ("Two", "mailto:alice@example.com,bob@example.org"))
+L2_SECOND = (("User", "https://user:pass@example.com/x"),
+             ("Path", "https://example.com/a:b@c!d$e&f'g(h)i*j~k%2F"),
+             ("Query", "https://example.com/x?a=b!c$d&e='f'(g)*h;i/j?k:l@m"),
+             ("Fragment", "https://example.com/x#a!b$c&d'e(f)g*h+i,j;k=l:m@n/o?p"),
+             ("Mailcc", "mailto:carol@example.net?cc=dave@example.com&body=Hello%20there"))
+L2_MD = "Para before the block.\n\n" + "".join(f"{w} line of words here.\n\n" for w, _ in L2_FIRST + L2_SECOND) + \
+    "Para after the block.\n"
+
+
+def _l2_links(pairs) -> tuple:
+    return tuple((f"{w} line", f"[{w}]({t}) line") for w, t in pairs)
+
+
+def _l2_targets() -> tuple:
+    """The targets as md2gdoc reads them and the gdoc holds them (`_chars_of`, `doc_target`) that
+    `md2gdoc.sendable_target` refuses: L2's to send."""
+    out = set()
+    for _, new in _l2_links(L2_FIRST + L2_SECOND):
+        u = [x for x in md2gdoc.units(new + " of words here.\n")[0]]
+        out |= {md2gdoc.doc_target(link) for x in u for _, _, link in x["tokens"] if link}
+    return tuple(sorted(t for t in out if not md2gdoc.sendable_target(t)))
+
+
+def item_l2() -> list[dict]:
+    first, second = _l2_links(L2_FIRST), _l2_links(L2_SECOND)
+    beside = tuple((f"{new} of words here.", f"{new} of new words here.") for _, new in first + second)
+    mds = [L2_MD]
+    for edit in (_swaps(*first), _swaps(*second), _swaps(*beside)):
+        mds.append(edit(mds[-1]))
+    targets = _l2_targets()
+
+    def allow():
+        with targets_sent(targets):
+            return sorted({s for a, b in zip(mds, mds[1:]) for s in named_by_model(a, b, lambda s: True)})
+    return [G("L2 the rest of a URL's characters", L2_MD, OWN + ": plain paragraphs, one for each target", [
+        {**sync_step("likely targets put in", "a new link on the first word of each of ten paragraphs: a host in "
+                     "capitals, a port, `localhost`, an IPv4 host, a Google Docs heading link, `, ; = +` in a path and "
+                     "a query, an unescaped non-ASCII path, an anchor with `.` `_` `:` and `ü`, a relative target with "
+                     "`, + @ =`, mailto with two addresses; then `md2gdoc sync`", _swaps(*first)),
+         "edits": (), "writes": True},
+        {**sync_step("the other targets put in", "the same on five more: a user part, every sub-delimiter and `: @` in "
+                     "a path, in a query and in a fragment, mailto with a cc and a body; then `md2gdoc sync`",
+                     _swaps(*second)), "edits": (), "writes": True},
+        {**quiet_last(), "name": "quiet, the links"},
+        {**sync_step("words beside each", "a word put in beside each link; then `md2gdoc sync`", _swaps(*beside)),
+         "edits": (), "writes": True},
+        quiet_last()], allow, targets=targets)]
+
+
+# L3: one shape, the block rewrite of an open task list of three items or more, which puts the list back into its
+# emptied first box by one insert of three items or more (`insertText 'w\nw+'` at a box's start, between edges), proven
+# for two items alone; md2gdoc's own sync, its guard off for that shape alone. Three lists, none ticked: 3 items; 5
+# with `[-]` tasks among the open ones; 8 whose last three, which no move rewrites, hold bold words, a code span and a
+# link. (A styled or linked word in the items a move rewrites needs other shapes no case proves: the delete over
+# styled or linked words, a style or the link put on in a box; so none stands there.) Two syncs of moves, each
+# followed by a quiet one: T2 down three places (the 8), T5 up two (the 5), the last to the top (the 3); then T3 and T4
+# to the top (the 8), T3 to the bottom (the 5), the last to the top again (the 3)
+L3_THREE = ("- [ ] Ka first task.", "- [ ] Kb second task.", "- [ ] Kc third task.")
+L3_FIVE = ("- [ ] Ma first task.", "- [-] Mb second task.", "- [ ] Mc third task.", "- [-] Md fourth task.",
+           "- [ ] Me fifth task.")
+L3_EIGHT = ("- [ ] Na first task.", "- [ ] Nb second task.", "- [ ] Nc third task.", "- [ ] Nd fourth task.",
+            "- [ ] Ne fifth task.", "- [ ] Nf **sixth** task.", "- [ ] Ng seventh `task`.",
+            "- [ ] Nh eighth [task](https://example.com/h).")
+L3_SHAPE = ("insertText", "w\nw+", "box", "start", "edge", "edge", "")
+
+
+def _l3_md(three, five, eight) -> str:
+    return "Para before the lists.\n\n" + "\n".join(three) + "\n\nPara between.\n\n" + "\n".join(five) + \
+        "\n\nPara between again.\n\n" + "\n".join(eight) + "\n\nPara after the lists.\n"
+
+
+def _l3_moves() -> list[tuple]:
+    t, f, e = L3_THREE, L3_FIVE, L3_EIGHT
+    first = (t[-1:] + t[:-1], f[:2] + f[4:5] + f[2:4], e[:1] + e[2:5] + e[1:2] + e[5:])
+    t, f, e = first  # (the tasks by name: T3 and T4 of the 8, T3 of the 5, wherever the first moves left them)
+    t3, t4 = L3_EIGHT[2:4]
+    second = (t[-1:] + t[:-1], tuple(x for x in f if x != L3_FIVE[2]) + L3_FIVE[2:3],
+              (t3, t4) + tuple(x for x in e if x not in (t3, t4)))
+    return [(L3_THREE, L3_FIVE, L3_EIGHT), first, second]
+
+
+def item_l3() -> list[dict]:
+    lists = _l3_moves()
+    mds = [_l3_md(*x) for x in lists]
+    return [G("L3 task lists of three items or more rewritten", mds[0], OWN + ": three open task lists of 3, 5 and 8 "
+              "items, plain paragraphs between", [
+                  {**sync_step("moves 1", "T2 of the 8 moved down three places, T5 of the 5 up two, the last of the 3 "
+                               "to the top; then `md2gdoc sync`", (lambda t: lambda _: t)(mds[1])),
+                   "edits": (), "writes": True},
+                  {**quiet_last(), "name": "quiet, moves 1"},
+                  {**sync_step("moves 2", "T3 and T4 of the 8 moved to the top, T3 of the 5 to the bottom, the last of "
+                               "the 3 to the top; then `md2gdoc sync`", (lambda t: lambda _: t)(mds[2])),
+                   "edits": (), "writes": True},
+                  quiet_last()], (L3_SHAPE,))]
+
+
+def _s7(title: str, make, docs: int, asked: str, **more) -> dict:
+    return {"stage": 7, "title": title, "make": make, "docs": docs, "asked": asked, **more}
+
+
+STAGE_7 = {  # in the order of worth the brief gives
+    "G1": _s7("the step 3 list and the rule's sends, in md2gdoc's own batches", item_g1, 2 * len(G1_GDOCS),
+              "Whether Google applies each shape of the step 3 list as the model says, so that it can be admitted "
+              "under the proof rule as it stands, and the shapes the proposed rule sends that nothing proves: each in "
+              "the batch md2gdoc's own `sync` plans for an excerpt of one of this repository's commits that needs it, "
+              "the guard of `proven` off for the shapes the gdoc names alone, chosen and packed by "
+              "chadkit/work/PT-066/live8_select.py."),
+    "G3": _s7("proven shapes in places never tried", item_g3, 2,
+              "Whether a proven shape sent in a place no case or live run tried comes out as the model says, for the "
+              "request kinds most used (delete, insert, code font, green, link, bold), at a paragraph's start, inside, "
+              "at its end, beside a link, a code span and a styled word, in a paragraph, an item and a cell: the "
+              "looser rule is rejected by one clear case of otherwise by position."),
+    "G4": _s7("a table's rows", item_g4, 4,
+              "The table-row batches of `live_batches.json`, a row put in and filled with rows under it, and a row put "
+              "in a table md2gdoc made: what line spacing the new row gets."),
+    "G5": _s7("a relative link and an anchor link", item_g5, 2,
+              "What Google stores and exports for a relative link and an `#anchor` link: imported, a paragraph that "
+              "holds one edited beside it, a new one put in; and whether a link to a heading leads anywhere in the "
+              "gdoc as far as the API shows."),
+    "G6": _s7("the delete to the footer, and an open block closed above it", item_g6,
+              2 * (len(EMPTIED) + len(OPEN_ENDS)),
+              "Plan step 8's list: everything above the footer deleted in one request, the gdoc's first paragraph of "
+              "each kind, a table in it or not; Google's import of an md whose last block md2gdoc closes, a footer "
+              "under it."),
+    "G7": _s7("the green of a code span", item_g7, 2,
+              "A code span that is its paragraph's whole text given its green; `foregroundColor` off over part of a "
+              "paragraph between plain words."),
+}
+ITEMS.update(STAGE_7)
+
+
+# The fourth live run's second part (PT-066, "The plan of 2026-12-15", step 3): what the first found, measured again
+# after md2gdoc and the model were mended, under the same ledger and caps; the first part's items stay as they were
+
+# H1: a new box after a box, as one insert at the box's end (`_new_units`): ticked by its literal or open; after a
+# ticked item, after an open one before a ticked one, after a last ticked one; two items in one insert; and the
+# first part's G1 pair, the box after it deleted in the same batch. Each list a case of its own, its words its name
+TICKS = """Para before the block.
+
+- [x] Aone ticked
+- [ ] Atwo open
+
+Sep 01 para words.
+
+- [x] Bone ticked
+- [ ] Btwo open
+
+Sep 02 para words.
+
+- [ ] Cone open
+- [x] Ctwo ticked
+
+Sep 03 para words.
+
+- [ ] Done open
+- [x] Dtwo ticked
+
+Sep 04 para words.
+
+- [ ] Eone open
+- [x] Etwo ticked
+
+Sep 05 para words.
+
+- [ ] Fone open
+- [x] Ftwo ticked
+
+Sep 06 para words.
+
+- [x] Gone ticked
+- [ ] Gtwo open
+
+Sep 07 para words.
+
+- [ ] Hone open
+- [x] Htwo ticked
+
+Sep 08 para words.
+
+- [x] Ione ticked
+- [ ] Itwo open
+
+Sep 09 para words.
+
+- [x] Kone ticked
+- [ ] Ktwo open
+
+Sep 10 para words.
+
+- [x] Mone ticked
+- [ ] Mtwo open
+
+Para after the block.
+"""
+# (the item whose end, or start, the insert goes at, the text, what it is): one batch, the later places first
+NEW_BOXES = (("Aone ticked", "\nAnew open", "an open item after a ticked one"),
+             ("Bone ticked", "\n[x] Bnew ticked", "a ticked item, by its literal, after a ticked one"),
+             ("Cone open", "\nCnew open", "an open item after an open one, before a ticked one"),
+             ("Done open", "\n[x] Dnew ticked", "a ticked item after an open one, before a ticked one"),
+             ("Etwo ticked", "\nEnew open", "an open item after a last ticked one"),
+             ("Ftwo ticked", "\n[x] Fnew ticked", "a ticked item after a last ticked one"),
+             ("Gone ticked", "\nGnew one\nGnew two", "two open items after a ticked one, one insert"),
+             ("Htwo ticked", "\nHnew one\nHnew two", "two open items after a last ticked one, one insert"),
+             ("Ione ticked", "Inew one\nInew two\n", "two open items before a ticked one, at its start"))
+
+
+def _boxes_put(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+    places = [(d.para(n)[0] if text.endswith("\n") else d.para(n)[1], text) for n, text, _ in NEW_BOXES]
+    return [ins(at, text) for at, text in sorted(places, reverse=True)]
+
+
+def _pair(keep: str, gone: str, text: str):
+    """The first part's G1 pair: the box `gone` deleted, its newline and all, and `text` put at the end of `keep`."""
+    def plan(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+        a, _, b = d.para(gone)
+        return [cut(a, b), ins(d.para(keep)[1], text)]
+    return plan
+
+
+def item_h1() -> list[dict]:
+    said = "; ".join("`" + t.replace("\n", "\\n") + "` at the " + ("start" if t.endswith("\n") else "end") +
+                     f" of `{n}`, {w}" for n, t, w in NEW_BOXES)
+    return [M("H1 a new box after a box", TICKS, OWN + ": lists of two boxes each, a plain paragraph between", [
+        S("new boxes", f"one batch of `insertText`, the later places first: {said}", _boxes_put),
+        S("the pair, one newline", "the first part's G1 pair with one new item: `Ktwo open` deleted with its newline, "
+          "then `\\n[x] Ktwo ticked` at the end of `Kone ticked`, one batch",
+          _pair("Kone ticked", "Ktwo open", "\n[x] Ktwo ticked")),
+        S("the pair, two newlines", "the same with two new items, as G1 gdoc 1 sent it: `Mtwo open` deleted, then "
+          "`\\n[x] Mtwo ticked\\nMthree open` at the end of `Mone ticked`",
+          _pair("Mone ticked", "Mtwo open", "\n[x] Mtwo ticked\nMthree open"))])]
+
+
+# H2: a table's rows again, md2gdoc's new row now taking off what it takes from the row beside it (`_row_takes`):
+# under rows of a style, of code, of a link and plain, last and with a row under them; the first part's G4 syncs that
+# did not run; and a row under the header row last, alone, which nothing measured
+ROWS_BESIDE = (("plain", "alpha cell"), ("bold, under a row", "**alpha** cell"), ("code, under a row", "`alpha` cell"),
+               ("link, under a row", "[alpha](https://example.com/x) cell"))
+
+
+def item_h2() -> list[dict]:
+    rows, styles, cells = row_tables()
+    a, b, c, x = ROW
+    t = lambda *rs: "\n".join((ROW_HEAD, *rs))  # noqa: E731
+    beside = tuple((f"a row in the middle, under a row of {w}", t(f"| {cell} | one |", b),
+                    t(f"| {cell} | one |", x, b)) for w, cell in ROWS_BESIDE)
+    beside += (("row last, under a row of plain", t(a), t(a, x)),)
+    groups = (styles + beside + cells, tuple(e for e in rows if e[0] != "row in a table of none"),
+              tuple(e for e in rows if e[0] == "row in a table of none"))
+    first = packed([e[1] for g in groups for e in g])
+    last = packed([e[2] for g in groups for e in g])
+    steps = [{**sync_step(name, f"{len(g)} tables edited: " + "; ".join(e[0] for e in g) + "; then `md2gdoc sync`",
+                          _tables_edit(groups, n)), "edits": (n,), "writes": True}
+             for n, (name, g) in enumerate(zip(("rows beside a row of a style", "rows put in or deleted",
+                                                "a row under the header alone"), groups))]
+    return [G("H2 rows beside rows of a style, put in, deleted", first, OWN + ": the tables of G4 and of rows beside "
+              "rows of code, bold, a link and plain", [*steps, quiet_last()],
+              lambda: named_by_model(first, last, lambda s: True))]
+
+
+def row_reset(s: tuple) -> bool:
+    """A style taken off a new row's cell words, which they took from the row beside it (`md2gdoc._row_takes`)."""
+    return s[0] == "updateTextStyle" and s[2] == "cell" and s[1] in (
+        "bold off", "italic off", "strikethrough off", "weightedFontFamily off", "foregroundColor off")
+
+
+# H3: the first part's G1 excerpts whose syncs did not run (its gdocs' syncs 2 and 3), and those of its syncs 1 that
+# put a row in, as live8_select.py `--remainder` packed them
+H3_GDOCS = (
+    (
+        (
+            (
+                ('docs/agents.md', 'aaa6cadc36', 2),
+                ('docs/features.md', '9686977e02', 0),
+                ('chadkit/tasks.md', '8dc777b2fc', 0),
+                ('docs/features.md', 'fc8aaab600', 1),
+                ('docs/agents.md', '386eef9809', 2),
+                ('README.md', 'b294d9bc2f', 0),
+                ('docs/agents.md', '8527450621', 1),
+                ('docs/setup.md', 'cc832a5d1b', 0),
+                ('docs/features.md', 'b22462dbfa', 1),
+                ('chadkit/goals.md', '17f41a5b8a', 5),
+            ),
+            (
+                ('docs/agents.md', '60dae461bd', 5),
+                ('docs/similar.md', '8dc777b2fc', 1),
+                ('docs/features.md', '5d6c869c80', 3),
+                ('docs/features.md', '9f1ce0722a', 3),
+                ('README.md', '60dae461bd', 2),
+                ('README.md', 'b881fbdaaf', 2),
+                ('README.md', '68174526c9', 0),
+                ('docs/design.md', 'fe9186844d', 0),
+                ('chadkit/goals.md', 'e3d6fc56e7', 0),
+                ('docs/features.md', '8527450621', 0),
+            ),
+            (
+                ('docs/design.md', '24ed496862', 0),
+                ('docs/setup.md', '62d28d1c4c', 2),
+                ('docs/features.md', '62d28d1c4c', 1),
+                ('README.md', 'efec9be700', 1),
+                ('chadkit/goals.md', '87b558e078', 0),
+                ('README.md', '8527450621', 5),
+                ('docs/features.md', '9e5da418ee', 6),
+                ('docs/features.md', 'a9e1b7f5f1', 4),
+                ('chadkit/language.md', '03aba7b2ee', 0),
+                ('chadkit/language.md', 'ad84b5db25', 0),
+            ),
+            (
+                ('docs/features.md', '9d54d79199', 0),
+                ('chadkit/language.md', 'c057a2df65', 2),
+                ('docs/agents.md', 'a9e1b7f5f1', 0),
+                ('docs/features.md', 'a9e1b7f5f1', 1),
+                ('docs/features.md', 'ad84b5db25', 0),
+            ),
+        ),
+        (
+            ('createParagraphBullets', 'NUMBERED_DECIMAL_ALPHA_ROMAN', 'para', 'paras', 'heading', 'empty', ''),
+            ('deleteContentRange', '', 'box', 'part', 'plain', 'plain', 'styled'),
+            ('deleteContentRange', '', 'bullet', 'paras', 'edge', 'edge', 'link'),
+            ('deleteContentRange', '', 'bullet', 'paras', 'edge', 'edge', 'styled'),
+            ('deleteContentRange', '', 'bullet', 'part', 'styled', 'plain', 'plain'),
+            ('deleteContentRange', '', 'cell', 'part', 'edge', 'plain', 'link'),
+            ('deleteContentRange', '', 'cell', 'part', 'edge', 'plain', 'styled'),
+            ('deleteContentRange', '', 'cell', 'part', 'plain', 'edge', 'link'),
+            ('deleteContentRange', '', 'cell', 'part', 'plain', 'edge', 'plain'),
+            ('deleteContentRange', '', 'cell', 'part', 'plain', 'edge', 'styled'),
+            ('deleteContentRange', '', 'cell', 'part', 'plain', 'plain', 'link'),
+            ('deleteContentRange', '', 'cell', 'part', 'plain', 'plain', 'plain'),
+            ('deleteContentRange', '', 'cell', 'part', 'plain', 'plain', 'styled'),
+            ('deleteContentRange', '', 'cell', 'part', 'styled', 'plain', 'link'),
+            ('deleteContentRange', '', 'cell', 'part', 'styled', 'plain', 'plain'),
+            ('deleteContentRange', '', 'cell', 'text', 'edge', 'edge', 'link'),
+            ('deleteContentRange', '', 'heading', 'paras', 'edge', 'edge', 'styled'),
+            ('deleteContentRange', '', 'heading', 'part', 'plain', 'edge', 'plain'),
+            ('deleteContentRange', '', 'ordered', 'part', 'plain', 'plain', 'plain'),
+            ('deleteContentRange', '', 'para', 'paras', 'edge', 'plain', 'link'),
+            ('deleteContentRange', '', 'para', 'part', 'edge', 'plain', 'link'),
+            ('deleteContentRange', '', 'para', 'part', 'plain', 'edge', 'styled'),
+            ('deleteContentRange', '', 'para', 'part', 'plain', 'plain', 'link'),
+            ('deleteParagraphBullets', '', 'heading', 'paras', 'para', 'empty', ''),
+            ('insertTableRow', 'above', 'body row', '', '', 'body row', ''),
+            (
+                'insertTableRow',
+                'below',
+                'body row',
+                '',
+                '',
+                'body row',
+                'foregroundColor,link,styled,underline,weightedFontFamily',
+            ),
+            ('insertTableRow', 'below', 'body row', '', '', 'body row', 'foregroundColor,link,underline'),
+            ('insertTableRow', 'below', 'body row', '', '', 'body row', 'foregroundColor,styled,weightedFontFamily'),
+            (
+                'insertTableRow',
+                'below',
+                'body row',
+                '',
+                '',
+                'edge',
+                'foregroundColor,link,styled,underline,weightedFontFamily',
+            ),
+            ('insertTableRow', 'below', 'body row', '', '', 'edge', 'foregroundColor,styled,weightedFontFamily'),
+            ('insertText', '\n\nw punctuation', 'para', 'end', 'plain', 'edge', ''),
+            ('insertText', '\nw+', 'bullet', 'end', 'plain', 'edge', ''),
+            ('insertText', '\nw+\n\nw+\n\nw', 'para', 'end', 'plain', 'edge', ''),
+            ('insertText', '\nw+ spaces', 'code', 'end', 'styled', 'edge', ''),
+            ('insertText', 'w', 'bullet', 'inside', 'styled', 'plain', ''),
+            ('insertText', 'w', 'cell', 'end', 'styled', 'edge', ''),
+            ('insertText', 'w', 'cell', 'inside', 'plain', 'styled', ''),
+            ('insertText', 'w', 'cell', 'inside', 'styled', 'plain', ''),
+            ('insertText', 'w\nw', 'heading', 'start', 'edge', 'edge', ''),
+            ('insertText', 'w\nw\n\nw', 'para', 'start', 'edge', 'edge', ''),
+            ('insertText', 'w astral', 'cell', 'start', 'edge', 'edge', ''),
+            (
+                'updateParagraphStyle',
+                'fields '
+                'alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,'
+                'spaceAbove,spaceBelow,spacingMode',
+                'heading',
+                'paras',
+                'para',
+                'empty',
+                '',
+            ),
+            ('updateParagraphStyle', 'heading', 'para', 'text', 'empty', 'para', ''),
+            ('updateParagraphStyle', 'heading', 'para', 'text', 'para', 'para', ''),
+            ('updateParagraphStyle', 'normal', 'heading', 'text', 'para', 'cell', ''),
+            ('updateTextStyle', 'foregroundColor off', 'cell', 'part', 'edge', 'plain', 'plain'),
+            ('updateTextStyle', 'foregroundColor off', 'cell', 'part', 'plain', 'edge', 'plain'),
+            ('updateTextStyle', 'foregroundColor off', 'cell', 'part', 'plain', 'plain', 'plain'),
+            ('updateTextStyle', 'foregroundColor off', 'cell', 'text', 'edge', 'edge', 'plain'),
+            ('updateTextStyle', 'foregroundColor on', 'box', 'part', 'plain', 'plain', 'plain'),
+            ('updateTextStyle', 'foregroundColor on', 'bullet', 'part', 'plain', 'plain', 'plain'),
+            ('updateTextStyle', 'foregroundColor on', 'cell', 'part', 'plain', 'edge', 'plain'),
+            ('updateTextStyle', 'foregroundColor on', 'cell', 'part', 'plain', 'plain', 'plain'),
+            ('updateTextStyle', 'foregroundColor on', 'cell', 'text', 'edge', 'edge', 'plain'),
+            ('updateTextStyle', 'foregroundColor on', 'ordered', 'part', 'plain', 'plain', 'plain'),
+            ('updateTextStyle', 'link on', 'bullet', 'part', 'plain', 'plain', 'plain'),
+            ('updateTextStyle', 'link on', 'cell', 'part', 'plain', 'edge', 'plain'),
+            ('updateTextStyle', 'link on', 'cell', 'part', 'plain', 'plain', 'plain'),
+            ('updateTextStyle', 'link on', 'cell', 'text', 'edge', 'edge', 'plain'),
+            ('updateTextStyle', 'link on', 'ordered', 'part', 'plain', 'plain', 'plain'),
+            ('updateTextStyle', 'weightedFontFamily off', 'bullet', 'part', 'styled', 'plain', 'styled'),
+            ('updateTextStyle', 'weightedFontFamily off', 'cell', 'part', 'edge', 'plain', 'plain'),
+            ('updateTextStyle', 'weightedFontFamily off', 'cell', 'part', 'plain', 'edge', 'plain'),
+            ('updateTextStyle', 'weightedFontFamily off', 'cell', 'part', 'plain', 'plain', 'plain'),
+            ('updateTextStyle', 'weightedFontFamily off', 'cell', 'part', 'styled', 'plain', 'styled'),
+            ('updateTextStyle', 'weightedFontFamily off', 'cell', 'part', 'styled', 'styled', 'styled'),
+            ('updateTextStyle', 'weightedFontFamily off', 'cell', 'text', 'edge', 'edge', 'plain'),
+            ('updateTextStyle', 'weightedFontFamily on', 'box', 'part', 'plain', 'plain', 'plain'),
+            ('updateTextStyle', 'weightedFontFamily on', 'bullet', 'part', 'plain', 'plain', 'plain'),
+            ('updateTextStyle', 'weightedFontFamily on', 'cell', 'part', 'plain', 'edge', 'plain'),
+            ('updateTextStyle', 'weightedFontFamily on', 'cell', 'part', 'plain', 'edge', 'styled'),
+            ('updateTextStyle', 'weightedFontFamily on', 'cell', 'part', 'plain', 'plain', 'plain'),
+            ('updateTextStyle', 'weightedFontFamily on', 'cell', 'part', 'plain', 'plain', 'styled'),
+            ('updateTextStyle', 'weightedFontFamily on', 'cell', 'text', 'edge', 'edge', 'plain'),
+            ('updateTextStyle', 'weightedFontFamily on', 'ordered', 'part', 'plain', 'plain', 'plain'),
+        ),
+    ),
+)
+
+
+def item_h3() -> list[dict]:
+    out = []
+    for n, (syncs, names) in enumerate(H3_GDOCS, 1):
+        picks = [p for sync in syncs for p in sync]
+        steps = [{**sync_step(f"sync {k}", f"{len(sync)} excerpts made as their commits left them: " + "; ".join(
+            f"{f} {c} part {x}" for f, c, x in sync) + "; then `md2gdoc sync`", _picks_edit(picks, sync)),
+            "edits": tuple(map(tuple, sync)), "writes": True} for k, sync in enumerate(syncs, 1)]
+        out.append(G(f"H3 gdoc {n}, {len(picks)} excerpts", pack_text(picks, set()), "this repository's md files, "
+                     "excerpts of their commits (live8_select.py --remainder), a plain paragraph between each two",
+                     [*steps, quiet_last()], names, picks=picks))
+    return out
+
+
+# H4: other relative link targets, imported and by request; each batch alone, as Google may refuse one
+RELATIVE = (("../x.md", "Up"), ("./x.md", "Dot"), ("/x", "Root"), ("x.md#part", "Part"), ("folder/", "Folder"))
+RELATIVE_FILE = "Para before the block.\n\n" + "".join(f"{w} [link]({u}) words here.\n\n" for u, w in RELATIVE) + \
+    "Plain words six seven eight nine ten.\n\nPara after the block.\n"
+
+
+def _links_on(*pairs: tuple[str, str]):
+    def plan(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
+        return [styled(d.start(w), d.end(w), {"link": {"url": u}}) for w, u in pairs]
+    return plan
+
+
+def item_h4() -> list[dict]:
+    return [M("H4 other relative link targets", RELATIVE_FILE, OWN + ": a paragraph with a link of each form", [
+        S("up and dot", "`updateTextStyle` link `../x.md` over `six` and `./x.md` over `seven`, one batch",
+          _links_on(("six", "../x.md"), ("seven", "./x.md"))),
+        S("part and folder", "`updateTextStyle` link `x.md#part` over `nine` and `folder/` over `ten`, one batch",
+          _links_on(("nine", "x.md#part"), ("ten", "folder/"))),
+        S("root", "`updateTextStyle` link `/x` over `eight`", _links_on(("eight", "/x")))])]
+
+
+STAGE_7.update({  # the second part, in the order of worth the brief gives
+    "H1": _s7("a new box after a box", item_h1, 2,
+              "Which new box Google ticks: an open or a ticked item put in after a ticked item, after an open one "
+              "before a ticked one, after a last ticked one; two items in one insert; the first part's G1 pair (the "
+              "box after it deleted, then the new item put in), with one new item and with two."),
+    "H2": _s7("a table's rows again", item_h2, 2,
+              "The first part's G4 again, md2gdoc's new row taking off the styles it takes from the row beside it: "
+              "under rows of a style, of code, a link and plain, last and in the middle; the syncs that did not run; "
+              "a row under the header row alone, last."),
+    "H3": _s7("the first part's G1 excerpts not run", item_h3, 2 * len(H3_GDOCS),
+              "The step 3 list's excerpts whose syncs the first part did not reach, and those of its first syncs that "
+              "put a row in, md2gdoc's guard of `proven` off for the shapes the gdoc names alone."),
+    "H4": _s7("other relative link targets", item_h4, 2,
+              "What Google stores and exports for `../x.md`, `./x.md`, `/x`, `x.md#part` and `folder/`, imported and "
+              "by request."),
+})
+ITEMS.update({k: STAGE_7[k] for k in ("H1", "H2", "H3", "H4")})
+_CHAIN_ASKED = ("Whether md2gdoc as built, its guard of `proven` on, writes whole commits of this repository's {} one "
+                "after another as the model says, links as written, the shapes only the looser rule sends among them, "
+                "and a sync after them is quiet.")
+STAGE_7.update({  # the third part (J1 replaces G8, its chain)
+    **{name: _s7(f"{file}, {len(commits)} whole commits, the guard on", (lambda n: lambda: chain_of(n))(name), 2,
+                 _CHAIN_ASKED.format(file)) for name, file, commits in J_CHAINS},
+    "J4": _s7("small cases the chains do not reach", item_j4, 2,
+              "On Google, with the guard on: relative and anchor links written and pulled, the md's spelling kept; a "
+              "link by a heading's id, its `{#slug}` read off; the refusals of `_inner_link_lost`, `_edge_backtick` "
+              "and `_cell_aside`, each writing nothing."),
+})
+ITEMS.update({k: STAGE_7[k] for k in ("J1", "J2", "J3", "J4", "J5")})
+STAGE_7["L1"] = _s7("link targets no request has written", item_l1, 2,
+                    "What Google stores and exports for link targets md2gdoc's own requests have not written, each "
+                    "put on by md2gdoc's `sync`: mailto, plain and with a subject, in a paragraph, an item and a cell, "
+                    "in a paragraph split in two and one made a heading; real http and https hosts with a path, a "
+                    "query, a fragment and an escape; `/x`, `x.md#part`, `x.md?q=1`, `a%20b.md`, `%C3%BCber.md` and "
+                    "`guide/setup.md`; then a word changed beside each, and quiet syncs.")
+ITEMS["L1"] = STAGE_7["L1"]
+STAGE_7["L2"] = _s7("the rest of a URL's characters", item_l2, 2,
+                    "What Google stores and exports for the characters a URL may hold that L1 did not send, each "
+                    "target put on by md2gdoc's `sync`: a port, a user part, every sub-delimiter, `:` and `@` in a "
+                    "path, a query and a fragment, an IPv4 host, `localhost`, a host in capitals, a Google Docs "
+                    "heading link, a non-ASCII path, an anchor with `.` `_` `:` and `ü`, a relative target with "
+                    "`, + @ =`, and "
+                    "mailto with two addresses, a cc and a body; then a word changed beside each, and quiet syncs.")
+ITEMS["L2"] = STAGE_7["L2"]
+STAGE_7["L3"] = _s7("task lists of three items or more rewritten", item_l3, 2,
+                    "Whether Google writes an open task list of three items or more as the model says when md2gdoc "
+                    "rewrites it by its block, the list put back into its emptied first box by one insert: lists of "
+                    "3, 5 and 8 items, one with `[-]` tasks, one with bold words, a code span and a link in items no "
+                    "move rewrites, each task moved one place or more; a quiet sync after each.")
+ITEMS["L3"] = STAGE_7["L3"]
+
+
+# ---- stage 8: the fifth live run, task lists with a ticked box (PT-066, the plan of 2026-12-15, step 4)
+
+# md2gdoc's own `sync`, built with PT-066 step 4's writes of a task list, then held shut by md2gdoc's guard
+# UNPROVEN_TICKS, which the run lifted for its own process (`lift`, as stored) and which the build after it took out,
+# and the guard of `proven` off for the shapes each measurement names alone, those its syncs sent on the model that
+# SHAPES did not then hold (`allowed`, as stored); every sync then held to the model's answer, a quiet sync after each,
+# as stage 7 holds its own. Lists of no person or client: made-up chores, and this repository's own chadkit/tasks.md
+LIFT = ("one at a time", "inside a list")
+K1_MD = """Para before the block.
+
+## Release checklist
+
+- [x] Draft the release notes
+- [ ] Tag the build
+- [x] Update the changelog
+- [x] Run the smoke tests
+- [ ] Publish the package
+
+Sep 01 para words.
+
+## Kitchen tasks
+
+- [ ] Order new shelves
+- [x] Clean the oven
+- [x] Replace the filter
+
+Sep 02 para words.
+
+- [x] Book the venue
+- [ ] Send invitations
+- [ ] Confirm catering
+- [x] Print the badges
+
+Sep 03 para words.
+
+- [ ] Renew the domain
+- [x] Rotate the backup disks
+- [ ] Review access logs
+- [x] Patch the web server
+
+Para after the block.
+"""
+EIGHT = "".join(f"- [ ] Pack box {n} of the archive\n" for n in range(1, 9))
+K1_SYNCS = (
+    ("two after the first, three between two ticked",
+     "two tasks put in after the first ticked task of the release list, and three between its two ticked ones "
+     "`Update the changelog` and `Run the smoke tests`",
+     (("- [x] Draft the release notes\n", "- [x] Draft the release notes\n- [ ] Freeze the branch\n"
+       "- [ ] Bump the version number\n"),
+      ("- [x] Update the changelog\n", "- [x] Update the changelog\n- [ ] Check the licence headers\n"
+       "- [ ] Rebuild the docs site\n- [ ] Sign the artefacts\n"))),
+    ("eight at once, two at a list's end",
+     "eight tasks put in at once after `Clean the oven`, ticked above and below; two after `Replace the filter`, the "
+     "list's last, ticked",
+     (("- [x] Clean the oven\n", "- [x] Clean the oven\n" + EIGHT),
+      ("- [x] Replace the filter\n", "- [x] Replace the filter\n- [ ] Fix the cupboard door\n"
+       "- [ ] Sharpen the knives\n"))),
+    ("ticked, styled, beside a delete and another edit",
+     "after `Book the venue` three tasks, the first and last ticked in the md, then after `Print the badges` three "
+     "with code, a link and bold words; `Confirm catering` deleted, between two of the new ones' places, in the same "
+     "batch; after `Rotate the backup disks` two tasks; and a word of `Sep 03` changed",
+     (("- [x] Book the venue\n", "- [x] Book the venue\n- [x] Pay the deposit\n- [ ] Choose the menu\n"
+       "- [x] Hire a photographer\n"),
+      ("- [ ] Confirm catering\n", ""),
+      ("- [x] Print the badges\n", "- [x] Print the badges\n- [ ] Run `make check` on the kiosk\n"
+       "- [ ] Post the [venue map](https://example.com/map) online\n- [ ] Ask for **dietary** needs\n"),
+      ("- [x] Rotate the backup disks\n", "- [x] Rotate the backup disks\n- [ ] Test a restore\n"
+       "- [ ] Label the old disks\n"),
+      ("Sep 01 para words.", "Sep 01 para words again."))),
+)
+K2_MD = """Para before the block.
+
+- [x] Water the plants
+- [ ] Feed the cat
+- [x] Empty the bins
+- [x] Sweep the porch
+- [ ] Wash the car
+- [x] Mow the lawn
+
+Sep 01 para words.
+
+- [ ] Call the plumber
+- [x] Pay the `gas` bill
+- [ ] Fix the **gate** latch
+- [x] Paint the fence
+- [ ] Clear the gutters
+
+Sep 02 para words.
+
+- Buy milk
+- Buy bread
+- Buy eggs
+- Buy apples
+
+Sep 03 para words.
+
+- [ ] Plan the trip
+- [x] Book the flights
+- [ ] Find a hotel
+- [ ] Rent a car
+- [x] Get travel insurance
+
+Para after the block.
+"""
+K2_SYNCS = (
+    ("one between ticked ones, one ticked above and open below",
+     "`Feed the cat` deleted, ticked above and below; `Paint the fence` deleted, open above and below; `Buy bread` "
+     "deleted from a list with no box, which was the block rewrite before",
+     (("- [ ] Feed the cat\n", ""), ("- [x] Paint the fence\n", ""), ("- Buy bread\n", ""))),
+    ("two and three side by side, a styled one",
+     "`Sweep the porch` and `Wash the car` deleted, ticked above and below; `Pay the gas bill` and `Fix the gate "
+     "latch`, code and bold, deleted; `Buy eggs` deleted",
+     (("- [x] Sweep the porch\n- [ ] Wash the car\n", ""),
+      ("- [x] Pay the `gas` bill\n- [ ] Fix the **gate** latch\n", ""), ("- Buy eggs\n", ""))),
+    ("moves inside a list",
+     "`Find a hotel` moved down past `Rent a car`, between two open tasks under a ticked one; and two tasks put in "
+     "after `Empty the bins`, ticked, where two tasks were deleted after it in the sync before",
+     (("- [ ] Find a hotel\n- [ ] Rent a car\n", "- [ ] Rent a car\n- [ ] Find a hotel\n"),
+      ("- [x] Empty the bins\n", "- [x] Empty the bins\n- [ ] Oil the hinges\n- [ ] Check the smoke alarm\n"))),
+)
+K3_MD = """Para before the block.
+
+- [x] Sort the mail
+- [x] File the receipts
+- [x] Shred old papers
+
+Sep 01 para words.
+
+- [ ] Clean the windows
+- [x] Dust the shelves
+- [ ] Vacuum the stairs
+
+Sep 02 para words.
+
+- [x] Defrost the freezer
+- [x] Wipe the `fridge` seals
+- [ ] Restock the pantry
+
+Para after the block.
+"""
+K3_SYNCS = (
+    ("unticks between two boxes",
+     "`File the receipts` made `[ ]`, ticked above and below; `Dust the shelves` made `[ ]`, open above and below; "
+     "`Wipe the fridge seals`, code words, made `[-]`, ticked above, open below",
+     (("- [x] File the receipts\n", "- [ ] File the receipts\n"), ("- [x] Dust the shelves\n", "- [ ] Dust the "
+                                                                    "shelves\n"),
+      ("- [x] Wipe the `fridge` seals\n", "- [-] Wipe the `fridge` seals\n"))),
+    ("beside an unticked item",
+     "after the unticks: `File the receipts` reworded, a task put in after `Dust the shelves`, and `Restock the "
+     "pantry` reworded",
+     (("- [ ] File the receipts\n", "- [ ] File the tax receipts\n"),
+      ("- [ ] Dust the shelves\n", "- [ ] Dust the shelves\n- [ ] Polish the mirrors\n"),
+      ("- [ ] Restock the pantry\n", "- [ ] Restock the pantry shelves\n"))),
+)
+# K4: this repository's chadkit/tasks.md, an excerpt of each commit of the real-edit replay that step 4 frees, as
+# live.py `excerpts` cuts them (the excerpt that holds the list's change), its links as written, synced in commit
+# order, three or four a sync
+K4_PICKS = (("b294d9bc2f", 0), ("fb69a78835", 1), ("e7d14daf9b", 0), ("f97177bc3e", 0), ("0dad51354b", 0),
+            ("ac8bd03771", 0), ("d3eef247ea", 1), ("fc8aaab600", 2), ("11235e68f3", 2), ("bd4f535943", 3))
+K4_SYNCS = (K4_PICKS[:3], K4_PICKS[3:6], K4_PICKS[6:])
+
+
+def _done(syncs: tuple, n: int) -> str:
+    """A K item's md after its first `n` syncs (`_swaps`, each sync's in turn)."""
+    def edit(text: str) -> str:
+        for _, _, pairs in syncs[:n]:
+            text = _swaps(*pairs)(text)
+        return text
+    return edit
+
+
+def k_allow(md: str, texts: list[str]) -> list[tuple]:
+    """The shapes a K measurement names: those its syncs send on the model, one after another, that `proven` does not
+    take (`named_by_model`); since the build after the run, none, and the run's own list stands (`G`)."""
+    named: set = set()
+    for before, after in zip([md, *texts], texts):
+        named |= set(named_by_model(before, after, lambda s: True))
+    if not named:
+        raise ValueError("every shape proven since the run")
+    return sorted(named)
+
+
+def K(name: str, md: str, source: str, syncs: tuple, edits: list, texts: list[str], **more) -> dict:
+    """A product run of stage 8: each sync's md edit made on the md as the syncs before left it, and `md2gdoc
+    sync`, then a quiet sync; `allow`'s shapes let through (`product_env`), and `lift`, the guards the run lifted,
+    kept as the run stored it. `texts`: the md after each sync."""
+    steps = []
+    for (title, what, _), edit in zip(syncs, edits):
+        steps += [{**sync_step(title, f"{what}; then `md2gdoc sync`", edit), "edits": (), "writes": True},
+                  {**quiet_last(), "name": f"quiet, {title}"}]
+    return {**G(name, md, source, steps, lambda: k_allow(md, texts), **more), "lift": list(LIFT)}
+
+
+def _k(name: str, md: str, syncs: tuple) -> dict:
+    return K(name, md, OWN + ": made-up task lists, a plain paragraph between each two", syncs,
+             [_swaps(*pairs) for _, _, pairs in syncs], [_done(syncs, n)(md) for n in range(1, len(syncs) + 1)])
+
+
+def item_k1() -> list[dict]:
+    return [_k("K1 new tasks after a ticked one", K1_MD, K1_SYNCS)]
+
+
+def item_k2() -> list[dict]:
+    return [_k("K2 tasks deleted and moved inside a list", K2_MD, K2_SYNCS)]
+
+
+def item_k3() -> list[dict]:
+    return [_k("K3 a ticked box made open between two boxes", K3_MD, K3_SYNCS)]
+
+
+def _bare_link(text: str) -> str:
+    """The gdoc's address the old footer of chadkit/tasks.md held as a bare line, which the item file's leak check
+    reads as an id, made a short one of its own, as `_neutral` makes a link's; and the names in those lines, a
+    person's and other repositories', made plain words as long, which a live run never sends."""
+    text = re.sub(r"https://docs\.google\.com/\S+", "https://x.com/gdoc", text)
+    for name, plain in (("Chad", "Name"), ("smb-reports", "other-repos"), ("user-ck", "a-repos")):
+        text = re.sub(rf"\b{name}\b", plain, text)
+    return text
+
+
+def item_k4() -> list[dict]:
+    picks = [("chadkit/tasks.md", c, k) for c, k in K4_PICKS]
+    syncs = [[("chadkit/tasks.md", c, k) for c, k in group] for group in K4_SYNCS]
+    texts = [_bare_link(pack_text(picks, {p for g in syncs[:n + 1] for p in g})) for n in range(len(syncs))]
+    named = tuple((f"sync {n}", f"{len(g)} excerpts made as their commits left them: " + "; ".join(
+        f"{f} {c} part {x}" for f, c, x in g), ()) for n, g in enumerate(syncs, 1))
+    return [K(f"K4 {len(picks)} excerpts of chadkit/tasks.md", _bare_link(pack_text(picks, set())),
+              "this repository's chadkit/tasks.md, an excerpt of each commit step 4 frees, a plain paragraph between "
+              "each two", named, [(lambda t: lambda _: t)(t) for t in texts], texts, picks=picks)]
+
+
+def _s8(title: str, make, docs: int, asked: str, **more) -> dict:
+    return {"stage": 8, "title": title, "make": make, "docs": docs, "asked": asked, **more}
+
+
+STAGE_8 = {  # in the order of worth the brief gives
+    "K1": _s8("new tasks after a ticked one, one insert each", item_k1, 2,
+              "Whether two or more tasks put in right after a ticked one, each by an insert of its own, one newline "
+              "and its words at the ticked box's end, the last first, come out open as the one task such an insert "
+              "makes does (H1), the ticks around them kept: 2, 3 and 8 at once, between two ticked ones, at a list's "
+              "end, ticked ones by the literal, code, a link and bold in their words, beside a delete and another "
+              "edit in the same batch; and a sync after each quiet."),
+    "K2": _s8("tasks deleted and moved inside a list", item_k2, 2,
+              "Whether one or more tasks deleted between two others of one list, ticked above, below or both, leave "
+              "each other task's tick as it was, as the model says; a list with no box, written in place where it "
+              "was the block rewrite; styled words deleted; a task moved inside a list, a delete and an insert."),
+    "K3": _s8("a ticked box made open between two boxes", item_k3, 2,
+              "Whether R6's untick, the bullet taken off and made again over the item's text, of a ticked box between "
+              "two others, ticked or open, made `[ ]` or `[-]`, leaves it a box in its place and its neighbours' "
+              "ticks as they were, as the model says, its list id a new one; then edits beside it, and a quiet sync."),
+    "K4": _s8("real edits of chadkit/tasks.md that step 4 frees", item_k4, 2,
+              "Whether the excerpts of this repository's commits that step 4 frees on the model, ten, synced in "
+              "commit order, come out as the model says, and a sync after each is quiet."),
+}
+ITEMS.update(STAGE_8)
+
+
+def _files_linked(text: str) -> str:
+    """A step's words with each of this repository's md files it names (stage 7's excerpts, `chadkit/tasks.md
+    ad84b5db25 part 0`, and G5's target `docs/setup.md`) a link from the README's folder, as the gate's
+    linked-references check asks."""
+    path = r"((?:chadkit|docs)/[\w.-]+\.md|README\.md)"
+    text = re.sub(r"`" + path + r"`", lambda m: f"[`{m.group(1)}`](../../../{m.group(1)})", text)
+    return re.sub(r"(?<![`\w/.\[(])" + path + r"(?![`\w\]])", lambda m: f"[{m.group(1)}](../../../{m.group(1)})",
+                  text)
+
+
+def _linked_outside_code(lines: list[str]) -> list[str]:
+    """The lines with each md file of this repository they name a link (`_files_linked`), but in a fenced block and
+    where it is a link already."""
+    out, fenced = [], False
+    for line in "\n".join(lines).split("\n"):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        out.append(line if fenced or line.lstrip().startswith("```") else re.sub(
+            r"(?<![`\w/.\[(])((?:chadkit|docs)/[\w.-]+\.md|README\.md)(?![`\w\]])",
+            lambda m: f"[{m.group(1)}](../../../{m.group(1)})", line))
+    return out
+
+
+def _shapes_of(step: dict, before: dict) -> list:
+    reqs = batch_of(step)
+    return md2gdoc.request_shapes(before["documents.get"], reqs) if reqs else []
+
+
+def verdict(step: dict, before: dict, want: dict | None, want_before: dict | None) -> str:
+    """A step of run A against the model's answer, found by the machine: `refused` (Google refused the batch),
+    `differs` and in what (md2gdoc did otherwise, planned other requests on Google's gdoc, or the gdoc after it is not
+    the model's applied to the gdoc Google gave before it), or `as the model`."""
+    if "no_place" in step:
+        return f"not run: {step['no_place']}"
+    if want is None:
+        return "no answer of the model"
+    if step.get("kind") == "sync":
+        sent = [s for s in step["command"]["sent"] if s["call"] == "batch_update"]
+        if any("error" in s for s in sent):
+            return "refused: Google refused the batch, " + next(s["error"]["text"] for s in sent if "error" in s)[:200]
+        said = []
+        if step["command"]["exit"] != want["command"]["exit"]:
+            said.append(f"md2gdoc's exit {step['command']['exit']} where the model's is {want['command']['exit']}")
+        if "quiet" in step and step["quiet"] != want.get("quiet"):
+            said.append(f"quiet {step['quiet']} where the model's is {want.get('quiet')}")
+        if bool(sent) != bool(batch_of(want)):
+            said.append("a batch sent" if sent else "no batch sent, where the model's sync sends one")
+        elif sent and _shapes_of(step, before) != _shapes_of(want, want_before):
+            said.append("md2gdoc planned other requests on Google's gdoc than on the model's")
+    else:
+        if "error" in step:
+            return "refused: Google refused the batch, " + step["error"]["text"][:200]
+        said = ["the model refuses the batch, Google applied it"] if "error" in want else []
+    fields = model_fields(before, step) if batch_of(step) else []
+    escapes = bool(fields) and fields[-1].startswith("the export: ") and _escapes_only(step, before)
+    if escapes:
+        fields = fields[:-1]
+    if fields is None:
+        said.append("the model does not take the batch")
+    elif fields:
+        said.append("the gdoc after it, against the model's batch applied to Google's gdoc before it: " +
+                    "; ".join(fields))
+    if said:
+        return "differs: " + "; ".join(said) + ("; the export's escapes" if escapes else "")
+    return "as the model" + (", but the export's escapes" if escapes else "")
+
+
+def _escapes_only(step: dict, before: dict) -> bool:
+    """Whether the export after a step and the model's after the same batch differ only in backslashes: the model's
+    spelling of an export's escapes (`\\-`, `\\.`, `\\)`, `\\+`), which md2gdoc reads through, not the gdoc."""
+    tdm = _model()
+    try:
+        d = tdm.Doc.of(before["documents.get"], before["export"]["text"])
+        d.apply(batch_of(step))
+    except Exception:  # noqa: BLE001 - a batch the model does not take is said by `model_fields`
+        return False
+    return _unescaped(d.export()) == _unescaped(step["after"]["export"]["text"])
+
+
+def _unescaped(text: str) -> str:
+    """An export with each escape's backslash taken off, the character it escapes kept: a real backslash, written
+    `\\\\`, stays one, so one lost or doubled still shows."""
+    return re.sub(r"\\([!-/:-@\[-`{-~])", r"\1", text)
+
+
+def verdicts(m: dict) -> list[str]:
+    """Each step by `verdict`, and the import first, Google's against the model's: of every run, a line the runs differ
+    in said for each and marked so, never ending `as the model`."""
+    every = [_run_verdicts(run, m.get("model") or {}) for run in m["runs"]]
+    if all(v == every[0] for v in every):
+        return every[0]
+    names = [run.get("run", str(n)) for n, run in enumerate(m["runs"])]
+    out = []
+    for k in range(max(map(len, every))):
+        said = [v[k] if k < len(v) else "none" for v in every]
+        out.append(said[0] if len(set(said)) == 1 else
+                   "; ".join(f"run {r}: {x}" for r, x in zip(names, said)) + " (the runs differ)")
+    return out
+
+
+def _run_verdicts(run: dict, model: dict) -> list[str]:
+    if "before" not in run:
+        return [f"not run: {run.get('error') or run.get('init_failed')}"]
+    if "error_of_the_model" in model or "before" not in model:
+        out = [f"not modelled: {model.get('error_of_the_model')}"]
+        wanted = []
+    else:
+        tdm = _model()
+        same = (tdm.shape(run["before"]["documents.get"]) == tdm.shape(model["before"]["documents.get"]),
+                run["before"]["export"]["text"] == model["before"]["export"]["text"])
+        out = ["the import: " + ("as the model" if all(same) else "differs: " + " and ".join(
+            f"another {w}" for s, w in zip(same, ("gdoc", "export")) if not s))]
+        wanted = pilot.states(model)
+    for k, (step, before, _) in enumerate(pilot.states(run)):
+        want = wanted[k] if k < len(wanted) else (None, None, None)
+        out.append(f"`{step['step']}`: {verdict(step, before, want[0], want[1])}")
+    return out
+
+
+def observed_7(item: str, ms: dict) -> list[str]:
+    """Stage 7: each step's verdict against the model's answer computed before the run, of every run."""
+    return [f"{_files_linked(name)}: " + ". ".join(verdicts(m)) + "." for name, m in ms.items()]
+
+
 def measurements(item: str) -> list[dict]:
     return ITEMS[item]["make"]()
 
@@ -2936,7 +5064,8 @@ class Capped(Recorder):
 def estimate(m: dict) -> int:
     """The calls a measurement may take, from this script's own counts against the fake, with room for a read that
     takes a round more: a product run's two commands, else a read of four calls and a write for each step."""
-    per = 7 + sum(1 if s["kind"] == "doc edit" else 4 if s["expect"] == "quiet" else 10 for s in m["steps"]) if \
+    per = 7 + (10 if m.get("setup", "put") != "put" else 0) + sum(
+        1 if s["kind"] == "doc edit" else 4 if s["expect"] == "quiet" else 10 for s in m["steps"]) if \
         m.get("own_reads") else 32 if m.get("kind") == "product" else 7 + 7 * len(m["steps"])
     return per * len(runs_of(m))
 
@@ -3019,19 +5148,23 @@ class ModelDrives(FakeProductDrive):
         imp = ((rt.load_record(cid, share=True) or {}).get("raw", {}) if cid else {}).get("observed", {}).get("import")
         doc = D.Doc.of(D.get_of(imp["documents.get"]), D.text_of(imp["export"])) if imp else \
             D.Doc.parse(markdown, exact=False)
-        self.docs[made["doc_id"]] = W.ModelDrive(doc)
+        if doc is not None:  # a file the model makes no gdoc of (HTML) is the pilot's fake's
+            self.docs[made["doc_id"]] = W.ModelDrive(doc)
         return made
 
     def export(self, doc_id: str) -> str:
-        return self.docs[doc_id].export(doc_id)
+        return self.docs[doc_id].export(doc_id) if doc_id in self.docs else super().export(doc_id)
 
     def get_doc(self, doc_id: str, comments: bool = False) -> dict:
-        return self.docs[doc_id].get_doc(doc_id, comments)
+        return self.docs[doc_id].get_doc(doc_id, comments) if doc_id in self.docs else \
+            super().get_doc(doc_id, comments)
 
     def version(self, doc_id: str) -> int:
-        return self.docs[doc_id].version(doc_id)
+        return self.docs[doc_id].version(doc_id) if doc_id in self.docs else super().version(doc_id)
 
     def batch_update(self, doc_id: str, requests: list[dict], revision_id: str | None = None) -> dict:
+        if doc_id not in self.docs:
+            return super().batch_update(doc_id, requests, revision_id)
         drive = self.docs[doc_id]
         own = [r["updateParagraphStyle"] for r in requests if set(r.get("updateParagraphStyle", {}).get(
             "paragraphStyle", {})) & {"alignment", "lineSpacing"}]
@@ -3049,6 +5182,38 @@ class ModelRecorder(FakeRecorder):
         super().__init__()
         self.d = ModelDrives()
         self.d.api = pilot._FakeFiles(self.d)
+
+
+class ModelExpect(ModelRecorder):
+    """The recorder against the model of a gdoc, for a stage 7 measurement's expected answer: computed before its runs,
+    counting no gdoc in any ledger and listing none as alive."""
+
+    def create(self, name: str, markdown: str) -> dict:
+        made = self.call("files.create", lambda: self.d.create(name, markdown, None))
+        self.made.append(made["doc_id"])
+        return made
+
+    def trash(self, doc_id: str) -> None:
+        rt.Live.trash(self, doc_id)
+
+
+def model_answer(item: str, m: dict) -> dict:
+    """The measurement run on the model of a gdoc (tests/test_docmodel.py), md2gdoc's own commands and the recorder's
+    batches alike, the gdoc made of the file being the model's import: the answer each step is held to, computed
+    before the runs and never observed. Where the model does not take a step, its words."""
+    if _writer_tests()[1].Doc.parse(m["markdown"], exact=False) is None:
+        return {"run": "model", "error_of_the_model": "the model's import makes no gdoc of the file"}
+    keep = (pilot.LATER, rt.GAP, time.sleep, CURRENT["export"], CURRENT["plan"], list(CURRENT["done"]))
+    pilot.LATER, rt.GAP, time.sleep = 0, 0, lambda seconds: None
+    try:
+        expect = ModelExpect()
+        expect.limit, expect.stage, expect.item = 1, ITEMS[item]["stage"], item
+        return mask_named((run_product if m.get("kind") == "product" else run_once)(expect, item, m, "model"))
+    except (Exception, rt.Fatal) as e:  # noqa: BLE001 - a model that cannot run the measurement is said, not hidden
+        return {"run": "model", "error_of_the_model": f"{type(e).__name__}: {str(e)[:300]}"}
+    finally:
+        pilot.LATER, rt.GAP, time.sleep = keep[:3]
+        CURRENT["export"], CURRENT["plan"], CURRENT["done"] = keep[3], keep[4], keep[5]
 
 
 # ---- the product's own run: its folder, its config directory, its Drive, its commands
@@ -3209,7 +5374,8 @@ def product_env(ctx: Run, argv: list[str], take_over: bool = True):
     the footer's time the step's, the run's folder; everything put back after."""
     guard(ctx.cfg, md2gdoc.config_dir())
     keep = (os.environ.get("MD2GDOC_CONFIG_DIR"), md2gdoc.TAKE_OVER, md2gdoc.READ_GAP, md2gdoc.connect,
-            md2gdoc.footer_now, os.getcwd(), sys.argv, rt.pool_dir, md2gdoc.BLOCK_GUARD)
+            md2gdoc.footer_now, os.getcwd(), sys.argv, rt.pool_dir, md2gdoc.BLOCK_GUARD, md2gdoc.proven,
+            md2gdoc.sendable_target)
     pool = rt.pool_dir()  # the recorder's ledger, pacing and list of Docs alive stay where they are
     real_footer = md2gdoc.footer_now
 
@@ -3226,6 +5392,12 @@ def product_env(ctx: Run, argv: list[str], take_over: bool = True):
     md2gdoc.footer_now = lambda md, link: [md2gdoc.FOOTER_MARK + ctx.clock, *real_footer(md, link)[1:]]
     try:
         md2gdoc.BLOCK_GUARD = not ctx.m.get("unguarded")  # off for a measurement of stage 4's block rewrite alone
+        if ctx.m.get("allow"):  # stage 7: the guard of `proven` off for the shapes the measurement names alone
+            named, kept = frozenset(map(tuple, ctx.m["allow"])), keep[9]
+            md2gdoc.proven = lambda shape: kept(shape) or tuple(shape) in named
+        if ctx.m.get("targets"):  # and `sendable_target` off for the link targets it names alone (L1)
+            sent, held = frozenset(ctx.m["targets"]), keep[10]
+            md2gdoc.sendable_target = lambda url: held(url) or url in sent
         os.chdir(ctx.tmp)
         sys.argv = ["md2gdoc.py", *argv]
         yield factory
@@ -3233,7 +5405,7 @@ def product_env(ctx: Run, argv: list[str], take_over: bool = True):
         _put_env("MD2GDOC_CONFIG_DIR", keep[0])
         md2gdoc.TAKE_OVER, md2gdoc.READ_GAP, md2gdoc.connect, md2gdoc.footer_now = keep[1:5]
         os.chdir(keep[5])
-        sys.argv, rt.pool_dir, md2gdoc.BLOCK_GUARD = keep[6:9]
+        sys.argv, rt.pool_dir, md2gdoc.BLOCK_GUARD, md2gdoc.proven, md2gdoc.sendable_target = keep[6:11]
         md2gdoc.CONFIG.clear()
 
 
@@ -3428,6 +5600,9 @@ def own_reads_step(ctx: Run, step: dict, state: dict) -> tuple[dict, dict]:
     same = (ctx.md.read_bytes(), state_file.read_bytes()) == before
     if step["expect"] == "quiet":
         entry["quiet"] = cmd["exit"] == 0 and "in sync" in cmd["stdout"]["text"] and not cmd["sent"] and same
+    elif step["expect"] == "carried" and not wrote:  # a pull or a sync that carries the gdoc's edit into the md,
+        # which stays as md2gdoc wrote it (J4)
+        entry["carried"] = cmd["exit"] == 0 and step["carried"] in text
     elif not wrote:
         entry["nothing_changed"] = same
         ctx.md.write_bytes(synced.encode("utf-8", "surrogateescape"))
@@ -3787,6 +5962,7 @@ def measure(live: Recorder, item: str, m: dict) -> dict:
     product_run = m.get("kind") == "product"
     one = run_product if product_run else run_once
     model = offline(m) if product_run else None
+    answer = model_answer(item, m) if ITEMS[item]["stage"] >= 7 else None  # the model's, before the runs
     sort = live.stage >= SORTED_FROM
     runs = [mask_named(one(live, item, m, run)) for run in runs_of(m)]
     differ = rt.differences(_bare(runs[0], sort), _bare(runs[1], sort)) if len(runs) > 1 else []
@@ -3799,6 +5975,11 @@ def measure(live: Recorder, item: str, m: dict) -> dict:
         out.update(kind="product", setup=m["setup"], expect=m["expect"], offline=model)
     if ITEMS[item]["stage"] >= 4:
         out["shapes_not_proven_when_sent"] = shapes_sent(runs[0])
+    if answer is not None:
+        out["allowed"] = [list(x) for x in m.get("allow", [])]
+        if m.get("lift"):
+            out["lifted"] = list(m["lift"])
+        out["model"] = answer
     if isinstance(live, Capped):
         led = _ledger_read(live.ledger)
         room = led["calls"] + owed(led) + 2 + estimate({**m, "runs": ("C",)}) <= led["caps"]["calls"]
@@ -3937,7 +6118,7 @@ def cmd_run(args) -> int:
         raise SystemExit(f"live.py: --limit for stage {args.stage} is 1 to {most}")
     items = _items(args)
     if args.stage >= 4 and not args.ledger:
-        raise SystemExit("live.py: stages 4 to 6 run with --ledger PATH, outside the repository")
+        raise SystemExit("live.py: stages 4 to 8 run with --ledger PATH, outside the repository")
     ledger = capped_pool(Path(args.ledger)) if args.stage >= 4 else None
     rt.one_recorder()
     for sig in (signal.SIGTERM, signal.SIGHUP):
@@ -4058,7 +6239,8 @@ def cmd_dry(args) -> int:
                                                                                 if odd else ""))
         if rec["unfinished"]:
             print(f"{item}: unfinished: {rec['unfinished']}")
-    print(f"dry run: {got['created']} Docs created by the fake, {len(got['alive'])} not trashed, "
+    print(f"dry run: {got['created']} Docs created by the fake, {got['calls']} calls to the model's fake (stages 6 "
+          f"on), {len(got['alive'])} not trashed, "
           f"{len(got['left'])} listed by name, {got['failed']} measurements unfinished")
     return 1 if got["failed"] or got["alive"] or got["left"] else 0
 
@@ -4200,6 +6382,8 @@ def observed(item: str, rec: dict) -> list[str]:
         out += observed_5(item, ms)
     if ITEMS[item]["stage"] == 6:
         out += observed_6(item, ms)
+    if ITEMS[item]["stage"] >= 7:
+        out += observed_7(item, ms)
     return out
 
 
@@ -4367,8 +6551,9 @@ def shape_groups(ms: dict) -> dict:
 def by_hand(name: str) -> bool:
     """A measurement whose batch is not one md2gdoc plans for its edit: B2, B3 and B5's requests by hand, B3's and
     B4's rewrites forced where md2gdoc writes the edit in place, B1's hard break by hand; E2's recipes and E4's
-    literals (but the one before the footer, whose first batch is md2gdoc's own, of shapes already proven)."""
-    return name.split()[0] in ("B2", "B3", "B4", "B5", "E2", "E4") or name.startswith("B1 PA-001")
+    literals (but the one before the footer, whose first batch is md2gdoc's own, of shapes already proven); G5's, H1's
+    and H4's batches by hand, the fourth live run's."""
+    return name.split()[0] in ("B2", "B3", "B4", "B5", "E2", "E4", "G5", "H1", "H4") or name.startswith("B1 PA-001")
 
 
 # The shapes `request_shapes` read otherwise when E2's tables were sent, as it names them now: a table's delete named no
@@ -4639,9 +6824,9 @@ def _tables(get: dict) -> list[dict]:
 
 
 def _unmodelled(before: dict, ours: dict, google: dict) -> list[str]:
-    """Takes out of two gdocs the fields the model of one holds no rule for, a row's and a cell's own style and the
-    number format of a list the batch made, and gives what the batch changed of the first two in a table it left: the
-    gdoc before against the one after, both Google's."""
+    """Takes out of two gdocs the fields the model of one holds no rule for, a row's style but whether it is a header
+    row, a cell's own style and the number format of a list the batch made, and gives what the batch changed of the
+    first two in a table it left: the gdoc before against the one after, both Google's."""
     def cells(table: dict) -> list:
         return [(row.get("tableRowStyle"), [c.get("tableCellStyle") for c in row["tableCells"]])
                 for row in table["tableRows"]]
@@ -4655,14 +6840,17 @@ def _unmodelled(before: dict, ours: dict, google: dict) -> list[str]:
     for get in (ours, google):
         for table in _tables(get):
             for row in table["tableRows"]:
-                row.pop("tableRowStyle", None)
+                header = (row.pop("tableRowStyle", None) or {}).get("tableHeader")
+                if header:  # a header row the model holds (`pinned`), the rest of a row's style not
+                    row["tableRowStyle"] = {"tableHeader": header}
                 for c in row["tableCells"]:
                     c.pop("tableCellStyle", None)
-    levels = [[get["lists"][p["bullet"]["listId"]]["listProperties"]["nestingLevels"][
-        p["bullet"].get("nestingLevel", 0)] if p.get("bullet") else {} for p in every_paragraph(get)]
+    made = set(google.get("lists", {})) - set(before.get("lists", {}))  # the lists the batch made, Google's ids
+    levels = [[(p["bullet"]["listId"], get["lists"][p["bullet"]["listId"]]["listProperties"]["nestingLevels"][
+        p["bullet"].get("nestingLevel", 0)]) if p.get("bullet") else (None, {}) for p in every_paragraph(get)]
               for get in (ours, google)]
-    for mine, theirs in zip(*levels):
-        for k in {"glyphFormat", "startNumber"} - set(mine):
+    for (_, mine), (list_id, theirs) in zip(*levels):
+        for k in {"glyphFormat", "startNumber"} - set(mine) if list_id in made else ():
             theirs.pop(k, None)
     return out
 
@@ -4927,7 +7115,7 @@ def item_section(item: str, rec: dict) -> list[str]:
     once = spec.get("runs") == 1
     # the item file keeps the words asked; this page links the script they name
     asked = re.sub(r"chadkit/(\S+/)(\w+\.py)", r"[\2](../../../chadkit/\1\2)", spec["asked"])
-    out = ["", f"## {item}: {spec['title']}", "", pilot.fill(f"Asked: {asked}"), "",
+    out = ["", f"## {item}: {_files_linked(spec['title'])}", "", pilot.fill(f"Asked: {_files_linked(asked)}"), "",
            pilot.fill(f"Measured: {len(ms)} measurement{'s' if len(ms) != 1 else ''}, "
                       + ("each on one Doc, as the list asks." if once else "each on two Docs; "
                          + (f"the two runs agree in all {len(ms)}." if not differ else
@@ -4941,7 +7129,8 @@ def item_section(item: str, rec: dict) -> list[str]:
         agree = "one run" if m["agree"] is None else "the two runs agree byte for byte" if m["agree"] else \
             f"THE TWO RUNS DIFFER, in {len(m['differences'])} places, the first `{m['differences'][0][:90]}`" + \
             (f"; run C equals run A: {third['equals_A']}, run B: {third['equals_B']}" if third else "")
-        out += ["", pilot.fill(f"**{name}** (input from {m['input_from']}; {agree}):"), ""]
+        named, source = _files_linked(name), _files_linked(m["input_from"])
+        out += ["", pilot.fill(f"**{named}** (input from {source}; {agree}):"), ""]
         run = m["runs"][0]
         if m.get("kind") == "product" and "error" not in run:
             out += product_lines(m)
@@ -4960,6 +7149,7 @@ def item_section(item: str, rec: dict) -> list[str]:
         for step in shown["runs"][0]["steps"]:  # the words of a step stored before they were made one
             if step.get("no_place", "").startswith("not sent: "):
                 step["no_place"] = step["no_place"][len("not sent: "):]
+            step["what"] = _files_linked(step["what"])
         lines = pilot.step_lines(shown, True)
         models = iter([model_of_step(before, step) for step, before, _ in pilot.states(run)])
         for line in lines:
@@ -4988,6 +7178,8 @@ def product_answer(step: dict) -> str:
     if step["kind"] == "doc edit":
         return pilot.answer({**step, "kind": "batch"}) + (" The state was made again from the read after it."
                                                            if "restated" in step else "")
+    if "command" not in step:  # a step after a sync that wrote and did not end at exit 0 (`own_reads_step`)
+        return f"Not run: {step.get('no_place', 'no command')}."
     cmd = step["command"]
     sent = [s for s in cmd["sent"] if s["call"] == "batch_update"]
     n = sum(len(s["args"]["requests"]) for s in sent)
@@ -5027,7 +7219,8 @@ def product_lines(m: dict) -> list[str]:
     last_file = run["file_before"]["text"].split("\n")
     last_export = run["before"]["export"]["text"].split("\n")
     for step in run["steps"]:
-        out.append(pilot.fill(f"**{step['step']}**: {step['what']}. {product_answer(step)}", "- ", "  "))
+        out.append(pilot.fill(f"**{step['step']}**: {_files_linked(step['what'])}. {product_answer(step)}", "- ",
+                              "  "))
         if step["kind"] == "config":
             out += ["", fence(step["config"]["text"].rstrip("\n").split("\n")), ""]
         if "command" in step:
@@ -5107,12 +7300,12 @@ def readme_text() -> str:
         if rec is not None:
             ms = rec["measurements"]
             agreed = "one run each" if ITEMS[item].get("runs") == 1 else sum(m["agree"] for m in ms.values())
-            out.append(f"| {item} | {ITEMS[item]['title']} | {len(ms)} | {agreed} | "
+            out.append(f"| {item} | {_files_linked(ITEMS[item]['title'])} | {len(ms)} | {agreed} | "
                        f"{status.get('docs_by_item', {}).get(item)} |")
     out += ["", "Not measured, and why:", ""] + [pilot.fill(t, "- ", "  ") for t in NOT_MEASURED]
     for item, rec in recs.items():
-        if rec is not None:
-            out += item_section(item, rec)
+        if rec is not None:  # a J item names this repository's md files it runs: each a link, outside its excerpts
+            out += item_section(item, rec) if item[0] != "J" else _linked_outside_code(item_section(item, rec))
     out += shapes_section(recs) + shapes_section(recs, 5)
     return finish("\n".join(out).rstrip("\n")) + "\n"
 
@@ -5139,7 +7332,7 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--stage", type=int, required=True)
             p.add_argument("--limit", type=int, required=True)
             p.add_argument("--again", action="store_true")
-            p.add_argument("--ledger", help="stages 4 to 6: the ledger of the run's caps, outside the repository")
+            p.add_argument("--ledger", help="stages 4 to 8: the ledger of the run's caps, outside the repository")
     p = sub.add_parser("verify")
     p.add_argument("--ledger", required=True)
     p.add_argument("--stage", type=int, required=True, choices=[n for n in STAGE_MOST if n >= 4])

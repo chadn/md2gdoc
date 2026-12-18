@@ -331,6 +331,126 @@ class TestLiveRecorder(unittest.TestCase):
         self.assertEqual(led["gdocs_trashed"], led["gdocs_made"])
         self.assertEqual(led["gdocs_in_the_trash_by_a_drive_get"], led["gdocs_made"])
 
+    def test_stage_7_fits_its_limit_and_its_caps(self):
+        """The fourth live run: its items in the order of worth, a run stopping at an item's end; its gdocs under the
+        stage's limit; each of md2gdoc's syncs with the guard of `proven` off for the shapes its measurement names
+        alone, G1's of the step 3 list, which holds the 54, 51 and 33 shapes of its three groups once each; the last
+        part's, J1 to J5, with the guard on, no shape named (J1 the chain G8 held, gone since); L1, the link targets
+        `sendable_target` refused when it ran, those alone let through (`targets`), each sent since; L2, the rest of a
+        URL's characters, the same way; L3, the guard off for one shape alone, a task list's block rewrite."""
+        import test_docmodel as D  # noqa: PLC0415
+        stage7 = [item for item, spec in live.ITEMS.items() if spec["stage"] == 7]
+        self.assertEqual(stage7, ["G1", "G3", "G4", "G5", "G6", "G7", "H1", "H2", "H3", "H4", "J1", "J2", "J3", "J4",
+                                  "J5", "L1", "L2", "L3"])
+        found = re.findall(r"\]\(([^)]*)\)", "".join(new for _, new in live.L1_LINKS) + live.L1_MD)
+        self.assertEqual([t for t in found if not md2gdoc.sendable_target(md2gdoc.doc_target(t))], [])  # L1 measured
+        self.assertEqual(live._l2_targets(), ())  # L2's targets, each sent since it ran
+        self.assertLess(live.estimate(PLANNED["L2"][0]), 99)
+        self.assertEqual(PLANNED["L3"][0]["allow"], [live.L3_SHAPE])  # L3: the one shape, alone
+        self.assertLess(live.estimate(PLANNED["L3"][0]), 99)
+        # each shape named was not proven when the run was made: since the build after it, proven by the stage's own
+        # steps alone (`stage_rule(7)`), or by the fifth live run's (`stage_rule(8)`: `insertText '\nw+'` at a box's
+        # end, G1's and H1's by hand, K4's), or not at all
+        six, eight = D.stage_rule(6), D.stage_rule(8)
+        by_7 = {k for k, clause in eight.items() if clause == "admitted" and six.get(k) != "admitted"}
+        for item in stage7:
+            self.assertEqual(sum(len(live.runs_of(m)) for m in PLANNED[item]), live.ITEMS[item]["docs"], item)
+            for m in PLANNED[item]:
+                ran = (STORED.get(item) or {}).get("measurements", {}).get(m["name"])  # as the run named them, where
+                allow = [tuple(s) for s in ran["allowed"]] if ran else m["allow"]  # it ran, before the build after it
+                if m.get("kind") == "product":  # none named where all is proven: a table md2gdoc made, J's and L2's
+                    self.assertEqual(not allow, m["name"] == "G4 rows of a table md2gdoc made" or item[0] == "J" or
+                                     item == "L2", m["name"])
+                    self.assertFalse([s for s in allow if md2gdoc.proven_strictly(s) and s not in by_7], m["name"])
+                if item in ("G1", "H3"):  # H3's besides: what a new row's cells take off (`row_reset`)
+                    self.assertEqual({s for s in allow if s not in live.STEP_3_SHAPES and not (
+                        item == "H3" and live.row_reset(s))}, set(), m["name"])
+        self.assertLessEqual(sum(live.ITEMS[item]["docs"] for item in stage7), live.STAGE_MOST[7])
+        self.assertLessEqual(live.STAGE_MOST[7], live.CAPS["gdocs"])
+        groups = [g for g, _ in live.STEP_3_LIST]
+        self.assertEqual((groups.count("rule"), groups.count("proof"), groups.count("hold")), (54, 51, 33))
+        self.assertEqual(len(live.STEP_3_SHAPES), len(live.STEP_3_LIST))
+
+    def test_stage_7_on_the_model_is_the_model_s_answer(self):
+        """Each measurement of stage 7 not run yet, run on the model of a gdoc: every sync planned to write is exit 0
+        with one batch, every quiet one quiet, and every step's verdict against the answer the model gave before the run
+        is `as the model`, which shows the machine finds no difference where there is none."""
+        # the items still to run: one already run is evidence of its own, planned by the md2gdoc of its day
+        stage7 = [item for item, spec in live.ITEMS.items() if spec["stage"] == 7 and item not in STORED]
+        if not stage7:  # all run, the confirming run's J items the last: `dry` given none runs every item, so the
+            # answer stands on that run, every sync of it as the model; the import aside, which Google makes as it
+            # will (J3's loose list: an empty paragraph between items, which the model's import does not put in)
+            for item in (item for item, spec in live.ITEMS.items() if spec["stage"] == 7 and item.startswith("J")):
+                for name, stored in STORED[item]["measurements"].items():
+                    with self.subTest(measurement=name):
+                        said = [line for line in live.verdicts(stored) if not line.startswith("the import:")]
+                        self.assertTrue(said and all(line.endswith("as the model") for line in said), said)
+            return
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            got = live.dry(Path(tmp), stage7)
+        self.assertEqual((got["failed"], got["alive"], got["left"]), (0, {}, []))
+        for item, rec in got["items"].items():
+            for m in PLANNED[item]:
+                stored = rec["measurements"][m["name"]]
+                with self.subTest(measurement=m["name"]):
+                    said = live.verdicts(stored)  # an HTML block the model's import makes no gdoc of, alone
+                    self.assertTrue(all(line.endswith("as the model") for line in said) or said == [
+                        "not modelled: the model's import makes no gdoc of the file"], said)
+                    if m.get("kind") != "product":
+                        continue
+                    for planned, step in zip(m["steps"], stored["runs"][0]["steps"], strict=True):
+                        if planned.get("expect") == "quiet":
+                            self.assertTrue(step["quiet"], step["step"])
+                        elif planned.get("writes"):
+                            self.assertEqual((step["command"]["exit"], len([
+                                s for s in step["command"]["sent"] if s["call"] == "batch_update"])), (0, 1))
+
+    def test_stage_8_fits_its_limit_and_its_caps(self):
+        """The fifth live run (PT-066, step 4 of the plan of 2026-12-15): its items in the order of worth; under 25
+        gdocs and, by `estimate`, under 400 calls with a trash and its check for each gdoc; every measurement md2gdoc's
+        own syncs, step 4's guards lifted (`lift`, stored as `lifted`) and the shapes it named not in SHAPES when it
+        ran (`allowed`), each proven since by the stage's own steps (`stage_rule(8)`)."""
+        import test_docmodel as D  # noqa: PLC0415
+        stage8 = [item for item, spec in live.ITEMS.items() if spec["stage"] == 8]
+        self.assertEqual(stage8, ["K1", "K2", "K3", "K4"])
+        seven, eight = D.stage_rule(7), D.stage_rule(8)
+        by_8 = {k for k, clause in eight.items() if clause == "admitted" and seven.get(k) != "admitted"}
+        docs = calls = 0
+        for item in stage8:
+            self.assertEqual(sum(len(live.runs_of(m)) for m in PLANNED[item]), live.ITEMS[item]["docs"], item)
+            for m in PLANNED[item]:
+                ran = STORED[item]["measurements"][m["name"]]
+                self.assertEqual(ran["lifted"], ["one at a time", "inside a list"])
+                allowed = {tuple(x) for x in ran["allowed"]}
+                self.assertTrue(allowed, m["name"])
+                self.assertEqual({k for k in allowed if k not in by_8 and k not in md2gdoc.SHAPES}, set(), m["name"])
+                docs += len(live.runs_of(m))
+                calls += live.estimate(m) + 2 * len(live.runs_of(m))
+        self.assertLessEqual(docs, min(24, live.STAGE_MOST[8]))
+        self.assertLessEqual(calls, 400)
+        self.assertFalse(hasattr(md2gdoc, "UNPROVEN_TICKS"))
+
+    def test_stage_8_is_the_model_s_answer(self):
+        """The fifth live run, run against Google: both runs agree, every step's verdict `as the model` but K4's export
+        escapes and its import, a bare address Google makes a link that the model's import does not; every sync
+        planned to write exit 0 with one batch, every quiet one quiet."""
+        for item in ("K1", "K2", "K3", "K4"):
+            for m in PLANNED[item]:
+                stored = STORED[item]["measurements"][m["name"]]
+                with self.subTest(measurement=m["name"]):
+                    self.assertTrue(stored["agree"])
+                    said = live.verdicts(stored)
+                    self.assertTrue(all(line.endswith(("as the model", "as the model, but the export's escapes")) or
+                                        item == "K4" and line == "the import: differs: another gdoc and another export"
+                                        for line in said), said)
+                    for run in stored["runs"]:
+                        for planned, step in zip(m["steps"], run["steps"], strict=True):
+                            if planned.get("expect") == "quiet":
+                                self.assertTrue(step["quiet"], step["step"])
+                            else:
+                                self.assertEqual((step["command"]["exit"], len([
+                                    s for s in step["command"]["sent"] if s["call"] == "batch_update"])), (0, 1))
+
     def test_every_stage_is_in_the_proof(self):
         """Each item's file of the folder, the third live run's (stage 6) too, is in tests/test_docmodel.py's
         evidence."""
@@ -361,9 +481,12 @@ class TestLiveRecorder(unittest.TestCase):
                         kept = stored[s["step"]]
                         self.assertEqual(len(kept), len(set(kept)))
                         self.assertLessEqual({_insert_today(x, shapes) for x in kept}, set(shapes))
-                        # (E2's numbers made over items that keep their bullet are never the writer's, `proven`)
+                        # (E2's numbers made over items that keep their bullet are never the writer's, `proven`);
+                        # but a code block's lines deleted from its mark, held since the gate's review of step 3
+                        # (tests/test_docmodel.py HELD_SHAPES: Google refused the very shape alone 145 times)
                         self.assertTrue(all(md2gdoc.proven(x) for x in set(shapes) - {_insert_today(x, shapes)
-                                                                                   for x in kept}), s["step"])
+                                                                                   for x in kept}
+                                            - live._model().HELD_SHAPES), s["step"])
         if "B8" in STORED and "B1" in STORED:
             targets = {m["file_after"]["text"] for m in STORED["B1"]["measurements"].values() if "file_after" in m}
             for name, m in STORED["B8"]["measurements"].items():
@@ -529,14 +652,16 @@ class TestTheBlockGuard(unittest.TestCase):
         self.assertEqual(len(re.findall(r"BLOCK_GUARD", source)), 2)  # its definition and the one place it is read
 
     def test_off_it_lets_the_rewrite_be_planned_and_is_put_back(self):
-        imp = rt.load_record("HD-001", share=True)["raw"]["observed"]["import"]  # an edit still refused for a shape
-        before, after = live._case("HD-001"), live.recorded("HD-001", "F31")
-        why = md2gdoc.Whole("model", "test")
-        with self.assertRaises(md2gdoc.Refusal):
-            md2gdoc.plan_blocks(imp["documents.get"], imp["export"]["text"], before, after, {}, why, (False, False))
-        with live.unguarded():
-            plan = md2gdoc.plan_blocks(imp["documents.get"], imp["export"]["text"], before, after, {}, why,
-                                       (False, False))
+        imp = rt.load_record("HD-001", share=True)["raw"]["observed"]["import"]  # an edit refused for a shape under
+        before, after = live._case("HD-001"), live.recorded("HD-001", "F31")  # the proof rule as it stood until the
+        why = md2gdoc.Whole("model", "test")  # fourth live run, SHAPES alone (written since, the strict rule)
+        with patch.object(md2gdoc, "proven", md2gdoc.proven_strictly):
+            with self.assertRaises(md2gdoc.Refusal):
+                md2gdoc.plan_blocks(imp["documents.get"], imp["export"]["text"], before, after, {}, why,
+                                    (False, False))
+            with live.unguarded():
+                plan = md2gdoc.plan_blocks(imp["documents.get"], imp["export"]["text"], before, after, {}, why,
+                                           (False, False))
         self.assertTrue(plan.blocks)
         self.assertIs(md2gdoc.BLOCK_GUARD, True)
 
@@ -561,7 +686,7 @@ class TestStage4ShapesSaid(unittest.TestCase):
             {n: m for item, rec in STORED.items() if live.ITEMS[item]["stage"] == 5
              for n, m in rec["measurements"].items()}).values() for sh in group)
         self.assertEqual(sum(said.values()), 185)
-        self.assertEqual(said["not in `SHAPES`"], 45)
+        self.assertEqual(said["not in `SHAPES`"], 43)  # 45 until the untick between two boxes (PT-066 step 4)
 
 
 class TestNoWordOfARunToCome(unittest.TestCase):
@@ -682,3 +807,59 @@ class TestTheConfigDirectory(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TheVerdictsReadings(unittest.TestCase):
+    """The gate's review of step 3: the export's escapes read through, a real backslash never; every run's verdict,
+    not run A's alone; a header row and the number format of a list the batch did not make kept in the comparison."""
+
+    def setUp(self):
+        self.tdm = live._model()
+
+    def _state(self, md: str) -> dict:
+        d = self.tdm.Doc.parse(md, exact=False)
+        return {"documents.get": d.get(), "export": {"text": d.export()}}
+
+    def test_a_real_backslash_lost_is_no_escape(self):
+        before = self._state("P.\n\nAlpha \\\\ beta.\n")  # the words `Alpha \ beta.`, the export `\\`
+        start = next(el["startIndex"] for el in before["documents.get"]["body"]["content"][1:] if "paragraph" in el
+                     and "Alpha" in json.dumps(el))
+        reqs = [{"insertText": {"location": {"index": start}, "text": "New "}}]
+        d = self.tdm.Doc.of(before["documents.get"], before["export"]["text"])
+        d.apply(reqs)
+        model = d.export()
+        step = {"requests": reqs, "after": {"export": {"text": model.replace("\\\\", "")}}}  # the backslash lost
+        self.assertIn("\\\\", model)
+        self.assertFalse(live._escapes_only(step, before))
+        step["after"]["export"]["text"] = model.replace("Alpha", "Alpha\\.", 1).replace("Alpha\\.", "Alpha", 1) \
+            .replace("P.", "P\\.", 1)  # only an escape the export adds
+        self.assertTrue(live._escapes_only(step, before))
+        self.assertEqual(live._unescaped("a\\-b \\\\ c"), "a-b \\ c")
+
+    def test_every_run_is_read(self):
+        m = {"runs": [{"run": "A"}, {"run": "B"}], "model": {}}
+        said = {"A": ["`x`: as the model"], "B": ["`x`: differs: the export"]}
+        with patch.object(live, "_run_verdicts", lambda run, model: said[run["run"]]):
+            got = live.verdicts(m)
+        self.assertEqual(len(got), 1)
+        self.assertIn("run B: `x`: differs", got[0])
+        self.assertFalse(got[0].endswith("as the model"))
+        with patch.object(live, "_run_verdicts", lambda run, model: said["A"]):
+            self.assertEqual(live.verdicts(m), said["A"])
+
+    def test_a_header_row_and_a_list_the_batch_did_not_make_are_compared(self):
+        before = self._state("P.\n\n| a | b |\n| --- | --- |\n| c | d |\n\n1. one\n2. two\n")["documents.get"]
+        ours, google = json.loads(json.dumps(before)), json.loads(json.dumps(before))
+        row = live._tables(google)[0]["tableRows"][1]
+        row["tableRowStyle"] = {"tableHeader": True}  # Google's second header row, which the model does not give
+        live._unmodelled(before, ours, google)
+        self.assertEqual(live._tables(google)[0]["tableRows"][1]["tableRowStyle"], {"tableHeader": True})
+        self.assertNotEqual(live.gdoc_differences(ours, google), [])
+        ours, google = json.loads(json.dumps(before)), json.loads(json.dumps(before))
+        list_id = next(iter(google["lists"]))  # a list the batch did not make: its number format compared
+        level = google["lists"][list_id]["listProperties"]["nestingLevels"][0]
+        level["glyphFormat"] = "%0)"
+        for lv in ours["lists"][list_id]["listProperties"]["nestingLevels"]:
+            lv.pop("glyphFormat", None)
+        live._unmodelled(before, ours, google)
+        self.assertEqual(google["lists"][list_id]["listProperties"]["nestingLevels"][0].get("glyphFormat"), "%0)")

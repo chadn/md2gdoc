@@ -1,0 +1,726 @@
+{
+ "format":1,
+ "item":"K2",
+ "stage":8,
+ "title":"tasks deleted and moved inside a list",
+ "asked":"Whether one or more tasks deleted between two others of one list, ticked above, below or both, leave each other task's tick as it was, as the model says; a list with no box, written in place where it was the block rewrite; styled words deleted; a task moved inside a list, a delete and an insert.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "K2 tasks deleted and moved inside a list":{
+   "case":null,
+   "input":"$928ffa",
+   "input_from":"live.py: made-up task lists, a plain paragraph between each two",
+   "planned":[
+    {"step":"$8208e1","what":"$a06154","kind":"sync"},
+    {"step":"$468b9c","what":"$de2609","kind":"sync"},
+    {"step":"$9d9380","what":"$6342e5","kind":"sync"},
+    {"step":"$0ea17a","what":"$de2609","kind":"sync"},
+    {"step":"moves inside a list","what":"$4ba103","kind":"sync"},
+    {"step":"quiet, moves inside a list","what":"$de2609","kind":"sync"}
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-17T19:28:13Z","route":"files.create","before":"$4a26d3","_id_shape":{"underscore_beside_dash":false,"underscores":0,"dashes":2},"file_before":"$928ffa","state_before":"$82d2d8","steps":"$2df325"},
+    {"run":"B","_at":"2026-12-17T19:28:52Z","route":"files.create","before":"$4a26d3","_id_shape":{"underscore_beside_dash":false,"underscores":2,"dashes":2},"file_before":"$928ffa","state_before":"$82d2d8","steps":"$2df325"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":null,
+   "offline":null,
+   "shapes_not_proven_when_sent":[["$8208e1",[]],["$9d9380",["$9e3f6e"]],["moves inside a list",[]]],
+   "allowed":[
+    ["createParagraphBullets","BULLET_CHECKBOX","para","text","box","box",""],
+    "$9e3f6e",
+    ["deleteParagraphBullets","","box","text","box","box",""],
+    ["updateTextStyle","bold on","box","part","plain","plain","plain"],
+    ["updateTextStyle","link on","box","part","plain","plain","plain"]
+   ],
+   "lifted":["one at a time","inside a list"],
+   "model":{
+    "run":"model",
+    "_at":"2026-12-17T19:28:13Z",
+    "route":"files.create",
+    "before":{"export":"$283785","documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-1","dropped_styles_sha256":"$db4700"},"body":{"$content":["$6f79bd","$baf190","$8edca0","$fd5355",{"startIndex":0,"endIndex":13,"paragraph":{"elements":"$a28419","paragraphStyle":"$0331e6","bullet":"$e55afa"}},"$909d8e","$668eab","$bd2c32","$1ee87d","$8edca0","$4d0f93","$8edca0","$a21fd6","$926090","$fa6433",{"startIndex":0,"endIndex":16,"paragraph":{"elements":"$98e3b4","paragraphStyle":"$0331e6","bullet":"$e55afa"}},"$33bd1e","$8edca0","$7265c7","$8edca0","$0ec62f",{"startIndex":0,"endIndex":10,"paragraph":{"elements":"$b49306","paragraphStyle":"$0331e6","bullet":"$a3737f"}},"$250cc2","$4c4cd3","$8edca0","$9562c2","$8edca0","$c0b211","$9f63e5","$ab8034","$4d3e7b","$077868","$8edca0","$10e43b"]},"lists":"$4ed675"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "_id_shape":{"underscore_beside_dash":false,"underscores":0,"dashes":0},
+    "file_before":"$928ffa",
+    "state_before":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$283785","local":"$928ffa","rules":2,"footer":false},
+    "steps":[{"step":"$8208e1","what":"$a06154","kind":"sync","file_before":"$18ab22","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit by 3 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$bf695a","requiredRevisionId":"rev-1"},"reply":{"writeControl":{"requiredRevisionId":"rev-2"}}}],"_reads":"$043089"},"way":"requests","closing_check":"passed","after":"$8f08a1","file_after":"$18ab22","state_after":"$1476d9","reads_as_file":true},{"step":"$468b9c","what":"$de2609","kind":"sync","file_before":"$18ab22","gdoc_as_last_read":true,"command":"$bb9695","way":"nothing written","closing_check":"not run: no requests sent","after":"$8f08a1","file_after":"$18ab22","state_after":"$1476d9","reads_as_file":true,"quiet":true},{"step":"$9d9380","what":"$6342e5","kind":"sync","file_before":"$3781f7","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit by 5 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$809821","requiredRevisionId":"rev-2"},"reply":{"writeControl":{"requiredRevisionId":"rev-3"}}}],"_reads":"$043089"},"way":"requests","closing_check":"passed","after":"$6ea932","file_after":"$3781f7","state_after":"$ef217f","reads_as_file":true},{"step":"$0ea17a","what":"$de2609","kind":"sync","file_before":"$3781f7","gdoc_as_last_read":true,"command":"$bb9695","way":"nothing written","closing_check":"not run: no requests sent","after":"$6ea932","file_after":"$3781f7","state_after":"$ef217f","reads_as_file":true,"quiet":true},{"step":"moves inside a list","what":"$4ba103","kind":"sync","file_before":"$5e8dd2","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit by 4 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$2cc683","requiredRevisionId":"rev-3"},"reply":{"writeControl":{"requiredRevisionId":"rev-4"}}}],"_reads":"$043089"},"way":"requests","closing_check":"passed","after":"$5a5b3e","file_after":"$5e8dd2","state_after":"$57b328","reads_as_file":true},{"step":"quiet, moves inside a list","what":"$de2609","kind":"sync","file_before":"$5e8dd2","gdoc_as_last_read":true,"command":"$bb9695","way":"nothing written","closing_check":"not run: no requests sent","after":"$5a5b3e","file_after":"$5e8dd2","state_after":"$57b328","reads_as_file":true,"quiet":true}]
+   }
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "00e721":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{"elements":"$837e0a","paragraphStyle":"$16c851","bullet":"$2bbcda"}
+  },
+  "0211a0":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$4a1e93","paragraphStyle":"$09c686"}},
+  "0331e6":{
+   "namedStyleType":"NORMAL_TEXT",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "043089":["export","get_doc","export","version","export","get_doc","export","version"],
+  "077868":{
+   "startIndex":0,
+   "endIndex":21,
+   "paragraph":{"elements":"$7d8540","paragraphStyle":"$0331e6","bullet":"$2bbcda"}
+  },
+  "09be0d":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Book the flights\n","textStyle":{}}}],
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "0ce270":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$670fd5","paragraphStyle":"$09c686"}},
+  "0ea17a":"quiet, two and three side by side, a styled one",
+  "0ec62f":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{"elements":"$f362be","paragraphStyle":"$0331e6","bullet":"$a3737f"}
+  },
+  "10e43b":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$4a1e93","paragraphStyle":"$872b6c"}},
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "1476d9":{
+   "doc_id":"$281919",
+   "link":"$43c434",
+   "version":"VERSION",
+   "snapshot":"$b2c6d3",
+   "local":"$18ab22",
+   "rules":2,
+   "footer":false
+  },
+  "15ecf8":{
+   "bulletAlignment":"START",
+   "glyphType":"GLYPH_TYPE_UNSPECIFIED",
+   "glyphFormat":"%7",
+   "indentFirstLine":{"magnitude":270,"unit":"PT"},
+   "indentStart":{"magnitude":288,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "16c851":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spacingMode":"COLLAPSE_LISTS",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "17d9dc":{
+   "LIST_2":{
+    "listProperties":{"nestingLevels":[{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%0","indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"},"textStyle":"$456a27","startNumber":1},"$dc4537","$be9028","$7d9b31","$89edf0","$f8023b","$f8c898","$15ecf8","$ece154"]}
+   },
+   "LIST_3":"$70b33d",
+   "LIST_1":"$70b33d"
+  },
+  "18ab22":{
+   "text":"Para before the block.\n\n- [x] Water the plants\n- [x] Empty the bins\n- [x] Sweep the porch\n- [ ] Wash the car\n- [x] Mow the lawn\n\nSep 01 para words.\n\n- [ ] Call the plumber\n- [x] Pay the `gas` bill\n- [ ] Fix the **gate** latch\n- [ ] Clear the gutters\n\nSep 02 para words.\n\n- Buy milk\n- Buy eggs\n- Buy apples\n\nSep 03 para words.\n\n- [ ] Plan the trip\n- [x] Book the flights\n- [ ] Find a hotel\n- [ ] Rent a car\n- [x] Get travel insurance\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "1cd5a7":{
+   "export":"$b2c6d3",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $73a9d8 $f01395 $413dd8 $e7ba5a $8ee5e8 $2fc4d9 $988abd $f01395 $7ec7d8 $f01395 $48f887 $b612b7 $8417e8 $4c8387 $f01395 $0ce270 $f01395 $2c7d4c $cf1b4f $b2f101 $f01395 $a997f0 $f01395 $00e721 $71dcc3 $681fb3 $793ad8 $a65cdc $f01395 $0211a0]"},
+    "lists":"$17d9dc"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "1e4eb0":[
+   {"startIndex":0,"endIndex":8,"textRun":{"content":"Fix the ","textStyle":{}}},
+   {"startIndex":8,"endIndex":12,"textRun":{"content":"gate","textStyle":{"bold":true}}},
+   {"startIndex":12,"endIndex":19,"textRun":{"content":" latch\n","textStyle":{}}}
+  ],
+  "1ee87d":{
+   "startIndex":0,
+   "endIndex":13,
+   "paragraph":{"elements":"$1f48b3","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "1f48b3":[{"startIndex":0,"endIndex":13,"textRun":{"content":"Mow the lawn\n","textStyle":{}}}],
+  "2432d4":[{"startIndex":0,"endIndex":11,"textRun":{"content":"Rent a car\n","textStyle":{}}}],
+  "250cc2":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{"elements":"$4317b0","paragraphStyle":"$0331e6","bullet":"$a3737f"}
+  },
+  "252b8f":[
+   {"startIndex":0,"endIndex":8,"textRun":{"content":"Pay the ","textStyle":{}}},
+   {
+    "startIndex":8,
+    "endIndex":11,
+    "textRun":{"content":"gas","textStyle":{"foregroundColor":{"color":{"rgbColor":{"red":0.09411765,"green":0.5019608,"blue":0.21960784}}},"weightedFontFamily":{"fontFamily":"Roboto Mono","weight":400}}}
+   },
+   {"startIndex":11,"endIndex":17,"textRun":{"content":" bill\n","textStyle":{}}}
+  ],
+  "281919":"00000000000000000000000000000000000000000000",
+  "283785":{
+   "text":"Para before the block.\n\n- [x] Water the plants  \n- [ ] Feed the cat  \n- [x] Empty the bins  \n- [x] Sweep the porch  \n- [ ] Wash the car  \n- [x] Mow the lawn\n\nSep 01 para words.\n\n- [ ] Call the plumber  \n- [x] Pay the `gas` bill  \n- [ ] Fix the **gate** latch  \n- [x] Paint the fence  \n- [ ] Clear the gutters\n\nSep 02 para words.\n\n- Buy milk  \n- Buy bread  \n- Buy eggs  \n- Buy apples\n\nSep 03 para words.\n\n- [ ] Plan the trip  \n- [x] Book the flights  \n- [ ] Find a hotel  \n- [ ] Rent a car  \n- [x] Get travel insurance\n\nPara after the block.",
+   "odd":[
+    "trailing spaces on lines (count): 3 (2), 4 (2), 5 (2), 6 (2), 7 (2), 12 (2), 13 (2), 14 (2), 15 (2), 20 (2), 21 (2), 22 (2), 27 (2), 28 (2), 29 (2), 30 (2)",
+    "no newline at the end"
+   ]
+  },
+  "2bbcda":{"listId":"LIST_3","textStyle":{}},
+  "2c7d4c":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{"elements":"$f362be","paragraphStyle":"$16c851","bullet":"$a3737f"}
+  },
+  "2cc683":[
+   {"deleteContentRange":{"range":{"startIndex":232,"endIndex":243}}},
+   {"insertText":{"location":{"index":218},"text":"\nRent a car"}},
+   {"insertText":{"location":{"index":56},"text":"\nCheck the smoke alarm"}},
+   {"insertText":{"location":{"index":56},"text":"\nOil the hinges"}}
+  ],
+  "2df325":[
+   {
+    "step":"$8208e1",
+    "what":"$a06154",
+    "kind":"sync",
+    "file_before":"$18ab22",
+    "gdoc_as_last_read":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$bf695a","requiredRevisionId":"REVISION_ID"},"reply":{"replies":[{},{},{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{},{},{}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}],"_reads":"$043089"},
+    "way":"requests",
+    "closing_check":"passed",
+    "after":"$1cd5a7",
+    "file_after":"$18ab22",
+    "state_after":"$4910ca",
+    "reads_as_file":true
+   },
+   {
+    "step":"$468b9c",
+    "what":"$de2609",
+    "kind":"sync",
+    "file_before":"$18ab22",
+    "gdoc_as_last_read":true,
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$1cd5a7",
+    "file_after":"$18ab22",
+    "state_after":"$4910ca",
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"$9d9380",
+    "what":"$6342e5",
+    "kind":"sync",
+    "file_before":"$3781f7",
+    "gdoc_as_last_read":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 5 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$809821","requiredRevisionId":"REVISION_ID"},"reply":{"replies":[{},{},{},{},{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{},{},{},{},{}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}],"_reads":"$043089"},
+    "way":"requests",
+    "closing_check":"passed",
+    "after":"$a457c0",
+    "file_after":"$3781f7",
+    "state_after":"$db6ff4",
+    "reads_as_file":true
+   },
+   {
+    "step":"$0ea17a",
+    "what":"$de2609",
+    "kind":"sync",
+    "file_before":"$3781f7",
+    "gdoc_as_last_read":true,
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$a457c0",
+    "file_after":"$3781f7",
+    "state_after":"$db6ff4",
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"moves inside a list",
+    "what":"$4ba103",
+    "kind":"sync",
+    "file_before":"$5e8dd2",
+    "gdoc_as_last_read":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 4 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$2cc683","requiredRevisionId":"REVISION_ID"},"reply":{"replies":[{},{},{},{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{},{},{},{}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}],"_reads":"$043089"},
+    "way":"requests",
+    "closing_check":"passed",
+    "after":"$86c0ae",
+    "file_after":"$5e8dd2",
+    "state_after":"$c8101f",
+    "reads_as_file":true
+   },
+   {
+    "step":"quiet, moves inside a list",
+    "what":"$de2609",
+    "kind":"sync",
+    "file_before":"$5e8dd2",
+    "gdoc_as_last_read":true,
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$86c0ae",
+    "file_after":"$5e8dd2",
+    "state_after":"$c8101f",
+    "reads_as_file":true,
+    "quiet":true
+   }
+  ],
+  "2fc4d9":{
+   "startIndex":0,
+   "endIndex":13,
+   "paragraph":{"elements":"$875c2b","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "33bd1e":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{"elements":"$ec3be6","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "3781f7":{
+   "text":"Para before the block.\n\n- [x] Water the plants\n- [x] Empty the bins\n- [x] Mow the lawn\n\nSep 01 para words.\n\n- [ ] Call the plumber\n- [ ] Clear the gutters\n\nSep 02 para words.\n\n- Buy milk\n- Buy apples\n\nSep 03 para words.\n\n- [ ] Plan the trip\n- [x] Book the flights\n- [ ] Find a hotel\n- [ ] Rent a car\n- [x] Get travel insurance\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "413dd8":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$af4a0e","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "4317b0":[{"startIndex":0,"endIndex":9,"textRun":{"content":"Buy eggs\n","textStyle":{}}}],
+  "43c434":"https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit",
+  "456a27":{
+   "bold":false,
+   "italic":false,
+   "underline":false,
+   "strikethrough":false,
+   "smallCaps":false,
+   "backgroundColor":{},
+   "foregroundColor":{"color":{"rgbColor":{}}},
+   "fontSize":{"magnitude":11,"unit":"PT"},
+   "weightedFontFamily":{"fontFamily":"Arial","weight":400},
+   "baselineOffset":"NONE"
+  },
+  "468b9c":"quiet, one between ticked ones, one ticked above and open below",
+  "48f887":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$a716bd","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "4910ca":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$b2c6d3",
+   "local":"$18ab22",
+   "rules":2,
+   "footer":false
+  },
+  "4a1e93":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+  "4a26d3":{
+   "export":"$283785",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395","$413dd8",{"startIndex":0,"endIndex":13,"paragraph":{"elements":"$a28419","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$e7ba5a","$8ee5e8","$2fc4d9","$988abd","$f01395","$7ec7d8","$f01395","$48f887","$b612b7","$8417e8",{"startIndex":0,"endIndex":16,"paragraph":{"elements":"$98e3b4","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$4c8387","$f01395","$0ce270","$f01395","$2c7d4c",{"startIndex":0,"endIndex":10,"paragraph":{"elements":"$b49306","paragraphStyle":"$16c851","bullet":"$a3737f"}},"$cf1b4f","$b2f101","$f01395","$a997f0","$f01395","$00e721","$71dcc3","$681fb3","$793ad8","$a65cdc","$f01395","$0211a0"]},
+    "lists":"$17d9dc"
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "4ba103":"`Find a hotel` moved down past `Rent a car`, between two open tasks under a ticked one; and two tasks put in after `Empty the bins`, ticked, where two tasks were deleted after it in the sync before; then `md2gdoc sync`",
+  "4c4cd3":{
+   "startIndex":0,
+   "endIndex":11,
+   "paragraph":{"elements":"$abf0b0","paragraphStyle":"$0331e6","bullet":"$a3737f"}
+  },
+  "4c8387":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{"elements":"$ec3be6","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "4d0f93":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$b39957","paragraphStyle":"$872b6c"}},
+  "4d3e7b":{
+   "startIndex":0,
+   "endIndex":11,
+   "paragraph":{"elements":"$2432d4","paragraphStyle":"$0331e6","bullet":"$2bbcda"}
+  },
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "4ed675":{
+   "LIST_1":"$5004d4",
+   "LIST_2":{
+    "listProperties":{"nestingLevels":[{"glyphSymbol":"-"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"}]}
+   },
+   "LIST_3":"$5004d4"
+  },
+  "5004d4":{
+   "listProperties":{
+    "nestingLevels":[{"glyphType":"GLYPH_TYPE_UNSPECIFIED"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"}]
+   }
+  },
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "57b328":{
+   "doc_id":"$281919",
+   "link":"$43c434",
+   "version":"VERSION",
+   "snapshot":"$69bf48",
+   "local":"$5e8dd2",
+   "rules":2,
+   "footer":false
+  },
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5a5b3e":{
+   "export":"$69bf48",
+   "documents.get":{
+    "$meta":{"documentId":"doc-1","revisionId":"rev-4","dropped_styles_sha256":"$db4700"},
+    "body":{"$content":["$6f79bd","$baf190","$8edca0","$fd5355","$909d8e",{"startIndex":0,"endIndex":15,"paragraph":{"elements":"$e57be8","paragraphStyle":"$0331e6","bullet":"$e55afa"}},{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$f34f3a","paragraphStyle":"$0331e6","bullet":"$e55afa"}},"$1ee87d","$8edca0","$4d0f93","$8edca0","$a21fd6","$33bd1e","$8edca0","$7265c7","$8edca0","$0ec62f","$4c4cd3","$8edca0","$9562c2","$8edca0","$c0b211","$9f63e5","$4d3e7b","$ab8034","$077868","$8edca0","$10e43b"]},
+    "lists":"$4ed675"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "5e8dd2":{
+   "text":"Para before the block.\n\n- [x] Water the plants\n- [x] Empty the bins\n- [ ] Oil the hinges\n- [ ] Check the smoke alarm\n- [x] Mow the lawn\n\nSep 01 para words.\n\n- [ ] Call the plumber\n- [ ] Clear the gutters\n\nSep 02 para words.\n\n- Buy milk\n- Buy apples\n\nSep 03 para words.\n\n- [ ] Plan the trip\n- [x] Book the flights\n- [ ] Rent a car\n- [ ] Find a hotel\n- [x] Get travel insurance\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "6342e5":"`Sweep the porch` and `Wash the car` deleted, ticked above and below; `Pay the gas bill` and `Fix the gate latch`, code and bold, deleted; `Buy eggs` deleted; then `md2gdoc sync`",
+  "668eab":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{"elements":"$b934ef","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "670fd5":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 02 para words.\n","textStyle":{}}}],
+  "681fb3":{
+   "startIndex":0,
+   "endIndex":13,
+   "paragraph":{"elements":"$f02225","paragraphStyle":"$16c851","bullet":"$2bbcda"}
+  },
+  "6982e8":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Empty the bins\n","textStyle":{}}}],
+  "69bf48":{
+   "text":"Para before the block.\n\n- [x] Water the plants  \n- [x] Empty the bins  \n- [ ] Oil the hinges  \n- [ ] Check the smoke alarm  \n- [x] Mow the lawn\n\nSep 01 para words.\n\n- [ ] Call the plumber  \n- [ ] Clear the gutters\n\nSep 02 para words.\n\n- Buy milk  \n- Buy apples\n\nSep 03 para words.\n\n- [ ] Plan the trip  \n- [x] Book the flights  \n- [ ] Rent a car  \n- [ ] Find a hotel  \n- [x] Get travel insurance\n\nPara after the block.",
+   "odd":[
+    "trailing spaces on lines (count): 3 (2), 4 (2), 5 (2), 6 (2), 11 (2), 16 (2), 21 (2), 22 (2), 23 (2), 24 (2)",
+    "no newline at the end"
+   ]
+  },
+  "6ea932":{
+   "export":"$872681",
+   "documents.get":{
+    "$meta":{"documentId":"doc-1","revisionId":"rev-3","dropped_styles_sha256":"$db4700"},
+    "body":{"$content":"[$6f79bd $baf190 $8edca0 $fd5355 $909d8e $1ee87d $8edca0 $4d0f93 $8edca0 $a21fd6 $33bd1e $8edca0 $7265c7 $8edca0 $0ec62f $4c4cd3 $8edca0 $9562c2 $8edca0 $c0b211 $9f63e5 $ab8034 $4d3e7b $077868 $8edca0 $10e43b]"},
+    "lists":"$4ed675"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "6f01d0":"https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk",
+  "6f79bd":{"endIndex":1,"sectionBreak":{}},
+  "70b33d":{
+   "listProperties":{
+    "nestingLevels":[{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%0","indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"},"textStyle":"$456a27","startNumber":1},"$dc4537","$be9028","$7d9b31","$89edf0","$f8023b","$f8c898","$15ecf8","$ece154"]
+   }
+  },
+  "71dcc3":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$09be0d","paragraphStyle":"$16c851","bullet":"$2bbcda"}
+  },
+  "7265c7":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$670fd5","paragraphStyle":"$872b6c"}},
+  "73a9d8":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$fd0f7c","paragraphStyle":"$09c686"}},
+  "793ad8":{
+   "startIndex":0,
+   "endIndex":11,
+   "paragraph":{"elements":"$2432d4","paragraphStyle":"$16c851","bullet":"$2bbcda"}
+  },
+  "7d8540":[{"startIndex":0,"endIndex":21,"textRun":{"content":"Get travel insurance\n","textStyle":{}}}],
+  "7d9b31":{
+   "bulletAlignment":"START",
+   "glyphType":"GLYPH_TYPE_UNSPECIFIED",
+   "glyphFormat":"%3",
+   "indentFirstLine":{"magnitude":126,"unit":"PT"},
+   "indentStart":{"magnitude":144,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "7ec7d8":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$b39957","paragraphStyle":"$09c686"}},
+  "809821":[
+   {"deleteContentRange":{"range":{"startIndex":221,"endIndex":230}}},
+   {"deleteContentRange":{"range":{"startIndex":154,"endIndex":173}}},
+   {"deleteContentRange":{"range":{"startIndex":137,"endIndex":154}}},
+   {"deleteContentRange":{"range":{"startIndex":73,"endIndex":86}}},
+   {"deleteContentRange":{"range":{"startIndex":57,"endIndex":73}}}
+  ],
+  "8208e1":"one between ticked ones, one ticked above and open below",
+  "82d2d8":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$283785",
+   "local":"$928ffa",
+   "rules":2,
+   "footer":false
+  },
+  "837e0a":[{"startIndex":0,"endIndex":14,"textRun":{"content":"Plan the trip\n","textStyle":{}}}],
+  "8417e8":{
+   "startIndex":0,
+   "endIndex":19,
+   "paragraph":{"elements":"$1e4eb0","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "86c0ae":{
+   "export":"$69bf48",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395","$413dd8","$e7ba5a",{"startIndex":0,"endIndex":15,"paragraph":{"elements":"$e57be8","paragraphStyle":"$16c851","bullet":"$e55afa"}},{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$f34f3a","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$988abd","$f01395","$7ec7d8","$f01395","$48f887","$4c8387","$f01395","$0ce270","$f01395","$2c7d4c","$b2f101","$f01395","$a997f0","$f01395","$00e721","$71dcc3","$793ad8","$681fb3","$a65cdc","$f01395","$0211a0"]},
+    "lists":"$17d9dc"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "872681":{
+   "text":"Para before the block.\n\n- [x] Water the plants  \n- [x] Empty the bins  \n- [x] Mow the lawn\n\nSep 01 para words.\n\n- [ ] Call the plumber  \n- [ ] Clear the gutters\n\nSep 02 para words.\n\n- Buy milk  \n- Buy apples\n\nSep 03 para words.\n\n- [ ] Plan the trip  \n- [x] Book the flights  \n- [ ] Find a hotel  \n- [ ] Rent a car  \n- [x] Get travel insurance\n\nPara after the block.",
+   "odd":[
+    "trailing spaces on lines (count): 3 (2), 4 (2), 9 (2), 14 (2), 19 (2), 20 (2), 21 (2), 22 (2)",
+    "no newline at the end"
+   ]
+  },
+  "872b6c":{"namedStyleType":"NORMAL_TEXT"},
+  "875c2b":[{"startIndex":0,"endIndex":13,"textRun":{"content":"Wash the car\n","textStyle":{}}}],
+  "89edf0":{
+   "bulletAlignment":"START",
+   "glyphType":"GLYPH_TYPE_UNSPECIFIED",
+   "glyphFormat":"%4",
+   "indentFirstLine":{"magnitude":162,"unit":"PT"},
+   "indentStart":{"magnitude":180,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "8edca0":{"startIndex":0,"endIndex":1,"paragraph":{"elements":"$c84773","paragraphStyle":"$872b6c"}},
+  "8ee5e8":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{"elements":"$b934ef","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "8f08a1":{
+   "export":"$b2c6d3",
+   "documents.get":{
+    "$meta":{"documentId":"doc-1","revisionId":"rev-2","dropped_styles_sha256":"$db4700"},
+    "body":{"$content":"[$6f79bd $baf190 $8edca0 $fd5355 $909d8e $668eab $bd2c32 $1ee87d $8edca0 $4d0f93 $8edca0 $a21fd6 $926090 $fa6433 $33bd1e $8edca0 $7265c7 $8edca0 $0ec62f $250cc2 $4c4cd3 $8edca0 $9562c2 $8edca0 $c0b211 $9f63e5 $ab8034 $4d3e7b $077868 $8edca0 $10e43b]"},
+    "lists":"$4ed675"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "909d8e":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$6982e8","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "926090":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$252b8f","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "928ffa":{
+   "text":"Para before the block.\n\n- [x] Water the plants\n- [ ] Feed the cat\n- [x] Empty the bins\n- [x] Sweep the porch\n- [ ] Wash the car\n- [x] Mow the lawn\n\nSep 01 para words.\n\n- [ ] Call the plumber\n- [x] Pay the `gas` bill\n- [ ] Fix the **gate** latch\n- [x] Paint the fence\n- [ ] Clear the gutters\n\nSep 02 para words.\n\n- Buy milk\n- Buy bread\n- Buy eggs\n- Buy apples\n\nSep 03 para words.\n\n- [ ] Plan the trip\n- [x] Book the flights\n- [ ] Find a hotel\n- [ ] Rent a car\n- [x] Get travel insurance\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "9562c2":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$f9c0d2","paragraphStyle":"$872b6c"}},
+  "988abd":{
+   "startIndex":0,
+   "endIndex":13,
+   "paragraph":{"elements":"$1f48b3","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "98e3b4":[{"startIndex":0,"endIndex":16,"textRun":{"content":"Paint the fence\n","textStyle":{}}}],
+  "9d9380":"two and three side by side, a styled one",
+  "9e3f6e":["deleteContentRange","","box","paras","edge","plain","styled"],
+  "9f63e5":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$09be0d","paragraphStyle":"$0331e6","bullet":"$2bbcda"}
+  },
+  "a06154":"`Feed the cat` deleted, ticked above and below; `Paint the fence` deleted, open above and below; `Buy bread` deleted from a list with no box, which was the block rewrite before; then `md2gdoc sync`",
+  "a21fd6":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$a716bd","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "a28419":[{"startIndex":0,"endIndex":13,"textRun":{"content":"Feed the cat\n","textStyle":{}}}],
+  "a3737f":{"listId":"LIST_2","textStyle":{}},
+  "a457c0":{
+   "export":"$872681",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $73a9d8 $f01395 $413dd8 $e7ba5a $988abd $f01395 $7ec7d8 $f01395 $48f887 $4c8387 $f01395 $0ce270 $f01395 $2c7d4c $b2f101 $f01395 $a997f0 $f01395 $00e721 $71dcc3 $681fb3 $793ad8 $a65cdc $f01395 $0211a0]"},
+    "lists":"$17d9dc"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "a65cdc":{
+   "startIndex":0,
+   "endIndex":21,
+   "paragraph":{"elements":"$7d8540","paragraphStyle":"$16c851","bullet":"$2bbcda"}
+  },
+  "a716bd":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Call the plumber\n","textStyle":{}}}],
+  "a997f0":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$f9c0d2","paragraphStyle":"$09c686"}},
+  "ab8034":{
+   "startIndex":0,
+   "endIndex":13,
+   "paragraph":{"elements":"$f02225","paragraphStyle":"$0331e6","bullet":"$2bbcda"}
+  },
+  "abf0b0":[{"startIndex":0,"endIndex":11,"textRun":{"content":"Buy apples\n","textStyle":{}}}],
+  "af4a0e":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Water the plants\n","textStyle":{}}}],
+  "b2c6d3":{
+   "text":"Para before the block.\n\n- [x] Water the plants  \n- [x] Empty the bins  \n- [x] Sweep the porch  \n- [ ] Wash the car  \n- [x] Mow the lawn\n\nSep 01 para words.\n\n- [ ] Call the plumber  \n- [x] Pay the `gas` bill  \n- [ ] Fix the **gate** latch  \n- [ ] Clear the gutters\n\nSep 02 para words.\n\n- Buy milk  \n- Buy eggs  \n- Buy apples\n\nSep 03 para words.\n\n- [ ] Plan the trip  \n- [x] Book the flights  \n- [ ] Find a hotel  \n- [ ] Rent a car  \n- [x] Get travel insurance\n\nPara after the block.",
+   "odd":[
+    "trailing spaces on lines (count): 3 (2), 4 (2), 5 (2), 6 (2), 11 (2), 12 (2), 13 (2), 18 (2), 19 (2), 24 (2), 25 (2), 26 (2), 27 (2)",
+    "no newline at the end"
+   ]
+  },
+  "b2f101":{
+   "startIndex":0,
+   "endIndex":11,
+   "paragraph":{"elements":"$abf0b0","paragraphStyle":"$16c851","bullet":"$a3737f"}
+  },
+  "b39957":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 01 para words.\n","textStyle":{}}}],
+  "b49306":[{"startIndex":0,"endIndex":10,"textRun":{"content":"Buy bread\n","textStyle":{}}}],
+  "b612b7":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$252b8f","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "b934ef":[{"startIndex":0,"endIndex":16,"textRun":{"content":"Sweep the porch\n","textStyle":{}}}],
+  "baf190":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$fd0f7c","paragraphStyle":"$872b6c"}},
+  "bb9695":{
+   "argv":["sync","case.md"],
+   "exit":0,
+   "stdout":{"text":"in sync: neither case.md nor the Doc changed since the last sync\n","odd":[]},
+   "stderr":{"text":"","odd":[]},
+   "sent":[],
+   "_reads":["export","get_doc","export","version"]
+  },
+  "bd2c32":{
+   "startIndex":0,
+   "endIndex":13,
+   "paragraph":{"elements":"$875c2b","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "be9028":{
+   "bulletAlignment":"START",
+   "glyphType":"GLYPH_TYPE_UNSPECIFIED",
+   "glyphFormat":"%2",
+   "indentFirstLine":{"magnitude":90,"unit":"PT"},
+   "indentStart":{"magnitude":108,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "bf695a":[
+   {"deleteContentRange":{"range":{"startIndex":250,"endIndex":260}}},
+   {"deleteContentRange":{"range":{"startIndex":186,"endIndex":202}}},
+   {"deleteContentRange":{"range":{"startIndex":42,"endIndex":55}}}
+  ],
+  "c0b211":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{"elements":"$837e0a","paragraphStyle":"$0331e6","bullet":"$2bbcda"}
+  },
+  "c8101f":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$69bf48",
+   "local":"$5e8dd2",
+   "rules":2,
+   "footer":false
+  },
+  "c84773":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+  "cf1b4f":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{"elements":"$4317b0","paragraphStyle":"$16c851","bullet":"$a3737f"}
+  },
+  "db4700":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "db6ff4":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$872681",
+   "local":"$3781f7",
+   "rules":2,
+   "footer":false
+  },
+  "dc4537":{
+   "bulletAlignment":"START",
+   "glyphType":"GLYPH_TYPE_UNSPECIFIED",
+   "glyphFormat":"%1",
+   "indentFirstLine":{"magnitude":54,"unit":"PT"},
+   "indentStart":{"magnitude":72,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "de2609":"`md2gdoc sync` again at once: it must say in sync and send nothing",
+  "e55afa":{"listId":"LIST_1","textStyle":{}},
+  "e57be8":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Oil the hinges\n","textStyle":{}}}],
+  "e7ba5a":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$6982e8","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "ec3be6":[{"startIndex":0,"endIndex":18,"textRun":{"content":"Clear the gutters\n","textStyle":{}}}],
+  "ece154":{
+   "bulletAlignment":"START",
+   "glyphType":"GLYPH_TYPE_UNSPECIFIED",
+   "glyphFormat":"%8",
+   "indentFirstLine":{"magnitude":306,"unit":"PT"},
+   "indentStart":{"magnitude":324,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "ef217f":{
+   "doc_id":"$281919",
+   "link":"$43c434",
+   "version":"VERSION",
+   "snapshot":"$872681",
+   "local":"$3781f7",
+   "rules":2,
+   "footer":false
+  },
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":"$c84773",
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f02225":[{"startIndex":0,"endIndex":13,"textRun":{"content":"Find a hotel\n","textStyle":{}}}],
+  "f34f3a":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Check the smoke alarm\n","textStyle":{}}}],
+  "f362be":[{"startIndex":0,"endIndex":9,"textRun":{"content":"Buy milk\n","textStyle":{}}}],
+  "f8023b":{
+   "bulletAlignment":"START",
+   "glyphType":"GLYPH_TYPE_UNSPECIFIED",
+   "glyphFormat":"%5",
+   "indentFirstLine":{"magnitude":198,"unit":"PT"},
+   "indentStart":{"magnitude":216,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "f8c898":{
+   "bulletAlignment":"START",
+   "glyphType":"GLYPH_TYPE_UNSPECIFIED",
+   "glyphFormat":"%6",
+   "indentFirstLine":{"magnitude":234,"unit":"PT"},
+   "indentStart":{"magnitude":252,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "f9c0d2":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 03 para words.\n","textStyle":{}}}],
+  "fa6433":{
+   "startIndex":0,
+   "endIndex":19,
+   "paragraph":{"elements":"$1e4eb0","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "fd0f7c":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+  "fd5355":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$af4a0e","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  }
+ }
+}

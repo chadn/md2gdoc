@@ -1,0 +1,542 @@
+{
+ "format":1,
+ "item":"L3",
+ "stage":7,
+ "title":"task lists of three items or more rewritten",
+ "asked":"Whether Google writes an open task list of three items or more as the model says when md2gdoc rewrites it by its block, the list put back into its emptied first box by one insert: lists of 3, 5 and 8 items, one with `[-]` tasks, one with bold words, a code span and a link in items no move rewrites, each task moved one place or more; a quiet sync after each.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "L3 task lists of three items or more rewritten":{
+   "case":null,
+   "input":"$961794",
+   "input_from":"live.py: three open task lists of 3, 5 and 8 items, plain paragraphs between",
+   "planned":[
+    {"step":"moves 1","what":"$2d78ee","kind":"sync"},
+    {"step":"quiet, moves 1","what":"$de2609","kind":"sync"},
+    {"step":"moves 2","what":"$157b76","kind":"sync"},
+    {"step":"quiet","what":"$de2609","kind":"sync"}
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-17T23:47:41Z","route":"files.create","before":"$7297d0","_id_shape":"$862002","file_before":"$961794","state_before":"$ac3bc7","steps":"$ae740e"},
+    {"run":"B","_at":"2026-12-17T23:48:11Z","route":"files.create","before":"$7297d0","_id_shape":"$862002","file_before":"$961794","state_before":"$ac3bc7","steps":"$ae740e"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":null,
+   "offline":null,
+   "shapes_not_proven_when_sent":[["moves 1","$554506"],["moves 2","$554506"]],
+   "allowed":"$554506",
+   "model":{
+    "run":"model",
+    "_at":"2026-12-17T23:47:41Z",
+    "route":"files.create",
+    "before":{"export":"$c6abcc","documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-1","dropped_styles_sha256":"$db4700"},"body":{"$content":"[$6f79bd $dd2758 $8edca0 $de81ae $ea0f20 $775204 $8edca0 $4d96a8 $8edca0 $ae7c8c $85de16 $d13b8d $856617 $79bca0 $8edca0 $1c9e11 $8edca0 $65ca9e $eed185 $e5effb $9b614e $0295c0 $14c1f8 $421570 $540c8d $8edca0 $f3527b]"},"lists":"$caca7a"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "_id_shape":{"underscore_beside_dash":false,"underscores":0,"dashes":0},
+    "file_before":"$961794",
+    "state_before":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$c6abcc","local":"$961794","rules":2,"footer":false},
+    "steps":[{"step":"moves 1","what":"$2d78ee","kind":"sync","file_before":"$920a1a","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit by 6 requests, a block rewrite of the list of 3 items from 'Ka first task.', a block rewrite of the list of 8 items from 'Na first task.'\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$55ff12","requiredRevisionId":"rev-1"},"reply":{"writeControl":{"requiredRevisionId":"rev-2"}}}],"_reads":"$020e87"},"way":"requests","closing_check":"passed","after":"$859fdd","file_after":"$920a1a","state_after":"$005e29","reads_as_file":false},{"step":"quiet, moves 1","what":"$de2609","kind":"sync","file_before":"$920a1a","gdoc_as_last_read":true,"command":"$bb9695","way":"nothing written","closing_check":"not run: no requests sent","after":"$859fdd","file_after":"$920a1a","state_after":"$005e29","reads_as_file":false,"quiet":true},{"step":"moves 2","what":"$157b76","kind":"sync","file_before":"$04a97c","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit by 6 requests, a block rewrite of the list of 3 items from 'Kc third task.'\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$d11dc5","requiredRevisionId":"rev-2"},"reply":{"writeControl":{"requiredRevisionId":"rev-3"}}}],"_reads":"$020e87"},"way":"literal","closing_check":"passed","after":"$848477","file_after":"$04a97c","state_after":"$2002e2","reads_as_file":false},{"step":"quiet","what":"$de2609","kind":"sync","file_before":"$04a97c","gdoc_as_last_read":true,"command":"$bb9695","way":"nothing written","closing_check":"not run: no requests sent","after":"$848477","file_after":"$04a97c","state_after":"$2002e2","reads_as_file":false,"quiet":true}]
+   }
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "005e29":{
+   "doc_id":"$281919",
+   "link":"$43c434",
+   "version":"VERSION",
+   "snapshot":"$99dbbc",
+   "local":"$920a1a",
+   "rules":2,
+   "footer":false
+  },
+  "01fd90":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{"elements":"$e820d1","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "020e87":["export","get_doc","export","version","get_doc (comments)","export","get_doc","export","version"],
+  "0295c0":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$864e3e","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "0331e6":{
+   "namedStyleType":"NORMAL_TEXT",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "04a97c":{
+   "text":"Para before the lists.\n\n- [ ] Kb second task.\n- [ ] Kc third task.\n- [ ] Ka first task.\n\nPara between.\n\n- [ ] Ma first task.\n- [-] Mb second task.\n- [ ] Me fifth task.\n- [-] Md fourth task.\n- [ ] Mc third task.\n\nPara between again.\n\n- [ ] Nc third task.\n- [ ] Nd fourth task.\n- [ ] Na first task.\n- [ ] Ne fifth task.\n- [ ] Nb second task.\n- [ ] Nf **sixth** task.\n- [ ] Ng seventh `task`.\n- [ ] Nh eighth [task](https://example.com/h).\n\nPara after the lists.\n",
+   "odd":[]
+  },
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "127d6a":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Me fifth task.\n","textStyle":{}}}],
+  "14c1f8":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$e01bf8","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "157b76":"T3 and T4 of the 8 moved to the top, T3 of the 5 to the bottom, the last of the 3 to the top; then `md2gdoc sync`",
+  "15f17e":[{"startIndex":0,"endIndex":20,"textRun":{"content":"[-] Md fourth task.\n","textStyle":{}}}],
+  "16c851":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spacingMode":"COLLAPSE_LISTS",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "1c9e11":{"startIndex":0,"endIndex":20,"paragraph":{"elements":"$504f8a","paragraphStyle":"$872b6c"}},
+  "2002e2":{
+   "doc_id":"$281919",
+   "link":"$43c434",
+   "version":"VERSION",
+   "snapshot":"$f51401",
+   "local":"$04a97c",
+   "rules":2,
+   "footer":false
+  },
+  "281919":"00000000000000000000000000000000000000000000",
+  "29be3b":[{"startIndex":0,"endIndex":16,"textRun":{"content":"Nd fourth task.\n","textStyle":{}}}],
+  "29cb5d":[
+   {"startIndex":0,"endIndex":11,"textRun":{"content":"Ng seventh ","textStyle":{}}},
+   {
+    "startIndex":11,
+    "endIndex":15,
+    "textRun":{"content":"task","textStyle":{"foregroundColor":{"color":{"rgbColor":{"red":0.09411765,"green":0.5019608,"blue":0.21960784}}},"weightedFontFamily":{"fontFamily":"Roboto Mono","weight":400}}}
+   },
+   {"startIndex":15,"endIndex":17,"textRun":"$35019f"}
+  ],
+  "2b37cd":{
+   "export":"$f51401",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$b8fba6","$f01395","$2c1b1d","$77120d","$3d0c2b","$f01395","$aeb950","$f01395","$35e37f","$01fd90","$844afe",{"startIndex":0,"endIndex":20,"paragraph":{"elements":"$15f17e","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$654886","$f01395","$e601e5","$f01395","$ca48f8","$f4463a","$754681","$39c8b9","$e42dfd","$de161d","$3a8e97","$33610d","$f01395","$5516e1"]},
+    "lists":"$c666e4"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "2c1b1d":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{"elements":"$943cf4","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "2d78ee":"T2 of the 8 moved down three places, T5 of the 5 up two, the last of the 3 to the top; then `md2gdoc sync`",
+  "303fd9":[{"startIndex":0,"endIndex":14,"textRun":{"content":"Para between.\n","textStyle":{}}}],
+  "308d58":{
+   "export":"$99dbbc",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $b8fba6 $f01395 $77120d $3d0c2b $2c1b1d $f01395 $aeb950 $f01395 $35e37f $01fd90 $844afe $654886 $6fdc9a $f01395 $e601e5 $f01395 $754681 $ca48f8 $f4463a $39c8b9 $e42dfd $de161d $3a8e97 $33610d $f01395 $5516e1]"},
+    "lists":"$c666e4"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "33610d":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{"elements":"$742290","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "341985":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Na first task.\n","textStyle":{}}}],
+  "35019f":{"content":".\n","textStyle":{}},
+  "35e37f":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$931b22","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "39c8b9":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$864e3e","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "3a8e97":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$29cb5d","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "3d0c2b":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$6a9bc8","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "3faa7f":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the lists.\n","textStyle":{}}}],
+  "421570":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$29cb5d","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "43c434":"https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit",
+  "456a27":{
+   "bold":false,
+   "italic":false,
+   "underline":false,
+   "strikethrough":false,
+   "smallCaps":false,
+   "backgroundColor":{},
+   "foregroundColor":{"color":{"rgbColor":{}}},
+   "fontSize":{"magnitude":11,"unit":"PT"},
+   "weightedFontFamily":{"fontFamily":"Arial","weight":400},
+   "baselineOffset":"NONE"
+  },
+  "49004f":[{"startIndex":0,"endIndex":16,"textRun":{"content":"Md fourth task.\n","textStyle":{}}}],
+  "4d96a8":{"startIndex":0,"endIndex":14,"paragraph":{"elements":"$303fd9","paragraphStyle":"$872b6c"}},
+  "4d9c0a":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the lists.\n","textStyle":{}}}],
+  "504f8a":[{"startIndex":0,"endIndex":20,"textRun":{"content":"Para between again.\n","textStyle":{}}}],
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "540c8d":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{"elements":"$742290","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "5516e1":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$4d9c0a","paragraphStyle":"$09c686"}},
+  "554506":[["insertText","w\nw+","box","start","edge","edge",""]],
+  "55ff12":[
+   {"deleteContentRange":{"range":{"startIndex":201,"endIndex":262}}},
+   {
+    "insertText":{"location":{"index":201},"text":"Nc third task.\nNd fourth task.\nNe fifth task.\nNb second task."}
+   },
+   {"deleteContentRange":{"range":{"startIndex":149,"endIndex":164}}},
+   {"insertText":{"location":{"index":117},"text":"\nMe fifth task."}},
+   "$cc04e9",
+   {"insertText":{"location":{"index":25},"text":"Kc third task.\nKa first task.\nKb second task."}}
+  ],
+  "58bfe7":[{"startIndex":0,"endIndex":16,"textRun":{"content":"Nb second task.\n","textStyle":{}}}],
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "654886":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$f61063","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "65ca9e":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$341985","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "6a9bc8":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Ka first task.\n","textStyle":{}}}],
+  "6f01d0":"https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk",
+  "6f79bd":{"endIndex":1,"sectionBreak":{}},
+  "6fdc9a":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{"elements":"$49004f","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "7297d0":{
+   "export":"$c6abcc",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $b8fba6 $f01395 $3d0c2b $2c1b1d $77120d $f01395 $aeb950 $f01395 $35e37f $01fd90 $654886 $6fdc9a $844afe $f01395 $e601e5 $f01395 $754681 $e42dfd $ca48f8 $f4463a $39c8b9 $de161d $3a8e97 $33610d $f01395 $5516e1]"},
+    "lists":"$c666e4"
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "742290":[
+   {"startIndex":0,"endIndex":10,"textRun":{"content":"Nh eighth ","textStyle":{}}},
+   {
+    "startIndex":10,
+    "endIndex":14,
+    "textRun":{"content":"task","textStyle":{"underline":true,"foregroundColor":{"color":{"rgbColor":{"red":0.06666667,"green":0.33333334,"blue":0.8}}},"link":{"url":"https://example.com/h"}}}
+   },
+   {"startIndex":14,"endIndex":16,"textRun":"$35019f"}
+  ],
+  "754681":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$341985","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "77120d":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$89c20b","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "775204":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$89c20b","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "79bca0":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$127d6a","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "7b5499":{
+   "replies":[{},{},{},{},{},{}],
+   "writeControl":{"requiredRevisionId":"REVISION_ID"},
+   "documentId":"$281919",
+   "suggestionResponses":[{},{},{},{},{},{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "844afe":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$127d6a","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "848477":{
+   "export":"$f51401",
+   "documents.get":{
+    "$meta":{"documentId":"doc-1","revisionId":"rev-3","dropped_styles_sha256":"$db4700"},
+    "body":{"$content":["$6f79bd","$dd2758","$8edca0","$ea0f20","$775204","$de81ae","$8edca0","$4d96a8","$8edca0","$ae7c8c","$85de16","$79bca0",{"startIndex":0,"endIndex":20,"paragraph":{"elements":"$15f17e","paragraphStyle":"$0331e6","bullet":"$e55afa"}},"$d13b8d","$8edca0","$1c9e11","$8edca0","$e5effb","$9b614e","$65ca9e","$0295c0","$eed185","$14c1f8","$421570","$540c8d","$8edca0","$f3527b"]},
+    "lists":"$caca7a"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "856617":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{"elements":"$49004f","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "859fdd":{
+   "export":"$99dbbc",
+   "documents.get":{
+    "$meta":{"documentId":"doc-1","revisionId":"rev-2","dropped_styles_sha256":"$db4700"},
+    "body":{"$content":"[$6f79bd $dd2758 $8edca0 $775204 $de81ae $ea0f20 $8edca0 $4d96a8 $8edca0 $ae7c8c $85de16 $79bca0 $d13b8d $856617 $8edca0 $1c9e11 $8edca0 $65ca9e $e5effb $9b614e $0295c0 $eed185 $14c1f8 $421570 $540c8d $8edca0 $f3527b]"},
+    "lists":"$caca7a"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "85de16":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{"elements":"$e820d1","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "862002":{"underscore_beside_dash":false,"underscores":1,"dashes":0},
+  "864e3e":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Ne fifth task.\n","textStyle":{}}}],
+  "872b6c":{"namedStyleType":"NORMAL_TEXT"},
+  "89c20b":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Kc third task.\n","textStyle":{}}}],
+  "8edca0":{"startIndex":0,"endIndex":1,"paragraph":{"elements":"$c84773","paragraphStyle":"$872b6c"}},
+  "918844":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$f51401",
+   "local":"$04a97c",
+   "rules":2,
+   "footer":false
+  },
+  "920a1a":{
+   "text":"Para before the lists.\n\n- [ ] Kc third task.\n- [ ] Ka first task.\n- [ ] Kb second task.\n\nPara between.\n\n- [ ] Ma first task.\n- [-] Mb second task.\n- [ ] Me fifth task.\n- [ ] Mc third task.\n- [-] Md fourth task.\n\nPara between again.\n\n- [ ] Na first task.\n- [ ] Nc third task.\n- [ ] Nd fourth task.\n- [ ] Ne fifth task.\n- [ ] Nb second task.\n- [ ] Nf **sixth** task.\n- [ ] Ng seventh `task`.\n- [ ] Nh eighth [task](https://example.com/h).\n\nPara after the lists.\n",
+   "odd":[]
+  },
+  "931b22":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Ma first task.\n","textStyle":{}}}],
+  "943cf4":[{"startIndex":0,"endIndex":16,"textRun":{"content":"Kb second task.\n","textStyle":{}}}],
+  "961794":{
+   "text":"Para before the lists.\n\n- [ ] Ka first task.\n- [ ] Kb second task.\n- [ ] Kc third task.\n\nPara between.\n\n- [ ] Ma first task.\n- [-] Mb second task.\n- [ ] Mc third task.\n- [-] Md fourth task.\n- [ ] Me fifth task.\n\nPara between again.\n\n- [ ] Na first task.\n- [ ] Nb second task.\n- [ ] Nc third task.\n- [ ] Nd fourth task.\n- [ ] Ne fifth task.\n- [ ] Nf **sixth** task.\n- [ ] Ng seventh `task`.\n- [ ] Nh eighth [task](https://example.com/h).\n\nPara after the lists.\n",
+   "odd":[]
+  },
+  "99dbbc":{
+   "text":"Para before the lists.\n\n- [ ] Kc third task.  \n- [ ] Ka first task.  \n- [ ] Kb second task.\n\nPara between.\n\n- [ ] Ma first task.  \n- [ ] Mb second task.  \n- [ ] Me fifth task.  \n- [ ] Mc third task.  \n- [ ] Md fourth task.\n\nPara between again.\n\n- [ ] Na first task.  \n- [ ] Nc third task.  \n- [ ] Nd fourth task.  \n- [ ] Ne fifth task.  \n- [ ] Nb second task.  \n- [ ] Nf **sixth** task.  \n- [ ] Ng seventh `task`.  \n- [ ] Nh eighth [task](https://example.com/h).\n\nPara after the lists.",
+   "odd":"$c20f23"
+  },
+  "9b614e":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{"elements":"$29be3b","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "ac3bc7":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$c6abcc",
+   "local":"$961794",
+   "rules":2,
+   "footer":false
+  },
+  "ae740e":[
+   {
+    "step":"moves 1",
+    "what":"$2d78ee",
+    "kind":"sync",
+    "file_before":"$920a1a",
+    "gdoc_as_last_read":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 6 requests, a block rewrite of the list of 3 items from 'Ka first task.', a block rewrite of the list of 8 items from 'Na first task.'\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$55ff12","requiredRevisionId":"REVISION_ID"},"reply":"$7b5499"}],"_reads":"$020e87"},
+    "way":"requests",
+    "closing_check":"passed",
+    "after":"$308d58",
+    "file_after":"$920a1a",
+    "state_after":"$cb4410",
+    "reads_as_file":false
+   },
+   {
+    "step":"quiet, moves 1",
+    "what":"$de2609",
+    "kind":"sync",
+    "file_before":"$920a1a",
+    "gdoc_as_last_read":true,
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$308d58",
+    "file_after":"$920a1a",
+    "state_after":"$cb4410",
+    "reads_as_file":false,
+    "quiet":true
+   },
+   {
+    "step":"moves 2",
+    "what":"$157b76",
+    "kind":"sync",
+    "file_before":"$04a97c",
+    "gdoc_as_last_read":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 6 requests, a block rewrite of the list of 3 items from 'Kc third task.'\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$d11dc5","requiredRevisionId":"REVISION_ID"},"reply":"$7b5499"}],"_reads":"$020e87"},
+    "way":"literal",
+    "closing_check":"passed",
+    "after":"$2b37cd",
+    "file_after":"$04a97c",
+    "state_after":"$918844",
+    "reads_as_file":false
+   },
+   {
+    "step":"quiet",
+    "what":"$de2609",
+    "kind":"sync",
+    "file_before":"$04a97c",
+    "gdoc_as_last_read":true,
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$2b37cd",
+    "file_after":"$04a97c",
+    "state_after":"$918844",
+    "reads_as_file":false,
+    "quiet":true
+   }
+  ],
+  "ae7c8c":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$931b22","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "aeb950":{"startIndex":0,"endIndex":14,"paragraph":{"elements":"$303fd9","paragraphStyle":"$09c686"}},
+  "b8fba6":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$3faa7f","paragraphStyle":"$09c686"}},
+  "bb9695":{
+   "argv":["sync","case.md"],
+   "exit":0,
+   "stdout":{"text":"in sync: neither case.md nor the Doc changed since the last sync\n","odd":[]},
+   "stderr":{"text":"","odd":[]},
+   "sent":[],
+   "_reads":["export","get_doc","export","version"]
+  },
+  "bce8f4":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Nc third task.\n","textStyle":{}}}],
+  "c20f23":[
+   "trailing spaces on lines (count): 3 (2), 4 (2), 9 (2), 10 (2), 11 (2), 12 (2), 17 (2), 18 (2), 19 (2), 20 (2), 21 (2), 22 (2), 23 (2)",
+   "no newline at the end"
+  ],
+  "c666e4":{
+   "LIST_1":{
+    "listProperties":{"nestingLevels":[{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%0","indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%1","indentFirstLine":{"magnitude":54,"unit":"PT"},"indentStart":{"magnitude":72,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%2","indentFirstLine":{"magnitude":90,"unit":"PT"},"indentStart":{"magnitude":108,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%3","indentFirstLine":{"magnitude":126,"unit":"PT"},"indentStart":{"magnitude":144,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%4","indentFirstLine":{"magnitude":162,"unit":"PT"},"indentStart":{"magnitude":180,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%5","indentFirstLine":{"magnitude":198,"unit":"PT"},"indentStart":{"magnitude":216,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%6","indentFirstLine":{"magnitude":234,"unit":"PT"},"indentStart":{"magnitude":252,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%7","indentFirstLine":{"magnitude":270,"unit":"PT"},"indentStart":{"magnitude":288,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%8","indentFirstLine":{"magnitude":306,"unit":"PT"},"indentStart":{"magnitude":324,"unit":"PT"},"textStyle":"$456a27","startNumber":1}]}
+   }
+  },
+  "c6abcc":{
+   "text":"Para before the lists.\n\n- [ ] Ka first task.  \n- [ ] Kb second task.  \n- [ ] Kc third task.\n\nPara between.\n\n- [ ] Ma first task.  \n- [ ] Mb second task.  \n- [ ] Mc third task.  \n- [ ] Md fourth task.  \n- [ ] Me fifth task.\n\nPara between again.\n\n- [ ] Na first task.  \n- [ ] Nb second task.  \n- [ ] Nc third task.  \n- [ ] Nd fourth task.  \n- [ ] Ne fifth task.  \n- [ ] Nf **sixth** task.  \n- [ ] Ng seventh `task`.  \n- [ ] Nh eighth [task](https://example.com/h).\n\nPara after the lists.",
+   "odd":"$c20f23"
+  },
+  "c84773":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+  "ca48f8":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$bce8f4","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "caca7a":{
+   "LIST_1":{
+    "listProperties":{"nestingLevels":[{"glyphType":"GLYPH_TYPE_UNSPECIFIED"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"}]}
+   }
+  },
+  "cb4410":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$99dbbc",
+   "local":"$920a1a",
+   "rules":2,
+   "footer":false
+  },
+  "cc04e9":{"deleteContentRange":{"range":{"startIndex":25,"endIndex":70}}},
+  "d11dc5":[
+   {"insertText":{"location":{"index":231},"text":"\nNa first task."}},
+   {"deleteContentRange":{"range":{"startIndex":186,"endIndex":201}}},
+   {"deleteContentRange":{"range":{"startIndex":148,"endIndex":164}}},
+   {"insertText":{"location":{"index":132},"text":"\n[-] Md fourth task."}},
+   "$cc04e9",
+   {"insertText":{"location":{"index":25},"text":"Kb second task.\nKc third task.\nKa first task."}}
+  ],
+  "d13b8d":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$f61063","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "db4700":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "dd2758":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$3faa7f","paragraphStyle":"$872b6c"}},
+  "de161d":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$e01bf8","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "de2609":"`md2gdoc sync` again at once: it must say in sync and send nothing",
+  "de81ae":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$6a9bc8","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "e01bf8":[
+   {"startIndex":0,"endIndex":3,"textRun":{"content":"Nf ","textStyle":{}}},
+   {"startIndex":3,"endIndex":8,"textRun":{"content":"sixth","textStyle":{"bold":true}}},
+   {"startIndex":8,"endIndex":15,"textRun":{"content":" task.\n","textStyle":{}}}
+  ],
+  "e42dfd":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{"elements":"$58bfe7","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "e55afa":{"listId":"LIST_1","textStyle":{}},
+  "e5effb":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$bce8f4","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "e601e5":{"startIndex":0,"endIndex":20,"paragraph":{"elements":"$504f8a","paragraphStyle":"$09c686"}},
+  "e820d1":[{"startIndex":0,"endIndex":16,"textRun":{"content":"Mb second task.\n","textStyle":{}}}],
+  "ea0f20":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{"elements":"$943cf4","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "eed185":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{"elements":"$58bfe7","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":"$c84773",
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f3527b":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$4d9c0a","paragraphStyle":"$872b6c"}},
+  "f4463a":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{"elements":"$29be3b","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "f51401":{
+   "text":"Para before the lists.\n\n- [ ] Kb second task.  \n- [ ] Kc third task.  \n- [ ] Ka first task.\n\nPara between.\n\n- [ ] Ma first task.  \n- [ ] Mb second task.  \n- [ ] Me fifth task.  \n- [ ] \\[-\\] Md fourth task.  \n- [ ] Mc third task.\n\nPara between again.\n\n- [ ] Nc third task.  \n- [ ] Nd fourth task.  \n- [ ] Na first task.  \n- [ ] Ne fifth task.  \n- [ ] Nb second task.  \n- [ ] Nf **sixth** task.  \n- [ ] Ng seventh `task`.  \n- [ ] Nh eighth [task](https://example.com/h).\n\nPara after the lists.",
+   "odd":"$c20f23"
+  },
+  "f61063":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Mc third task.\n","textStyle":{}}}]
+ }
+}

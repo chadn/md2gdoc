@@ -181,31 +181,58 @@ out, `md2gdoc sync --replace FILE`, which replaces the whole Doc. Refused today:
 - a code block's language changed;
 - a block rewrite that holds a nested list, a table, a rule or a quote; a table put in between two plain paragraphs, or
   deleted whole, is written;
-- a table's header row deleted, its only row deleted, a row put in a table of none or in one with merged cells, and a
-  row that would be deleted or given another row's words while it holds formatting set in the gdoc that the other rows
-  do not all have, in place or in a rewrite; other rows put in or deleted are written, by a proven request for a row put
-  in below a plain row or a row deleted above another, else by writing the row beside them again, as for a row under the
-  header or the last row deleted. A cell's changed words are written again in their cell where no smaller request is
-  proven, and a comment on a word of that cell is then written again by you on the same words;
+- a table's header row deleted, a row put in or deleted in a table with merged cells, a row put in under a header row
+  with no row below it, and
+  a row that would be deleted or given another row's words while it holds formatting set in the gdoc that the other rows
+  do not all have, in place or in a rewrite; other rows put in or deleted are written, by a request that puts in or
+  deletes the row where one is proven there, a new row's words cleared of the look the row beside it would give them,
+  else by writing the row beside them again. A cell's changed words are written again in their cell where no smaller
+  request is proven, and a comment on a word of that cell is then written again by you on the same words;
 - a change that would lose formatting a person set in the Doc, such as a highlight, a font size or a centred paragraph:
-  a formatted word moved, split or joined, or replaced in a block rewrite, though a colour passes to the one word that
-  replaces it; a formatted word deleted is no loss;
+  a formatted word moved, split or joined, moved and corrected in one edit, or replaced in a block rewrite, though a
+  colour passes to the one word that replaces it; a formatted word deleted is no loss;
 - a heading's first word changed where a person set the heading's font, size or colour, as in a Doc of one font;
+- right after a ticked box (a box ticked in the Doc), new tasks put in together with a heading, or with a paragraph
+  that is not the last thing put in, where a task comes before the last thing put in; new tasks alone are written;
+- in a task list that holds a ticked box, a task added above the list's first one or moved to its top, and a `[?]` or
+  `[/]` task deleted between two others; in a list with none, the list is written again, but not over an item that
+  holds bold words, a code span or a link. Other tasks deleted or moved, and a ticked box made `[ ]` or `[-]`, are
+  written;
+- a task's mark changed between `[?]` or `[/]` and a box, a `[?]` or `[/]` task added, and a task added after one: to
+  Google such a task is a plain bullet, not a box. Some of these edits are written in a list that holds no ticked box;
+  the full list is the table "Task lists: what works, what is refused" in
+  [chadkit/work/PT-066.md](chadkit/work/PT-066.md);
+- the first task put under a heading that has no list, and the text between two lists deleted so that they meet;
+- a change of a paragraph that holds a code span opening or ending with a backtick, which Google's export writes
+  otherwise;
+- a change that would leave two paragraphs side by side with no empty one between, which Google's export reads as one;
+- a change whose write would delete a link to a heading or bookmark made in the Docs editor, or put another link over
+  it; a word changed in such a link's paragraph is refused so (measured on Google, one case);
+- a change whose block rewrite reaches the footer while the Doc holds words typed after the footer;
 - a change that needs a request not yet proven.
 
 Words typed in the file beside or over formatted ones can take their formatting, as in the Docs editor, and so does a
 paragraph joined to a formatted one. A new paragraph or list item takes formatting that most of the body text beside it
 has, headings aside, such as one font for the whole Doc, or that the one paragraph or item before it has at the end of
 the Doc or of a list: after a last paragraph that is mostly highlighted, the new one is highlighted whole. A new heading
-does not take the Doc's font, size or colour. A word whose backticks are taken off can stay green, and a paragraph that
-is one code span alone can come out without the green. Text a person coloured in exactly the green of code can lose it.
+does not take the Doc's font, size or colour. A code span keeps the green Google gives code and words that are no
+longer code lose it; where no proven request does that, the change is refused. A new code span gets the green where a
+request for it is proven, else it is written without. Text a person coloured in exactly the green of code can lose it.
 Formatting can still be lost or land on other words, with no warning, where a word or paragraph is both moved and
-changed in one edit, where the formatted word is one of several equal words (`the`), where a piece is split off a
+changed in one edit and the Doc holds the word more than once or still holds its paragraph, where the formatted word is
+one of several equal words (`the`), where a piece is split off a
 formatted paragraph, or where a table row with formatting of its own is given half of another row's words or
-fewer. Formatting on white space alone, or on a paragraph inside a table cell, is not checked.
+fewer. Formatting on white space alone is not checked, nor a table cell's alignment where its column's cells are all
+aligned alike. A `-` list md2gdoc has to write again can show ➔ for its bullets.
 
-On the model of a Doc, 191 of 1,812 recorded file edits are refused with the footer, 178 with none
-([tests/test-misses.md](tests/test-misses.md)).
+Links to `https://`, `http://`, an `#anchor` or a relative target are written as the file holds them; Google stores a
+relative target with `http://` before it, and md2gdoc reads it back as the file's. A `mailto:` link is written
+too. A letter outside ASCII in a target is sent to Google in its `%` form, in a host name in its `xn--` form, and
+comes back as the file spells it. A change that would write any other kind of link is refused, such as another
+scheme (`ftp:`, `tel:`), an empty target, `//host`, `?q` alone, or an IPv6 host.
+
+How many of the recorded file edits are refused on the model of a Doc is counted in
+[tests/test-misses.md](tests/test-misses.md).
 `init` makes a file of rules 2. A file synced by release 0.1.0 is of rules 1 and is synced
 by 0.1.0's rules, with this version's fixes to them, until a `sync`, `push` or `auto FILE --run` of it ends with both
 sides in sync; that run then writes the Doc again once from the file as written, an announced whole replace with the

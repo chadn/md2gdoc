@@ -1,7 +1,8 @@
 """tests/roundtrip/replay.py, the real-edit replay (PT-066, "The plan of 2026-12-15", step 2): this repository's md
 files from their git history up to a fixed commit, each commit's change as one sync on the model of a gdoc, counted
-as md2gdoc is built (`Count`); with MD2GDOC_ROUNDTRIP_ALL every mode and the edits alone too. `TheRule`: the rule PD-006
-proposes, not in force, as the replay puts it in place of `proven()`, held to its definition on shapes made by hand.
+as md2gdoc is built (`Count`); with MD2GDOC_ROUNDTRIP_ALL every mode and the edits alone too. `TheRule`: PD-006's looser
+rule of 2026-12-15, rejected 2026-12-17 (md2gdoc's `proven()` with PROOF_RULE "looser"), read by the replay from
+md2gdoc, held to its definition on shapes made by hand.
 `Parts`: what the replay prints of a file outside the repository, why the model builds no gdoc of a file, and a commit
 not in the clone."""
 
@@ -10,6 +11,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -48,14 +50,32 @@ class Count(unittest.TestCase):
 
 
 class TheRule(unittest.TestCase):
-    """`ProposedRule` on shapes made by hand next to those of SHAPES; with no shape seen otherwise but where a test
-    gives one."""
+    """`ProposedRule`, which reads md2gdoc's rule, on shapes made by hand next to those of SHAPES; with no shape seen
+    otherwise but where a test gives one."""
 
-    rule = R.ProposedRule()
+    rule = R.ProposedRule(frozenset())
 
     def sent(self, shape: tuple, rule=None) -> bool:
-        self.assertFalse(md2gdoc.proven(shape), shape)  # each shape here is one `proven()` refuses
+        self.assertFalse(md2gdoc.proven_strictly(shape), shape)  # each shape here is one SHAPES does not hold
         return (rule or self.rule)(shape)
+
+    def test_it_is_md2gdoc_s_own(self):
+        """With PROOF_RULE "looser" (PD-006's rule, rejected 2026-12-17), the writer's `proven()` is that rule, with
+        md2gdoc's SEEN_OTHERWISE, and the replay's mode `rule` reads it; with "strict", in force, it is
+        `proven_strictly`, and the looser rule's first shape here is not sent."""
+        rule = R.ProposedRule()
+        first = ("insertText", "\nw", "para", "inside", "styled", "link", "")
+        self.assertEqual(md2gdoc.PROOF_RULE, "strict")
+        self.assertFalse(md2gdoc.proven(first))
+        with mock.patch.object(md2gdoc, "PROOF_RULE", "looser"):
+            for shape in (first, ("deleteTableRow", "", "body row", "", "", "edge", ""),
+                          *sorted(md2gdoc.SEEN_OTHERWISE)[:20], *sorted(md2gdoc.SHAPES)[:20]):
+                self.assertEqual(md2gdoc.proven(shape), rule(shape), shape)
+                self.assertEqual(md2gdoc.proven(shape), not md2gdoc.refused_by_rule(shape), shape)
+            for shape in md2gdoc.SEEN_OTHERWISE - md2gdoc.SHAPES:  # what Google did otherwise is sent in no place,
+                self.assertFalse(md2gdoc.proven(shape), shape)  # but where SHAPES proves it, as before the rule
+        for shape in sorted(md2gdoc.SHAPES)[:40]:
+            self.assertEqual(md2gdoc.proven(shape), md2gdoc.proven_strictly(shape), shape)
 
     def test_a_shape_proven_today_is_sent(self):
         for shape in sorted(md2gdoc.SHAPES):
@@ -75,9 +95,9 @@ class TheRule(unittest.TestCase):
     def test_a_range_beside_other_characters_but_of_its_own_extent(self):
         self.assertIn(("deleteContentRange", "", "para", "part", "edge", "plain", "plain"), md2gdoc.SHAPES)
         self.assertTrue(self.sent(("deleteContentRange", "", "para", "part", "styled", "link", "plain")))
-        self.assertFalse(self.sent(("deleteContentRange", "", "cell", "text", "edge", "edge", "link")))  # field 7
+        self.assertFalse(self.sent(("deleteContentRange", "", "cell", "text", "edge", "edge", "symbol")))  # field 7
         self.assertTrue(self.sent(("updateTextStyle", "link on", "cell", "part", "edge", "edge", "plain")))
-        whole = ("updateTextStyle", "link on", "cell", "text", "edge", "edge", "plain")  # all of a cell's words
+        whole = ("updateTextStyle", "link on", "heading", "text", "edge", "edge", "plain")  # all of a heading's
         self.assertEqual(self.rule.why(whole), "proven with another extent alone")
         self.assertFalse(self.sent(whole))
 
@@ -107,7 +127,7 @@ class TheRule(unittest.TestCase):
     def test_a_table_s_row_only_where_proven(self):
         """The session's reading: a row's fields name the rows around it, so it keeps them."""
         self.assertIn(("deleteTableRow", "", "body row", "", "", "body row", ""), md2gdoc.SHAPES)
-        self.assertFalse(self.sent(("deleteTableRow", "", "body row", "", "", "edge", "")))
+        self.assertFalse(self.sent(("deleteTableRow", "", "body row", "", "", "header row", "")))
 
     def test_what_google_did_otherwise_stays_refused(self):
         """A shape seen refused or done otherwise, and any that matches it in fields 1 to 3 and 7."""
@@ -125,7 +145,7 @@ class TheRule(unittest.TestCase):
         with R.mode_on("off"):
             self.assertTrue(md2gdoc.proven(("anything",)))
         self.assertIs(md2gdoc.proven, kept)
-        self.assertFalse(md2gdoc.proven(("insertText", "\nw", "para", "inside", "styled", "link", "")))
+        self.assertFalse(md2gdoc.proven(("insertText", "\nw symbol", "para", "inside", "styled", "link", "")))
 
     @unittest.skipUnless(EVERYTHING, "seconds: the record read; with MD2GDOC_ROUNDTRIP_ALL")
     def test_the_shapes_seen_otherwise(self):

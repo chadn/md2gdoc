@@ -1,0 +1,1300 @@
+{
+ "format":1,
+ "item":"J1",
+ "stage":7,
+ "title":"chadkit/tasks.md, 10 whole commits, the guard on",
+ "asked":"Whether md2gdoc as built, its guard of `proven` on, writes whole commits of this repository's chadkit/tasks.md one after another as the model says, links as written, the shapes only the looser rule sends among them, and a sync after them is quiet.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "J1 chadkit/tasks.md, 10 commits":{
+   "case":null,
+   "input":"$51e6e8",
+   "input_from":"this repository's chadkit/tasks.md before commit cc832a5d1b, its links as written",
+   "planned":[
+    {"step":"commit cc832a5d1b","what":"$b5f77a","kind":"sync"},
+    {"step":"commit 74746143bc","what":"$34bfad","kind":"sync"},
+    {"step":"commit 9686977e02","what":"$18bb11","kind":"sync"},
+    {"step":"commit 59bc5d9cc0","what":"$bb70e0","kind":"sync"},
+    {"step":"commit 9aec44aaae","what":"$7ff16b","kind":"sync"},
+    {"step":"commit 8cbbbb61e7","what":"$4b222c","kind":"sync"},
+    {"step":"commit 19f811ebe9","what":"$2e7212","kind":"sync"},
+    {"step":"commit 9be55906ec","what":"$46741b","kind":"sync"},
+    {"step":"commit 24ed496862","what":"$d928af","kind":"sync"},
+    {"step":"commit 3d83e6fca0","what":"$a3d322","kind":"sync"},
+    {"step":"quiet","what":"$de2609","kind":"sync"}
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-17T08:28:29Z","route":"files.create","before":"$bbe53f","_id_shape":{"underscore_beside_dash":false,"underscores":1,"dashes":1},"file_before":"$51e6e8","state_before":"$b77342","steps":["$d8306f","$2f76a5","$b557d2","$f64e6b","$9319b3","$446890","$9cded2","$51c3ea","$726c47",{"step":"commit 3d83e6fca0","what":"$a3d322","kind":"sync","file_before":"$14ebf6","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"$488ded","stderr":{"text":"","odd":[]},"sent":"$19cf14","_reads":"$043089"},"way":"literal","closing_check":"passed","after":"$9f1278","file_after":"$14ebf6","state_after":"$1d5e67","reads_as_file":true},"$96adfb"]},
+    {"run":"B","_at":"2026-12-17T08:29:51Z","route":"files.create","before":"$bbe53f","_id_shape":{"underscore_beside_dash":false,"underscores":0,"dashes":1},"file_before":"$51e6e8","state_before":"$b77342","steps":["$d8306f","$2f76a5","$b557d2","$f64e6b","$9319b3","$446890","$9cded2","$51c3ea","$726c47",{"step":"commit 3d83e6fca0","what":"$a3d322","kind":"sync","file_before":"$14ebf6","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"$488ded","stderr":{"text":"","odd":[]},"sent":"$19cf14","_reads":["export","get_doc","export","version","export","get_doc","export","export","get_doc","export","version"]},"way":"literal","closing_check":"passed","after":"$9f1278","file_after":"$14ebf6","state_after":"$1d5e67","reads_as_file":true},"$96adfb"]}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":null,
+   "offline":null,
+   "shapes_not_proven_when_sent":[
+    ["commit cc832a5d1b",[]],
+    ["commit 74746143bc",[]],
+    ["commit 9686977e02",[]],
+    ["commit 59bc5d9cc0",[]],
+    ["commit 9aec44aaae",[]],
+    ["commit 8cbbbb61e7",[]],
+    ["commit 19f811ebe9",[]],
+    ["commit 9be55906ec",[]],
+    ["commit 24ed496862",[]],
+    ["commit 3d83e6fca0",[]]
+   ],
+   "allowed":[],
+   "model":{
+    "run":"model",
+    "_at":"2026-12-17T08:28:28Z",
+    "route":"files.create",
+    "before":{"export":"$ed1abb","documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-1","dropped_styles_sha256":"$db4700"},"body":{"$content":"[$6f79bd $45b5bd $0eb645 $05a653 $546ecc $cd017d $253de5 $a08a73 $9fef76 $227c92 $0b4adf $b91326 $22a519 $309a77 $80d579 $8edca0 $10ca8b]"},"lists":"$caca7a"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "_id_shape":{"underscore_beside_dash":false,"underscores":0,"dashes":0},
+    "file_before":"$51e6e8",
+    "state_before":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$ed1abb","local":"$51e6e8","rules":2,"footer":false},
+    "steps":[{"step":"commit cc832a5d1b","what":"$b5f77a","kind":"sync","file_before":"$83dc63","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"$d64999","stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$82bbf0","requiredRevisionId":"rev-1"},"reply":{"writeControl":{"requiredRevisionId":"rev-2"}}}],"_reads":"$043089"},"way":"literal","closing_check":"passed","after":{"export":"$67b89b","documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-2","dropped_styles_sha256":"$db4700"},"body":{"$content":"[$6f79bd $45b5bd $0eb645 $05a653 $546ecc $cd017d $253de5 $a08a73 $9fef76 $227c92 $0b4adf $b91326 $22a519 $309a77 $80d579 $7ee86a $8edca0 $10ca8b]"},"lists":"$caca7a"},"_settle":"md2gdoc's own settled read"},"file_after":"$83dc63","state_after":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$67b89b","local":"$83dc63","rules":2,"footer":false},"reads_as_file":true},{"step":"commit 74746143bc","what":"$34bfad","kind":"sync","file_before":"$d283b7","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit by 5 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$4eb341","requiredRevisionId":"rev-2"},"reply":{"writeControl":{"requiredRevisionId":"rev-3"}}}],"_reads":"$043089"},"way":"literal","closing_check":"passed","after":{"export":"$866f15","documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-3","dropped_styles_sha256":"$db4700"},"body":{"$content":["$6f79bd","$45b5bd","$0eb645","$05a653","$546ecc","$cd017d",{"startIndex":0,"endIndex":200,"paragraph":{"elements":"$612043","paragraphStyle":"$0331e6","bullet":"$e55afa"}},"$a08a73","$9fef76","$227c92","$0b4adf","$b91326","$22a519","$309a77","$b2719d","$7ee86a","$a89a4d","$8edca0","$10ca8b"]},"lists":"$caca7a"},"_settle":"md2gdoc's own settled read"},"file_after":"$d283b7","state_after":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$866f15","local":"$d283b7","rules":2,"footer":false},"reads_as_file":true},{"step":"commit 9686977e02","what":"$18bb11","kind":"sync","file_before":"$e36dd3","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"$325794","stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$6068b5","requiredRevisionId":"rev-3"},"reply":{"writeControl":{"requiredRevisionId":"rev-4"}}}],"_reads":"$043089"},"way":"literal","closing_check":"passed","after":{"export":"$5a0b67","documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-4","dropped_styles_sha256":"$db4700"},"body":{"$content":"[$6f79bd $45b5bd $0eb645 $05a653 $546ecc $cd017d $e8a1da $a08a73 $9fef76 $227c92 $0b4adf $b91326 $22a519 $309a77 $b2719d $7ee86a $a89a4d $8edca0 $10ca8b]"},"lists":"$caca7a"},"_settle":"md2gdoc's own settled read"},"file_after":"$e36dd3","state_after":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$5a0b67","local":"$e36dd3","rules":2,"footer":false},"reads_as_file":true},{"step":"commit 59bc5d9cc0","what":"$bb70e0","kind":"sync","file_before":"$db9207","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"$325794","stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$6a769e","requiredRevisionId":"rev-4"},"reply":{"writeControl":{"requiredRevisionId":"rev-5"}}}],"_reads":"$043089"},"way":"requests","closing_check":"passed","after":{"export":"$9a66bb","documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-5","dropped_styles_sha256":"$db4700"},"body":{"$content":"[$6f79bd $45b5bd $0eb645 $05a653 $546ecc $cd017d $e8a1da $a08a73 $9fef76 $227c92 $0b4adf $b91326 $22a519 $309a77 $b4bddd $7ee86a $a89a4d $8edca0 $10ca8b]"},"lists":"$caca7a"},"_settle":"md2gdoc's own settled read"},"file_after":"$db9207","state_after":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$9a66bb","local":"$db9207","rules":2,"footer":false},"reads_as_file":true},{"step":"commit 9aec44aaae","what":"$7ff16b","kind":"sync","file_before":"$6f1be3","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit by 6 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$63844c","requiredRevisionId":"rev-5"},"reply":{"writeControl":{"requiredRevisionId":"rev-6"}}}],"_reads":"$043089"},"way":"literal","closing_check":"passed","after":{"export":"$5021ce","documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-6","dropped_styles_sha256":"$db4700"},"body":{"$content":"[$6f79bd $45b5bd $0eb645 $05a653 $386432 $cd017d $e8a1da $a08a73 $9fef76 $227c92 $0b4adf $b91326 $22a519 $309a77 $b4bddd $7ee86a $a89a4d $8edca0 $10ca8b]"},"lists":"$caca7a"},"_settle":"md2gdoc's own settled read"},"file_after":"$6f1be3","state_after":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$5021ce","local":"$6f1be3","rules":2,"footer":false},"reads_as_file":true},{"step":"commit 8cbbbb61e7","what":"$4b222c","kind":"sync","file_before":"$5995e7","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"$d64999","stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$c2866b","requiredRevisionId":"rev-6"},"reply":{"writeControl":{"requiredRevisionId":"rev-7"}}}],"_reads":"$043089"},"way":"requests","closing_check":"passed","after":{"export":"$7d56e6","documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-7","dropped_styles_sha256":"$db4700"},"body":{"$content":"[$6f79bd $45b5bd $0eb645 $05a653 $386432 $cd017d $e8a1da $a08a73 $9fef76 $227c92 $0b4adf $b91326 $22a519 $309a77 $b4bddd $7ee86a $a89a4d $d3b6e8 $8edca0 $10ca8b]"},"lists":"$caca7a"},"_settle":"md2gdoc's own settled read"},"file_after":"$5995e7","state_after":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$7d56e6","local":"$5995e7","rules":2,"footer":false},"reads_as_file":true},{"step":"commit 19f811ebe9","what":"$2e7212","kind":"sync","file_before":"$65bf0b","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"$d64999","stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$b78de0","requiredRevisionId":"rev-7"},"reply":{"writeControl":{"requiredRevisionId":"rev-8"}}}],"_reads":"$043089"},"way":"requests","closing_check":"passed","after":{"export":"$904076","documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-8","dropped_styles_sha256":"$db4700"},"body":{"$content":"[$6f79bd $45b5bd $0eb645 $05a653 $386432 $cd017d $e8a1da $a08a73 $9fef76 $227c92 $0b4adf $b91326 $22a519 $309a77 $b4bddd $7ee86a $a89a4d $d3b6e8 $e58883 $8edca0 $10ca8b]"},"lists":"$caca7a"},"_settle":"md2gdoc's own settled read"},"file_after":"$65bf0b","state_after":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$904076","local":"$65bf0b","rules":2,"footer":false},"reads_as_file":true},{"step":"commit 9be55906ec","what":"$46741b","kind":"sync","file_before":"$d4bb6d","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"$325794","stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$bdc3b6","requiredRevisionId":"rev-8"},"reply":{"writeControl":{"requiredRevisionId":"rev-9"}}}],"_reads":"$043089"},"way":"literal","closing_check":"passed","after":{"export":"$061ee4","documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-9","dropped_styles_sha256":"$db4700"},"body":{"$content":"[$6f79bd $45b5bd $0eb645 $05a653 $386432 $cd017d $e8a1da $a08a73 $9fef76 $227c92 $0b4adf $b91326 $22a519 $309a77 $b4bddd $7ee86a $0549d0 $d3b6e8 $e58883 $8edca0 $10ca8b]"},"lists":"$caca7a"},"_settle":"md2gdoc's own settled read"},"file_after":"$d4bb6d","state_after":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$061ee4","local":"$d4bb6d","rules":2,"footer":false},"reads_as_file":true},{"step":"commit 24ed496862","what":"$d928af","kind":"sync","file_before":"$f97b2f","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit by 7 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$8d11cf","requiredRevisionId":"rev-9"},"reply":"$85db10"}],"_reads":"$043089"},"way":"literal","closing_check":"passed","after":{"export":"$489a48","documents.get":{"$meta":"$303094","body":{"$content":"[$6f79bd $45b5bd $0eb645 $05a653 $386432 $142107 $e8a1da $a08a73 $9fef76 $227c92 $0b4adf $b91326 $22a519 $309a77 $b4bddd $7ee86a $0549d0 $d3b6e8 $e58883 $cb0943 $8edca0 $10ca8b]"},"lists":"$caca7a"},"_settle":"md2gdoc's own settled read"},"file_after":"$f97b2f","state_after":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$489a48","local":"$f97b2f","rules":2,"footer":false},"reads_as_file":true},{"step":"commit 3d83e6fca0","what":"$a3d322","kind":"sync","file_before":"$14ebf6","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"$325794","stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":"$624abc","reply":"$85db10"}],"_reads":"$043089"},"way":"literal","closing_check":"passed","after":"$75943f","file_after":"$14ebf6","state_after":"$76c8e3","reads_as_file":true},{"step":"quiet","what":"$de2609","kind":"sync","file_before":"$14ebf6","gdoc_as_last_read":true,"command":"$bb9695","way":"nothing written","closing_check":"not run: no requests sent","after":"$75943f","file_after":"$14ebf6","state_after":"$76c8e3","reads_as_file":true,"quiet":true}]
+   }
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "0331e6":{
+   "namedStyleType":"NORMAL_TEXT",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "043089":["export","get_doc","export","version","export","get_doc","export","version"],
+  "0549d0":{
+   "startIndex":0,
+   "endIndex":262,
+   "paragraph":{"elements":"$b25548","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "05a653":{
+   "startIndex":0,
+   "endIndex":243,
+   "paragraph":{"elements":"$8a878c","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "061ee4":{
+   "text":"# **Tasks**\n\n- [x] PT-001 \\[\\#spike,\\#migration\\] Adopt ChadKit: follow the model's bootstrapping sequence (`chadkit model` locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21  \n- [x] PT-002 \\[PG-01,PG-02,PG-04\\] \\[\\#spike\\] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21  \n- [ ] \\[x\\] PT-003 \\[PG-02\\] Create the Google Cloud OAuth desktop client with the `drive.file` scope, Drive and Docs APIs enabled, and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md). Completed: 2026-10-22  \n- [ ] PT-004 \\[PG-01\\] \\[needs:PT-003\\] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\".  \n- [ ] \\[x\\] PT-005 \\[PG-04,PG-02\\] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md \"Script design\"). Completed: 2026-10-21  \n- [ ] PT-006 \\[PG-01,PG-02\\] \\[needs:PT-004,PT-005\\] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`.  \n- [ ] PT-007 \\[PG-01\\] \\[needs:PT-006\\] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".  \n- [ ] PT-008 \\[PG-01\\] \\[needs:PT-007\\] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.  \n- [ ] PT-009 \\[PG-01\\] \\[needs:PT-007\\] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.  \n- [x] PT-010 \\[PG-03\\] \\[\\#qa-gate\\] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21  \n- [x] PT-011 \\[PG-03,PG-01,PG-02,PG-04\\] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21  \n- [x] PT-012 \\[PG-04,PG-02,PG-03\\] \\[\\#docs\\] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21  \n- [ ] \\[x\\] PT-013 \\[PG-04\\] \\[\\#spike\\] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-22  \n- [ ] \\[x\\] PT-014 \\[PG-02\\] \\[\\#docs\\] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21  \n- [ ] \\[x\\] PT-015 \\[PG-03,PG-04\\] \\[\\#qa-gate\\] Evidence-citation check in the gate script: every fixture docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, PLR-20261021-07). Completed: 2026-10-22  \n- [ ] PT-016 \\[PG-02\\] After 2026-10-29, prove the In-production token of 2026-10-22 still refreshes with no browser login (chadkit/work/PT-003/probe.py), then close the To verify line in docs/setup.md and record the result in PT-003.md.  \n- [ ] PT-017 \\[PG-02\\] \\[\\#docs\\] Review benstein/md2gdoc (same name; one-way md to Doc through the Drive importer, drive.file, multi-account, 5 stars) as a column in docs/similar.md: what it does that this tool should borrow or avoid, and how the two coexist by name.\n\nThe end line.",
+   "odd":"$7ea8b8"
+  },
+  "06298a":[
+   {
+    "startIndex":0,
+    "endIndex":203,
+    "textRun":{"content":"[x] PT-013 [PG-04] [#spike] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-22\n","textStyle":{}}
+   }
+  ],
+  "073032":[
+   {
+    "startIndex":0,
+    "endIndex":203,
+    "textRun":{"content":"[x] PT-013 [PG-04] [#spike] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-21\n","textStyle":{}}
+   }
+  ],
+  "0b4adf":{
+   "startIndex":0,
+   "endIndex":231,
+   "paragraph":{"elements":"$c95c09","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "0eb645":{
+   "startIndex":0,
+   "endIndex":331,
+   "paragraph":{"elements":"$bd8dcc","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "10ca8b":{"startIndex":0,"endIndex":14,"paragraph":{"elements":"$9dfe85","paragraphStyle":"$872b6c"}},
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "142107":{
+   "startIndex":0,
+   "endIndex":227,
+   "paragraph":{"elements":"$c7149a","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "14ebf6":{
+   "text":"# Tasks\n\n- [x] PT-001 [#spike,#migration] Adopt ChadKit: follow the model's bootstrapping sequence (`chadkit model` locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21\n- [x] PT-002 [PG-01,PG-02,PG-04] [#spike] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21\n- [x] PT-003 [PG-02] Create the Google Cloud OAuth desktop client with the `drive.file` scope, Drive and Docs APIs enabled, and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md). Completed: 2026-10-22\n- [x] PT-004 [PG-01,PG-04] [needs:PT-003] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\". Completed: 2026-10-22\n- [x] PT-005 [PG-04,PG-02] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md \"Script design\"). Completed: 2026-10-21\n- [ ] PT-006 [PG-01,PG-02] [needs:PT-004,PT-005] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`.\n- [ ] PT-007 [PG-01] [needs:PT-006] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".\n- [ ] PT-008 [PG-01] [needs:PT-007] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.\n- [ ] PT-009 [PG-01] [needs:PT-007] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.\n- [x] PT-010 [PG-03] [#qa-gate] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21\n- [x] PT-011 [PG-03,PG-01,PG-02,PG-04] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21\n- [x] PT-012 [PG-04,PG-02,PG-03] [#docs] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21\n- [x] PT-013 [PG-04] [#spike] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-22\n- [x] PT-014 [PG-02] [#docs] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21\n- [x] PT-015 [PG-03,PG-04] [#qa-gate] Evidence-citation check in the gate script: every fixture docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, PLR-20261021-07). Completed: 2026-10-22\n- [ ] PT-016 [PG-02] After 2026-10-29, prove the In-production token of 2026-10-22 still refreshes with no browser login (chadkit/work/PT-003/probe.py), then close the To verify line in docs/setup.md and record the result in PT-003.md.\n- [x] PT-017 [PG-02] [#docs] Review benstein/md2gdoc (same name; one-way md to Doc through the Drive importer, drive.file, multi-account, 5 stars) as a column in docs/similar.md: what it does that this tool should borrow or avoid, and how the two coexist by name. Completed: 2026-10-22\n- [ ] PT-018 [PG-01] [needs:PT-004] Read the Drive version after a cosmetic edit made in the Docs UI on PT-004's kept Doc (chadkit/work/PT-004.md, the command at its end), at once and a minute later; settle design.md item 2 either way and trash the Doc.\n\nThe end line.\n",
+   "odd":[]
+  },
+  "162160":{
+   "startIndex":0,
+   "endIndex":236,
+   "paragraph":{"elements":"$bea61e","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "16c851":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spacingMode":"COLLAPSE_LISTS",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "178508":[
+   {
+    "startIndex":0,
+    "endIndex":34,
+    "textRun":{"content":"PT-007 [PG-01] [needs:PT-006] Add ","textStyle":{}}
+   },
+   {"startIndex":34,"endIndex":38,"textRun":{"content":"sync","textStyle":"$45f38d"}},
+   {
+    "startIndex":38,
+    "endIndex":77,
+    "textRun":{"content":": three-way merge on normalized lines, ","textStyle":{}}
+   },
+   {"startIndex":77,"endIndex":87,"textRun":{"content":"api-edited","textStyle":"$45f38d"}},
+   {"startIndex":87,"endIndex":88,"textRun":{"content":"/","textStyle":{}}},
+   {"startIndex":88,"endIndex":99,"textRun":{"content":"hand-edited","textStyle":"$45f38d"}},
+   {
+    "startIndex":99,
+    "endIndex":136,
+    "textRun":{"content":" conflict markers with exit 2, Drive ","textStyle":{}}
+   },
+   {"startIndex":136,"endIndex":143,"textRun":{"content":"version","textStyle":"$45f38d"}},
+   {
+    "startIndex":143,
+    "endIndex":255,
+    "textRun":{"content":" push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".\n","textStyle":{}}
+   }
+  ],
+  "1879bd":{
+   "startIndex":0,
+   "endIndex":231,
+   "paragraph":{"elements":"$c95c09","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "18bb11":"the md made as commit 9686977e02 left it; then `md2gdoc sync`",
+  "19cf14":[{"call":"batch_update","args":"$624abc","reply":"$d0869d"}],
+  "1d5e67":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$52e781",
+   "local":"$14ebf6",
+   "rules":2,
+   "footer":false
+  },
+  "227c92":{
+   "startIndex":0,
+   "endIndex":142,
+   "paragraph":{"elements":"$e3c9df","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "22a519":{
+   "startIndex":0,
+   "endIndex":236,
+   "paragraph":{"elements":"$bea61e","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "236ae4":[
+   {
+    "startIndex":0,
+    "endIndex":236,
+    "textRun":{"content":"PT-015 [PG-03,PG-04] [#qa-gate] Evidence-citation check in the gate script: every fixture docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, PLR-20261021-07).\n","textStyle":{}}
+   }
+  ],
+  "253de5":{
+   "startIndex":0,
+   "endIndex":192,
+   "paragraph":{"elements":"$3d50a1","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "26d065":{
+   "startIndex":0,
+   "endIndex":255,
+   "paragraph":{"elements":"$178508","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "281919":"00000000000000000000000000000000000000000000",
+  "2e7212":"the md made as commit 19f811ebe9 left it; then `md2gdoc sync`",
+  "2f76a5":{
+   "step":"commit 74746143bc",
+   "what":"$34bfad",
+   "kind":"sync",
+   "file_before":"$d283b7",
+   "gdoc_as_last_read":true,
+   "command":{
+    "argv":["sync","case.md"],
+    "exit":0,
+    "stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 5 requests\n","odd":[]},
+    "stderr":{"text":"","odd":[]},
+    "sent":[{"call":"batch_update","args":{"requests":"$4eb341","requiredRevisionId":"REVISION_ID"},"reply":{"replies":[{},{},{},{},{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{},{},{},{},{}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}],
+    "_reads":"$043089"
+   },
+   "way":"literal",
+   "closing_check":"passed",
+   "after":{
+    "export":"$866f15",
+    "documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$ad657e","$95842a","$85adf0","$83e684","$9edfc5",{"startIndex":0,"endIndex":200,"paragraph":{"elements":"$612043","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$d3a7c8","$26d065","$9bd8ec","$1879bd","$6ba326","$162160","$abb719","$4afed6","$5b7bf5","$fdfb1f","$f01395","$5c42e4"]},"lists":"$c666e4"},
+    "_settle":"md2gdoc's own settled read"
+   },
+   "file_after":"$d283b7",
+   "state_after":{
+    "doc_id":"$281919",
+    "link":"$6f01d0",
+    "version":"VERSION",
+    "snapshot":"$866f15",
+    "local":"$d283b7",
+    "rules":2,
+    "footer":false
+   },
+   "reads_as_file":true
+  },
+  "303094":{"documentId":"doc-1","revisionId":"REVISION_ID","dropped_styles_sha256":"$db4700"},
+  "309a77":{
+   "startIndex":0,
+   "endIndex":229,
+   "paragraph":{"elements":"$60cccb","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "325794":{
+   "text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit by 2 requests\n",
+   "odd":[]
+  },
+  "33268f":{"foregroundColor":"$7186f8"},
+  "34bfad":"the md made as commit 74746143bc left it; then `md2gdoc sync`",
+  "3637b6":{
+   "startIndex":0,
+   "endIndex":192,
+   "paragraph":{"elements":"$3d50a1","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "386432":{
+   "startIndex":0,
+   "endIndex":240,
+   "paragraph":{"elements":"$d59b5b","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "3d50a1":[
+   {
+    "startIndex":0,
+    "endIndex":192,
+    "textRun":{"content":"PT-005 [PG-04] Write the normalizer with tests/fixtures/ as its test cases: normalize(out) == normalize(in) for every pair, checkbox state preserved (rules in docs/design.md \"Script design\").\n","textStyle":{}}
+   }
+  ],
+  "41500c":{"content":"files.update","textStyle":"$45f38d"},
+  "43c434":"https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit",
+  "446890":{
+   "step":"commit 8cbbbb61e7",
+   "what":"$4b222c",
+   "kind":"sync",
+   "file_before":"$5995e7",
+   "gdoc_as_last_read":true,
+   "command":{
+    "argv":["sync","case.md"],
+    "exit":0,
+    "stdout":"$7c60f6",
+    "stderr":{"text":"","odd":[]},
+    "sent":[{"call":"batch_update","args":{"requests":"$c2866b","requiredRevisionId":"REVISION_ID"},"reply":"$df36cd"}],
+    "_reads":"$043089"
+   },
+   "way":"requests",
+   "closing_check":"passed",
+   "after":{
+    "export":"$7d56e6",
+    "documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $ad657e $95842a $85adf0 $6177af $9edfc5 $88ac67 $d3a7c8 $26d065 $9bd8ec $1879bd $6ba326 $162160 $abb719 $a7dc43 $5b7bf5 $fdfb1f $e3e8e7 $f01395 $5c42e4]"},"lists":"$c666e4"},
+    "_settle":"md2gdoc's own settled read"
+   },
+   "file_after":"$5995e7",
+   "state_after":{
+    "doc_id":"$281919",
+    "link":"$6f01d0",
+    "version":"VERSION",
+    "snapshot":"$7d56e6",
+    "local":"$5995e7",
+    "rules":2,
+    "footer":false
+   },
+   "reads_as_file":true
+  },
+  "456a27":{
+   "bold":false,
+   "italic":false,
+   "underline":false,
+   "strikethrough":false,
+   "smallCaps":false,
+   "backgroundColor":{},
+   "foregroundColor":{"color":{"rgbColor":{}}},
+   "fontSize":{"magnitude":11,"unit":"PT"},
+   "weightedFontFamily":{"fontFamily":"Arial","weight":400},
+   "baselineOffset":"NONE"
+  },
+  "45b5bd":{
+   "startIndex":0,
+   "endIndex":6,
+   "paragraph":{"elements":"$510c7c","paragraphStyle":{"namedStyleType":"HEADING_1","headingId":"HEADING_1"}}
+  },
+  "45f38d":{"foregroundColor":"$7186f8","weightedFontFamily":{"fontFamily":"Roboto Mono","weight":400}},
+  "46741b":"the md made as commit 9be55906ec left it; then `md2gdoc sync`",
+  "488ded":{
+   "text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 2 requests\n",
+   "odd":[]
+  },
+  "489a48":{
+   "text":"# **Tasks**\n\n- [x] PT-001 \\[\\#spike,\\#migration\\] Adopt ChadKit: follow the model's bootstrapping sequence (`chadkit model` locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21  \n- [x] PT-002 \\[PG-01,PG-02,PG-04\\] \\[\\#spike\\] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21  \n- [ ] \\[x\\] PT-003 \\[PG-02\\] Create the Google Cloud OAuth desktop client with the `drive.file` scope, Drive and Docs APIs enabled, and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md). Completed: 2026-10-22  \n- [ ] \\[x\\] PT-004 \\[PG-01,PG-04\\] \\[needs:PT-003\\] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\". Completed: 2026-10-22  \n- [ ] \\[x\\] PT-005 \\[PG-04,PG-02\\] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md \"Script design\"). Completed: 2026-10-21  \n- [ ] PT-006 \\[PG-01,PG-02\\] \\[needs:PT-004,PT-005\\] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`.  \n- [ ] PT-007 \\[PG-01\\] \\[needs:PT-006\\] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".  \n- [ ] PT-008 \\[PG-01\\] \\[needs:PT-007\\] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.  \n- [ ] PT-009 \\[PG-01\\] \\[needs:PT-007\\] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.  \n- [x] PT-010 \\[PG-03\\] \\[\\#qa-gate\\] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21  \n- [x] PT-011 \\[PG-03,PG-01,PG-02,PG-04\\] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21  \n- [x] PT-012 \\[PG-04,PG-02,PG-03\\] \\[\\#docs\\] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21  \n- [ ] \\[x\\] PT-013 \\[PG-04\\] \\[\\#spike\\] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-22  \n- [ ] \\[x\\] PT-014 \\[PG-02\\] \\[\\#docs\\] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21  \n- [ ] \\[x\\] PT-015 \\[PG-03,PG-04\\] \\[\\#qa-gate\\] Evidence-citation check in the gate script: every fixture docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, PLR-20261021-07). Completed: 2026-10-22  \n- [ ] PT-016 \\[PG-02\\] After 2026-10-29, prove the In-production token of 2026-10-22 still refreshes with no browser login (chadkit/work/PT-003/probe.py), then close the To verify line in docs/setup.md and record the result in PT-003.md.  \n- [ ] PT-017 \\[PG-02\\] \\[\\#docs\\] Review benstein/md2gdoc (same name; one-way md to Doc through the Drive importer, drive.file, multi-account, 5 stars) as a column in docs/similar.md: what it does that this tool should borrow or avoid, and how the two coexist by name.  \n- [ ] PT-018 \\[PG-01\\] \\[needs:PT-004\\] Read the Drive version after a cosmetic edit made in the Docs UI on PT-004's kept Doc (chadkit/work/PT-004.md, the command at its end), at once and a minute later; settle design.md item 2 either way and trash the Doc.\n\nThe end line.",
+   "odd":"$5b9771"
+  },
+  "48d4d9":{
+   "startIndex":0,
+   "endIndex":248,
+   "paragraph":{"elements":"$b6d518","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "4ab056":{"startIndex":898,"endIndex":910},
+  "4afed6":{
+   "startIndex":0,
+   "endIndex":203,
+   "paragraph":{"elements":"$073032","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "4b222c":"the md made as commit 8cbbbb61e7 left it; then `md2gdoc sync`",
+  "4c1373":{"content":"text/markdown","textStyle":"$45f38d"},
+  "4d95cd":[
+   {
+    "startIndex":0,
+    "endIndex":67,
+    "textRun":{"content":"PT-004 [PG-01] [needs:PT-003] Prove on a scratch Doc that in-place ","textStyle":{}}
+   },
+   {"startIndex":67,"endIndex":79,"textRun":"$41500c"},
+   {"startIndex":79,"endIndex":85,"textRun":"$e11d14"},
+   {"startIndex":85,"endIndex":98,"textRun":"$4c1373"},
+   {
+    "startIndex":98,
+    "endIndex":195,
+    "textRun":{"content":" keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\".\n","textStyle":{}}
+   }
+  ],
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "4eb341":[
+   {
+    "insertText":{"location":{"index":3047},"text":"\nPT-015 [PG-03,PG-04] [#qa-gate] Evidence-citation check in the gate script: every fixture docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, PLR-20261021-07)."}
+   },
+   {"deleteContentRange":{"range":{"startIndex":2676,"endIndex":2852}}},
+   {
+    "insertText":{"location":{"index":2676},"text":"[x] PT-013 [PG-04] [#spike] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-21"}
+   },
+   {"deleteContentRange":{"range":{"startIndex":996,"endIndex":1108}}},
+   {
+    "insertText":{"location":{"index":996},"text":"and the push form with tests/fixtures/ as the test cases: the equalities in tests/fixtures/README.md hold for every pair"}
+   }
+  ],
+  "5021ce":{
+   "text":"# **Tasks**\n\n- [x] PT-001 \\[\\#spike,\\#migration\\] Adopt ChadKit: follow the model's bootstrapping sequence (`chadkit model` locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21  \n- [x] PT-002 \\[PG-01,PG-02,PG-04\\] \\[\\#spike\\] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21  \n- [ ] \\[x\\] PT-003 \\[PG-02\\] Create the Google Cloud OAuth desktop client with the `drive.file` scope, Drive and Docs APIs enabled, and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md). Completed: 2026-10-22  \n- [ ] PT-004 \\[PG-01\\] \\[needs:PT-003\\] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\".  \n- [ ] \\[x\\] PT-005 \\[PG-04,PG-02\\] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md \"Script design\"). Completed: 2026-10-21  \n- [ ] PT-006 \\[PG-01,PG-02\\] \\[needs:PT-004,PT-005\\] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`.  \n- [ ] PT-007 \\[PG-01\\] \\[needs:PT-006\\] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".  \n- [ ] PT-008 \\[PG-01\\] \\[needs:PT-007\\] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.  \n- [ ] PT-009 \\[PG-01\\] \\[needs:PT-007\\] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.  \n- [x] PT-010 \\[PG-03\\] \\[\\#qa-gate\\] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21  \n- [x] PT-011 \\[PG-03,PG-01,PG-02,PG-04\\] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21  \n- [x] PT-012 \\[PG-04,PG-02,PG-03\\] \\[\\#docs\\] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21  \n- [ ] \\[x\\] PT-013 \\[PG-04\\] \\[\\#spike\\] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-22  \n- [ ] \\[x\\] PT-014 \\[PG-02\\] \\[\\#docs\\] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21  \n- [ ] PT-015 \\[PG-03,PG-04\\] \\[\\#qa-gate\\] Evidence-citation check in the gate script: every fixture docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, PLR-20261021-07).\n\nThe end line.",
+   "odd":"$77b2b4"
+  },
+  "510c7c":[{"startIndex":0,"endIndex":6,"textRun":{"content":"Tasks\n","textStyle":{}}}],
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "51c3ea":{
+   "step":"commit 9be55906ec",
+   "what":"$46741b",
+   "kind":"sync",
+   "file_before":"$d4bb6d",
+   "gdoc_as_last_read":true,
+   "command":{
+    "argv":["sync","case.md"],
+    "exit":0,
+    "stdout":"$488ded",
+    "stderr":{"text":"","odd":[]},
+    "sent":[{"call":"batch_update","args":{"requests":"$bdc3b6","requiredRevisionId":"REVISION_ID"},"reply":"$d0869d"}],
+    "_reads":"$043089"
+   },
+   "way":"literal",
+   "closing_check":"passed",
+   "after":{
+    "export":"$061ee4",
+    "documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $ad657e $95842a $85adf0 $6177af $9edfc5 $88ac67 $d3a7c8 $26d065 $9bd8ec $1879bd $6ba326 $162160 $abb719 $a7dc43 $5b7bf5 $affec4 $e3e8e7 $a9577f $f01395 $5c42e4]"},"lists":"$c666e4"},
+    "_settle":"md2gdoc's own settled read"
+   },
+   "file_after":"$d4bb6d",
+   "state_after":{
+    "doc_id":"$281919",
+    "link":"$6f01d0",
+    "version":"VERSION",
+    "snapshot":"$061ee4",
+    "local":"$d4bb6d",
+    "rules":2,
+    "footer":false
+   },
+   "reads_as_file":true
+  },
+  "51e6e8":{
+   "text":"# Tasks\n\n- [x] PT-001 [#spike,#migration] Adopt ChadKit: follow the model's bootstrapping sequence (`chadkit model` locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21\n- [x] PT-002 [PG-01,PG-02,PG-04] [#spike] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21\n- [ ] PT-003 [PG-02] Create the Google Cloud OAuth desktop client with the `drive.file` scope and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md).\n- [ ] PT-004 [PG-01] [needs:PT-003] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\".\n- [ ] PT-005 [PG-04] Write the normalizer with tests/fixtures/ as its test cases: normalize(out) == normalize(in) for every pair, checkbox state preserved (rules in docs/design.md \"Script design\").\n- [ ] PT-006 [PG-01,PG-02] [needs:PT-004,PT-005] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`.\n- [ ] PT-007 [PG-01] [needs:PT-006] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".\n- [ ] PT-008 [PG-01] [needs:PT-007] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.\n- [ ] PT-009 [PG-01] [needs:PT-007] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.\n- [x] PT-010 [PG-03] [#qa-gate] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21\n- [x] PT-011 [PG-03,PG-01,PG-02,PG-04] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21\n- [x] PT-012 [PG-04,PG-02,PG-03] [#docs] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21\n- [ ] PT-013 [PG-04] [#spike] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion.\n\nThe end line.\n",
+   "odd":[]
+  },
+  "52e781":{
+   "text":"# **Tasks**\n\n- [x] PT-001 \\[\\#spike,\\#migration\\] Adopt ChadKit: follow the model's bootstrapping sequence (`chadkit model` locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21  \n- [x] PT-002 \\[PG-01,PG-02,PG-04\\] \\[\\#spike\\] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21  \n- [ ] \\[x\\] PT-003 \\[PG-02\\] Create the Google Cloud OAuth desktop client with the `drive.file` scope, Drive and Docs APIs enabled, and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md). Completed: 2026-10-22  \n- [ ] \\[x\\] PT-004 \\[PG-01,PG-04\\] \\[needs:PT-003\\] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\". Completed: 2026-10-22  \n- [ ] \\[x\\] PT-005 \\[PG-04,PG-02\\] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md \"Script design\"). Completed: 2026-10-21  \n- [ ] PT-006 \\[PG-01,PG-02\\] \\[needs:PT-004,PT-005\\] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`.  \n- [ ] PT-007 \\[PG-01\\] \\[needs:PT-006\\] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".  \n- [ ] PT-008 \\[PG-01\\] \\[needs:PT-007\\] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.  \n- [ ] PT-009 \\[PG-01\\] \\[needs:PT-007\\] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.  \n- [x] PT-010 \\[PG-03\\] \\[\\#qa-gate\\] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21  \n- [x] PT-011 \\[PG-03,PG-01,PG-02,PG-04\\] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21  \n- [x] PT-012 \\[PG-04,PG-02,PG-03\\] \\[\\#docs\\] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21  \n- [ ] \\[x\\] PT-013 \\[PG-04\\] \\[\\#spike\\] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-22  \n- [ ] \\[x\\] PT-014 \\[PG-02\\] \\[\\#docs\\] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21  \n- [ ] \\[x\\] PT-015 \\[PG-03,PG-04\\] \\[\\#qa-gate\\] Evidence-citation check in the gate script: every fixture docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, PLR-20261021-07). Completed: 2026-10-22  \n- [ ] PT-016 \\[PG-02\\] After 2026-10-29, prove the In-production token of 2026-10-22 still refreshes with no browser login (chadkit/work/PT-003/probe.py), then close the To verify line in docs/setup.md and record the result in PT-003.md.  \n- [ ] \\[x\\] PT-017 \\[PG-02\\] \\[\\#docs\\] Review benstein/md2gdoc (same name; one-way md to Doc through the Drive importer, drive.file, multi-account, 5 stars) as a column in docs/similar.md: what it does that this tool should borrow or avoid, and how the two coexist by name. Completed: 2026-10-22  \n- [ ] PT-018 \\[PG-01\\] \\[needs:PT-004\\] Read the Drive version after a cosmetic edit made in the Docs UI on PT-004's kept Doc (chadkit/work/PT-004.md, the command at its end), at once and a minute later; settle design.md item 2 either way and trash the Doc.\n\nThe end line.",
+   "odd":"$5b9771"
+  },
+  "546ecc":{
+   "startIndex":0,
+   "endIndex":184,
+   "paragraph":{"elements":"$850127","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "5995e7":{
+   "text":"# Tasks\n\n- [x] PT-001 [#spike,#migration] Adopt ChadKit: follow the model's bootstrapping sequence (`chadkit model` locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21\n- [x] PT-002 [PG-01,PG-02,PG-04] [#spike] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21\n- [x] PT-003 [PG-02] Create the Google Cloud OAuth desktop client with the `drive.file` scope, Drive and Docs APIs enabled, and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md). Completed: 2026-10-22\n- [ ] PT-004 [PG-01] [needs:PT-003] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\".\n- [x] PT-005 [PG-04,PG-02] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md \"Script design\"). Completed: 2026-10-21\n- [ ] PT-006 [PG-01,PG-02] [needs:PT-004,PT-005] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`.\n- [ ] PT-007 [PG-01] [needs:PT-006] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".\n- [ ] PT-008 [PG-01] [needs:PT-007] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.\n- [ ] PT-009 [PG-01] [needs:PT-007] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.\n- [x] PT-010 [PG-03] [#qa-gate] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21\n- [x] PT-011 [PG-03,PG-01,PG-02,PG-04] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21\n- [x] PT-012 [PG-04,PG-02,PG-03] [#docs] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21\n- [x] PT-013 [PG-04] [#spike] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-22\n- [x] PT-014 [PG-02] [#docs] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21\n- [ ] PT-015 [PG-03,PG-04] [#qa-gate] Evidence-citation check in the gate script: every fixture docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, PLR-20261021-07).\n- [ ] PT-016 [PG-02] After 2026-10-29, prove the In-production token of 2026-10-22 still refreshes with no browser login (chadkit/work/PT-003/probe.py), then close the To verify line in docs/setup.md and record the result in PT-003.md.\n\nThe end line.\n",
+   "odd":[]
+  },
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5a0b67":{
+   "text":"# **Tasks**\n\n- [x] PT-001 \\[\\#spike,\\#migration\\] Adopt ChadKit: follow the model's bootstrapping sequence (`chadkit model` locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21  \n- [x] PT-002 \\[PG-01,PG-02,PG-04\\] \\[\\#spike\\] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21  \n- [ ] PT-003 \\[PG-02\\] Create the Google Cloud OAuth desktop client with the `drive.file` scope and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md).  \n- [ ] PT-004 \\[PG-01\\] \\[needs:PT-003\\] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\".  \n- [ ] \\[x\\] PT-005 \\[PG-04,PG-02\\] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md \"Script design\"). Completed: 2026-10-21  \n- [ ] PT-006 \\[PG-01,PG-02\\] \\[needs:PT-004,PT-005\\] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`.  \n- [ ] PT-007 \\[PG-01\\] \\[needs:PT-006\\] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".  \n- [ ] PT-008 \\[PG-01\\] \\[needs:PT-007\\] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.  \n- [ ] PT-009 \\[PG-01\\] \\[needs:PT-007\\] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.  \n- [x] PT-010 \\[PG-03\\] \\[\\#qa-gate\\] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21  \n- [x] PT-011 \\[PG-03,PG-01,PG-02,PG-04\\] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21  \n- [x] PT-012 \\[PG-04,PG-02,PG-03\\] \\[\\#docs\\] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21  \n- [ ] \\[x\\] PT-013 \\[PG-04\\] \\[\\#spike\\] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-21  \n- [ ] \\[x\\] PT-014 \\[PG-02\\] \\[\\#docs\\] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21  \n- [ ] PT-015 \\[PG-03,PG-04\\] \\[\\#qa-gate\\] Evidence-citation check in the gate script: every fixture docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, PLR-20261021-07).\n\nThe end line.",
+   "odd":"$77b2b4"
+  },
+  "5b7bf5":{
+   "startIndex":0,
+   "endIndex":195,
+   "paragraph":{"elements":"$7a6beb","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "5b9771":[
+   "trailing spaces on lines (count): 3 (2), 4 (2), 5 (2), 6 (2), 7 (2), 8 (2), 9 (2), 10 (2), 11 (2), 12 (2), 13 (2), 14 (2), 15 (2), 16 (2), 17 (2), 18 (2), 19 (2)",
+   "no newline at the end"
+  ],
+  "5c42e4":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{"elements":"$9dfe85","paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"}}
+  },
+  "60168f":{"content":"drive.file","textStyle":"$45f38d"},
+  "6068b5":[
+   {"deleteContentRange":{"range":{"startIndex":960,"endIndex":1159}}},
+   {
+    "insertText":{"location":{"index":960},"text":"[x] PT-005 [PG-04,PG-02] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md \"Script design\"). Completed: 2026-10-21"}
+   }
+  ],
+  "60cccb":[
+   {
+    "startIndex":0,
+    "endIndex":229,
+    "textRun":{"content":"PT-012 [PG-04,PG-02,PG-03] [#docs] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21\n","textStyle":{}}
+   }
+  ],
+  "612043":[
+   {
+    "startIndex":0,
+    "endIndex":200,
+    "textRun":{"content":"PT-005 [PG-04] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md \"Script design\").\n","textStyle":{}}
+   }
+  ],
+  "6177af":{
+   "startIndex":0,
+   "endIndex":240,
+   "paragraph":{"elements":"$d59b5b","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "624abc":{
+   "requests":[
+    {"deleteContentRange":{"range":{"startIndex":3694,"endIndex":3951}}},
+    {"insertText":{"location":{"index":3694},"text":"[x] PT-017 [PG-02] [#docs] Review benstein/md2gdoc (same name; one-way md to Doc through the Drive importer, drive.file, multi-account, 5 stars) as a column in docs/similar.md: what it does that this tool should borrow or avoid, and how the two coexist by name. Completed: 2026-10-22"}}
+   ],
+   "requiredRevisionId":"REVISION_ID"
+  },
+  "63844c":[
+   {"deleteContentRange":{"range":{"startIndex":581,"endIndex":764}}},
+   {
+    "insertText":{"location":{"index":581},"text":"[x] PT-003 [PG-02] Create the Google Cloud OAuth desktop client with the drive.file scope, Drive and Docs APIs enabled, and save client_secret.json outside git, in a new Cloud project owned by md2gdoc (docs/setup.md). Completed: 2026-10-22"}
+   },
+   {"updateTextStyle":{"range":"$e7fc8a","textStyle":"$33268f","fields":"foregroundColor"}},
+   {"updateTextStyle":{"range":"$e7fc8a","textStyle":"$f1a12d","fields":"weightedFontFamily"}},
+   {"updateTextStyle":{"range":"$b1f8e3","textStyle":"$33268f","fields":"foregroundColor"}},
+   {"updateTextStyle":{"range":"$b1f8e3","textStyle":"$f1a12d","fields":"weightedFontFamily"}}
+  ],
+  "65bf0b":{
+   "text":"# Tasks\n\n- [x] PT-001 [#spike,#migration] Adopt ChadKit: follow the model's bootstrapping sequence (`chadkit model` locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21\n- [x] PT-002 [PG-01,PG-02,PG-04] [#spike] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21\n- [x] PT-003 [PG-02] Create the Google Cloud OAuth desktop client with the `drive.file` scope, Drive and Docs APIs enabled, and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md). Completed: 2026-10-22\n- [ ] PT-004 [PG-01] [needs:PT-003] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\".\n- [x] PT-005 [PG-04,PG-02] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md \"Script design\"). Completed: 2026-10-21\n- [ ] PT-006 [PG-01,PG-02] [needs:PT-004,PT-005] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`.\n- [ ] PT-007 [PG-01] [needs:PT-006] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".\n- [ ] PT-008 [PG-01] [needs:PT-007] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.\n- [ ] PT-009 [PG-01] [needs:PT-007] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.\n- [x] PT-010 [PG-03] [#qa-gate] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21\n- [x] PT-011 [PG-03,PG-01,PG-02,PG-04] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21\n- [x] PT-012 [PG-04,PG-02,PG-03] [#docs] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21\n- [x] PT-013 [PG-04] [#spike] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-22\n- [x] PT-014 [PG-02] [#docs] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21\n- [ ] PT-015 [PG-03,PG-04] [#qa-gate] Evidence-citation check in the gate script: every fixture docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, PLR-20261021-07).\n- [ ] PT-016 [PG-02] After 2026-10-29, prove the In-production token of 2026-10-22 still refreshes with no browser login (chadkit/work/PT-003/probe.py), then close the To verify line in docs/setup.md and record the result in PT-003.md.\n- [ ] PT-017 [PG-02] [#docs] Review benstein/md2gdoc (same name; one-way md to Doc through the Drive importer, drive.file, multi-account, 5 stars) as a column in docs/similar.md: what it does that this tool should borrow or avoid, and how the two coexist by name.\n\nThe end line.\n",
+   "odd":[]
+  },
+  "67b89b":{
+   "text":"# **Tasks**\n\n- [x] PT-001 \\[\\#spike,\\#migration\\] Adopt ChadKit: follow the model's bootstrapping sequence (`chadkit model` locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21  \n- [x] PT-002 \\[PG-01,PG-02,PG-04\\] \\[\\#spike\\] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21  \n- [ ] PT-003 \\[PG-02\\] Create the Google Cloud OAuth desktop client with the `drive.file` scope and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md).  \n- [ ] PT-004 \\[PG-01\\] \\[needs:PT-003\\] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\".  \n- [ ] PT-005 \\[PG-04\\] Write the normalizer with tests/fixtures/ as its test cases: normalize(out) \\== normalize(in) for every pair, checkbox state preserved (rules in docs/design.md \"Script design\").  \n- [ ] PT-006 \\[PG-01,PG-02\\] \\[needs:PT-004,PT-005\\] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`.  \n- [ ] PT-007 \\[PG-01\\] \\[needs:PT-006\\] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".  \n- [ ] PT-008 \\[PG-01\\] \\[needs:PT-007\\] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.  \n- [ ] PT-009 \\[PG-01\\] \\[needs:PT-007\\] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.  \n- [x] PT-010 \\[PG-03\\] \\[\\#qa-gate\\] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21  \n- [x] PT-011 \\[PG-03,PG-01,PG-02,PG-04\\] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21  \n- [x] PT-012 \\[PG-04,PG-02,PG-03\\] \\[\\#docs\\] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21  \n- [ ] PT-013 \\[PG-04\\] \\[\\#spike\\] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion.  \n- [ ] \\[x\\] PT-014 \\[PG-02\\] \\[\\#docs\\] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21\n\nThe end line.",
+   "odd":[
+    "trailing spaces on lines (count): 3 (2), 4 (2), 5 (2), 6 (2), 7 (2), 8 (2), 9 (2), 10 (2), 11 (2), 12 (2), 13 (2), 14 (2), 15 (2)",
+    "no newline at the end"
+   ]
+  },
+  "6a769e":[
+   {"deleteContentRange":{"range":{"startIndex":2917,"endIndex":2918}}},
+   {"insertText":{"location":{"index":2917},"text":"2"}}
+  ],
+  "6ba326":{
+   "startIndex":0,
+   "endIndex":218,
+   "paragraph":{"elements":"$dc1bdc","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "6f01d0":"https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk",
+  "6f1be3":{
+   "text":"# Tasks\n\n- [x] PT-001 [#spike,#migration] Adopt ChadKit: follow the model's bootstrapping sequence (`chadkit model` locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21\n- [x] PT-002 [PG-01,PG-02,PG-04] [#spike] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21\n- [x] PT-003 [PG-02] Create the Google Cloud OAuth desktop client with the `drive.file` scope, Drive and Docs APIs enabled, and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md). Completed: 2026-10-22\n- [ ] PT-004 [PG-01] [needs:PT-003] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\".\n- [x] PT-005 [PG-04,PG-02] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md \"Script design\"). Completed: 2026-10-21\n- [ ] PT-006 [PG-01,PG-02] [needs:PT-004,PT-005] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`.\n- [ ] PT-007 [PG-01] [needs:PT-006] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".\n- [ ] PT-008 [PG-01] [needs:PT-007] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.\n- [ ] PT-009 [PG-01] [needs:PT-007] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.\n- [x] PT-010 [PG-03] [#qa-gate] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21\n- [x] PT-011 [PG-03,PG-01,PG-02,PG-04] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21\n- [x] PT-012 [PG-04,PG-02,PG-03] [#docs] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21\n- [x] PT-013 [PG-04] [#spike] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-22\n- [x] PT-014 [PG-02] [#docs] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21\n- [ ] PT-015 [PG-03,PG-04] [#qa-gate] Evidence-citation check in the gate script: every fixture docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, PLR-20261021-07).\n\nThe end line.\n",
+   "odd":[]
+  },
+  "6f79bd":{"endIndex":1,"sectionBreak":{}},
+  "7186f8":{"color":{"rgbColor":{"red":0.09411765,"green":0.5019608,"blue":0.21960784}}},
+  "726c47":{
+   "step":"commit 24ed496862",
+   "what":"$d928af",
+   "kind":"sync",
+   "file_before":"$f97b2f",
+   "gdoc_as_last_read":true,
+   "command":{
+    "argv":["sync","case.md"],
+    "exit":0,
+    "stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 7 requests\n","odd":[]},
+    "stderr":{"text":"","odd":[]},
+    "sent":[{"call":"batch_update","args":{"requests":"$8d11cf","requiredRevisionId":"REVISION_ID"},"reply":{"replies":[{},{},{},{},{},{},{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{},{},{},{},{},{},{}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}],
+    "_reads":"$043089"
+   },
+   "way":"literal",
+   "closing_check":"passed",
+   "after":{
+    "export":"$489a48",
+    "documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $ad657e $95842a $85adf0 $6177af $d6ce4d $88ac67 $d3a7c8 $26d065 $9bd8ec $1879bd $6ba326 $162160 $abb719 $a7dc43 $5b7bf5 $affec4 $e3e8e7 $a9577f $48d4d9 $f01395 $5c42e4]"},"lists":"$c666e4"},
+    "_settle":"md2gdoc's own settled read"
+   },
+   "file_after":"$f97b2f",
+   "state_after":{
+    "doc_id":"$281919",
+    "link":"$6f01d0",
+    "version":"VERSION",
+    "snapshot":"$489a48",
+    "local":"$f97b2f",
+    "rules":2,
+    "footer":false
+   },
+   "reads_as_file":true
+  },
+  "75943f":{
+   "export":"$52e781",
+   "documents.get":{
+    "$meta":"$303094",
+    "body":{"$content":["$6f79bd","$45b5bd","$0eb645","$05a653","$386432","$142107","$e8a1da","$a08a73","$9fef76","$227c92","$0b4adf","$b91326","$22a519","$309a77","$b4bddd","$7ee86a","$0549d0","$d3b6e8",{"startIndex":0,"endIndex":284,"paragraph":{"elements":"$d4414b","paragraphStyle":"$0331e6","bullet":"$e55afa"}},"$cb0943","$8edca0","$10ca8b"]},
+    "lists":"$caca7a"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "76c8e3":{
+   "doc_id":"$281919",
+   "link":"$43c434",
+   "version":"VERSION",
+   "snapshot":"$52e781",
+   "local":"$14ebf6",
+   "rules":2,
+   "footer":false
+  },
+  "77b2b4":[
+   "trailing spaces on lines (count): 3 (2), 4 (2), 5 (2), 6 (2), 7 (2), 8 (2), 9 (2), 10 (2), 11 (2), 12 (2), 13 (2), 14 (2), 15 (2), 16 (2)",
+   "no newline at the end"
+  ],
+  "7a6beb":[
+   {
+    "startIndex":0,
+    "endIndex":195,
+    "textRun":{"content":"[x] PT-014 [PG-02] [#docs] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21\n","textStyle":{}}
+   }
+  ],
+  "7b1136":[
+   {
+    "startIndex":0,
+    "endIndex":177,
+    "textRun":{"content":"PT-013 [PG-04] [#spike] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion.\n","textStyle":{}}
+   }
+  ],
+  "7c60f6":{
+   "text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 1 requests\n",
+   "odd":[]
+  },
+  "7d56e6":{
+   "text":"# **Tasks**\n\n- [x] PT-001 \\[\\#spike,\\#migration\\] Adopt ChadKit: follow the model's bootstrapping sequence (`chadkit model` locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21  \n- [x] PT-002 \\[PG-01,PG-02,PG-04\\] \\[\\#spike\\] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21  \n- [ ] \\[x\\] PT-003 \\[PG-02\\] Create the Google Cloud OAuth desktop client with the `drive.file` scope, Drive and Docs APIs enabled, and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md). Completed: 2026-10-22  \n- [ ] PT-004 \\[PG-01\\] \\[needs:PT-003\\] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\".  \n- [ ] \\[x\\] PT-005 \\[PG-04,PG-02\\] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md \"Script design\"). Completed: 2026-10-21  \n- [ ] PT-006 \\[PG-01,PG-02\\] \\[needs:PT-004,PT-005\\] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`.  \n- [ ] PT-007 \\[PG-01\\] \\[needs:PT-006\\] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".  \n- [ ] PT-008 \\[PG-01\\] \\[needs:PT-007\\] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.  \n- [ ] PT-009 \\[PG-01\\] \\[needs:PT-007\\] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.  \n- [x] PT-010 \\[PG-03\\] \\[\\#qa-gate\\] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21  \n- [x] PT-011 \\[PG-03,PG-01,PG-02,PG-04\\] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21  \n- [x] PT-012 \\[PG-04,PG-02,PG-03\\] \\[\\#docs\\] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21  \n- [ ] \\[x\\] PT-013 \\[PG-04\\] \\[\\#spike\\] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-22  \n- [ ] \\[x\\] PT-014 \\[PG-02\\] \\[\\#docs\\] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21  \n- [ ] PT-015 \\[PG-03,PG-04\\] \\[\\#qa-gate\\] Evidence-citation check in the gate script: every fixture docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, PLR-20261021-07).  \n- [ ] PT-016 \\[PG-02\\] After 2026-10-29, prove the In-production token of 2026-10-22 still refreshes with no browser login (chadkit/work/PT-003/probe.py), then close the To verify line in docs/setup.md and record the result in PT-003.md.\n\nThe end line.",
+   "odd":[
+    "trailing spaces on lines (count): 3 (2), 4 (2), 5 (2), 6 (2), 7 (2), 8 (2), 9 (2), 10 (2), 11 (2), 12 (2), 13 (2), 14 (2), 15 (2), 16 (2), 17 (2)",
+    "no newline at the end"
+   ]
+  },
+  "7ea8b8":[
+   "trailing spaces on lines (count): 3 (2), 4 (2), 5 (2), 6 (2), 7 (2), 8 (2), 9 (2), 10 (2), 11 (2), 12 (2), 13 (2), 14 (2), 15 (2), 16 (2), 17 (2), 18 (2)",
+   "no newline at the end"
+  ],
+  "7ee86a":{
+   "startIndex":0,
+   "endIndex":195,
+   "paragraph":{"elements":"$7a6beb","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "7ff16b":"the md made as commit 9aec44aaae left it; then `md2gdoc sync`",
+  "80d579":{
+   "startIndex":0,
+   "endIndex":177,
+   "paragraph":{"elements":"$7b1136","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "82bbf0":[
+   {
+    "insertText":{"location":{"index":2852},"text":"\n[x] PT-014 [PG-02] [#docs] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21"}
+   }
+  ],
+  "83dc63":{
+   "text":"# Tasks\n\n- [x] PT-001 [#spike,#migration] Adopt ChadKit: follow the model's bootstrapping sequence (`chadkit model` locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21\n- [x] PT-002 [PG-01,PG-02,PG-04] [#spike] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21\n- [ ] PT-003 [PG-02] Create the Google Cloud OAuth desktop client with the `drive.file` scope and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md).\n- [ ] PT-004 [PG-01] [needs:PT-003] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\".\n- [ ] PT-005 [PG-04] Write the normalizer with tests/fixtures/ as its test cases: normalize(out) == normalize(in) for every pair, checkbox state preserved (rules in docs/design.md \"Script design\").\n- [ ] PT-006 [PG-01,PG-02] [needs:PT-004,PT-005] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`.\n- [ ] PT-007 [PG-01] [needs:PT-006] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".\n- [ ] PT-008 [PG-01] [needs:PT-007] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.\n- [ ] PT-009 [PG-01] [needs:PT-007] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.\n- [x] PT-010 [PG-03] [#qa-gate] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21\n- [x] PT-011 [PG-03,PG-01,PG-02,PG-04] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21\n- [x] PT-012 [PG-04,PG-02,PG-03] [#docs] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21\n- [ ] PT-013 [PG-04] [#spike] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion.\n- [x] PT-014 [PG-02] [#docs] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21\n\nThe end line.\n",
+   "odd":[]
+  },
+  "83e684":{
+   "startIndex":0,
+   "endIndex":184,
+   "paragraph":{"elements":"$850127","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "850127":[
+   {
+    "startIndex":0,
+    "endIndex":69,
+    "textRun":{"content":"PT-003 [PG-02] Create the Google Cloud OAuth desktop client with the ","textStyle":{}}
+   },
+   {"startIndex":69,"endIndex":79,"textRun":"$60168f"},
+   {"startIndex":79,"endIndex":95,"textRun":{"content":" scope and save ","textStyle":{}}},
+   {"startIndex":95,"endIndex":113,"textRun":"$e78ae4"},
+   {
+    "startIndex":113,
+    "endIndex":184,
+    "textRun":{"content":" outside git, in a new Cloud project owned by md2gdoc (docs/setup.md).\n","textStyle":{}}
+   }
+  ],
+  "85adf0":{
+   "startIndex":0,
+   "endIndex":243,
+   "paragraph":{"elements":"$8a878c","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "85db10":{"writeControl":"$4dc1b2"},
+  "866f15":{
+   "text":"# **Tasks**\n\n- [x] PT-001 \\[\\#spike,\\#migration\\] Adopt ChadKit: follow the model's bootstrapping sequence (`chadkit model` locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21  \n- [x] PT-002 \\[PG-01,PG-02,PG-04\\] \\[\\#spike\\] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21  \n- [ ] PT-003 \\[PG-02\\] Create the Google Cloud OAuth desktop client with the `drive.file` scope and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md).  \n- [ ] PT-004 \\[PG-01\\] \\[needs:PT-003\\] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\".  \n- [ ] PT-005 \\[PG-04\\] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md \"Script design\").  \n- [ ] PT-006 \\[PG-01,PG-02\\] \\[needs:PT-004,PT-005\\] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`.  \n- [ ] PT-007 \\[PG-01\\] \\[needs:PT-006\\] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".  \n- [ ] PT-008 \\[PG-01\\] \\[needs:PT-007\\] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.  \n- [ ] PT-009 \\[PG-01\\] \\[needs:PT-007\\] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.  \n- [x] PT-010 \\[PG-03\\] \\[\\#qa-gate\\] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21  \n- [x] PT-011 \\[PG-03,PG-01,PG-02,PG-04\\] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21  \n- [x] PT-012 \\[PG-04,PG-02,PG-03\\] \\[\\#docs\\] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21  \n- [ ] \\[x\\] PT-013 \\[PG-04\\] \\[\\#spike\\] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-21  \n- [ ] \\[x\\] PT-014 \\[PG-02\\] \\[\\#docs\\] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21  \n- [ ] PT-015 \\[PG-03,PG-04\\] \\[\\#qa-gate\\] Evidence-citation check in the gate script: every fixture docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, PLR-20261021-07).\n\nThe end line.",
+   "odd":"$77b2b4"
+  },
+  "872b6c":{"namedStyleType":"NORMAL_TEXT"},
+  "88ac67":{
+   "startIndex":0,
+   "endIndex":232,
+   "paragraph":{"elements":"$f212b4","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "8a878c":[
+   {
+    "startIndex":0,
+    "endIndex":243,
+    "textRun":{"content":"PT-002 [PG-01,PG-02,PG-04] [#spike] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21\n","textStyle":{}}
+   }
+  ],
+  "8d11cf":[
+   {
+    "insertText":{"location":{"index":3919},"text":"\nPT-018 [PG-01] [needs:PT-004] Read the Drive version after a cosmetic edit made in the Docs UI on PT-004's kept Doc (chadkit/work/PT-004.md, the command at its end), at once and a minute later; settle design.md item 2 either way and trash the Doc."}
+   },
+   {"deleteContentRange":{"range":{"startIndex":821,"endIndex":1015}}},
+   {
+    "insertText":{"location":{"index":821},"text":"[x] PT-004 [PG-01,PG-04] [needs:PT-003] Prove on a scratch Doc that in-place files.update with text/markdown keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\". Completed: 2026-10-22"}
+   },
+   {"updateTextStyle":{"range":"$4ab056","textStyle":"$33268f","fields":"foregroundColor"}},
+   {"updateTextStyle":{"range":"$4ab056","textStyle":"$f1a12d","fields":"weightedFontFamily"}},
+   {"updateTextStyle":{"range":"$f96acb","textStyle":"$33268f","fields":"foregroundColor"}},
+   {"updateTextStyle":{"range":"$f96acb","textStyle":"$f1a12d","fields":"weightedFontFamily"}}
+  ],
+  "8edca0":{"startIndex":0,"endIndex":1,"paragraph":{"elements":"$c84773","paragraphStyle":"$872b6c"}},
+  "904076":{
+   "text":"# **Tasks**\n\n- [x] PT-001 \\[\\#spike,\\#migration\\] Adopt ChadKit: follow the model's bootstrapping sequence (`chadkit model` locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21  \n- [x] PT-002 \\[PG-01,PG-02,PG-04\\] \\[\\#spike\\] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21  \n- [ ] \\[x\\] PT-003 \\[PG-02\\] Create the Google Cloud OAuth desktop client with the `drive.file` scope, Drive and Docs APIs enabled, and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md). Completed: 2026-10-22  \n- [ ] PT-004 \\[PG-01\\] \\[needs:PT-003\\] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\".  \n- [ ] \\[x\\] PT-005 \\[PG-04,PG-02\\] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md \"Script design\"). Completed: 2026-10-21  \n- [ ] PT-006 \\[PG-01,PG-02\\] \\[needs:PT-004,PT-005\\] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`.  \n- [ ] PT-007 \\[PG-01\\] \\[needs:PT-006\\] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".  \n- [ ] PT-008 \\[PG-01\\] \\[needs:PT-007\\] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.  \n- [ ] PT-009 \\[PG-01\\] \\[needs:PT-007\\] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.  \n- [x] PT-010 \\[PG-03\\] \\[\\#qa-gate\\] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21  \n- [x] PT-011 \\[PG-03,PG-01,PG-02,PG-04\\] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21  \n- [x] PT-012 \\[PG-04,PG-02,PG-03\\] \\[\\#docs\\] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21  \n- [ ] \\[x\\] PT-013 \\[PG-04\\] \\[\\#spike\\] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-22  \n- [ ] \\[x\\] PT-014 \\[PG-02\\] \\[\\#docs\\] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21  \n- [ ] PT-015 \\[PG-03,PG-04\\] \\[\\#qa-gate\\] Evidence-citation check in the gate script: every fixture docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, PLR-20261021-07).  \n- [ ] PT-016 \\[PG-02\\] After 2026-10-29, prove the In-production token of 2026-10-22 still refreshes with no browser login (chadkit/work/PT-003/probe.py), then close the To verify line in docs/setup.md and record the result in PT-003.md.  \n- [ ] PT-017 \\[PG-02\\] \\[\\#docs\\] Review benstein/md2gdoc (same name; one-way md to Doc through the Drive importer, drive.file, multi-account, 5 stars) as a column in docs/similar.md: what it does that this tool should borrow or avoid, and how the two coexist by name.\n\nThe end line.",
+   "odd":"$7ea8b8"
+  },
+  "9319b3":{
+   "step":"commit 9aec44aaae",
+   "what":"$7ff16b",
+   "kind":"sync",
+   "file_before":"$6f1be3",
+   "gdoc_as_last_read":true,
+   "command":{
+    "argv":["sync","case.md"],
+    "exit":0,
+    "stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 6 requests\n","odd":[]},
+    "stderr":{"text":"","odd":[]},
+    "sent":[{"call":"batch_update","args":{"requests":"$63844c","requiredRevisionId":"REVISION_ID"},"reply":{"replies":[{},{},{},{},{},{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{},{},{},{},{},{}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}],
+    "_reads":"$043089"
+   },
+   "way":"literal",
+   "closing_check":"passed",
+   "after":{
+    "export":"$5021ce",
+    "documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $ad657e $95842a $85adf0 $6177af $9edfc5 $88ac67 $d3a7c8 $26d065 $9bd8ec $1879bd $6ba326 $162160 $abb719 $a7dc43 $5b7bf5 $fdfb1f $f01395 $5c42e4]"},"lists":"$c666e4"},
+    "_settle":"md2gdoc's own settled read"
+   },
+   "file_after":"$6f1be3",
+   "state_after":{
+    "doc_id":"$281919",
+    "link":"$6f01d0",
+    "version":"VERSION",
+    "snapshot":"$5021ce",
+    "local":"$6f1be3",
+    "rules":2,
+    "footer":false
+   },
+   "reads_as_file":true
+  },
+  "95842a":{
+   "startIndex":0,
+   "endIndex":331,
+   "paragraph":{"elements":"$bd8dcc","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "96adfb":{
+   "step":"quiet",
+   "what":"$de2609",
+   "kind":"sync",
+   "file_before":"$14ebf6",
+   "gdoc_as_last_read":true,
+   "command":"$bb9695",
+   "way":"nothing written",
+   "closing_check":"not run: no requests sent",
+   "after":"$9f1278",
+   "file_after":"$14ebf6",
+   "state_after":"$1d5e67",
+   "reads_as_file":true,
+   "quiet":true
+  },
+  "9a66bb":{
+   "text":"# **Tasks**\n\n- [x] PT-001 \\[\\#spike,\\#migration\\] Adopt ChadKit: follow the model's bootstrapping sequence (`chadkit model` locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21  \n- [x] PT-002 \\[PG-01,PG-02,PG-04\\] \\[\\#spike\\] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21  \n- [ ] PT-003 \\[PG-02\\] Create the Google Cloud OAuth desktop client with the `drive.file` scope and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md).  \n- [ ] PT-004 \\[PG-01\\] \\[needs:PT-003\\] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\".  \n- [ ] \\[x\\] PT-005 \\[PG-04,PG-02\\] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md \"Script design\"). Completed: 2026-10-21  \n- [ ] PT-006 \\[PG-01,PG-02\\] \\[needs:PT-004,PT-005\\] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`.  \n- [ ] PT-007 \\[PG-01\\] \\[needs:PT-006\\] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".  \n- [ ] PT-008 \\[PG-01\\] \\[needs:PT-007\\] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.  \n- [ ] PT-009 \\[PG-01\\] \\[needs:PT-007\\] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.  \n- [x] PT-010 \\[PG-03\\] \\[\\#qa-gate\\] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21  \n- [x] PT-011 \\[PG-03,PG-01,PG-02,PG-04\\] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21  \n- [x] PT-012 \\[PG-04,PG-02,PG-03\\] \\[\\#docs\\] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21  \n- [ ] \\[x\\] PT-013 \\[PG-04\\] \\[\\#spike\\] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-22  \n- [ ] \\[x\\] PT-014 \\[PG-02\\] \\[\\#docs\\] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21  \n- [ ] PT-015 \\[PG-03,PG-04\\] \\[\\#qa-gate\\] Evidence-citation check in the gate script: every fixture docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, PLR-20261021-07).\n\nThe end line.",
+   "odd":"$77b2b4"
+  },
+  "9bd8ec":{
+   "startIndex":0,
+   "endIndex":142,
+   "paragraph":{"elements":"$e3c9df","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "9cded2":{
+   "step":"commit 19f811ebe9",
+   "what":"$2e7212",
+   "kind":"sync",
+   "file_before":"$65bf0b",
+   "gdoc_as_last_read":true,
+   "command":{
+    "argv":["sync","case.md"],
+    "exit":0,
+    "stdout":"$7c60f6",
+    "stderr":{"text":"","odd":[]},
+    "sent":[{"call":"batch_update","args":{"requests":"$b78de0","requiredRevisionId":"REVISION_ID"},"reply":"$df36cd"}],
+    "_reads":"$043089"
+   },
+   "way":"requests",
+   "closing_check":"passed",
+   "after":{
+    "export":"$904076",
+    "documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $ad657e $95842a $85adf0 $6177af $9edfc5 $88ac67 $d3a7c8 $26d065 $9bd8ec $1879bd $6ba326 $162160 $abb719 $a7dc43 $5b7bf5 $fdfb1f $e3e8e7 $a9577f $f01395 $5c42e4]"},"lists":"$c666e4"},
+    "_settle":"md2gdoc's own settled read"
+   },
+   "file_after":"$65bf0b",
+   "state_after":{
+    "doc_id":"$281919",
+    "link":"$6f01d0",
+    "version":"VERSION",
+    "snapshot":"$904076",
+    "local":"$65bf0b",
+    "rules":2,
+    "footer":false
+   },
+   "reads_as_file":true
+  },
+  "9dfe85":[{"startIndex":0,"endIndex":14,"textRun":{"content":"The end line.\n","textStyle":{}}}],
+  "9edfc5":{
+   "startIndex":0,
+   "endIndex":195,
+   "paragraph":{"elements":"$4d95cd","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "9f1278":{
+   "export":"$52e781",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$ad657e","$95842a","$85adf0","$6177af","$d6ce4d","$88ac67","$d3a7c8","$26d065","$9bd8ec","$1879bd","$6ba326","$162160","$abb719","$a7dc43","$5b7bf5","$affec4","$e3e8e7",{"startIndex":0,"endIndex":284,"paragraph":{"elements":"$d4414b","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$48d4d9","$f01395","$5c42e4"]},
+    "lists":"$c666e4"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "9f5174":{
+   "startIndex":0,
+   "endIndex":177,
+   "paragraph":{"elements":"$7b1136","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "9fef76":{
+   "startIndex":0,
+   "endIndex":255,
+   "paragraph":{"elements":"$178508","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "a08a73":{
+   "startIndex":0,
+   "endIndex":213,
+   "paragraph":{"elements":"$c1bf40","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "a3d322":"the md made as commit 3d83e6fca0 left it; then `md2gdoc sync`",
+  "a7dc43":{
+   "startIndex":0,
+   "endIndex":203,
+   "paragraph":{"elements":"$06298a","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "a89a4d":{
+   "startIndex":0,
+   "endIndex":236,
+   "paragraph":{"elements":"$236ae4","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "a9577f":{
+   "startIndex":0,
+   "endIndex":258,
+   "paragraph":{"elements":"$f65832","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "abb719":{
+   "startIndex":0,
+   "endIndex":229,
+   "paragraph":{"elements":"$60cccb","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "ad657e":{
+   "startIndex":0,
+   "endIndex":6,
+   "paragraph":{
+    "elements":"$510c7c",
+    "paragraphStyle":{"headingId":"HEADING_1","namedStyleType":"HEADING_1","direction":"LEFT_TO_RIGHT"}
+   }
+  },
+  "affec4":{
+   "startIndex":0,
+   "endIndex":262,
+   "paragraph":{"elements":"$b25548","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "b1f8e3":{"startIndex":710,"endIndex":728},
+  "b25548":[
+   {
+    "startIndex":0,
+    "endIndex":262,
+    "textRun":{"content":"[x] PT-015 [PG-03,PG-04] [#qa-gate] Evidence-citation check in the gate script: every fixture docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, PLR-20261021-07). Completed: 2026-10-22\n","textStyle":{}}
+   }
+  ],
+  "b2719d":{
+   "startIndex":0,
+   "endIndex":203,
+   "paragraph":{"elements":"$073032","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "b4230b":[
+   {
+    "startIndex":0,
+    "endIndex":230,
+    "textRun":{"content":"PT-016 [PG-02] After 2026-10-29, prove the In-production token of 2026-10-22 still refreshes with no browser login (chadkit/work/PT-003/probe.py), then close the To verify line in docs/setup.md and record the result in PT-003.md.\n","textStyle":{}}
+   }
+  ],
+  "b4bddd":{
+   "startIndex":0,
+   "endIndex":203,
+   "paragraph":{"elements":"$06298a","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "b557d2":{
+   "step":"commit 9686977e02",
+   "what":"$18bb11",
+   "kind":"sync",
+   "file_before":"$e36dd3",
+   "gdoc_as_last_read":true,
+   "command":{
+    "argv":["sync","case.md"],
+    "exit":0,
+    "stdout":"$488ded",
+    "stderr":{"text":"","odd":[]},
+    "sent":[{"call":"batch_update","args":{"requests":"$6068b5","requiredRevisionId":"REVISION_ID"},"reply":"$d0869d"}],
+    "_reads":"$043089"
+   },
+   "way":"literal",
+   "closing_check":"passed",
+   "after":{
+    "export":"$5a0b67",
+    "documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $ad657e $95842a $85adf0 $83e684 $9edfc5 $88ac67 $d3a7c8 $26d065 $9bd8ec $1879bd $6ba326 $162160 $abb719 $4afed6 $5b7bf5 $fdfb1f $f01395 $5c42e4]"},"lists":"$c666e4"},
+    "_settle":"md2gdoc's own settled read"
+   },
+   "file_after":"$e36dd3",
+   "state_after":{
+    "doc_id":"$281919",
+    "link":"$6f01d0",
+    "version":"VERSION",
+    "snapshot":"$5a0b67",
+    "local":"$e36dd3",
+    "rules":2,
+    "footer":false
+   },
+   "reads_as_file":true
+  },
+  "b5f77a":"the md made as commit cc832a5d1b left it; then `md2gdoc sync`",
+  "b6d518":[
+   {
+    "startIndex":0,
+    "endIndex":248,
+    "textRun":{"content":"PT-018 [PG-01] [needs:PT-004] Read the Drive version after a cosmetic edit made in the Docs UI on PT-004's kept Doc (chadkit/work/PT-004.md, the command at its end), at once and a minute later; settle design.md item 2 either way and trash the Doc.\n","textStyle":{}}
+   }
+  ],
+  "b77342":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$ed1abb",
+   "local":"$51e6e8",
+   "rules":2,
+   "footer":false
+  },
+  "b78de0":[
+   {
+    "insertText":{"location":{"index":3635},"text":"\nPT-017 [PG-02] [#docs] Review benstein/md2gdoc (same name; one-way md to Doc through the Drive importer, drive.file, multi-account, 5 stars) as a column in docs/similar.md: what it does that this tool should borrow or avoid, and how the two coexist by name."}
+   }
+  ],
+  "b91326":{
+   "startIndex":0,
+   "endIndex":218,
+   "paragraph":{"elements":"$dc1bdc","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "bb70e0":"the md made as commit 59bc5d9cc0 left it; then `md2gdoc sync`",
+  "bb9695":{
+   "argv":["sync","case.md"],
+   "exit":0,
+   "stdout":{"text":"in sync: neither case.md nor the Doc changed since the last sync\n","odd":[]},
+   "stderr":{"text":"","odd":[]},
+   "sent":[],
+   "_reads":["export","get_doc","export","version"]
+  },
+  "bbe53f":{
+   "export":"$ed1abb",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $ad657e $95842a $85adf0 $83e684 $9edfc5 $3637b6 $d3a7c8 $26d065 $9bd8ec $1879bd $6ba326 $162160 $abb719 $9f5174 $f01395 $5c42e4]"},
+    "lists":"$c666e4"
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "bd8dcc":[
+   {
+    "startIndex":0,
+    "endIndex":85,
+    "textRun":{"content":"PT-001 [#spike,#migration] Adopt ChadKit: follow the model's bootstrapping sequence (","textStyle":{}}
+   },
+   {"startIndex":85,"endIndex":98,"textRun":{"content":"chadkit model","textStyle":"$45f38d"}},
+   {
+    "startIndex":98,
+    "endIndex":331,
+    "textRun":{"content":" locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21\n","textStyle":{}}
+   }
+  ],
+  "bdc3b6":[
+   {"deleteContentRange":{"range":{"startIndex":3170,"endIndex":3405}}},
+   {
+    "insertText":{"location":{"index":3170},"text":"[x] PT-015 [PG-03,PG-04] [#qa-gate] Evidence-citation check in the gate script: every fixture docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, PLR-20261021-07). Completed: 2026-10-22"}
+   }
+  ],
+  "bea61e":[
+   {
+    "startIndex":0,
+    "endIndex":236,
+    "textRun":{"content":"PT-011 [PG-03,PG-01,PG-02,PG-04] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21\n","textStyle":{}}
+   }
+  ],
+  "c1bf40":[
+   {
+    "startIndex":0,
+    "endIndex":70,
+    "textRun":{"content":"PT-006 [PG-01,PG-02] [needs:PT-004,PT-005] Build the single-file CLI: ","textStyle":{}}
+   },
+   {"startIndex":70,"endIndex":74,"textRun":{"content":"init","textStyle":"$45f38d"}},
+   {"startIndex":74,"endIndex":76,"textRun":{"content":", ","textStyle":{}}},
+   {"startIndex":76,"endIndex":80,"textRun":{"content":"pull","textStyle":"$45f38d"}},
+   {"startIndex":80,"endIndex":82,"textRun":{"content":", ","textStyle":{}}},
+   {"startIndex":82,"endIndex":86,"textRun":{"content":"push","textStyle":"$45f38d"}},
+   {"startIndex":86,"endIndex":88,"textRun":{"content":", ","textStyle":{}}},
+   {"startIndex":88,"endIndex":94,"textRun":{"content":"status","textStyle":"$45f38d"}},
+   {"startIndex":94,"endIndex":106,"textRun":{"content":", each with ","textStyle":{}}},
+   {"startIndex":106,"endIndex":115,"textRun":{"content":"--dry-run","textStyle":"$45f38d"}},
+   {
+    "startIndex":115,
+    "endIndex":147,
+    "textRun":{"content":"; state file; PEP 723 metadata; ","textStyle":{}}
+   },
+   {"startIndex":147,"endIndex":153,"textRun":{"content":"--help","textStyle":"$45f38d"}},
+   {
+    "startIndex":153,
+    "endIndex":205,
+    "textRun":{"content":" covering setup, files, and exit codes; tests under ","textStyle":{}}
+   },
+   {"startIndex":205,"endIndex":211,"textRun":{"content":"tests/","textStyle":"$45f38d"}},
+   {"startIndex":211,"endIndex":213,"textRun":{"content":".\n","textStyle":{}}}
+  ],
+  "c2866b":[
+   {
+    "insertText":{"location":{"index":3405},"text":"\nPT-016 [PG-02] After 2026-10-29, prove the In-production token of 2026-10-22 still refreshes with no browser login (chadkit/work/PT-003/probe.py), then close the To verify line in docs/setup.md and record the result in PT-003.md."}
+   }
+  ],
+  "c666e4":{
+   "LIST_1":{
+    "listProperties":{"nestingLevels":[{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%0","indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%1","indentFirstLine":{"magnitude":54,"unit":"PT"},"indentStart":{"magnitude":72,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%2","indentFirstLine":{"magnitude":90,"unit":"PT"},"indentStart":{"magnitude":108,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%3","indentFirstLine":{"magnitude":126,"unit":"PT"},"indentStart":{"magnitude":144,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%4","indentFirstLine":{"magnitude":162,"unit":"PT"},"indentStart":{"magnitude":180,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%5","indentFirstLine":{"magnitude":198,"unit":"PT"},"indentStart":{"magnitude":216,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%6","indentFirstLine":{"magnitude":234,"unit":"PT"},"indentStart":{"magnitude":252,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%7","indentFirstLine":{"magnitude":270,"unit":"PT"},"indentStart":{"magnitude":288,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%8","indentFirstLine":{"magnitude":306,"unit":"PT"},"indentStart":{"magnitude":324,"unit":"PT"},"textStyle":"$456a27","startNumber":1}]}
+   }
+  },
+  "c7149a":[
+   {
+    "startIndex":0,
+    "endIndex":77,
+    "textRun":{"content":"[x] PT-004 [PG-01,PG-04] [needs:PT-003] Prove on a scratch Doc that in-place ","textStyle":{}}
+   },
+   {"startIndex":77,"endIndex":89,"textRun":"$41500c"},
+   {"startIndex":89,"endIndex":95,"textRun":"$e11d14"},
+   {"startIndex":95,"endIndex":108,"textRun":"$4c1373"},
+   {
+    "startIndex":108,
+    "endIndex":227,
+    "textRun":{"content":" keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\". Completed: 2026-10-22\n","textStyle":{}}
+   }
+  ],
+  "c84773":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+  "c95c09":[
+   {
+    "startIndex":0,
+    "endIndex":81,
+    "textRun":{"content":"PT-009 [PG-01] [needs:PT-007] Replace whole-document push with targeted Docs API ","textStyle":{}}
+   },
+   {"startIndex":81,"endIndex":92,"textRun":{"content":"batchUpdate","textStyle":"$45f38d"}},
+   {
+    "startIndex":92,
+    "endIndex":231,
+    "textRun":{"content":" edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.\n","textStyle":{}}
+   }
+  ],
+  "caca7a":{
+   "LIST_1":{
+    "listProperties":{"nestingLevels":[{"glyphType":"GLYPH_TYPE_UNSPECIFIED"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"}]}
+   }
+  },
+  "cb0943":{
+   "startIndex":0,
+   "endIndex":248,
+   "paragraph":{"elements":"$b6d518","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "cd017d":{
+   "startIndex":0,
+   "endIndex":195,
+   "paragraph":{"elements":"$4d95cd","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "d0869d":{
+   "replies":[{},{}],
+   "writeControl":"$4dc1b2",
+   "documentId":"$281919",
+   "suggestionResponses":[{},{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "d283b7":{
+   "text":"# Tasks\n\n- [x] PT-001 [#spike,#migration] Adopt ChadKit: follow the model's bootstrapping sequence (`chadkit model` locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21\n- [x] PT-002 [PG-01,PG-02,PG-04] [#spike] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21\n- [ ] PT-003 [PG-02] Create the Google Cloud OAuth desktop client with the `drive.file` scope and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md).\n- [ ] PT-004 [PG-01] [needs:PT-003] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\".\n- [ ] PT-005 [PG-04] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md \"Script design\").\n- [ ] PT-006 [PG-01,PG-02] [needs:PT-004,PT-005] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`.\n- [ ] PT-007 [PG-01] [needs:PT-006] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".\n- [ ] PT-008 [PG-01] [needs:PT-007] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.\n- [ ] PT-009 [PG-01] [needs:PT-007] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.\n- [x] PT-010 [PG-03] [#qa-gate] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21\n- [x] PT-011 [PG-03,PG-01,PG-02,PG-04] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21\n- [x] PT-012 [PG-04,PG-02,PG-03] [#docs] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21\n- [x] PT-013 [PG-04] [#spike] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-21\n- [x] PT-014 [PG-02] [#docs] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21\n- [ ] PT-015 [PG-03,PG-04] [#qa-gate] Evidence-citation check in the gate script: every fixture docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, PLR-20261021-07).\n\nThe end line.\n",
+   "odd":[]
+  },
+  "d3a7c8":{
+   "startIndex":0,
+   "endIndex":213,
+   "paragraph":{"elements":"$c1bf40","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "d3b6e8":{
+   "startIndex":0,
+   "endIndex":230,
+   "paragraph":{"elements":"$b4230b","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "d4414b":[
+   {
+    "startIndex":0,
+    "endIndex":284,
+    "textRun":{"content":"[x] PT-017 [PG-02] [#docs] Review benstein/md2gdoc (same name; one-way md to Doc through the Drive importer, drive.file, multi-account, 5 stars) as a column in docs/similar.md: what it does that this tool should borrow or avoid, and how the two coexist by name. Completed: 2026-10-22\n","textStyle":{}}
+   }
+  ],
+  "d4bb6d":{
+   "text":"# Tasks\n\n- [x] PT-001 [#spike,#migration] Adopt ChadKit: follow the model's bootstrapping sequence (`chadkit model` locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21\n- [x] PT-002 [PG-01,PG-02,PG-04] [#spike] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21\n- [x] PT-003 [PG-02] Create the Google Cloud OAuth desktop client with the `drive.file` scope, Drive and Docs APIs enabled, and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md). Completed: 2026-10-22\n- [ ] PT-004 [PG-01] [needs:PT-003] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\".\n- [x] PT-005 [PG-04,PG-02] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md \"Script design\"). Completed: 2026-10-21\n- [ ] PT-006 [PG-01,PG-02] [needs:PT-004,PT-005] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`.\n- [ ] PT-007 [PG-01] [needs:PT-006] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".\n- [ ] PT-008 [PG-01] [needs:PT-007] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.\n- [ ] PT-009 [PG-01] [needs:PT-007] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.\n- [x] PT-010 [PG-03] [#qa-gate] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21\n- [x] PT-011 [PG-03,PG-01,PG-02,PG-04] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21\n- [x] PT-012 [PG-04,PG-02,PG-03] [#docs] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21\n- [x] PT-013 [PG-04] [#spike] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-22\n- [x] PT-014 [PG-02] [#docs] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21\n- [x] PT-015 [PG-03,PG-04] [#qa-gate] Evidence-citation check in the gate script: every fixture docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, PLR-20261021-07). Completed: 2026-10-22\n- [ ] PT-016 [PG-02] After 2026-10-29, prove the In-production token of 2026-10-22 still refreshes with no browser login (chadkit/work/PT-003/probe.py), then close the To verify line in docs/setup.md and record the result in PT-003.md.\n- [ ] PT-017 [PG-02] [#docs] Review benstein/md2gdoc (same name; one-way md to Doc through the Drive importer, drive.file, multi-account, 5 stars) as a column in docs/similar.md: what it does that this tool should borrow or avoid, and how the two coexist by name.\n\nThe end line.\n",
+   "odd":[]
+  },
+  "d59b5b":[
+   {
+    "startIndex":0,
+    "endIndex":73,
+    "textRun":{"content":"[x] PT-003 [PG-02] Create the Google Cloud OAuth desktop client with the ","textStyle":{}}
+   },
+   {"startIndex":73,"endIndex":83,"textRun":"$60168f"},
+   {
+    "startIndex":83,
+    "endIndex":129,
+    "textRun":{"content":" scope, Drive and Docs APIs enabled, and save ","textStyle":{}}
+   },
+   {"startIndex":129,"endIndex":147,"textRun":"$e78ae4"},
+   {
+    "startIndex":147,
+    "endIndex":240,
+    "textRun":{"content":" outside git, in a new Cloud project owned by md2gdoc (docs/setup.md). Completed: 2026-10-22\n","textStyle":{}}
+   }
+  ],
+  "d64999":{
+   "text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit by 1 requests\n",
+   "odd":[]
+  },
+  "d6ce4d":{
+   "startIndex":0,
+   "endIndex":227,
+   "paragraph":{"elements":"$c7149a","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "d8306f":{
+   "step":"commit cc832a5d1b",
+   "what":"$b5f77a",
+   "kind":"sync",
+   "file_before":"$83dc63",
+   "gdoc_as_last_read":true,
+   "command":{
+    "argv":["sync","case.md"],
+    "exit":0,
+    "stdout":"$7c60f6",
+    "stderr":{"text":"","odd":[]},
+    "sent":[{"call":"batch_update","args":{"requests":"$82bbf0","requiredRevisionId":"REVISION_ID"},"reply":"$df36cd"}],
+    "_reads":"$043089"
+   },
+   "way":"literal",
+   "closing_check":"passed",
+   "after":{
+    "export":"$67b89b",
+    "documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $ad657e $95842a $85adf0 $83e684 $9edfc5 $3637b6 $d3a7c8 $26d065 $9bd8ec $1879bd $6ba326 $162160 $abb719 $9f5174 $5b7bf5 $f01395 $5c42e4]"},"lists":"$c666e4"},
+    "_settle":"md2gdoc's own settled read"
+   },
+   "file_after":"$83dc63",
+   "state_after":{
+    "doc_id":"$281919",
+    "link":"$6f01d0",
+    "version":"VERSION",
+    "snapshot":"$67b89b",
+    "local":"$83dc63",
+    "rules":2,
+    "footer":false
+   },
+   "reads_as_file":true
+  },
+  "d928af":"the md made as commit 24ed496862 left it; then `md2gdoc sync`",
+  "db4700":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "db9207":{
+   "text":"# Tasks\n\n- [x] PT-001 [#spike,#migration] Adopt ChadKit: follow the model's bootstrapping sequence (`chadkit model` locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21\n- [x] PT-002 [PG-01,PG-02,PG-04] [#spike] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21\n- [ ] PT-003 [PG-02] Create the Google Cloud OAuth desktop client with the `drive.file` scope and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md).\n- [ ] PT-004 [PG-01] [needs:PT-003] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\".\n- [x] PT-005 [PG-04,PG-02] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md \"Script design\"). Completed: 2026-10-21\n- [ ] PT-006 [PG-01,PG-02] [needs:PT-004,PT-005] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`.\n- [ ] PT-007 [PG-01] [needs:PT-006] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".\n- [ ] PT-008 [PG-01] [needs:PT-007] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.\n- [ ] PT-009 [PG-01] [needs:PT-007] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.\n- [x] PT-010 [PG-03] [#qa-gate] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21\n- [x] PT-011 [PG-03,PG-01,PG-02,PG-04] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21\n- [x] PT-012 [PG-04,PG-02,PG-03] [#docs] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21\n- [x] PT-013 [PG-04] [#spike] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-22\n- [x] PT-014 [PG-02] [#docs] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21\n- [ ] PT-015 [PG-03,PG-04] [#qa-gate] Evidence-citation check in the gate script: every fixture docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, PLR-20261021-07).\n\nThe end line.\n",
+   "odd":[]
+  },
+  "dc1bdc":[
+   {
+    "startIndex":0,
+    "endIndex":51,
+    "textRun":{"content":"PT-010 [PG-03] [#qa-gate] Adopt the QA gate: local ","textStyle":{}}
+   },
+   {
+    "startIndex":51,
+    "endIndex":79,
+    "textRun":{"content":"chadkit/workflows/qa-gate.md","textStyle":"$45f38d"}
+   },
+   {
+    "startIndex":79,
+    "endIndex":120,
+    "textRun":{"content":" following the shared user-ck procedure, ","textStyle":{}}
+   },
+   {
+    "startIndex":120,
+    "endIndex":142,
+    "textRun":{"content":"scripts/gate-checks.sh","textStyle":"$45f38d"}
+   },
+   {
+    "startIndex":142,
+    "endIndex":218,
+    "textRun":{"content":", the config block, and the gate rows in language.md. Completed: 2026-10-21\n","textStyle":{}}
+   }
+  ],
+  "de2609":"`md2gdoc sync` again at once: it must say in sync and send nothing",
+  "df36cd":{
+   "replies":[{}],
+   "writeControl":"$4dc1b2",
+   "documentId":"$281919",
+   "suggestionResponses":[{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "e11d14":{"content":" with ","textStyle":{}},
+  "e36dd3":{
+   "text":"# Tasks\n\n- [x] PT-001 [#spike,#migration] Adopt ChadKit: follow the model's bootstrapping sequence (`chadkit model` locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21\n- [x] PT-002 [PG-01,PG-02,PG-04] [#spike] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21\n- [ ] PT-003 [PG-02] Create the Google Cloud OAuth desktop client with the `drive.file` scope and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md).\n- [ ] PT-004 [PG-01] [needs:PT-003] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\".\n- [x] PT-005 [PG-04,PG-02] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md \"Script design\"). Completed: 2026-10-21\n- [ ] PT-006 [PG-01,PG-02] [needs:PT-004,PT-005] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`.\n- [ ] PT-007 [PG-01] [needs:PT-006] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".\n- [ ] PT-008 [PG-01] [needs:PT-007] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.\n- [ ] PT-009 [PG-01] [needs:PT-007] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.\n- [x] PT-010 [PG-03] [#qa-gate] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21\n- [x] PT-011 [PG-03,PG-01,PG-02,PG-04] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21\n- [x] PT-012 [PG-04,PG-02,PG-03] [#docs] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21\n- [x] PT-013 [PG-04] [#spike] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-21\n- [x] PT-014 [PG-02] [#docs] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21\n- [ ] PT-015 [PG-03,PG-04] [#qa-gate] Evidence-citation check in the gate script: every fixture docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, PLR-20261021-07).\n\nThe end line.\n",
+   "odd":[]
+  },
+  "e3c9df":[
+   {
+    "startIndex":0,
+    "endIndex":142,
+    "textRun":{"content":"PT-008 [PG-01] [needs:PT-007] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.\n","textStyle":{}}
+   }
+  ],
+  "e3e8e7":{
+   "startIndex":0,
+   "endIndex":230,
+   "paragraph":{"elements":"$b4230b","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "e55afa":{"listId":"LIST_1","textStyle":{}},
+  "e58883":{
+   "startIndex":0,
+   "endIndex":258,
+   "paragraph":{"elements":"$f65832","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "e78ae4":{"content":"client_secret.json","textStyle":"$45f38d"},
+  "e7fc8a":{"startIndex":654,"endIndex":664},
+  "e8a1da":{
+   "startIndex":0,
+   "endIndex":232,
+   "paragraph":{"elements":"$f212b4","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "ed1abb":{
+   "text":"# **Tasks**\n\n- [x] PT-001 \\[\\#spike,\\#migration\\] Adopt ChadKit: follow the model's bootstrapping sequence (`chadkit model` locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21  \n- [x] PT-002 \\[PG-01,PG-02,PG-04\\] \\[\\#spike\\] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21  \n- [ ] PT-003 \\[PG-02\\] Create the Google Cloud OAuth desktop client with the `drive.file` scope and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md).  \n- [ ] PT-004 \\[PG-01\\] \\[needs:PT-003\\] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\".  \n- [ ] PT-005 \\[PG-04\\] Write the normalizer with tests/fixtures/ as its test cases: normalize(out) \\== normalize(in) for every pair, checkbox state preserved (rules in docs/design.md \"Script design\").  \n- [ ] PT-006 \\[PG-01,PG-02\\] \\[needs:PT-004,PT-005\\] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`.  \n- [ ] PT-007 \\[PG-01\\] \\[needs:PT-006\\] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".  \n- [ ] PT-008 \\[PG-01\\] \\[needs:PT-007\\] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.  \n- [ ] PT-009 \\[PG-01\\] \\[needs:PT-007\\] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.  \n- [x] PT-010 \\[PG-03\\] \\[\\#qa-gate\\] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21  \n- [x] PT-011 \\[PG-03,PG-01,PG-02,PG-04\\] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21  \n- [x] PT-012 \\[PG-04,PG-02,PG-03\\] \\[\\#docs\\] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21  \n- [ ] PT-013 \\[PG-04\\] \\[\\#spike\\] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion.\n\nThe end line.",
+   "odd":[
+    "trailing spaces on lines (count): 3 (2), 4 (2), 5 (2), 6 (2), 7 (2), 8 (2), 9 (2), 10 (2), 11 (2), 12 (2), 13 (2), 14 (2)",
+    "no newline at the end"
+   ]
+  },
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":"$c84773",
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f1a12d":{"weightedFontFamily":{"fontFamily":"Roboto Mono"}},
+  "f212b4":[
+   {
+    "startIndex":0,
+    "endIndex":232,
+    "textRun":{"content":"[x] PT-005 [PG-04,PG-02] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md \"Script design\"). Completed: 2026-10-21\n","textStyle":{}}
+   }
+  ],
+  "f64e6b":{
+   "step":"commit 59bc5d9cc0",
+   "what":"$bb70e0",
+   "kind":"sync",
+   "file_before":"$db9207",
+   "gdoc_as_last_read":true,
+   "command":{
+    "argv":["sync","case.md"],
+    "exit":0,
+    "stdout":"$488ded",
+    "stderr":{"text":"","odd":[]},
+    "sent":[{"call":"batch_update","args":{"requests":"$6a769e","requiredRevisionId":"REVISION_ID"},"reply":"$d0869d"}],
+    "_reads":"$043089"
+   },
+   "way":"requests",
+   "closing_check":"passed",
+   "after":{
+    "export":"$9a66bb",
+    "documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $ad657e $95842a $85adf0 $83e684 $9edfc5 $88ac67 $d3a7c8 $26d065 $9bd8ec $1879bd $6ba326 $162160 $abb719 $a7dc43 $5b7bf5 $fdfb1f $f01395 $5c42e4]"},"lists":"$c666e4"},
+    "_settle":"md2gdoc's own settled read"
+   },
+   "file_after":"$db9207",
+   "state_after":{
+    "doc_id":"$281919",
+    "link":"$6f01d0",
+    "version":"VERSION",
+    "snapshot":"$9a66bb",
+    "local":"$db9207",
+    "rules":2,
+    "footer":false
+   },
+   "reads_as_file":true
+  },
+  "f65832":[
+   {
+    "startIndex":0,
+    "endIndex":258,
+    "textRun":{"content":"PT-017 [PG-02] [#docs] Review benstein/md2gdoc (same name; one-way md to Doc through the Drive importer, drive.file, multi-account, 5 stars) as a column in docs/similar.md: what it does that this tool should borrow or avoid, and how the two coexist by name.\n","textStyle":{}}
+   }
+  ],
+  "f96acb":{"startIndex":916,"endIndex":929},
+  "f97b2f":{
+   "text":"# Tasks\n\n- [x] PT-001 [#spike,#migration] Adopt ChadKit: follow the model's bootstrapping sequence (`chadkit model` locates it): inspect what exists, map docs to artifacts, create only what is missing, tool the pain point first, record decisions and terms as they surface. Create goals based on README.md. Close by promotion. Completed: 2026-10-21\n- [x] PT-002 [PG-01,PG-02,PG-04] [#spike] AI read/write of native Google Docs: feature breakdown of reading and writing a native Doc from markdown, with pros, cons, and side effects per path; see PT-002.md. Close by promotion. Completed: 2026-10-21\n- [x] PT-003 [PG-02] Create the Google Cloud OAuth desktop client with the `drive.file` scope, Drive and Docs APIs enabled, and save `client_secret.json` outside git, in a new Cloud project owned by md2gdoc (docs/setup.md). Completed: 2026-10-22\n- [x] PT-004 [PG-01,PG-04] [needs:PT-003] Prove on a scratch Doc that in-place `files.update` with `text/markdown` keeps the Doc's link, and settle the other two items under docs/design.md \"What is not proven\". Completed: 2026-10-22\n- [x] PT-005 [PG-04,PG-02] Write the normalizer and the push form with tests/fixtures/ as the test cases: the equalities in tests/fixtures/README.md hold for every pair (rules in docs/design.md \"Script design\"). Completed: 2026-10-21\n- [ ] PT-006 [PG-01,PG-02] [needs:PT-004,PT-005] Build the single-file CLI: `init`, `pull`, `push`, `status`, each with `--dry-run`; state file; PEP 723 metadata; `--help` covering setup, files, and exit codes; tests under `tests/`.\n- [ ] PT-007 [PG-01] [needs:PT-006] Add `sync`: three-way merge on normalized lines, `api-edited`/`hand-edited` conflict markers with exit 2, Drive `version` push guard with normalized-export comparison, re-pull after push; borrow per docs/design.md \"Borrowed pieces\".\n- [ ] PT-008 [PG-01] [needs:PT-007] First real sync: this repository's chadkit/tasks.md with a Doc the script created; dogfood, decided 2026-10-21.\n- [ ] PT-009 [PG-01] [needs:PT-007] Replace whole-document push with targeted Docs API `batchUpdate` edits so comments and formatting on untouched paragraphs survive (PD-001 option C'); first verify a checkbox state can be set by request.\n- [x] PT-010 [PG-03] [#qa-gate] Adopt the QA gate: local `chadkit/workflows/qa-gate.md` following the shared user-ck procedure, `scripts/gate-checks.sh`, the config block, and the gate rows in language.md. Completed: 2026-10-21\n- [x] PT-011 [PG-03,PG-01,PG-02,PG-04] Rewrite the goals as direction only: adopters named in PG-02, data safety in PG-01, PG-04 aspirational to match the README, Review section dropped in favour of PT-009 under PD-001. Completed: 2026-10-21\n- [x] PT-012 [PG-04,PG-02,PG-03] [#docs] Create docs/: features.md (every known feature with its status), similar.md, setup.md, design.md (moved from PT-002.md); fixtures/ moves under tests/; LICENSE; gate paths. Completed: 2026-10-21\n- [x] PT-013 [PG-04] [#spike] Code blocks, single backtick and triple backtick: find a treatment better than not possible; candidates and edge cases in PT-013.md. Close by promotion. Completed: 2026-10-22\n- [x] PT-014 [PG-02] [#docs] Document the two kinds of Google access in docs/setup.md: the claude.ai Drive connector behind the fixtures versus the script's own OAuth client. Completed: 2026-10-21\n- [x] PT-015 [PG-03,PG-04] [#qa-gate] Evidence-citation check in the gate script: every fixture docs/features.md cites exists and each tested converter row cites one; mis-cited evidence was confirmed twice (PLR-20261021-05, PLR-20261021-07). Completed: 2026-10-22\n- [ ] PT-016 [PG-02] After 2026-10-29, prove the In-production token of 2026-10-22 still refreshes with no browser login (chadkit/work/PT-003/probe.py), then close the To verify line in docs/setup.md and record the result in PT-003.md.\n- [ ] PT-017 [PG-02] [#docs] Review benstein/md2gdoc (same name; one-way md to Doc through the Drive importer, drive.file, multi-account, 5 stars) as a column in docs/similar.md: what it does that this tool should borrow or avoid, and how the two coexist by name.\n- [ ] PT-018 [PG-01] [needs:PT-004] Read the Drive version after a cosmetic edit made in the Docs UI on PT-004's kept Doc (chadkit/work/PT-004.md, the command at its end), at once and a minute later; settle design.md item 2 either way and trash the Doc.\n\nThe end line.\n",
+   "odd":[]
+  },
+  "fdfb1f":{
+   "startIndex":0,
+   "endIndex":236,
+   "paragraph":{"elements":"$236ae4","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  }
+ }
+}

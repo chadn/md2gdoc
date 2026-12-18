@@ -460,11 +460,11 @@ build made a rule more exact than the text above:
   carries, the paragraph it acts on and what stands on each side of it (`request_shapes`). A batch holding a shape not
   in `SHAPES`, the shapes the model gives at least one recorded case of as Google did and none otherwise, is the
   whole replace (`model`). So a row the table calls requests can still be the whole replace for one shape of it; the
-  test `Record` gives how often. **Proposed 2026-12-15, NOT in force:** a request sent where a proven shape matches its
-  kind, what it carries, the kind of paragraph it acts on and what its range covers, whatever its place in the paragraph
-  and what stands on each side, exceptions aside, if the fourth live run supports it; the full definition, what it
-  gives up, what is measured of it and the code-span green are in [PD-006](PD-006-smallest-block-replace.md), "Proposed
-  2026-12-15".
+  test `Record` gives how often. **Proposed 2026-12-15, rejected 2026-12-17 after the fourth live run:** a looser
+  rule, a request sent where a proven shape matches its kind, what it carries, the kind of paragraph it acts on and what
+  its range covers, whatever its place in the paragraph and what stands on each side, exceptions aside; it stays in the
+  code, off, behind `PROOF_RULE`. Its definition, its test and why it was rejected are in
+  [PD-006](PD-006-smallest-block-replace.md), "The looser proof rule" and its amendment of 2026-12-17.
 - **An insert's content is proven by class.** Only plain ASCII letters and digits, single spaces, a newline and the
   punctuation the record's inserts hold (`INSERT_PUNCTUATION`) are sent by `insertText`; any other class, a comma or
   a letter beyond ASCII among them, is a shape outside `SHAPES`, so the whole replace (`model`), until the live run
@@ -500,6 +500,8 @@ build took from it, each named in a comment of [md2gdoc.py](../../md2gdoc.py):
   cleared (`UNSTYLE_FIELDS`, W11).
 - An untick of a real tick: R6's pair, as C5 measured it on the first, the middle and the last item of three and on a
   list of one, but for the middle item between two boxes, whose shapes are outside `SHAPES` (the whole replace).
+  Since 2026-12-17 that middle item is written by the same pair, as K3 measured it
+  ([PD-006](PD-006-smallest-block-replace.md), its amendment of that date).
 - An insert's classes of character: the punctuation and symbols of the live run's inserts the model gives as Google
   did join `INSERT_PUNCTUATION` (D1), and `SHAPES` names the other classes a live insert held in its shape.
 - The footer's link line written as the Doc's footer already holds it, so a write of a Doc with a footer is no longer

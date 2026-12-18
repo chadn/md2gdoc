@@ -1,0 +1,477 @@
+{
+ "format":1,
+ "item":"K3",
+ "stage":8,
+ "title":"a ticked box made open between two boxes",
+ "asked":"Whether R6's untick, the bullet taken off and made again over the item's text, of a ticked box between two others, ticked or open, made `[ ]` or `[-]`, leaves it a box in its place and its neighbours' ticks as they were, as the model says, its list id a new one; then edits beside it, and a quiet sync.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "K3 a ticked box made open between two boxes":{
+   "case":null,
+   "input":"$d729d0",
+   "input_from":"live.py: made-up task lists, a plain paragraph between each two",
+   "planned":[
+    {"step":"unticks between two boxes","what":"$4f9d57","kind":"sync"},
+    {"step":"$5b5edd","what":"$de2609","kind":"sync"},
+    {"step":"beside an unticked item","what":"$ec441b","kind":"sync"},
+    {"step":"$ba9539","what":"$de2609","kind":"sync"}
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-17T19:29:33Z","route":"files.create","before":"$140894","_id_shape":{"underscore_beside_dash":false,"underscores":0,"dashes":1},"file_before":"$d729d0","state_before":"$293a45","steps":["$5cfc8b",{"step":"$5b5edd","what":"$de2609","kind":"sync","file_before":"$db4846","gdoc_as_last_read":true,"command":"$bb9695","way":"nothing written","closing_check":"not run: no requests sent","after":"$1dceef","file_after":"$db4846","state_after":"$b4324a","reads_as_file":true,"quiet":true},"$35a69f","$e20a85"]},
+    {"run":"B","_at":"2026-12-17T19:30:02Z","route":"files.create","before":"$140894","_id_shape":{"underscore_beside_dash":false,"underscores":1,"dashes":0},"file_before":"$d729d0","state_before":"$293a45","steps":["$5cfc8b",{"step":"$5b5edd","what":"$de2609","kind":"sync","file_before":"$db4846","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"$13f269","stderr":{"text":"","odd":[]},"sent":[],"_reads":["export","get_doc","export","export","get_doc","export","version"]},"way":"nothing written","closing_check":"not run: no requests sent","after":"$1dceef","file_after":"$db4846","state_after":"$b4324a","reads_as_file":true,"quiet":true},"$35a69f","$e20a85"]}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":null,
+   "offline":null,
+   "shapes_not_proven_when_sent":[["unticks between two boxes",["$d0f60e","$fa0a8d"]],["beside an unticked item",[]]],
+   "allowed":[
+    "$fa0a8d",
+    "$d0f60e",
+    ["updateTextStyle","bold on","box","part","plain","plain","plain"],
+    ["updateTextStyle","link on","box","part","plain","plain","plain"]
+   ],
+   "lifted":["one at a time","inside a list"],
+   "model":{
+    "run":"model",
+    "_at":"2026-12-17T19:29:33Z",
+    "route":"files.create",
+    "before":{"export":"$20e9e5","documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-1","dropped_styles_sha256":"$db4700"},"body":{"$content":["$6f79bd","$baf190","$8edca0","$7dee3d",{"startIndex":0,"endIndex":18,"paragraph":{"elements":"$6c2234","paragraphStyle":"$0331e6","bullet":"$e55afa"}},"$59764e","$8edca0","$4d0f93","$8edca0","$fdec7c",{"startIndex":0,"endIndex":17,"paragraph":{"elements":"$9a8fce","paragraphStyle":"$0331e6","bullet":"$e55afa"}},"$ed65af","$8edca0","$7265c7","$8edca0","$d49a2d",{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$ad3949","paragraphStyle":"$0331e6","bullet":"$e55afa"}},"$117ffc","$8edca0","$10e43b"]},"lists":{"LIST_1":"$5004d4"}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "_id_shape":{"underscore_beside_dash":false,"underscores":0,"dashes":0},
+    "file_before":"$d729d0",
+    "state_before":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$20e9e5","local":"$d729d0","rules":2,"footer":false},
+    "steps":[{"step":"unticks between two boxes","what":"$4f9d57","kind":"sync","file_before":"$db4846","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit by 7 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$ca36ce","requiredRevisionId":"rev-1"},"reply":{"writeControl":{"requiredRevisionId":"rev-2"}}}],"_reads":"$043089"},"way":"literal","closing_check":"passed","after":"$9793da","file_after":"$db4846","state_after":"$2c4c6e","reads_as_file":true},{"step":"$5b5edd","what":"$de2609","kind":"sync","file_before":"$db4846","gdoc_as_last_read":true,"command":"$bb9695","way":"nothing written","closing_check":"not run: no requests sent","after":"$9793da","file_after":"$db4846","state_after":"$2c4c6e","reads_as_file":true,"quiet":true},{"step":"beside an unticked item","what":"$ec441b","kind":"sync","file_before":"$21db59","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit by 3 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$ea9ba0","requiredRevisionId":"rev-2"},"reply":{"writeControl":{"requiredRevisionId":"rev-3"}}}],"_reads":"$043089"},"way":"requests","closing_check":"passed","after":"$294009","file_after":"$21db59","state_after":"$5a8a24","reads_as_file":true},{"step":"$ba9539","what":"$de2609","kind":"sync","file_before":"$21db59","gdoc_as_last_read":true,"command":"$bb9695","way":"nothing written","closing_check":"not run: no requests sent","after":"$294009","file_after":"$21db59","state_after":"$5a8a24","reads_as_file":true,"quiet":true}]
+   }
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "01fbab":{"content":" seals\n","textStyle":{}},
+  "0211a0":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$4a1e93","paragraphStyle":"$09c686"}},
+  "0331e6":{
+   "namedStyleType":"NORMAL_TEXT",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "043089":["export","get_doc","export","version","export","get_doc","export","version"],
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "0b15d0":{
+   "export":"$31e2eb",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395","$89233e",{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$d1b542","paragraphStyle":"$16c851","bullet":"$fbe518"}},"$ce377c","$f01395","$7ec7d8","$f01395","$ef8638","$847065",{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$c2d03a","paragraphStyle":"$16c851","bullet":"$916774"}},"$55849a","$f01395","$0ce270","$f01395","$4fba6e","$fcfc77",{"startIndex":0,"endIndex":27,"paragraph":{"elements":"$8dae4a","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$f01395","$0211a0"]},
+    "lists":"$7803b3"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "0cbe95":{
+   "namedStyleType":"NORMAL_TEXT",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"},
+   "spacingMode":"COLLAPSE_LISTS"
+  },
+  "0ce270":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$670fd5","paragraphStyle":"$09c686"}},
+  "10e43b":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$4a1e93","paragraphStyle":"$872b6c"}},
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "117ffc":{
+   "startIndex":0,
+   "endIndex":19,
+   "paragraph":{"elements":"$8069a5","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "138c3a":{
+   "listProperties":{
+    "nestingLevels":[{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%0","indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"},"textStyle":{"underline":false},"startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%1","indentFirstLine":{"magnitude":54,"unit":"PT"},"indentStart":{"magnitude":72,"unit":"PT"},"textStyle":{"underline":false},"startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%2","indentFirstLine":{"magnitude":90,"unit":"PT"},"indentStart":{"magnitude":108,"unit":"PT"},"textStyle":{"underline":false},"startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%3","indentFirstLine":{"magnitude":126,"unit":"PT"},"indentStart":{"magnitude":144,"unit":"PT"},"textStyle":{"underline":false},"startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%4","indentFirstLine":{"magnitude":162,"unit":"PT"},"indentStart":{"magnitude":180,"unit":"PT"},"textStyle":{"underline":false},"startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%5","indentFirstLine":{"magnitude":198,"unit":"PT"},"indentStart":{"magnitude":216,"unit":"PT"},"textStyle":{"underline":false},"startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%6","indentFirstLine":{"magnitude":234,"unit":"PT"},"indentStart":{"magnitude":252,"unit":"PT"},"textStyle":{"underline":false},"startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%7","indentFirstLine":{"magnitude":270,"unit":"PT"},"indentStart":{"magnitude":288,"unit":"PT"},"textStyle":{"underline":false},"startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%8","indentFirstLine":{"magnitude":306,"unit":"PT"},"indentStart":{"magnitude":324,"unit":"PT"},"textStyle":{"underline":false},"startNumber":1}]
+   }
+  },
+  "13f269":{"text":"in sync: neither case.md nor the Doc changed since the last sync\n","odd":[]},
+  "140894":{
+   "export":"$20e9e5",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395","$89233e",{"startIndex":0,"endIndex":18,"paragraph":{"elements":"$6c2234","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$ce377c","$f01395","$7ec7d8","$f01395","$ef8638",{"startIndex":0,"endIndex":17,"paragraph":{"elements":"$9a8fce","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$55849a","$f01395","$0ce270","$f01395","$4fba6e",{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$ad3949","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$eb8110","$f01395","$0211a0"]},
+    "lists":{"LIST_1":"$70b33d"}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "16c851":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spacingMode":"COLLAPSE_LISTS",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "1cc097":[{"startIndex":0,"endIndex":14,"textRun":{"content":"Sort the mail\n","textStyle":{}}}],
+  "1dceef":{
+   "export":"$c59e54",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395","$89233e",{"startIndex":0,"endIndex":18,"paragraph":{"elements":"$6c2234","paragraphStyle":"$16c851","bullet":"$fbe518"}},"$ce377c","$f01395","$7ec7d8","$f01395","$ef8638","$847065","$55849a","$f01395","$0ce270","$f01395","$4fba6e","$fcfc77","$eb8110","$f01395","$0211a0"]},
+    "lists":"$7803b3"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "20e9e5":{
+   "text":"Para before the block.\n\n- [x] Sort the mail  \n- [x] File the receipts  \n- [x] Shred old papers\n\nSep 01 para words.\n\n- [ ] Clean the windows  \n- [x] Dust the shelves  \n- [ ] Vacuum the stairs\n\nSep 02 para words.\n\n- [x] Defrost the freezer  \n- [x] Wipe the `fridge` seals  \n- [ ] Restock the pantry\n\nPara after the block.",
+   "odd":"$3db48a"
+  },
+  "21db59":{
+   "text":"Para before the block.\n\n- [x] Sort the mail\n- [ ] File the tax receipts\n- [x] Shred old papers\n\nSep 01 para words.\n\n- [ ] Clean the windows\n- [ ] Dust the shelves\n- [ ] Polish the mirrors\n- [ ] Vacuum the stairs\n\nSep 02 para words.\n\n- [x] Defrost the freezer\n- [-] Wipe the `fridge` seals\n- [ ] Restock the pantry shelves\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "281919":"00000000000000000000000000000000000000000000",
+  "293a45":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$20e9e5",
+   "local":"$d729d0",
+   "rules":2,
+   "footer":false
+  },
+  "294009":{
+   "export":"$31e2eb",
+   "documents.get":{
+    "$meta":{"documentId":"doc-1","revisionId":"rev-3","dropped_styles_sha256":"$db4700"},
+    "body":{"$content":["$6f79bd","$baf190","$8edca0","$7dee3d",{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$d1b542","paragraphStyle":"$0cbe95","bullet":"$fbe518"}},"$59764e","$8edca0","$4d0f93","$8edca0","$fdec7c","$4143f2",{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$c2d03a","paragraphStyle":"$0cbe95","bullet":"$916774"}},"$ed65af","$8edca0","$7265c7","$8edca0","$d49a2d","$9bc43b",{"startIndex":0,"endIndex":27,"paragraph":{"elements":"$8dae4a","paragraphStyle":"$0331e6","bullet":"$e55afa"}},"$8edca0","$10e43b"]},
+    "lists":"$5fac1b"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "2c4c6e":{
+   "doc_id":"$281919",
+   "link":"$43c434",
+   "version":"VERSION",
+   "snapshot":"$c59e54",
+   "local":"$db4846",
+   "rules":2,
+   "footer":false
+  },
+  "31e2eb":{
+   "text":"Para before the block.\n\n- [x] Sort the mail  \n- [ ] File the tax receipts  \n- [x] Shred old papers\n\nSep 01 para words.\n\n- [ ] Clean the windows  \n- [ ] Dust the shelves  \n- [ ] Polish the mirrors  \n- [ ] Vacuum the stairs\n\nSep 02 para words.\n\n- [x] Defrost the freezer  \n- [ ] \\[-\\] Wipe the `fridge` seals  \n- [ ] Restock the pantry shelves\n\nPara after the block.",
+   "odd":[
+    "trailing spaces on lines (count): 3 (2), 4 (2), 9 (2), 10 (2), 11 (2), 16 (2), 17 (2)",
+    "no newline at the end"
+   ]
+  },
+  "35a69f":{
+   "step":"beside an unticked item",
+   "what":"$ec441b",
+   "kind":"sync",
+   "file_before":"$21db59",
+   "gdoc_as_last_read":true,
+   "command":{
+    "argv":["sync","case.md"],
+    "exit":0,
+    "stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests\n","odd":[]},
+    "stderr":{"text":"","odd":[]},
+    "sent":[{"call":"batch_update","args":{"requests":"$ea9ba0","requiredRevisionId":"REVISION_ID"},"reply":{"replies":[{},{},{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{},{},{}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}],
+    "_reads":"$043089"
+   },
+   "way":"requests",
+   "closing_check":"passed",
+   "after":"$0b15d0",
+   "file_after":"$21db59",
+   "state_after":"$d32cc3",
+   "reads_as_file":true
+  },
+  "3db48a":[
+   "trailing spaces on lines (count): 3 (2), 4 (2), 9 (2), 10 (2), 15 (2), 16 (2)",
+   "no newline at the end"
+  ],
+  "4143f2":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$9a8fce","paragraphStyle":"$0cbe95","bullet":"$916774"}
+  },
+  "43c434":"https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit",
+  "456a27":{
+   "bold":false,
+   "italic":false,
+   "underline":false,
+   "strikethrough":false,
+   "smallCaps":false,
+   "backgroundColor":{},
+   "foregroundColor":{"color":{"rgbColor":{}}},
+   "fontSize":{"magnitude":11,"unit":"PT"},
+   "weightedFontFamily":{"fontFamily":"Arial","weight":400},
+   "baselineOffset":"NONE"
+  },
+  "4a1e93":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+  "4d0f93":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$b39957","paragraphStyle":"$872b6c"}},
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "4f9d57":"`File the receipts` made `[ ]`, ticked above and below; `Dust the shelves` made `[ ]`, open above and below; `Wipe the fridge seals`, code words, made `[-]`, ticked above, open below; then `md2gdoc sync`",
+  "4fba6e":{
+   "startIndex":0,
+   "endIndex":20,
+   "paragraph":{"elements":"$f21791","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "5004d4":{
+   "listProperties":{
+    "nestingLevels":["$e8bf16",{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"}]
+   }
+  },
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "55849a":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{"elements":"$c17df8","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "59764e":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$a6c9a1","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5a8a24":{
+   "doc_id":"$281919",
+   "link":"$43c434",
+   "version":"VERSION",
+   "snapshot":"$31e2eb",
+   "local":"$21db59",
+   "rules":2,
+   "footer":false
+  },
+  "5b5edd":"quiet, unticks between two boxes",
+  "5cfc8b":{
+   "step":"unticks between two boxes",
+   "what":"$4f9d57",
+   "kind":"sync",
+   "file_before":"$db4846",
+   "gdoc_as_last_read":true,
+   "command":{
+    "argv":["sync","case.md"],
+    "exit":0,
+    "stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 7 requests\n","odd":[]},
+    "stderr":{"text":"","odd":[]},
+    "sent":[{"call":"batch_update","args":{"requests":"$ca36ce","requiredRevisionId":"REVISION_ID"},"reply":{"replies":[{},{},{},{},{},{},{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{},{},{},{},{},{},{}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}],
+    "_reads":"$043089"
+   },
+   "way":"literal",
+   "closing_check":"passed",
+   "after":"$1dceef",
+   "file_after":"$db4846",
+   "state_after":"$b4324a",
+   "reads_as_file":true
+  },
+  "5fac1b":{"LIST_1":"$5004d4","LIST_4":"$66ea35","LIST_3":"$66ea35","LIST_2":"$66ea35"},
+  "66ea35":{
+   "listProperties":{
+    "nestingLevels":["$e8bf16","$e8bf16","$e8bf16","$e8bf16","$e8bf16","$e8bf16","$e8bf16","$e8bf16","$e8bf16"]
+   }
+  },
+  "670fd5":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 02 para words.\n","textStyle":{}}}],
+  "6c2234":[{"startIndex":0,"endIndex":18,"textRun":{"content":"File the receipts\n","textStyle":{}}}],
+  "6c298f":[{"startIndex":0,"endIndex":18,"textRun":{"content":"Clean the windows\n","textStyle":{}}}],
+  "6f01d0":"https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk",
+  "6f79bd":{"endIndex":1,"sectionBreak":{}},
+  "70b33d":{
+   "listProperties":{
+    "nestingLevels":[{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%0","indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%1","indentFirstLine":{"magnitude":54,"unit":"PT"},"indentStart":{"magnitude":72,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%2","indentFirstLine":{"magnitude":90,"unit":"PT"},"indentStart":{"magnitude":108,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%3","indentFirstLine":{"magnitude":126,"unit":"PT"},"indentStart":{"magnitude":144,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%4","indentFirstLine":{"magnitude":162,"unit":"PT"},"indentStart":{"magnitude":180,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%5","indentFirstLine":{"magnitude":198,"unit":"PT"},"indentStart":{"magnitude":216,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%6","indentFirstLine":{"magnitude":234,"unit":"PT"},"indentStart":{"magnitude":252,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%7","indentFirstLine":{"magnitude":270,"unit":"PT"},"indentStart":{"magnitude":288,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%8","indentFirstLine":{"magnitude":306,"unit":"PT"},"indentStart":{"magnitude":324,"unit":"PT"},"textStyle":"$456a27","startNumber":1}]
+   }
+  },
+  "7265c7":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$670fd5","paragraphStyle":"$872b6c"}},
+  "73a9d8":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$fd0f7c","paragraphStyle":"$09c686"}},
+  "7803b3":{"LIST_2":"$138c3a","LIST_3":"$138c3a","LIST_4":"$138c3a","LIST_1":"$70b33d"},
+  "7dee3d":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{"elements":"$1cc097","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "7ec7d8":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$b39957","paragraphStyle":"$09c686"}},
+  "8069a5":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Restock the pantry\n","textStyle":{}}}],
+  "847065":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$9a8fce","paragraphStyle":"$16c851","bullet":"$916774"}
+  },
+  "872b6c":{"namedStyleType":"NORMAL_TEXT"},
+  "89233e":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{"elements":"$1cc097","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "8dae4a":[{"startIndex":0,"endIndex":27,"textRun":{"content":"Restock the pantry shelves\n","textStyle":{}}}],
+  "8edca0":{"startIndex":0,"endIndex":1,"paragraph":{"elements":"$c84773","paragraphStyle":"$872b6c"}},
+  "916774":{"listId":"LIST_3","textStyle":{"underline":false}},
+  "91e150":[
+   {"startIndex":0,"endIndex":13,"textRun":{"content":"[-] Wipe the ","textStyle":{}}},
+   {"startIndex":13,"endIndex":19,"textRun":"$d68ad3"},
+   {"startIndex":19,"endIndex":26,"textRun":"$01fbab"}
+  ],
+  "9793da":{
+   "export":"$c59e54",
+   "documents.get":{
+    "$meta":{"documentId":"doc-1","revisionId":"rev-2","dropped_styles_sha256":"$db4700"},
+    "body":{"$content":["$6f79bd","$baf190","$8edca0","$7dee3d",{"startIndex":0,"endIndex":18,"paragraph":{"elements":"$6c2234","paragraphStyle":"$0cbe95","bullet":"$fbe518"}},"$59764e","$8edca0","$4d0f93","$8edca0","$fdec7c","$4143f2","$ed65af","$8edca0","$7265c7","$8edca0","$d49a2d","$9bc43b","$117ffc","$8edca0","$10e43b"]},
+    "lists":"$5fac1b"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "9a8fce":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Dust the shelves\n","textStyle":{}}}],
+  "9bc43b":{
+   "startIndex":0,
+   "endIndex":26,
+   "paragraph":{"elements":"$91e150","paragraphStyle":"$0cbe95","bullet":"$cfb814"}
+  },
+  "a6c9a1":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Shred old papers\n","textStyle":{}}}],
+  "ad3949":[
+   {"startIndex":0,"endIndex":9,"textRun":{"content":"Wipe the ","textStyle":{}}},
+   {"startIndex":9,"endIndex":15,"textRun":"$d68ad3"},
+   {"startIndex":15,"endIndex":22,"textRun":"$01fbab"}
+  ],
+  "b39957":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 01 para words.\n","textStyle":{}}}],
+  "b4324a":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$c59e54",
+   "local":"$db4846",
+   "rules":2,
+   "footer":false
+  },
+  "ba9539":"quiet, beside an unticked item",
+  "baf190":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$fd0f7c","paragraphStyle":"$872b6c"}},
+  "bb9695":{
+   "argv":["sync","case.md"],
+   "exit":0,
+   "stdout":"$13f269",
+   "stderr":{"text":"","odd":[]},
+   "sent":[],
+   "_reads":["export","get_doc","export","version"]
+  },
+  "bfa3ac":{"startIndex":113,"endIndex":129},
+  "c17df8":[{"startIndex":0,"endIndex":18,"textRun":{"content":"Vacuum the stairs\n","textStyle":{}}}],
+  "c2d03a":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Polish the mirrors\n","textStyle":{}}}],
+  "c434ee":{"startIndex":189,"endIndex":214},
+  "c59e54":{
+   "text":"Para before the block.\n\n- [x] Sort the mail  \n- [ ] File the receipts  \n- [x] Shred old papers\n\nSep 01 para words.\n\n- [ ] Clean the windows  \n- [ ] Dust the shelves  \n- [ ] Vacuum the stairs\n\nSep 02 para words.\n\n- [x] Defrost the freezer  \n- [ ] \\[-\\] Wipe the `fridge` seals  \n- [ ] Restock the pantry\n\nPara after the block.",
+   "odd":"$3db48a"
+  },
+  "c84773":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+  "ca36ce":[
+   {"insertText":{"location":{"index":189},"text":"[-] "}},
+   {"deleteParagraphBullets":{"range":"$c434ee"}},
+   {"createParagraphBullets":{"range":"$c434ee","bulletPreset":"BULLET_CHECKBOX"}},
+   {"deleteParagraphBullets":{"range":"$bfa3ac"}},
+   {"createParagraphBullets":{"range":"$bfa3ac","bulletPreset":"BULLET_CHECKBOX"}},
+   {"deleteParagraphBullets":{"range":{"startIndex":39,"endIndex":56}}},
+   {
+    "createParagraphBullets":{"range":{"startIndex":39,"endIndex":56},"bulletPreset":"BULLET_CHECKBOX"}
+   }
+  ],
+  "ce377c":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$a6c9a1","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "cfb814":{"listId":"LIST_4","textStyle":{"underline":false}},
+  "d0f60e":["deleteParagraphBullets","","box","text","box","box",""],
+  "d1b542":[{"startIndex":0,"endIndex":22,"textRun":{"content":"File the tax receipts\n","textStyle":{}}}],
+  "d32cc3":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$31e2eb",
+   "local":"$21db59",
+   "rules":2,
+   "footer":false
+  },
+  "d49a2d":{
+   "startIndex":0,
+   "endIndex":20,
+   "paragraph":{"elements":"$f21791","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "d68ad3":{
+   "content":"fridge",
+   "textStyle":{
+    "foregroundColor":{"color":{"rgbColor":{"red":0.09411765,"green":0.5019608,"blue":0.21960784}}},
+    "weightedFontFamily":{"fontFamily":"Roboto Mono","weight":400}
+   }
+  },
+  "d729d0":{
+   "text":"Para before the block.\n\n- [x] Sort the mail\n- [x] File the receipts\n- [x] Shred old papers\n\nSep 01 para words.\n\n- [ ] Clean the windows\n- [x] Dust the shelves\n- [ ] Vacuum the stairs\n\nSep 02 para words.\n\n- [x] Defrost the freezer\n- [x] Wipe the `fridge` seals\n- [ ] Restock the pantry\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "db4700":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "db4846":{
+   "text":"Para before the block.\n\n- [x] Sort the mail\n- [ ] File the receipts\n- [x] Shred old papers\n\nSep 01 para words.\n\n- [ ] Clean the windows\n- [ ] Dust the shelves\n- [ ] Vacuum the stairs\n\nSep 02 para words.\n\n- [x] Defrost the freezer\n- [-] Wipe the `fridge` seals\n- [ ] Restock the pantry\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "de2609":"`md2gdoc sync` again at once: it must say in sync and send nothing",
+  "e20a85":{
+   "step":"$ba9539",
+   "what":"$de2609",
+   "kind":"sync",
+   "file_before":"$21db59",
+   "gdoc_as_last_read":true,
+   "command":"$bb9695",
+   "way":"nothing written",
+   "closing_check":"not run: no requests sent",
+   "after":"$0b15d0",
+   "file_after":"$21db59",
+   "state_after":"$d32cc3",
+   "reads_as_file":true,
+   "quiet":true
+  },
+  "e55afa":{"listId":"LIST_1","textStyle":{}},
+  "e8bf16":{"glyphType":"GLYPH_TYPE_UNSPECIFIED"},
+  "ea9ba0":[
+   {"insertText":{"location":{"index":233},"text":" shelves"}},
+   {"insertText":{"location":{"index":129},"text":"\nPolish the mirrors"}},
+   {"insertText":{"location":{"index":48},"text":"tax "}}
+  ],
+  "eb8110":{
+   "startIndex":0,
+   "endIndex":19,
+   "paragraph":{"elements":"$8069a5","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "ec441b":"after the unticks: `File the receipts` reworded, a task put in after `Dust the shelves`, and `Restock the pantry` reworded; then `md2gdoc sync`",
+  "ed65af":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{"elements":"$c17df8","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "ef8638":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{"elements":"$6c298f","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":"$c84773",
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f21791":[{"startIndex":0,"endIndex":20,"textRun":{"content":"Defrost the freezer\n","textStyle":{}}}],
+  "fa0a8d":["createParagraphBullets","BULLET_CHECKBOX","para","text","box","box",""],
+  "fbe518":{"listId":"LIST_2","textStyle":{"underline":false}},
+  "fcfc77":{
+   "startIndex":0,
+   "endIndex":26,
+   "paragraph":{"elements":"$91e150","paragraphStyle":"$16c851","bullet":"$cfb814"}
+  },
+  "fd0f7c":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+  "fdec7c":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{"elements":"$6c298f","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  }
+ }
+}

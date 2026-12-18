@@ -1,0 +1,623 @@
+{
+ "format":1,
+ "item":"H1",
+ "stage":7,
+ "title":"a new box after a box",
+ "asked":"Which new box Google ticks: an open or a ticked item put in after a ticked item, after an open one before a ticked one, after a last ticked one; two items in one insert; the first part's G1 pair (the box after it deleted, then the new item put in), with one new item and with two.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "H1 a new box after a box":{
+   "case":null,
+   "input":{
+    "text":"Para before the block.\n\n- [x] Aone ticked\n- [ ] Atwo open\n\nSep 01 para words.\n\n- [x] Bone ticked\n- [ ] Btwo open\n\nSep 02 para words.\n\n- [ ] Cone open\n- [x] Ctwo ticked\n\nSep 03 para words.\n\n- [ ] Done open\n- [x] Dtwo ticked\n\nSep 04 para words.\n\n- [ ] Eone open\n- [x] Etwo ticked\n\nSep 05 para words.\n\n- [ ] Fone open\n- [x] Ftwo ticked\n\nSep 06 para words.\n\n- [x] Gone ticked\n- [ ] Gtwo open\n\nSep 07 para words.\n\n- [ ] Hone open\n- [x] Htwo ticked\n\nSep 08 para words.\n\n- [x] Ione ticked\n- [ ] Itwo open\n\nSep 09 para words.\n\n- [x] Kone ticked\n- [ ] Ktwo open\n\nSep 10 para words.\n\n- [x] Mone ticked\n- [ ] Mtwo open\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "input_from":"live.py: lists of two boxes each, a plain paragraph between",
+   "planned":[
+    {"step":"new boxes","what":"$ae0453","kind":"batch"},
+    {"step":"the pair, one newline","what":"$bf3728","kind":"batch"},
+    {"step":"the pair, two newlines","what":"$297918","kind":"batch"}
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-17T03:27:26Z","route":"files.create","before":"$93596c","steps":"$fb15b5"},
+    {"run":"B","_at":"2026-12-17T03:27:46Z","route":"files.create","before":"$93596c","steps":"$fb15b5"}
+   ],
+   "agree":true,
+   "differences":[],
+   "shapes_not_proven_when_sent":[
+    ["new boxes",[["insertText","w\nw\n","box","start","edge","plain",""],"$7042aa"]],
+    ["the pair, one newline",[]],
+    ["the pair, two newlines",["$7042aa"]]
+   ],
+   "allowed":[],
+   "model":{
+    "run":"model",
+    "_at":"2026-12-17T03:27:20Z",
+    "route":"files.create",
+    "before":{"export":"$f51ecf","documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-1","dropped_styles_sha256":"$db4700"},"body":{"$content":"[$6f79bd $baf190 $8edca0 $f60d1a $aae1dd $8edca0 $4d0f93 $8edca0 $6090cd $e04d6d $8edca0 $7265c7 $8edca0 $1b7c91 $50cdc6 $8edca0 $9562c2 $8edca0 $5650eb $2c374b $8edca0 $77d8df $8edca0 $5f7238 $7c68eb $8edca0 $435d19 $8edca0 $6de658 $55e9cf $8edca0 $7473e4 $8edca0 $76a77d $7b313c $8edca0 $941583 $8edca0 $5f1224 $116970 $8edca0 $bfa303 $8edca0 $1f712c $2a533f $8edca0 $d4a191 $8edca0 $5c589e $cac643 $8edca0 $b0a779 $8edca0 $64c0eb $52b419 $8edca0 $10e43b]"},"lists":"$caca7a"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "steps":[{"step":"new boxes","what":"$ae0453","kind":"batch","requests":"$3d79ea","write_control":"$331260","_tries":{"n":1,"failed":[]},"reply":{"writeControl":{"requiredRevisionId":"rev-2"}},"after":{"export":{"text":"Para before the block.\n\n- [x] Aone ticked  \n- [ ] Anew open  \n- [ ] Atwo open\n\nSep 01 para words.\n\n- [x] Bone ticked  \n- [ ] \\[x\\] Bnew ticked  \n- [ ] Btwo open\n\nSep 02 para words.\n\n- [ ] Cone open  \n- [ ] Cnew open  \n- [x] Ctwo ticked\n\nSep 03 para words.\n\n- [ ] Done open  \n- [ ] \\[x\\] Dnew ticked  \n- [x] Dtwo ticked\n\nSep 04 para words.\n\n- [ ] Eone open  \n- [x] Etwo ticked  \n- [ ] Enew open\n\nSep 05 para words.\n\n- [ ] Fone open  \n- [x] Ftwo ticked  \n- [ ] \\[x\\] Fnew ticked\n\nSep 06 para words.\n\n- [x] Gone ticked  \n- [x] Gnew one  \n- [ ] Gnew two  \n- [ ] Gtwo open\n\nSep 07 para words.\n\n- [ ] Hone open  \n- [x] Htwo ticked  \n- [x] Hnew one  \n- [ ] Hnew two\n\nSep 08 para words.\n\n- [ ] Inew one  \n- [ ] Inew two  \n- [x] Ione ticked  \n- [ ] Itwo open\n\nSep 09 para words.\n\n- [x] Kone ticked  \n- [ ] Ktwo open\n\nSep 10 para words.\n\n- [x] Mone ticked  \n- [ ] Mtwo open\n\nPara after the block.","odd":"$c5c39c"},"documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-2","dropped_styles_sha256":"$db4700"},"body":{"$content":"[$6f79bd $baf190 $8edca0 $f60d1a $185534 $aae1dd $8edca0 $4d0f93 $8edca0 $6090cd $9e61c2 $e04d6d $8edca0 $7265c7 $8edca0 $1b7c91 $270d6b $50cdc6 $8edca0 $9562c2 $8edca0 $5650eb $971d2e $2c374b $8edca0 $77d8df $8edca0 $5f7238 $7c68eb $83fbc7 $8edca0 $435d19 $8edca0 $6de658 $55e9cf $d8ce64 $8edca0 $7473e4 $8edca0 $76a77d $1ce3a8 $2a37d7 $7b313c $8edca0 $941583 $8edca0 $5f1224 $116970 $e73a17 $fe74ff $8edca0 $bfa303 $8edca0 $083f77 $8a51ea $1f712c $2a533f $8edca0 $d4a191 $8edca0 $5c589e $cac643 $8edca0 $b0a779 $8edca0 $64c0eb $52b419 $8edca0 $10e43b]"},"lists":"$caca7a"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}},{"step":"the pair, one newline","what":"$bf3728","kind":"batch","requests":"$f04c7d","write_control":"$331260","_tries":{"n":1,"failed":[]},"reply":{"writeControl":{"requiredRevisionId":"rev-3"}},"after":{"export":{"text":"Para before the block.\n\n- [x] Aone ticked  \n- [ ] Anew open  \n- [ ] Atwo open\n\nSep 01 para words.\n\n- [x] Bone ticked  \n- [ ] \\[x\\] Bnew ticked  \n- [ ] Btwo open\n\nSep 02 para words.\n\n- [ ] Cone open  \n- [ ] Cnew open  \n- [x] Ctwo ticked\n\nSep 03 para words.\n\n- [ ] Done open  \n- [ ] \\[x\\] Dnew ticked  \n- [x] Dtwo ticked\n\nSep 04 para words.\n\n- [ ] Eone open  \n- [x] Etwo ticked  \n- [ ] Enew open\n\nSep 05 para words.\n\n- [ ] Fone open  \n- [x] Ftwo ticked  \n- [ ] \\[x\\] Fnew ticked\n\nSep 06 para words.\n\n- [x] Gone ticked  \n- [x] Gnew one  \n- [ ] Gnew two  \n- [ ] Gtwo open\n\nSep 07 para words.\n\n- [ ] Hone open  \n- [x] Htwo ticked  \n- [x] Hnew one  \n- [ ] Hnew two\n\nSep 08 para words.\n\n- [ ] Inew one  \n- [ ] Inew two  \n- [x] Ione ticked  \n- [ ] Itwo open\n\nSep 09 para words.\n\n- [x] Kone ticked  \n- [ ] \\[x\\] Ktwo ticked\n\nSep 10 para words.\n\n- [x] Mone ticked  \n- [ ] Mtwo open\n\nPara after the block.","odd":"$c5c39c"},"documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-3","dropped_styles_sha256":"$db4700"},"body":{"$content":"[$6f79bd $baf190 $8edca0 $f60d1a $185534 $aae1dd $8edca0 $4d0f93 $8edca0 $6090cd $9e61c2 $e04d6d $8edca0 $7265c7 $8edca0 $1b7c91 $270d6b $50cdc6 $8edca0 $9562c2 $8edca0 $5650eb $971d2e $2c374b $8edca0 $77d8df $8edca0 $5f7238 $7c68eb $83fbc7 $8edca0 $435d19 $8edca0 $6de658 $55e9cf $d8ce64 $8edca0 $7473e4 $8edca0 $76a77d $1ce3a8 $2a37d7 $7b313c $8edca0 $941583 $8edca0 $5f1224 $116970 $e73a17 $fe74ff $8edca0 $bfa303 $8edca0 $083f77 $8a51ea $1f712c $2a533f $8edca0 $d4a191 $8edca0 $5c589e $a1f6f1 $8edca0 $b0a779 $8edca0 $64c0eb $52b419 $8edca0 $10e43b]"},"lists":"$caca7a"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}},{"step":"the pair, two newlines","what":"$297918","kind":"batch","requests":"$b08c9d","write_control":"$331260","_tries":{"n":1,"failed":[]},"reply":{"writeControl":{"requiredRevisionId":"rev-4"}},"after":{"export":{"text":"Para before the block.\n\n- [x] Aone ticked  \n- [ ] Anew open  \n- [ ] Atwo open\n\nSep 01 para words.\n\n- [x] Bone ticked  \n- [ ] \\[x\\] Bnew ticked  \n- [ ] Btwo open\n\nSep 02 para words.\n\n- [ ] Cone open  \n- [ ] Cnew open  \n- [x] Ctwo ticked\n\nSep 03 para words.\n\n- [ ] Done open  \n- [ ] \\[x\\] Dnew ticked  \n- [x] Dtwo ticked\n\nSep 04 para words.\n\n- [ ] Eone open  \n- [x] Etwo ticked  \n- [ ] Enew open\n\nSep 05 para words.\n\n- [ ] Fone open  \n- [x] Ftwo ticked  \n- [ ] \\[x\\] Fnew ticked\n\nSep 06 para words.\n\n- [x] Gone ticked  \n- [x] Gnew one  \n- [ ] Gnew two  \n- [ ] Gtwo open\n\nSep 07 para words.\n\n- [ ] Hone open  \n- [x] Htwo ticked  \n- [x] Hnew one  \n- [ ] Hnew two\n\nSep 08 para words.\n\n- [ ] Inew one  \n- [ ] Inew two  \n- [x] Ione ticked  \n- [ ] Itwo open\n\nSep 09 para words.\n\n- [x] Kone ticked  \n- [ ] \\[x\\] Ktwo ticked\n\nSep 10 para words.\n\n- [x] Mone ticked  \n- [x] \\[x\\] Mtwo ticked  \n- [ ] Mthree open\n\nPara after the block.","odd":"$5409c4"},"documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-4","dropped_styles_sha256":"$db4700"},"body":{"$content":["$6f79bd","$baf190","$8edca0","$f60d1a","$185534","$aae1dd","$8edca0","$4d0f93","$8edca0","$6090cd","$9e61c2","$e04d6d","$8edca0","$7265c7","$8edca0","$1b7c91","$270d6b","$50cdc6","$8edca0","$9562c2","$8edca0","$5650eb","$971d2e","$2c374b","$8edca0","$77d8df","$8edca0","$5f7238","$7c68eb","$83fbc7","$8edca0","$435d19","$8edca0","$6de658","$55e9cf","$d8ce64","$8edca0","$7473e4","$8edca0","$76a77d","$1ce3a8","$2a37d7","$7b313c","$8edca0","$941583","$8edca0","$5f1224","$116970","$e73a17","$fe74ff","$8edca0","$bfa303","$8edca0","$083f77","$8a51ea","$1f712c","$2a533f","$8edca0","$d4a191","$8edca0","$5c589e","$a1f6f1","$8edca0","$b0a779","$8edca0","$64c0eb",{"startIndex":0,"endIndex":16,"paragraph":{"elements":"$468bd7","paragraphStyle":"$0331e6","bullet":"$e55afa"}},{"startIndex":0,"endIndex":12,"paragraph":{"elements":"$3aad78","paragraphStyle":"$0331e6","bullet":"$e55afa"}},"$8edca0","$10e43b"]},"lists":"$caca7a"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}}]
+   }
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "00527c":[{"startIndex":0,"endIndex":10,"textRun":{"content":"Cnew open\n","textStyle":{}}}],
+  "0211a0":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$4a1e93","paragraphStyle":"$09c686"}},
+  "02157b":[{"startIndex":0,"endIndex":10,"textRun":{"content":"Mtwo open\n","textStyle":{}}}],
+  "0331e6":{
+   "namedStyleType":"NORMAL_TEXT",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "04ca9a":[{"startIndex":0,"endIndex":12,"textRun":{"content":"Mone ticked\n","textStyle":{}}}],
+  "0609c5":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{"elements":"$4686d0","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "083f77":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{"elements":"$618ca6","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "08e813":[{"startIndex":0,"endIndex":10,"textRun":{"content":"Done open\n","textStyle":{}}}],
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "0ba24d":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$5a8fcf","paragraphStyle":"$09c686"}},
+  "0ce270":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$670fd5","paragraphStyle":"$09c686"}},
+  "0d4280":[{"startIndex":0,"endIndex":16,"textRun":{"content":"[x] Bnew ticked\n","textStyle":{}}}],
+  "10e43b":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$4a1e93","paragraphStyle":"$872b6c"}},
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "116970":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$dd6024","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "1207a9":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 04 para words.\n","textStyle":{}}}],
+  "13e26c":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$b32271","paragraphStyle":"$09c686"}},
+  "14f590":[{"startIndex":0,"endIndex":12,"textRun":{"content":"Dtwo ticked\n","textStyle":{}}}],
+  "16c851":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spacingMode":"COLLAPSE_LISTS",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "1790ee":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$66d9dd","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "185534":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$a90afb","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "1b7c91":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$c17661","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "1ce3a8":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{"elements":"$8c1940","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "1f712c":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$c4dbb1","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "25238e":[{"startIndex":0,"endIndex":9,"textRun":{"content":"Gnew two\n","textStyle":{}}}],
+  "2545d8":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$c74b95","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "270d6b":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$00527c","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "281919":"00000000000000000000000000000000000000000000",
+  "2963af":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$65ba57","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "297918":"the same with two new items, as G1 gdoc 1 sent it: `Mtwo open` deleted, then `\\n[x] Mtwo ticked\\nMthree open` at the end of `Mone ticked`",
+  "29a4a0":[{"startIndex":0,"endIndex":9,"textRun":{"content":"Inew two\n","textStyle":{}}}],
+  "2a37d7":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{"elements":"$25238e","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "2a533f":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$3e15bd","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "2c374b":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$14f590","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "2e7579":[{"startIndex":0,"endIndex":10,"textRun":{"content":"Eone open\n","textStyle":{}}}],
+  "2f3566":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$a90afb","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "331260":"the requiredRevisionId of the documents.get before",
+  "3625ae":[{"startIndex":0,"endIndex":12,"textRun":{"content":"Aone ticked\n","textStyle":{}}}],
+  "3aad78":[{"startIndex":0,"endIndex":12,"textRun":{"content":"Mthree open\n","textStyle":{}}}],
+  "3b4114":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 05 para words.\n","textStyle":{}}}],
+  "3b835c":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$08e813","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "3d79ea":[
+   {"insertText":{"location":{"index":369},"text":"Inew one\nInew two\n"}},
+   {"insertText":{"location":{"index":347},"text":"\nHnew one\nHnew two"}},
+   {"insertText":{"location":{"index":294},"text":"\nGnew one\nGnew two"}},
+   {"insertText":{"location":{"index":261},"text":"\n[x] Fnew ticked"}},
+   {"insertText":{"location":{"index":218},"text":"\nEnew open"}},
+   {"insertText":{"location":{"index":163},"text":"\n[x] Dnew ticked"}},
+   {"insertText":{"location":{"index":120},"text":"\nCnew open"}},
+   {"insertText":{"location":{"index":79},"text":"\n[x] Bnew ticked"}},
+   {"insertText":{"location":{"index":36},"text":"\nAnew open"}}
+  ],
+  "3e15bd":[{"startIndex":0,"endIndex":10,"textRun":{"content":"Itwo open\n","textStyle":{}}}],
+  "416b7b":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 09 para words.\n","textStyle":{}}}],
+  "435d19":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$3b4114","paragraphStyle":"$872b6c"}},
+  "456a27":{
+   "bold":false,
+   "italic":false,
+   "underline":false,
+   "strikethrough":false,
+   "smallCaps":false,
+   "backgroundColor":{},
+   "foregroundColor":{"color":{"rgbColor":{}}},
+   "fontSize":{"magnitude":11,"unit":"PT"},
+   "weightedFontFamily":{"fontFamily":"Arial","weight":400},
+   "baselineOffset":"NONE"
+  },
+  "465518":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$c4dbb1","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "4686d0":[{"startIndex":0,"endIndex":9,"textRun":{"content":"Hnew two\n","textStyle":{}}}],
+  "468bd7":[{"startIndex":0,"endIndex":16,"textRun":{"content":"[x] Mtwo ticked\n","textStyle":{}}}],
+  "4a1e93":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+  "4a7c3a":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$1207a9","paragraphStyle":"$09c686"}},
+  "4cce8b":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$3b4114","paragraphStyle":"$09c686"}},
+  "4d0f93":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$b39957","paragraphStyle":"$872b6c"}},
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "4dd068":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$c8892d","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "4e01c4":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$3625ae","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "4e861a":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$cb1754","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "50cdc6":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$7968dd","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "52b419":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$02157b","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "5409c4":[
+   "trailing spaces on lines (count): 3 (2), 4 (2), 9 (2), 10 (2), 15 (2), 16 (2), 21 (2), 22 (2), 27 (2), 28 (2), 33 (2), 34 (2), 39 (2), 40 (2), 41 (2), 46 (2), 47 (2), 48 (2), 53 (2), 54 (2), 55 (2), 60 (2), 65 (2), 66 (2)",
+   "no newline at the end"
+  ],
+  "55e9cf":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$c8892d","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "5650eb":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$08e813","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "578c4f":[{"startIndex":0,"endIndex":16,"textRun":{"content":"[x] Fnew ticked\n","textStyle":{}}}],
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5a8fcf":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 06 para words.\n","textStyle":{}}}],
+  "5b9e6a":{"is_the_one_read_before_the_step":false,"is_the_one_in_the_reply":true},
+  "5c589e":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$5d23d1","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "5ccba5":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$e6b2c4","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "5d178e":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{"elements":"$8c1940","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "5d23d1":[{"startIndex":0,"endIndex":12,"textRun":{"content":"Kone ticked\n","textStyle":{}}}],
+  "5e1cff":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$3e15bd","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "5f1224":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$65ba57","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "5f7238":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$2e7579","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "6090cd":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$e74645","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "618ca6":[{"startIndex":0,"endIndex":9,"textRun":{"content":"Inew one\n","textStyle":{}}}],
+  "6486e2":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$6bce7d","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "64c0eb":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$04ca9a","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "65ba57":[{"startIndex":0,"endIndex":10,"textRun":{"content":"Hone open\n","textStyle":{}}}],
+  "66d9dd":[{"startIndex":0,"endIndex":10,"textRun":{"content":"Atwo open\n","textStyle":{}}}],
+  "670fd5":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 02 para words.\n","textStyle":{}}}],
+  "6b4108":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{"elements":"$25238e","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "6bce7d":[{"startIndex":0,"endIndex":12,"textRun":{"content":"Etwo ticked\n","textStyle":{}}}],
+  "6de658":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$c74b95","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "6f79bd":{"endIndex":1,"sectionBreak":{}},
+  "7042aa":["insertText","\nw+","box","end","plain","edge",""],
+  "7265c7":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$670fd5","paragraphStyle":"$872b6c"}},
+  "73a9d8":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$fd0f7c","paragraphStyle":"$09c686"}},
+  "73bbea":[{"startIndex":0,"endIndex":10,"textRun":{"content":"Enew open\n","textStyle":{}}}],
+  "7473e4":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$5a8fcf","paragraphStyle":"$872b6c"}},
+  "75dc1f":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{"elements":"$578c4f","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "76a77d":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$caf0bd","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "77d8df":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$1207a9","paragraphStyle":"$872b6c"}},
+  "78f898":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$5d23d1","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "7968dd":[{"startIndex":0,"endIndex":12,"textRun":{"content":"Ctwo ticked\n","textStyle":{}}}],
+  "7b313c":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$f83cd3","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "7c68eb":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$6bce7d","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "7ec7d8":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$b39957","paragraphStyle":"$09c686"}},
+  "83fbc7":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$73bbea","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "872b6c":{"namedStyleType":"NORMAL_TEXT"},
+  "8a51ea":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{"elements":"$29a4a0","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "8c1940":[{"startIndex":0,"endIndex":9,"textRun":{"content":"Gnew one\n","textStyle":{}}}],
+  "8edca0":{"startIndex":0,"endIndex":1,"paragraph":{"elements":"$c84773","paragraphStyle":"$872b6c"}},
+  "8eee6d":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{"elements":"$29a4a0","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "93596c":{
+   "export":"$f51ecf",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $73a9d8 $f01395 $4e01c4 $1790ee $f01395 $7ec7d8 $f01395 $dfb8c1 $5ccba5 $f01395 $0ce270 $f01395 $d5bdea $a24c5a $f01395 $a997f0 $f01395 $3b835c $b74648 $f01395 $4a7c3a $f01395 $cb876b $6486e2 $f01395 $4cce8b $f01395 $2545d8 $4dd068 $f01395 $0ba24d $f01395 $d4a8b2 $aacb24 $f01395 $13e26c $f01395 $2963af $e38b77 $f01395 $adaa6d $f01395 $465518 $5e1cff $f01395 $c2a7c0 $f01395 $78f898 $4e861a $f01395 $d6a20f $f01395 $d6b7f3 $b08244 $f01395 $0211a0]"},
+    "lists":"$c666e4"
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "941583":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$b32271","paragraphStyle":"$872b6c"}},
+  "9562c2":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$f9c0d2","paragraphStyle":"$872b6c"}},
+  "971d2e":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{"elements":"$aa122f","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "9e0143":[{"startIndex":0,"endIndex":16,"textRun":{"content":"[x] Ktwo ticked\n","textStyle":{}}}],
+  "9e61c2":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{"elements":"$0d4280","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "a1f6f1":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{"elements":"$9e0143","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "a24c5a":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$7968dd","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "a76f7a":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$73bbea","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "a90afb":[{"startIndex":0,"endIndex":10,"textRun":{"content":"Anew open\n","textStyle":{}}}],
+  "a997f0":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$f9c0d2","paragraphStyle":"$09c686"}},
+  "aa122f":[{"startIndex":0,"endIndex":16,"textRun":{"content":"[x] Dnew ticked\n","textStyle":{}}}],
+  "aacb24":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$f83cd3","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "aae1dd":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$66d9dd","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "ac5be4":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$00527c","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "adaa6d":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$baa9e1","paragraphStyle":"$09c686"}},
+  "ae0453":"one batch of `insertText`, the later places first: `\\nAnew open` at the end of `Aone ticked`, an open item after a ticked one; `\\n[x] Bnew ticked` at the end of `Bone ticked`, a ticked item, by its literal, after a ticked one; `\\nCnew open` at the end of `Cone open`, an open item after an open one, before a ticked one; `\\n[x] Dnew ticked` at the end of `Done open`, a ticked item after an open one, before a ticked one; `\\nEnew open` at the end of `Etwo ticked`, an open item after a last ticked one; `\\n[x] Fnew ticked` at the end of `Ftwo ticked`, a ticked item after a last ticked one; `\\nGnew one\\nGnew two` at the end of `Gone ticked`, two open items after a ticked one, one insert; `\\nHnew one\\nHnew two` at the end of `Htwo ticked`, two open items after a last ticked one, one insert; `Inew one\\nInew two\\n` at the start of `Ione ticked`, two open items before a ticked one, at its start",
+  "b071a7":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{"elements":"$aa122f","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "b08244":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$02157b","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "b08c9d":[
+   {"deleteContentRange":{"range":{"startIndex":605,"endIndex":615}}},
+   {"insertText":{"location":{"index":604},"text":"\n[x] Mtwo ticked\nMthree open"}}
+  ],
+  "b0a779":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$e71333","paragraphStyle":"$872b6c"}},
+  "b32271":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 07 para words.\n","textStyle":{}}}],
+  "b39957":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 01 para words.\n","textStyle":{}}}],
+  "b74648":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$14f590","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "baa9e1":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 08 para words.\n","textStyle":{}}}],
+  "baf190":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$fd0f7c","paragraphStyle":"$872b6c"}},
+  "bf3728":"the first part's G1 pair with one new item: `Ktwo open` deleted with its newline, then `\\n[x] Ktwo ticked` at the end of `Kone ticked`, one batch",
+  "bfa303":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$baa9e1","paragraphStyle":"$872b6c"}},
+  "c17661":[{"startIndex":0,"endIndex":10,"textRun":{"content":"Cone open\n","textStyle":{}}}],
+  "c2a7c0":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$416b7b","paragraphStyle":"$09c686"}},
+  "c4dbb1":[{"startIndex":0,"endIndex":12,"textRun":{"content":"Ione ticked\n","textStyle":{}}}],
+  "c5c39c":[
+   "trailing spaces on lines (count): 3 (2), 4 (2), 9 (2), 10 (2), 15 (2), 16 (2), 21 (2), 22 (2), 27 (2), 28 (2), 33 (2), 34 (2), 39 (2), 40 (2), 41 (2), 46 (2), 47 (2), 48 (2), 53 (2), 54 (2), 55 (2), 60 (2), 65 (2)",
+   "no newline at the end"
+  ],
+  "c666e4":{
+   "LIST_1":{
+    "listProperties":{"nestingLevels":[{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%0","indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%1","indentFirstLine":{"magnitude":54,"unit":"PT"},"indentStart":{"magnitude":72,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%2","indentFirstLine":{"magnitude":90,"unit":"PT"},"indentStart":{"magnitude":108,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%3","indentFirstLine":{"magnitude":126,"unit":"PT"},"indentStart":{"magnitude":144,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%4","indentFirstLine":{"magnitude":162,"unit":"PT"},"indentStart":{"magnitude":180,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%5","indentFirstLine":{"magnitude":198,"unit":"PT"},"indentStart":{"magnitude":216,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%6","indentFirstLine":{"magnitude":234,"unit":"PT"},"indentStart":{"magnitude":252,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%7","indentFirstLine":{"magnitude":270,"unit":"PT"},"indentStart":{"magnitude":288,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%8","indentFirstLine":{"magnitude":306,"unit":"PT"},"indentStart":{"magnitude":324,"unit":"PT"},"textStyle":"$456a27","startNumber":1}]}
+   }
+  },
+  "c74b95":[{"startIndex":0,"endIndex":10,"textRun":{"content":"Fone open\n","textStyle":{}}}],
+  "c84773":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+  "c8892d":[{"startIndex":0,"endIndex":12,"textRun":{"content":"Ftwo ticked\n","textStyle":{}}}],
+  "cac643":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$cb1754","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "caca7a":{
+   "LIST_1":{
+    "listProperties":{"nestingLevels":[{"glyphType":"GLYPH_TYPE_UNSPECIFIED"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"}]}
+   }
+  },
+  "caf0bd":[{"startIndex":0,"endIndex":12,"textRun":{"content":"Gone ticked\n","textStyle":{}}}],
+  "cb1754":[{"startIndex":0,"endIndex":10,"textRun":{"content":"Ktwo open\n","textStyle":{}}}],
+  "cb876b":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$2e7579","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "d0869d":{
+   "replies":[{},{}],
+   "writeControl":"$4dc1b2",
+   "documentId":"$281919",
+   "suggestionResponses":[{},{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "d4a191":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$416b7b","paragraphStyle":"$872b6c"}},
+  "d4a8b2":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$caf0bd","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "d5bdea":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$c17661","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "d6a20f":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$e71333","paragraphStyle":"$09c686"}},
+  "d6b7f3":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$04ca9a","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "d8ce64":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{"elements":"$578c4f","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "db4700":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "db5f4f":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{"elements":"$9e0143","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "dd6024":[{"startIndex":0,"endIndex":12,"textRun":{"content":"Htwo ticked\n","textStyle":{}}}],
+  "ddb86e":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{"elements":"$618ca6","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "deaae1":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{"elements":"$f3f489","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "dfb8c1":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$e74645","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "e04d6d":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":"$e6b2c4","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "e38b77":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$dd6024","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "e55afa":{"listId":"LIST_1","textStyle":{}},
+  "e6b2c4":[{"startIndex":0,"endIndex":10,"textRun":{"content":"Btwo open\n","textStyle":{}}}],
+  "e71333":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 10 para words.\n","textStyle":{}}}],
+  "e73a17":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{"elements":"$f3f489","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "e74645":[{"startIndex":0,"endIndex":12,"textRun":{"content":"Bone ticked\n","textStyle":{}}}],
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":"$c84773",
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f04c7d":[
+   {"deleteContentRange":{"range":{"startIndex":556,"endIndex":566}}},
+   {"insertText":{"location":{"index":555},"text":"\n[x] Ktwo ticked"}}
+  ],
+  "f3f489":[{"startIndex":0,"endIndex":9,"textRun":{"content":"Hnew one\n","textStyle":{}}}],
+  "f51ecf":{
+   "text":"Para before the block.\n\n- [x] Aone ticked  \n- [ ] Atwo open\n\nSep 01 para words.\n\n- [x] Bone ticked  \n- [ ] Btwo open\n\nSep 02 para words.\n\n- [ ] Cone open  \n- [x] Ctwo ticked\n\nSep 03 para words.\n\n- [ ] Done open  \n- [x] Dtwo ticked\n\nSep 04 para words.\n\n- [ ] Eone open  \n- [x] Etwo ticked\n\nSep 05 para words.\n\n- [ ] Fone open  \n- [x] Ftwo ticked\n\nSep 06 para words.\n\n- [x] Gone ticked  \n- [ ] Gtwo open\n\nSep 07 para words.\n\n- [ ] Hone open  \n- [x] Htwo ticked\n\nSep 08 para words.\n\n- [x] Ione ticked  \n- [ ] Itwo open\n\nSep 09 para words.\n\n- [x] Kone ticked  \n- [ ] Ktwo open\n\nSep 10 para words.\n\n- [x] Mone ticked  \n- [ ] Mtwo open\n\nPara after the block.",
+   "odd":[
+    "trailing spaces on lines (count): 3 (2), 8 (2), 13 (2), 18 (2), 23 (2), 28 (2), 33 (2), 38 (2), 43 (2), 48 (2), 53 (2)",
+    "no newline at the end"
+   ]
+  },
+  "f58d35":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{"elements":"$0d4280","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "f60d1a":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$3625ae","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "f83cd3":[{"startIndex":0,"endIndex":10,"textRun":{"content":"Gtwo open\n","textStyle":{}}}],
+  "f9c0d2":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 03 para words.\n","textStyle":{}}}],
+  "fb15b5":[
+   {
+    "step":"new boxes",
+    "what":"$ae0453",
+    "kind":"batch",
+    "requests":"$3d79ea",
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":{"replies":[{},{},{},{},{},{},{},{},{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{},{},{},{},{},{},{},{},{}],"commentUpdateState":"NO_UPDATES_REQUESTED"},
+    "after":{"export":{"text":"Para before the block.\n\n- [x] Aone ticked  \n- [ ] Anew open  \n- [ ] Atwo open\n\nSep 01 para words.\n\n- [x] Bone ticked  \n- [ ] \\[x\\] Bnew ticked  \n- [ ] Btwo open\n\nSep 02 para words.\n\n- [ ] Cone open  \n- [ ] Cnew open  \n- [x] Ctwo ticked\n\nSep 03 para words.\n\n- [ ] Done open  \n- [ ] \\[x\\] Dnew ticked  \n- [x] Dtwo ticked\n\nSep 04 para words.\n\n- [ ] Eone open  \n- [x] Etwo ticked  \n- [ ] Enew open\n\nSep 05 para words.\n\n- [ ] Fone open  \n- [x] Ftwo ticked  \n- [ ] \\[x\\] Fnew ticked\n\nSep 06 para words.\n\n- [x] Gone ticked  \n- [x] Gnew one  \n- [ ] Gnew two  \n- [ ] Gtwo open\n\nSep 07 para words.\n\n- [ ] Hone open  \n- [x] Htwo ticked  \n- [x] Hnew one  \n- [ ] Hnew two\n\nSep 08 para words.\n\n- [ ] Inew one  \n- [x] Inew two  \n- [x] Ione ticked  \n- [ ] Itwo open\n\nSep 09 para words.\n\n- [x] Kone ticked  \n- [ ] Ktwo open\n\nSep 10 para words.\n\n- [x] Mone ticked  \n- [ ] Mtwo open\n\nPara after the block.","odd":"$c5c39c"},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $4e01c4 $2f3566 $1790ee $f01395 $7ec7d8 $f01395 $dfb8c1 $f58d35 $5ccba5 $f01395 $0ce270 $f01395 $d5bdea $ac5be4 $a24c5a $f01395 $a997f0 $f01395 $3b835c $b071a7 $b74648 $f01395 $4a7c3a $f01395 $cb876b $6486e2 $a76f7a $f01395 $4cce8b $f01395 $2545d8 $4dd068 $75dc1f $f01395 $0ba24d $f01395 $d4a8b2 $5d178e $6b4108 $aacb24 $f01395 $13e26c $f01395 $2963af $e38b77 $deaae1 $0609c5 $f01395 $adaa6d $f01395 $ddb86e $8eee6d $465518 $5e1cff $f01395 $c2a7c0 $f01395 $78f898 $4e861a $f01395 $d6a20f $f01395 $d6b7f3 $b08244 $f01395 $0211a0]"},"lists":"$c666e4"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {
+    "step":"the pair, one newline",
+    "what":"$bf3728",
+    "kind":"batch",
+    "requests":"$f04c7d",
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":{"text":"Para before the block.\n\n- [x] Aone ticked  \n- [ ] Anew open  \n- [ ] Atwo open\n\nSep 01 para words.\n\n- [x] Bone ticked  \n- [ ] \\[x\\] Bnew ticked  \n- [ ] Btwo open\n\nSep 02 para words.\n\n- [ ] Cone open  \n- [ ] Cnew open  \n- [x] Ctwo ticked\n\nSep 03 para words.\n\n- [ ] Done open  \n- [ ] \\[x\\] Dnew ticked  \n- [x] Dtwo ticked\n\nSep 04 para words.\n\n- [ ] Eone open  \n- [x] Etwo ticked  \n- [ ] Enew open\n\nSep 05 para words.\n\n- [ ] Fone open  \n- [x] Ftwo ticked  \n- [ ] \\[x\\] Fnew ticked\n\nSep 06 para words.\n\n- [x] Gone ticked  \n- [x] Gnew one  \n- [ ] Gnew two  \n- [ ] Gtwo open\n\nSep 07 para words.\n\n- [ ] Hone open  \n- [x] Htwo ticked  \n- [x] Hnew one  \n- [ ] Hnew two\n\nSep 08 para words.\n\n- [ ] Inew one  \n- [x] Inew two  \n- [x] Ione ticked  \n- [ ] Itwo open\n\nSep 09 para words.\n\n- [x] Kone ticked  \n- [ ] \\[x\\] Ktwo ticked\n\nSep 10 para words.\n\n- [x] Mone ticked  \n- [ ] Mtwo open\n\nPara after the block.","odd":"$c5c39c"},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $4e01c4 $2f3566 $1790ee $f01395 $7ec7d8 $f01395 $dfb8c1 $f58d35 $5ccba5 $f01395 $0ce270 $f01395 $d5bdea $ac5be4 $a24c5a $f01395 $a997f0 $f01395 $3b835c $b071a7 $b74648 $f01395 $4a7c3a $f01395 $cb876b $6486e2 $a76f7a $f01395 $4cce8b $f01395 $2545d8 $4dd068 $75dc1f $f01395 $0ba24d $f01395 $d4a8b2 $5d178e $6b4108 $aacb24 $f01395 $13e26c $f01395 $2963af $e38b77 $deaae1 $0609c5 $f01395 $adaa6d $f01395 $ddb86e $8eee6d $465518 $5e1cff $f01395 $c2a7c0 $f01395 $78f898 $db5f4f $f01395 $d6a20f $f01395 $d6b7f3 $b08244 $f01395 $0211a0]"},"lists":"$c666e4"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {
+    "step":"the pair, two newlines",
+    "what":"$297918",
+    "kind":"batch",
+    "requests":"$b08c9d",
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":{"text":"Para before the block.\n\n- [x] Aone ticked  \n- [ ] Anew open  \n- [ ] Atwo open\n\nSep 01 para words.\n\n- [x] Bone ticked  \n- [ ] \\[x\\] Bnew ticked  \n- [ ] Btwo open\n\nSep 02 para words.\n\n- [ ] Cone open  \n- [ ] Cnew open  \n- [x] Ctwo ticked\n\nSep 03 para words.\n\n- [ ] Done open  \n- [ ] \\[x\\] Dnew ticked  \n- [x] Dtwo ticked\n\nSep 04 para words.\n\n- [ ] Eone open  \n- [x] Etwo ticked  \n- [ ] Enew open\n\nSep 05 para words.\n\n- [ ] Fone open  \n- [x] Ftwo ticked  \n- [ ] \\[x\\] Fnew ticked\n\nSep 06 para words.\n\n- [x] Gone ticked  \n- [x] Gnew one  \n- [ ] Gnew two  \n- [ ] Gtwo open\n\nSep 07 para words.\n\n- [ ] Hone open  \n- [x] Htwo ticked  \n- [x] Hnew one  \n- [ ] Hnew two\n\nSep 08 para words.\n\n- [ ] Inew one  \n- [x] Inew two  \n- [x] Ione ticked  \n- [ ] Itwo open\n\nSep 09 para words.\n\n- [x] Kone ticked  \n- [ ] \\[x\\] Ktwo ticked\n\nSep 10 para words.\n\n- [x] Mone ticked  \n- [x] \\[x\\] Mtwo ticked  \n- [ ] Mthree open\n\nPara after the block.","odd":"$5409c4"},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395","$4e01c4","$2f3566","$1790ee","$f01395","$7ec7d8","$f01395","$dfb8c1","$f58d35","$5ccba5","$f01395","$0ce270","$f01395","$d5bdea","$ac5be4","$a24c5a","$f01395","$a997f0","$f01395","$3b835c","$b071a7","$b74648","$f01395","$4a7c3a","$f01395","$cb876b","$6486e2","$a76f7a","$f01395","$4cce8b","$f01395","$2545d8","$4dd068","$75dc1f","$f01395","$0ba24d","$f01395","$d4a8b2","$5d178e","$6b4108","$aacb24","$f01395","$13e26c","$f01395","$2963af","$e38b77","$deaae1","$0609c5","$f01395","$adaa6d","$f01395","$ddb86e","$8eee6d","$465518","$5e1cff","$f01395","$c2a7c0","$f01395","$78f898","$db5f4f","$f01395","$d6a20f","$f01395","$d6b7f3",{"startIndex":0,"endIndex":16,"paragraph":{"elements":"$468bd7","paragraphStyle":"$16c851","bullet":"$e55afa"}},{"startIndex":0,"endIndex":12,"paragraph":{"elements":"$3aad78","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$f01395","$0211a0"]},"lists":"$c666e4"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "fd0f7c":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+  "fe74ff":{
+   "startIndex":0,
+   "endIndex":9,
+   "paragraph":{"elements":"$4686d0","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  }
+ }
+}

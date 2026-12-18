@@ -29,23 +29,24 @@ where the edit did not reach, tests/test_writer.py `fields_lost`; split by what:
 other words, or another field), `closing check failed` (the model's gdoc after the batch does not read as the md),
 `nothing to write`, `not modelled`.
 
-The modes (MODES): `https` stands on `built`, and `off`, `rule` and `lenient` each on `https`:
+The modes (MODES): `https` stands on `built`, and `off`, `rule`, `lenient` and `strict` each on `https`:
 
-- `built`: md2gdoc as it is;
-- `https`: every relative link target written as `https://x.com/` and the target, as if relative links were written;
+- `built`: md2gdoc as it is, the strict proof rule in force (PROOF_RULE; PD-006's looser rule rejected 2026-12-17);
+- `https`: every relative link target written as `https://x.com/` and the target, as step 2 measured before relative
+  links were written;
 - `off`: and the proof rule off, `proven()` always true;
-- `rule`: and the rule proposed in PD-006, "Proposed 2026-12-15, NOT in force", in place of `proven()`
-  (`ProposedRule`), read strictly where it says less. md2gdoc.py is not changed: the rule is put in for the run
-  alone;
-- `lenient`: the same rule, read the other way where it says less (`ProposedRule`, `lenient`).
+- `rule`: and PD-006's looser rule (`ProposedRule`, which reads `md2gdoc.refused_by_rule`), the outcomes `https`'s,
+  each refusal told by its clause;
+- `lenient`: the same rule, read the other way where PD-006 says less (`ProposedRule`, `lenient`);
+- `strict`: and the strict rule in force, SHAPES alone (`md2gdoc.proven_strictly`), each refusal told by its shape.
 
-In `rule` and `lenient` a refusal is told by what stopped the plan in place (the shape and the rule's clause, or why
-in words) and then why the block was not rewritten (`outcome`, `Gate`); a refusal's first shape is often not its
-last. The peels (PEELS), whole commits, links as `https`: `peel` under the proposed rule and `peel-proof` under
-`proven()` as md2gdoc.py has it. Each commit refused is run again with the shape that refused it allowed, until it is
+In `rule`, `lenient` and `strict` a refusal is told by what stopped the plan in place (the shape and the rule's
+clause, or why in words) and then why the block was not rewritten (`outcome`, `Gate`); a refusal's first shape is
+often not its last. The peels (PEELS), whole commits, links as `https`: `peel` under the rule and `peel-proof` under
+`proven_strictly()`. Each commit refused is run again with the shape that refused it allowed, until it is
 written or refused for a reason that is no shape (`peel_one`); from the shapes each commit took, the step 3 list
 (`step3`): the shapes to send to Google, in the order that frees the most commits for each shape. The `rule` run
-also lists the shapes the rule sends that nothing proves (`sent_unproven`), which a live run must try too.
+also lists the shapes the rule sends that SHAPES does not hold (`sent_unproven`).
 
 tests/test_replay.py runs `built` over this repository's files, whole commits, and asserts BUILT; with
 MD2GDOC_ROUNDTRIP_ALL, every mode and both units over them. Nothing calls Google.
@@ -77,8 +78,8 @@ ENV = "MD2GDOC_REPLAY_FILES"
 PIN = "41584d2ec9cdda490e9b0db905d2a40e5e660f4e"  # PT-066 plan step 1 of 2026-12-15, the table rows
 OWN = ("chadkit/tasks.md", "README.md", "docs/features.md", "docs/design.md", "docs/setup.md", "docs/agents.md",
        "docs/similar.md", "docs/examples.md", "chadkit/language.md", "chadkit/goals.md")
-MODES = ("built", "https", "off", "rule", "lenient")
-PEELS = ("peel", "peel-proof")  # whole commits only, links as `https`: under the proposed rule, and under `proven()`
+MODES = ("built", "https", "off", "rule", "lenient", "strict")
+PEELS = ("peel", "peel-proof")  # whole commits only, links as `https`: under the rule, and under `proven_strictly()`
 PEEL_BASE: list = []  # the base a peel's workers put in (`mode_on`)
 END = "\n\nThe end line.\n"
 TIMEOUT = 120  # seconds a plan may take; none took three on the laptop of 2026-12-16
@@ -87,28 +88,30 @@ OUTCOMES = ("in place", "block rewrite", "refused", "format lost", "closing chec
 # What `built` gives over OWN up to PIN, whole commits. A change of md2gdoc that moves it is seen here: run
 # `python3 tests/roundtrip/replay.py --mode built --unit whole`, check that each move is the change's, and set this to
 # its line `built, this repository's files, whole`
-BUILT = {"in place": 60, "block rewrite": 3, "refused": 277, "nothing to write": 1, "not modelled": 1}
+BUILT = {"in place": 254, "block rewrite": 20, "refused": 66, "nothing to write": 1, "not modelled": 1}
 # Every mode over OWN up to PIN, as `python3 tests/roundtrip/replay.py` prints them: tests/test_replay.py holds them
 # with MD2GDOC_ROUNDTRIP_ALL
 ALL = {
     "built whole": BUILT,
-    "built edits": {"in place": 144, "block rewrite": 19, "refused": 534, "nothing to write": 3, "not modelled": 4},
-    "https whole": {"in place": 76, "block rewrite": 10, "refused": 253, "closing check failed": 1,
-                    "nothing to write": 1, "not modelled": 1},
-    "https edits": {"in place": 204, "block rewrite": 33, "refused": 459, "closing check failed": 1,
-                    "nothing to write": 3, "not modelled": 4},
-    "off whole": {"in place": 263, "block rewrite": 13, "refused": 43, "format lost": 18, "closing check failed": 3,
-                  "nothing to write": 1, "not modelled": 1},
-    "off edits": {"in place": 600, "block rewrite": 20, "refused": 55, "format lost": 19, "closing check failed": 3,
-                  "nothing to write": 3, "not modelled": 4},
-    "rule whole": {"in place": 134, "block rewrite": 10, "refused": 194, "format lost": 1, "closing check failed": 1,
-                   "nothing to write": 1, "not modelled": 1},
-    "rule edits": {"in place": 401, "block rewrite": 12, "refused": 280, "format lost": 3, "closing check failed": 1,
-                   "nothing to write": 3, "not modelled": 4},
-    "lenient whole": {"in place": 135, "block rewrite": 10, "refused": 191, "format lost": 3,
-                      "closing check failed": 1, "nothing to write": 1, "not modelled": 1},
-    "lenient edits": {"in place": 403, "block rewrite": 11, "refused": 273, "format lost": 9,
-                      "closing check failed": 1, "nothing to write": 3, "not modelled": 4}}
+    "built edits": {"in place": 579, "block rewrite": 24, "refused": 93, "format lost": 1, "nothing to write": 3,
+        "not modelled": 4},
+    "https whole": {"in place": 254, "block rewrite": 20, "refused": 66, "nothing to write": 1, "not modelled": 1},
+    "https edits": {"in place": 579, "block rewrite": 24, "refused": 93, "format lost": 1, "nothing to write": 3,
+        "not modelled": 4},
+    "off whole": {"in place": 287, "block rewrite": 12, "refused": 39, "format lost": 1, "closing check failed": 1,
+        "nothing to write": 1, "not modelled": 1},
+    "off edits": {"in place": 630, "block rewrite": 16, "refused": 48, "format lost": 2, "closing check failed": 1,
+        "nothing to write": 3, "not modelled": 4},
+    "rule whole": {"in place": 271, "block rewrite": 14, "refused": 55, "nothing to write": 1, "not modelled": 1},
+    "rule edits": {"in place": 606, "block rewrite": 16, "refused": 74, "format lost": 1, "nothing to write": 3,
+        "not modelled": 4},
+    "lenient whole": {"in place": 271, "block rewrite": 14, "refused": 53, "format lost": 2, "nothing to write": 1,
+        "not modelled": 1},
+    "lenient edits": {"in place": 607, "block rewrite": 15, "refused": 70, "format lost": 5, "nothing to write": 3,
+        "not modelled": 4},
+    "strict whole": {"in place": 254, "block rewrite": 20, "refused": 66, "nothing to write": 1, "not modelled": 1},
+    "strict edits": {"in place": 579, "block rewrite": 24, "refused": 93, "format lost": 1, "nothing to write": 3,
+        "not modelled": 4}}
 
 
 # ---- the files and their versions
@@ -222,7 +225,7 @@ def cause(refusal: md2gdoc.Refusal, shape: tuple | None = None, inplace: str = "
         said = f"a request not proven there: {name if name.isidentifier() else 'another'}" + (
             f", {shape[1]}" if shape else "")
     elif "a link to" in reason:
-        said = "a link whose target is not http, https or mailto"
+        said = "a link to a kind of target no request was measured writing"  # (`md2gdoc.sendable_target`)
     elif reason == md2gdoc.NEW_CODE_BLOCK:
         said = "a new code block, which no request makes"
     elif refusal.cause.key == "mapping" and refusal.block == "the gdoc":
@@ -249,7 +252,7 @@ def lost_as(lost: set) -> str:
     return "green put on" if greens else "other"
 
 
-WRITERS_PROVEN = md2gdoc.proven  # as md2gdoc.py has it, before any mode puts another in its place
+WRITERS_PROVEN = md2gdoc.proven_strictly  # SHAPES alone, which no mode replaces
 
 
 def outcome(before: str, after: str) -> tuple[str, str, dict]:
@@ -328,81 +331,37 @@ def run_one(job: tuple) -> tuple[str, str, dict]:
         signal.alarm(0)
 
 
-# ---- the proposed rule
+# ---- the rule
 
 
-ITEMS = ("bullet", "ordered", "box")  # the kinds of a paragraph that is a list item (`_skeleton`)
-ROWS = ("insertTableRow", "deleteTableRow")
+ITEMS = md2gdoc.ITEM_KINDS  # the kinds of a paragraph that is a list item (`_skeleton`)
+ROWS = md2gdoc.ROW_REQUESTS
 
 
 class ProposedRule:
-    """PD-006, "Proposed 2026-12-15, NOT in force", as a stand-in for `proven()`: a request is sent where a shape the
-    record or a live run proved matches it in fields 1 to 3 and 7 (its kind, what it carries, the kind of paragraph,
-    what its range covers), whatever fields 4 to 6 say (where in the paragraph, what stands before and after it); an
-    insert by its newlines and words and each character class by INSERT_CLASSES. A shape `proven()` takes is sent.
-    The exceptions: a range's extent (field 4) matches only the same extent; a `createParagraphBullets` beside a list
-    item, an insert of a class of PLACED_CLASSES, and a table's row are sent only in a proven shape; a
-    `createParagraphBullets` over an item never. What Google was seen to refuse or do otherwise (`seen`) stays
-    refused, and so does every shape that matches one of them in fields 1 to 3 and 7.
+    """PD-006's looser rule of 2026-12-15, rejected 2026-12-17 (`md2gdoc.refused_by_rule`, PROOF_RULE "looser",
+    one implementation), as a callable that says why it refuses: a request is sent where a shape of SHAPES matches it
+    in fields 1 to 3 and 7, whatever fields 4 to 6 say, with its exceptions. Its readings where PD-006 says less, as
+    the replay chose them at step 2 of the plan (PT-066, "Step 2 of the plan of 2026-12-15 built"): "proven" is
+    SHAPES; every request but an insert or a row has its extent in field 4 matched; a table's row is held to its
+    proven shapes; an insert is matched against the inserts that hold no class of PLACED_CLASSES; what was seen
+    refused or done otherwise, md2gdoc's SEEN_OTHERWISE unless `seen` is given, refuses every shape that matches it in
+    the fields the rule reads. With `lenient`, the other reading of the two last, for mode `lenient` alone: a table's
+    row matched like any request, and only the very shapes seen otherwise refused."""
 
-    The session's readings where PD-006 says less (PT-066, "Step 2 of the plan of 2026-12-15 built"): "proven" is
-    SHAPES, what `proven()` takes, not HELD_SHAPES or a stage's shape its rule did not admit; every request but an
-    insert has a range or a place by its extent in field 4 (`part`, `text`, `paras`), so only an insert's field 4 is
-    free; a table's row request is held to its proven shapes, since its fields 4 to 6 name the rows around it, not a
-    place in a paragraph; an insert is matched against the inserts that hold no class of PLACED_CLASSES, as
-    INSERT_CLASSES is; and what was seen refused or done otherwise refuses by fields 1 to 3 and 7, as a proof is
-    taken by them. Of these readings only the last moves a count: with it, 56 proven shapes get no freedom of place
-    (`lenient` refuses 3 whole commits fewer). The closing check on the model and `_formatting_lost` are the
-    writer's own: `_formatting_lost` runs on every plan (`checked`), and a batch the closing check on the model would
-    reject is counted as `closing check failed`, which under the rule is not sent.
-
-    With `lenient`, the other reading of the two last: a table's row matched in fields 1 to 3 and 7 like any request
-    (what it puts in or deletes, above or below, header or body row, the look it may take), and only the very shapes
-    seen otherwise refused (mode `lenient`)."""
-
-    def __init__(self, seen=frozenset(), proven=None, lenient: bool = False):
-        self.proven = proven or md2gdoc.proven  # the writer's own, kept before any run puts this in its place
-        self.seen, self.lenient = frozenset(seen), lenient
-        split = [k for k in md2gdoc.SHAPES if k[0] == "insertText" and
-                 not md2gdoc._insert_parts(k[1])[1] & md2gdoc.PLACED_CLASSES]
-        self.inserts = {(md2gdoc._insert_parts(k[1])[0], k[2], k[6]) for k in split}
-        self.others = {self.key(k) for k in md2gdoc.SHAPES if k[0] != "insertText"}
-        self.kinds = {(*k[:3], k[6]) for k in md2gdoc.SHAPES}
-        self.seen_keys = set() if lenient else {self.key(k) for k in self.seen}
+    def __init__(self, seen=None, lenient: bool = False):
+        self.seen = None if seen is None else frozenset(seen)
+        self.keys = None if seen is None else frozenset(md2gdoc.rule_key(k) for k in self.seen)
+        self.lenient = lenient
 
     @staticmethod
     def key(shape: tuple) -> tuple:
         """Fields 1 to 3 and 7, and for a request other than an insert or a row its extent, field 4."""
-        return (*shape[:3], shape[6]) if shape[0] in ("insertText", *ROWS) else (*shape[:4], shape[6])
+        return md2gdoc.rule_key(shape)
 
     def why(self, shape: tuple) -> str:
         """Why the rule refuses a shape, by its clause; "" where it is sent."""
-        if self.proven(shape):
-            return ""
-        name = shape[0]
-        if name == "createParagraphBullets" and shape[2] in ITEMS:
-            return "bullets over a list item"
-        if name == "createParagraphBullets" and (shape[4] in ITEMS or shape[5] in ITEMS):
-            return "bullets beside a list item, not in a proven place"
-        if name in ROWS and not self.lenient:
-            return "a table's row, not in a proven place"
-        if shape in self.seen:
-            return "seen refused or done otherwise"
-        if self.key(shape) in self.seen_keys:
-            return "like a shape seen refused or done otherwise"
-        if name != "insertText":
-            if self.key(shape) in self.others:
-                return ""
-            return "proven with another extent alone" if (*shape[:3], shape[6]) in self.kinds else \
-                "not proven in any place"
-        text, classes = md2gdoc._insert_parts(shape[1])
-        if classes & md2gdoc.PLACED_CLASSES:
-            return "a tab, a line break or a control character, not in a proven place"
-        if (text, shape[2], shape[6]) not in self.inserts:
-            return "its newlines and words not proven in that kind of paragraph"
-        if not all((shape[2], c) in md2gdoc.INSERT_CLASSES for c in classes):
-            return "a class of character not proven in that kind of paragraph"
-        return ""
+        return md2gdoc.refused_by_rule(shape, self.lenient, self.seen, self.keys)
 
     def __call__(self, shape: tuple) -> bool:
         return not self.why(shape)
@@ -440,17 +399,9 @@ class Gate:
 
 
 def seen_otherwise() -> frozenset:
-    """The shapes Google was seen to refuse or to write otherwise than the model: of the record and the live run
-    (tests/test_docmodel.py `record_shapes`), those Google refused alone and those the model gives otherwise; and of
-    the live run's stages 4 on, those `stage_rule` keeps out as refused, differs or wrong. Some seconds: the record
-    is read."""
-    import test_docmodel as D  # noqa: PLC0415
-
-    _, steps, refused = D.recorded()
-    _, live, live_refused = D.live_shared()
-    _, wrong, _, refusals = D.record_shapes(steps + live, refused + live_refused)
-    staged = {k for k, clause in D.stage_rule().items() if clause in ("refused", "differs", "wrong")}
-    return frozenset({k for k, n in wrong.items() if n} | set(refusals) | staged)
+    """The shapes Google was seen to refuse or to write otherwise than the model: md2gdoc's SEEN_OTHERWISE, which
+    tests/test_docmodel.py holds equal to the evidence (`seen_otherwise` there)."""
+    return md2gdoc.SEEN_OTHERWISE
 
 
 @contextlib.contextmanager
@@ -460,9 +411,11 @@ def mode_on(mode: str, seen=frozenset()):
     if mode == "off":
         md2gdoc.proven = lambda shape: True
     elif mode in ("rule", "lenient"):
-        md2gdoc.proven = Gate(ProposedRule(seen, kept, mode == "lenient"))
+        md2gdoc.proven = Gate(ProposedRule(seen or None, mode == "lenient"))
+    elif mode == "strict":
+        md2gdoc.proven = Gate(md2gdoc.proven_strictly, seen=seen)
     elif mode in PEELS:
-        PEEL_BASE[:] = [ProposedRule(seen, kept) if mode == "peel" else kept, seen]
+        PEEL_BASE[:] = [ProposedRule(seen or None) if mode == "peel" else md2gdoc.proven_strictly, seen]
     try:
         yield
     finally:
@@ -610,7 +563,7 @@ def main(argv=None) -> int:
             return 1
         return 0
     modes = args.mode or list(MODES + PEELS)
-    seen = seen_otherwise() if {"rule", "lenient", *PEELS} & set(modes) else frozenset()
+    seen = seen_otherwise() if {"rule", "lenient", "strict", *PEELS} & set(modes) else frozenset()
     results: dict = {}
     for mode in modes:
         for unit in ("whole",) if mode in PEELS else ("whole", "edits") if args.unit == "both" else (args.unit,):

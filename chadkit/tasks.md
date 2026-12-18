@@ -65,7 +65,7 @@
 - [ ] PT-063 [PG-01,PG-04] [needs:PT-066] No whole replace: every change an edits-only file refuses is written by edits, the rows that lose content on every push are fixed (PLR-20261203-09), else its markdown source goes as plain text; ok in PLR-20261203-05. Scope in chadkit/work/PT-062.md.
 - [ ] PT-064 [PG-04,PG-01] [needs:PT-066] Content round-trip test: for every fixture, file to Doc, an edit in the Doc, and back, and the same the other way, failing when any content differs, the footer aside; ok in PLR-20261203-05. Scope in chadkit/work/PT-062.md, proposal 2.
 - [ ] PT-065 [PG-02,PG-05] [#docs] Key concepts: the few things a user reads first, starting with edits in place against the whole replace and what --edits-only means; its own doc or another's first section, linked from the README and docs/examples.md; asked in PLR-20261203-09.
-- [ ] PT-066 [PG-04,PG-01,PG-03] Test examples file: since 2026-12-15 five steps until a sync writes the edits people really make, measured by replaying the git history of real files (PLR-20261215-06); settles content against formatting; asked in PLR-20261203-09.
+- [x] PT-066 [PG-04,PG-01,PG-03] Test examples file: since 2026-12-15 five steps until a sync writes the edits people really make, measured by replaying the git history of real files (PLR-20261215-06); settles content against formatting; asked in PLR-20261203-09. Completed: 2026-12-17
 - [ ] PT-067 [PG-05,PG-03] [#qa-gate] One place for unproven: what is proven and unproven about a feature is stated once, in its docs/features.md row, and the README, --help and work files point there; the gate found the copies stale three times (PLR-20261203-04, -08 and this run).
 - [x] PT-068 [PG-01,PG-04] [priority:high] Blank-line conflict: a place both sides changed to the same lines, one with two blank lines for one, is no conflict and takes the file's; it conflicted again at every sync of a client report; asked in PLR-20261203-11. Completed: 2026-12-03
 - [ ] PT-069 [PG-02] Auto interpreter check: auto FILE WHEN refuses or warns when the interpreter it writes into the schedule cannot import the Google libraries, instead of failing in auto.log at the first run; ok in PLR-20261203-11.
@@ -77,9 +77,10 @@
 - [ ] PT-075 [PG-05] [#docs] Account names out of the repository: take the account handle and the second account's profile name out of the tracked files, evidence files and docs/features.md among them; old commits keep them; asked in PLR-20261211-09.
 - [ ] PT-076 [PG-01,PG-04] [#roundtrip] [needs:PT-062] Edge cases after 0.2.0: faults found while building 0.2.0 that are an edge case and not easily fixed, each with its reproduction in chadkit/work/PT-076.md; after 0.2.0; asked in PLR-20261215-03.
 - [ ] PT-077 [PG-01,PG-04] [#spike] [needs:PT-062] Apps Script spike: can it copy one block, a list, table or code block, from a scratch gdoc that Google imported into the real gdoc, where no Docs API request can write it; after 0.2.0; asked in PLR-20261215-05.
+- [ ] PT-078 [PG-03] [needs:PT-066] Test examples retrospective: why PT-066 was too big, what did we learn, recommendations going forward, then a double-loop review; from the repository's files and commits alone, no sync and no Google API; asked in PLR-20261217-03.
 
 Read-only Footer For Sync
 
-* md2gdoc sync last change: 2026-12-11 12:27pm PST
+* md2gdoc sync last change: 2026-12-17 04:26pm PST
 * `chadkit/tasks.md`
 * https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk

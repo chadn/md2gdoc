@@ -1,0 +1,857 @@
+{
+ "format":1,
+ "item":"K1",
+ "stage":8,
+ "title":"new tasks after a ticked one, one insert each",
+ "asked":"Whether two or more tasks put in right after a ticked one, each by an insert of its own, one newline and its words at the ticked box's end, the last first, come out open as the one task such an insert makes does (H1), the ticks around them kept: 2, 3 and 8 at once, between two ticked ones, at a list's end, ticked ones by the literal, code, a link and bold in their words, beside a delete and another edit in the same batch; and a sync after each quiet.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "K1 new tasks after a ticked one":{
+   "case":null,
+   "input":"$2d6c06",
+   "input_from":"live.py: made-up task lists, a plain paragraph between each two",
+   "planned":[
+    {"step":"$0f62ca","what":"$cb26db","kind":"sync"},
+    {"step":"$d2a09e","what":"$de2609","kind":"sync"},
+    {"step":"$f28041","what":"$17f7ce","kind":"sync"},
+    {"step":"$18f664","what":"$de2609","kind":"sync"},
+    {"step":"$d576a9","what":"$b0eb41","kind":"sync"},
+    {"step":"$dee54a","what":"$de2609","kind":"sync"}
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-17T19:26:54Z","route":"files.create","before":"$e97100","_id_shape":{"underscore_beside_dash":false,"underscores":0,"dashes":2},"file_before":"$2d6c06","state_before":"$7d4c6b","steps":"$548ae5"},
+    {"run":"B","_at":"2026-12-17T19:27:33Z","route":"files.create","before":"$e97100","_id_shape":"$49aa84","file_before":"$2d6c06","state_before":"$7d4c6b","steps":"$548ae5"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":null,
+   "offline":null,
+   "shapes_not_proven_when_sent":[["$0f62ca",[]],["$f28041",[]],["$d576a9",["$a52ca9","$ad9305"]]],
+   "allowed":[
+    ["createParagraphBullets","BULLET_CHECKBOX","para","text","box","box",""],
+    ["deleteParagraphBullets","","box","text","box","box",""],
+    "$ad9305",
+    "$a52ca9"
+   ],
+   "lifted":["one at a time","inside a list"],
+   "model":{
+    "run":"model",
+    "_at":"2026-12-17T19:26:53Z",
+    "route":"files.create",
+    "before":{"export":"$a3a6d6","documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-1","dropped_styles_sha256":"$db4700"},"body":{"$content":"[$6f79bd $baf190 $a63a02 $188fda $4c57b2 $41ffaf $2722a3 $8b1e41 $8edca0 $4d0f93 $75d246 $19112d $e6f982 $b8a365 $8edca0 $7265c7 $8edca0 $7a8055 $dada3a $191b24 $6f7696 $8edca0 $9562c2 $8edca0 $035b18 $f02c1a $18babb $4aa39b $8edca0 $10e43b]"},"lists":"$caca7a"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "_id_shape":"$49aa84",
+    "file_before":"$2d6c06",
+    "state_before":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$a3a6d6","local":"$2d6c06","rules":2,"footer":false},
+    "steps":[{"step":"$0f62ca","what":"$cb26db","kind":"sync","file_before":"$7f5674","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit by 5 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$4097fc","requiredRevisionId":"rev-1"},"reply":{"writeControl":{"requiredRevisionId":"rev-2"}}}],"_reads":"$043089"},"way":"requests","closing_check":"passed","after":"$49c6b9","file_after":"$7f5674","state_after":"$fde491","reads_as_file":true},{"step":"$d2a09e","what":"$de2609","kind":"sync","file_before":"$7f5674","gdoc_as_last_read":true,"command":"$bb9695","way":"nothing written","closing_check":"not run: no requests sent","after":"$49c6b9","file_after":"$7f5674","state_after":"$fde491","reads_as_file":true,"quiet":true},{"step":"$f28041","what":"$17f7ce","kind":"sync","file_before":"$1a2253","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit by 10 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$3650d6","requiredRevisionId":"rev-2"},"reply":{"writeControl":{"requiredRevisionId":"rev-3"}}}],"_reads":"$043089"},"way":"requests","closing_check":"passed","after":"$bd2b56","file_after":"$1a2253","state_after":"$2fcf96","reads_as_file":true},{"step":"$18f664","what":"$de2609","kind":"sync","file_before":"$1a2253","gdoc_as_last_read":true,"command":"$bb9695","way":"nothing written","closing_check":"not run: no requests sent","after":"$bd2b56","file_after":"$1a2253","state_after":"$2fcf96","reads_as_file":true,"quiet":true},{"step":"$d576a9","what":"$b0eb41","kind":"sync","file_before":"$47f6ea","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit by 14 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$23aa41","requiredRevisionId":"rev-3"},"reply":{"writeControl":{"requiredRevisionId":"rev-4"}}}],"_reads":"$043089"},"way":"literal","closing_check":"passed","after":"$4fe689","file_after":"$47f6ea","state_after":"$9b7baf","reads_as_file":true},{"step":"$dee54a","what":"$de2609","kind":"sync","file_before":"$47f6ea","gdoc_as_last_read":true,"command":"$bb9695","way":"nothing written","closing_check":"not run: no requests sent","after":"$4fe689","file_after":"$47f6ea","state_after":"$9b7baf","reads_as_file":true,"quiet":true}]
+   }
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "0211a0":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$4a1e93","paragraphStyle":"$09c686"}},
+  "022695":[
+   {"startIndex":0,"endIndex":8,"textRun":{"content":"Ask for ","textStyle":{}}},
+   {"startIndex":8,"endIndex":15,"textRun":{"content":"dietary","textStyle":{"bold":true}}},
+   {"startIndex":15,"endIndex":22,"textRun":{"content":" needs\n","textStyle":{}}}
+  ],
+  "0331e6":{
+   "namedStyleType":"NORMAL_TEXT",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "035b18":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$14392d","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "03e021":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sharpen the knives\n","textStyle":{}}}],
+  "043089":["export","get_doc","export","version","export","get_doc","export","version"],
+  "05b376":{
+   "text":"Para before the block.\n\n## **Release checklist**\n\n- [x] Draft the release notes  \n- [ ] Freeze the branch  \n- [ ] Bump the version number  \n- [ ] Tag the build  \n- [x] Update the changelog  \n- [ ] Check the licence headers  \n- [ ] Rebuild the docs site  \n- [ ] Sign the artefacts  \n- [x] Run the smoke tests  \n- [ ] Publish the package\n\nSep 01 para words.\n\n## **Kitchen tasks**\n\n- [ ] Order new shelves  \n- [x] Clean the oven  \n- [x] Replace the filter\n\nSep 02 para words.\n\n- [x] Book the venue  \n- [ ] Send invitations  \n- [ ] Confirm catering  \n- [x] Print the badges\n\nSep 03 para words.\n\n- [ ] Renew the domain  \n- [x] Rotate the backup disks  \n- [ ] Review access logs  \n- [x] Patch the web server\n\nPara after the block.",
+   "odd":[
+    "trailing spaces on lines (count): 5 (2), 6 (2), 7 (2), 8 (2), 9 (2), 10 (2), 11 (2), 12 (2), 13 (2), 20 (2), 21 (2), 26 (2), 27 (2), 28 (2), 33 (2), 34 (2), 35 (2)",
+    "no newline at the end"
+   ]
+  },
+  "066ee5":[{"startIndex":0,"endIndex":24,"textRun":{"content":"Rotate the backup disks\n","textStyle":{}}}],
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "0a1658":{
+   "startIndex":0,
+   "endIndex":26,
+   "paragraph":{"elements":"$b2b235","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "0c0733":{
+   "startIndex":0,
+   "endIndex":26,
+   "paragraph":{"elements":"$ed6c55","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "0c740d":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$24924e","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "0cb9eb":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Fix the cupboard door\n","textStyle":{}}}],
+  "0ce270":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$670fd5","paragraphStyle":"$09c686"}},
+  "0dbf06":{
+   "startIndex":0,
+   "endIndex":26,
+   "paragraph":{"elements":"$b2b235","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "0e82cc":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$14392d","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "0ec556":{
+   "text":"Para before the block.\n\n## **Release checklist**\n\n- [x] Draft the release notes  \n- [ ] Freeze the branch  \n- [ ] Bump the version number  \n- [ ] Tag the build  \n- [x] Update the changelog  \n- [ ] Check the licence headers  \n- [ ] Rebuild the docs site  \n- [ ] Sign the artefacts  \n- [x] Run the smoke tests  \n- [ ] Publish the package\n\nSep 01 para words again.\n\n## **Kitchen tasks**\n\n- [ ] Order new shelves  \n- [x] Clean the oven  \n- [ ] Pack box 1 of the archive  \n- [ ] Pack box 2 of the archive  \n- [ ] Pack box 3 of the archive  \n- [ ] Pack box 4 of the archive  \n- [ ] Pack box 5 of the archive  \n- [ ] Pack box 6 of the archive  \n- [ ] Pack box 7 of the archive  \n- [ ] Pack box 8 of the archive  \n- [x] Replace the filter  \n- [ ] Fix the cupboard door  \n- [ ] Sharpen the knives\n\nSep 02 para words.\n\n- [x] Book the venue  \n- [ ] \\[x\\] Pay the deposit  \n- [ ] Choose the menu  \n- [ ] \\[x\\] Hire a photographer  \n- [ ] Send invitations  \n- [x] Print the badges  \n- [ ] Run `make check` on the kiosk  \n- [ ] Post the [venue map](https://example.com/map) online  \n- [ ] Ask for **dietary** needs\n\nSep 03 para words.\n\n- [ ] Renew the domain  \n- [x] Rotate the backup disks  \n- [ ] Test a restore  \n- [ ] Label the old disks  \n- [ ] Review access logs  \n- [x] Patch the web server\n\nPara after the block.",
+   "odd":[
+    "trailing spaces on lines (count): 5 (2), 6 (2), 7 (2), 8 (2), 9 (2), 10 (2), 11 (2), 12 (2), 13 (2), 20 (2), 21 (2), 22 (2), 23 (2), 24 (2), 25 (2), 26 (2), 27 (2), 28 (2), 29 (2), 30 (2), 31 (2), 36 (2), 37 (2), 38 (2), 39 (2), 40 (2), 41 (2), 42 (2), 43 (2), 48 (2), 49 (2), 50 (2), 51 (2), 52 (2)",
+    "no newline at the end"
+   ]
+  },
+  "0f62ca":"two after the first, three between two ticked",
+  "100826":{
+   "startIndex":0,
+   "endIndex":26,
+   "paragraph":{"elements":"$319412","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "10e43b":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$4a1e93","paragraphStyle":"$872b6c"}},
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "14392d":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Renew the domain\n","textStyle":{}}}],
+  "163602":[{"startIndex":0,"endIndex":21,"textRun":{"content":"Update the changelog\n","textStyle":{}}}],
+  "16c851":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spacingMode":"COLLAPSE_LISTS",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "17f7ce":"eight tasks put in at once after `Clean the oven`, ticked above and below; two after `Replace the filter`, the list's last, ticked; then `md2gdoc sync`",
+  "188fda":{
+   "startIndex":0,
+   "endIndex":24,
+   "paragraph":{"elements":"$93b1bd","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "18babb":{
+   "startIndex":0,
+   "endIndex":19,
+   "paragraph":{"elements":"$ea5fa6","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "18e5c5":{
+   "startIndex":0,
+   "endIndex":19,
+   "paragraph":{"elements":"$03e021","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "18f664":"quiet, eight at once, two at a list's end",
+  "19112d":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{"elements":"$33c0e6","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "191b24":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$4861c2","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "19a6c2":{
+   "startIndex":0,
+   "endIndex":26,
+   "paragraph":{"elements":"$4cc1ba","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "1a2253":{
+   "text":"Para before the block.\n\n## Release checklist\n\n- [x] Draft the release notes\n- [ ] Freeze the branch\n- [ ] Bump the version number\n- [ ] Tag the build\n- [x] Update the changelog\n- [ ] Check the licence headers\n- [ ] Rebuild the docs site\n- [ ] Sign the artefacts\n- [x] Run the smoke tests\n- [ ] Publish the package\n\nSep 01 para words.\n\n## Kitchen tasks\n\n- [ ] Order new shelves\n- [x] Clean the oven\n- [ ] Pack box 1 of the archive\n- [ ] Pack box 2 of the archive\n- [ ] Pack box 3 of the archive\n- [ ] Pack box 4 of the archive\n- [ ] Pack box 5 of the archive\n- [ ] Pack box 6 of the archive\n- [ ] Pack box 7 of the archive\n- [ ] Pack box 8 of the archive\n- [x] Replace the filter\n- [ ] Fix the cupboard door\n- [ ] Sharpen the knives\n\nSep 02 para words.\n\n- [x] Book the venue\n- [ ] Send invitations\n- [ ] Confirm catering\n- [x] Print the badges\n\nSep 03 para words.\n\n- [ ] Renew the domain\n- [x] Rotate the backup disks\n- [ ] Review access logs\n- [x] Patch the web server\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "1c3637":{
+   "startIndex":0,
+   "endIndex":19,
+   "paragraph":{"elements":"$893d72","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "238ad7":{
+   "startIndex":0,
+   "endIndex":19,
+   "paragraph":{"elements":"$6df773","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "23aa41":[
+   {"insertText":{"location":{"index":733},"text":"\nLabel the old disks"}},
+   {"insertText":{"location":{"index":733},"text":"\nTest a restore"}},
+   {"insertText":{"location":{"index":671},"text":"\nAsk for dietary needs"}},
+   {"insertText":{"location":{"index":671},"text":"\nPost the venue map online"}},
+   {"insertText":{"location":{"index":671},"text":"\nRun make check on the kiosk"}},
+   {
+    "updateTextStyle":{"range":"$e4dc59","textStyle":{"foregroundColor":"$7186f8"},"fields":"foregroundColor"}
+   },
+   {
+    "updateTextStyle":{"range":"$e4dc59","textStyle":{"weightedFontFamily":{"fontFamily":"Roboto Mono"}},"fields":"weightedFontFamily"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":709,"endIndex":718},"textStyle":{"link":"$5261ab"},"fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":734,"endIndex":741},"textStyle":{"bold":true},"fields":"bold"}
+   },
+   {"deleteContentRange":{"range":{"startIndex":638,"endIndex":655}}},
+   {"insertText":{"location":{"index":620},"text":"\n[x] Hire a photographer"}},
+   {"insertText":{"location":{"index":620},"text":"\nChoose the menu"}},
+   {"insertText":{"location":{"index":620},"text":"\n[x] Pay the deposit"}},
+   {"insertText":{"location":{"index":268},"text":" again"}}
+  ],
+  "241f02":{
+   "startIndex":0,
+   "endIndex":26,
+   "paragraph":{"elements":"$2af1b6","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "24924e":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Send invitations\n","textStyle":{}}}],
+  "2722a3":{
+   "startIndex":0,
+   "endIndex":20,
+   "paragraph":{"elements":"$b9025f","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "2765ed":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$4861c2","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "281919":"00000000000000000000000000000000000000000000",
+  "2af1b6":[{"startIndex":0,"endIndex":26,"textRun":{"content":"Pack box 3 of the archive\n","textStyle":{}}}],
+  "2cc46e":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{
+    "elements":"$ea993f",
+    "paragraphStyle":{"headingId":"HEADING_2","namedStyleType":"HEADING_2","direction":"LEFT_TO_RIGHT"}
+   }
+  },
+  "2d6c06":{
+   "text":"Para before the block.\n\n## Release checklist\n\n- [x] Draft the release notes\n- [ ] Tag the build\n- [x] Update the changelog\n- [x] Run the smoke tests\n- [ ] Publish the package\n\nSep 01 para words.\n\n## Kitchen tasks\n\n- [ ] Order new shelves\n- [x] Clean the oven\n- [x] Replace the filter\n\nSep 02 para words.\n\n- [x] Book the venue\n- [ ] Send invitations\n- [ ] Confirm catering\n- [x] Print the badges\n\nSep 03 para words.\n\n- [ ] Renew the domain\n- [x] Rotate the backup disks\n- [ ] Review access logs\n- [x] Patch the web server\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "2e6fec":[{"startIndex":0,"endIndex":26,"textRun":{"content":"Pack box 1 of the archive\n","textStyle":{}}}],
+  "2fcf96":{
+   "doc_id":"$281919",
+   "link":"$43c434",
+   "version":"VERSION",
+   "snapshot":"$97c0c3",
+   "local":"$1a2253",
+   "rules":2,
+   "footer":false
+  },
+  "3173c1":{
+   "startIndex":0,
+   "endIndex":21,
+   "paragraph":{"elements":"$81454a","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "319412":[{"startIndex":0,"endIndex":26,"textRun":{"content":"Pack box 2 of the archive\n","textStyle":{}}}],
+  "33c0e6":[{"startIndex":0,"endIndex":18,"textRun":{"content":"Order new shelves\n","textStyle":{}}}],
+  "34ad6f":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Clean the oven\n","textStyle":{}}}],
+  "34b036":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$0ec556",
+   "local":"$47f6ea",
+   "rules":2,
+   "footer":false
+  },
+  "3650d6":[
+   {"insertText":{"location":{"index":335},"text":"\nSharpen the knives"}},
+   {"insertText":{"location":{"index":335},"text":"\nFix the cupboard door"}},
+   {"insertText":{"location":{"index":316},"text":"\nPack box 8 of the archive"}},
+   {"insertText":{"location":{"index":316},"text":"\nPack box 7 of the archive"}},
+   {"insertText":{"location":{"index":316},"text":"\nPack box 6 of the archive"}},
+   {"insertText":{"location":{"index":316},"text":"\nPack box 5 of the archive"}},
+   {"insertText":{"location":{"index":316},"text":"\nPack box 4 of the archive"}},
+   {"insertText":{"location":{"index":316},"text":"\nPack box 3 of the archive"}},
+   {"insertText":{"location":{"index":316},"text":"\nPack box 2 of the archive"}},
+   {"insertText":{"location":{"index":316},"text":"\nPack box 1 of the archive"}}
+  ],
+  "3fa383":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Test a restore\n","textStyle":{}}}],
+  "403a76":{
+   "export":"$97c0c3",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $73a9d8 $c0d198 $9e15ad $9f2115 $f473c4 $b74357 $c4b5c1 $5e3451 $8b2560 $d69c2b $8290fb $d8e11f $f01395 $7ec7d8 $2cc46e $4dde18 $c2487c $f518ac $100826 $241f02 $669000 $93470d $43410a $c6f28c $0dbf06 $238ad7 $d138b7 $18e5c5 $f01395 $0ce270 $f01395 $da8276 $0c740d $2765ed $50b719 $f01395 $a997f0 $f01395 $0e82cc $a6eb6d $a441ee $3173c1 $f01395 $0211a0]"},
+    "lists":"$c666e4"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "4073eb":[{"startIndex":0,"endIndex":16,"textRun":{"content":"Choose the menu\n","textStyle":{}}}],
+  "4097fc":[
+   {"insertText":{"location":{"index":100},"text":"\nSign the artefacts"}},
+   {"insertText":{"location":{"index":100},"text":"\nRebuild the docs site"}},
+   {"insertText":{"location":{"index":100},"text":"\nCheck the licence headers"}},
+   {"insertText":{"location":{"index":65},"text":"\nBump the version number"}},
+   {"insertText":{"location":{"index":65},"text":"\nFreeze the branch"}}
+  ],
+  "41ffaf":{
+   "startIndex":0,
+   "endIndex":21,
+   "paragraph":{"elements":"$163602","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "43410a":{
+   "startIndex":0,
+   "endIndex":26,
+   "paragraph":{"elements":"$c92cf3","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "43c434":"https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit",
+  "456a27":{
+   "bold":false,
+   "italic":false,
+   "underline":false,
+   "strikethrough":false,
+   "smallCaps":false,
+   "backgroundColor":{},
+   "foregroundColor":{"color":{"rgbColor":{}}},
+   "fontSize":{"magnitude":11,"unit":"PT"},
+   "weightedFontFamily":{"fontFamily":"Arial","weight":400},
+   "baselineOffset":"NONE"
+  },
+  "47f6ea":{
+   "text":"Para before the block.\n\n## Release checklist\n\n- [x] Draft the release notes\n- [ ] Freeze the branch\n- [ ] Bump the version number\n- [ ] Tag the build\n- [x] Update the changelog\n- [ ] Check the licence headers\n- [ ] Rebuild the docs site\n- [ ] Sign the artefacts\n- [x] Run the smoke tests\n- [ ] Publish the package\n\nSep 01 para words again.\n\n## Kitchen tasks\n\n- [ ] Order new shelves\n- [x] Clean the oven\n- [ ] Pack box 1 of the archive\n- [ ] Pack box 2 of the archive\n- [ ] Pack box 3 of the archive\n- [ ] Pack box 4 of the archive\n- [ ] Pack box 5 of the archive\n- [ ] Pack box 6 of the archive\n- [ ] Pack box 7 of the archive\n- [ ] Pack box 8 of the archive\n- [x] Replace the filter\n- [ ] Fix the cupboard door\n- [ ] Sharpen the knives\n\nSep 02 para words.\n\n- [x] Book the venue\n- [x] Pay the deposit\n- [ ] Choose the menu\n- [x] Hire a photographer\n- [ ] Send invitations\n- [x] Print the badges\n- [ ] Run `make check` on the kiosk\n- [ ] Post the [venue map](https://example.com/map) online\n- [ ] Ask for **dietary** needs\n\nSep 03 para words.\n\n- [ ] Renew the domain\n- [x] Rotate the backup disks\n- [ ] Test a restore\n- [ ] Label the old disks\n- [ ] Review access logs\n- [x] Patch the web server\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "4861c2":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Confirm catering\n","textStyle":{}}}],
+  "49aa84":{"underscore_beside_dash":false,"underscores":0,"dashes":0},
+  "49c6b9":{
+   "export":"$05b376",
+   "documents.get":{
+    "$meta":{"documentId":"doc-1","revisionId":"rev-2","dropped_styles_sha256":"$db4700"},
+    "body":{"$content":"[$6f79bd $baf190 $a63a02 $188fda $c2f256 $7c4b94 $4c57b2 $41ffaf $c60ea7 $dde926 $1c3637 $2722a3 $8b1e41 $8edca0 $4d0f93 $75d246 $19112d $e6f982 $b8a365 $8edca0 $7265c7 $8edca0 $7a8055 $dada3a $191b24 $6f7696 $8edca0 $9562c2 $8edca0 $035b18 $f02c1a $18babb $4aa39b $8edca0 $10e43b]"},
+    "lists":"$caca7a"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "4a1e93":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+  "4a6300":[{"startIndex":0,"endIndex":18,"textRun":{"content":"Freeze the branch\n","textStyle":{}}}],
+  "4aa39b":{
+   "startIndex":0,
+   "endIndex":21,
+   "paragraph":{"elements":"$81454a","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "4c57b2":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{"elements":"$ef7491","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "4cc1ba":[{"startIndex":0,"endIndex":26,"textRun":{"content":"Pack box 7 of the archive\n","textStyle":{}}}],
+  "4d0f93":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$b39957","paragraphStyle":"$872b6c"}},
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "4dde18":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{"elements":"$33c0e6","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "4fe689":{
+   "export":"$0ec556",
+   "documents.get":{
+    "$meta":{"documentId":"doc-1","revisionId":"rev-4","dropped_styles_sha256":"$db4700"},
+    "body":{"$content":["$6f79bd","$baf190","$a63a02","$188fda","$c2f256","$7c4b94","$4c57b2","$41ffaf","$c60ea7","$dde926","$1c3637","$2722a3","$8b1e41","$8edca0",{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$d3f7a7","paragraphStyle":"$872b6c"}},"$75d246","$19112d","$e6f982","$565885","$f04ee9","$b0a49b","$0c0733","$821e24","$9794af","$19a6c2","$0a1658","$b8a365","$ea16a1","$e82164","$8edca0","$7265c7","$8edca0","$7a8055",{"startIndex":0,"endIndex":20,"paragraph":{"elements":"$a0f54b","paragraphStyle":"$0331e6","bullet":"$e55afa"}},{"startIndex":0,"endIndex":16,"paragraph":{"elements":"$4073eb","paragraphStyle":"$0331e6","bullet":"$e55afa"}},{"startIndex":0,"endIndex":24,"paragraph":{"elements":"$9a68d2","paragraphStyle":"$0331e6","bullet":"$e55afa"}},"$dada3a","$6f7696",{"startIndex":0,"endIndex":28,"paragraph":{"elements":"$a2d3d6","paragraphStyle":"$0331e6","bullet":"$e55afa"}},{"startIndex":0,"endIndex":26,"paragraph":{"elements":"$9748db","paragraphStyle":"$0331e6","bullet":"$e55afa"}},{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$022695","paragraphStyle":"$0331e6","bullet":"$e55afa"}},"$8edca0","$9562c2","$8edca0","$035b18","$f02c1a",{"startIndex":0,"endIndex":15,"paragraph":{"elements":"$3fa383","paragraphStyle":"$0331e6","bullet":"$e55afa"}},{"startIndex":0,"endIndex":20,"paragraph":{"elements":"$b61807","paragraphStyle":"$0331e6","bullet":"$e55afa"}},"$18babb","$4aa39b","$8edca0","$10e43b"]},
+    "lists":"$caca7a"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "50b719":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$f67dd3","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "5261ab":{"url":"https://example.com/map"},
+  "548ae5":[
+   {
+    "step":"$0f62ca",
+    "what":"$cb26db",
+    "kind":"sync",
+    "file_before":"$7f5674",
+    "gdoc_as_last_read":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 5 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$4097fc","requiredRevisionId":"REVISION_ID"},"reply":{"replies":[{},{},{},{},{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{},{},{},{},{}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}],"_reads":"$043089"},
+    "way":"requests",
+    "closing_check":"passed",
+    "after":"$7b5095",
+    "file_after":"$7f5674",
+    "state_after":"$c7edd7",
+    "reads_as_file":true
+   },
+   {
+    "step":"$d2a09e",
+    "what":"$de2609",
+    "kind":"sync",
+    "file_before":"$7f5674",
+    "gdoc_as_last_read":true,
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$7b5095",
+    "file_after":"$7f5674",
+    "state_after":"$c7edd7",
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"$f28041",
+    "what":"$17f7ce",
+    "kind":"sync",
+    "file_before":"$1a2253",
+    "gdoc_as_last_read":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 10 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$3650d6","requiredRevisionId":"REVISION_ID"},"reply":{"replies":[{},{},{},{},{},{},{},{},{},{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{},{},{},{},{},{},{},{},{},{}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}],"_reads":"$043089"},
+    "way":"requests",
+    "closing_check":"passed",
+    "after":"$403a76",
+    "file_after":"$1a2253",
+    "state_after":"$b4b679",
+    "reads_as_file":true
+   },
+   {
+    "step":"$18f664",
+    "what":"$de2609",
+    "kind":"sync",
+    "file_before":"$1a2253",
+    "gdoc_as_last_read":true,
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$403a76",
+    "file_after":"$1a2253",
+    "state_after":"$b4b679",
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"$d576a9",
+    "what":"$b0eb41",
+    "kind":"sync",
+    "file_before":"$47f6ea",
+    "gdoc_as_last_read":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 14 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$23aa41","requiredRevisionId":"REVISION_ID"},"reply":{"replies":"$732b7f","writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":"$732b7f","commentUpdateState":"NO_UPDATES_REQUESTED"}}],"_reads":"$043089"},
+    "way":"literal",
+    "closing_check":"passed",
+    "after":"$671f5f",
+    "file_after":"$47f6ea",
+    "state_after":"$34b036",
+    "reads_as_file":true
+   },
+   {
+    "step":"$dee54a",
+    "what":"$de2609",
+    "kind":"sync",
+    "file_before":"$47f6ea",
+    "gdoc_as_last_read":true,
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$671f5f",
+    "file_after":"$47f6ea",
+    "state_after":"$34b036",
+    "reads_as_file":true,
+    "quiet":true
+   }
+  ],
+  "565885":{
+   "startIndex":0,
+   "endIndex":26,
+   "paragraph":{"elements":"$2e6fec","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5e3451":{
+   "startIndex":0,
+   "endIndex":26,
+   "paragraph":{"elements":"$5f6c2e","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "5f6c2e":[{"startIndex":0,"endIndex":26,"textRun":{"content":"Check the licence headers\n","textStyle":{}}}],
+  "669000":{
+   "startIndex":0,
+   "endIndex":26,
+   "paragraph":{"elements":"$ed6c55","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "670fd5":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 02 para words.\n","textStyle":{}}}],
+  "671f5f":{
+   "export":"$0ec556",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$c0d198","$9e15ad","$9f2115","$f473c4","$b74357","$c4b5c1","$5e3451","$8b2560","$d69c2b","$8290fb","$d8e11f","$f01395",{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$d3f7a7","paragraphStyle":"$09c686"}},"$2cc46e","$4dde18","$c2487c","$f518ac","$100826","$241f02","$669000","$93470d","$43410a","$c6f28c","$0dbf06","$238ad7","$d138b7","$18e5c5","$f01395","$0ce270","$f01395","$da8276",{"startIndex":0,"endIndex":20,"paragraph":{"elements":"$a0f54b","paragraphStyle":"$16c851","bullet":"$e55afa"}},{"startIndex":0,"endIndex":16,"paragraph":{"elements":"$4073eb","paragraphStyle":"$16c851","bullet":"$e55afa"}},{"startIndex":0,"endIndex":24,"paragraph":{"elements":"$9a68d2","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$0c740d","$50b719",{"startIndex":0,"endIndex":28,"paragraph":{"elements":"$a2d3d6","paragraphStyle":"$16c851","bullet":"$e55afa"}},{"startIndex":0,"endIndex":26,"paragraph":{"elements":"$9748db","paragraphStyle":"$16c851","bullet":"$e55afa"}},{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$022695","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$f01395","$a997f0","$f01395","$0e82cc","$a6eb6d",{"startIndex":0,"endIndex":15,"paragraph":{"elements":"$3fa383","paragraphStyle":"$16c851","bullet":"$e55afa"}},{"startIndex":0,"endIndex":20,"paragraph":{"elements":"$b61807","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$a441ee","$3173c1","$f01395","$0211a0"]},
+    "lists":"$c666e4"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "6df773":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Replace the filter\n","textStyle":{}}}],
+  "6f01d0":"https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk",
+  "6f7696":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$f67dd3","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "6f79bd":{"endIndex":1,"sectionBreak":{}},
+  "7186f8":{"color":{"rgbColor":{"red":0.09411765,"green":0.5019608,"blue":0.21960784}}},
+  "7265c7":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$670fd5","paragraphStyle":"$872b6c"}},
+  "732b7f":[{},{},{},{},{},{},{},{},{},{},{},{},{},{}],
+  "73a9d8":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$fd0f7c","paragraphStyle":"$09c686"}},
+  "75d246":{"startIndex":0,"endIndex":14,"paragraph":{"elements":"$ea993f","paragraphStyle":"$94f0fc"}},
+  "793417":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Book the venue\n","textStyle":{}}}],
+  "7a8055":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$793417","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "7b5095":{
+   "export":"$05b376",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $73a9d8 $c0d198 $9e15ad $9f2115 $f473c4 $b74357 $c4b5c1 $5e3451 $8b2560 $d69c2b $8290fb $d8e11f $f01395 $7ec7d8 $2cc46e $4dde18 $c2487c $238ad7 $f01395 $0ce270 $f01395 $da8276 $0c740d $2765ed $50b719 $f01395 $a997f0 $f01395 $0e82cc $a6eb6d $a441ee $3173c1 $f01395 $0211a0]"},
+    "lists":"$c666e4"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "7c4b94":{
+   "startIndex":0,
+   "endIndex":24,
+   "paragraph":{"elements":"$bd3816","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "7d4c6b":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$a3a6d6",
+   "local":"$2d6c06",
+   "rules":2,
+   "footer":false
+  },
+  "7ec7d8":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$b39957","paragraphStyle":"$09c686"}},
+  "7f5674":{
+   "text":"Para before the block.\n\n## Release checklist\n\n- [x] Draft the release notes\n- [ ] Freeze the branch\n- [ ] Bump the version number\n- [ ] Tag the build\n- [x] Update the changelog\n- [ ] Check the licence headers\n- [ ] Rebuild the docs site\n- [ ] Sign the artefacts\n- [x] Run the smoke tests\n- [ ] Publish the package\n\nSep 01 para words.\n\n## Kitchen tasks\n\n- [ ] Order new shelves\n- [x] Clean the oven\n- [x] Replace the filter\n\nSep 02 para words.\n\n- [x] Book the venue\n- [ ] Send invitations\n- [ ] Confirm catering\n- [x] Print the badges\n\nSep 03 para words.\n\n- [ ] Renew the domain\n- [x] Rotate the backup disks\n- [ ] Review access logs\n- [x] Patch the web server\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "81454a":[{"startIndex":0,"endIndex":21,"textRun":{"content":"Patch the web server\n","textStyle":{}}}],
+  "821e24":{
+   "startIndex":0,
+   "endIndex":26,
+   "paragraph":{"elements":"$b2454d","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "8290fb":{
+   "startIndex":0,
+   "endIndex":20,
+   "paragraph":{"elements":"$b9025f","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "872b6c":{"namedStyleType":"NORMAL_TEXT"},
+  "893d72":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sign the artefacts\n","textStyle":{}}}],
+  "89db38":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Rebuild the docs site\n","textStyle":{}}}],
+  "8b1e41":{
+   "startIndex":0,
+   "endIndex":20,
+   "paragraph":{"elements":"$fe4343","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "8b2560":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{"elements":"$89db38","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "8edca0":{"startIndex":0,"endIndex":1,"paragraph":{"elements":"$c84773","paragraphStyle":"$872b6c"}},
+  "9277fe":[{"startIndex":0,"endIndex":18,"textRun":{"content":"Release checklist\n","textStyle":{}}}],
+  "93470d":{
+   "startIndex":0,
+   "endIndex":26,
+   "paragraph":{"elements":"$b2454d","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "93b1bd":[{"startIndex":0,"endIndex":24,"textRun":{"content":"Draft the release notes\n","textStyle":{}}}],
+  "94f0fc":{"namedStyleType":"HEADING_2","headingId":"HEADING_1"},
+  "9562c2":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$f9c0d2","paragraphStyle":"$872b6c"}},
+  "9748db":[
+   {"startIndex":0,"endIndex":9,"textRun":{"content":"Post the ","textStyle":{}}},
+   {
+    "startIndex":9,
+    "endIndex":18,
+    "textRun":{"content":"venue map","textStyle":{"underline":true,"foregroundColor":{"color":{"rgbColor":{"red":0.06666667,"green":0.33333334,"blue":0.8}}},"link":"$5261ab"}}
+   },
+   {"startIndex":18,"endIndex":26,"textRun":{"content":" online\n","textStyle":{}}}
+  ],
+  "9794af":{
+   "startIndex":0,
+   "endIndex":26,
+   "paragraph":{"elements":"$c92cf3","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "97c0c3":{
+   "text":"Para before the block.\n\n## **Release checklist**\n\n- [x] Draft the release notes  \n- [ ] Freeze the branch  \n- [ ] Bump the version number  \n- [ ] Tag the build  \n- [x] Update the changelog  \n- [ ] Check the licence headers  \n- [ ] Rebuild the docs site  \n- [ ] Sign the artefacts  \n- [x] Run the smoke tests  \n- [ ] Publish the package\n\nSep 01 para words.\n\n## **Kitchen tasks**\n\n- [ ] Order new shelves  \n- [x] Clean the oven  \n- [ ] Pack box 1 of the archive  \n- [ ] Pack box 2 of the archive  \n- [ ] Pack box 3 of the archive  \n- [ ] Pack box 4 of the archive  \n- [ ] Pack box 5 of the archive  \n- [ ] Pack box 6 of the archive  \n- [ ] Pack box 7 of the archive  \n- [ ] Pack box 8 of the archive  \n- [x] Replace the filter  \n- [ ] Fix the cupboard door  \n- [ ] Sharpen the knives\n\nSep 02 para words.\n\n- [x] Book the venue  \n- [ ] Send invitations  \n- [ ] Confirm catering  \n- [x] Print the badges\n\nSep 03 para words.\n\n- [ ] Renew the domain  \n- [x] Rotate the backup disks  \n- [ ] Review access logs  \n- [x] Patch the web server\n\nPara after the block.",
+   "odd":[
+    "trailing spaces on lines (count): 5 (2), 6 (2), 7 (2), 8 (2), 9 (2), 10 (2), 11 (2), 12 (2), 13 (2), 20 (2), 21 (2), 22 (2), 23 (2), 24 (2), 25 (2), 26 (2), 27 (2), 28 (2), 29 (2), 30 (2), 31 (2), 36 (2), 37 (2), 38 (2), 43 (2), 44 (2), 45 (2)",
+    "no newline at the end"
+   ]
+  },
+  "9a68d2":[{"startIndex":0,"endIndex":24,"textRun":{"content":"[x] Hire a photographer\n","textStyle":{}}}],
+  "9b7baf":{
+   "doc_id":"$281919",
+   "link":"$43c434",
+   "version":"VERSION",
+   "snapshot":"$0ec556",
+   "local":"$47f6ea",
+   "rules":2,
+   "footer":false
+  },
+  "9e15ad":{
+   "startIndex":0,
+   "endIndex":24,
+   "paragraph":{"elements":"$93b1bd","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "9f2115":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{"elements":"$4a6300","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "a0f54b":[{"startIndex":0,"endIndex":20,"textRun":{"content":"[x] Pay the deposit\n","textStyle":{}}}],
+  "a2d3d6":[
+   {"startIndex":0,"endIndex":4,"textRun":{"content":"Run ","textStyle":{}}},
+   {
+    "startIndex":4,
+    "endIndex":14,
+    "textRun":{"content":"make check","textStyle":{"foregroundColor":"$7186f8","weightedFontFamily":{"fontFamily":"Roboto Mono","weight":400}}}
+   },
+   {"startIndex":14,"endIndex":28,"textRun":{"content":" on the kiosk\n","textStyle":{}}}
+  ],
+  "a3a6d6":{
+   "text":"Para before the block.\n\n## **Release checklist**\n\n- [x] Draft the release notes  \n- [ ] Tag the build  \n- [x] Update the changelog  \n- [x] Run the smoke tests  \n- [ ] Publish the package\n\nSep 01 para words.\n\n## **Kitchen tasks**\n\n- [ ] Order new shelves  \n- [x] Clean the oven  \n- [x] Replace the filter\n\nSep 02 para words.\n\n- [x] Book the venue  \n- [ ] Send invitations  \n- [ ] Confirm catering  \n- [x] Print the badges\n\nSep 03 para words.\n\n- [ ] Renew the domain  \n- [x] Rotate the backup disks  \n- [ ] Review access logs  \n- [x] Patch the web server\n\nPara after the block.",
+   "odd":[
+    "trailing spaces on lines (count): 5 (2), 6 (2), 7 (2), 8 (2), 15 (2), 16 (2), 21 (2), 22 (2), 23 (2), 28 (2), 29 (2), 30 (2)",
+    "no newline at the end"
+   ]
+  },
+  "a441ee":{
+   "startIndex":0,
+   "endIndex":19,
+   "paragraph":{"elements":"$ea5fa6","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "a52ca9":["updateTextStyle","link on","box","part","plain","plain","plain"],
+  "a63a02":{"startIndex":0,"endIndex":18,"paragraph":{"elements":"$9277fe","paragraphStyle":"$94f0fc"}},
+  "a6eb6d":{
+   "startIndex":0,
+   "endIndex":24,
+   "paragraph":{"elements":"$066ee5","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "a997f0":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$f9c0d2","paragraphStyle":"$09c686"}},
+  "ad9305":["updateTextStyle","bold on","box","part","plain","plain","plain"],
+  "b0a49b":{
+   "startIndex":0,
+   "endIndex":26,
+   "paragraph":{"elements":"$2af1b6","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "b0eb41":"after `Book the venue` three tasks, the first and last ticked in the md, then after `Print the badges` three with code, a link and bold words; `Confirm catering` deleted, between two of the new ones' places, in the same batch; after `Rotate the backup disks` two tasks; and a word of `Sep 03` changed; then `md2gdoc sync`",
+  "b2454d":[{"startIndex":0,"endIndex":26,"textRun":{"content":"Pack box 5 of the archive\n","textStyle":{}}}],
+  "b2b235":[{"startIndex":0,"endIndex":26,"textRun":{"content":"Pack box 8 of the archive\n","textStyle":{}}}],
+  "b39957":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 01 para words.\n","textStyle":{}}}],
+  "b4b679":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$97c0c3",
+   "local":"$1a2253",
+   "rules":2,
+   "footer":false
+  },
+  "b61807":[{"startIndex":0,"endIndex":20,"textRun":{"content":"Label the old disks\n","textStyle":{}}}],
+  "b74357":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{"elements":"$ef7491","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "b8a365":{
+   "startIndex":0,
+   "endIndex":19,
+   "paragraph":{"elements":"$6df773","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "b9025f":[{"startIndex":0,"endIndex":20,"textRun":{"content":"Run the smoke tests\n","textStyle":{}}}],
+  "baf190":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$fd0f7c","paragraphStyle":"$872b6c"}},
+  "bb9695":{
+   "argv":["sync","case.md"],
+   "exit":0,
+   "stdout":{"text":"in sync: neither case.md nor the Doc changed since the last sync\n","odd":[]},
+   "stderr":{"text":"","odd":[]},
+   "sent":[],
+   "_reads":["export","get_doc","export","version"]
+  },
+  "bd2b56":{
+   "export":"$97c0c3",
+   "documents.get":{
+    "$meta":{"documentId":"doc-1","revisionId":"rev-3","dropped_styles_sha256":"$db4700"},
+    "body":{"$content":"[$6f79bd $baf190 $a63a02 $188fda $c2f256 $7c4b94 $4c57b2 $41ffaf $c60ea7 $dde926 $1c3637 $2722a3 $8b1e41 $8edca0 $4d0f93 $75d246 $19112d $e6f982 $565885 $f04ee9 $b0a49b $0c0733 $821e24 $9794af $19a6c2 $0a1658 $b8a365 $ea16a1 $e82164 $8edca0 $7265c7 $8edca0 $7a8055 $dada3a $191b24 $6f7696 $8edca0 $9562c2 $8edca0 $035b18 $f02c1a $18babb $4aa39b $8edca0 $10e43b]"},
+    "lists":"$caca7a"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "bd3816":[{"startIndex":0,"endIndex":24,"textRun":{"content":"Bump the version number\n","textStyle":{}}}],
+  "c0d198":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{
+    "elements":"$9277fe",
+    "paragraphStyle":{"headingId":"HEADING_1","namedStyleType":"HEADING_2","direction":"LEFT_TO_RIGHT"}
+   }
+  },
+  "c2487c":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$34ad6f","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "c2f256":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{"elements":"$4a6300","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "c4b5c1":{
+   "startIndex":0,
+   "endIndex":21,
+   "paragraph":{"elements":"$163602","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "c60ea7":{
+   "startIndex":0,
+   "endIndex":26,
+   "paragraph":{"elements":"$5f6c2e","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "c666e4":{
+   "LIST_1":{
+    "listProperties":{"nestingLevels":[{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%0","indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%1","indentFirstLine":{"magnitude":54,"unit":"PT"},"indentStart":{"magnitude":72,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%2","indentFirstLine":{"magnitude":90,"unit":"PT"},"indentStart":{"magnitude":108,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%3","indentFirstLine":{"magnitude":126,"unit":"PT"},"indentStart":{"magnitude":144,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%4","indentFirstLine":{"magnitude":162,"unit":"PT"},"indentStart":{"magnitude":180,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%5","indentFirstLine":{"magnitude":198,"unit":"PT"},"indentStart":{"magnitude":216,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%6","indentFirstLine":{"magnitude":234,"unit":"PT"},"indentStart":{"magnitude":252,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%7","indentFirstLine":{"magnitude":270,"unit":"PT"},"indentStart":{"magnitude":288,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%8","indentFirstLine":{"magnitude":306,"unit":"PT"},"indentStart":{"magnitude":324,"unit":"PT"},"textStyle":"$456a27","startNumber":1}]}
+   }
+  },
+  "c6f28c":{
+   "startIndex":0,
+   "endIndex":26,
+   "paragraph":{"elements":"$4cc1ba","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "c7edd7":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$05b376",
+   "local":"$7f5674",
+   "rules":2,
+   "footer":false
+  },
+  "c84773":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+  "c92cf3":[{"startIndex":0,"endIndex":26,"textRun":{"content":"Pack box 6 of the archive\n","textStyle":{}}}],
+  "caca7a":{
+   "LIST_1":{
+    "listProperties":{"nestingLevels":[{"glyphType":"GLYPH_TYPE_UNSPECIFIED"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"}]}
+   }
+  },
+  "cb26db":"two tasks put in after the first ticked task of the release list, and three between its two ticked ones `Update the changelog` and `Run the smoke tests`; then `md2gdoc sync`",
+  "d138b7":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{"elements":"$0cb9eb","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "d2a09e":"quiet, two after the first, three between two ticked",
+  "d3f7a7":[{"startIndex":0,"endIndex":25,"textRun":{"content":"Sep 01 para words again.\n","textStyle":{}}}],
+  "d576a9":"ticked, styled, beside a delete and another edit",
+  "d69c2b":{
+   "startIndex":0,
+   "endIndex":19,
+   "paragraph":{"elements":"$893d72","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "d8e11f":{
+   "startIndex":0,
+   "endIndex":20,
+   "paragraph":{"elements":"$fe4343","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "da8276":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$793417","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "dada3a":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$24924e","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "db4700":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "dde926":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{"elements":"$89db38","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "de2609":"`md2gdoc sync` again at once: it must say in sync and send nothing",
+  "dee54a":"quiet, ticked, styled, beside a delete and another edit",
+  "e4dc59":{"startIndex":676,"endIndex":686},
+  "e55afa":{"listId":"LIST_1","textStyle":{}},
+  "e6f982":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$34ad6f","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "e82164":{
+   "startIndex":0,
+   "endIndex":19,
+   "paragraph":{"elements":"$03e021","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "e97100":{
+   "export":"$a3a6d6",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $73a9d8 $c0d198 $9e15ad $b74357 $c4b5c1 $8290fb $d8e11f $f01395 $7ec7d8 $2cc46e $4dde18 $c2487c $238ad7 $f01395 $0ce270 $f01395 $da8276 $0c740d $2765ed $50b719 $f01395 $a997f0 $f01395 $0e82cc $a6eb6d $a441ee $3173c1 $f01395 $0211a0]"},
+    "lists":"$c666e4"
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "ea16a1":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{"elements":"$0cb9eb","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "ea5fa6":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Review access logs\n","textStyle":{}}}],
+  "ea993f":[{"startIndex":0,"endIndex":14,"textRun":{"content":"Kitchen tasks\n","textStyle":{}}}],
+  "ed6c55":[{"startIndex":0,"endIndex":26,"textRun":{"content":"Pack box 4 of the archive\n","textStyle":{}}}],
+  "ef7491":[{"startIndex":0,"endIndex":14,"textRun":{"content":"Tag the build\n","textStyle":{}}}],
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":"$c84773",
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f02c1a":{
+   "startIndex":0,
+   "endIndex":24,
+   "paragraph":{"elements":"$066ee5","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "f04ee9":{
+   "startIndex":0,
+   "endIndex":26,
+   "paragraph":{"elements":"$319412","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "f28041":"eight at once, two at a list's end",
+  "f473c4":{
+   "startIndex":0,
+   "endIndex":24,
+   "paragraph":{"elements":"$bd3816","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "f518ac":{
+   "startIndex":0,
+   "endIndex":26,
+   "paragraph":{"elements":"$2e6fec","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "f67dd3":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Print the badges\n","textStyle":{}}}],
+  "f9c0d2":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 03 para words.\n","textStyle":{}}}],
+  "fd0f7c":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+  "fde491":{
+   "doc_id":"$281919",
+   "link":"$43c434",
+   "version":"VERSION",
+   "snapshot":"$05b376",
+   "local":"$7f5674",
+   "rules":2,
+   "footer":false
+  },
+  "fe4343":[{"startIndex":0,"endIndex":20,"textRun":{"content":"Publish the package\n","textStyle":{}}}]
+ }
+}

@@ -522,8 +522,12 @@ class EverythingAboveTheFooterDeleted(unittest.TestCase):
                 self.assertIn("in sync", f.run(drive, "sync")[1])
 
     def test_not_sent_until_proven(self):
-        """No live run has sent it: the writer's other ways, or a refusal that writes nothing."""
-        self.assertFalse([k for k in md2gdoc.SHAPES if k[1].startswith("to the footer")])
+        """Sent by the fourth live run's G6 (both runs, as the model gave it) after a paragraph, a heading, a list and a
+        paragraph with a table, so SHAPES holds those since; the others not: the writer's other ways, or a refusal
+        that writes nothing. Every batch holds proven shapes alone."""
+        self.assertEqual(sorted(k[1:3] for k in md2gdoc.SHAPES if k[1].startswith("to the footer")), [
+            ("to the footer", "bullet"), ("to the footer", "heading"), ("to the footer", "para"),
+            ("to the footer, a table in it", "para")])
         for name, body in self.BODIES.items():
             with self.subTest(name):
                 code, _, err, drive, _, get = self.run_it(body)

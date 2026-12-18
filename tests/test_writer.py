@@ -312,6 +312,12 @@ class Folder:
         return json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8"))
 
 
+def looser(m=md2gdoc):
+    """md2gdoc, or the module `m`, with PD-006's looser rule in force for the block (PROOF_RULE "looser"), as Chad
+    may put it back by that word; rejected 2026-12-17, the strict rule is in force."""
+    return mock.patch.object(m, "PROOF_RULE", "looser")
+
+
 def exit_of(how: str) -> tuple[int, str]:
     """The exit a sync written the way `how` ends with: PD-006's refusal exit 3, any other way 0."""
     return (md2gdoc.EXIT_MOVED if how == "refused" else 0), how
@@ -886,9 +892,12 @@ class Fuzz(unittest.TestCase):
     # space a style spans, W11; new paragraphs after a block or first in the Doc, W2; new numbered items, W4; the
     # model's text style rules, M3), moved 4 generated and 49 recorded syncs to requests (ALL: 78 and 550, 2 of
     # them to the literal form): before it 46 and 92 (ALL: 321 and 896)
-    WAYS = {"generated block rewrite": 5, "generated literal": 1, "generated nothing written": 1,
-            "generated refused": 51, "generated requests": 61, "recorded block rewrite": 35, "recorded literal": 6,
-            "recorded refused": 114, "recorded requests": 150}
+    # since the fourth live run's shapes, the strict rule in force (before: generated block rewrite 5, refused 51,
+    # requests 61; recorded block rewrite 35, literal 6, refused 114, requests 150; under PD-006's looser rule,
+    # rejected: generated 0, 46, 71, recorded 36, literal 9, 85, 170)
+    WAYS = {"generated block rewrite": 4, "generated literal": 1, "generated nothing written": 1,
+            "generated refused": 46, "generated requests": 67, "recorded block rewrite": 34, "recorded literal": 8,
+            "recorded refused": 109, "recorded requests": 149}  # recorded 32 and 111 before the live run's L1
     # The eleventh repair moved trials 4312, 5338 and 6490 from a false exit 3 to requests; one recorded trial had
     # moved from requests to the whole replace in a pass after these totals were last run, the exit 3 hiding it.
     # The final breaker review's repair moved 1 recorded sync (ALL: 19) from requests to the whole replace: the
@@ -907,10 +916,14 @@ class Fuzz(unittest.TestCase):
     # generated and 33 recorded syncs from refused to a block rewrite and 5 recorded ones to requests (ALL: 37, 332 and
     # 33, and 2 to the literal form). The third live run's green at a paragraph's end moved 1 recorded sync of ALL from
     # refused to a block rewrite. A table's rows put in and deleted (`rule_rows`) moved 5 generated and 4 recorded
-    # syncs from refused, 6 to requests and 3 to a block rewrite (ALL: 71 and 23, 77 and 17)
-    WAYS_ALL = {"generated block rewrite": 39, "generated literal": 3, "generated nothing written": 25,
-                "generated refused": 679, "generated requests": 572, "recorded block rewrite": 348,
-                "recorded literal": 84, "recorded refused": 1020, "recorded requests": 1536}
+    # syncs from refused, 6 to requests and 3 to a block rewrite (ALL: 71 and 23, 77 and 17). The fourth live run's
+    # shapes, with 15 more recorded trials counted, 3,003 against 2,988 (ALL before: generated 39 block rewrite, 679
+    # refused, 572 by requests; recorded 348 block rewrite, 84 literal, 1,020 refused, 1,536 by requests; under PD-006's
+    # looser rule, rejected: generated 6, 608, 676; recorded 392, 90, 824, 1,695)
+    WAYS_ALL = {"generated block rewrite": 42, "generated literal": 3, "generated nothing written": 25,
+                "generated refused": 622, "generated requests": 626, "recorded block rewrite": 383,
+                "recorded literal": 91, "recorded nothing written": 2, "recorded refused": 979,
+                "recorded requests": 1548}  # recorded 367 and 1,001 before the live run's L1
 
     def test_the_fuzz(self):
         table, faults = fuzz(md2gdoc, self.N, 66)
@@ -1049,7 +1062,8 @@ def rule_announcement(m) -> list[str]:
         try:
             doc = D.Doc.parse(PARAS)
             drive = Watching(doc)
-            edited = "# A new first heading\n\n" + PARAS
+            edited = "> A new first quote.\n\n" + PARAS  # hole W2, and a quote, which no request makes (a heading
+            # first is a block rewrite since the fourth live run)
             f.put(edited, PARAS, doc.export(), **({"edits_only": True} if edits_only else {}))
             code, out, err = f.run(drive, *argv)
             if code != code_wanted:
@@ -1182,17 +1196,22 @@ def synced(m, before: str, after: str, *argv, drive_class=None, **state) -> tupl
 def rule_new_before(m) -> list[str]:
     """New paragraphs after a heading, a code block, a quote or a rule, and first in the Doc, by one insert of their
     words and the empty paragraph after at the start of the paragraph after (the live run's W2, both runs): by
-    requests, the Doc as the file. Two new paragraphs there, which no run sent in one insert, PD-006's refusal."""
+    requests, the Doc as the file. Two new paragraphs there, which no run sent in one insert, PD-006's refusal; after a
+    rule, under PD-006's looser rule (rejected), a block rewrite, its shapes proven in other places."""
     bad = []
     for block in ("## **Beta heading**", "```\nbeta = 1\n```", "> Beta quote.", "---", ""):
         before = "Alpha para.\n\n" + (block + "\n\n" if block else "") + "Gamma para.\n"
-        for new, want in (("Delta new words.\n\n", "requests"), ("Delta one.\n\nEpsilon two.\n\n", "refused")):
+        for new, want, rule in (("Delta new words.\n\n", "requests", "strict"),
+                                ("Delta one.\n\nEpsilon two.\n\n", "refused", "strict"),
+                                *((("Delta one.\n\nEpsilon two.\n\n", "block rewrite", "looser"),) if block == "---"
+                                  else ())):
             after = before.replace("Alpha para.\n\n", "") if not block else before.replace("Gamma", new + "Gamma")
             if not block:
                 after = new + before
-            code, how, err, drive, _ = synced(m, before, after)
-            if (code, how) != exit_of(want) or want == "requests" and holds(drive.doc.export()) != holds(after):
-                bad.append(f"{block!r} {new!r}: exit {code}, {how}: {err[:120]}")
+            with mock.patch.object(m, "PROOF_RULE", rule):
+                code, how, err, drive, _ = synced(m, before, after)
+            if (code, how) != exit_of(want) or want != "refused" and holds(drive.doc.export()) != holds(after):
+                bad.append(f"{block!r} {new!r} ({rule}): exit {code}, {how}: {err[:120]}")
     return bad
 
 
@@ -1292,8 +1311,10 @@ def rule_untick(m) -> list[str]:
     """A real tick unticked in the file: R6's pair, the bullet taken off and made again over the item's words, one
     batch, which gives the item a list of its own (the live run's C5, every one of its four, both runs: read here
     from tests/roundtrip/live/item-C5.json). By requests for the first item of a list, the last and a list of one
-    (`SHAPES`); PD-006's refusal for one between two boxes, whose shapes pilot 12 saw Google give otherwise once
-    (it kept the item in its list), and for a nested one, hole W3's: its list's rewrite holds a nested item."""
+    (`SHAPES`), and since PT-066 step 4 for one between two boxes (C5, E1 TL-001 F24, the fifth live run's K3; pilot
+    12's TL-001, where Google kept the item in its list after a `createParagraphBullets` md2gdoc never sends, is no
+    evidence, tests/test_docmodel.py `NOT_MD2GDOC_S`); PD-006's refusal for a nested one, hole W3's: its list's
+    rewrite holds a nested item."""
     bad = []
     for name in D.live_items()["C5"]["measurements"]:
         for was, now in zip(_live_lists("C5", name, before=True), _live_lists("C5", name)):
@@ -1304,7 +1325,7 @@ def rule_untick(m) -> list[str]:
                                ("Alpha para.\n\n- [ ] Open one  \n- [x] Ticked two\n\nEnd para.\n", "requests", ""),
                                ("Alpha para.\n\n- [x] Ticked one\n\nEnd para.\n", "requests", ""),
                                ("Alpha para.\n\n- [ ] Open one  \n- [x] Ticked two  \n- [ ] Open three\n\nEnd "
-                                "para.\n", "refused", "has not yet seen Google apply the request it would need"),
+                                "para.\n", "requests", ""),
                                ("Alpha para.\n\n- [ ] Top one  \n  - [x] Nested two\n\nEnd para.\n", "refused",
                                 "hole W3")):
         after = before.replace("[x]", "[ ]")
@@ -1333,13 +1354,18 @@ def rule_new_lists(m) -> list[str]:
     tests/roundtrip/live/item-D5.json: one list of the items, every run): `insertText` of two newlines and its items,
     then one `createParagraphBullets` over all of them (stage 1 of the live run found the writer bulleting the first
     alone); `*` items by BULLET_DISC_CIRCLE_SQUARE, one to three of them, `-` items by DASH_PRESET, which D5 (c)
-    measured giving `-` for two and three (one is a shape no case proves: PD-006's refusal); `+` items have no
-    preset measured to give `+` (`held`), the refusal too. A new box list goes by requests (pilot 14)."""
+    measured giving `-` for two and three (one is a shape no case proves: PD-006's refusal, but under its looser rule,
+    rejected, its shape over one paragraph proven after a paragraph's edge, stage 4); `+` items have no preset measured
+    to give `+` (`held`), the refusal. A new box list goes by requests (pilot 14)."""
     bad = []
     for name in ("D5 (a) one item", "D5 (b) two items", "D5 (b) three items"):
         for run in _live_lists("D5", name):
             if len({x[1] for x in run}) != 1 or not 1 <= len(run) <= 3:
                 bad.append(f"live {name}: the lists made are {run}")
+    with looser(m):
+        code, how, err, _, _ = synced(m, PARAS, PARAS + "\n- Delta item four\n")
+    if (code, how) != (0, "requests"):
+        bad.append(f"one new `-` item under the looser rule: exit {code}, {how}: {err[:120]}")
     for after, want, says in ((PARAS + "\n- Delta item four\n", "refused",
                                "has not yet seen Google apply the request it would need"),
                               (PARAS + "\n- Delta item four  \n- Epsilon item five\n", "requests", ""),
@@ -1438,7 +1464,8 @@ def rule_comments(m) -> list[str]:
     line after the write says how many were and were not, with the words of each one not placed, as release A's
     `_write` says it. The same sync and push not given --replace are PD-006's refusal: every comment as it was."""
     bad = []
-    edited = "# A new first heading\n\n" + PARAS.replace("Alpha", "Omega")  # hole W2, and Alpha's words gone
+    edited = "> A new first quote.\n\n" + PARAS.replace("Alpha", "Omega")  # hole W2, a quote no request makes, and
+    # Alpha's words gone (a heading first is a block rewrite since the fourth live run)
     for argv in (("sync",), ("push",)):
         f = Folder(m)
         try:
@@ -1497,8 +1524,9 @@ def rule_link_beside(m) -> list[str]:
     link's words the new address once (LK-001 raw D27), where the model does not; the live run's C6 put a link on
     words one space after a link and changed a link's address over its whole words, and Google gave each link its
     own (read here from tests/roundtrip/live/item-C6.json, both runs), as the model does: both by requests. A link
-    put on part of another link, the shape of D27, is not written in place, but by its paragraph's rewrite, each link
-    put on plain words (C6); in a heading PD-006's refusal."""
+    put on part of another link, the shape of D27, is never sent: it is written by its paragraph's rewrite, each link
+    put on plain words (C6); under PD-006's looser rule (rejected), the old link taken off that part and the new one
+    put on the plain words, in place, each proven in other places; in a heading PD-006's refusal."""
     bad = []
     one, two = "https://example.com/page-one", "https://example.com/page-two"
     for name, want in (("C6 a link one space from a link", [one, two]),
@@ -1519,14 +1547,22 @@ def rule_link_beside(m) -> list[str]:
                                  "A line with [alpha](https://example.com/one) [link](https://example.com/two) in "
                                  "it.\n",
                                  "block rewrite"),
+                                (("looser", "A line with [alpha link](https://example.com/one) in it.\n"),
+                                 "A line with [alpha](https://example.com/one) [link](https://example.com/two) in "
+                                 "it.\n",
+                                 "requests"),
                                 # in a heading no case put a link one space from another: LK-001 raw D27's shape
                                 ("## **Head alpha [link](https://example.com/one) end**\n",
                                  "## **Head [alpha](https://example.com/two) [link](https://example.com/one) end**\n",
                                  "refused")):
+        rule, before = before if isinstance(before, tuple) else ("strict", before)
         before, after = "Para one.\n\n" + before, "Para one.\n\n" + after
-        code, how, err, drive, _ = synced(m, before, after)
+        with mock.patch.object(m, "PROOF_RULE", rule):
+            code, how, err, drive, _ = synced(m, before, after)
+        d27 = ("updateTextStyle", "link on", "para", "part", "plain", "link", "link")
         if (code, how) != exit_of(want) or want != "refused" and holds(drive.doc.export()) != holds(after) or \
-                "## " in after and "LK-001 raw D27" not in err:
+                "## " in after and "LK-001 raw D27" not in err or \
+                any(d27 in m.request_shapes(D.Doc.parse(before).get(), b) for b in drive.batches):
             bad.append(f"{after!r}: exit {code}, {how}: {err[:120]}")
     return bad
 
@@ -1629,7 +1665,8 @@ WHITE = (
      "no case: live D2 measured other tags"),
     ("U+2061 put in", "Mid word.", "Mid f\u2061x word.", "requests", "live D2: kept"),
     # a symbol no insert of the record or the live run holds: its class, in no shape of SHAPES
-    ("a plus-minus sign put in", "Mid word.", "Mid a \u00b1 b word.", "model", "no case: in no insert"),
+    ("a degree sign put in", "Mid word.", "Mid a \u00b0 b word.", "model", "no case: in no insert"),  # a
+    # plus-minus sign until the fourth live run put one in (H3)
     ("U+0001 put in", "Mid word.", "Mid a\x01b word.", "unproven", "CB-310 raw: dropped from code"),
     ("the code mark U+E907 put in", "Mid word.", "Mid a\ue907b word.", "unproven", "TX-566 raw: dropped"),
     ("U+0001 put in a code line", "```\nx = 1\n```", "```\nx = 1\x01\n```", "unproven", "CB-310 raw: dropped"),
@@ -2228,7 +2265,8 @@ class LiveRules(unittest.TestCase):
         list of every new item mends the first; the second would need a link put on words no run measured. So the
         footer created and the footer removed were the announced whole replace (`_planned`), and are since PD-006
         the footer's block, refused while its rewrite needs a request no run proves: the gdoc's footer left as it is,
-        said so, and the rest of the change written (gate round 1)."""
+        said so, and the rest of the change written (gate round 1). Since the fourth live run's shapes, the footer
+        created is written by its block; its removal is still refused so."""
         m = D.live_items()["W2"]["measurements"]["W2 the footer created on a Doc with none, then removed, PA-001"]
         for run in m["runs"]:
             export = D.text_of(run["steps"][0]["after"]["export"])
@@ -2248,8 +2286,14 @@ class LiveRules(unittest.TestCase):
                     drive = ModelDrive(D.Doc.parse(local, exact=False))
                 f.put(local.replace("Alpha", "Omega") if not state else text.replace("Alpha", "Omega"), local,
                       drive.doc.export(), footer=footer)
-                code, out, err = f.run(drive, "sync")  # the footer's block refused (gate round 1): the gdoc's footer
-                self.assertEqual((code, way(drive, 0, code)), (0, "requests"), err)  # left as it is, the rest written
+                code, out, err = f.run(drive, "sync")
+                if footer:  # created: its block written with the rest
+                    self.assertEqual((code, block_way(way(drive, 0, code), out, err)), (0, "block rewrite"), err)
+                    self.assertIsNotNone(md2gdoc.split_footer(drive.doc.export(), "doc-1")[1])
+                    self.assertIn("Omega", drive.doc.export())
+                    continue
+                # removed: the footer's block refused (gate round 1), the gdoc's footer left as it is, the rest written
+                self.assertEqual((code, way(drive, 0, code)), (0, "requests"), err)
                 self.assertIn("the gdoc's footer is left as it is", err)
                 self.assertIn("Omega", drive.doc.export())
             finally:
@@ -2262,9 +2306,14 @@ class LiveRules(unittest.TestCase):
         changed, by requests as before."""
         for name, m in D.live_items()["W4"]["measurements"].items():
             self._same_as_google("W4", name, requests="before the last" not in name)
-        name = "W4 LI-002 a new item at the end"  # a new numbered list: not measured
-        self._refused("W4", name, D.text_of(D.live_items()["W4"]["measurements"][name]["input"]) +
-                    "\n1. A new list.\n", "a new numbered item")
+        name = "W4 LI-002 a new item at the end"  # a new numbered list: not measured, so refused; PD-006's looser rule
+        # (rejected) writes it by a block rewrite, its requests proven elsewhere
+        edited = D.text_of(D.live_items()["W4"]["measurements"][name]["input"]) + "\n1. A new list.\n"
+        self._refused("W4", name, edited, "a new numbered item")
+        with looser():
+            code, how, err, drive = _on_live("W4", name, edited)
+        self.assertEqual((code, how), (0, "block rewrite"), err)
+        self.assertEqual(holds(drive.doc.export()), holds(edited))
 
     def test_w11_a_style_or_a_link_taken_off(self):
         """W11: bold, italic, strikethrough, the code font and a link taken off words not just inserted, each by the
@@ -2287,8 +2336,9 @@ class LiveRules(unittest.TestCase):
 
     def test_held_refused(self):
         """What stage 2b measured not safe, or the model does not hold, is not written in place, PD-006's refusal: an
-        item nested or brought out, a new item at another depth, a nested untick and a bullet made a box (W3, both
-        candidates); a table's columns (W5: two request kinds the writer does not send, which the model gives as Google
+        item nested or brought out, a new item at another depth and a bullet made a box (W3, both candidates; the
+        nested untick, which the run left three open boxes at the first level, is a block rewrite since L3);
+        a table's columns (W5: two request kinds the writer does not send, which the model gives as Google
         did since PT-066 step 4's plan step 3; its rows are written, `test_rows_as_the_live_run_wrote_them`);
         a Doc holding a footnote (W8: the footnote's segment
         is not modelled, and the export's definitions are no unit of the Doc's); and a `<br>` in an item or a cell,
@@ -2300,6 +2350,10 @@ class LiveRules(unittest.TestCase):
             code, how, err, drive = _on_live("W3", name, edited)
             if name.endswith("of a bullet list made a box, leading tabs"):  # every item of it a box, as the run left
                 self.assertEqual((code, how, drive.doc.export() + "\n"), (0, "block rewrite", edited), err)  # them
+                continue
+            if "a nested ticked item unticked" in name:  # the run left three open boxes at the first level, a task list
+                # of three items put back into its box, as the fourth live run's L3 proved since PT-066 step 3
+                self.assertEqual((code, how, drive.doc.export() + "\n"), (0, "block rewrite", edited), err)
                 continue
             self.assertEqual((code, how), exit_of("refused"), name)
         w5 = [s for s in D.live_shared()[1] if s[0].startswith("live W5 ") and "made bold" not in s[0]]
@@ -2389,7 +2443,8 @@ class KnownGapDocWhite(unittest.TestCase):
         model's paragraphs read otherwise than its export's units, so a file edit of the heading is not written in
         place (34 of the confirmation review's 240 edge probes): PD-006's refusal, which says how many such
         characters the Doc holds beyond the file, which its way out, `sync --replace`, drops; that sends the file's
-        heading without it. A Doc without them says nothing of it."""
+        heading without it. A Doc without them says nothing of it. A tab first, under PD-006's looser rule (rejected),
+        is kept and the edit written in place."""
         for ws, side, says in ((NBSP, "start", 1), (NBSP, "end", 1), (TAB, "start", 1), (None, None, 0)):
             f = Folder()
             try:
@@ -2400,6 +2455,16 @@ class KnownGapDocWhite(unittest.TestCase):
                 if ws is None:
                     after = after.replace("Mid word one.", "Mid word one.\n\n```\nnew\n```")  # a new code block
                     f.md.write_text(after, encoding="utf-8")
+                if ws == TAB:  # under the looser rule, on a gdoc and a folder of their own
+                    g, tabbed = Folder(), ModelDrive(_edged(EDGE_DOC, "Head", ws, side))
+                    try:
+                        g.put(after, EDGE_DOC, tabbed.doc.export())
+                        with looser():
+                            code, out, err = g.run(tabbed, "sync")
+                    finally:
+                        g.close()
+                    self.assertEqual((code, block_way(way(tabbed, 0, code), out, err)), (0, "requests"), err)
+                    self.assertIn(TAB + "Zfirst one", "".join(p.text for p in tabbed.doc.paras()))
                 code, out, err = f.run(drive, "sync")
                 self.assertEqual((code, block_way(way(drive, 0, code), out, err)), exit_of("refused"), err)
                 self.assertEqual("; the Doc holds 1 tab or non-breaking space character more than the file, which it "
@@ -2553,7 +2618,8 @@ def rule_replace_guard(m) -> list[str]:
     exit 3, nothing sent; the next sync carries the edit into the file. A change no request writes in place, run
     without --replace, is PD-006's refusal before any write: exit 3, nothing sent."""
     bad = []
-    hole = "# A new first heading\n\n" + PARAS  # hole W2: a heading first in the Doc
+    hole = "> A new first quote.\n\n" + PARAS  # hole W2: a quote first in the Doc, which no request makes (a
+    # heading first is a block rewrite since the fourth live run)
     for argv, edited in ((("sync",), hole), (("sync", "--replace"), PARAS.replace("Alpha", "Omega")),
                          (("push",), hole), (("push", "--replace"), PARAS.replace("Alpha", "Omega"))):
         f = Folder(m)
@@ -2694,7 +2760,8 @@ BLOCK_CASES = (  # (what, the file and the Doc before, the file after): each wri
 )
 # Of BLOCK_CASES, those whose rewrite's shapes are all proven since PT-066 plan step 6 (stage 4's B1 CB-001 F41):
 # written by the block rewrite as they stand. The others hold a shape no live run sent, or, a whole list made `*`, one
-# the rule does not admit (E2 sent it only in steps the model did not take)
+# the rule does not admit (E2 sent it only in steps the model did not take); under PD-006's looser rule (rejected) a
+# heading made a paragraph too, its shapes proven in other places (`FourthLiveRun`)
 BLOCK_PROVEN = {"everything deleted"}
 # A new code block, which no request makes since Google drops the code mark from an insert (PT-066 plan step 6,
 # `NEW_CODE_BLOCK`): refused, every shape taken as proven or not; after a heading, where no literal form is measured
@@ -3011,7 +3078,8 @@ def rule_footer_block(m) -> list[str]:
     ends in a paragraph, a list or a task list (gate round 1, finding 1: a list grew into the footer's block): with
     every shape taken as proven, written by its own block after the gdoc's last unit, the change in place beside it,
     the body's list untouched; as it stands, its block refused, the gdoc's footer left as it is and said so, the
-    body's change written, exit 0, and the next sync quiet, so no later sync is locked (finding 2)."""
+    body's change written, exit 0, and the next sync quiet, so no later sync is locked (finding 2). Since the fourth
+    live run's shapes, the footer added after a paragraph is written as it stands."""
     bad = []
     link = "https://docs.google.com/document/d/doc-1/edit"
     for body in ("Alpha para.\n\nBeta para.\n", "Alpha para.\n\n- one item\n- Beta item\n",
@@ -3029,10 +3097,11 @@ def rule_footer_block(m) -> list[str]:
                 got, got_footer = m.split_footer(drive.doc.export(), "doc-1")
                 files, calls = f.files(), len(drive.calls)
                 again = f.run(drive, "sync")
+                written = taken or added and "- " not in body
                 said = ("a block rewrite of the " + ("new " if added else "") + "run of 4 units from 'Read-only "
-                        "Footer For Sync'") in out if taken else "the gdoc's footer is left as it is" in err
+                        "Footer For Sync'") in out if written else "the gdoc's footer is left as it is" in err
                 if code != 0 or holds(got) != holds(after) or not said or \
-                        (got_footer is not None) != (added if taken else not added) or again[0] != 0 or \
+                        (got_footer is not None) != (added if written else not added) or again[0] != 0 or \
                         f.files() != files or [c for c in drive.calls[calls:] if c in WRITES]:
                     bad.append(f"{body!r} added={added} taken={taken}: exit {code}: {(out + err)[:160]}")
             finally:
@@ -3044,7 +3113,8 @@ def rule_remembered(m) -> list[str]:
     """Gate round 1, finding 2: `--no-footer` and `--edits-only` are kept in the state file once the run ends
     without a refusal; a dry run, and a run PD-006 refuses, leave the state file as it was."""
     bad = []
-    _, before, after = BLOCK_CASES[2]  # a heading made a paragraph: refused
+    _, before, after = BLOCK_CASES[0]  # a list's bullet changed: refused (a heading made a paragraph, refused until
+    # the fourth live run, is a block rewrite since)
     f = Folder(m)
     try:
         for argv in (("sync", "--no-footer"), ("sync", "--edits-only"), ("sync", "--no-footer", "--dry-run"),
@@ -3152,7 +3222,8 @@ def fields_lost(doc_before: dict, doc_after: dict) -> set:
     link and the font where the edit changed one of them; what a person gave it or its paragraph (`_own`,
     PARAGRAPH_FIELDS) it must have still. A word a person formatted that is gone, and a paragraph one formatted all of
     whose words are: the words put in where it stood, between the nearest words before and after it that both Docs
-    hold in that order, must have the formatting, one of them at least, or it is lost; where none are, it was deleted.
+    hold in that order, must have the formatting, one of them at least, or it is lost; where none are, it was deleted
+    (for a word, a cell's and the body's stand for each other never).
     As `taken`, what a person alone gives, on a paragraph of new words where no formatted word stood. A code block's
     kept words are `code`. What the export does not show is seen here (`left` sees what it does)."""
     f0, f1 = _doc_fields(doc_before), _doc_fields(doc_after)
@@ -3286,7 +3357,10 @@ def fields_lost(doc_before: dict, doc_after: dict) -> set:
         if any(hand):
             filled.update(here)
             value = next(h for h in hand if h)
-            here = stood(k, k, moved=True)
+            here = [n for n in stood(k, k, moved=True) if (f1[words[1][n][1]][3] == "cell") == (f0[w[1]][3] == "cell")]
+            # (a word put in a table's cell stands for no word gone from the body, nor one in the body for a cell's: in
+            # the editor a cell takes nothing from the text around its table; seed 2027, trial 5611: `w5q` with small
+            # capitals deleted with its paragraph, a new table put in after the next one, read as standing there)
             if here and not count[1][w[0]] and not any(has(n, w[0], hand, value) for n in here):
                 differ("words", value, {})
         if paragraph and not any(i in pairs and f1[words[1][pairs[i]][1]][3] != "cell" for i in line):
@@ -3578,7 +3652,12 @@ def rule_fields(m) -> list[str]:
                 bad.append(f"{what} on all the gdoc, {edit}: {how}, {sorted(lost)[:2]}")
     for after in (FIELD_SPANS.replace("The", "One"), FIELD_SPANS.replace("beta", "gamma")):
         doc = D.Doc.parse(FIELD_SPANS)
-        plan = m.plan_blocks(doc.get(), doc.export(), FIELD_SPANS, after, {}, m.Whole("model", "test"), (False, False))
+        try:
+            plan = m.plan_blocks(doc.get(), doc.export(), FIELD_SPANS, after, {}, m.Whole("model", "test"),
+                                 (False, False))
+        except m.Refusal as r:  # the check refusing the green's loss: no block written, so a fault of the writer
+            bad.append(f"the green of each code span: refused, {r.reason[:80]}")
+            continue
         doc.apply(plan.requests())
         greens = "".join(u for p in doc.paras() for u, ts, _ in p.atoms
                          if D._style(ts).get("foregroundColor") == D.CODE_GREEN)
@@ -3598,6 +3677,9 @@ SPAN_CASES = (  # (what, the edit, the words of code spans green after, those wi
     ("a new paragraph opening with a span", ("Para after", "`new` words.\n\nPara after"), "span one|span two|new", ""),
     ("a kept word made a span", ("Para after", "`Para` after"), "span one|span two|Para", ""),
     ("a span changed", ("span two", "span three"), "span one|span three", ""),
+    ("a paragraph of one new span", ("Para after.", "`new`\n\nPara after."), "span one|span two|new", ""),
+    # its green's shape not proven (a test's `proven` refusing every colour put on, as `proven` refused this one
+    # until the fourth live run proved a colour over a paragraph's whole text): written without it, not refused
     ("a paragraph of one new span, its green's shape not proven", ("Para after.", "`new`\n\nPara after."),
      "span one|span two", "new"))
 
@@ -3608,30 +3690,43 @@ def rule_spans(m) -> list[str]:
     where no request is proven to give it the span is written without it, not refused."""
     bad = []
     for what, edit, green, plain in SPAN_CASES:
-        for bare in (False, True):  # with `span one` as an earlier write left it, without its green
-            doc = D.Doc.parse(SPAN_JOINED, exact=False)
-            for p in doc.paras() if bare else ():
-                if p.text.startswith("span one"):
-                    p.atoms[:] = [(u, D.style_key({k: v for k, v in D._style(ts).items() if k != "foregroundColor"}), o)
-                                  for u, ts, o in p.atoms]
-            how, lost = written_fields(SPAN_JOINED, doc.get(), doc.export(), SPAN_JOINED.replace(*edit), m)
-            if how == "refused":
-                bad.append(f"{what}: refused")
-                continue
-            doc.apply(planned(m, SPAN_JOINED, doc.get(), doc.export(), SPAN_JOINED.replace(*edit)).requests())
-            runs: tuple = ([], [])
-            for p in doc.paras():
-                for code, g in itertools.groupby(p.atoms, key=lambda a: (
-                        (D._style(a[1]).get("weightedFontFamily") or {}).get("fontFamily") == D.MONO and a[0] != "\n",
-                        D._style(a[1]).get("foregroundColor") == D.CODE_GREEN)):
-                    if code[0]:
-                        runs[not code[1]].append("".join(a[0] for a in g))
-            want = [[w for w in x.split("|") if w] for x in (green, plain)]
-            if bare:
-                want = [[w for w in want[0] if w != "span one"], want[1] + ["span one"]]
-            if lost or [sorted(x) for x in runs] != [sorted(x) for x in want]:
-                bad.append(f"{what}{', one span bare' if bare else ''}: {how}, green {runs[0]}, not {runs[1]}, "
-                           f"{sorted(lost)[:2]}")
+        kept = m.proven
+        if "not proven" in what:
+            m.proven = lambda shape: shape[1] != "foregroundColor on" and kept(shape)
+        try:
+            bad += _spans_case(m, what, edit, green, plain)
+        finally:
+            m.proven = kept
+    return bad
+
+
+def _spans_case(m, what: str, edit: tuple, green: str, plain: str) -> list[str]:
+    """One of SPAN_CASES, `rule_spans`'s."""
+    bad = []
+    for bare in (False, True):  # with `span one` as an earlier write left it, without its green
+        doc = D.Doc.parse(SPAN_JOINED, exact=False)
+        for p in doc.paras() if bare else ():
+            if p.text.startswith("span one"):
+                p.atoms[:] = [(u, D.style_key({k: v for k, v in D._style(ts).items() if k != "foregroundColor"}), o)
+                              for u, ts, o in p.atoms]
+        how, lost = written_fields(SPAN_JOINED, doc.get(), doc.export(), SPAN_JOINED.replace(*edit), m)
+        if how == "refused":
+            bad.append(f"{what}: refused")
+            continue
+        doc.apply(planned(m, SPAN_JOINED, doc.get(), doc.export(), SPAN_JOINED.replace(*edit)).requests())
+        runs: tuple = ([], [])
+        for p in doc.paras():
+            for code, g in itertools.groupby(p.atoms, key=lambda a: (
+                    (D._style(a[1]).get("weightedFontFamily") or {}).get("fontFamily") == D.MONO and a[0] != "\n",
+                    D._style(a[1]).get("foregroundColor") == D.CODE_GREEN)):
+                if code[0]:
+                    runs[not code[1]].append("".join(a[0] for a in g))
+        want = [[w for w in x.split("|") if w] for x in (green, plain)]
+        if bare:
+            want = [[w for w in want[0] if w != "span one"], want[1] + ["span one"]]
+        if lost or [sorted(x) for x in runs] != [sorted(x) for x in want]:
+            bad.append(f"{what}{', one span bare' if bare else ''}: {how}, green {runs[0]}, not {runs[1]}, "
+                       f"{sorted(lost)[:2]}")
     return bad
 
 
@@ -3644,7 +3739,8 @@ def rule_second(m) -> list[str]:
     """The gate of the third live run's build: a second sync of the gdoc md2gdoc itself left. A heading put in a gdoc
     of one formatting has none of it, so it says nothing of the body text a person puts in beside it next; and the
     green a span leaves on its words is no person's colour: the span made again is written, and the green goes with
-    the code font where the paragraph's whole text can be reset, which no other colour or span in it stops."""
+    the code font, by the reset of the paragraph's whole text where no other colour or span in it stops that, else,
+    since the fourth live run, off the words alone (`_greens_mended`, G7's request)."""
     bad = []
 
     def synced(doc: D.Doc, before: str, after: str, what: str) -> bool:
@@ -3668,7 +3764,7 @@ def rule_second(m) -> list[str]:
     how, lost = written_fields(SECOND_TEXT, doc.get(), doc.export(), SECOND_TEXT.replace("Alpha", "New.\n\nAlpha"), m)
     if lost:
         bad.append(f"a paragraph between the title and a highlighted one: {how}, {sorted(lost)[:2]}")
-    for word, green in (("beta", "onetwo"), ("one", "betaonetwo")):  # with another span beside it the green stays
+    for word, green in (("beta", "onetwo"), ("one", "betatwo")):  # with another span beside it too
         doc = D.Doc.parse(SPAN_OFF, exact=False)
         plain = SPAN_OFF.replace(f"`{word}`", word)
         if synced(doc, SPAN_OFF, plain, f"`{word}` made plain"):
@@ -3865,10 +3961,12 @@ TABLE_CASES = (  # (what, the md before, the md after, written or not)
             ("word bold", "**Name**", True), ("words partly bold", "a **Name** b", True), ("cell empty", "", True),
             ("word italic", "*Name*", False), ("word code", "`Name`", False), ("word struck", "~~Name~~", False),
             ("word a link", "[Name](https://example.com/x)", False), ("word bold italic", "***Name***", False))),
+    # a body cell's words italic, code, struck or a link: refused until the fourth live run, whose cells proved the
+    # styles
     *((f"a table made, a cell's {what}", TABLE_BEFORE, TABLE_BEFORE.replace("Para two", TABLE.replace(
         "c d", cell) + "Para two"), writes) for what, cell, writes in (
-            ("words bold", "**c d**", True), ("word italic", "a *c* d", False), ("words code", "`c d`", False),
-            ("words struck", "~~c d~~", False), ("words a link", "[c d](https://example.com/x)", False),
+            ("words bold", "**c d**", True), ("word italic", "a *c* d", True), ("words code", "`c d`", True),
+            ("words struck", "~~c d~~", True), ("words a link", "[c d](https://example.com/x)", True),
             ("cell empty", "", True))),
     ("a table deleted", TABLE_BEFORE.replace("Para two", TABLE + "Para two"), TABLE_BEFORE, True),
     ("a table and the paragraph after it deleted", TABLE_BEFORE.replace("Para two", TABLE + "Para two"),
@@ -3936,13 +4034,28 @@ ROW_CASES = (  # (what, the rows before, after, how), each in ROWS_MD
     ("a row added last under a row of code", "| `a` b | one |\n", "| `a` b | one |\n" + X_ROW, False),
     ("a row added to a table of no rows", "", A_ROW, False),
     ("a table's only row deleted", A_ROW, "", False),
-    ("a row of a whole cell of code", BODY, A_ROW + "| `xi` | four |\n" + B_ROW + C_ROW, False),
-    ("a row of words bold in the middle of a cell", BODY, A_ROW + "| a **xi** b | four |\n" + B_ROW + C_ROW, False),
+    # (a whole cell of code, and words bold in the middle of a cell, refused until the fourth live run proved the
+    # styles over a cell's whole text and part of it: `rule_rows_measured`)
     ("a row of a pipe in code, which the export writes bare", BODY, A_ROW + "| `a\\|b` x | four |\n" + B_ROW + C_ROW,
      False),
     ("a row with an image", BODY, A_ROW + "| ![x](https://example.com/i.png) | four |\n" + B_ROW + C_ROW, False),
     ("a row with a line break", BODY, A_ROW + "| xi<br>y | four |\n" + B_ROW + C_ROW, False),
     ("a row with a non-breaking space at a cell's edge", BODY, A_ROW + "| \xa0xi | four |\n" + B_ROW + C_ROW, False))
+ROW_CASES_MEASURED = (  # of ROW_CASES, those the fourth live run's rows write by requests
+    ("one of three equal rows deleted", A_ROW * 3, A_ROW * 2, "requests"),
+    ("a row added under the header", BODY, X_ROW + BODY, "requests"),
+    ("the last row deleted", BODY, A_ROW + B_ROW, "requests"),
+    ("the last two rows deleted", BODY, A_ROW, "requests"),
+    ("two rows exchanged", A_ROW + B_ROW, B_ROW + A_ROW, "requests"),
+    ("the last row put first", BODY, C_ROW + A_ROW + B_ROW, "requests"),
+    ("a row added under a row of code", "| `a` b | one |\n" + B_ROW, "| `a` b | one |\n" + X_ROW + B_ROW, "requests"),
+    ("a row added last under a row of code", "| `a` b | one |\n", "| `a` b | one |\n" + X_ROW, "requests"),
+    ("a row added to a table of no rows", "", A_ROW, False),  # refused: under the header alone Google makes it a
+    # second header row (H2 `a row under the header alone`, both runs)
+    ("a table's only row deleted", A_ROW, "", "requests"),
+    ("a row of a whole cell of code", BODY, A_ROW + "| `xi` | four |\n" + B_ROW + C_ROW, "requests"),
+    ("a row of words bold in the middle of a cell", BODY, A_ROW + "| a **xi** b | four |\n" + B_ROW + C_ROW,
+     "requests"))
 ROW_MORE = (  # the same, each md whole
     ("a row added last and the paragraph after the table changed", ROWS_MD,
      ROWS_MD.replace(C_ROW, C_ROW + X_ROW).replace("Para end", "The end"), "requests"),
@@ -4103,7 +4216,39 @@ def row_looks(m) -> list[str]:
     return bad
 
 
+# The row requests proven before the fourth live run (stage 7), which measured them in more places (G4, H2): the
+# rule of a table's rows (`rule_rows`) is held with these alone, so that a row written again beside one put in or
+# deleted, which the rows it measures no longer need, stays tested; `rule_rows_measured` holds the stage's
+STAGE_6_ROWS = frozenset({("deleteTableRow", "", "body row", "", "", "body row", ""),
+                          ("insertTableRow", "below", "body row", "", "", "body row", ""),
+                          ("insertTableRow", "below", "body row", "", "", "edge", "")})
+
+
 def rule_rows(m) -> list[str]:
+    """`_rule_rows` with the row requests proven before the fourth live run alone (STAGE_6_ROWS)."""
+    kept = m.proven
+    m.proven = lambda shape: (shape[0] not in m.ROW_REQUESTS or shape in STAGE_6_ROWS) and kept(shape)
+    try:
+        return _rule_rows(m)
+    finally:
+        m.proven = kept
+
+
+def rule_rows_measured(m) -> list[str]:
+    """The fourth live run's rows (G4, H2, both runs): a row put in under the header, last or under a row of code, and
+    the last rows deleted, each by its row request, where the rows before measured none and one row beside was written
+    again or the change refused; the gdoc then the md's, every unit left alone as it was, the next sync quiet. The
+    last row deleted and a paragraph put in after the table, each in place alone and together hole W2, is the
+    table's block rewrite with the paragraph in place, as before the run (`plan_blocks` tries one change by its block
+    first), not the paragraph's block alone, whose insert no run sent there."""
+    cases = [(what, *(ROWS_MD.replace(BODY, x) for x in (before, after)), how)
+             for what, before, after, how in ROW_CASES_MEASURED]
+    cases.append(("the last row deleted and a paragraph put in after the table", ROWS_MD,
+                  ROWS_MD.replace(C_ROW, "").replace("Para end", "A new one.\n\nPara end"), True))
+    return _cases(m, cases)
+
+
+def _rule_rows(m) -> list[str]:
     """A table's rows put in and deleted, each row kept the row it was: by `insertTableRow` below a plain row and
     `deleteTableRow` above another, as TB-001 and TB-558 raw D36 and D37 and the live run's W5 did them; where no such
     request was measured, by one row beside it written again; else PD-006's refusal. Then what a person set."""
@@ -4176,8 +4321,11 @@ def rule_rows(m) -> list[str]:
     doc = D.Doc.parse(ROWS_MD.replace("| two |", "|  |"), exact=False)  # an empty cell whose newline is bold, as a
     next(el for el in doc.body if isinstance(el, D.Table)).rows[2][1][0].atoms = [
         ("\n", D.style_key({"bold": True}), None)]  # bold word deleted leaves it
-    if not isinstance(planned(m, ROWS_MD.replace("| two |", "|  |"), doc.get(), doc.export(), ROWS_MD), m.Refusal):
-        bad.append("plain words put in an empty cell whose newline is bold: written, bold in the gdoc")
+    plan = planned(m, ROWS_MD.replace("| two |", "|  |"), doc.get(), doc.export(), ROWS_MD)  # refused, or written
+    if not isinstance(plan, m.Refusal):  # plain: the bold taken off, since the fourth live run proved `bold off` over
+        doc.apply(plan.requests())  # a cell's whole text (H2)
+        if "| two |" not in doc.export():
+            bad.append("plain words put in an empty cell whose newline is bold: written, bold in the gdoc")
     # the last row deleted, a copy of a row above it: the row above the last, whose word `item` is underlined, would be
     # deleted and the last given its words, and `item`, which the last row holds already, would lose its underline
     text = ROWS_MD.replace(BODY, "| six | item |\n| nine | item twelve |\n| six | item |\n")
@@ -4249,12 +4397,19 @@ def rule_rows(m) -> list[str]:
             bad.append(f"the comments of the rows: exit {code}, {mine} {(out + err)[:160]}")
         # a word changed in a cell where no smaller request is proven: the cell's words written again in place, its
         # row and the others kept, so a comment on a word of that cell is carried, and one in another cell stays
+        # (since the fourth live run proved a cell's words deleted and put in in part, those smaller requests are
+        # refused here, for the case)
         text = ROWS_MD.replace(A_ROW, "| alpha xray | one |\n")
         drive = ModelDrive(D.Doc.parse(text, exact=False))
         for word in ("alpha", "one"):
             drive.comment(word, f"why {word}?", author="Ann")
         f.put(text.replace("xray", "yank"), text, drive.doc.export())
-        code, out, err = f.run(drive, "sync")
+        kept = m.proven
+        m.proven = lambda shape: not (shape[2] == "cell" and shape[3] in ("part", "inside", "end")) and kept(shape)
+        try:
+            code, out, err = f.run(drive, "sync")
+        finally:
+            m.proven = kept
         mine = [(c["anchored"], c["content"][:10]) for c in drive.comments if c["author"] == "token user"]
         how = block_way(way(drive, 0, code), out, err)
         if (code, how) != (0, "block rewrite") or mine != [("alpha", "why alpha?")]:
@@ -4363,6 +4518,7 @@ RULES = {"the styles of new words": rule_inherited, "units kept apart": rule_kep
          "the green of a code span written in place": rule_spans,
          "a second sync of the gdoc the first left": rule_second, "a table made and deleted": rule_tables,
          "a table's rows put in and deleted": rule_rows, "what a person set on a table's rows": row_looks,
+         "the rows the fourth live run measured": rule_rows_measured,
          "a list's first item made another list": rule_first_item}
 
 
@@ -4415,12 +4571,15 @@ PLANTS = {
     "a stale revision read off any text": ('return status == 400 and "does not match the latest revision" in message',
                                            'return "revision" in message.lower()'),
     "a column count checked by < (p05)": ('if len(cells) != len(du["paras"]):', 'if len(cells) < len(du["paras"]):'),
-    "a unit deleted between two it kept apart (p02)": ('    if before == after and before in ("text", "list"):',
-                                                       "    if False:"),
+    "a unit deleted between two it kept apart (p02)": [('    if before == after and before in ("text", "list"):',
+                                                        "    if False:"),  # and the closing guard on the same join,
+                                                       # which refuses it in `checked` since the fourth live run
+                                                       ("if not plan.literal and _paragraphs_joined(doc, reqs):",
+                                                        "if False:")],
     "new words after a style take it (p03)": ("        if before is not None and not cleared and before[1] and any(",
                                               "        if False and before is not None and not cleared and any("),
-    "no export before a whole replace (p06)": ("    if d.export(doc_id) != export:\n        return _finish(",
-                                               "    if False:\n        return _finish("),
+    "no export before a whole replace (p06)": ("    if not same_export(d.export(doc_id), export):\n"
+                                               "        return _finish(", "    if False:\n        return _finish("),
     "the batch from the first place to the last": ("key=lambda x: (-x[0], x[1])", "key=lambda x: (x[0], x[1])"),
     "no closing check": ("    if got != want:\n", "    if False:\n"),
     "no retry": ("            raise Stale() from e", '            return _finish(args, out, EXIT_MOVED, "stale")'),
@@ -4516,16 +4675,22 @@ PLANTS = {
         '            elif was == now and "code" in chars[n][0][1] and', '            elif False and'),
     "a code span's green left on plain words for a person's colour": (
         "    if color and color not in (CODE_COLOR, LINK_COLOR", "    if color and color not in (None, LINK_COLOR"),
-    "a code span's green left where a reset is proven": (
-        "        if id(r) not in ours and _takes_code(r):\n", "        if False:\n"),
+    # (the green left where a reset is proven was a plant until the fourth live run: `_greens_mended` takes it off the
+    # words alone since, so the reset is no longer the one way; the plant is the mend's now)
+    "a code span's green left on words the code font is taken off": (
+        "    for p, ns in off:\n        fix += _uncolor_requests(",
+        "    for p, ns in ():\n        fix += _uncolor_requests("),
     "a reset that takes a person's formatting too": (
-        'if any(ts.get("foregroundColor") for ts in styles) and all(', "if True or all("),
+        'if any(ts.get("foregroundColor") for ts in styles) and not any(map(_is_code, styles)) and all(',
+        "if True or all("),
     "a heading that speaks for body text": (
         'if x["named"] == "NORMAL_TEXT" or p["named"] != "NORMAL_TEXT"], side))', "], side))"),
     "a code span's green sent where it is not proven": (
         "id(r) in put and not proven(shape)}", "id(r) in put and False}"),
     "a colour a person set dropped": ('                p["colors"][i + n] = c\n', "                pass\n"),
-    "the check of lost formatting left out": ("    if lost := _formatting_lost(doc, reqs):", "    if lost := None:"),
+    "the check of lost formatting left out": (
+        "    if lost := _formatting_lost(doc, reqs) or _green_lost(doc, reqs) or _inner_link_lost(doc, reqs):",
+        "    if lost := None:"),
     "the check not run over a block's rewrite": ("        formatting_kept(doc, plan, reqs)\n    except Whole as w:",
                                                  "        plan.passed = reqs\n    except Whole as w:"),
     "a word put in where a formatted one stood passed over": (
@@ -4535,8 +4700,10 @@ PLANTS = {
         '        if moved and (any(w["hand"]) or', '        if False and (any(w["hand"]) or'),
     "a paragraph's own formatting passed over": (
         '            all(n["para"].get(q) == v for q, v in w["para"].items())', "            True"),
-    "a formatted paragraph moved passed over": (
+    "a formatted paragraph moved passed over": [(
         '        if w["para"] and not any(all(x.get(f) == v', '        if False and not any(all(x.get(f) == v'),
+        ('or w["para"] and unique', "")],  # and the word held once, which carries its paragraph's formatting too
+    # since the fourth live run's every-case fuzz
     "formatting in a code block passed over": ("(_set_in_code if code else _set_by_hand)(ts)",
                                                "({} if code else _set_by_hand(ts))"),
     "a formatted sign at a word's end passed over": ("if c == d or g) and", "if False) and"),
@@ -4598,15 +4765,16 @@ def planted(name: str):
     (p2, `_inline`'s join of two runs, which `held` reads)."""
     source = (ROOT / "md2gdoc.py").read_text(encoding="utf-8")
     start, end = source.index(WRITER_START), source.index(WRITER_END)
-    old, new = PLANTS[name]
-    if old not in source[start:end]:
+    pairs = PLANTS[name] if isinstance(PLANTS[name], list) else [PLANTS[name]]  # a list: one fault guarded twice
+    if any(old not in source[start:end] for old, _ in pairs):
         start, end = 0, len(source)
     part = source[start:end]
-    assert part.count(old) == 1, (name, part.count(old))
+    for old, new in pairs:
+        assert part.count(old) == 1, (name, part.count(old))
+        part = part.replace(old, new)
     module = types.ModuleType("md2gdoc_planted")
     module.__dict__["__file__"] = str(ROOT / "md2gdoc.py")
-    exec(compile(source[:start] + part.replace(old, new) + source[end:], "md2gdoc.py planted: " + name, "exec"),
-         module.__dict__)
+    exec(compile(source[:start] + part + source[end:], "md2gdoc.py planted: " + name, "exec"), module.__dict__)
     module.READ_GAP = 0
     return module
 
@@ -4868,8 +5036,10 @@ class AfterAWholeReplace(unittest.TestCase):
     given --replace."""
 
     def test_no_loop_and_no_doc_edit_lost(self):
-        text = "Alpha [see](other.md) one.\n\nBeta para two.\n\nGamma para three.\n"
-        edited = "# A new first heading\n\n" + text  # hole W2
+        # a code span that ends with a backtick, which the export writes against its fence (CS-002 raw) and reads
+        # otherwise; until the fourth live run a relative link's target stood here, read as the file's since
+        text = "Alpha `` see` `` one.\n\nBeta para two.\n\nGamma para three.\n"
+        edited = "> A new first quote.\n\n" + text  # hole W2, a quote no request makes
         f = Folder()
         try:
             doc = D.Doc.parse(text, exact=False)
@@ -4879,7 +5049,7 @@ class AfterAWholeReplace(unittest.TestCase):
             self.assertEqual((code, block_way(way(drive, 0, code), out, err)), exit_of("refused"), err)
             code, out, err = f.run(drive, "sync", "--replace")
             self.assertEqual((code, way(drive, 0, code)), (0, "whole replace"), err)
-            self.assertIn("reads otherwise than the file", err)  # the link's `http://`, said
+            self.assertIn("reads otherwise than the file", err)  # the span's fence, said
             for _ in range(2):
                 before, calls = f.files(), len(drive.calls)
                 code, out, err = f.run(drive, "sync")
@@ -5388,6 +5558,9 @@ class Record(unittest.TestCase):
     no case proves; and 31 that wrote nothing then replaced, a code block's language (27) and a list's bullet or
     number (4)."""
 
+    # since the fourth live run's shapes, the strict rule in force (ALL before: of 0.1.0's requests 67 block rewrite,
+    # 42 refused, 398 by requests; of its whole replace 116, 123 and 863; under PD-006's looser rule, rejected: 62, 36,
+    # 409; 102, 113, 887)
     ALL = {
         ('0.1.0 exit 0 nothing written', 'not modelled: an image in the Doc'): 1,
         ('0.1.0 exit 0 nothing written', 'nothing written'): 35,
@@ -5396,17 +5569,17 @@ class Record(unittest.TestCase):
         ('0.1.0 exit 0 requests', 'literal'): 5,
         ('0.1.0 exit 0 requests', 'not modelled: an image in the Doc'): 8,
         ('0.1.0 exit 0 requests', "not modelled: the model's export is not the recorded one"): 4,
-        ('0.1.0 exit 0 requests', 'block rewrite'): 67,
+        ('0.1.0 exit 0 requests', 'block rewrite'): 69,  # 68 and 40 before the live run's L1
         ('0.1.0 exit 0 requests', 'nothing written'): 17,
-        ('0.1.0 exit 0 requests', 'refused'): 42,
-        ('0.1.0 exit 0 requests', 'requests'): 398,
-        ('0.1.0 exit 0 whole replace', 'block rewrite'): 116,
+        ('0.1.0 exit 0 requests', 'refused'): 39,
+        ('0.1.0 exit 0 requests', 'requests'): 399,
+        ('0.1.0 exit 0 whole replace', 'block rewrite'): 111,
         ('0.1.0 exit 0 whole replace', 'literal'): 14,
         ('0.1.0 exit 0 whole replace', 'not modelled: an image in the Doc'): 16,
         ('0.1.0 exit 0 whole replace', "not modelled: the model's export is not the recorded one"): 46,
         ('0.1.0 exit 0 whole replace', 'nothing written'): 109,
-        ('0.1.0 exit 0 whole replace', 'refused'): 123,
-        ('0.1.0 exit 0 whole replace', 'requests'): 863,
+        ('0.1.0 exit 0 whole replace', 'refused'): 114,
+        ('0.1.0 exit 0 whole replace', 'requests'): 877,
         ('0.1.0 exit 2 nothing written', 'block rewrite'): 23,
         ('0.1.0 exit 2 nothing written', 'exit 2'): 17,
         ('0.1.0 exit 2 nothing written', 'nothing written'): 2,
@@ -5420,15 +5593,15 @@ class Record(unittest.TestCase):
         ('0.1.0 exit 0 nothing written', 'refused'): 2,
         ('0.1.0 exit 0 requests', 'literal'): 1,
         ('0.1.0 exit 0 requests', 'not modelled: an image in the Doc'): 3,
-        ('0.1.0 exit 0 requests', 'block rewrite'): 7,
-        ('0.1.0 exit 0 requests', 'refused'): 6,
+        ('0.1.0 exit 0 requests', 'block rewrite'): 8,  # 7 and 6 before the live run's L1
+        ('0.1.0 exit 0 requests', 'refused'): 5,
         ('0.1.0 exit 0 requests', 'requests'): 67,
-        ('0.1.0 exit 0 whole replace', 'block rewrite'): 18,
+        ('0.1.0 exit 0 whole replace', 'block rewrite'): 19,
         ('0.1.0 exit 0 whole replace', 'not modelled: an image in the Doc'): 1,
         ('0.1.0 exit 0 whole replace', "not modelled: the model's export is not the recorded one"): 7,
         ('0.1.0 exit 0 whole replace', 'nothing written'): 16,
-        ('0.1.0 exit 0 whole replace', 'refused'): 20,
-        ('0.1.0 exit 0 whole replace', 'requests'): 128,
+        ('0.1.0 exit 0 whole replace', 'refused'): 19,  # 20 and 128 until the fourth live run, 18 and 129 under
+        ('0.1.0 exit 0 whole replace', 'requests'): 128,  # the looser rule; FT-562 F13 refused (`_after_footer`)
         ('0.1.0 exit 2 nothing written', 'block rewrite'): 2,
         ('0.1.0 exit 2 nothing written', 'exit 2'): 3,
         ('0.1.0 exit 2 nothing written', 'nothing written'): 1,
@@ -5573,11 +5746,14 @@ class AsUsersRunIt(unittest.TestCase):
     N = "not modelled: the model's export is not the recorded one"
     FOOTER = "not run: a footer in the case's file, which init cuts off and the recorded import holds"
     IMAGE = "not modelled: an image in the Doc"
+    # since the fourth live run's shapes (ALL before: 1,258 by requests, 203 block rewrite, 178 refused; under PD-006's
+    # looser rule, rejected: 1,293, 184, 162)
     ALL = {("doc", "nothing written"): 2599, ("doc", "exit 2"): 60, ("doc", "exit 3"): 73, ("doc", IMAGE): 57,
-           ("doc", N): 124, ("doc", FOOTER): 24, ("file", "requests"): 1258, ("file", "block rewrite"): 203,
-           ("file", "literal"): 19, ("file", "refused"): 178, ("file", "nothing written"): 154, ("file", IMAGE): 25,
+           ("doc", N): 124, ("doc", FOOTER): 24, ("file", "requests"): 1273, ("file", "block rewrite"): 200,
+           ("file", "literal"): 19, ("file", "refused"): 166, ("file", "nothing written"): 154, ("file", IMAGE): 25,
            ("file", N): 50, ("file", FOOTER): 15}
     SAMPLE = {("doc", "nothing written"): 176, ("doc", "exit 2"): 2, ("doc", "exit 3"): 3, ("doc", IMAGE): 3,
+              # requests 73 and block rewrite 7 under PD-006's looser rule (rejected)
               ("doc", N): 10, ("doc", FOOTER): 1, ("file", "requests"): 71, ("file", "block rewrite"): 9,
               ("file", "literal"): 1, ("file", "refused"): 9, ("file", "nothing written"): 10, ("file", IMAGE): 3,
               ("file", N): 1, ("file", FOOTER): 1}
@@ -5731,18 +5907,21 @@ class SecondSync(unittest.TestCase):
             self.assertEqual([x for x in out if x[3] == "wrong"][:3], [], what)
         self.assertEqual(got, self.ALL if EVERYTHING else self.SAMPLE)
 
-    SAMPLE = {"as imported": {"undone": {"written": 102, "refused": 28},
-                              "a paragraph after it": {"written": 104, "refused": 25},
-                              "a word of it changed": {"written": 112}},
-              "one font": {"undone": {"written": 94, "refused": 28},
-                           "a paragraph after it": {"written": 99, "refused": 22},
-                           "a word of it changed": {"written": 104}}}
-    ALL = {"as imported": {"undone": {"written": 1153, "refused": 327},
-                           "a paragraph after it": {"written": 1140, "refused": 318},
-                           "a word of it changed": {"written": 1244, "refused": 3}},
-           "one font": {"undone": {"written": 1039, "refused": 317},
-                        "a paragraph after it": {"written": 1037, "refused": 301},
-                        "a word of it changed": {"written": 1124, "refused": 2}}}
+    # since the fourth live run's shapes, more written and fewer refused, none wrong (the sample's counts before: 102
+    # and 28, 104 and 25, 112; 94 and 28, 99 and 22, 104; ALL's: 1,153 and 327, 1,140 and 318, 1,244 and 3; 1,039 and
+    # 317, 1,037 and 301, 1,124 and 2)
+    SAMPLE = {"as imported": {"undone": {"written": 105, "refused": 26},
+                              "a paragraph after it": {"written": 105, "refused": 25},
+                              "a word of it changed": {"written": 113}},
+              "one font": {"undone": {"written": 99, "refused": 24},  # 97 and 26 before PT-066 step 4
+                           "a paragraph after it": {"written": 100, "refused": 22},
+                           "a word of it changed": {"written": 105}}}
+    ALL = {"as imported": {"undone": {"written": 1176, "refused": 316},  # 1169 and 319, 1144, 1254 before L1
+                           "a paragraph after it": {"written": 1147, "refused": 323},
+                           "a word of it changed": {"written": 1258, "refused": 1}},
+           "one font": {"undone": {"written": 1075, "refused": 291},
+                        "a paragraph after it": {"written": 1041, "refused": 307},
+                        "a word of it changed": {"written": 1136}}}
 
 
 class Uniform(unittest.TestCase):
@@ -5753,19 +5932,24 @@ class Uniform(unittest.TestCase):
     # Not written in place where the words are formatted, since the write would lose that, and HEAD's did:
     # - a heading's first word changed: Google gives words put in at a heading's start no style of their own;
     # - a paragraph made a heading, or a heading none: the named style takes off what all its words hold;
-    # - a link taken off: Google takes the words' colour with it;
-    # - code spans moved (CB-031 F22), their colour left off
+    # - a link taken off: Google takes the words' colour with it
+    # (and code spans moved, CB-031 F22, their colour left off, until the gate's review of step 3 left G1's first syncs
+    # no evidence: since then a block rewrite in the gdoc as imported too)
     REFUSED = {*((c, "F01") for c in (
         "HD-001", "HD-002", "HD-003", "HD-004", "HD-005", "HD-006", "HD-007", "HD-011", "HD-515", "HD-539", "HD-560",
         "HD-578", "LK-574", "TX-533", "TX-535", "TX-537")), *((c, "F30") for c in (
             "AL-001", "BQ-001", "CB-001", "CB-501", "CS-001", "EM-001", "EN-001", "FM-001", "FN-001", "FT-001",
             "HD-001", "HT-001", "LI-001", "LK-001", "MA-001", "PA-001", "ST-001", "TB-001", "TH-001", "TL-001",
-            "TX-001")), ("CB-031", "F22"), ("HD-001", "F32"), ("HD-001", "F70"), ("HD-515", "F32"),
+            "TX-001")), ("HD-001", "F32"), ("HD-001", "F70"), ("HD-515", "F32"),
         ("LK-006", "F03"), ("LK-574", "F03")}
     # and, whatever the formatting, a row added to a table, refused at HEAD too: a row was measured put in below a plain
     # row alone (`_row_looks`)
     ROWS = {("TB-001", "F03"), ("TB-001", "F11"), ("TB-005", "F03"), ("TB-552", "F03"), ("TB-558", "F03"),
-            ("TB-558", "F11"), ("TB-576", "F03")}
+            ("TB-558", "F11"), ("TB-576", "F03"),
+            # and rows the fourth live run measured beside plain rows alone (G4, H2: under the header, deleted last),
+            # written in place since in the gdoc as imported and still not in one of a font, a size or a colour
+            ("TB-001", "F06"), ("TB-001", "F37"), ("TB-003", "F03"), ("TB-558", "F06"), ("TB-558", "F37"),
+            ("TB-575", "F03")}
 
     def test_every_recorded_edit_in_a_gdoc_of_one_formatting(self):
         faults, ways = {}, {}
@@ -5800,10 +5984,13 @@ class Uniform(unittest.TestCase):
         self.assertEqual(faults, {})
         self.assertEqual(ways, self.WAYS_ALL if EVERYTHING else self.WAYS)
 
-    WAYS = {"a font, a size and a colour": {"written": 1353, "nothing to write": 154, "refused": 305},
-            "a line spacing, justified": {"written": 1381, "nothing to write": 154, "refused": 277}}
+    # since the fourth live run's shapes (before: 1353 and 305, 1381 and 277; ALL: 1356 a font and a size, 1368 a
+    # colour, 1381 a line spacing and justified; under PD-006's looser rule, rejected: 1379 and 279, 1411 and 247)
+    # since PT-066 step 4: 1358 and 300, 1385 and 273 before
+    WAYS = {"a font, a size and a colour": {"written": 1361, "nothing to write": 154, "refused": 297},
+            "a line spacing, justified": {"written": 1388, "nothing to write": 154, "refused": 270}}
     WAYS_ALL = {what: {"written": w, "nothing to write": 154, "refused": 1658 - w} for what, w in (
-        ("a font", 1356), ("a size", 1356), ("a colour", 1368), ("a line spacing", 1381), ("justified", 1381))}
+        ("a font", 1366), ("a size", 1364), ("a colour", 1409), ("a line spacing", 1388), ("justified", 1388))}
 
 
 class Fields(unittest.TestCase):
@@ -5818,15 +6005,22 @@ class Fields(unittest.TestCase):
     # By a block rewrite: a list taken off and made again, since a paragraph beside it joined it or its kind changed
     # with it, gets its preset's arrow for `-` (or, F33 and F34, its first item alone, whose character the edit
     # changed), a bullet that says it is not underlined and, where it was loose, the spacing of a tight one. In place,
-    # older than the block's rewrite: an untick's bullet
+    # older than the block's rewrite: an untick's bullet. LI-001 F15 since the live run's L1 proved a paragraph made by
+    # a split (a line joined to the list's paragraph, its list made again); TL-001 F24 since L3 proved a task list of
+    # three items or more written back by its block
     KNOWN = {("CB-018", "F15"): GLYPH | {("paragraph", "spacingMode")}, ("CB-507", "F15"): GLYPH | {
                  ("paragraph", "spacingMode")}, ("FT-001", "F15"): GLYPH, ("FT-001", "F33"): GLYPH,
-             ("FT-001", "F34"): GLYPH, ("LI-001", "F33"): GLYPH, ("LI-001", "F34"): GLYPH, ("LI-512", "F36"): GLYPH,
-             ("LI-002", "F07"): BULLET, ("TL-001", "F07"): BULLET, ("TL-513", "F24"): BULLET}
+             ("FT-001", "F34"): GLYPH, ("LI-001", "F15"): GLYPH, ("LI-001", "F33"): GLYPH, ("LI-001", "F34"): GLYPH,
+             ("LI-512", "F36"): GLYPH,
+             ("LI-002", "F07"): BULLET, ("TL-001", "F07"): BULLET, ("TL-001", "F24"): BULLET,
+             ("TL-513", "F24"): BULLET, ("TL-517", "F24"): BULLET}  # LI-002 F07 written
+    # in place under PD-006's looser rule (rejected), its list kept; TL-517 F24, an untick between two boxes, since
+    # PT-066 step 4
     # The edits of a code block's lines that leave another syntax colour on a word they kept: `_code` writes the lines
     # one by one in their places, so a line put in, taken out or moved gives the words of those after it the colours
-    # of the line that stood there. Older than the block's rewrite; not known is whether Google colours them again
-    SYNTAX = 214
+    # of the line that stood there. Older than the block's rewrite; not known is whether Google colours them again.
+    # One more since the fourth live run: an edit refused before is written so
+    SYNTAX = 215
 
     def test_the_fields_of_what_an_edit_did_not_reach(self):
         """Every recorded md edit md2gdoc writes, on Google's import of its file: each field of each paragraph that
@@ -5849,13 +6043,28 @@ class Fields(unittest.TestCase):
                 got[(cid, eid)] = {x[:2] for x in lost if x[0] != "code"}
         self.assertEqual(got, self.KNOWN)
         self.assertEqual(syntax, self.SYNTAX)
-        self.assertEqual(dict(ways), {"requests": 1277, "block rewrite": 203, "refused": 178, "nothing written": 154})
+        # since PT-066 step 4, TL-001 and TL-517 F24, an untick between two boxes, and TL-001 F37, an open task swapped
+        # with a ticked one (`_ticks_kept`) (before: 1289, 201, 168); since the fourth live run's shapes (before: 1277,
+        # 203, 178; under PD-006's looser rule, rejected: 1312, 184, 162)
+        self.assertEqual(dict(ways), {"requests": 1292, "block rewrite": 200, "refused": 166, "nothing written": 154})
 
     N = 40000 if EVERYTHING else 5000
-    WAYS = {"a code span's green": 0, "block rewrite": 454, "none": 366, "refused": 3204,
-            "refused for formatting": 377, "requests": 599}
-    WAYS_ALL = {"a code span's green": 9, "block rewrite": 3495, "none": 2683, "refused": 25827,
-                "refused for formatting": 3185, "requests": 4810}
+    # since the fourth live run's shapes, the strict rule in force (before: block rewrite 454, refused 3204, refused
+    # for formatting 377, requests 599; under PD-006's looser rule, rejected: 571, 2665, 405, 993), and the checks its
+    # every-case fuzz asked for (a word moved alone, a paragraph moved over a formatted one, a formatted word moved and
+    # corrected, two paragraphs side by side, a header row's bold). Of these 5000 trials 16 that a5918f3 wrote with
+    # nothing seen lost the build refuses: 14 for a code block's lines deleted from its mark, held since Google was
+    # found refusing that shape alone (HELD_SHAPES); trial 2066, `w1q` moved alone into a cell from a paragraph a
+    # person gave a line spacing, which no longer follows it; and trial 3709, an underlined `w7q` deleted with its
+    # paragraph and `w17q` put in a new item, read as moved and corrected
+    # Since PT-066 step 4 (a task list's writes the fifth live run measured): block rewrite 533, refused 2964, refused
+    # for formatting 404, requests 733, against 536, 2990, 406 and 702; and 530, 3007, 395 before the live run's L1
+    WAYS = {"a code span's green": 0, "block rewrite": 533, "none": 366, "refused": 2964,
+            "refused for formatting": 404, "requests": 733}
+    WAYS_ALL = {"a code span's green": 0, "block rewrite": 4119, "none": 2683, "refused": 23922,
+                "refused for formatting": 3393, "requests": 5883}  # before the fourth live run: a code span's green 9,
+    # block rewrite 3495, refused 25827, refused for formatting 3185, requests 4810; under PD-006's looser rule,
+    # rejected: 0, 4400, 21412, 3443, 8062
 
     def test_the_joined_span_of_the_third_live_run(self):
         """F3: md2gdoc wrote CB-031 F15, a span joined to the paragraph before it, in place beside three block rewrites
@@ -5864,7 +6073,7 @@ class Fields(unittest.TestCase):
         sent = next(s for s in D.live_shared()[1] if s[0].startswith("live F3 "))
         md = D.text_of(m["runs"][0]["steps"][0]["file_before"])
         plan = planned(md2gdoc, D.text_of(m["input"]), sent[2], sent[3], md)
-        self.assertEqual(len(plan.blocks), 3)
+        self.assertEqual(len(plan.blocks), 4)  # 3 until the fourth live run: its blocks are cut otherwise since
         for batch, green in ((sent[4], ""), (plan.requests(), "span line one")):
             doc = D.Doc.of(sent[2], sent[3])
             doc.apply(batch)
@@ -6329,6 +6538,735 @@ class CarriedByReading(unittest.TestCase):
                          "P.\r\n\r\n1. Beta\r\n2. Gamma\r\n\r\nQ.\r\n")  # the md's own line ends
         self.assertEqual(md2gdoc._carry_read(crlf, last, new),  # the md changed too: its numbers stay (the review's
                          "P.\r\n\r\n2. Beta\r\n3. Gamma\r\n\r\nQ.\r\n")  # finding 1, `CarriedByReadingReview`)
+
+
+
+def _links(get: dict) -> list:
+    """Every link of a `documents.get`, in order, as (its words, its target)."""
+    import live  # noqa: PLC0415
+    return [(e["textRun"]["content"], e["textRun"]["textStyle"]["link"].get("url")) for p in live.every_paragraph(get)
+            for e in p["elements"] if e.get("textRun", {}).get("textStyle", {}).get("link")]
+
+
+def _greens(get: dict) -> list:
+    """Every run of a `documents.get` outside a code block where the code font and the code green part: (its words,
+    `code` where it is code with no colour, `green` where it is green with no code font)."""
+    import live  # noqa: PLC0415
+    out, block = [], False
+    for p in live.every_paragraph(get):
+        runs = [e["textRun"] for e in p["elements"] if "textRun" in e]
+        opens = bool(runs) and runs[0]["content"].startswith(D.CODE_MARK)
+        if not (block or opens):
+            for r in runs:
+                ts = r.get("textStyle", {})
+                code, color = md2gdoc._is_code(ts), ts.get("foregroundColor")
+                if r["content"].strip() and (code and not color or not code and color == md2gdoc.CODE_COLOR):
+                    out.append((r["content"], "code" if code else "green"))
+        block = block != opens
+    return out
+
+
+def _synced(before: str, after: str, drive_class=None) -> tuple:
+    """`synced`, the gdoc Google's import of an md in any form (`Doc.parse`, not only in the export's)."""
+    f = Folder(md2gdoc)
+    try:
+        doc = D.Doc.parse(before, exact=False)
+        assert doc is not None, before
+        drive = (drive_class or ModelDrive)(doc)
+        f.put(after, before, doc.export())
+        code, out, err = f.run(drive, "sync")
+        return code, block_way(way(drive, 0, code), out, err), err, drive, f.md.read_text(encoding="utf-8")
+    finally:
+        f.close()
+
+
+class FourthLiveRun(unittest.TestCase):
+    """PT-066, the plan of 2026-12-15, step 3: what the build after the fourth live run (stage 7) writes, and each
+    guard of what no request shape names, through `sync` on the model of a gdoc."""
+
+    PARA = "Para before.\n\n{}\n\nPara after.\n"
+
+    def test_relative_and_anchor_links_are_written(self):
+        """A paragraph holding a relative or an `#anchor` link edited beside it, and the link made new: written in
+        place, the gdoc holding the target as Google holds it (G5, H4), the md as it was; the closing check reads the
+        export's `http://docs/setup.md` and `../x.md` as the md's own targets. A person's `http://docs/setup.md` stays
+        that, in the gdoc and in the md; each form measured by request (G5, H4, J, L1)."""
+        for target in ("docs/setup.md", "../x.md", "./x.md", "/x", "x.md#part", "folder/", "#alpha-heading-words",
+                       "http://docs/setup.md"):
+            for before, after in ((f"See [the setup]({target}) for more.",
+                                   f"See [the setup]({target}) for more words."),
+                                  ("Plain line of words.", f"[Plain]({target}) line of words.")):
+                before, after = self.PARA.format(before), self.PARA.format(after)
+                with self.subTest(target=target, after=after):
+                    code, how, err, drive, text = _synced(before, after)
+                    self.assertEqual((code, how), (0, "requests"), err)
+                    self.assertEqual(text, after)
+                    self.assertEqual({u for _, u in _links(drive.doc.get())}, {md2gdoc.doc_target(target)})
+                    self.assertEqual(md2gdoc.doc_target(target), D._google_url(target))
+                    if "See" in before:  # the link kept is not written again: its target read as the gdoc's
+                        self.assertFalse([r for b in drive.batches for r in b if "link" in json.dumps(r)])
+
+    def test_a_pull_keeps_how_the_md_spells_a_link(self):
+        """A gdoc edit beside a relative link, the export showing `http://` before it: the md keeps `docs/setup.md`;
+        and a person's own `http://docs/setup.md` stays that, never made `docs/setup.md`."""
+        for mine in ("docs/setup.md", "http://docs/setup.md", "../x.md"):
+            file = f"P.\n\nSee [the setup]({mine}) for more.\n"
+            last = D.Doc.parse(file, exact=False).export().rstrip("\n")  # the export spells the target its way
+            shown = re.search(r"\]\((.*)\)", last).group(1)
+            new = f"P.\n\nSee [the setup]({shown}) for more words."
+            self.assertEqual(md2gdoc._carry_read(file, last, new, alone=True),
+                             f"P.\n\nSee [the setup]({mine}) for more words.\n", mine)
+
+    def test_the_anchor_google_adds_to_a_heading(self):
+        """G5 `a link to the heading by its id`, both runs: Google's export adds `{#alpha-heading-words}` to the heading
+        a link names by its id; md2gdoc reads the export without it, where the gdoc's own text holds none, so the
+        heading reads as the md's; a heading whose own words end so keeps them; an export read again is the same
+        read with or without it (`same_export`)."""
+        import pilot  # noqa: PLC0415
+        m = D.live_items()["G5"]["measurements"]["G5 a relative link and an anchor link"]
+        for run in m["runs"]:
+            step = next(s for s, _, _ in pilot.states(run) if s["step"] == "a link to the heading by its id")
+            export, get = step["after"]["export"]["text"], step["after"]["documents.get"]
+            self.assertIn("## **Alpha heading words** {#alpha-heading-words}", export)
+            read = md2gdoc.anchors_dropped(export, get)
+            self.assertIn("## **Alpha heading words**\n", read)
+            self.assertIn("[Last line](#alpha-heading-words)", read)
+            self.assertEqual(read, export.replace(" {#alpha-heading-words}", ""))
+            self.assertTrue(md2gdoc.same_export(export, read))
+            self.assertEqual(md2gdoc.anchors_dropped(export, None), export)
+        own = D.Doc.parse("P.\n\n## Words {#mine}\n\nQ.\n", exact=False)
+        self.assertEqual(md2gdoc.anchors_dropped(own.export(), own.get()), own.export())
+
+    def test_a_sync_reads_the_heading_as_the_md_s(self):
+        """A gdoc whose export adds `{#alpha-heading-words}` to its heading, as Google's does where a link names the
+        heading by its id (G5), and whose own text holds none: `sync` with nothing changed is in sync, and an md edit
+        elsewhere is written, the md never given the anchor. Without `anchors_dropped` at the settled read, the
+        heading reads as changed in the gdoc, and the pull carries the anchor into the md."""
+        class Anchored(ModelDrive):
+            def export(self, doc_id):
+                return re.sub(r"(?m)^(## .*)$", r"\1 {#alpha-heading-words}", super().export(doc_id))
+        md = "Para.\n\n## Alpha heading words\n\nSome words.\n\nEnd.\n"
+        for after in (md, md.replace("Some words.", "Some more words.")):
+            code, how, err, drive, text = _synced(md, after, Anchored)
+            self.assertEqual(code, 0, err)
+            self.assertEqual(text, after)
+            self.assertNotIn("{#", drive.doc.export())
+        with mock.patch.object(md2gdoc, "anchors_dropped", lambda export, doc, every=False: export):
+            code, how, err, drive, text = _synced(md, md, Anchored)
+        self.assertIn("{#alpha-heading-words}", text)
+
+    def test_a_replace_reads_the_anchored_export_as_the_settled_one(self):
+        """`sync --replace` on a gdoc whose export adds `{#alpha-heading-words}` to its heading (G5): the export read
+        again before `files.update` is the settled read, the anchor aside (`same_export`), so the replace is written;
+        with plain equality it is refused as a gdoc changed while writing, exit 3."""
+        class Anchored(ModelDrive):
+            def export(self, doc_id):
+                return re.sub(r"(?m)^(## .*)$", r"\1 {#alpha-heading-words}", super().export(doc_id))
+        md = "Para.\n\n## Alpha heading words\n\nSome words.\n\nEnd.\n"
+        after = md.replace("Some words.", "Some more words.")
+        for plain in (False, True):
+            f = Folder(md2gdoc)
+            try:
+                doc = D.Doc.parse(md, exact=False)
+                f.put(after, md, doc.export())
+                with mock.patch.object(md2gdoc, "same_export", (lambda a, b: a == b) if plain else md2gdoc.same_export):
+                    code, _, err = f.run(Anchored(doc), "sync", "--replace")
+            finally:
+                f.close()
+            self.assertEqual(code, 3 if plain else 0, err)
+            if plain:
+                self.assertIn("the Doc changed while writing", err)
+
+    def test_a_paragraph_or_a_heading_after_the_footer_refuses_it_too(self):
+        """The code judge of step 3, F2: FT-562 F13 with a person's paragraph, or a heading, after the footer in place
+        of its task line, a prose line split in two: the footer's block is refused as for the task line, the gdoc's
+        footer and the words after it left as they are (`_after_footer`, the footer found by the gdoc's own id).
+        Found without the id, the footer was rewritten with the words left after it while the md held them above it;
+        a5918f3 refused all three, for the list beside the footer."""
+        foot = ("Read-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `notes/file.md`\n"
+                "* https://docs.google.com/document/d/doc-1/edit\n")
+        keep = md2gdoc._after_footer
+        for extra in ("- [ ] Beta task appended after the footer\n", "\nA person's own words after the footer.\n",
+                      "\n## A person's heading after the footer\n"):
+            for idless in (False, True):
+                before = "Para before the block.\n\n- [ ] Alpha task one\n\n" + foot + extra
+                f = Folder()
+                try:
+                    drive = ModelDrive(D.Doc.parse(before, exact=False))
+                    f.put(before.replace("Para before the block.", "Para before\n the block."), before,
+                          drive.doc.export(), footer=True)
+                    with mock.patch.object(md2gdoc, "_after_footer", (lambda e, own=None: keep(e)) if idless else keep):
+                        code, out, err = f.run(drive, "sync")
+                finally:
+                    f.close()
+                with self.subTest(extra=extra, idless=idless):
+                    if idless and not extra.startswith("- "):
+                        self.assertEqual(code, 0, err)  # the fault: written, the footer rewritten above the words
+                    else:
+                        self.assertEqual(code, 3, err)
+                        self.assertIn("The block it is in, the footer, could not be rewritten", err)
+
+    def test_words_after_the_footer_refuse_the_footer_s_block(self):
+        """FT-562 F13 synced as the record runs it: the gdoc holds a task line appended after its footer, and the
+        edit's block reaches the footer; refused (`_after_footer`). Without the guard its block is rewritten and the
+        gdoc is not as the file."""
+        row = next(r for r in record_rows() if r[:2] == ("FT-562", "F13"))
+        f = Folder()
+        try:
+            self.assertEqual(record_outcome(md2gdoc, row, f), "refused")
+            with mock.patch.object(md2gdoc, "_after_footer", lambda export, own=None: False):
+                self.assertEqual(record_outcome(md2gdoc, row, f), "block rewrite, the Doc not as the file")
+        finally:
+            f.close()
+
+    def test_a_row_under_the_header_alone_is_refused(self):
+        """H2 `a row under the header alone`, both runs: `insertTableRow` below a table's header row, which has no row
+        under it, gives a second header row (`tableHeader` true), as no md asks; refused, nothing sent. Under a header
+        with body rows the new row is put in above the first of them (H2 `rows put in or deleted`, both runs), a body
+        row on Google and in the model."""
+        alone = "P.\n\n| Name | Value |\n| --- | --- |\n\nQ.\n"
+        with mock.patch.object(md2gdoc, "proven", lambda shape: True):  # its guard alone, whatever SHAPES holds
+            code, how, err, drive, _ = _synced(alone, alone.replace("| --- | --- |\n",
+                                                                    "| --- | --- |\n| xi | four |\n"))
+        self.assertEqual((code, how), (3, "refused"), err)
+        self.assertFalse(drive.batches)
+        body = "P.\n\n| Name | Value |\n| --- | --- |\n| alpha | one |\n\nQ.\n"
+        code, how, err, drive, text = _synced(body, body.replace("| --- | --- |\n", "| --- | --- |\n| xi | four |\n"))
+        self.assertEqual((code, how), (0, "requests"), err)
+        rows = [r["insertTableRow"] for b in drive.batches for r in b if "insertTableRow" in r]
+        self.assertEqual([(r["insertBelow"], r["tableCellLocation"]["rowIndex"]) for r in rows], [(False, 1)])
+        table = next(el["table"] for el in drive.doc.get()["body"]["content"] if "table" in el)
+        self.assertEqual([(r.get("tableRowStyle") or {}).get("tableHeader") for r in table["tableRows"]],
+                         [True, None, None])
+        model = D.Doc.parse(alone, exact=False)  # and the model gives Google's second header row
+        start = next(el["startIndex"] for el in model.get()["body"]["content"] if "table" in el)
+        model.apply([{"insertTableRow": {"insertBelow": True, "tableCellLocation": {
+            "tableStartLocation": {"index": start}, "rowIndex": 0, "columnIndex": 0}}}])
+        table = next(el["table"] for el in model.get()["body"]["content"] if "table" in el)
+        self.assertEqual([(r.get("tableRowStyle") or {}).get("tableHeader") for r in table["tableRows"]], [True, True])
+
+    def test_an_insert_in_a_box_is_held_to_its_place(self):
+        """Which pieces of a box split keep its tick goes by the insert's place (H1): an insert in a box not proven
+        in its own place is refused by the rule, lenient or not, though one in another place of a box is proven."""
+        shape = ("insertText", "w", "box", "end", "styled", "edge", "")
+        self.assertFalse(md2gdoc.proven_strictly(shape))
+        self.assertTrue(any(k[0] == "insertText" and k[2] == "box" and md2gdoc.rule_key(k) == md2gdoc.rule_key(shape)
+                            for k in md2gdoc.SHAPES))
+        for lenient in (False, True):
+            self.assertEqual(md2gdoc.refused_by_rule(shape, lenient), "an insert in a box, not in a proven place")
+
+    def test_an_insert_is_like_a_seen_one_whatever_its_characters(self):
+        """The rule's key of an insert is its newlines and words, not its classes of character (`rule_key`): an
+        insert holding every class one seen otherwise held is like it, whatever more it holds; one without them not."""
+        a = ("insertText", "w", "para", "start", "edge", "plain", "")
+        c = ("insertText", "w punctuation", "para", "inside", "plain", "plain", "")
+        self.assertEqual(md2gdoc.rule_key(a), md2gdoc.rule_key(c))
+        self.assertFalse(md2gdoc.proven_strictly(c))
+        plain = ("insertText", "w", "para", "end", "link", "link", "")  # sent by the rule alone
+        self.assertFalse(md2gdoc.proven_strictly(plain))
+        self.assertEqual(md2gdoc.refused_by_rule(plain, seen=frozenset({c})), "")  # but not one without its classes
+        self.assertEqual(md2gdoc.refused_by_rule(c, seen=frozenset({a})), "like a shape seen refused or done otherwise")
+
+    def test_only_measured_link_targets_are_sent(self):
+        """A link put on by request only to a target of a form a request was measured putting on (`TARGET_FORMS`),
+        each character of it one measured in its part: https and http hosts of any case, an IPv4 one, `localhost`, a
+        port, a user part, a path, a query and a fragment of sub-delimiters, `:`, `@` and escapes, an `#anchor`, the
+        targets with no scheme, mailto with addresses and headers (the record, G5, the J items, L1, L2); a character
+        no part may hold, `|`, `^`, a broken escape, md2gdoc's reader escapes as the md's own link does
+        (`%7C`, `%5E`, `%25`), a form measured; any other refused: ftp, tel, `C:/x`, `a:b`, an empty target, `//host`,
+        `?q` alone, an IPv6 host, whose `[ ]` the reader keeps."""
+        for target, sent in (("https://x.com/a", True), ("docs/setup.md", True), ("#sec", True), ("../x.md", True),
+                             ("design.md", True), ("folder/", True), ("/x", True), ("x.md#part", True),
+                             ("x.md?q=1", True), ("a%20b.md", True), ("https://x.com/a%20b?q=1#f", True),
+                             ("http://example.com/a?b=1#c", True), ("mailto:a@example.com", True),
+                             ("mailto:a@example.com?subject=Hi", True),
+                             ("mailto:a@example.com?cc=b@example.com", True), ("https://example.com:8080/x", True),
+                             ("https://medium.com/@user/post", True), ("http://localhost:8000/", True),
+                             ("https://Example.COM/x", True), ("#my.anchor", True), ("docs/a,b.md", True),
+                             ("https://[::1]/x", False), ("https://example.com/a|b", True),
+                             ("https://example.com/a^b", True), ("https://example.com/a%zz", True),
+                             ("", False), ("ftp://x.com/f", False), ("tel:+15551234", False), ("C:/x/y.md", False),
+                             ("a:b", False), ("//host/x", False), ("?q=1", False)):
+            before, after = self.PARA.format("Plain words here."), self.PARA.format(f"[Plain]({target}) words here.")
+            with self.subTest(target=target):
+                code, how, err, drive, _ = _synced(before, after)
+                self.assertEqual((code, how == "refused"), (0, False) if sent else (3, True), err)
+                self.assertEqual(bool(_links(drive.doc.get())), sent)
+
+    def test_new_code_words_in_a_cell_keep_their_green(self):
+        """A cell's smallest rewrite can leave new code words without the green, no request proven to give it there,
+        and the write is then refused; where the green is owed, the cell is written whole (`_fill`), green and all.
+        Under the strict rule docs/features.md at 9f1ce0722a, whole commit and single edit, is so written by its block,
+        and refused with the smallest rewrite taken. Under PD-006's looser rule (rejected), chadkit/language.md at
+        8527450621 and docs/features.md at 5aff49e4db likewise; language.md at bc6df1e047 is refused there for another
+        request, two spaces put in a cell, which only G1's first syncs sent."""
+        import replay as R  # noqa: PLC0415
+        keep = md2gdoc._cell_again
+
+        def smallest(doc, p, words):  # `_cell_again` as it was: the smallest rewrite wherever its requests are proven
+            reqs = md2gdoc._rewrite(p, words, False)
+            return reqs if all(md2gdoc.proven(x) for x in md2gdoc.request_shapes(doc, reqs)) else keep(doc, p, words)
+        for rule, file, commit, way in (("strict", "docs/features.md", "9f1ce0722a", "block rewrite"),
+                                        ("looser", "chadkit/language.md", "bc6df1e047", "refused"),
+                                        ("looser", "chadkit/language.md", "8527450621", "block rewrite"),
+                                        ("looser", "docs/features.md", "5aff49e4db", "block rewrite")):
+            src = {"repo": str(ROOT), "file": file, "last": R.PIN, "outside": False}
+            pairs = R.versions(src, True)
+            k = next(n for n, (h, _) in enumerate(pairs) if h.startswith(commit))
+            with self.subTest(commit=commit, rule=rule), mock.patch.object(md2gdoc, "PROOF_RULE", rule):
+                got = R.outcome(pairs[k - 1][1], pairs[k][1])
+                self.assertEqual(got[0], way)
+                if way == "refused":
+                    self.assertEqual(got[1], "a request not proven there: insertText")
+                else:  # and with the smallest rewrite taken though the green is then owed: refused
+                    with mock.patch.object(md2gdoc, "_cell_again", smallest):
+                        self.assertEqual(R.outcome(pairs[k - 1][1], pairs[k][1])[0], "refused")
+
+    def test_what_no_request_writes_in_the_footer_refuses_the_footer_alone(self):
+        """A footer created with the next write, whose block's rewrite raises Whole for what no request writes there
+        (a link target `sendable_target` refuses, made here by a style request refused over the footer's words, since a
+        footer holds no link): the Whole is the footer's Refusal, by the block's name and footer flag, so the footer
+        is left as it is and said so and the body's change written, exit 0. As a refusal of "the gdoc", without the
+        flag, the whole sync is refused."""
+        keep = md2gdoc._style_requests
+
+        def styles(start, chars):
+            if "Footer" in "".join(c[0] for c in chars):
+                raise md2gdoc.Whole("unproven", "a link to `x`, a kind of target no request was measured writing")
+            return keep(start, chars)
+        for flagged in (True, False):
+            f = Folder()
+            try:
+                body = "Alpha para.\n\nBeta para.\n"
+                drive = ModelDrive(D.Doc.parse(body, exact=False))
+                f.put(body.replace("Beta", "Gamma"), body, drive.doc.export(), footer=True)
+                label = md2gdoc._block_label
+                with mock.patch.object(md2gdoc, "_style_requests", styles), mock.patch.object(
+                        md2gdoc, "_block_label", label if flagged else lambda *a: ("the gdoc", False)):
+                    code, out, err = f.run(drive, "sync")
+            finally:
+                f.close()
+            got, footer = md2gdoc.split_footer(drive.doc.export(), "doc-1")
+            if flagged:
+                self.assertEqual(code, 0, err)
+                self.assertIn("the gdoc's footer is left as it is", err)
+                self.assertIn("Gamma para.", got)
+                self.assertIsNone(footer)
+            else:
+                self.assertEqual(code, 3, err)
+
+    def test_a_link_to_a_heading_by_its_id_is_not_written_over(self):
+        """G5's gdoc after its link by `headingId`, which no md target names: an md edit of that paragraph would put
+        the address `#alpha-heading-words` in its place; refused (`_inner_link_lost`). Without the guard it is
+        written."""
+        import pilot  # noqa: PLC0415
+        m = D.live_items()["G5"]["measurements"]["G5 a relative link and an anchor link"]
+        step = next(s for s, _, _ in pilot.states(m["runs"][0]) if s["step"] == "a link to the heading by its id")
+        get = step["after"]["documents.get"]
+        export = md2gdoc.anchors_dropped(step["after"]["export"]["text"], get)
+        after = export.replace("of words here.\n\nPara after", "of more words here.\n\nPara after") + "\n"
+        self.assertNotEqual(after, export + "\n")
+        with self.assertRaises(md2gdoc.Whole) as caught:
+            plan = md2gdoc.plan_b(get, export, export + "\n", after, {})
+            md2gdoc.checked(get, plan)
+        self.assertIn("a link to a heading or a bookmark", str(caught.exception))
+        with mock.patch.object(md2gdoc, "_inner_link_lost", lambda doc, reqs: None):
+            md2gdoc.checked(get, md2gdoc.plan_b(get, export, export + "\n", after, {}))
+
+    def test_the_code_span_green_stays_with_the_code_font(self):
+        """Words written after a code span take its green with its font (the insert's style); the font is taken off
+        them, and the green with it (`_greens_mended`, G7's request); a code span written in a new row keeps its
+        green, the row's reset never taking it (`_span_colors`); no run of the gdoc after is code without green or
+        green without code. Before the build: README.md at 5aff49e4db put the green on `, ` and `and`."""
+        cases = (("Para.\n\nAlpha `pull`, `sync` and more.\n\nEnd.\n",
+                  "Para.\n\nAlpha `pull`, `push`, `sync` and more words.\n\nEnd.\n"),
+                 ("Para.\n\n| a | b |\n| :---- | :---- |\n| `x.log` | y |\n\nEnd.\n",
+                  "Para.\n\n| a | b |\n| :---- | :---- |\n| `x.log` | y |\n| `a.log`, `b.out` | z |\n\nEnd.\n"),
+                 ("Para.\n\nAlpha `beta` gamma.\n\nEnd.\n", "Para.\n\nAlpha beta gamma words.\n\nEnd.\n"))
+        for before, after in cases:
+            with self.subTest(after=after):
+                code, how, err, drive, _ = _synced(before, after)
+                self.assertEqual(code, 0, err)
+                self.assertEqual(_greens(drive.doc.get()), [])
+        before, after = cases[0]  # under the looser rule, which writes it in place: without the mend, the check
+        # refuses it in place and a block rewrite writes it; without the check too, it is written in place, green on
+        # words that are not code (under the strict rule it is a block rewrite either way: `test_the_green_check`
+        # holds the check alone)
+        with looser(), mock.patch.object(md2gdoc, "_greens_mended", lambda doc, plan: None):
+            self.assertEqual(_synced(before, after)[:2], (0, "block rewrite"))
+            with mock.patch.object(md2gdoc, "_green_lost", lambda doc, reqs: None):
+                code, how, err, drive, _ = _synced(before, after)
+        self.assertEqual(code, 0, err)
+        self.assertEqual({what for _, what in _greens(drive.doc.get())}, {"green"})
+
+    def test_the_green_check(self):
+        """`_formatting_lost`'s part for the green (`_green_lost`): an insert after a code span that leaves its words
+        green, with the font taken off them, is a loss; so is the green taken off a code span that stays code."""
+        doc = D.Doc.parse("Para.\n\nAlpha `beta` gamma.\n\nEnd.\n", exact=False)
+        get = doc.get()
+        at = get["body"]["content"][3]["startIndex"] + len("Alpha beta")
+        put = [{"insertText": {"location": {"index": at}, "text": " new"}},
+               {"updateTextStyle": {"range": {"startIndex": at, "endIndex": at + 4}, "textStyle": {},
+                                    "fields": "weightedFontFamily"}}]
+        self.assertIn("put on words that are not code", md2gdoc._green_lost(get, put))
+        off = [{"updateTextStyle": {"range": {"startIndex": at - 4, "endIndex": at}, "textStyle": {},
+                                    "fields": "foregroundColor"}}]
+        self.assertIn("taken off a code span", md2gdoc._green_lost(get, off))
+        self.assertIsNone(md2gdoc._green_lost(get, put + [{"updateTextStyle": {
+            "range": {"startIndex": at, "endIndex": at + 4}, "textStyle": {}, "fields": "foregroundColor"}}]))
+        plan = types.SimpleNamespace(passed=None)
+        with self.assertRaises(md2gdoc.Whole):
+            md2gdoc.formatting_kept(get, plan, put)
+
+    def test_a_code_span_edged_by_a_backtick(self):
+        """`` `` ` = _ `` `` put in by an md edit (README.md at cbe2833652): Google's export writes a span's fence
+        against its words (CS-002 raw, ``` ``alpha`tick`` ```), which then reads otherwise, so the gdoc after the write
+        would fail the closing check; refused before anything is written (`_edge_backtick`), exit 3. Without the guard
+        it is written, then fails the check."""
+        before = "Para one.\n\nMarks here.\n\nPara two.\n"
+        after = before.replace("Marks here.", "Marks `` ` = _ `` here.")
+        code, how, err, drive, text = _synced(before, after)
+        self.assertEqual((code, how), exit_of("refused"), err)
+        self.assertIn("backtick", err)
+        self.assertEqual(drive.doc.export(), D.Doc.parse(before, exact=False).export())
+        with mock.patch.object(md2gdoc, "_edge_backtick", lambda t: False):
+            code, how, err, drive, text = _synced(before, after)
+        self.assertEqual(code, 3, err)
+        self.assertIn("does not read as the file", err)
+        code, how, err, drive, text = _synced(before, before.replace("Para two.", "Para two words."))
+        self.assertEqual((code, how), (0, "requests"), err)
+
+    def test_new_boxes_beside_a_ticked_box(self):
+        """Two items or more put in by one insert beside a ticked box: Google ticks every piece but the last after
+        its start (G1 gdoc 1, H1 `Gnew`, `Hnew`) and every piece but the first at it (H1 `Inew`), states no request
+        shape names. After it md2gdoc puts each in by an insert of its own (the fifth live run's K1, both runs), each
+        then open; at its start, above a list's first, still refused. Written as one insert, which the model ticks as
+        Google did, the write after a ticked box fails the closing check."""
+        b, e = "Para before.\n\n", "\nPara after.\n"
+        for before, after in ((b + "- [x] Gone\n- [ ] Gtwo\n" + e,
+                               b + "- [x] Gone\n- [ ] Gnew one\n- [ ] Gnew two\n- [ ] Gtwo\n" + e),
+                              (b + "- [ ] Hone\n- [x] Htwo\n" + e,
+                               b + "- [ ] Hone\n- [x] Htwo\n- [ ] Hnew one\n- [ ] Hnew two\n" + e)):
+            with self.subTest(after=after):
+                code, how, err, drive, text = _synced(before, after)
+                self.assertEqual((code, how), (0, "requests"), err)
+                self.assertEqual(len([r for r in drive.batches[0] if "insertText" in r]), 2)
+                self.assertEqual(holds(drive.doc.export()), holds(after))
+        before = b + "- [x] Ione\n- [ ] Itwo\n" + e
+        after = b + "- [ ] Inew one\n- [ ] Inew two\n- [x] Ione\n- [ ] Itwo\n" + e
+        code, how, err, drive, text = _synced(before, after)
+        self.assertEqual((code, how), exit_of("refused"), err)
+        self.assertEqual(drive.doc.export(), D.Doc.parse(before, exact=False).export())
+        code, how, err, _, _ = _synced(b + "- [x] Aone\n- [ ] Atwo\n" + e,
+                                      b + "- [x] Aone\n- [ ] Anew\n- [ ] Atwo\n" + e)
+        self.assertEqual((code, how), (0, "requests"), err)
+        before = b + "- [x] Gone\n- [ ] Gtwo\n" + e
+        after = b + "- [x] Gone\n- [ ] Gnew one\n- [ ] Gnew two\n- [ ] Gtwo\n" + e
+        real = md2gdoc._new_units
+
+        def unguarded(plan, k, e_, du, new, *rest, **kw):
+            if e_ is not None and e_["kind"][:1] == ("item",) and e_["kind"][2] == "ticked":
+                e_ = {**e_, "kind": e_["kind"][:2] + ("open",) + e_["kind"][3:]}
+            return real(plan, k, e_, du, new, *rest, **kw)
+        with mock.patch.object(md2gdoc, "_new_units", unguarded):
+            code, how, err, _, _ = _synced(before, after)
+        self.assertEqual(code, 3, err)
+        self.assertIn("does not read as the file", err)
+
+    def test_a_word_moved_and_another_cut_over_it(self):
+        """The every-case fuzz of a person's formatting, trial 33536: `w1q`, a paragraph a person spaced above, moved to
+        the md's end and `w8q …` moved up into its place. Written in place, the batch keeps `w1q`'s `w` and `1q` inside
+        `w8q` and `w11q` and puts `w1q w13q` in at the end: the spacing stays with `w8q`'s words and leaves `w1q`.
+        `_formatting_lost` holds `w1q`, which the gdoc holds once, to its paragraph's spacing where it moved: that
+        batch is refused, and the build refuses the edit, nothing lost."""
+        before = "w1q\n\n*w2q* w3q  \n[w4q](https://example.com/x) *w5q* w6q w7q\n\nw8q *the* w9q `w10q` **w11q**\n\n" \
+            "* w12q\n"
+        after = "w8q *the* w9q `w10q` **w11q**\n\n*w2q* w3q  \n[w4q](https://example.com/x) *w5q* w6q w7q\n\n" \
+            "* w12q\n\nw1q w13q\n"
+        doc = D.Doc.parse(before, exact=False)
+        next(p for p in doc.paras() if p.text == "w1q\n").style["spaceAbove"] = {"magnitude": 24, "unit": "PT"}
+        self.assertEqual(written_fields(before, doc.get(), doc.export(), after, md2gdoc), ("refused", set()))
+        sent = [  # the batch the build planned before the check held a word moved alone (`w1q`, the gdoc's once)
+            {"insertText": {"location": {"index": 58}, "text": "\nw1q w13q"}},
+            {"updateParagraphStyle": {"range": {"startIndex": 59, "endIndex": 68}, "paragraphStyle": {
+                "namedStyleType": "NORMAL_TEXT"}, "fields": "namedStyleType"}},
+            {"deleteParagraphBullets": {"range": {"startIndex": 59, "endIndex": 68}}},
+            {"deleteContentRange": {"range": {"startIndex": 31, "endIndex": 53}}},
+            {"updateTextStyle": {"range": {"startIndex": 2, "endIndex": 4}, "textStyle": {"bold": True},
+                                 "fields": "bold"}},
+            {"insertText": {"location": {"index": 2}, "text": "8q the w9q w10q w1"}}]
+        self.assertIn("'w1q'", md2gdoc._formatting_lost(doc.get(), sent))
+
+    def test_a_copied_word_over_a_cell_a_person_formatted(self):
+        """The every-case fuzz of a person's formatting, trial 21631: a cell a person kept with the next, its word `c`
+        made `w1q`, the header cell's, which becomes `w1q w9q`: that paragraph moved into the cell, and written in place
+        `w1q` takes the cell's `keepWithNext`, a person's field on words not typed over hers. `_formatting_lost` refuses
+        that batch (`_moved_paragraph`); the build, which writes a header's words bold since, needs a request not
+        proven there and refuses the edit."""
+        before = "| w1q | `w2q` |\n| --- | --- |\n| c | d |\n\nw3q  \n`w4q` [w5q](https://example.com/x)\n\n" \
+            "## w6q item w7q w8q\n"
+        after = "| w1q w9q | `w2q` |\n| --- | --- |\n| w1q | d |\n\nw3q  \n`w4q` [w5q](https://example.com/x)\n"
+        doc = D.Doc.parse(before, exact=False)
+        next(p for p in doc.paras() if p.text == "c\n").style["keepWithNext"] = True
+        self.assertEqual(written_fields(before, doc.get(), doc.export(), after, md2gdoc), ("refused", set()))
+        sent = [  # the batch the build planned before a header row's words were written bold: the check refuses it
+            {"deleteContentRange": {"range": {"startIndex": 35, "endIndex": 51}}},
+            {"updateParagraphStyle": {"range": {"startIndex": 35, "endIndex": 36}, "paragraphStyle": {
+                "namedStyleType": "NORMAL_TEXT"}, "fields": "namedStyleType"}},
+            {"deleteContentRange": {"range": {"startIndex": 16, "endIndex": 17}}},
+            {"insertText": {"location": {"index": 16}, "text": "w1q"}},
+            {"insertText": {"location": {"index": 8}, "text": " w9q"}}]
+        self.assertIn("another paragraph's words", md2gdoc._formatting_lost(doc.get(), sent))
+
+    def test_a_header_row_edited_keeps_its_bold(self):
+        """A table's first row, which Google holds bold whole: a word of it changed, plain or bold in the md, is
+        written bold and no bold is taken off the others (the every-case fuzz of a person's formatting, seed 7, trial
+        4142: since the fourth live run proved a style over a cell's whole text, the header's other words were
+        unbolded, and `**the**` failed the closing check)."""
+        before = "item\n\n| w1q | w2q |\n| --- | --- |\n| c | d |\n"
+        for after in (before.replace("w2q", "the"), before.replace("w2q", "**the**")):
+            with self.subTest(after=after):
+                code, how, err, drive, _ = _synced(before, after)
+                self.assertEqual((code, how), (0, "requests"), err)
+                head = [p for p in drive.doc.paras() if p.text in ("w1q\n", "the\n")]
+                self.assertTrue(all(D._style(ts).get("bold") for p in head for _, ts, o in p.atoms[:-1]))
+                self.assertFalse([b for batch in drive.batches for b in batch if '"bold": false' in json.dumps(b)])
+        # and words put at a header cell's end take its bold from the words before them, as Google gives it (R6), no
+        # bold set on them, which no case proves there (docs/features.md at ade70cb74f, which a5918f3 wrote in place)
+        before = "Para.\n\n| Change | Whole replace |\n| --- | --- |\n| a | b |\n"
+        code, how, err, drive, _ = _synced(before, before.replace("replace |", "replace (rules 1) |"))
+        self.assertEqual((code, how), (0, "requests"), err)
+        self.assertEqual([list(b) for batch in drive.batches for b in batch], [["insertText"]])
+
+    def test_two_paragraphs_left_side_by_side(self):
+        """The every-case fuzz of a person's formatting, seed 7, trial 24593: a heading made a paragraph after a list
+        item, the paragraph that stood right under the heading then right under it with no empty one between, which
+        the export reads as one, so the closing check failed after the write. Refused in place (`_paragraphs_joined`),
+        so its block is rewritten; without that, written in place and failing the check. Its requests are sent as
+        proven here, since G1's first syncs no longer prove one of them, so that the guard alone decides."""
+        before = "* w1q **w2q**\n* `w3q` w4q w5q w6q\n\n### w7q w8q `the`\n\n[w9q](https://example.com/x) `w10q` " \
+            "**w11q** w12q w13q\n"
+        after = "* w1q **w2q**\n\nw7q w8q `the`\n\n[w9q](https://example.com/x) `w10q` **w11q** w12q w13q\n"
+        doc = D.Doc.parse(before, exact=False)
+        with mock.patch.object(md2gdoc, "proven", lambda shape: True):
+            self.assertEqual(written_fields(before, doc.get(), doc.export(), after, md2gdoc)[0], "block rewrite")
+            with mock.patch.object(md2gdoc, "_paragraphs_joined", lambda doc, reqs: False):
+                self.assertIn("rejected", written_fields(before, doc.get(), doc.export(), after, md2gdoc)[0])
+
+    def test_a_word_moved_alone_out_of_a_formatted_paragraph(self):
+        """The every-case fuzz of a person's formatting, seed 7, trial 29909: `w2q`, which the gdoc holds once, moved
+        alone from an item a person gave a border into a cell: the border is its paragraph's, which stands, and the
+        word leaves it; `_formatting_lost` holds a word held once to its paragraph's formatting: refused."""
+        before = "w1q\n\n- the the w2q.\n\n| w3q | `w4q` |\n| --- | --- |\n| c | d |\n\n**w5q**\n"
+        after = "w1q\n\n- the the .\n\n| w3q | `w4q` |\n| --- | --- |\n| w2q | d |\n\n**w5q**\n"
+        doc = D.Doc.parse(before, exact=False)
+        next(p for p in doc.paras() if p.text.startswith("the the")).style["borderBottom"] = {
+            "color": {"color": {"rgbColor": {"red": 1}}}, "width": {"magnitude": 1, "unit": "PT"}, "dashStyle": "SOLID"}
+        self.assertEqual(written_fields(before, doc.get(), doc.export(), after, md2gdoc), ("refused", set()))
+
+    def test_a_formatted_word_moved_and_corrected(self):
+        """The every-case fuzz of a person's formatting, seed 2027, trial 33514: `w1q`, underlined and once in the gdoc,
+        deleted with its paragraph, and `w1x6q` put in a new item: a word moved and corrected, which two texts cannot
+        tell from a delete and a new word. a5918f3 wrote it, the underline gone; `_formatting_lost` holds such a word,
+        its paragraph gone and a new word much like it put in, to its formatting: that batch and the edit refused."""
+        before = "w1q w2q w3q\n\n1. item\n2. **w4q** w5q `w6q` **w7q**\n3. w8q w9q **w10q** item\n"
+        after = "1. item\n2. w1x6q the item\n3. **w4q** w5q `w6q` **w7q**\n4. w8q w9q **w10q** item\n"
+        doc = D.Doc.parse(before, exact=False)
+        p = next(doc.paras())
+        p.atoms[:3] = [(u, D.style_key({**D._style(ts), "underline": True}), o) for u, ts, o in p.atoms[:3]]
+        self.assertEqual(written_fields(before, doc.get(), doc.export(), after, md2gdoc), ("refused", set()))
+        sent = [{"insertText": {"location": {"index": 18}, "text": "\nw1x6q the item"}},
+                {"deleteContentRange": {"range": {"startIndex": 1, "endIndex": 14}}}]
+        self.assertIn("'w1q'", md2gdoc._formatting_lost(doc.get(), sent))
+
+    def test_a_cell_aligned_by_hand(self):
+        """The every-case fuzz of a person's formatting since the fourth live run: a cell a person centred, its column
+        else aligned as the md's, its word moved into a paragraph and another cell's word into it. Its centring is a
+        person's (`_own_alignments`: a column Google's import aligns alike), held by `_formatting_lost`: refused, where
+        without it the write moves the centring to the other word."""
+        before = "# w1q\n\n`w2q` the w3q\n\n*w4q* w5q\n\n| w6q | w7q |\n| --- | --- |\n| c | d |\n"
+        after = "# w1q\n\n`w2q` the w6q\n\n*w4q* w5q\n\n| c | w7q |\n| --- | --- |\n| w3q | d |\n"
+        doc = D.Doc.parse(before, exact=False)
+        next(p for p in doc.paras() if p.text.startswith("w6q")).style["alignment"] = "CENTER"
+        self.assertEqual(written_fields(before, doc.get(), doc.export(), after, md2gdoc), ("refused", set()))
+        with mock.patch.object(md2gdoc, "_own_alignments", lambda paras: None):
+            how, lost = written_fields(before, doc.get(), doc.export(), after, md2gdoc)
+        self.assertEqual((how, {x[:2] for x in lost}), ("requests", {("paragraph", "alignment")}))
+
+    def test_a_new_row_s_look(self):
+        """A row put last under a row whose first cell opens bold, italic, struck or in code font, its last word
+        plain (G4, H2, both runs): the new cell's words take the look of that cell's first character from Google, and
+        md2gdoc takes off what the md does not give them (`_row_takes`, `_fill`), the gdoc then the md's, the code
+        span's green with the font. Without `_row_takes`, reading the look off the cell's newline, plain, the new
+        words keep the style and the write fails the closing check."""
+        for row in ("| **bold** x | y |", "| *it* x | y |", "| `code` x | y |", "| ~~s~~ x | y |"):
+            before = "Para.\n\n| a | b |\n| :---- | :---- |\n" + row + "\n\nEnd.\n"
+            after = before.replace(row + "\n", row + "\n| plain | words |\n")
+            with self.subTest(row=row):
+                code, how, err, drive, text = _synced(before, after)
+                self.assertEqual((code, how), (0, "requests"), err)
+                self.assertEqual(holds(drive.doc.export()), holds(after))
+                self.assertEqual(_greens(drive.doc.get()), [])
+                with mock.patch.object(md2gdoc, "_row_takes", lambda p: md2gdoc._styles_of(p["newline"])):
+                    code, how, err, drive, text = _synced(before, after)
+                self.assertEqual(code, 3, err)
+                self.assertIn("does not read as the file", err)
+
+
+def _ticks(export: str) -> list[tuple[bool, str]]:
+    """Each box of an export: whether it is ticked, and its words."""
+    return [(m.group(1) == "x", m.group(2).rstrip()) for m in re.finditer(r"(?m)^[-*] \[([ x])\] (.*)$", export)]
+
+
+class TaskListsStepFour(unittest.TestCase):
+    """PT-066, the plan of 2026-12-15, step 4: the writes of a task list the fifth live run (stage 8, K1 to K4, both
+    runs) measured as the model gives them, through `sync` on the model of a gdoc: each written in place, every request
+    of a shape SHAPES holds, a second sync quiet, and no box's tick moves."""
+
+    B, E = "Para before.\n\n", "\nPara after.\n"
+    LIST = "- [x] Tone ticked\n- [ ] Ttwo open\n- [x] Tthree ticked\n- [x] Tfour ticked\n- [ ] Tfive open\n"
+
+    def sync_twice(self, before: str, after: str) -> tuple:
+        f = Folder(md2gdoc)
+        self.addCleanup(f.close)
+        doc = D.Doc.parse(before, exact=False)
+        drive = ModelDrive(doc)
+        f.put(after, before, doc.export())
+        ways = []
+        for _ in range(2):
+            calls = len(drive.calls)
+            code, out, err = f.run(drive, "sync")
+            ways.append((code, block_way(way(drive, calls, code), out, err), err))
+        return ways, drive
+
+    def written(self, before: str, after: str, ticks: list[tuple[bool, str]]) -> ModelDrive:
+        """`after` written in place by requests or with the tool's literal tick, a second sync quiet, the gdoc's
+        boxes `ticks`, every request of a shape SHAPES holds."""
+        before, after = self.B + before + self.E, self.B + after + self.E
+        ways, drive = self.sync_twice(before, after)
+        self.assertEqual(ways[0][0], 0, ways[0][2])
+        self.assertIn(ways[0][1], ("requests", "literal"), ways)
+        self.assertEqual(ways[1][:2], (0, "nothing written"), ways)
+        self.assertEqual(holds(drive.doc.export()), holds(after))
+        self.assertEqual(_ticks(drive.doc.export()), ticks)
+        self.assertEqual([x for x in md2gdoc.request_shapes(D.Doc.parse(before, exact=False).get(), drive.batches[0])
+                          if x not in md2gdoc.SHAPES], [])
+        return drive
+
+    def test_tasks_added_after_a_ticked_one(self):
+        """Two or more tasks put in right after a ticked one: one insert each, a newline and its words at the ticked
+        box's end, the last first, so each is the open item one newline makes (H1); 2, 3 and 8 tasks, between two
+        ticked boxes, at the list's end, some ticked in the md (an open box and the literal `[x] `), words with code,
+        a link and bold, and another edit elsewhere in the same sync."""
+        new = [f"Tnew{n} words" for n in range(1, 9)]
+        rows = self.LIST.splitlines(keepends=True)
+
+        def boxes(lines):
+            return [(m.group(1) == "x", m.group(2)) for line in lines for m in [re.match(r"- \[([ x])\] (.*)", line)]]
+        for name, at, adds in (("two after the first", 1, new[:2]), ("three between two ticked", 3, new[:3]),
+                               ("eight between two ticked", 3, new), ("two at the list's end", 4, new[:2])):
+            with self.subTest(name):
+                base = rows[:4] if at == 4 else rows  # the list's last a ticked one
+                after = base[:at] + [f"- [ ] {w}\n" for w in adds] + base[at:]
+                drive = self.written("".join(base), "".join(after), boxes(after))
+                batch = drive.batches[0]
+                inserts = [r["insertText"] for r in batch if "insertText" in r]
+                self.assertEqual([i["text"] for i in inserts], [f"\n{w}" for w in reversed(adds)])
+                self.assertEqual(len({i["location"]["index"] for i in inserts}), 1)
+        after = rows[:3] + ["- [x] Tnew1 ticked\n", "- [ ] Tnew2 open\n", "- [x] Tnew3 ticked\n"] + rows[3:]
+        self.written(self.LIST, "".join(after), boxes(rows[:3]) + [(False, "\\[x\\] Tnew1 ticked"),
+                                                                     (False, "Tnew2 open"),
+                                                                     (False, "\\[x\\] Tnew3 ticked")] +
+                     boxes(rows[3:]))
+        styled = ["- [ ] Tnew1 `code` words\n", "- [ ] Tnew2 [a link](https://example.com/x) words\n",
+                  "- [ ] Tnew3 **bold** words\n"]
+        after = "".join(rows[:1] + styled + rows[1:]).replace("Tfive open", "Tfive open again")
+        self.written(self.LIST, after, [(True, "Tone ticked"), (False, "Tnew1 `code` words"),
+                                        (False, "Tnew2 [a link](https://example.com/x) words"),
+                                        (False, "Tnew3 **bold** words")] + boxes(rows[1:4]) +
+                     [(False, "Tfive open again")])
+
+    def test_tasks_added_after_an_open_one_are_one_insert(self):
+        """Where it worked before, after an open task, or one task after a ticked one, what is sent is the same:
+        one insert."""
+        rows = self.LIST.splitlines(keepends=True)
+        for at, adds in ((2, ["- [ ] Tnew1 a\n", "- [ ] Tnew2 b\n"]), (1, ["- [ ] Tnew1 a\n"])):
+            before, after = self.B + self.LIST + self.E, self.B + "".join(rows[:at] + adds + rows[at:]) + self.E
+            ways, drive = self.sync_twice(before, after)
+            with self.subTest(at=at):
+                self.assertEqual(ways[0][:2], (0, "requests"), ways)
+                self.assertEqual(len([r for r in drive.batches[0] if "insertText" in r]), 1)
+
+    def test_tasks_deleted_inside_a_list(self):
+        """One or more tasks deleted between two others of one list with a ticked box: written by the delete of
+        each, the ticks on either side kept; also open above and ticked below, and the reverse."""
+        rows = self.LIST.splitlines(keepends=True)
+        for name, gone in (("an open one between two ticked", (1,)), ("a ticked one, ticked above, open below", (3,)),
+                           ("two between ticked ones", (1, 2)), ("three", (1, 2, 3))):
+            with self.subTest(name):
+                after = [r for n, r in enumerate(rows) if n not in gone]
+                self.written(self.LIST, "".join(after), [(m.group(1) == "x", m.group(2)) for line in after
+                                                         for m in [re.match(r"- \[([ x])\] (.*)", line)]])
+
+    def test_a_task_moved_inside_a_list(self):
+        """A task moved inside a list with a ticked box, neither from nor to its top: its delete and its insert, the
+        ones above; an open task moved down past two, after a ticked one. An open task and a ticked one swapped, which
+        the matcher reads as the ticked one moved, is read as the open one moved (`_ticks_kept`), the real tick kept,
+        down and up; without it the ticked one is written again, its tick the literal `[x] ` (pilot rows 6 and 10)."""
+        rows = self.LIST.splitlines(keepends=True)
+
+        def boxes(lines):
+            return [(m.group(1) == "x", m.group(2)) for line in lines for m in [re.match(r"- \[([ x])\] (.*)", line)]]
+        for order in ((0, 2, 3, 1, 4), (0, 2, 1, 3, 4), (0, 1, 2, 4, 3), (0, 1, 4, 2, 3)):
+            with self.subTest(order=order):
+                after = [rows[n] for n in order]
+                self.written(self.LIST, "".join(after), boxes(after))
+        after = [rows[n] for n in (0, 2, 1, 3, 4)]
+        with mock.patch.object(md2gdoc, "_ticks_kept", lambda *a: None):
+            self.written(self.LIST, "".join(after), [(True, "Tone ticked"), (False, "\\[x\\] Tthree ticked"),
+                                                     (False, "Ttwo open"), (True, "Tfour ticked"),
+                                                     (False, "Tfive open")])
+
+    def test_the_guard_of_a_delete_inside_a_list_keeps_what_it_kept(self):
+        """The delete inside a list is let through only inside one list of bullets or boxes at the first level: an item
+        deleted between two lists of other kinds, a numbered item, a nested one and an item with a nested one after it
+        are written as before the build, by the block rewrite or refused, never in place; and without
+        `_inside_one_list` a ticked list's middle task deleted is refused again."""
+        for name, before, after, how in (
+                ("numbered", "1. Alpha\n2. Beta\n3. Gamma\n", "1. Alpha\n2. Gamma\n", "block rewrite"),
+                ("nested beside it", "- [ ] Alpha\n- [x] Beta\n  - [ ] Beta child\n- [ ] Gamma\n",
+                 "- [ ] Alpha\n  - [ ] Beta child\n- [ ] Gamma\n", "refused"),
+                ("nested above it", "- [ ] Alpha\n  - [x] Alpha child\n- [ ] Beta\n- [ ] Gamma\n",
+                 "- [ ] Alpha\n  - [x] Alpha child\n- [ ] Gamma\n", "refused"),
+                ("a box between bullets", "- Alpha\n- [x] Beta\n- Gamma\n", "- Alpha\n- Gamma\n", "block rewrite")):
+            with self.subTest(name):
+                ways, _ = self.sync_twice(self.B + before + self.E, self.B + after + self.E)
+                self.assertEqual(ways[0][:2], exit_of(how), ways)
+        rows = self.LIST.splitlines(keepends=True)
+        with mock.patch.object(md2gdoc, "_inside_one_list", lambda *a: False):
+            ways, _ = self.sync_twice(self.B + self.LIST + self.E, self.B + "".join(rows[:1] + rows[2:]) + self.E)
+        self.assertEqual(ways[0][:2], exit_of("refused"), ways)
+
+    def test_an_untick_between_two_boxes(self):
+        """A really ticked box made `[ ]` or `[-]` between two others, ticked or open: R6's pair, its bullet taken off
+        and made again over its text (C5, E1 TL-001 F24, K3, both runs); the item stays a box in its place, its
+        neighbours keep their ticks, and only what Google gives a bullet made by a request changes (BULLET_OWN)."""
+        rows = self.LIST.splitlines(keepends=True)
+        for n in (2, 3):
+            for mark, said in ((" ", ""), ("-", "\\[-\\] ")):
+                with self.subTest(item=n, mark=mark):
+                    after = rows[:n] + [rows[n].replace("[x]", f"[{mark}]")] + rows[n + 1:]
+                    want = [(m.group(1) == "x", m.group(2)) for line in rows
+                            for m in [re.match(r"- \[([ x])\] (.*)", line)]]
+                    want[n] = (False, said + want[n][1])
+                    drive = self.written(self.LIST, "".join(after), want)
+                    self.assertEqual(md2gdoc.request_shapes(D.Doc.parse(self.B + self.LIST + self.E,
+                                                                        exact=False).get(), drive.batches[0])[-2:],
+                                     [("deleteParagraphBullets", "", "box", "text", "box", "box", ""),
+                                      ("createParagraphBullets", "BULLET_CHECKBOX", "para", "text", "box", "box", "")])
+                    b = self.B + self.LIST + self.E
+                    self.assertEqual({x[:2] for x in fields_lost(D.Doc.parse(b, exact=False).get(),
+                                                                  drive.doc.get())} - BULLET_OWN, set())
 
 
 if __name__ == "__main__":

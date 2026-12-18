@@ -89,7 +89,8 @@ beside the hard breaks that join it to its paragraph is measured (hole W6).
   only in and around an edit. A new paragraph or item that would take such formatting is a refusal too, unless most
   of the body text beside it has it, headings aside, as in a gdoc of one font. In a code block only the font, the
   size, the colours and the paragraph's own style are Google's; a highlight there is a person's.
-  Limits, where two texts cannot tell: a formatted word both moved and changed in one edit reads as deleted, and a
+  Limits, where two texts cannot tell: a formatted word both moved and changed in one edit reads as deleted (refused
+  since 2026-12-17 where the gdoc held the word once, below), and a
   plain paragraph moved and changed can take formatting; which of several equal words is which, where their places do
   not say. And by choice: a paragraph's formatting is followed only to where most of its words went, so a small piece
   split off may lose it; at the gdoc's end, or beside a list's one item, a new one may take its one neighbour's. A new
@@ -100,7 +101,9 @@ beside the hard breaks that join it to its paragraph is measured (hole W6).
   highlight, a size, a font or a paragraph's formatting has no request proven to put it back. A code span written again
   gets the green Google's import gives, in place too, but for a span that is its paragraph's whole text, whose request
   is not proven; it goes when the code font is taken off, in place only where the reset takes nothing else off. That
-  green is never read as a colour a person set, so a person's own use of exactly it can be lost or spread. Words typed
+  green is never read as a colour a person set, so a person's own use of exactly it can be lost or spread. Until
+  2026-12-17: since then the green is put right and checked, and a span that is its paragraph's whole text gets it
+  (the amendment of that date, below). Words typed
   beside or over formatted ones may take their formatting, as in the editor.
 - Steps 3 and 4 of the rewrite leave out a request that would change nothing: a named style, a bullet, an indent or a
   word's style the paragraph written into does not have.
@@ -129,7 +132,9 @@ any other change of a table's rows a refusal no longer holds:
   itself, compared by value: a look every body row has the same is no reason. Every write, in place or by a rewrite,
   passes this check (`_rows_moved` beside `_rows_lost`): a kept row with a look of its own is refused where its new
   words hold more than half of another old row's words and more of them than of its own. A row that keeps all its
-  words and takes all of another's is a tie, which only a rewrite's own check refuses (`_rewrite_rows`). A table
+  words and takes all of another's is a tie, which only a rewrite's own check refuses (`_rewrite_rows`). Since
+  2026-12-17 a table's only row deleted, a row put in last under a row of a style, and a row of a
+  whole cell of code are written (the amendment of that date, below). A table
   md2gdoc made by `insertTable` is read as plain: its cells' line spacing and spacing mode are Google's (the live
   run's E2, `table made`).
 - A row of more cells than the header is written as Google's import writes it, the extra cells left out (TB-007 raw);
@@ -165,12 +170,15 @@ and a ledger of the gdocs it made and trashed, the session's terms for PLR-20261
 gdoc ([tests/test_docmodel.py](../../tests/test_docmodel.py)). The session's choice, provisional until that live run
 checks it: a request's character classes are proven apart from its position, so a proven insert of letters in a code
 line proves letters in any code line. PD-005 R6 "Styles of new words" shows position decides an insert's inherited
-style; step 4 of the recipe sets every style, which is why the choice is expected to hold.
+style; step 4 of the recipe sets every style, which is why the choice is expected to hold. The fourth live run found
+position to matter in one case, the tick an insert of several items spreads in a box (the amendment of 2026-12-17,
+below).
 
-**Proposed 2026-12-15, NOT in force (PLR-20261215-06; step 3 of "The plan of 2026-12-15" in
-[chadkit/work/PT-066.md](../work/PT-066.md)):** it comes in force only if the fourth live run supports it, and is then
-dated here as an amendment; if the run does not support it, it is marked rejected here, citing the run. Until then
-`proven()` sends a request only in a shape the record or a live run proved, position and all.
+**The looser proof rule, proposed 2026-12-15 (PLR-20261215-06; step 3 of "The plan of 2026-12-15" in
+[chadkit/work/PT-066.md](../work/PT-066.md)), rejected 2026-12-17** by a bar set before its test (the amendment of
+2026-12-17 below). `proven()` still sends a request only in a shape the record or a live run proved, position and all
+(`proven_strictly()`); the looser rule stays in the code, off, behind `PROOF_RULE` in [md2gdoc.py](../../md2gdoc.py),
+so one word turns it on.
 
 - **The rule.** A request's shape is the seven fields `request_shapes` gives it: (1) the request's kind, (2) what it
   carries, (3) the kind of paragraph it acts on, (4) where in that paragraph (`start`, `end`, `inside`; for a range
@@ -179,7 +187,7 @@ dated here as an amendment; if the run does not support it, it is marked rejecte
   range covers. Under the rule a request is sent where a shape the record or a live run proved matches it in fields 1 to
   3 and 7, whatever fields 4 to 6 say, the exceptions below aside, and the batch, applied to the model of a gdoc, passes
   the closing check and `_formatting_lost`. For an insert, field 2 is matched on its newlines and words (the first part
-  `_insert_parts` gives), and each character class by `INSERT_CLASSES`. A shape `proven()` takes today is still sent.
+  `_insert_parts` gives), and each character class by `INSERT_CLASSES`. A shape `proven_strictly()` takes is sent.
   The exceptions, where field 4, 5 or 6 is part of what the request does: a range's extent in field 4 (`part`, `text` or
   `paras`) matches only the same extent, since a paragraph's whole text deleted empties it and a range across paragraphs
   joins them; a `createParagraphBullets` beside a list item (a list kind in field 5 or 6) is sent only in a proven
@@ -191,7 +199,8 @@ dated here as an amendment; if the run does not support it, it is marked rejecte
 - **What it gives up.** The proof of position, fields 4 to 6: a request is sent on the model's word where neither the
   record nor a live run saw it there, the exceptions aside, and the model has been wrong before (Google refused a delete
   the model applied in the second live run).
-- **What is measured, and what is not.** Measured offline, on the model, by the real-edit replay
+- **What is measured, and what is not.** Measured 2026-12-16, before the rule was built, offline, on the model, by the
+  real-edit replay
   ([tests/roundtrip/replay.py](../../tests/roundtrip/replay.py), PT-066, "Step 2 of the plan of 2026-12-15 built"),
   on this repository's md files up to 41584d2, relative links written as `https`: the rule refuses 194 of 342 commits
   replayed as whole syncs and 280 of 704 single edits, against 253 and 459 with `proven()` and 43 and 55 with
@@ -205,7 +214,7 @@ dated here as an amendment; if the run does not support it, it is marked rejecte
   a shape like one seen refused or done otherwise is read: the replay holds a row to its proven shapes, and refuses a
   shape that matches a seen one in fields 1 to 3 and 7 (a range's extent too), so 56 proven shapes get no freedom of
   place; refusing only the very shapes seen, it refuses 3 commits fewer, 2 of them then losing formatting. Not
-  measured: the rule on Google.
+  measured: the rule on Google. Both readings, and the rule on Google, are in the amendment of 2026-12-17 below.
 - **The code-span green.** `_formatting_lost` never reads a code span's green as a colour a person set (the amendment of
   2026-12-15 above). With `proven()` always true and relative links as `https`, on this repository's md files up to
   41584d2, 19 of the 704 single edits lose formatting on the model and the check passes all 19: 16 take the green off
@@ -213,13 +222,102 @@ dated here as an amendment; if the run does not support it, it is marked rejecte
   day, was 20 of 708). The rule refuses 15 of the 18 green changes, each for another part of its change and never for
   the green; it writes 1 clean, 1 changing another field, and 1 that still puts the green on other words (PT-066, step
   2). With its list proven, 6 of the 342 whole commits change the green, 5 of them putting it on other words. Step 3
-  fixes the green or accepts it by name.
+  fixed the green (the amendment of 2026-12-17, below).
+
+**Amended 2026-12-17, as built (PT-066, step 3 of the plan of 2026-12-15): the looser rule tested and rejected; the
+strict rule stays in force.** Chad may overrule it with one word, `PROOF_RULE = "looser"`. The run, item by item, is in
+[chadkit/work/PT-066.md](../work/PT-066.md), "Step 3 of the plan of 2026-12-15 built".
+
+- **What the run found.** G3 sent proven shapes in places no case had tried, each as the model. Of the batches sent,
+  each compared with the model's batch applied to the gdoc Google gave before it, two came out otherwise than the
+  model, and the rule as the replay read it refused both, since a row is held to its proven shapes and that insert was
+  proven in no box; the second is a case where position mattered. Google's import of an md, which the run did not set
+  out to measure, differed from the model's in G1, G5, G6, H3, H4 and J3, each named in
+  [tests/roundtrip/live/README.md](../../tests/roundtrip/live/README.md) as "another gdoc and another export"; the
+  model's import was not changed for them, and no request is judged by it. Of the requests:
+  - a new table row's cells take the look of the first character of each cell of the row beside it, a link's aside
+    (G4); md2gdoc now takes that look off the new words (`_row_takes`, `_fill`), as H2 measured;
+  - text of two newlines or more put in at a ticked item's end leaves every new item but the last ticked, and put in
+    at an item's start every piece but the first (G1, H1). Since step 4 of the plan md2gdoc puts each such item in by
+    an insert of its own (below), and refuses two or more new units after a ticked one, an item among all but the
+    last, only where another of those is no item or the last is neither an item nor a paragraph (`_new_units`). It
+    puts nothing in at a ticked item's start: a new paragraph is put in before a plain paragraph alone
+    (`_new_before`), and the block rewrite of a list that holds a ticked box is refused.
+- **The looser rule as built for its test** (`refused_by_rule`, which `proven()` calls only with `PROOF_RULE`
+  "looser"), read where the text above says less: "proven" is `SHAPES`; a table's row, `insertTableRow` or
+  `deleteTableRow`, and an insert in a box are sent only in a shape of their own proven, place and all; the shapes
+  Google was seen to refuse or do otherwise are `SEEN_OTHERWISE`, which
+  [tests/test_docmodel.py](../../tests/test_docmodel.py) holds equal to the evidence and which takes in the shapes
+  `stage_rule` keeps out by its `model` clause; and a shape that matches one of those in the fields the rule reads (1
+  to 3 and 7, and the extent of field 4 but for an insert or a row) stays refused too, an insert only where it holds
+  every class of character the seen one held.
+- **The test and the outcome.** The bar, set before the test: keep the looser rule only if, with each file's own
+  proofs left out, it writes at least 10 more of this repository's 342 whole commits clean than the strict rule, with no
+  format lost or closing check failed the strict rule does not have (session 42c7e963-8d0c-4386-aaad-19bea2add5b3,
+  the bar sent to the builder 2026-12-17 04:19 PST and the test's first result 05:40 PST;
+  [chadkit/work/PT-066/holdout.py](../work/PT-066/holdout.py) repeats the bar afterwards). The looser rule wrote 204
+  clean and lost formatting in 2, the strict one 171 and 1; of the 704 single edits 527 and 4 against 484 and 2. The
+  first half was met, the second not, so the looser rule is rejected. Each formatting lost is a `-` list written again
+  whose bullets become ➔. Split by time instead, later commits judged by the earlier ones' proofs, it wrote 90 whole
+  commits clean against 78 and 244 edits against 230, none losing formatting. Run again on the code as landed, with the
+  links of L1 below, the strict rule writes 172 whole commits clean with each file's own proofs left out and 79 split
+  by time, against the 171 and 78 above, and nothing else changes; the bar is still not met.
+- **Why that bar holds.** Position mattered on Google in one case, above, which only a guard the rule did not have
+  catches. And the looser rule gains nothing a user of md2gdoc loses without knowing: a refusal writes nothing.
+- **As built, strict,** on the 342 whole commits up to 41584d2, links as written, the real-edit replay writes 264
+  clean (242 in place, 22 by a block rewrite) and refuses 76; the looser rule would write 272 (255 and 17) and refuse
+  68, sending 19 shapes nothing proves in 13 commits. With step 4 built the strict rule writes 274 (254 and 20) and
+  refuses 66.
+- **Decided in the build:** a word the gdoc holds once carries its paragraph's formatting when it moves alone, else
+  the write is refused; a formatted word moved and corrected in one edit, where the gdoc held it once and its paragraph
+  is gone, is refused; new words in a header row take their bold from the words before them, and no bold is set on
+  them again; a write that leaves two paragraphs of words side by side with no empty one between, which Google's
+  export reads as one, is refused, a literal form aside; where words a person put after the footer stand in the gdoc,
+  a block rewrite that reaches the footer is refused; a change of a unit that holds a code span opening or ending with
+  a backtick is refused, since Google's export writes the span's fence against its words (CS-002 raw).
+- **The code-span green** is put right: after the batch's own requests, the green goes on each code span that had it
+  and comes off words that are not code (`_greens_mended`), and a batch that would still change it is refused
+  (`_green_lost`). A person's own use of exactly that green on words that are not code is still not checked.
+- **Links.** Google stores a target with no scheme with `http://` before it, and its export leaves that out only
+  before `../` and `./`; an `#anchor` is kept as written (G5, H4). md2gdoc writes link targets of the forms a
+  request was measured putting on (`TARGET_FORMS`, each with the item that measured it), and reads Google's form as the
+  md's (`doc_target`), by the characters each part of a target was measured holding (L1, L2): `https://` and `http://`
+  with a host of any case, an IPv4 host, `localhost`, a port and a user part, then a path, a query and a fragment of
+  ASCII letters and digits, `- . _ ~`, the sub-delimiters, `:`, `@` and `%` escapes; an `#anchor`; a target with no
+  scheme; and `mailto:` with one address or more and headers. A letter outside ASCII is sent escaped, in a host name
+  in its `xn--` form. Any other is refused (`sendable_target`), such as another scheme, an empty target, `//host`, `?q`
+  alone and an IPv6 host.
+  A link to a heading by its id exports as `#slug`
+  and adds `{#slug}` to the heading, which md2gdoc reads off where the gdoc's own text does not hold it
+  (`anchors_dropped`); a batch that would delete such a link or put another over it is refused (`_inner_link_lost`).
+- **Formatting in a cell.** A cell's paragraph formatting is checked as any paragraph's, but for its alignment, a
+  person's only where its column's cells are not aligned alike, and what `insertTable` gives a cell it makes
+  (`_cell_aside`).
+- **Table rows**, amending the amendment of 2026-12-15 for them: a row put in under the header above body rows,
+  last, or under a row of a style or code, a table's last rows or only row deleted, and a row of a whole cell of code
+  are written by the row requests (G4, H2); a header row deleted, a table of merged cells, a row given another row's
+  words that holds formatting set in the gdoc, and a row put in under a header that stands alone, which Google makes a
+  second header row (H2), stay refused.
+- **Ticked boxes, step 4 of the plan of 2026-12-15,** measured by the fifth live run's K1 to K4, both runs, each sync
+  as the model but for an escape in K4's exports ([chadkit/work/PT-066.md](../work/PT-066.md), "Step 4 of the plan of
+  2026-12-15 built"). Two or more tasks put in after a ticked one go in by one insert each, one newline and the task's
+  words at the box's end, the last first, since Google ticks every item but the last of several in one insert (H1) and
+  leaves the one item of a one-newline insert open (H1; K1 for 2, 3 and 8 such inserts in one batch, and K4). A task
+  deleted between two others is written where `_inside_one_list` finds the paragraphs before and after it items of the
+  same list, one kind, at the first level (K2, K4). A ticked box between two others is unticked by its bullet taken
+  off and made again over its text (K3, with C5 and E1's TL-001 F24); pilot 12's TL-001 is not counted as evidence on
+  that untick, since right before it the pilot sent a `createParagraphBullets` over the item that md2gdoc never sends,
+  and Google then kept the item in its list where the model gives it one of its own (`NOT_MD2GDOC_S` in
+  [tests/test_docmodel.py](../../tests/test_docmodel.py)). The insert of a new item at a box's end, sent by hand alone
+  through stage 7, is proven by md2gdoc's own `sync` in K4. What stays refused, and waits in PT-076, is the rows marked
+  refused in the table "Task lists: what works, what is refused" of [chadkit/work/PT-066.md](../work/PT-066.md).
 
 **Supersedes in PD-005**, each section marked there: R6's last way, the whole replace, becomes the block rewrite and
 then a refusal; "Every whole replace" keeps only the four above; the holes table's "until then the whole replace" for
 W2, W3, W5, W6, W8 and W11 becomes "until then a refusal"; `edits_only` no longer changes how an edit is written, and
 the config file's `replace` values (`tick`, `new_block`, `footnote`, `image`) go. PD-005's "a request is sent only in a
-shape the record proves" stands, shapes proven by class apart from position, provisional until the live run.
+shape the record proves" stands, shapes proven by class apart from position, provisional until the live run, which
+kept it (the amendment of 2026-12-17 above).
 
 ## Consequences
 
