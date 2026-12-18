@@ -1194,3 +1194,19 @@
 - Related: PT-079,PT-063,PT-064,PT-076,PLR-20261217-08,PLR-20261217-06
 - Tags: #qa-gate
 
+### PLR-20261218-01 t_feedback [PT-079,PT-076,PT-062,PLR-20261217-01,PLR-20261217-02] Chad asks for a task Important before 0.2.0, taking from PT-076 what is both important and feasible, each move justified first
+
+- Date: 2026-12-18
+- Source: Chad
+- Summary: Chad, 2026-12-18, after the PT-079 report: create a new task, Important before 0.2.0, and consider moving to it from PT-076 the things that are both important and feasible to do before 0.2.0; before moving, justify the move. He also said the BLUF and Chad Needed of that report did not follow his guidelines and gave too little context. The session then measured, offline on the model of a gdoc, that the waiting mark it set on PT-079 on 2026-12-17 (chadkit task wait) makes the next sync of chadkit/tasks.md refuse, cause a ticked box, and that the same sync is written in place with the mark taken off; PT-076 had said no such edit came after 2026-10-26.
+- Related: PT-076,PT-062,PT-079,PLR-20261217-01,PLR-20261217-02
+- Action: The session files the task, moves the rows it can justify with the justification in the work file of the task, takes the waiting mark off PT-079, and reports again.
+- Tags: #roundtrip
+
+### PLR-20261218-02 t_qa [PT-076,PT-079,PT-062,PT-082,PLR-20261218-01] QA gate, PT-082 Important before 0.2.0 filed: the first state gave one shared question for two cases that have two, and called a refusal a whole replace; 72, then 86 on the confirmation
+
+- Date: 2026-12-18
+- Summary: 16 confirmed, 1 refuted, 0 declined; one agent, docs-gate-reviewer, judge and reviewer in one, then the same agent again as judge on the applied fixes, on claude-opus-5-5 (130,609 then 140,210 tokens, the second the running total of the agent); full tier, documentation focus with the correctness focus, the change being chadkit/work/PT-082.md, chadkit/work/PT-082/now.py, pointer lines in PT-076.md, PT-079.md and PT-062.md, and the task lines. The fixes to the confirmation pass, two links, the sentence on keeping the mark, the hours and who made the task a member, were applied and not judged again.
+- Related: PT-082,PT-076,PT-079,PT-062,PLR-20261218-01
+- Tags: #qa-gate
+
