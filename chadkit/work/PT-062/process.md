@@ -20,6 +20,12 @@ Goal: see [PT-062.md](../PT-062.md), Updated Goal by Chad (PLR-20261211-02).
 6. Big-picture solutions, subagents and reviews; lighter reviews for code behind a switch; live replays sampled.
 7. The session restates Chad's words when they are unclear to it, and confirms the restatement with him.
 8. The session says a thing is true only when it knows it; its reading of Chad's words is marked as its reading.
+9. The session pushes back on a direction of Chad's that is costing the goal, when it sees it, with the measure.
+10. A task that changes what a sync writes is measured by the replay of real commits on the files Chad syncs.
+11. One task, one done-when; a plan over several tasks is a feature, and its tasks close one by one.
+12. A plan step carries an hours guess; at about five times it the session plans again and tells Chad.
+13. No run on Google without a cap on calls.
+14. A task small enough for it lands as one commit with one gate run; its documents are written once, at the end.
 
 ### Open
 
@@ -88,3 +94,12 @@ the session's close paraphrase of them; "Known" and "Reading:" lines are the ses
 - Chad, 2026-12-11: "It's important to name things correctly, and sometimes names must evolve as we learn more about
   differences." A case is named by the difference that decides its result: "bold applied inside a code block", not
   "bold applied".
+- Chad, 2026-12-17 (PLR-20261217-08): "When something goes off the rails like this, you should pushback on any of
+  my direction, like direction of 2026-12-04". Reading: the session says so at the time, with the measure that shows
+  the cost, and does not wait for a retrospective.
+- Chad, 2026-12-17 (PLR-20261217-08): ok to the five recommendations of
+  [PT-078/retrospective-of-66.md](../PT-078/retrospective-of-66.md) as practice, "as long as you are sure this is the
+  way to go fwd"; lines 10 to 14 above. This changes the direction of 2026-12-04 (PLR-20261204-04): one plan with no
+  new tasks, and each step a commit of its own. The session is sure of 10 to 13. Of 14 it is sure only for a task
+  kept small by 11: the step reviews of PT-066 found real faults, so a task too big for one review is split, not
+  landed whole.

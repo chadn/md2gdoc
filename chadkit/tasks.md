@@ -61,8 +61,8 @@
 - [ ] PT-059 [PG-01,PG-04] Footer improvement: the label becomes the heading Read-only Footer - DO NOT EDIT BELOW, level 2 by default, a level changed to 1, 3, 4 or 5 kept by sync while the words stay; asked in PLR-20261203-01. Work file chadkit/work/PT-059.md.
 - [ ] PT-060 [PG-01,PG-04] Feature improvements: a resolved task line shown as resolved in the Doc, a blank line between two lists kept there, and what the other 0.2.0 tasks turn up; asked in PLR-20261203-01. Work file chadkit/work/PT-060.md.
 - [ ] PT-061 [PG-02] [priority:low] Second person's setup: one person other than Chad sets the tool up from the README alone, and what stopped them is recorded and fixed; the first proof of PG-02; ok in PLR-20261203-01.
-- [ ] PT-062 [PG-01,PG-04,PG-02] [needs:PT-051,PT-058,PT-059,PT-060,PT-063,PT-064,PT-065,PT-066,PT-073] Release 0.2.0: the feature for a sync Chad can use on long Docs, no whole replace and no text changed on its own; asked in PLR-20261203-01, reworded in PLR-20261211-02. Members, proposed scope and open questions in chadkit/work/PT-062.md.
-- [ ] PT-063 [PG-01,PG-04] [needs:PT-066] No whole replace: every change an edits-only file refuses is written by edits, the rows that lose content on every push are fixed (PLR-20261203-09), else its markdown source goes as plain text; ok in PLR-20261203-05. Scope in chadkit/work/PT-062.md.
+- [ ] PT-062 [PG-01,PG-04,PG-02] [needs:PT-051,PT-058,PT-059,PT-060,PT-063,PT-064,PT-065,PT-066,PT-073,PT-079] Release 0.2.0: the feature for a sync Chad can use on long Docs, no whole replace and no text changed on its own; asked in PLR-20261203-01, reworded in PLR-20261211-02. Members, proposed scope and open questions in chadkit/work/PT-062.md.
+- [ ] PT-063 [PG-01,PG-04] [needs:PT-066,PT-079] No whole replace: every change an edits-only file refuses is written by edits, the rows that lose content on every push are fixed (PLR-20261203-09), else its markdown source goes as plain text; ok in PLR-20261203-05. Scope in chadkit/work/PT-062.md.
 - [ ] PT-064 [PG-04,PG-01] [needs:PT-066] Content round-trip test: for every fixture, file to Doc, an edit in the Doc, and back, and the same the other way, failing when any content differs, the footer aside; ok in PLR-20261203-05. Scope in chadkit/work/PT-062.md, proposal 2.
 - [ ] PT-065 [PG-02,PG-05] [#docs] Key concepts: the few things a user reads first, starting with edits in place against the whole replace and what --edits-only means; its own doc or another's first section, linked from the README and docs/examples.md; asked in PLR-20261203-09.
 - [x] PT-066 [PG-04,PG-01,PG-03] Test examples file: since 2026-12-15 five steps until a sync writes the edits people really make, measured by replaying the git history of real files (PLR-20261215-06); settles content against formatting; asked in PLR-20261203-09. Completed: 2026-12-17
@@ -77,10 +77,13 @@
 - [ ] PT-075 [PG-05] [#docs] Account names out of the repository: take the account handle and the second account's profile name out of the tracked files, evidence files and docs/features.md among them; old commits keep them; asked in PLR-20261211-09.
 - [ ] PT-076 [PG-01,PG-04] [#roundtrip] [needs:PT-062] Edge cases after 0.2.0: faults found while building 0.2.0 that are an edge case and not easily fixed, each with its reproduction in chadkit/work/PT-076.md; after 0.2.0; asked in PLR-20261215-03.
 - [ ] PT-077 [PG-01,PG-04] [#spike] [needs:PT-062] Apps Script spike: can it copy one block, a list, table or code block, from a scratch gdoc that Google imported into the real gdoc, where no Docs API request can write it; after 0.2.0; asked in PLR-20261215-05.
-- [ ] PT-078 [PG-03] [needs:PT-066] Test examples retrospective: why PT-066 was too big, what did we learn, recommendations going forward, then a double-loop review; from the repository's files and commits alone, no sync and no Google API; asked in PLR-20261217-03.
+- [x] PT-078 [PG-03] [needs:PT-066] Test examples retrospective: why PT-066 was too big, what did we learn, recommendations going forward, then a double-loop review; from the repository's files and commits alone, no sync and no Google API; asked in PLR-20261217-03. Completed: 2026-12-17
 
 Read-only Footer For Sync
 
-* md2gdoc sync last change: 2026-12-17 04:26pm PST
+* md2gdoc sync last change: 2026-12-17 08:07pm PST
 * `chadkit/tasks.md`
 * https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk
+- [ ] PT-079 [PG-01,PG-04] [#spike] Count what 0.2.0 needs: on the files Chad syncs, client reports included, what is still missing, refusals over repeated syncs, whether tests already cover PT-064, and the PT-063 and PT-064 lines rewritten to what is left; asked in PLR-20261217-08.
+- [ ] PT-080 [PG-03] [#roundtrip] Recorder call cap: tests/roundtrip/record.py takes the cap on calls to Google that tests/roundtrip/live.py has, since it caps gdocs only; before the recorder runs again; asked in PLR-20261217-08.
+- [ ] PT-081 [PG-03] [#qa-gate] Judge asks about real edits: one question for the QA gate's judge, what do the user's own edits show, since the gate twice approved made-up edits as the foundation (PLR-20261217-06); asked in PLR-20261217-08.
