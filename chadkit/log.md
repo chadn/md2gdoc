@@ -1210,3 +1210,27 @@
 - Related: PT-082,PT-076,PT-079,PT-062,PLR-20261218-01
 - Tags: #qa-gate
 
+### PLR-20261218-03 t_feedback [PT-082,PT-076,PT-062,PLR-20261218-01] Chad: task checkboxes work except the waiting mark, which waits until after 0.2.0; a task Fix sub-bullets, after 0.2.0, with a work file
+
+- Date: 2026-12-18
+- Source: Chad
+- Summary: Chad, 2026-12-18: for tasks he almost always uses only [ ] open and [x] completed; if those work as a one line change without a whole gdoc rewrite he is happy, and problems with other forms of task box can be addressed after 0.2.0. His wording of the result: task checkboxes work except [?] waiting, so that is done, and waiting task boxes are addressed after 0.2.0. He asked for a separate task, Fix sub-bullets, after 0.2.0, with a work file that defines works and refused, lists what is known to work and to be refused, what has been tried and the ideas or plans of things to try. He also asked that questions to him be put the way he put this, without statistics, process or asks about time, and that the word ticked not be used for a [x] completed task.
+- Related: PT-082,PT-076,PT-062,PLR-20261218-01
+- Action: The session files the task and its work file; the waiting marks stay in PT-076; PT-082 is left with nothing in it and is resolved at the next commit unless Chad says otherwise.
+- Tags: #roundtrip
+
+### PLR-20261219-01 t_feedback [PT-059,PT-080,PT-081,PT-060,PT-083,PT-079,PT-063,PT-082,PT-062,PLR-20261218-03] Chad sets what stays in release 0.2.0: PT-059, PT-080 and PT-081 in, PT-060 and PT-083 out; PT-079 and PT-063 to be finished
+
+- Date: 2026-12-19
+- Source: Chad
+- Summary: Chad, 2026-12-19: PT-059 stays in the release, PT-080 and PT-081 stay, PT-060 is out and is updated to hold the features not in 0.2.0, PT-083 is out. Fixing the [-], [/] and [?] task boxes can be done after 0.2.0. He proposed one page that lists what works and what is refused for every currently refused item and the similar items that work, in the manner of PT-083.md, and asked for PT-079 and PT-063 to be finished, which may update PT-060 and PT-082; he asked whether PT-082 should be removed or PT-060 frozen with PT-082 taking the new items. He had begun the edits in chadkit/tasks.md and asked the session to finish them.
+- Related: PT-062,PT-063,PT-059,PT-060,PT-079,PT-080,PT-081,PT-082,PT-083,PLR-20261218-03
+- Action: The session resolves PT-082, which holds nothing, keeps PT-060 as the one list of features after 0.2.0, narrows PT-063 to the page and the fixes Chad picks from it, and completes PT-079.
+
+### PLR-20261219-02 t_qa [PT-060,PT-062,PT-063,PT-079,PT-082,PT-083,PT-076,PLR-20261219-01] QA gate, PT-083 Fix sub-bullets filed and the release members set: the first state left out the earlier probes on Google and wrote the narrowing of PT-063 as Chad's; 70, then 86 on the confirmation
+
+- Date: 2026-12-19
+- Summary: 18 confirmed, 0 refuted, 1 declined (a language.md row: ticked box is the state of a box in the gdoc, another concept than a [x] line); one agent, docs-gate-reviewer, judge and reviewer in one, then the same agent again as judge on the applied fixes, on claude-opus-5-5 (115,213 then 129,282 tokens, the second the running total of the agent); full tier, documentation focus with the correctness focus, the change being chadkit/work/PT-083.md and its script, the task lines of PT-060, PT-062, PT-063, PT-079, PT-082 and PT-083, and lines in PT-060.md, PT-062.md, PT-076.md, PT-079.md and PT-082.md. The five fixes to the confirmation pass were applied and not judged again. Open from it: the tests write to the real auto.log of Chad, held by no task.
+- Related: PT-083,PT-063,PT-079,PT-060,PT-062,PT-082,PLR-20261219-01
+- Tags: #qa-gate
+
