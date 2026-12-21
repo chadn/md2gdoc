@@ -1234,3 +1234,11 @@
 - Related: PT-083,PT-063,PT-079,PT-060,PT-062,PT-082,PLR-20261219-01
 - Tags: #qa-gate
 
+### PLR-20261221-01 t_feedback [PT-063,PT-066,PLR-20261219-01] Chad agrees to the narrowed PT-063 and has the PT-066 tags and scratch folder cleared
+
+- Date: 2026-12-21
+- Source: Chad
+- Summary: Chad, 2026-12-21: yes to the narrowed PT-063, one page of what works and what is refused with the fixes he picks from it; on the page each item is worded to identify its problem uniquely and to tell works from refused. Seeing the PT-066 leftovers he asked whether there was a reason not to delete the tags and clear the folder, and to do it if not.
+- Related: PT-063,PT-066,PLR-20261219-01
+- Action: The session deleted the tags pt-066-live4-as-landed (2e18c59) and pt-066-ticks-wip (343af0a), one commit each that is on no branch, and cleared .git/pt066-wip from 1.0 GB to 18 MB, keeping replay/, rows/ and live4/step3c/modes3.txt, which the replay and four pages still use.
+
