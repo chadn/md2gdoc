@@ -200,8 +200,7 @@ out, `md2gdoc sync --replace FILE`, which replaces the whole Doc. Refused today:
   written;
 - a task's mark changed between `[?]` or `[/]` and a box, a `[?]` or `[/]` task added, and a task added after one: to
   Google such a task is a plain bullet, not a box. Some of these edits are written in a list that holds no ticked box;
-  the full list is the table "Task lists: what works, what is refused" in
-  [chadkit/work/PT-066.md](chadkit/work/PT-066.md);
+  the full list is [docs/limits.md, Task lists](docs/limits.md#task-lists);
 - the first task put under a heading that has no list, and the text between two lists deleted so that they meet;
 - a change of a paragraph that holds a code span opening or ending with a backtick, which Google's export writes
   otherwise;
@@ -210,6 +209,8 @@ out, `md2gdoc sync --replace FILE`, which replaces the whole Doc. Refused today:
   it; a word changed in such a link's paragraph is refused so (measured on Google, one case);
 - a change whose block rewrite reaches the footer while the Doc holds words typed after the footer;
 - a change that needs a request not yet proven.
+
+Edit by edit, what is refused and the similar edits that work: [docs/limits.md](docs/limits.md).
 
 Words typed in the file beside or over formatted ones can take their formatting, as in the Docs editor, and so does a
 paragraph joined to a formatted one. A new paragraph or list item takes formatting that most of the body text beside it

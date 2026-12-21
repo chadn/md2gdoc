@@ -1242,3 +1242,10 @@
 - Related: PT-063,PT-066,PLR-20261219-01
 - Action: The session deleted the tags pt-066-live4-as-landed (2e18c59) and pt-066-ticks-wip (343af0a), one commit each that is on no branch, and cleared .git/pt066-wip from 1.0 GB to 18 MB, keeping replay/, rows/ and live4/step3c/modes3.txt, which the replay and four pages still use.
 
+### PLR-20261221-02 t_qa [PT-063,PT-083,PLR-20261221-01] QA gate, PT-063 the page of what works and what is refused: three Works lines wider than their tests and the commonest refusals missing; 66, then 85 on the confirmation
+
+- Date: 2026-12-21
+- Summary: 19 confirmed, 0 refuted, 0 declined; a builder on claude-opus-5-5 wrote tests/roundtrip/limits.py, docs/limits.md and tests/test_limits.py (336,992 tokens over three rounds); one agent, docs-gate-reviewer, judge and reviewer in one, then again as judge on the applied fixes, on claude-opus-5-5 (143,795 then 184,355 tokens, the second the running total), full tier, documentation focus with the correctness focus; the reviewer reproduced over 90 edits with scripts of its own. The five fixes to the confirmation pass were applied and not judged again. The full test run, 976 tests, passed on the first state; md2gdoc.py did not change after it. Found and left: md2gdoc says a column alignment changed with the number of rows where no row changed.
+- Related: PT-063,PT-083,PLR-20261221-01
+- Tags: #qa-gate
+

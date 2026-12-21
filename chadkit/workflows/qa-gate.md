@@ -124,6 +124,10 @@ The shared documentation focus's Local list, for this repository.
   - [tests/test-misses.md](../../tests/test-misses.md) answers which kinds of edit a sync does not carry as the
     goal of release 0.2.0 asks, for Chad deciding what the release fixes; its counts and names are claims about
     [md2gdoc.py](../../md2gdoc.py) and the round-trip record, so the requester names the correctness focus as well.
+  - [docs/limits.md](../../docs/limits.md) answers which md edits are refused and which similar ones are written,
+    for Chad choosing what to fix and a user meeting a refusal; written by
+    [tests/roundtrip/limits.py](../../tests/roundtrip/limits.py), its lines are claims about
+    [md2gdoc.py](../../md2gdoc.py) on the model of a gdoc, so the requester names the correctness focus as well.
   - [tests/test-codeblock.md](../../tests/test-codeblock.md) answers what one edit to a code block looks like in the
     md and in the gdoc before and after a sync, for Chad reading it when he wants; generated from real runs, so the
     requester names the correctness focus as well.

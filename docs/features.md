@@ -73,6 +73,8 @@ release 0.1.0 and not yet taken over; a file `init` makes now, and every file af
 
 ### Which push writes what
 
+On a file of rules 2, which md edits are refused, with the similar ones that are written: [limits.md](limits.md).
+
 On a file of rules 1, which release 0.1.0 synced and which is not yet taken over (the rules 2 row above), a push
 edits the changed paragraphs in place when every change in the diff is in the first column; one change or Doc
 state from the second column, anywhere, replaces the whole Doc, with the comments carried over and the hand
