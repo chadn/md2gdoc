@@ -102,6 +102,12 @@ DOCS_PER_CASE = 3  # Docs a full recording may create for each case, on average;
 # under this name; at the limit no further Doc is created and the command ends (PLR-20261205-01: about 1,000 Docs
 # created and trashed for step 1b, smoke runs and samples included).
 LEDGER, DOCS_LIMIT = "docs-step-1b.json", 990
+# Every try of every call to Google is counted before it is sent, in the ledger of calls (`gate`, PT-080): a file
+# beside the reused gdocs' ids, outside the repository, one running total for record.py, hand.py and pilot.py kept
+# across runs, whose cap `--calls CAP` sets at its first use and only raises after, at the command's first call. A
+# process of `--jobs` finds the ledger by CALLS, and the cap asked and the command's own mark by CALLS_ASKED.
+CALLS, CALLS_LEDGER = "MD2GDOC_ROUNDTRIP_CALLS", "calls-recorder.json"
+CALLS_ASKED = "MD2GDOC_ROUNDTRIP_CALLS_ASKED"
 COMBINED_MOST = 40  # cases in one text of the combined run
 UNSETTLED = "tool_reads_equal_settled"
 
@@ -1395,6 +1401,117 @@ def count_doc() -> None:
         os.replace(fresh, pool_dir() / LEDGER)
 
 
+# ---- the ledger of calls: every try of every call counted before it is sent (PT-080; live.py's, moved here)
+
+def _ledger_read(path: Path, caps: dict | None = None) -> dict:
+    """The ledger as it is; one not yet made holds `caps`, its caps at its first use."""
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
+    return {"caps": dict(caps or {}), "calls": 0, "by_call": {}, "gdocs": {}}
+
+
+def _ledger_change(path: Path, change, caps: dict | None = None) -> dict:
+    with _locked(path.with_name(path.name + ".lock")):
+        led = _ledger_read(path, caps)
+        change(led)
+        write_atomic(path, json.dumps(led, indent=1) + "\n")
+        return led
+
+
+def owed(led: dict) -> int:
+    """The calls the ledger keeps back: one for each gdoc not trashed yet and one for each not yet checked in the
+    trash, and three for the listing by name at the end (live.py's `Capped`); one for each gdoc alive that `Live.call`
+    counts (record.py's, hand.py's and pilot.py's)."""
+    gd = led["gdocs"].values()
+    return sum(1 for g in gd if not g.get("trashed")) + sum(1 for g in gd if "in_trash" not in g) + 3 + \
+        led.get("alive", 0)
+
+
+def gate(path: Path, name: str, n: int = 1, pending: bool = False) -> None:
+    """One call to Google counted before it is sent, `n` where one try sends `n` requests; refused, the run
+    stopping, where it would pass a cap, and the ledger then unchanged. A trash and a check of the trash are refused
+    only past the cap itself, what `owed` keeps back being theirs, and a listing by name only past what is kept back
+    for those two, since the three kept for it are its own. A ledger with no cap of calls refuses every call; one with
+    no cap of gdocs has none. With `pending`, a `files.create` counted is a gdoc alive from that moment, in the same
+    change, so no other process spends what is kept back for it while the create is on its way."""
+    def change(led: dict) -> None:
+        free = name.startswith("files.update (trash)") or name.startswith("files.get (trashed)")
+        kept = owed(led) - (3 if name == "files.list" else 0)
+        need = n + (0 if free else kept + (2 if name == "files.create" else 0))
+        if led["calls"] + need > led["caps"].get("calls", 0):
+            raise Stop(f"{led['calls']} calls made of the cap of {led['caps'].get('calls', 0)}, {owed(led)} kept back "
+                       f"for the trash and its check: `{name}` is not sent")
+        if name == "files.create":  # counted as sent, so a gdoc whose answer was lost is counted too
+            most = led["caps"].get("gdocs")
+            if most is not None and led.get("creates_sent", 0) >= most:
+                raise Stop(f"{led.get('creates_sent', 0)} gdocs made of the cap of {most}: none is created")
+            led["creates_sent"] = led.get("creates_sent", 0) + 1
+            if pending:
+                led["alive"] = led.get("alive", 0) + 1
+        led["calls"] += n
+        led["by_call"][name] = led["by_call"].get(name, 0) + n
+    _ledger_change(path, change)
+
+
+def use_calls(most: int) -> Path:
+    """The ledger of calls this command and every process it starts count in, `CALLS_LEDGER` beside the reused
+    gdocs' ids, named in the environment by CALLS; the cap `most` and the command's own mark by CALLS_ASKED. Nothing
+    is written here: the cap is set or raised at the command's first call (`Live.count`, `raise_caps`), so a command
+    its own checks refuse leaves it as it was. The cap counts tries, not HTTP requests: the client libraries may
+    send again below a try."""
+    if most < 1:
+        raise SystemExit("--calls CAP: CAP is 1 or more")
+    path = pool_dir() / CALLS_LEDGER
+    os.environ[CALLS] = str(path)
+    os.environ[CALLS_ASKED] = f"{most} {os.getpid()}.{time.time_ns()}"
+    return path
+
+
+def raise_caps(path: Path, asked: dict, first: dict | None = None, mark: str | None = None) -> dict:
+    """The caps `asked` into the ledger: at its first use as asked, `first` the caps of a new ledger that are not;
+    after it a cap is only raised, never lowered, so a run stopped and run again has what is left of it and no fresh
+    budget. One line is said for each cap set or changed, old and new, and for each asked below the one stored,
+    which holds. With `mark`, done once for it: the processes of one command say it once."""
+    said: list[str] = []
+
+    def change(led: dict) -> None:
+        if mark is not None and led.get("asked") == mark:
+            return
+        new = not path.exists()
+        for key, most in asked.items():
+            old = None if new else led["caps"].get(key)
+            if old is None or most > old:
+                led["caps"][key] = most
+                said.append(f"the cap of {key} set to {most:,}" if old is None else
+                            f"the cap of {key} raised from {old:,} to {most:,}")
+            elif most < old:
+                said.append(f"the cap of {key} asked, {most:,}, is below the one stored, {old:,}, which holds")
+        if mark is not None:
+            led["asked"] = mark
+    led = _ledger_change(path, change, first)
+    for line in said:  # to the real stderr: stdout and stderr may be md2gdoc's, being kept for the record
+        print(f"{path.name}: {line}; {led['calls']:,} calls counted so far", file=sys.__stderr__, flush=True)
+    return led
+
+
+def cmd_recount(args) -> int:
+    """The gdocs alive in the ledger of calls counted again from the lists of gdocs not trashed the pool keeps
+    (`*-docs-alive.json`, pilot.py's and live.py's), with no call to Google: for a ledger whose count stayed high
+    after a process was killed or a gdoc was trashed another way. The reused gdocs of `pool.json` are kept, never
+    trashed, so none is counted. It holds the recorder's lock, so it refuses while a recorder command runs."""
+    one_recorder()
+    path = pool_dir() / CALLS_LEDGER
+    if not path.exists():
+        raise SystemExit(f"record.py: no ledger of calls {path.name} yet: nothing to count again")
+    lists = sorted(pool_dir().glob("*-docs-alive.json"))
+    now = sum(len(json.loads(p.read_text(encoding="utf-8"))) for p in lists)
+    was: list[int] = []
+    _ledger_change(path, lambda led: (was.append(led.get("alive", 0)), led.__setitem__("alive", now)))
+    print(f"gdocs alive in {path.name}: {was[0]} before, {now} now, from "
+          f"{', '.join(p.name for p in lists) or 'no list'}")
+    return 0
+
+
 _AGAIN = (429, 500, 502, 503, 504)
 
 
@@ -1424,7 +1541,15 @@ class Live:
     recorder's own calls is tried again on 429, 5xx or no answer, and `last_tries` says how often; a call md2gdoc
     makes is never tried again here (`again=False`): md2gdoc gets Google's answer as its own Drive would give it."""
 
+    # Every try is counted in the ledger of calls before it is sent (`count`, PT-080): with no ledger named, a Live
+    # stops before any call. The ledger is this, else the one the environment names by CALLS.
+    ledger: Path | None = None
+
     def __init__(self):
+        self.ledger = self.ledger or (Path(os.environ[CALLS]) if os.environ.get(CALLS) else None)
+        if self.ledger is None:  # before the token is read, so no call of any kind is made
+            raise Stop("no ledger of calls is named: a command that calls Google is given --calls CAP, the cap on "
+                       "the running total of calls that record.py, hand.py and pilot.py share")
         try:
             self.d = md2gdoc.connect(None, login=False)  # no browser: a token that does not refresh stops the run
         except SystemExit as e:
@@ -1463,14 +1588,18 @@ class Live:
         if parent_gone() and "trash" not in name:
             raise Stop("the recorder process that started this one has ended; no further call is made")
         for attempt in range(TRIES):
+            self.count(name)
             if write:
                 self._pace()
             self.calls[name] += 1
             self.last_tries["n"] += 1
             try:
-                return fn()
+                got = fn()
             except Exception as e:
                 status = getattr(getattr(e, "resp", None), "status", None)
+                refused = name == "files.create" and isinstance(status, int) and 400 <= status < 500
+                if _is_http(e) and (refused or name == "files.update (trash)" and status == 404):
+                    self.count(name, answered=True, refused=True)  # no gdoc made, a 5xx may have; one already gone
                 if type(e).__name__ == "RefreshError":
                     raise Stop(f"the token did not refresh ({e}); log in by hand, then run again: the cases "
                                "finished so far are kept, and `run` goes on from them") from None
@@ -1491,7 +1620,31 @@ class Live:
                     # to the real stderr: stdout and stderr may be md2gdoc's, being kept for the record
                     print(f"    {name}: {kind}, waiting {WAITS[attempt]}s", file=sys.__stderr__, flush=True)
                     time.sleep(WAITS[attempt])
+            else:
+                self.count(name, answered=True)
+                return got
         raise Unfinished(f"{name}: no answer after {TRIES} tries")
+
+    def count(self, name: str, answered: bool = False, refused: bool = False) -> None:
+        """Before each try: the try counted in the ledger of calls under its lock (`gate`), refused with Stop where it
+        would pass the cap; init's `files.create` answered in place counts 2, for the update and the lookup it sends.
+        The command's first try sets or raises the cap it asked for (`raise_caps`). A `files.create` counted is a gdoc
+        alive at once; refused by Google with a 4xx, it is none, and a trash answered, or answered 404, is one fewer:
+        each a call `owed` keeps back. A create answered 5xx or with no answer stays counted, since it may have made
+        one. A fake of Google, and `Capped` of live.py, which counts its own, count nothing here. A fault of the
+        ledger's own is the recorder's, never an answer of Google's for md2gdoc to meet."""
+        try:
+            if not answered:
+                asked = os.environ.get(CALLS_ASKED)
+                if asked and self.__dict__.get("asked") != asked:
+                    most, mark = asked.split(" ", 1)
+                    raise_caps(self.ledger, {"calls": int(most)}, mark=mark)
+                    self.asked = asked
+                gate(self.ledger, name, 2 if name == "files.update (for init's files.create)" else 1, pending=True)
+            elif name == "files.update (trash)" or name == "files.create" and refused:
+                _ledger_change(self.ledger, lambda led: led.__setitem__("alive", max(0, led.get("alive", 0) - 1)))
+        except Exception as e:
+            raise RecorderFault(f"the ledger of calls: {type(e).__name__}: {e}") from e
 
     # the Drive class's own methods, by the names the record uses for them
     def export(self, doc_id: str) -> str:
@@ -3543,6 +3696,9 @@ def cmd_status(args) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    calls_help = ("the cap on the running total of calls to Google that record.py, hand.py and pilot.py share and keep "
+                  "across runs, every try counted before it is sent, in a ledger outside the repository: set at its "
+                  "first use, only raised after, at the command's first call (`use_calls`)")
     parser = argparse.ArgumentParser(description="Record what Google Docs and md2gdoc do with each case, live.")
     sub = parser.add_subparsers(dest="command", required=True)
     for name, fn in (("run", cmd_run), ("drift", cmd_drift)):
@@ -3556,6 +3712,7 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--jobs", type=int, default=1, help="recorder processes, each with its own reused Doc")
         p.add_argument("--slot", type=int, help=argparse.SUPPRESS)
         p.add_argument("--report", help=argparse.SUPPRESS)
+        p.add_argument("--calls", type=int, metavar="CAP", help=calls_help)
         if name == "run":
             p.add_argument("--again", action="store_true",
                            help="record again the cases this recording has finished")
@@ -3566,8 +3723,9 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--sample", type=int, default=5, metavar="N", help="how many recorded cases")
             p.add_argument("--seed", type=int, help="the sample's seed (default: the clock's, printed)")
         p.set_defaults(fn=fn)
-    sub.add_parser("combined", help="all cases in one Doc, each compared with itself alone").set_defaults(
-        fn=cmd_combined)
+    p = sub.add_parser("combined", help="all cases in one Doc, each compared with itself alone")
+    p.add_argument("--calls", type=int, metavar="CAP", help=calls_help)
+    p.set_defaults(fn=cmd_combined)
     sub.add_parser("list", help="the cases and what is recorded of each").set_defaults(fn=cmd_list)
     p = sub.add_parser("events", help="the events the record holds: a run that gave another result, an error "
                                       "md2gdoc met, a read of the export that was not the settled one")
@@ -3594,15 +3752,21 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--layer", choices=("raw", "tool"), default="raw",
                    help="raw: the case's bytes in a reused Doc; tool: the Doc `init` creates, and `sync` after the "
                         "edit")
+    p.add_argument("--calls", type=int, metavar="CAP", help=calls_help)
     p.set_defaults(fn=cmd_hand)
     p = sub.add_parser("show", help="a case's record, or a part of it, every pointer followed")
     p.add_argument("case")
     p.add_argument("path", nargs="?", help="such as tool/observed/doc_edits/D01")
     p.set_defaults(fn=cmd_show)
+    sub.add_parser("recount", help="count the gdocs alive in the ledger of calls again from the pool's lists of gdocs "
+                                   "not trashed, offline").set_defaults(fn=cmd_recount)
     sub.add_parser("token", help="ask Google for a new access token and write nothing: can a run started now "
                                  "refresh").set_defaults(fn=cmd_token)
     args = parser.parse_args(argv)
     live = args.command in ("run", "drift", "combined", "hand") and getattr(args, "slot", None) is None
+    if live and args.calls is None:  # a process of `--jobs` counts in its parent's ledger, named by CALLS
+        raise SystemExit(f"record.py: {args.command} calls Google, so it is given --calls CAP, the cap on the running "
+                         "total of calls that record.py, hand.py and pilot.py share")
 
     def stop(signum, frame):  # SIGTERM or SIGHUP: an exception, so every `finally` runs and what is done is kept
         raise Stop(f"signal {signal.Signals(signum).name}")
@@ -3613,6 +3777,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if live:
             one_recorder()
+            use_calls(args.calls)
         return args.fn(args)
     except Stop as e:
         print(f"record.py: stopped: {e}", file=sys.stderr)

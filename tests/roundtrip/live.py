@@ -32,9 +32,10 @@ the recorder itself connects through such a copy too, so a refreshed token is ne
 Stage 6 syncs md2gdoc's own newly written edits, and edits of a gdoc a person formatted by hand, reading each gdoc by
 the reads md2gdoc makes itself (`own_reads_step`).
 
-Stages 4 to 6 run under caps of gdocs and calls, in a ledger the command line names (`Capped`): stage 4 measures the
-block rewrite, stage 5 the batches of the md edits still refused, as md2gdoc plans them, recipes written by hand and
-the literal form. tests/test_docmodel.py holds the three in its proof, a shape of theirs admitted by `stage_rule`.
+Every stage runs under caps of gdocs and calls, in a ledger the command line names (`Capped`), stages 1 to 3 and the
+commands `token`, `leftover` and `sweep` too since PT-080, stages 4 to 6 before it: stage 4 measures the block
+rewrite, stage 5 the batches of the md edits still refused, as md2gdoc plans them, recipes written by hand and the
+literal form. tests/test_docmodel.py holds the three in its proof, a shape of theirs admitted by `stage_rule`.
 
 Stage 7, the fourth live run, sends md2gdoc's own batches, its guard of `proven` off for the shapes a measurement's
 `allow` names alone (on for every other, and for all of a measurement that names none, the J items), and of
@@ -46,11 +47,12 @@ Stage 8, the fifth live run (PT-066, step 4 of the plan of 2026-12-15), does as 
 of a task list, then held shut by a guard of their own, lifted for the run alone (the measurements' `lift`): items K1
 to K4.
 
-  uv run --script tests/roundtrip/live.py token
+  uv run --script tests/roundtrip/live.py token --ledger PATH
   python3 tests/roundtrip/live.py dry [--item ID ...]
-  uv run --script tests/roundtrip/live.py run --stage 1..8 --limit N [--item ID ...] [--again] [--ledger PATH]
-  uv run --script tests/roundtrip/live.py verify --stage 4..8 --ledger PATH
-  uv run --script tests/roundtrip/live.py leftover | sweep
+  uv run --script tests/roundtrip/live.py run --stage 1..8 --limit N [--item ID ...] [--again] --ledger PATH
+      [--calls CALLS] [--gdocs GDOCS]
+  uv run --script tests/roundtrip/live.py verify --stage 1..8 --ledger PATH
+  uv run --script tests/roundtrip/live.py leftover | sweep --ledger PATH
   python3 tests/roundtrip/live.py status | readme [--check]
 """
 
@@ -86,6 +88,8 @@ import md2gdoc  # noqa: E402
 import pilot  # noqa: E402
 import record as rt  # noqa: E402
 import store  # noqa: E402
+# the ledger of calls is record.py's since PT-080, one ledger for every recorder; one made here holds CAPS
+from record import _ledger_change, _ledger_read, gate, owed  # noqa: E402
 
 LIVE_DIR = Path(os.environ.get("MD2GDOC_ROUNDTRIP_LIVE") or HERE / "live")
 STATUS_FILE = "_status.json"
@@ -101,7 +105,9 @@ STAGE_MOST = {1: 80, 2: 130, 3: 240, 4: 150, 5: 150, 6: 150, 7: 150, 8: 30}  # t
 # Stage 4 (PT-066 plan step 5) runs under the session's terms of PLR-20261212-01 besides: at most CAPS gdocs and calls
 # to Google, every call counted (each try of it) in a ledger the command line names, outside the repository, which
 # lists every gdoc made, when, and when it was trashed; the run stops before a call that would pass a cap, keeping a
-# call for each gdoc still to trash and to check in the trash (`Capped`, `verify`)
+# call for each gdoc still to trash and to check in the trash (`Capped`, `verify`); every stage since PT-080, CAPS
+# where `run --calls`, `--gdocs` give none at the ledger's first use. A cap counts tries, not HTTP requests: the client
+# libraries may send again below a try
 CAPS = {"gdocs": 150, "calls": 1000}
 SORTED_FROM = 3  # from this stage two runs are compared with each list of comments sorted (`compare_form`)
 RUNS, THIRD = ("A", "B"), "C"
@@ -4986,53 +4992,27 @@ def _put_env(key: str, value: str | None) -> None:
         os.environ[key] = value
 
 
-def _ledger_read(path: Path) -> dict:
-    return _json(path, {"caps": dict(CAPS), "calls": 0, "by_call": {}, "gdocs": {}})
-
-
-def _ledger_change(path: Path, change) -> dict:
-    with rt._locked(path.with_name(path.name + ".lock")):
-        led = _ledger_read(path)
-        change(led)
-        rt.write_atomic(path, json.dumps(led, indent=1) + "\n")
-        return led
-
-
-def owed(led: dict) -> int:
-    """The calls the ledger keeps back: one for each gdoc not trashed yet and one for each not yet checked in the
-    trash, and three for the listing by name at the end."""
-    gd = led["gdocs"].values()
-    return sum(1 for g in gd if not g.get("trashed")) + sum(1 for g in gd if "in_trash" not in g) + 3
-
-
-def gate(path: Path, name: str) -> None:
-    """One call to Google counted before it is sent; refused, the run stopping, where it would pass a cap. A trash
-    and a check of the trash are refused only past the cap itself, what `owed` keeps back being theirs."""
-    def change(led: dict) -> None:
-        free = name.startswith("files.update (trash)") or name.startswith("files.get (trashed)")
-        need = 1 + (0 if free else owed(led) + (2 if name == "files.create" else 0))
-        if led["calls"] + need > led["caps"]["calls"]:
-            raise rt.Stop(f"{led['calls']} calls made of the cap of {led['caps']['calls']}, {owed(led)} kept back for "
-                          f"the trash and its check: `{name}` is not sent")
-        if name == "files.create":  # counted as sent, so a gdoc whose answer was lost is counted too
-            if led.get("creates_sent", 0) >= led["caps"]["gdocs"]:
-                raise rt.Stop(f"{led.get('creates_sent', 0)} gdocs made of the cap of {led['caps']['gdocs']}: none "
-                              "is created")
-            led["creates_sent"] = led.get("creates_sent", 0) + 1
-        led["calls"] += 1
-        led["by_call"][name] = led["by_call"].get(name, 0) + 1
-    _ledger_change(path, change)
-
-
 class Capped(Recorder):
-    """The recorder of stages 4 to 6: every try of every call counted in its ledger before it is sent, every
-    gdoc listed there with when it was made and trashed."""
+    """The recorder of every stage and of every command that calls Google (PT-080; of stages 4 to 6 until then):
+    every try of every call counted in its ledger before it is sent, every gdoc listed there with when it was made
+    and trashed."""
 
     ledger: Path | None = None
 
+    def __init__(self):
+        if self.ledger is None:  # its own ledger, never one the environment names
+            raise rt.Stop("live.py: no ledger is named: a command that calls Google is given --ledger PATH")
+        super().__init__()
+
+    def count(self, name: str, answered: bool = False, refused: bool = False) -> None:
+        """Nothing: `call` counts each try in this recorder's own ledger, so record.py's `Live.call` does not."""
+
     def call(self, name: str, fn, write: bool = False, again: bool = True):
         def counted():
-            gate(self.ledger, name)
+            try:
+                gate(self.ledger, name)
+            except Exception as e:  # the ledger's own fault: never "no answer" from Google for md2gdoc to meet
+                raise rt.RecorderFault(f"the ledger of calls: {type(e).__name__}: {e}") from e
             return fn()
         return super().call(name, counted, write, again)
 
@@ -5052,8 +5032,9 @@ class Capped(Recorder):
 
     def sweep_all(self) -> int:
         """Trash the gdocs this recorder made and has not trashed, by their ids alone: one found by the script's name
-        is another run's, so it is named at the end and left."""
-        return self.sweep(list(alive()))
+        is another run's, so it is named at the end and left. Stages 1 to 3, capped since PT-080, sweep by name too,
+        as they did before (Recorder's)."""
+        return Recorder.sweep_all(self) if self.stage <= 3 else self.sweep(list(alive()))
 
     def in_trash(self, doc_id: str) -> bool:
         got = self.call("files.get (trashed)", lambda: self.d.api.files().get(
@@ -6090,15 +6071,19 @@ def _items(args) -> list[str]:
     return chosen
 
 
-def capped_pool(ledger: Path) -> Path:
+def capped_pool(ledger: Path, own_pool: bool = True) -> Path:
     """A capped stage's ledger, and the recorder's own ledger, pacing and list of gdocs alive beside it, outside the
     repository and outside md2gdoc's config directory, which is read for the token alone: the count of every stage
-    before is copied from the real one, read, the first time."""
+    before is copied from the real one, read, the first time. Without `own_pool` (stages 1 to 3, and `token`,
+    `leftover`, `sweep`) the lock, pacing, count of gdocs and list of gdocs alive stay the config directory's, shared
+    with record.py and pilot.py as before PT-080; only the ledger of calls is the one named."""
     ledger = ledger.resolve()
     real = md2gdoc.config_dir().resolve()
     for no in (ROOT.resolve(), real):
         if ledger == no or no in ledger.parents:
             raise SystemExit(f"live.py: the ledger must be outside {no}")
+    if not own_pool:
+        return ledger
     pool = ledger.parent / (ledger.stem + "-pool")
     pool.mkdir(parents=True, exist_ok=True)
     if not (pool / LEDGER).exists() and (real / "roundtrip" / LEDGER).exists():
@@ -6117,17 +6102,18 @@ def cmd_run(args) -> int:
     if most is None or not 1 <= args.limit <= most:
         raise SystemExit(f"live.py: --limit for stage {args.stage} is 1 to {most}")
     items = _items(args)
-    if args.stage >= 4 and not args.ledger:
-        raise SystemExit("live.py: stages 4 to 8 run with --ledger PATH, outside the repository")
-    ledger = capped_pool(Path(args.ledger)) if args.stage >= 4 else None
+    if not args.ledger:
+        raise SystemExit("live.py: every stage runs with --ledger PATH, outside the repository")
+    ledger = capped_pool(Path(args.ledger), own_pool=args.stage >= 4)
     rt.one_recorder()
     for sig in (signal.SIGTERM, signal.SIGHUP):
         signal.signal(sig, _stop)
-    if ledger is not None:
-        Capped.ledger = ledger
-        _ledger_change(ledger, lambda led: led.setdefault("runs", []).append(rt.now()))
-    live = Capped() if ledger is not None else Recorder()
-    live.limit = args.limit
+    Capped.ledger = ledger
+    asked = {k: v for k, v in (("gdocs", args.gdocs), ("calls", args.calls)) if v is not None}
+    rt.raise_caps(ledger, asked, CAPS)  # CAPS for what a ledger's first use is not given
+    _ledger_change(ledger, lambda led: led.setdefault("runs", []).append(rt.now()))
+    live = Capped()
+    live.limit, live.stage = args.limit, args.stage  # the stage given, which `sweep_all` reads, before any item
     code = 0
     try:
         code = 1 if record(live, items, args.again) else 0
@@ -6148,7 +6134,7 @@ def cmd_run(args) -> int:
 
 def cmd_verify(args) -> int:
     """Each gdoc of a capped stage's ledger read by a Drive get: whether it is in the trash, written in the ledger."""
-    Capped.ledger = capped_pool(Path(args.ledger))
+    Capped.ledger = capped_pool(Path(args.ledger), own_pool=args.stage >= 4)
     live = Capped()
     gdocs = _ledger_read(Capped.ledger)["gdocs"]
     other = sorted({g["item"] for g in gdocs.values() if ITEMS.get(g["item"], {}).get("stage") != args.stage})
@@ -6170,16 +6156,24 @@ def cmd_verify(args) -> int:
     return 0 if all(out.values()) else 1
 
 
+def capped(args) -> Capped:
+    """The recorder of a command that calls Google outside a run, under the caps of the ledger it names (PT-080)."""
+    Capped.ledger = capped_pool(Path(args.ledger), own_pool=False)
+    _ledger_change(Capped.ledger, lambda led: None, CAPS)
+    return Capped()
+
+
 def cmd_token(args) -> int:
-    live = Recorder()
+    live = capped(args)
     print(f"the token is good; Docs under this script's name that are not in the trash: {len(live.named())}")
     return 0
 
 
 def cmd_leftover(args) -> int:
-    live = Recorder()
-    if args.command == "sweep":
-        print(f"trashed {live.sweep_all()} Docs: this script's list of Docs not trashed, then Drive's by name")
+    live = capped(args)
+    if args.command == "sweep":  # the gdocs found by name too, as a sweep of Recorder's
+        print(f"trashed {Recorder.sweep_all(live)} Docs: this script's list of Docs not trashed, then Drive's by "
+              "name")
         save_status(live.named())
     left = live.named()
     print(f"{docs_counted()['created']} Docs created of {CEILING}; this script's list of Docs not trashed: "
@@ -7346,12 +7340,17 @@ def main(argv: list[str] | None = None) -> int:
             p.add_argument("--stage", type=int, required=True)
             p.add_argument("--limit", type=int, required=True)
             p.add_argument("--again", action="store_true")
-            p.add_argument("--ledger", help="stages 4 to 8: the ledger of the run's caps, outside the repository")
+            p.add_argument("--ledger", help="the ledger of the run's caps, outside the repository: every stage")
+            for cap in ("calls", "gdocs"):
+                p.add_argument(f"--{cap}", type=int, metavar=cap.upper(),
+                               help=f"the cap of {cap} of the ledger: at its first use, else CAPS; only raised after")
     p = sub.add_parser("verify")
     p.add_argument("--ledger", required=True)
-    p.add_argument("--stage", type=int, required=True, choices=[n for n in STAGE_MOST if n >= 4])
-    for name in ("token", "leftover", "sweep", "status"):
-        sub.add_parser(name)
+    p.add_argument("--stage", type=int, required=True, choices=list(STAGE_MOST))
+    for name in ("token", "leftover", "sweep"):
+        sub.add_parser(name).add_argument("--ledger", required=True,
+                                          help="the ledger of the command's caps, outside the repository")
+    sub.add_parser("status")
     p = sub.add_parser("readme")
     p.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)

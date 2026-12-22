@@ -364,7 +364,9 @@ def generated(status: dict, recs: dict) -> str:
         out.append(f"- One recorder state made every section: recorder {x['version']}, SHA-256 opening "
                    f"{x['record_py_sha256'][:12]} for [record.py](record.py), {x['cases_py_sha256'][:12]} for "
                    f"[cases.py](cases.py), {x['store_py_sha256'][:12]} for [store.py](store.py); a test holds the "
-                   "three files in the tree to those.")
+                   "three files in the tree to those, [record.py](record.py) since 2026-12-22 to the file PT-080's cap "
+                   "on calls left, its syntax tree showing that only the cap's parts differ from the file that made "
+                   "the record.")
     else:
         out.append(f"- {len(states)} recorder states made the sections; a test fails on more than one.")
     out.append(f"- {s['cases']} cases" + (f", of a scope of {len(status['scope'])}" if status.get("scope") else "")

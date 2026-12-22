@@ -14,8 +14,9 @@ recorder and superseded by STEPS here: several of those steps could not be run a
 the frozen recorder, so each entry it stores carries this file's own sha256 beside the recorder's.
 
     tests/roundtrip/hand.py list                  the steps, their runs, the Docs they need and the Docs left
-    tests/roundtrip/hand.py run H1                run 1 of step H1 on the step's own case and layer
-    tests/roundtrip/hand.py run H18 --run 2 --note "the block lost its frame"
+    tests/roundtrip/hand.py run H1 --calls CAP    run 1 of step H1 on the step's own case and layer, under the cap
+                                                  CAP of calls to Google (record.py's ledger of calls, PT-080)
+    tests/roundtrip/hand.py run H18 --run 2 --note "the block lost its frame" --calls CAP
     tests/roundtrip/hand.py dry                   every run of every step with no network and no person: the
                                                   answers come from the record, the entry goes to a temporary folder
 
@@ -722,6 +723,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--note", default="", help="a line stored with the entry: what you saw that the Doc does not hold")
     p.add_argument("--no-repack", action="store_true", help="leave packing the record and the README's block to "
                                                             "later commands")
+    p.add_argument("--calls", type=int, required=True, metavar="CAP",
+                   help="the cap on the running total of calls to Google that record.py, hand.py and pilot.py share "
+                        "and keep across runs (`rt.use_calls`, PT-080)")
     p.set_defaults(fn=cmd_run)
     p = sub.add_parser("dry", help="every run with no network and no person, stored in a temporary folder")
     p.add_argument("steps", nargs="*")
@@ -735,6 +739,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "run":
         for sig in (signal.SIGTERM, signal.SIGHUP):
             signal.signal(sig, stop)
+        rt.use_calls(args.calls)
     try:
         return args.fn(args)
     except rt.Stop as e:

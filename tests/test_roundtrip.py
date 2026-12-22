@@ -7,14 +7,19 @@ against ReplayDrive, which answers only for the input that was recorded.
 tests/roundtrip/README.md, Not covered, names the fields no offline check can prove: only `record.py drift` can."""
 
 import argparse
+import ast
 import collections
+import contextlib
 import copy
 import datetime
+import hashlib
+import io
 import json
 import os
 import pickle
 import random
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -65,6 +70,72 @@ SAMPLE_OF_FULL, SAMPLE_OF_THE_OTHERS = 6, 24  # 12 and 40 until the pinned cases
 # the rest that have a tool layer. A tool-layer case in neither is checked only with MD2GDOC_ROUNDTRIP_ALL.
 SAMPLE_REPLAYED = 6
 WORK_FILE, WORK_SECTION = ROOT / "chadkit" / "work" / "PT-066.md", "### Step 1b"
+
+
+# record.py was changed after the recording, on 2026-12-22, for the cap on calls (PT-080): every try of every call
+# counted before it is sent, in a ledger every recorder command shares. Nothing it records changed. So the record's
+# stamp holds for record.py only while the tree's record.py is the file that change left, RECORD_PY_AFTER_THE_CAP,
+# and its syntax tree differs from the file that made the record, at RECORDING_COMMIT, in the parts the cap needs
+# alone (CAP_PARTS); of those, CAP_NEW are new, in no part of the file before. Any other change to record.py fails
+# the stamp's test until the record is made again.
+RECORD_PY_OF_THE_RECORDING = "65c1d3163cbb83bd9f19ccdeb7f57727ab3427875ad9ebf75b41dabebdc09d94"
+RECORD_PY_AFTER_THE_CAP = "089952cd682d188fad1d03fbfec4c0e1964026fd086df5f692e48a8dc0c766ce"
+RECORDING_COMMIT = "7d7c1637070638af19527ad69b1ebb5a0ccbb4c5"
+CAP_NEW = {"CALLS,CALLS_LEDGER", "CALLS_ASKED", "_ledger_read", "_ledger_change", "owed", "gate", "use_calls",
+           "raise_caps", "cmd_recount", "Live.ledger", "Live.count"}
+CAP_PARTS = CAP_NEW | {"main", "Live.__init__", "Live.call"}
+
+
+def stamp_holds(stamp: dict, now: dict) -> bool:
+    """A section's stamp against the tree's hashes: the same, or the same but record.py, which is the file the cap on
+    calls left where the stamp's is the recording's."""
+    if stamp == now:
+        return True
+    return (now.get("record_py_sha256") == RECORD_PY_AFTER_THE_CAP
+            and stamp.get("record_py_sha256") == RECORD_PY_OF_THE_RECORDING
+            and {**now, "record_py_sha256": RECORD_PY_OF_THE_RECORDING} == stamp)
+
+
+def syntax_parts(source: str) -> list[tuple[str, str]]:
+    """Each statement of a module, and of each class in it, as its syntax tree dumps it, in order: a function's,
+    a class's or an assignment's by its name (`Class.name` in a class, the class itself with its body left out), any
+    other by none. Comments and line numbers are no part of it."""
+    def name(node) -> str:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            return node.name
+        targets = node.targets if isinstance(node, ast.Assign) else [node.target] \
+            if isinstance(node, ast.AnnAssign) else []
+        return ",".join(n.id for t in targets for n in ast.walk(t) if isinstance(n, ast.Name))
+
+    out = []
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.ClassDef):
+            out.append((node.name, ast.dump(ast.ClassDef(node.name, node.bases, node.keywords, [], node.decorator_list,
+                                                         []))))
+            out += [(f"{node.name}.{name(n)}" if name(n) else node.name, ast.dump(n)) for n in node.body]
+        else:
+            out.append((name(node), ast.dump(node)))
+    return out
+
+
+def outside_the_cap(before: str, after: str) -> list[str]:
+    """Where `after` differs from `before` outside CAP_PARTS: each statement's name, or its place among those of
+    none. A name of CAP_PARTS that holds several (`LEDGER, DOCS_LIMIT`) is no exemption."""
+    a, b = ([(k, v) for k, v in syntax_parts(x) if k not in CAP_PARTS] for x in (before, after))
+    if a == b:
+        return []
+    names = sorted({k or "a statement of no name" for k, v in set(a) ^ set(b)})
+    return names or ["the order of the statements"]
+
+
+def recording_s_record_py() -> str | None:
+    """record.py as it made the record, from git; None where the commit is absent, a clone of main or a shallow one."""
+    try:
+        got = subprocess.run(["git", "-C", str(ROOT), "show", f"{RECORDING_COMMIT}:tests/roundtrip/record.py"],
+                             capture_output=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return got.stdout.decode("utf-8") if got.returncode == 0 else None
 
 
 def pinned() -> list[str]:
@@ -418,14 +489,54 @@ class TestRecordFiles(unittest.TestCase):
         self.assertIn(rt.ACTS["unsettled"], events.items[0]["acted"])
 
     def test_the_three_hashed_files_are_the_ones_that_made_the_record(self):
-        """record.py, cases.py and store.py in the tree hash to the stamp every section carries: a change to any
-        of them after the recording fails here until the record is made again."""
+        """record.py, cases.py and store.py in the tree hash to the stamp every section carries, record.py since
+        2026-12-22 to the file the cap on calls left (`stamp_holds`): a change to any of them after the recording
+        fails here until the record is made again."""
         here = Path(rt.__file__).resolve().parent
         now = {f"{name}_py_sha256": rt.file_sha256(here / f"{name}.py") for name in ("record", "cases", "store")}
         for case_id, rec in RECORDS.items():
             for section in (s for s in rt.LAYERS if s in rec):
                 stamp = {k: v for k, v in rec[section]["recorder"].items() if k != "version"}
-                self.assertEqual(stamp, now, f"{case_id} {section}")
+                self.assertTrue(stamp_holds(stamp, now), f"{case_id} {section}: {stamp} against {now}")
+
+    def test_record_py_differs_from_the_recording_s_in_the_cap_on_calls_alone(self):
+        """The file that made the record, from git, against the tree's: by their syntax trees, only CAP_PARTS
+        differ, and CAP_NEW are new. Skipped where that commit is absent, a clone of main or a shallow one."""
+        old = recording_s_record_py()
+        if old is None:
+            self.skipTest(f"no commit {RECORDING_COMMIT[:12]} in this clone: the syntax trees cannot be compared")
+        self.assertEqual(hashlib.sha256(old.encode("utf-8")).hexdigest(), RECORD_PY_OF_THE_RECORDING)
+        new = Path(rt.__file__).read_text(encoding="utf-8")
+        self.assertEqual(rt.file_sha256(Path(rt.__file__)), RECORD_PY_AFTER_THE_CAP)
+        self.assertEqual(outside_the_cap(old, new), [])
+        self.assertEqual(CAP_NEW & {k for k, _ in syntax_parts(old)}, set(), "a name of the cap's is no new one")
+        self.assertTrue(CAP_NEW <= {k for k, _ in syntax_parts(new)})
+
+    def test_a_planted_edit_to_record_py_fails_the_stamp(self):
+        """An edit outside the cap's parts is found by the syntax trees, against the file that made the record too
+        where git has it, and any edit, inside those parts too, by the hash."""
+        new, old = Path(rt.__file__).read_text(encoding="utf-8"), recording_s_record_py()
+        stamp = {"version": rt.RECORDER, "record_py_sha256": RECORD_PY_OF_THE_RECORDING, "cases_py_sha256": "c",
+                 "store_py_sha256": "s"}
+        in_place = '"files.update (for init\'s files.create)", shape=shape'
+        edits = [("PACE = 1.1", "PACE = 1.2", ["PACE"]),
+                 (in_place, in_place.replace("init's", "the"), ["Proxy.create"]),
+                 ("    sys.exit(main())", "    sys.exit(main() or 0)", ["a statement of no name"]),
+                 ("gate(self.ledger, name, 2 if", "gate(self.ledger, name, 3 if", [])]  # inside the cap's parts
+        for before, after, outside in edits:
+            with self.subTest(edit=after):
+                self.assertEqual(new.count(before), 1)
+                planted = new.replace(before, after)
+                self.assertEqual(outside_the_cap(new, planted), outside)
+                if old is not None:
+                    self.assertEqual(outside_the_cap(old, planted), outside)
+                now = {**stamp, "record_py_sha256": hashlib.sha256(planted.encode("utf-8")).hexdigest()}
+                self.assertFalse(stamp_holds(stamp, now))
+        self.assertTrue(stamp_holds(stamp, {**stamp, "record_py_sha256": RECORD_PY_AFTER_THE_CAP}))
+        self.assertFalse(stamp_holds({**stamp, "cases_py_sha256": "other"},
+                                     {**stamp, "record_py_sha256": RECORD_PY_AFTER_THE_CAP}))
+        self.assertFalse(stamp_holds({**stamp, "record_py_sha256": "another recording's"},
+                                     {**stamp, "record_py_sha256": RECORD_PY_AFTER_THE_CAP}))
 
     def test_every_section_a_case_is_due_is_there(self):
         for case in DUE:
@@ -1348,7 +1459,7 @@ class HandSteps(unittest.TestCase):
                     self.assertEqual((entry["step"], entry["run"], entry["of_runs"], entry["note"], entry["layer"]),
                                      (step_id, n, len(step["runs"]), "a note", layer))
                     self.assertEqual(entry["hand_py_sha256"], sha)
-                    self.assertEqual(entry["recorder"], STATUS["recorder"])
+                    self.assertTrue(stamp_holds(STATUS["recorder"], entry["recorder"]))  # PT-080's record.py
                     self.assertEqual(entry["do"], run["do"])
                     self.assertEqual(entry["route"][0], "files.update" if hand.docs_needed(step, layer) == 0
                                      else "files.create")
@@ -2277,10 +2388,14 @@ class Runs(unittest.TestCase):
         self.assertEqual(events.items[1]["saw"], {"equals": "the export read before the write"})
         self.assertEqual(events.live.transients, [])
 
-    def live(self):
+    def live(self, ledger: Path | None = None):
         live = rt.Live.__new__(rt.Live)
         live.calls, live.retries, live.created = collections.Counter(), 0, 0
         live.last_export, live.transients = {}, []
+        if ledger is None:  # no Google behind it, so nothing is counted in a ledger of calls (PT-080)
+            live.count = lambda name, answered=False, refused=False: None
+        else:
+            live.ledger = ledger
         return live
 
     def error(self, status: int) -> Exception:
@@ -2405,6 +2520,259 @@ class Faults(unittest.TestCase):
         with patch.dict(rt.os.environ, {rt.PARENT: "2"}), patch.object(rt.os, "getppid", lambda: 2):
             live.call("files.export", lambda: made.append("export"))
         self.assertEqual(made, ["trash", "export"])
+
+    def calls_ledger(self, tmp: str, cap: int) -> Path:
+        """The ledger of calls `use_calls` names, in a config directory of the test's own, made with the cap `cap`
+        as a command's first call makes it; the environment put back after."""
+        self.enterContext(patch.dict(os.environ, {"MD2GDOC_CONFIG_DIR": tmp}))
+        path = rt.use_calls(cap)
+        with patch.object(sys, "__stderr__", io.StringIO()):
+            rt.raise_caps(path, {"calls": cap})
+        del os.environ[rt.CALLS_ASKED]  # made: no Live of the test's sets it again
+        return path
+
+    def test_the_call_past_the_cap_is_not_sent_and_the_ledger_is_unchanged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.calls_ledger(tmp, 10)
+            live, sent = Runs.live(self, path), []
+            room = 10 - rt.owed(rt._ledger_read(path))  # three kept back for a listing at the end
+            for _ in range(room):
+                live.call("files.export", lambda: sent.append(1))
+            before = path.read_bytes()
+            with self.assertRaises(rt.Stop) as caught:
+                live.call("files.export", lambda: sent.append(1))
+            self.assertIn("is not sent", str(caught.exception))
+            self.assertEqual((len(sent), path.read_bytes()), (room, before))
+            self.assertEqual(rt._ledger_read(path)["by_call"], {"files.export": room})
+
+    def test_a_trash_and_its_check_are_sent_at_the_cap_and_not_past_it(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.calls_ledger(tmp, 10)
+            rt._ledger_change(path, lambda led: led.update(calls=7, alive=2))
+            live, sent = Runs.live(self, path), []
+            with self.assertRaises(rt.Stop):
+                live.call("files.export", lambda: sent.append("export"))
+            live.call("files.update (trash)", lambda: sent.append("trash"))
+            live.call("files.get (trashed)", lambda: sent.append("check"))
+            live.call("files.update (trash)", lambda: sent.append("trash"))
+            with self.assertRaises(rt.Stop):
+                live.call("files.update (trash)", lambda: sent.append("trash"))
+            self.assertEqual(sent, ["trash", "check", "trash"])
+            self.assertEqual((rt._ledger_read(path)["calls"], rt._ledger_read(path)["alive"]), (10, 0))
+
+    def test_a_call_is_kept_back_for_each_gdoc_alive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.calls_ledger(tmp, 10)
+            rt._ledger_change(path, lambda led: led.update(calls=5, alive=2))
+            self.assertEqual(rt.owed(rt._ledger_read(path)), 3 + 2)
+            with self.assertRaises(rt.Stop):  # 5 made, 5 kept back: no room for one more
+                rt.gate(path, "files.export")
+            rt._ledger_change(path, lambda led: led.update(alive=1))
+            rt.gate(path, "files.export")
+            # Live.call: a create counted is a gdoc alive, one refused by Google none, one with no answer one still
+            # (it may have made one); a trash answered, or answered 404, is one fewer
+            rt._ledger_change(path, lambda led: led.update(calls=0, alive=0, caps={"calls": 100}))
+            live = Runs.live(self, path)
+            live.call("files.create", lambda: {"doc_id": "x"})
+            live.call("files.create", lambda: {"doc_id": "y"})
+            with self.assertRaises(Exception):
+                live.call("files.create", lambda: (_ for _ in ()).throw(Runs.error(self, 400)))
+            self.assertEqual(rt._ledger_read(path)["alive"], 2)
+            with self.assertRaises(OSError):
+                live.call("files.create", lambda: (_ for _ in ()).throw(ConnectionResetError()), again=False)
+            self.assertEqual(rt._ledger_read(path)["alive"], 3)
+            with self.assertRaises(Exception):  # a 5xx may have made one, so it stays counted
+                live.call("files.create", lambda: (_ for _ in ()).throw(Runs.error(self, 503)), again=False)
+            self.assertEqual(rt._ledger_read(path)["alive"], 4)
+            rt._ledger_change(path, lambda led: led.update(alive=3))
+            live.call("files.update (trash)", lambda: None)
+            with self.assertRaises(Exception):
+                live.call("files.update (trash)", lambda: (_ for _ in ()).throw(Runs.error(self, 404)))
+            self.assertEqual(rt._ledger_read(path)["alive"], 1)
+            self.assertEqual(rt._ledger_read(path)["calls"], 7, "every try counted, the refused ones too")
+
+    def test_a_create_counted_keeps_its_calls_back_at_once(self):
+        """The reservation of a create is in the ledger from its count, in the same change, so a process of
+        `--jobs` cannot spend it while the create is on its way."""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.calls_ledger(tmp, 12)
+            rt.gate(path, "files.create", pending=True)  # 1 + 3 kept back + 2 for the new gdoc: sent
+            led = rt._ledger_read(path)
+            self.assertEqual((led["calls"], led["alive"], rt.owed(led)), (1, 1, 4))
+            for _ in range(12 - 1 - 4):
+                rt.gate(path, "files.export")  # another process's calls: what is kept back is not theirs
+            with self.assertRaises(rt.Stop):
+                rt.gate(path, "files.export")
+            rt.gate(path, "files.update (trash)")  # the gdoc's trash, from what was kept back for it
+            self.assertEqual(rt._ledger_read(path)["calls"], 9)
+
+    def test_recount_counts_the_gdocs_alive_again_from_the_pool_s_lists(self):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()) as said:
+            path = self.calls_ledger(tmp, 10)
+            rt._ledger_change(path, lambda led: led.update(alive=5))
+            (rt.pool_dir() / "pilot-docs-alive.json").write_text(json.dumps({"a": "one", "b": "two"}))
+            (rt.pool_dir() / "live-docs-alive.json").write_text("{}")
+            (rt.pool_dir() / "pool.json").write_text(json.dumps({"reused": "c"}))
+            self.assertEqual(rt.main(["recount"]), 0)
+            rt._ONE.pop().close()  # the recorder's lock it took, held until the process ends otherwise
+            self.assertEqual(rt._ledger_read(path)["alive"], 2)
+            self.assertIn("5 before, 2 now", said.getvalue())
+
+    def test_recount_refuses_while_a_recorder_runs(self):
+        import fcntl
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.calls_ledger(tmp, 10)
+            rt._ledger_change(path, lambda led: led.update(alive=5))
+            with open(rt.pool_dir() / "recorder.lock", "a+") as held:  # a recorder command running
+                fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                with self.assertRaises(SystemExit) as caught:
+                    rt.main(["recount"])
+            self.assertIn("another recorder command is running", str(caught.exception))
+            self.assertEqual(rt._ledger_read(path)["alive"], 5)
+
+    def test_a_cap_set_inside_a_command_of_md2gdoc_s_stays_out_of_its_kept_stderr(self):
+        """`run_tool` keeps md2gdoc's stderr for the record; the cap's line goes to the real stderr, outside it."""
+        with tempfile.TemporaryDirectory() as tmp, patch.object(sys, "__stderr__", io.StringIO()) as real:
+            path = self.calls_ledger(tmp, 10)
+            rt.use_calls(20)
+            live, kept = Runs.live(self, path), io.StringIO()
+            with contextlib.redirect_stderr(kept), contextlib.redirect_stdout(kept):
+                live.call("files.export", lambda: "text", again=False)
+            self.assertEqual(kept.getvalue(), "")
+            self.assertIn("raised from 10 to 20", real.getvalue())
+
+    def test_init_s_create_answered_in_place_counts_two(self):
+        """`Proxy.create` on a reused Doc sends an update and a lookup in one try of the recorder's."""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.calls_ledger(tmp, 100)
+            live, doc_id, sent = Runs.live(self, path), "1" * 44, []
+            live.d = type("d", (), {
+                "update": lambda self, d, markdown: sent.append("update"),
+                "lookup": lambda self, d: sent.append("lookup") or {"doc_id": d, "link": "L", "version": 2}})()
+            rt.Proxy(live, rt.Masker(), on=doc_id).create("name", "Para.\n", None)
+            led = rt._ledger_read(path)
+            self.assertEqual(sent, ["update", "lookup"])
+            self.assertEqual((led["calls"], led["by_call"]), (2, {"files.update (for init's files.create)": 2}))
+            self.assertEqual(led.get("alive", 0), 0, "no gdoc was made")
+
+    def test_a_fault_of_the_ledger_is_the_recorder_s_and_no_answer_of_google_s(self):
+        """A ledger that cannot be written ends the process as the recorder's fault: md2gdoc never meets it as an
+        answer of Google's that may not come again, which the record would keep."""
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "a file").write_text("x")
+            live, sent = Runs.live(self, Path(tmp) / "a file" / "calls.json"), []
+            proxy = rt.Proxy(live, rt.Masker())
+            live.d = type("d", (), {"export": lambda self, doc_id: sent.append(doc_id)})()
+            with self.assertRaises(rt.RecorderFault):
+                proxy.export("0" * 44)
+            self.assertEqual((sent, proxy.passing, proxy.traffic), ([], [], []))
+
+    def test_a_live_with_no_ledger_named_stops_before_any_call(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(rt.md2gdoc, "connect") as connect:
+            env = {k: v for k, v in os.environ.items() if k != rt.CALLS}
+            with patch.dict(os.environ, env, clear=True):
+                with self.assertRaises(rt.Stop) as caught:
+                    rt.Live()
+                self.assertIn("--calls CAP", str(caught.exception))
+                connect.assert_not_called()
+                path = self.calls_ledger(tmp, 5)
+                self.assertEqual(rt.Live().ledger, path)
+                connect.assert_called_once()
+
+    def test_two_processes_share_one_ledger_and_its_cap(self):
+        code = ("import sys\nsys.path[:0] = [sys.argv[1]]\nfrom pathlib import Path\nimport record as rt\n"
+                "try:\n    for _ in range(40):\n        rt.gate(Path(sys.argv[2]), 'files.export')\n"
+                "except rt.Stop:\n    sys.exit(rt.STOPPED)\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = self.calls_ledger(tmp, 53)  # 50 calls, 3 kept back
+            procs = [subprocess.Popen([sys.executable, "-c", code, str(rt.HERE), str(path)]) for _ in range(2)]
+            codes = {p.wait(timeout=120) for p in procs}
+            led = rt._ledger_read(path)
+            self.assertEqual((led["calls"], led["by_call"]), (50, {"files.export": 50}))
+            self.assertIn(rt.STOPPED, codes, "80 tried, 50 sent: one process at least was stopped")
+            self.assertLessEqual(codes, {0, rt.STOPPED})
+
+    def test_a_run_stopped_and_run_again_keeps_its_count_and_its_cap(self):
+        """The cap only raised; each change said, old and new, and a cap asked below the stored one said to hold; once
+        for one command's mark, its processes of `--jobs` saying nothing more."""
+        with tempfile.TemporaryDirectory() as tmp, patch.object(sys, "__stderr__", io.StringIO()) as said:
+            path = self.calls_ledger(tmp, 10)
+            for _ in range(4):
+                rt.gate(path, "files.export")
+            for again, cap in ((10, 10), (5, 10), (20, 20)):
+                rt.raise_caps(path, {"calls": again}, mark=f"run {again}")
+                rt.raise_caps(path, {"calls": again}, mark=f"run {again}")  # a second process of the same run
+                led = rt._ledger_read(path)
+                self.assertEqual((led["calls"], led["caps"]["calls"]), (4, cap), f"--calls {again}")
+            lines = [line for line in said.getvalue().splitlines() if "cap of calls" in line]
+            self.assertEqual(len(lines), 2, lines)  # 10 again changes nothing and is said by no line
+            self.assertIn("asked, 5, is below the one stored, 10, which holds", lines[0])
+            self.assertIn("raised from 10 to 20", lines[1])
+            fresh = Path(tmp) / "fresh.json"
+            rt.raise_caps(fresh, {"calls": 3}, {"calls": 1000, "gdocs": 150})  # at its first use, as asked
+            self.assertEqual(rt._ledger_read(fresh)["caps"], {"calls": 3, "gdocs": 150})
+            self.assertIn("the cap of calls set to 3", said.getvalue())
+            with self.assertRaises(SystemExit):
+                rt.use_calls(0)
+            self.assertEqual(os.environ[rt.CALLS], str(path))
+
+    def test_a_command_its_own_checks_refuse_leaves_the_cap_as_it_was(self):
+        """`run --calls` refused by `check_state`, the recording begun by another record.py: the cap stays, and is
+        raised by the first call of a command that passes them."""
+        with tempfile.TemporaryDirectory() as tmp, patch.object(rt.signal, "signal"), \
+                patch.object(rt, "one_recorder"), patch.object(sys, "__stderr__", io.StringIO()) as said, \
+                patch.object(rt, "load_status", lambda: {"recorder": {"another": "state"}, "runs": [], "cases": {}}):
+            path = self.calls_ledger(tmp, 10)
+            before = path.read_bytes()
+            with self.assertRaises(SystemExit) as caught:
+                rt.main(["run", "--calls", "20"])
+            self.assertIn("begin", str(caught.exception))
+            self.assertEqual(path.read_bytes(), before)
+            self.assertNotIn("cap of calls", said.getvalue())
+            live = Runs.live(self, path)  # the first call of a command that passed its checks
+            live.call("files.export", lambda: "text")
+            self.assertEqual(rt._ledger_read(path)["caps"]["calls"], 20)
+            self.assertIn("raised from 10 to 20", said.getvalue())
+
+    def test_the_processes_of_jobs_inherit_the_ledger_and_the_cap_asked(self):
+        envs = []
+
+        class Proc:
+            def __init__(self, cmd, env=None):
+                envs.append(env)
+
+            def poll(self):
+                return 0
+
+        args = type("args", (), {"jobs": 2, "layer": "both", "route": "update", "fresh": False})()
+        with tempfile.TemporaryDirectory() as tmp, patch.object(rt.subprocess, "Popen", Proc), \
+                patch.object(rt.time, "sleep"):
+            path = self.calls_ledger(tmp, 10)
+            rt.use_calls(30)
+            rt.spread(["CB-001", "CB-002"], args, False, Path(tmp))
+        self.assertEqual(len(envs), 2)
+        for env in envs:
+            self.assertEqual(env[rt.CALLS], str(path))
+            self.assertEqual(env[rt.CALLS_ASKED].split(" ")[0], "30")
+            self.assertEqual(env[rt.PARENT], str(os.getpid()))
+
+    def test_a_process_of_jobs_needs_no_calls_and_every_other_live_command_does(self):
+        worked = []
+        with tempfile.TemporaryDirectory() as tmp, patch.object(rt.signal, "signal"), \
+                patch.object(rt, "one_recorder", side_effect=AssertionError("no lock before --calls")), \
+                patch.object(rt, "work", lambda *args: worked.append(args)):
+            for argv in (["run"], ["drift"], ["combined"], ["hand", "CB-001", "H1"]):
+                with self.subTest(argv=argv), self.assertRaises(SystemExit) as caught:
+                    rt.main(argv)
+                self.assertIn("--calls CAP", str(caught.exception))
+            for command in ("run", "drift"):
+                self.assertEqual(rt.main([command, "--only", "CB-001", "--slot", "0", "--report",
+                                          str(Path(tmp) / "r.json")]), 0)
+        self.assertEqual(len(worked), 2)
+        for argv in (["run", "H1"], ["run", "H1", "--calls", "x"]):
+            with self.subTest(argv=argv), self.assertRaises(SystemExit), \
+                    contextlib.redirect_stderr(io.StringIO()):
+                hand.main(argv)
 
     def test_a_file_is_written_whole_or_not_at_all(self):
         with tempfile.TemporaryDirectory() as tmp:

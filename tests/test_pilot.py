@@ -7,6 +7,7 @@ string of Google's is computed again here. The recorder itself is run against it
 code paths run and that it trashes what it creates, and nothing about Google."""
 
 import json
+import os
 import re
 import sys
 import tempfile
@@ -174,6 +175,24 @@ class TestPilotRecorder(unittest.TestCase):
                         pilot.record(live, [1], None, False)
                 self.assertEqual(pilot.docs_counted()["created"], 1)
                 self.assertEqual((pilot.alive(), live.named()), ({}, []))
+
+    def test_every_command_that_calls_google_is_given_a_cap_and_the_fake_counts_nothing(self):
+        """`run`, `token`, `leftover` and `sweep` take `--calls N` into record.py's ledger of calls (PT-080), and
+        refuse to start without it; the fake's calls reach no Google, so no ledger of calls is written."""
+        for command in ("run", "token", "leftover", "sweep"):
+            with self.subTest(command=command):
+                with self.assertRaises(SystemExit), patch("sys.stderr"):
+                    pilot.main([command])
+                name = "cmd_leftover" if command == "sweep" else f"cmd_{command}"
+                with patch.object(rt, "use_calls") as use, patch.object(pilot, name, lambda args: 0):
+                    self.assertEqual(pilot.main([command, "--calls", "7"]), 0)
+                use.assert_called_once_with(7)
+        with tempfile.TemporaryDirectory() as tmp, patch("builtins.print"):
+            with patch.dict("os.environ", {"MD2GDOC_CONFIG_DIR": str(Path(tmp) / "config")}):
+                os.environ.pop(rt.CALLS, None)
+                live = pilot.FakeLive()
+                self.assertEqual(live.call("files.export", lambda: "text"), "text")
+                self.assertFalse((rt.pool_dir() / rt.CALLS_LEDGER).exists())
 
 
 if __name__ == "__main__":

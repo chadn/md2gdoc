@@ -21,10 +21,10 @@ It takes the recorder's proven parts from record.py and changes nothing of it: t
 (`leaks`), the lock (`one_recorder`) and the store's packed form. Its own: a ledger of the Docs it creates with a
 limit of its own, a file of the Docs not yet trashed, and a fake of Google for a dry run of every code path.
 
-  uv run --script tests/roundtrip/pilot.py token
+  uv run --script tests/roundtrip/pilot.py token --calls CAP
   python3 tests/roundtrip/pilot.py dry
-  uv run --script tests/roundtrip/pilot.py run [--row N ...] [--only NAME ...] [--again]
-  uv run --script tests/roundtrip/pilot.py leftover | sweep
+  uv run --script tests/roundtrip/pilot.py run [--row N ...] [--only NAME ...] [--again] --calls CAP
+  uv run --script tests/roundtrip/pilot.py leftover | sweep --calls CAP
   python3 tests/roundtrip/pilot.py status | readme [--check]
   uv run --no-project --with markdown-it-py==4.3.0 --with mistune==3.4.0 python tests/roundtrip/pilot.py carry
 """
@@ -812,6 +812,9 @@ class FakeLive(PilotLive):
 
     def _pace(self) -> None:
         pass
+
+    def count(self, name: str, answered: bool = False, refused: bool = False) -> None:
+        """Nothing: the fake's calls reach no Google, so none is counted in a ledger of calls."""
 
 
 # ---- one measurement
@@ -2169,17 +2172,24 @@ def cmd_readme(args) -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
+    calls = ("the cap on the running total of calls to Google that record.py, hand.py and pilot.py share and keep "
+             "across runs (`rt.use_calls`, PT-080)")
     for name in ("run", "dry"):
         p = sub.add_parser(name)
         p.add_argument("--row", type=int, action="append", choices=sorted(ROWS))
         if name == "run":
             p.add_argument("--only", action="append")
             p.add_argument("--again", action="store_true")
-    for name in ("token", "leftover", "sweep", "status", "carry"):
+            p.add_argument("--calls", type=int, required=True, metavar="CAP", help=calls)
+    for name in ("token", "leftover", "sweep"):
+        sub.add_parser(name).add_argument("--calls", type=int, required=True, metavar="CAP", help=calls)
+    for name in ("status", "carry"):
         sub.add_parser(name)
     p = sub.add_parser("readme")
     p.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
+    if getattr(args, "calls", None) is not None:  # every command that calls Google, under the cap
+        rt.use_calls(args.calls)
     commands = {"run": cmd_run, "dry": cmd_dry, "token": cmd_token, "leftover": cmd_leftover, "sweep": cmd_leftover,
                 "status": cmd_status, "readme": cmd_readme, "carry": cmd_carry}
     return commands[args.command](args)

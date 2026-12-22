@@ -5,6 +5,7 @@ they do not and where; nothing in the folder reads as an id or an address; the R
 files. The recorder itself is run against pilot.py's fake of Google, which proves its code paths run, that it trashes
 what it creates and that its ledger refuses a Doc past its ceiling or its stage's limit, and nothing about Google."""
 
+import collections
 import contextlib
 import io
 import json
@@ -635,10 +636,125 @@ class TestStage4Caps(unittest.TestCase):
             for bad in (live.ROOT / "x" / "led.json", md2gdoc.config_dir() / "led.json"):
                 with self.assertRaises(SystemExit):
                     live.capped_pool(bad)
-            with self.assertRaises(SystemExit):
-                live.main(["run", "--stage", "4", "--limit", "10"])
+            for stage in live.STAGE_MOST:  # every stage since PT-080, stages 1 to 3 too
+                with self.assertRaises(SystemExit):
+                    live.main(["run", "--stage", str(stage), "--limit", "10"])
+            for command in ("token", "leftover", "sweep"):
+                with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+                    live.main([command])
         finally:
             rt.pool_dir = keep
+
+    def test_capped_counts_each_try_once(self):
+        """`Capped` counts each try in its own ledger and record.py's `Live.count` counts nothing for it, where the
+        environment names that ledger too; with record.py's count it would be twice. And with no ledger named it
+        stops before any call."""
+        with tempfile.TemporaryDirectory() as tmp:
+            led = Path(tmp) / "led.json"
+            live._ledger_change(led, lambda x: None, live.CAPS)
+            rec = live.Capped.__new__(live.Capped)
+            rec.calls, rec.retries = collections.Counter(), 0
+            with patch.object(live.Capped, "ledger", led), patch.dict("os.environ", {rt.CALLS: str(led)}):
+                self.assertEqual(rec.call("files.export", lambda: "text"), "text")
+                self.assertEqual(live._ledger_read(led)["by_call"], {"files.export": 1})
+                with patch.object(live.Capped, "count", rt.Live.count):  # the double count the override keeps out
+                    rec.call("files.export", lambda: "text")
+                self.assertEqual(live._ledger_read(led)["by_call"], {"files.export": 3})
+            with patch.object(live.Capped, "ledger", None), self.assertRaises(rt.Stop):
+                live.Capped()
+
+    def test_a_fault_of_capped_s_ledger_is_the_recorder_s_and_no_answer_of_google_s(self):
+        """A ledger that cannot be written ends the run as the recorder's fault, the call not sent: never "no
+        answer", which md2gdoc's own calls in a product run would meet as Google's."""
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "a file").write_text("x")
+            rec, sent = live.Capped.__new__(live.Capped), []
+            rec.calls, rec.retries = collections.Counter(), 0
+            with patch.object(live.Capped, "ledger", Path(tmp) / "a file" / "led.json"):
+                with self.assertRaises(rt.RecorderFault):
+                    rec.call("files.export (md2gdoc)", lambda: sent.append(1), again=False)
+            self.assertEqual(sent, [])
+
+    def test_token_leftover_and_sweep_count_their_calls(self):
+        """Each under the caps of the ledger it names, the lock, the count of gdocs and the list of gdocs alive the
+        config directory's, shared with record.py and pilot.py; `sweep` by name too."""
+        for command in ("token", "leftover", "sweep"):
+            with self.subTest(command=command), tempfile.TemporaryDirectory() as tmp:
+                env, folder, wait, gap, quiet = _isolated(tmp)
+
+                class Fresh(_FakeCapped):
+                    """Its own class, so the ledger set on it is no other test's."""
+
+                led, keep = Path(tmp) / "led.json", rt.pool_dir
+                try:
+                    with env, folder, wait, gap, quiet, patch.object(live, "Capped", Fresh):
+                        self.assertEqual(live.main([command, "--ledger", str(led)]), 0)
+                        self.assertEqual(rt.pool_dir(), md2gdoc.config_dir() / "roundtrip")
+                finally:
+                    rt.pool_dir = keep
+                got = live._ledger_read(led)
+                self.assertEqual(got["caps"], live.CAPS)
+                self.assertGreaterEqual(got["by_call"].get("files.list", 0), 1)
+                self.assertEqual(sum(got["by_call"].values()), got["calls"])
+
+    def test_verify_takes_every_stage(self):
+        with patch.object(live, "cmd_verify", lambda args: args.stage):
+            for stage in live.STAGE_MOST:
+                self.assertEqual(live.main(["verify", "--stage", str(stage), "--ledger", "x"]), stage)
+
+    def test_a_run_s_sweep_is_of_the_stage_it_was_given_before_any_item(self):
+        """A run stopped before its first item sweeps as its stage does: by name too for stages 1 to 3, by id alone
+        for stage 4 on, never by the recorder's default stage."""
+        for stage, listings in ((4, 1), (1, 2)):
+            item = next(k for k, v in live.ITEMS.items() if v["stage"] == stage)
+            with self.subTest(stage=stage), tempfile.TemporaryDirectory() as tmp:
+                env, folder, wait, gap, quiet = _isolated(tmp)
+
+                class Fresh(_FakeCapped):
+                    """Its own class, so the ledger `cmd_run` sets on it is no other test's."""
+
+                led, keep = Path(tmp) / "led.json", rt.pool_dir
+                try:
+                    with env, folder, wait, gap, quiet, patch.object(live, "Capped", Fresh), \
+                            patch.object(rt, "one_recorder"), patch.object(live.signal, "signal"), \
+                            patch.object(live, "record", side_effect=rt.Stop("a signal")):
+                        code = live.main(["run", "--stage", str(stage), "--limit", "10", "--item", item,
+                                          "--ledger", str(led)])
+                finally:
+                    rt.pool_dir = keep
+                self.assertEqual(code, rt.STOPPED)
+                self.assertEqual(live._ledger_read(led)["by_call"], {"files.list": listings})
+
+    def test_stages_1_to_3_stop_at_the_cap(self):
+        """`run` of stages 1 to 3 under a cap of calls (PT-080), `--calls` setting it at the ledger's first use and CAPS
+        the cap of gdocs: a measurement begun, the call past the cap refused, every gdoc made trashed, the listings by
+        name at the end sent, the run stopped; the lock and the count of gdocs the config directory's, as before."""
+        for stage in (1, 2, 3):
+            item = next(k for k, v in live.ITEMS.items() if v["stage"] == stage)
+            with self.subTest(stage=stage, item=item), tempfile.TemporaryDirectory() as tmp:
+                env, folder, wait, gap, quiet = _isolated(tmp)
+
+                class Fresh(_FakeCapped):
+                    """Its own class, so the ledger `cmd_run` sets on it is no other test's."""
+
+                led, keep, cap = Path(tmp) / "led.json", rt.pool_dir, 10
+                try:
+                    with env, folder, wait, gap, quiet, patch.object(live, "Capped", Fresh), \
+                            patch.object(rt, "one_recorder"), patch.object(live.signal, "signal"), \
+                            patch.object(live, "estimate", lambda m: 0):  # begun, so the gate refuses mid-way
+                        code = live.main(["run", "--stage", str(stage), "--limit", "10", "--item", item,
+                                          "--ledger", str(led), "--calls", str(cap)])
+                        self.assertEqual(rt.pool_dir(), md2gdoc.config_dir() / "roundtrip")
+                        self.assertTrue((rt.pool_dir() / live.LEDGER).exists())
+                finally:
+                    rt.pool_dir = keep
+                got = live._ledger_read(led)
+                self.assertEqual(code, rt.STOPPED)
+                self.assertEqual(got["caps"], {"gdocs": live.CAPS["gdocs"], "calls": cap})
+                self.assertTrue(0 < got["calls"] <= cap, got["calls"])
+                self.assertEqual(sum(got["by_call"].values()), got["calls"])
+                self.assertIn("files.list", got["by_call"])
+                self.assertTrue(got["gdocs"] and all(g["trashed"] for g in got["gdocs"].values()))
 
 
 class TestTheBlockGuard(unittest.TestCase):

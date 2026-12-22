@@ -253,26 +253,48 @@ It writes to Google with the default md2gdoc profile. One recorder command runs 
 config directory, where `roundtrip/pool.json` keeps the ids of the reused Docs and `roundtrip/docs-step-1b.json`
 the count of Docs created, which stops every run at 990.
 
+`run`, `drift`, `combined` and `hand` here, `run` of [hand.py](hand.py) and `run`, `token`, `leftover` and `sweep` of
+[pilot.py](pilot.py) are each given `--calls CAP` (PT-080): the cap on one running total of calls to Google that the
+three files share and keep across runs, in `roundtrip/calls-recorder.json` beside the count of gdocs, which every
+process of `--jobs` counts in too. Every try of every call these commands make through the recorder's `Live.call` is
+counted before it is sent, md2gdoc's own calls in a tool-layer command among them: the call that would pass the cap is
+not sent and the run stops, keeping back a call for each gdoc made and not trashed, counted from the moment its create
+is counted, and three more, which [live.py](live.py)'s ledger keeps for a listing by name at the end. The cap is stored
+at the ledger's first use and `--calls` only raises it, at the command's first call, so a command its own checks refuse
+leaves it as it was and a run stopped and started again goes on from its count; a line says each cap set or raised, old
+and new, and a `--calls` below the stored cap, which holds. The `files.create` of `init` answered by `files.update` on a
+reused gdoc counts 2, for the two requests it sends.
+
+Not counted: the OAuth token's refresh, which md2gdoc's `connect` and the Google client libraries make below any call of
+the recorder's; a request the client libraries send again below one try; `token` of [record.py](record.py), which
+refreshes the token alone, with no ledger; and [live.py](live.py), whose calls count in the ledger its own `--ledger
+PATH` names.
+
 ```text
 uv run --script tests/roundtrip/record.py token
 python3 tests/roundtrip/record.py begin --why "..." [--scope ID ...]
-uv run --script tests/roundtrip/record.py run [--only ID ...] [--layer raw|tool|both] [--jobs N] [--again]
-uv run --script tests/roundtrip/record.py run --route create
-uv run --script tests/roundtrip/record.py combined
-uv run --script tests/roundtrip/record.py run --fresh
-uv run --script tests/roundtrip/record.py drift --sample N [--seed S] [--layer ...] [--jobs N]
-python3 tests/roundtrip/record.py repack | coverage | status
+uv run --script tests/roundtrip/record.py run --calls CAP [--only ID ...] [--layer raw|tool|both] [--jobs J] [--again]
+uv run --script tests/roundtrip/record.py run --calls CAP --route create
+uv run --script tests/roundtrip/record.py combined --calls CAP
+uv run --script tests/roundtrip/record.py run --calls CAP --fresh
+uv run --script tests/roundtrip/record.py drift --calls CAP --sample N [--seed S] [--layer ...] [--jobs J]
+python3 tests/roundtrip/record.py repack | coverage | status | recount
 python3 tests/roundtrip/report.py readme [--check]
 python3 tests/roundtrip/record.py list | events [--only ID ...] | show ID [PATH]
 python3 tests/roundtrip/hand.py list | dry [STEP ...]
-uv run --script tests/roundtrip/hand.py run STEP [--run N] [--case ID] [--layer raw|tool] [--note "..."]
-caffeinate -i nohup uv run --script tests/roundtrip/record.py run --jobs 6 > LOG 2>&1
+uv run --script tests/roundtrip/hand.py run STEP --calls CAP [--run R] [--case ID] [--layer raw|tool] [--note "..."]
+caffeinate -i nohup uv run --script tests/roundtrip/record.py run --calls CAP --jobs 6 > LOG 2>&1
 pgrep -f 'bin/python3 .*record.py'
 ```
 
 A recording is `begin`, then the commands after it with [record.py](record.py), [cases.py](cases.py) and
 [store.py](store.py) unchanged throughout: each section carries the SHA-256 of the three, and a test fails when the
-three files in the tree do not hash to it.
+three files in the tree do not hash to it. On 2026-12-22 [record.py](record.py) was changed after the recording,
+for the cap on calls (PT-080): the test takes the stamp of the recording while the file hashes to what that change
+left, and shows by its syntax tree that only the parts the cap needs differ from the file that made the record. That
+comparison reads the file that made the record from commit 7d7c163, and is skipped where the commit is absent, a
+clone of `main` after the squash merge or a shallow one: there the pinned hash alone holds. Since that change `begin`
+must come before the recorder runs again.
 
 - `token` asks Google for a new access token and writes nothing. The OAuth app is in Testing status, where a
   refresh token lasts seven days: run it before `begin`.
@@ -283,6 +305,10 @@ three files in the tree do not hash to it.
   export equals the export it gave alone, blank lines at the ends aside. It ends at the first text it cannot
   import, so its scope must leave out a case that has no import.
 - `drift` runs a sample again, once, and prints every place that moved; it changes no result and reads no event.
+- `recount` counts the gdocs alive in the ledger of calls again from the lists of gdocs not trashed the pool keeps,
+  [pilot.py](pilot.py)'s and [live.py](live.py)'s, with no call to Google, and prints the count before and after. Run
+  it, with no recorder running, after a process was killed or a gdoc was trashed another way, where a run stops with
+  more calls kept back than gdocs left to trash.
 - The others call nothing at Google. `show CB-001 tool/observed/doc_edits/D01` prints a part with every pointer
   followed. `repack` moves what two case files hold into the shared file.
 
@@ -484,7 +510,8 @@ an HTTP 500 from it, which may be the 2; that is not verified.
 
 - One recorder state made every section: recorder 8, SHA-256 opening 65c1d3163cbb for [record.py](record.py),
   1c6304e8ac83 for [cases.py](cases.py), 54256cb9bb0a for [store.py](store.py); a test holds the three files in the
-  tree to those.
+  tree to those, [record.py](record.py) since 2026-12-22 to the file PT-080's cap on calls left, its syntax tree
+  showing that only the cap's parts differ from the file that made the record.
 - 557 cases. By tier: CORE 257, FULL 79, IMPORT 221. Sections: raw 551, raw_create 6, tool 425, tool_footer 425,
   tool_fresh 6. Hand edits: 1.
 - Stored results that rest on a read that was not the settled one: none. The recorder runs such a scenario again; a

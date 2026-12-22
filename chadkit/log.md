@@ -1363,3 +1363,10 @@
 - Related: PT-084,PLR-20261222-10
 - Tags: #qa-gate
 
+### PLR-20261222-14 t_qa [PT-080,PLR-20261222-12] QA gate, PT-080 Recorder call cap: the cap could be raised silently by a refused command; 80, then 85 on the confirmation with one new fault
+
+- Date: 2026-12-22
+- Summary: 10 confirmed and applied at the first pass with 1 wording item, 0 declined; 4 more at the confirmation, 1 blocking, applied and not judged again: the notice of a cap set, added by the fix round, printed where md2gdoc's own stderr is captured and would have entered the round-trip record. A builder on claude-opus-5-5 over three sittings, about 79 minutes against an estimate of 4.5 hours; one agent, qa-gate-reviewer on claude-opus-5-5, judge and reviewer, then again as judge; full tier, correctness focus. Missed by the build: the cap raised before the command's own checks; live.py stages 1 to 3 lost their sweep by name and the shared lock; a ledger fault read as Google's no answer in live.py; a create in flight not reserved; alive never dropping on a 404. Left: the OAuth refresh and the client libraries' own resends are not counted, said in tests/roundtrip/README.md; nothing was run on Google; the last four fixes were checked by tests/test_roundtrip.py, test_live.py and test_pilot.py, not by a full run of the checks script; on a clone without commit 7d7c163 the syntax comparison of record.py is skipped and only the pinned hash holds.
+- Related: PT-080,PLR-20261222-12
+- Tags: #qa-gate
+
