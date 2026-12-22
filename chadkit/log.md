@@ -1377,3 +1377,10 @@
 - Related: PT-065
 - Tags: #qa-gate
 
+### PLR-20261222-16 t_qa [PT-058] QA gate, PT-058 Examples file: the workarounds were written for rules 1's push form, where the sync leaves a gdoc of rules 2; 72, then 88 on the confirmation
+
+- Date: 2026-12-22
+- Summary: 11 confirmed, 10 applied and 1 put to Chad as a task (rows of docs/features.md's converter table describe rules 1 only); 4 small ones more at the confirmation, applied and not judged again. A documenter on claude-opus-5-5; one agent, docs-gate-reviewer on claude-opus-5-5, judge and reviewer, then again as judge; full tier, documentation focus with each claim checked, the page run on the model of a gdoc; it also served as the plan's review. Missed by the draft: the page said the gdoc loses a table's alignment, which the recorded import keeps and the model does not hold; a fence becomes a real code block; escapes and soft breaks are no workarounds; the sync writes the gdoc twice. The task stays open: Chad's one sync of docs/examples.md, then the snapshot read against the page, then the gdoc shared at the release. Nothing was synced or run on Google; how GitHub renders the page was not checked.
+- Related: PT-058
+- Tags: #qa-gate
+

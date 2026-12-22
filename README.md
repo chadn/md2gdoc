@@ -290,7 +290,7 @@ Environment variables: `MD2GDOC_CONFIG_DIR`, the config directory; `MD2GDOC_ACCO
 	- [concepts.md](docs/concepts.md) - what to understand before the first sync: the two ways md2gdoc writes a gdoc, and
 	  refused edits
 	- [features.md](docs/features.md) - every known feature and its status (planned, built, not possible, etc)
-	- [examples.md](docs/examples.md) - common markdown features, synced to a public Google Doc
+	- [examples.md](docs/examples.md) - common markdown features, synced to a Google Doc made public at the release
 	- [limits.md](docs/limits.md) - which md edits are refused, and the similar edits that work
 	- [design.md](docs/design.md) - how the script works: API calls, normalizer, merge, push guard
 	- [similar.md](docs/similar.md) - what else does this, platform paths and tools on GitHub
