@@ -1328,3 +1328,10 @@
 - Summary: Shared workflows refreshed from user-ck main 448556b after Chad's merge: the planning file's copy written, the three early local planning lines dropped as the shared file now holds them (own plan first now starts past the full line or over about three hours; hours are active session hours), and roles: true added to the config, which the copy script now needs to keep the role files and the builder and documenter definitions.
 - Related: PLR-20261222-05
 
+### PLR-20261222-09 t_feedback [PT-059,PT-062] PT-059 Footer improvement leaves release 0.2.0: Chad would rather not half implement it
+
+- Date: 2026-12-22
+- Source: Chad, session, 2026-12-22
+- Summary: The build put the heading label in the md only; the heading in the gdoc needs about 9 more hours and a capped run on Google, since a block added at the gdoc's end beside a heading label is a write no recorded run proves. Offered the md only, the gdoc too, or the new words as a plain paragraph in the gdoc, Chad answered: I'd rather not half implement this, so no change needed before 0.2.0. PT-059 leaves PT-062's members and waits for after the release; the footer stays Read-only Footer For Sync on both sides. The stopped build, scored 58 by the gate (rules 1 files got the heading in the gdoc), is kept on the branch pt-059-footer-wip, commit 2031ba9, with the plan of the live proof in chadkit/work/PT-059.md.
+- Related: PT-059,PT-062
+
