@@ -1335,3 +1335,17 @@
 - Summary: The build put the heading label in the md only; the heading in the gdoc needs about 9 more hours and a capped run on Google, since a block added at the gdoc's end beside a heading label is a write no recorded run proves. Offered the md only, the gdoc too, or the new words as a plain paragraph in the gdoc, Chad answered: I'd rather not half implement this, so no change needed before 0.2.0. PT-059 leaves PT-062's members and waits for after the release; the footer stays Read-only Footer For Sync on both sides. The stopped build, scored 58 by the gate (rules 1 files got the heading in the gdoc), is kept on the branch pt-059-footer-wip, commit 2031ba9, with the plan of the live proof in chadkit/work/PT-059.md.
 - Related: PT-059,PT-062
 
+### PLR-20261222-10 t_feedback [PT-062,PT-059] Chad asks that the Google API constraint be communicated better, as a task before 0.2.0
+
+- Date: 2026-12-22
+- Source: Chad, session, 2026-12-22
+- Summary: Chad: there is something unusually unique about this project, how the Drive API and Docs API limit simple edits; it is not what people expect and it changes how all work should be done, since it takes so long to figure out sync. The session recommended four places, one full explanation in docs/design.md, a short statement in README.md, the first bullet of AGENTS.md, and a rule under Local in chadkit/workflows/planning.md that a plan's first step says whether it needs a request no recorded run proves. Chad: yes, create the task Document the API Constraint: cannot write markdown into part of a gdoc, must do whole replace, or build from low-level requests by position which is undocumented, and do it before 0.2.0.
+- Related: PT-062,PT-059
+
+### PLR-20261222-11 t_qa [PLR-20261205-02,PLR-20261204-05,PT-084,PLR-20261222-10,PT-081,PLR-20261217-06] QA gate, PT-081 Judge asks about real edits: the question's first wording could be read as counting test edits as real; 76, then 87 on the confirmation
+
+- Date: 2026-12-22
+- Summary: 5 confirmed, 4 applied and 1 in part (a known-answer rerun of the judge declined for its cost), 1 suspicion left: the question may fire on most writer changes and no count of Chad's own syncs exists, so the honest answer will often be not measured. One agent, docs-gate-reviewer on claude-opus-5-5, judge and reviewer, then again as judge; full tier, documentation focus; it also served as the plan's review. The question now names the real-edit replay, the state file and the round-trip record; the judge found it fires on PLR-20261205-02 from the record and on PLR-20261204-05 only from the plan. Filed in the same commit: PT-084 Document the API Constraint, in release 0.2.0 (PLR-20261222-10).
+- Related: PT-081,PLR-20261217-06
+- Tags: #qa-gate
+

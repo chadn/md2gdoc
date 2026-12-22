@@ -38,13 +38,17 @@ parts are under Documentation.
 ## Standing questions
 
 Beneficiaries: PG-01 a person or agent editing the task list on either side; PG-02 a person or agent who downloads the
-one file and runs it on their own machine; PG-03 Chad reading the gate's record; PG-04 a user whose file goes through
-Google's converter; PG-05 anyone reading the repository cold, Chad and a session resuming.
+one file and runs it on their own machine; PG-03 Chad reading the gate's record and syncing his own md files; PG-04
+a user whose file goes through Google's converter; PG-05 anyone reading the repository cold, Chad and a session
+resuming.
 
 - PG-01: If I change this on either side, do I get my change back, does a real conflict stop rather than guess, and
   can I get back what a sync replaced?
 - PG-02: Could I download this one file, run it on my machine from `--help` alone, with no access it does not need?
-- PG-03: Was this examined independently before it landed, and does the record show what the examination missed?
+- PG-03: Was this examined independently before it landed, does the record show what the examination missed, and
+  where the change or its plan rests on edits as evidence, what do my own edits show, the real-edit replay of the
+  commits of the md files I sync, each with its state file, and my own syncs, and not only the round-trip record
+  and edits written for a test?
 - PG-04: Is what survives the round trip proven by a fixture, is what does not survive written down, and does a
   push, pull or sync of an md of rules 2 with `avoid_whole_replace` true leave the whole gdoc in place unless given
   `--replace`, and change no text on its own on either side, the footer and markers aside, changing formatting only
@@ -145,7 +149,8 @@ The shared documentation focus's Local list, for this repository.
     whether a task is worth doing.
   - [chadkit/language.md](../language.md) answers which word a concept goes by, for anyone writing here and for
     `chadkit language check`.
-  - This file answers which changes take the gate here and what stays local, for the session acting as manager.
+  - This file answers which changes take the gate here, what stays local and what the judge asks for each goal, for
+    the session acting as manager and for the judge.
   - [chadkit/README.md](../README.md) answers who writes what in that directory, for a session arriving in it. The
     log, the task list and [chadkit/thoughts.md](../thoughts.md) have no audience line: the CLI owns the shape of
     the first two, and the third is Chad's notes.
@@ -187,3 +192,7 @@ no review, flaws its own session had seen among them; it was undone (PLR-2026120
 was weighed and not done: a gate path always takes the full gate, 26 of the 34 commits then on the branch touch the
 folder, and a light tier that never fires is the failure the shared file warns of. The cost of this choice: a small
 change to findings rests on the session's judgement, which `chadkit doctor` cannot see.
+The PG-03 question asks what Chad's own edits show since 2026-12-22 (PT-081, asked in PLR-20261217-08): the judge's
+double-loop answer twice called edits written for the round-trip record the right foundation (PLR-20261204-05,
+PLR-20261205-02), and Review 2 found that no judge had asked what his own edits show (PLR-20261217-06). No script
+holds it: whether evidence is Chad's own is a judgement, so the judge asks.
