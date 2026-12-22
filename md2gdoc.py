@@ -4036,13 +4036,38 @@ def edits_only(args, state: dict, md: Path) -> bool:
     """Whether this file's Doc is written by edits alone, a whole replace refused, but a run given --replace: on once
     `--edits-only` was given, which the state file remembers once the command ends without a refusal (`remember`);
     `--replace` lifts it for one run (PT-052). Since PD-006 a state of rules 2 makes a whole replace only when a run
-    is given --replace, so there `edits_only` holds back the take-over alone (`_take_over`); release A's paths, a
-    state of rules 1, refuse their whole replace by it (`_write`)."""
+    is given --replace, or where `avoid_whole_replace` is false (`replace_instead`), so there `edits_only` holds back
+    the take-over (`_take_over`) and that option's replace; release A's paths, a state of rules 1, refuse their whole
+    replace by it (`_write`)."""
     if getattr(args, "edits_only", False) and not state.get("edits_only"):
         state["edits_only"] = True
         remember(args, md, "edits_only", True)
     own = state_option(state, "edits_only", (bool,))
     return (own if own is not None else CONFIG.get("edits_only") == "true") and not getattr(args, "replace", False)
+
+
+def replace_instead(args, state: dict, md: Path) -> bool:
+    """Whether, on a state of rules 2, a change written neither in place nor by its block's rewrite (PD-006's
+    refusal, `refused_block`) is written by the whole replace instead, as a run given --replace writes it, and said
+    (`_replace_instead`): where `avoid_whole_replace` is false, the state file's own value first, then the config
+    file's, the default true refusing (PLR-20261221-03). An `edits_only` file refuses whatever this option says, and
+    no other refusal is changed by it."""
+    return not avoids_whole(state) and not edits_only(args, state, md)
+
+
+def avoids_whole(state: dict) -> bool:
+    """`avoid_whole_replace` for this file: the state file's own value, else the config file's, else true."""
+    own = state_option(state, "avoid_whole_replace", (bool,))
+    return own if own is not None else CONFIG.get("avoid_whole_replace", "true") == "true"
+
+
+def held_back(args, state: dict, md: Path) -> str:
+    """The words PD-006's refusal adds where `avoid_whole_replace` is false and `edits_only` holds its whole replace
+    back (`replace_instead`), with how to lift it; else none."""
+    if avoids_whole(state) or not edits_only(args, state, md):
+        return ""
+    return (f" avoid_whole_replace is false, but {state_path(md).name} or {CONFIG_FILE} says `edits_only`, which "
+            f"holds that whole replace back; set `edits_only` to false there to let it through")
 
 
 def footer_for(want: bool, *present: list[str] | None, md: Path, link: str, fresh: bool) -> list[str] | None:
@@ -4947,7 +4972,9 @@ commands:
                  an image, a table's row deleted, is written by rewriting the smallest block that holds it (the
                  list, the table, the code block, the paragraphs it changed) where its requests are proven, its
                  comments carried, else refused, exit 3, nothing written, the block and the reason said, and
-                 `--replace` named as the way out (the whole replace is made only by a run given --replace); the
+                 `--replace` named as the way out (the whole replace is made only by a run given --replace, or
+                 where `avoid_whole_replace: false` in config.yaml or the state file, which makes it in place of
+                 that refusal and says so; an edits-only file still refuses); the
                  footer added or taken away is a block of its own, and where it cannot be written the Doc's
                  footer is left as it is, said so, and the rest written; after a write the Doc
                  is read again and must read as FILE, else exit 3. Rules 1: a diff that ticks a box, changes a
@@ -5000,7 +5027,8 @@ commands:
                  seconds after unloading it; a job left loaded with its plist gone is unloaded
   auto --list    every md2gdoc schedule on this machine (macOS)
   auto FILE --run  what a schedule runs, the unattended run: as sync, a change it cannot write refused,
-                 exit 3, nothing written (rules 1: the whole replace when a change needs one, which an
+                 exit 3, nothing written, or with avoid_whole_replace false the whole Doc replaced, with nobody
+                 watching (rules 1: the whole replace when a change needs one, which an
                  edits-only file refuses, exit 3: --edits-only below), but it never opens a browser (a token
                  that is missing or that Google refuses is exit 1; any command run by hand logs in again;
                  Google not reached is one more try after 5 seconds, then exit 1 with the token kept), and
@@ -5027,19 +5055,23 @@ commands:
                  Doc release 0.1.0 wrote then waits for a run given --replace; on a state file of rules 1 a
                  push whose changes need the whole replace is refused, exit 3, the Doc untouched (sync has
                  written FILE by then; the next sync tries again), and a dry run says so too; on rules 2
-                 every write is edits or a block's rewrite already, and only --replace makes a whole replace;
+                 every write is edits or a block's rewrite already, a whole replace made by --replace, and
+                 where avoid_whole_replace is false the replace it would make in place of a refusal is refused
+                 instead, said;
                  remembered in the state file as `edits_only` once the run ends without a refusal (a dry run
                  remembers nothing). --replace allows the whole replace for one run
   --version      alone, no command: md2gdoc's version, and run from its git checkout, the commit and date
   --dry-run      on any command: say what would happen, change nothing (status: local side only, no network;
                  push and sync: with --json, `write` says edits, block (a block's rewrite among them) or
-                 replace; a change the run would refuse is exit 3 there too, reason refused_block)
+                 replace; a change the run would refuse is exit 3 there too, reason refused_block, or with
+                 avoid_whole_replace false, write replace and refusal)
   --json         on any command: one JSON object on stdout and nothing else: command, file, exit, reason (a
                  fixed word: created, attached, pulled, pushed, synced, status, in_sync, nothing_to_push,
                  conflict, markers, refused_doc_changed, refused_file_changed, refused_suggestions,
                  refused_marks, refused_replace, error; taken_over; on rules 2 conflict_unmarkable,
                  refused_doc_emptied, refused_requests, check_failed, refused_block (a change written neither
-                 in place nor by its block's rewrite, with block, why and cause); a take-over cut short:
+                 in place nor by its block's rewrite, with block, why and cause; with avoid_whole_replace
+                 false the whole replace instead, its refusal an object of those); a take-over cut short:
                  take_over_unfinished, refused_take_over_unfinished, refused_take_over_changed; from auto:
                  scheduled, schedule, no_schedule,
                  unscheduled, schedules, by_hand), message (the prose), files (a file group's, FILE
@@ -5096,9 +5128,11 @@ files:
   <config>/config.yaml  the settings of every synced file, written whole at the start of the first init, pull, push
                        or sync without --dry-run, before the command runs, so also by one that then fails (status,
                        auto and any dry run only read it): each option with its default and its other
-                       values commented out under it: account, scope, footer, edits_only, read_gap (the seconds
-                       between the two exports of a read, 2 to 60), and tick, which a file of rules 1 does not
-                       read. A flag of the run comes first, then $MD2GDOC_ACCOUNT, then the
+                       values commented out under it: account, scope, footer, edits_only, avoid_whole_replace
+                       (true by default; false: where a file of rules 2 would refuse a change edits cannot write,
+                       refused_block, the whole Doc is replaced instead, as --replace does, and said), read_gap
+                       (the seconds between the two exports of a read, 2 to 60), and tick, which a file of rules 1
+                       does not read. A flag of the run comes first, then $MD2GDOC_ACCOUNT, then the
                        state file's own key, then this file, then the default, each option at the places it has;
                        a line of another shape, an unknown option or a value it does not take is a warning, and
                        the default stands, and so is a state file's key of a value its option does not take;
@@ -9381,19 +9415,21 @@ def sync_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
             if how:
                 diff_doc = diff(with_footer(carried, doc_footer), with_footer(merged, footer), f"{md} (Doc)",
                                 f"{md} (merged)")
-                if how.get("write") == "refused":
+                if how.get("write") == "refused" and not replace_instead(args, state, md):
                     return _refused_block(args, out, md, "sync", how["refusal"], theirs, merged, written=False,
-                                          diff_file=diff_file, diff_doc=diff_doc)
-                how.pop("key", None)  # a whole replace is --replace's alone (PD-006): `edits_only` refuses none
+                                          held=held_back(args, state, md), diff_file=diff_file, diff_doc=diff_doc)
+                how.pop("key", None)  # a whole replace is --replace's (PD-006), or `replace_instead`'s, below
+        how, said = _would_replace(md, how, theirs, merged)
         return _finish(args, out, EXIT_OK, "synced", written=False, pushed=False, diff_file=diff_file,
-                       diff_doc=diff_doc, **how, lines=[diff_file or f"{md} would not change",
-                                                     diff_doc or "the Doc would not change"])
+                       diff_doc=diff_doc, **how, errors=said, lines=[diff_file or f"{md} would not change",
+                                                                     diff_doc or "the Doc would not change"])
     file_text = with_footer(merged, footer)
     if file_changed and file_text != text:  # PD-006's refusal writes neither side: found before the file is written
         how = preview_b(args, state, export, doc, carried, merged, footer)
-        if how.get("write") == "refused":  # an earlier attempt's write of the file put back (`_put_back`)
+        if how.get("write") == "refused" and not replace_instead(args, state, md):  # an earlier attempt's write
+            # of the file put back (`_put_back`); where `avoid_whole_replace` is false, `push_b` replaces instead
             return _refused_block(args, out, md, "sync", how["refusal"], theirs, merged, written=False,
-                                  left=_put_back(args)())
+                                  left=_put_back(args)(), held=held_back(args, state, md))
     if (code := _moved_b(args, out, md, state, text, "sync")) is not None:
         return code
     out["written"] = file_text != text and _write_tracked(args, md, file_text, state)
@@ -9560,11 +9596,12 @@ def push_cmd_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
     if args.dry_run:
         changes = diff(state["local"], local, f"{md} (last sync)", f"{md} (local)")
         how = preview_b(args, state, export, doc, state["local"], local, footer)
-        if how.get("write") == "refused":
+        if how.get("write") == "refused" and not replace_instead(args, state, md):
             return _refused_block(args, out, md, "push", how["refusal"], split_footer(export, doc_id)[0], local,
-                                  diff=changes)
-        how.pop("key", None)  # a whole replace is --replace's alone (PD-006): `edits_only` refuses none
-        return _finish(args, out, EXIT_OK, "pushed", pushed=False, diff=changes, **how, lines=[changes])
+                                  held=held_back(args, state, md), diff=changes)
+        how.pop("key", None)  # a whole replace is --replace's (PD-006), or `replace_instead`'s, below
+        how, said = _would_replace(md, how, split_footer(export, doc_id)[0], local)
+        return _finish(args, out, EXIT_OK, "pushed", pushed=False, diff=changes, **how, errors=said, lines=[changes])
     try:
         return push_b(args, out, md, state, d, export, doc, state["local"], local, footer, "pushed",
                       f"nothing to push: the Doc already holds {who(md, state)}'s text; what changed is what a Doc "
@@ -9576,7 +9613,8 @@ def push_cmd_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
 
 # ---- R6's writer (PD-005): a file's change written inside the Doc's elements, by requests a measurement shows, else by
 # the literal form; since PD-006 else by rewriting the smallest block that holds it, else refused, exit 3 (the block
-# layer, after `_footer_link_as_doc`), the whole replace a run given --replace alone. The writer reads the Doc's units
+# layer, after `_footer_link_as_doc`), the whole replace a run given --replace, or `replace_instead`'s in place of a
+# refusal. The writer reads the Doc's units
 # twice: as its export reads them (`units`), and as its `documents.get` holds them (`doc_units`), and pairs the two in
 # order; it pairs the export's units with the file's last text by the carry's own pairing (`pair`), and diffs the file's
 # last text with the new one by readings. Each change takes the first way R6's table gives for its row; a row with no
@@ -9590,10 +9628,13 @@ def push_cmd_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
 WRITER_KINDS = ("insertText", "deleteContentRange", "updateTextStyle", "updateParagraphStyle",
                 "createParagraphBullets", "deleteParagraphBullets", "insertTable", "insertTableRow", "deleteTableRow")
 # Every reason a change is not written in place (PD-005, R6 "Every whole replace"), each the whole replace until
-# PD-006 and its block's rewrite or a refusal since, `replace` and `take_over` alone the whole replace still: the one
-# place they are listed. A reason with `{}` names the change.
+# PD-006 and its block's rewrite or a refusal since, `replace` and `take_over` alone the whole replace still, and
+# `option` where `avoid_whole_replace` is false (`replace_instead`): the one place they are listed. A reason with `{}`
+# names the change.
 WHOLE = {
     "replace": "a run given --replace",
+    "option": "avoid_whole_replace is false, and the change can be written neither in place nor by its block's "
+              "rewrite",
     "take_over": "the take-over of a Doc release A wrote (PD-005, R9)",
     "tick": "`tick: replace` asks the whole replace for a box's state",
     "new_block": "a new or moved code block, rule or quote ({}): no literal form of it is measured there",
@@ -12626,7 +12667,8 @@ def _footer_link_as_doc(footer: list[str] | None, doc_footer: list[str] | None, 
 # rewriting the smallest block that holds it, one list, one table, one code block or the run of paragraphs and
 # headings it changed, in the batch with every change written in place; a block whose rewrite cannot be built, or
 # whose requests are not all proven (`proven`), is a refusal: exit 3, nothing written, the state as it was
-# (`Refusal`, `_refused_block`). The whole replace is reached by --replace alone (`_replace_b`). Every recipe below is
+# (`Refusal`, `_refused_block`). The whole replace is reached by --replace (`_replace_b`), or in place of the refusal
+# where `avoid_whole_replace` is false (`replace_instead`). Every recipe below is
 # built offline on the model of a Doc (tests/test_writer.py `rule_block_rewrite`); the live run's stages 4 to 6 prove
 # its shapes (tests/test_docmodel.py `stage_rule`). What the edit did not touch keeps what a person set on it, or the
 # block is refused (`_formatting_lost`). A rewrite still loses what only the gdoc shows: the zero space and
@@ -14539,7 +14581,7 @@ def _left_said(left: list[Path]) -> str:
 
 
 def _refused_block(args, out: dict, md: Path, verb: str, r: Refusal, doc_text: str, after: str,
-                   left: list | None = None, **fields) -> int:
+                   left: list | None = None, held: str = "", **fields) -> int:
     """PD-006's refusal: exit 3, nothing written, the state as it was. In words a person reads: that md2gdoc cannot
     yet write the change without risking the gdoc's other content, the block named by its first words and why it is
     not rewritten, the one way out, a run given --replace (`_replace_b`), with what that drops of the Doc's
@@ -14553,7 +14595,32 @@ def _refused_block(args, out: dict, md: Path, verb: str, r: Refusal, doc_text: s
                        f"{verb} refused: md2gdoc {BLOCK_REFUSED}. The block it is in, {r.block}, could not be "
                        f"rewritten either: {r.reason}. {said} and {state_path(md).name} is as it was; "
                        f"`md2gdoc {verb} --replace {md}` writes the whole md to the gdoc instead, its comments "
-                       f"carried{_white_lost(doc_text, after)}. Not in place: {plain_cause(r.cause)}"])
+                       f"carried{_white_lost(doc_text, after)}. Not in place: {plain_cause(r.cause)}" +
+                       (f".{held}" if held else "")])
+
+
+def _instead_said(md: Path, r: Refusal, doc_text: str, after: str, done: bool) -> tuple[dict, str]:
+    """What a whole replace made instead of PD-006's refusal says (`replace_instead`): `--json`'s `refusal`, the
+    refusal it stands for, and the line that says which change, why edits cannot write it, that the gdoc is replaced
+    whole because `avoid_whole_replace` is false, and how to turn that off."""
+    fields = {"block": r.block, "why": r.reason, "cause": str(r.cause), **({"shape": r.detail} if r.detail else {})}
+    return fields, (
+        f"md2gdoc cannot yet write this change to the gdoc by edits without risking the gdoc's other content. The "
+        f"block it is in, {r.block}, "
+        f"could not be rewritten either: {r.reason}. Not in place: {plain_cause(r.cause)}. So the whole gdoc "
+        f"{'was' if done else 'would be'} replaced by the md, its comments carried"
+        f"{_white_lost(doc_text, after)}, since avoid_whole_replace is false; to refuse such a change instead, set "
+        f"`avoid_whole_replace: true` in {CONFIG_FILE}, or `\"avoid_whole_replace\": true` in "
+        f"{state_path(md).name} for this file alone")
+
+
+def _would_replace(md: Path, how: dict, doc_text: str, after: str) -> tuple[dict, list[str]]:
+    """A dry run's `how` (`preview_b`) and the line it says: where PD-006's refusal stands and `replace_instead`
+    let it through, the whole replace the run would make in its place, as `_instead_said` says it."""
+    if how.get("write") != "refused":
+        return how, []
+    refusal, line = _instead_said(md, how["refusal"], doc_text, after, False)
+    return {"write": "replace", "why": str(Whole("option")), "refusal": refusal}, [line]
 
 
 def preview_b(args, state: dict, export: str, doc: dict | None, before: str, after: str, footer) -> dict:
@@ -14940,7 +15007,8 @@ def push_b(args, out: dict, md: Path, state: dict, d, export: str, doc: dict | N
     rules 2 by R6's writer (PD-005): the requests `plan_b` gives, and since PD-006 the block rewrites `plan_blocks`
     gives where it raises Whole, in one batch carrying the settled read's revision, the comments of a rewritten block
     carried after it; PD-006's refusal where a block is not rewritten (`_refused_block`); the whole replace
-    (`_replace_b`) for a run given --replace alone. Then the closing check: the Doc read again
+    (`_replace_b`) for a run given --replace, or in place of that refusal (`replace_instead`). Then the closing
+    check: the Doc read again
     by the settled read, and its reading must be, unit for unit, the Doc's before with the written units the file's;
     else exit 3, the state as it was, the unit named. A batch Google refuses as planned on an older revision raises
     Stale, which the command answers by beginning again (R1, the retry rule); one refused for anything else is exit 3
@@ -14951,13 +15019,17 @@ def push_b(args, out: dict, md: Path, state: dict, d, export: str, doc: dict | N
     try:
         plan, kept = _planned(args, state, export, doc, before, after, doc_footer,
                               _footer_link_as_doc(footer, doc_footer, state.get("link")))
-    except Whole as w:  # --replace alone (PD-006)
+    except Whole as w:  # --replace (PD-006); `replace_instead`'s is the Refusal below
         if w.key != "replace":  # never a whole replace the person did not ask for
             raise RuntimeError(f"a whole replace not asked for: {w}") from w
         return _replace_b(args, out, md, state, d, export, after, footer, w, verb)
     except Refusal as r:  # on a later attempt of the retry rule, after an earlier one wrote the file: put back
+        if replace_instead(args, state, md):  # `avoid_whole_replace: false`: the whole replace, said
+            refusal, line = _instead_said(md, r, split_footer(export, doc_id)[0], after, True)
+            return _replace_b(args, out, md, state, d, export, after, footer, Whole("option"), verb, said=line,
+                              refusal=refusal)
         return _refused_block(args, out, md, verb[:-2], r, split_footer(export, doc_id)[0], after,
-                              left=undo() if undo is not None else None)
+                              left=undo() if undo is not None else None, held=held_back(args, state, md))
     if kept:
         announce(args, out, kept)
     if plan is None:
@@ -15046,15 +15118,19 @@ def _white_lost(doc_text: str, after: str) -> str:
 
 
 def _replace_b(args, out: dict, md: Path, state: dict, d, export: str, after: str, footer, why: Whole,
-               verb: str) -> int:
+               verb: str, said: str = "", **fields) -> int:
     """The whole replace of a state of rules 2 (PD-005, R6, "Every whole replace"), since PD-006 reached by a run
-    given --replace alone, which says nothing before it is sent: the file as written sent by `files.update`, only
-    while one more export equals the settled read; the comments carried over as `write_doc` carries them. Then the
-    settled read is the snapshot; what Google's import made otherwise than the file is said."""
+    given --replace alone, or in place of PD-006's refusal where `avoid_whole_replace` is false (`replace_instead`),
+    which `said` then says among the run's errors, with `fields` (`refusal`); nothing is said before it is sent:
+    the file as written sent by `files.update`, only while one more export equals the settled read; the comments
+    carried over as `write_doc` carries them. Then the settled read is the snapshot; what Google's import made
+    otherwise than the file is said."""
     doc_id = state["doc_id"]
     if not same_export(d.export(doc_id), export):
         return _finish(args, out, EXIT_MOVED, "refused_doc_changed", pushed=False, errors=[
-            f"{verb[:-2]} refused: the Doc changed while writing; run it again"])
+            f"{verb[:-2]} refused: the Doc changed while writing; " +
+            (f"{who(md, state)} was written by this run, {state_path(md).name} is as it was, so the next sync merges "
+             f"both; " if out.get("written") else "") + "run it again"])
     comments = anchored_comments(d.get_doc(doc_id, comments=True))
     sent = to_send(after, footer)
     d.update(doc_id, sent)
@@ -15066,13 +15142,14 @@ def _replace_b(args, out: dict, md: Path, state: dict, d, export: str, after: st
     state.pop(PENDING, None)
     save_state(md, state)
     how = f"a whole replace ({why}){_carried(moved)}"
-    errors = _uncarried(moved)
+    errors = ([said] if said else []) + _uncarried(moved)
     if not _reads_as(new_export, sent):
         lost = diff(sent, new_export, f"{md} (sent)", f"{md} (Doc)")
         errors.append(f"the Doc reads otherwise than the file after Google's import; `pull --force` would write it "
                       f"back (docs/features.md lists what the converter loses):\n{lost}")
     return _finish(args, out, EXIT_OK, verb, pushed=True, doc_id=doc_id, link=state["link"], version=state["version"],
-                   write="replace", why=str(why), **moved, lines=[f"{verb} {state['link']} by {how}"], errors=errors)
+                   write="replace", why=str(why), **moved, **fields, lines=[f"{verb} {state['link']} by {how}"],
+                   errors=errors)
 
 
 # ---- The config file (PD-005, "The config file"; PLR-20261207-03): one `config.yaml` in the config directory for
@@ -15088,15 +15165,18 @@ OPTIONS = {  # name: (the values it takes, None for any of its kind; its default
     "scope": (SCOPES, SCOPES[0], "the Drive scope a new profile asks for (--scope)"),
     "footer": (("true", "false"), "true", "the footer at the Doc's end (--no-footer at init)"),
     "edits_only": (("false", "true"), "false", "refuse a whole replace (--edits-only at init)"),
+    "avoid_whole_replace": (("true", "false"), "true", "true refuses a change edits cannot write; false replaces the "
+                            "whole gdoc then, and says so"),
     "tick": (("literal", "replace"), "literal", "a box ticked in the file: `[x] ` before the text, or a whole replace"),
     "read_gap": (None, "2", "seconds between the two exports of a read, 2 to 60"),
 }
 GAP_RANGE = (2.0, 60.0)  # R1 measured 2 seconds; more than a minute a try, five tries, is no read a person waits for
 # Options PD-005's config table names that this release does not offer: each would change nothing, since the writer
 # has no request for what it chooses between, so a line setting one is a warning and is not read.
-# `tick: replace` asked the whole replace for a box's state, which since PD-006 a run given --replace alone makes: not
+# `tick: replace` asked the whole replace for a box's state, which since PD-006 a run given --replace makes: not
 # built, so the literal form is written; the value stays in OPTIONS, whose text the live run's config file records
-TICK_REPLACE = "is not built (a whole replace is made only by a run given --replace); the literal form is written"
+TICK_REPLACE = ("is not built (a whole replace is made by a run given --replace, or with avoid_whole_replace false "
+                "in place of a refusal); the literal form is written")
 NOT_BUILT = {
     "new_block": "a new code block, rule or quote is written in its literal form where one is measured, else "
                  "refused: no other way is built",
@@ -15992,7 +16072,8 @@ def main(argv: list[str] | None = None, drive=connect, scheduler=Scheduler) -> i
         if name in ("push", "sync"):
             p.add_argument("--edits-only", action="store_true",
                            help="write the Doc by edits alone: rules 1 refuses a whole replace, rules 2 holds back the "
-                                "take-over until --replace; remembered")
+                                "take-over until --replace and refuses what avoid_whole_replace false would replace; "
+                                "remembered")
             p.add_argument("--replace", action="store_true",
                            help="write FILE to the Doc whole this once, its comments carried: the way out of a "
                                 "refusal, and for an edits-only file the whole replace it refuses")

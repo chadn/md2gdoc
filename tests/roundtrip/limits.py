@@ -843,8 +843,9 @@ the gdoc only; an edit made in the gdoc and pulled into the md is not on it.
   line or writes that list, table or run of paragraphs again.
 - _Works, looks different_: written, but the gdoc then shows it otherwise than Google's import of the md would.
 - _Refused_: the sync writes nothing, and one way out is `md2gdoc sync --replace FILE`, which writes the whole gdoc
-  again: its version history no longer shows what changed, formatting set in the gdoc is lost, each comment is
-  written again as a new one, and every heading gets a new link ([README](../README.md#usage)). The other way out is
+  again, as a sync does itself where `avoid_whole_replace` is false: its version history no longer shows what
+  changed, formatting set in the gdoc is lost, each comment is written again as a new one, and every heading gets a
+  new link ([README](../README.md#usage)). The other way out is
   to undo the edit, or to make it in smaller steps where a similar edit works. Under each item, md2gdoc's own cause,
   with what it quotes of the md as `...`, and where the cause is a request not yet seen working there, that
   request's name.

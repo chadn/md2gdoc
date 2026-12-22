@@ -7237,7 +7237,7 @@ def product_lines(m: dict) -> list[str]:
             if changed:
                 out += ["", "  What md2gdoc wrote to the file:", "", fence(changed), ""]
             last_file = now
-            if "config_after" in step and step["config_after"]["text"] != md2gdoc.config_text():
+            if "config_after" in step and step["config_after"]["text"] != config_then():
                 shown = step["config_after"]["text"].rstrip("\n").split("\n")
                 out += ["", "  The config file after:", "", fence(shown), ""]
         if "after" in step:
@@ -7278,6 +7278,20 @@ def finish(text: str) -> str:
                                  replace_whitespace=False)
         out.append(line)
     return "\n".join(out)
+
+
+LATER_OPTIONS = ("avoid_whole_replace",)  # options added after the live runs (PT-063): no recorded config holds them
+
+
+def config_then() -> str:
+    """md2gdoc's own config file as the live runs wrote it: today's `config_text()` without the options added since,
+    so that a recorded config file is shown only where it differs from what md2gdoc wrote then."""
+    text = md2gdoc.config_text()
+    for name in LATER_OPTIONS:
+        values, default, what = md2gdoc.OPTIONS[name]
+        text = text.replace(f"# {what}\n{name}: {default}\n" + "".join(f"# {name}: {v}\n" for v in values or ()
+                                                                       if v != default), "")
+    return text
 
 
 def readme_text() -> str:

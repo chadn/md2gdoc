@@ -1249,3 +1249,26 @@
 - Related: PT-063,PT-083,PLR-20261221-01
 - Tags: #qa-gate
 
+### PLR-20261221-03 t_feedback [PT-063,PT-062,PLR-20261221-01] Chad asks for an option to prefer syncing over refusing, and for fixes picked by his real edits under a time limit
+
+- Date: 2026-12-21
+- Source: Chad
+- Summary: Chad, 2026-12-21: add a config variable such as avoid-gdoc-whole-replace in ~/.config/md2gdoc/config.yaml, and possibly in a file's .gdoc.json: when true a sync refuses and writes nothing where it cannot write by edits, and the whole replace happens only on sync --replace; when false it puts syncing first and replaces the whole gdoc. Of the refusals shown to him from docs/limits.md he said all can wait until after 0.2.0 but for a new list, where he asked for a workaround. He said the level of detail is too much to manage this way and that time is not used well: he agreed to the rule, fix before 0.2.0 any refusal his own real edits hit and let the rest wait, only with a way to rank the fixes and a limit of time for each.
+- Related: PT-063,PT-062,PLR-20261221-01
+- Action: The session builds the option first, default refuse, the config file for every file and a state file's own value over it. Then fixes in the order of how many of his real past commits each refusal blocked, 3 hours a fix and 12 in all; a fix over its limit is stopped and listed for after 0.2.0. Chad hears one line a fix and one number.
+
+### PLR-20261221-04 t_feedback [PT-066,PT-078] From user-ck: adopt the shared planning workflow (user-ck/PLR-20261221-01)
+
+- Date: 2026-12-21
+- Source: user-ck session, 2026-12-21, on Chad's word in user-ck/PLR-20261221-01
+- Summary: Chad agreed on 2026-12-21, in user-ck/PLR-20261221-01, that md2gdoc adopts user-ck's chadkit/workflows/planning.md: a plan in the task's work file before a full-tier build, reviewed by the gate's judge before the build. It replaces the plan check a md2gdoc session promised in chat that day, which no file holds. user-ck/PT-060 (Plan estimate and blind plan check) will add to that file a time estimate in every plan, a stop at 10 times it, and a checker that plans from the goal first; those arrive at Chad's merge of user-ck, with no step here.
+- Related: PT-066,PT-078
+- Action: An ask under the main session's ask rule, agreed once user-ck's main holds user-ck/PLR-20261221-01; after the work Chad asked for in the session. Add workflows.planning.from: user-ck@main to chadkit/config.yaml, and bring planning.md into chadkit/workflows/user-ck/ if the local copy is kept (user-ck's copy script may not carry it yet; say so to user-ck if not). Name what stays local as planning.md's Local section lists.
+
+### PLR-20261221-05 t_qa [PT-063,PLR-20261221-03] QA gate, PT-063 the option avoid_whole_replace: the build was sound, the rest of the tree still said the whole replace was made by --replace alone; 80, then 90 on the confirmation
+
+- Date: 2026-12-21
+- Summary: 8 confirmed, 0 refuted, 1 declined (a README clause on an import that reads otherwise than the md after a replace, which the run itself says); a builder on claude-opus-5-5 (189,852 tokens over three rounds, about an hour of work against a limit of 3); one agent, qa-gate-reviewer, judge and reviewer in one with a check of the design first, then again as judge on the applied fixes, on claude-opus-5-5 (118,195 tokens at the first pass); full tier, correctness focus. The reviewer compared the default refusal with the build before the change, field by field, and found it the same; a gdoc edit made since the last sync is kept when the option replaces. Behaviour changed beside the brief: a run whose replace is refused after the md was written now says the md was written, on --replace too. A plan check by a separate agent before the fixes took the fix for a new list out of 0.2.0.
+- Related: PT-063,PLR-20261221-03
+- Tags: #qa-gate
+

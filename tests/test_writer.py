@@ -2161,22 +2161,24 @@ class LiveRules(unittest.TestCase):
 
     def test_m7_a_key_appended_once(self):
         """M7 (a): the `read_gap` line taken out of the config file the first sync wrote; the next command appended
-        it with its comment line a second time (both runs). `ensure_config` now gives the file the tool writes."""
+        it with its comment line a second time (both runs). `ensure_config` now gives the file the tool writes, but
+        `avoid_whole_replace`, an option added after the live run (PT-063), which it appends as it appends any."""
         m = D.live_items()["M7"]["measurements"]["M7 (a) written, read back, a key lacking"]
+        later = f"# {md2gdoc.OPTIONS['avoid_whole_replace'][2]}\navoid_whole_replace: true\n"
         for run in m["runs"]:
             steps = {s["step"]: s for s in run["steps"]}
             own, lacking = D.text_of(steps["write"]["config_after"]), D.text_of(steps["a key lacking"]["config"])
-            self.assertEqual(own, md2gdoc.config_text())
+            self.assertEqual(own, md2gdoc.config_text().replace(later + "# avoid_whole_replace: false\n", ""))
             self.assertEqual(D.text_of(steps["read back"]["config_after"]).count("# seconds between"), 2)
             with tempfile.TemporaryDirectory() as tmp:
                 path = Path(tmp) / "config.yaml"
                 path.write_text(lacking, encoding="utf-8")
                 md2gdoc.ensure_config(path)
-                self.assertEqual(path.read_text(encoding="utf-8"), own)
+                self.assertEqual(path.read_text(encoding="utf-8"), own + later)
                 path.write_text(lacking + "# a line of the person's own\n", encoding="utf-8")
                 md2gdoc.ensure_config(path)
                 self.assertTrue(path.read_text(encoding="utf-8").endswith(
-                    "# a line of the person's own\n# seconds between the two exports of a read, 2 to 60\n"
+                    "# a line of the person's own\n" + later + "# seconds between the two exports of a read, 2 to 60\n"
                     "read_gap: 2\n"))
 
 
@@ -6160,6 +6162,170 @@ class BlockLayer(unittest.TestCase):
                 code, out, err = self.f.run(drive, *argv)
                 self.assertEqual((code, "update" in drive.calls), (0 if sent or what in BLOCK_PROVEN else 3, sent),
                                  (what, argv, err))
+
+
+class AvoidWholeReplace(unittest.TestCase):
+    """PLR-20261221-03 (PT-063): `avoid_whole_replace`, true by default, keeps PD-006's refusal; false, from the config
+    file or the state file, the state file's first, makes the whole replace in its place, as --replace makes it, and
+    says so: which change, why, that the option made it, how to turn that off. Only `refused_block` is changed."""
+
+    CASE = BLOCK_CASES[0]  # a list's bullet changed: refused by default
+    SAID = "since avoid_whole_replace is false"
+
+    def setUp(self):
+        self.f = Folder()
+        self.addCleanup(self.f.close)
+        self.addCleanup(md2gdoc.CONFIG.clear)
+        self.cfg = Path(self.f.tmp.name) / "cfg"
+        self.cfg.mkdir()
+        for patch in (mock.patch.dict(os.environ, {"MD2GDOC_CONFIG_DIR": str(self.cfg)}),
+                      mock.patch.object(md2gdoc, "uses_config", lambda drive: True),  # the config file read
+                      mock.patch.object(md2gdoc, "ensure_config", lambda path: None)):  # as written here, no more
+            patch.start()
+            self.addCleanup(patch.stop)
+        os.environ.pop("MD2GDOC_ACCOUNT", None)
+
+    def scene(self, config=None, **state):
+        """The case's file and gdoc, and a config file that sets `avoid_whole_replace` to `config`, or none."""
+        path = self.cfg / md2gdoc.CONFIG_FILE
+        path.unlink(missing_ok=True)
+        if config is not None:
+            path.write_text(f"# mine\navoid_whole_replace: {config}\n", encoding="utf-8")
+        _, before, after = self.CASE
+        drive = ModelDrive(D.Doc.parse(before, exact=False))
+        self.f.put(after, before, drive.doc.export(), **state)
+        return drive
+
+    def test_the_default_refuses_and_false_replaces(self):
+        for config, state, replaced in ((None, {}, False), ("true", {}, False), ("false", {}, True),
+                                        ("false", {"avoid_whole_replace": True}, False),
+                                        ("true", {"avoid_whole_replace": False}, True),
+                                        (None, {"avoid_whole_replace": False}, True)):
+            for verb in ("sync", "push"):
+                drive = self.scene(config, **state)
+                files = self.f.files()
+                code, out, err = self.f.run(drive, verb, "--json")
+                got = json.loads(out)
+                why = (config, state, verb)
+                self.assertEqual(("update" in drive.calls, "batch_update" in drive.calls), (replaced, False), why)
+                if not replaced:
+                    self.assertEqual((code, got["reason"], self.f.files()), (3, "refused_block", files), why)
+                    self.assertNotIn(self.SAID, got["message"], why)
+                    continue
+                self.assertEqual((code, got["reason"], got["write"], got["pushed"]), (0, verb + "ed", "replace", True),
+                                 why)
+                self.assertEqual(got["why"], str(md2gdoc.Whole("option")), why)
+                self.assertEqual(got["refusal"]["block"], "the list of 2 items from 'one item'", why)
+                self.assertEqual(set(got["refusal"]) - {"shape"}, {"block", "cause", "why"}, why)  # as refused_block
+                for words in (self.SAID, "the list of 2 items from 'one item'", "could not be rewritten",
+                              "`avoid_whole_replace: true` in config.yaml", "was replaced"):
+                    self.assertIn(words, got["message"], why)
+                self.assertEqual(drive.sent.rstrip("\n"), self.CASE[2].rstrip("\n"), why)
+                self.assertEqual(self.f.run(drive, "sync")[0], 0, why)  # then in sync
+
+    def test_replace_still_replaces_either_way(self):
+        for config in ("true", "false"):
+            drive = self.scene(config)
+            code, out, err = self.f.run(drive, "sync", "--replace", "--json")
+            got = json.loads(out)
+            self.assertEqual((code, got["write"], got["why"], "refusal" in got), (0, "replace", "a run given --replace",
+                                                                                   False), config)
+
+    def test_a_dry_run_says_it_would_replace_and_writes_nothing(self):
+        for argv in (("sync", "--dry-run"), ("push", "--dry-run")):
+            drive = self.scene("false")
+            files = self.f.files()
+            code, out, err = self.f.run(drive, *argv, "--json")
+            got = json.loads(out)
+            self.assertEqual((code, got["write"], got["refusal"]["block"]),
+                             (0, "replace", "the list of 2 items from 'one item'"), argv)
+            self.assertIn("would be replaced", got["message"])
+            self.assertEqual((self.f.files(), [c for c in drive.calls if c in WRITES]), (files, []), argv)
+
+    def test_another_refusal_is_not_made_a_replace(self):
+        # an edits-only file refuses whatever the option says
+        drive = self.scene("false", edits_only=True)
+        code, out, err = self.f.run(drive, "sync", "--json")
+        self.assertEqual((code, json.loads(out)["reason"], "update" in drive.calls), (3, "refused_block", False))
+        # the gdoc changed between the read and the whole replace the option makes: refused, and since sync wrote
+        # the md first, said so
+        drive = self.scene("false")
+        drive.doc = D.Doc.parse("Alpha para, changed in gdoc.\n\n- **one** item\n- two item\n\nOmega para.\n",
+                                exact=False)
+        with mock.patch.object(md2gdoc, "same_export", lambda a, b: False):
+            code, out, err = self.f.run(drive, "sync", "--json")
+        got = json.loads(out)
+        self.assertEqual((code, got["reason"], "update" in drive.calls, got["written"]),
+                         (3, "refused_doc_changed", False, True))
+        self.assertIn("case.md was written by this run, case.md.gdoc.json is as it was", got["message"])
+        # the gdoc emptied of words since the last sync
+        drive = self.scene("false")
+        drive.doc = D.Doc.parse("", exact=False)
+        code, out, err = self.f.run(drive, "sync", "--json")
+        self.assertEqual((code, json.loads(out)["reason"], "update" in drive.calls), (3, "refused_doc_emptied", False))
+
+    def test_the_default_refusal_is_as_before(self):
+        """Pinned from the release before the option (HEAD f3c372f gave these same words, exit and fields)."""
+        drive = self.scene()
+        code, out, err = self.f.run(drive, "sync", "--json")
+        got = json.loads(out)
+        self.assertEqual((code, sorted(got)), (3, ["block", "cause", "command", "doc_id", "dry_run", "exit", "file",
+                                                   "link", "message", "pushed", "reason", "shape", "suggestions",
+                                                   "why", "written"]))
+        self.assertEqual(got["message"].replace(str(self.f.md), "X"), (
+            "sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. "
+            "The block it is in, the list of 2 items from 'one item', could not be rewritten either: its rewrite needs "
+            "a request md2gdoc has not yet seen Google apply in that place. Nothing was written and case.md.gdoc.json "
+            "is as it was; `md2gdoc sync --replace X` writes the whole md to the gdoc instead, its comments carried. "
+            "Not in place: a change the Doc holds beyond the words and no request writes (a list's bullet or number)"))
+
+    def test_a_gdoc_edit_survives_the_replace(self):
+        """The gdoc changed too: its edit is carried into the md, and the whole replace sends the md holding it."""
+        drive = self.scene("false")
+        drive.doc = D.Doc.parse("Alpha para, changed in gdoc.\n\n- **one** item\n- two item\n\nOmega para.\n",
+                                exact=False)
+        code, out, err = self.f.run(drive, "sync", "--json")
+        self.assertEqual((code, json.loads(out)["write"]), (0, "replace"))
+        want = "Alpha para, changed in gdoc.\n\n* **one** item\n* two item\n\nOmega para.\n"
+        self.assertEqual((drive.sent, self.f.md.read_text(encoding="utf-8")), (want, want))
+
+    def test_an_edits_only_md_refuses_and_says_why(self):
+        for argv in (("sync",), ("sync", "--dry-run"), ("push",), ("push", "--dry-run")):
+            drive = self.scene("false", edits_only=True)
+            files = self.f.files()
+            code, out, err = self.f.run(drive, *argv, "--json")
+            got = json.loads(out)
+            self.assertEqual((code, got["reason"], self.f.files(), [c for c in drive.calls if c in WRITES]),
+                             (3, "refused_block", files, []), argv)
+            self.assertIn("avoid_whole_replace is false, but case.md.gdoc.json or config.yaml says `edits_only`, "
+                          "which holds that whole replace back; set `edits_only` to false", got["message"], argv)
+
+    def test_the_prose_of_a_replace_the_option_made(self):
+        drive = self.scene("false")
+        code, out, err = self.f.run(drive, "sync")
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "synced https://docs.google.com/document/d/doc-1/edit by a whole replace (avoid_whole_"
+                              "replace is false, and the change can be written neither in place nor by its block's "
+                              "rewrite)\n")
+        self.assertTrue(err.startswith("md2gdoc cannot yet write this change to the gdoc by edits"), err)
+        self.assertIn("So the whole gdoc was replaced by the md, its comments carried, since avoid_whole_replace is "
+                      "false; to refuse such a change instead, set `avoid_whole_replace: true` in config.yaml, or "
+                      "`\"avoid_whole_replace\": true` in case.md.gdoc.json for this file alone", err)
+
+    def test_an_unattended_run_logs_the_whole_replace(self):
+        drive = self.scene("false")
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            code = md2gdoc.main(["auto", str(self.f.md), "--run"], drive=lambda a, s, login=True: drive)
+        log = self.cfg / "default" / md2gdoc.AUTO_LOG
+        (line,) = [json.loads(x) for x in log.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual((code, line["exit"], line["reason"], "update" in drive.calls), (0, 0, "synced", True))
+        self.assertIn(self.SAID, line["message"])
+        self.assertIn("by a whole replace", line["message"])
+
+    def test_the_option_in_the_config_file(self):
+        got, warnings = md2gdoc.read_config("avoid_whole_replace: false\n")
+        self.assertEqual((got, warnings), ({"avoid_whole_replace": "false"}, []))
+        self.assertIn("\navoid_whole_replace: true\n# avoid_whole_replace: false\n", md2gdoc.config_text())
 
 
 class CodeKept(unittest.TestCase):

@@ -130,7 +130,7 @@ you act, and nothing notifies you: check `md2gdoc auto FILE`. Google not reached
 after 5 seconds, then exits 1, the token kept, and the next run tries again. Like any sync, on a file of rules 1
 (below) the run takes the whole replace of the Doc when a change needs one, unless the file is an edits-only file,
 which refuses it with exit 3 (`push --edits-only`, below); on a file of rules 2 a change it cannot write in place is
-refused, exit 3, nothing written.
+refused, exit 3, nothing written, unless `avoid_whole_replace` is false (below).
 `auto FILE --off` exits 1 and keeps the plist when launchd still holds the job 5 seconds after unloading it.
 Each run adds one line to `auto.log` in the profile's folder; a run that fails before md2gdoc starts, `uv` not
 found, is only in `auto.out`. What
@@ -212,6 +212,16 @@ out, `md2gdoc sync --replace FILE`, which replaces the whole Doc. Refused today:
 
 Edit by edit, what is refused and the similar edits that work: [docs/limits.md](docs/limits.md).
 
+To have md2gdoc replace the whole gdoc instead of refusing such a change, set `avoid_whole_replace: false` in
+`config.yaml`, or `"avoid_whole_replace": false` in an md's `FILE.gdoc.json` for that md alone, which comes first; it
+is `true` by default. Then a `sync` or `push`, `auto FILE --run` too, writes the md to the gdoc as `--replace` does,
+and says which change it could not write and why; with `--json`, `write` is `replace` and `refusal` holds the
+refusal's `block`, `why` and `cause`, and a dry run says it would replace. That costs what any whole replace costs:
+formatting set in the gdoc is lost, every heading gets a new link, the version history no longer shows what changed,
+each comment is written again as a new one, tabs and non-breaking spaces typed in the gdoc are dropped, and an edit
+made in the gdoc in the moment between md2gdoc's last read and its write can be overwritten; an unattended run does all
+this with nobody watching. An edits-only md still refuses, and says so; no other refusal is changed.
+
 Words typed in the file beside or over formatted ones can take their formatting, as in the Docs editor, and so does a
 paragraph joined to a formatted one. A new paragraph or list item takes formatting that most of the body text beside it
 has, headings aside, such as one font for the whole Doc, or that the one paragraph or item before it has at the end of
@@ -246,8 +256,8 @@ Files:
 
 | File | Where | What |
 |---|---|---|
-| `FILE.gdoc.json` | next to `FILE` | the state file: Doc id, link, Drive version, both sides' text at the last sync, `pending` between a sync that marked a conflict and the next one that completes (the Doc's text of that sync, which the resolved file is then read against), `taking_over` (in a state of rules 1 only, from the start of a take-over to the state write that makes it rules 2; while it stands `sync`, `push` and `auto --run` finish the take-over, but where the Doc may have changed since the interrupted run or the entry cannot be read they stop with exit 3 and write nothing, and the one way out is `sync --replace`, which sends the file to the Doc and overwrites whatever was changed in the Doc since the interrupted run, so copy that out of the Doc first; `pull` and `pull --force` refuse with exit 3, and `status` and `--dry-run` say to run `sync`), `rules` (1, the number of the normalizer's rules that wrote them, where a state file with a lower one is normalized again when read; 2 for a file of PD-005's rules, whose two texts are kept as read, nothing normalized), `footer` and `edits_only` where those options were given, and for a file group `files`, the other files; commit it, so a clone syncs the same Doc |
-| `config.yaml` | `<config>/` | the settings of every synced file, written with each option and its default at the start of the first `init`, `pull`, `push` or `sync` without `--dry-run`, before the command runs, so also by one that then fails (`status`, `auto` and a dry run only read it): `account`, `scope`, `footer`, `edits_only`, `read_gap` (the seconds between the two exports of a read, 2 to 60) and `tick`, which only a file of rules 2 reads (above); a flag of the run comes first, then `MD2GDOC_ACCOUNT`, then the state file's own key, then this file; a line it cannot read is a warning and the default stands |
+| `FILE.gdoc.json` | next to `FILE` | the state file: Doc id, link, Drive version, both sides' text at the last sync, `pending` between a sync that marked a conflict and the next one that completes (the Doc's text of that sync, which the resolved file is then read against), `taking_over` (in a state of rules 1 only, from the start of a take-over to the state write that makes it rules 2; while it stands `sync`, `push` and `auto --run` finish the take-over, but where the Doc may have changed since the interrupted run or the entry cannot be read they stop with exit 3 and write nothing, and the one way out is `sync --replace`, which sends the file to the Doc and overwrites whatever was changed in the Doc since the interrupted run, so copy that out of the Doc first; `pull` and `pull --force` refuse with exit 3, and `status` and `--dry-run` say to run `sync`), `rules` (1, the number of the normalizer's rules that wrote them, where a state file with a lower one is normalized again when read; 2 for a file of PD-005's rules, whose two texts are kept as read, nothing normalized), `footer` and `edits_only` where those options were given, `avoid_whole_replace` where you set it for that md, and for a file group `files`, the other files; commit it, so a clone syncs the same Doc |
+| `config.yaml` | `<config>/` | the settings of every synced file, written with each option and its default at the start of the first `init`, `pull`, `push` or `sync` without `--dry-run`, before the command runs, so also by one that then fails (`status`, `auto` and a dry run only read it): `account`, `scope`, `footer`, `edits_only`, `avoid_whole_replace` (above), `read_gap` (the seconds between the two exports of a read, 2 to 60) and `tick`, which only a file of rules 2 reads (above); a flag of the run comes first, then `MD2GDOC_ACCOUNT`, then the state file's own key, then this file; a line it cannot read is a warning and the default stands |
 | `client_secret.json` | `<config>/<account>/` | the OAuth client from your Cloud project; never in a repository |
 | `token.json` | `<config>/<account>/` | the cached token, which remembers the scope; never in a repository |
 | `auto.log`, `auto.out` | `<config>/<account>/` | once a file has a schedule: one JSON line per unattended run (time, file, exit, reason, message), and what launchd caught of a run's own output |

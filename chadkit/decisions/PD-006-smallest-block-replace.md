@@ -6,7 +6,7 @@ date: 2026-12-12
 # PD-006 - An edit that cannot be written in place rewrites the smallest block that holds it, not the whole gdoc
 
 Related: PG-04, PD-005, PT-062, PT-063, PT-066, PT-074, PLR-20261203-01, PLR-20261211-06, PLR-20261211-07,
-PLR-20261212-01
+PLR-20261212-01, PLR-20261221-03
 
 ## Context and problem
 
@@ -155,6 +155,12 @@ whole replaces.
 **What stays a whole replace:**
 
 - `--replace`, which a person types.
+- Amended 2026-12-21 by Chad's ask (PLR-20261221-03): where the option `avoid_whole_replace` is false, a change
+  that would end in `refused_block` is written by the whole replace instead, and the run says so. The default is
+  true, which is this record's rule unchanged, and an `edits_only` md still refuses whatever the option says. It
+  is Option 2 above, the last resort, brought back as a choice the user makes for all files in the config file or
+  for one in its state file; the holes it would hide stay counted at the default, in
+  [docs/limits.md](../../docs/limits.md).
 - `init`'s footer write, on a gdoc seconds old, "no comment, no person on it yet" (`_init_b`).
 - The take-over of a gdoc release 0.1.0 wrote (PD-005 R9), once per gdoc, announced; under `edits_only` it still
   waits for `--replace`. Release 0.1.0 replaced the whole gdoc wherever its edit path could not write a change.

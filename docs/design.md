@@ -408,7 +408,8 @@ how far the current state has got; where the two differ, the end state wins and 
   back as its block where `local` holds it (`_literal_at()`); a new code block, rule or quote elsewhere, a changed
   code language, or a rewrite of a block holding a nested list, a table, a rule or a quote is refused, but for a table
   made between two plain paragraphs (`_new_table()`) or deleted whole (`_delete_whole()`).
-  The whole replace (`_replace_b()`) is a run given `--replace` alone.
+  The whole replace (`_replace_b()`) is a run given `--replace`, or, where `avoid_whole_replace` is false, a change
+  that would be refused (`replace_instead()`), said.
   The file's body and its footer are read apart (`_read_apart()`). In a whole write of a file of rules 2, where the
   body ends in a code block or an HTML block nothing closes, the text sent to Google gets the line that closes it
   (`closed()`, `to_send()`), and the file never does.
