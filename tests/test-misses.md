@@ -35,6 +35,11 @@ What this rests on:
 - 355 edits were not run: the model of the gdoc does not export what Google exported (174); an image in the gdoc, which
   the model does not hold (82); the edit changed nothing in the gdoc (60); a footer in the case's md (39).
 - The Edits column counts how many cases the record holds, not how often a person makes that edit.
+- The gate runs every edit ([test_content.py](test_content.py)) and fails on a loss: a miss that is not a refusal, a
+  conflict or a stopped sync and is not listed under its Detail line in [missed.json](roundtrip/missed.json), an edit
+  not run for a reason it is not listed under, `footer wrong`, or an edit that could not be judged. It fails too when
+  this page or that list is out of date; if a loss is reported too, fix that first: writing the page again makes each
+  loss a counted miss, seen only as a count that rose in the page's diff.
 
 | Edits | Run | Meet the goal | Miss the goal | of which `not seen` | Not run |
 | --- | --- | --- | --- | --- | --- |

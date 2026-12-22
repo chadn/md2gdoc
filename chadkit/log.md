@@ -1300,3 +1300,18 @@
 - Related: PT-064,PLR-20261222-02
 - Tags: #qa-gate
 
+### PLR-20261222-05 t_feedback [PLR-20261222-02] From user-ck: user-ck/PT-060 puts the three planning rules in the shared file; the copy script does carry planning.md
+
+- Date: 2026-12-22
+- Source: user-ck session, 2026-12-22, answering PLR-20261222-02 and user-ck/PLR-20261222-01
+- Summary: user-ck's chadkit/workflows/planning.md changes at Chad's next merge of user-ck (user-ck/PT-060, asked by Chad in user-ck/PLR-20261221-01), and a project following it from user-ck@main takes the change then. New for a follower: every plan opens with an Estimate in active session hours, each sitting's start and end written beside it; a task expected over about an hour gets a plan and its plan goes to the judge; a build at about ten times its Estimate stops, plans again and tells the human the first Estimate, the hours spent and the new one, and a second stop waits; a plan past the full line or over about three hours takes own plan first, the judge planning from the goal before it reads the session's plan. The three numbers are defaults a project may change in its local planning file. The main session's role file gains one sentence for a build with no plan. For md2gdoc: the shared file now holds what the three lines under Local in chadkit/workflows/planning.md hold, with two differences: own plan first starts past the full line or over about three hours, not at one hour, and the unit is active session hours. user-ck's copy script does carry planning.md: it copies every workflow the config declares from user-ck, and its check mode, run against md2gdoc on 2026-12-22, named chadkit/workflows/user-ck/planning.md as missing.
+- Related: PLR-20261222-02
+- Action: Once Chad has merged user-ck: drop the three local lines, and run user-ck's user-claude/scripts/copy-shared-workflows.sh to write the copy, then correct the sentence in the local planning file that says the script does not carry it.
+
+### PLR-20261222-06 t_qa [PT-064,PLR-20261222-05,PLR-20261222-04] QA gate, PT-064 Content round-trip test: two edits trading verdicts under one line passed the first build; 71, then 90 on the confirmation
+
+- Date: 2026-12-22
+- Summary: 11 confirmed and applied at the first pass, 0 refuted, 0 declined; 1 more at the confirmation (an edit missing from the run was a page out of date, not a loss), applied and not judged again; a builder on claude-opus-5-5 (207,692 tokens over two rounds, 46 minutes against an estimate of 2.5 hours); one agent, qa-gate-reviewer, judge and reviewer in one, then again as judge, on claude-opus-5-5 (79,730 then 91,738 tokens), attacking the check with altered copies of a run's facts; full tier, correctness focus. Missed by the build: a swap of two edits under one line of the page left it byte for byte the same, so the generator now writes tests/roundtrip/missed.json, every miss and every edit not run by its id, and the check holds it; an edit that stopped being run showed as a page out of date; the failure message invited writing the page again, which makes a loss a counted miss. Known gaps left, in PT-064.md: the check holds verdicts, not content, so a miss already counted can lose more text unseen; the 19 fixture pairs are not run as round trips by any test. The tests no longer write to the real auto.log (SwitchedOn in tests/test_release_b.py). The gate's run stays at about 11.5 minutes. The same commit corrects chadkit/workflows/planning.md and the config comment, which said user-ck's copy script does not carry the planning file (PLR-20261222-05).
+- Related: PT-064,PLR-20261222-04,PLR-20261222-05
+- Tags: #qa-gate
+

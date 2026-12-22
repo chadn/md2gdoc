@@ -305,6 +305,104 @@ class ThePage(unittest.TestCase):
         self.assertEqual(M.page(more, again), again)  # a page written again is the same page
 
 
+class Losses(unittest.TestCase):
+    """`losses` (PT-064) on made-up facts, against the list `missed()` gave of the same facts: a silent miss not
+    listed under its line, an edit newly not run, `footer wrong` and an edit that could not be judged are losses; a
+    loud stop, or a miss fixed, is not."""
+
+    ROWS = ThePage.ROWS
+    BOLD = "a formatting change: bold"
+
+    def lost(self, rows: list, was: list | None = None) -> list:
+        return M.losses(rows, M.missed(self.ROWS if was is None else was))
+
+    def test_the_facts_of_the_list_lose_nothing(self):
+        self.assertEqual(self.lost(self.ROWS), [])
+        fixed = [row("CB-001", "D10", "as expected", kind=self.BOLD)] + self.ROWS[1:]
+        self.assertEqual(self.lost(fixed), [])  # a miss fixed: the page is out of date, nothing lost
+
+    def test_an_edit_no_longer_run(self):
+        self.assertEqual(self.lost(self.ROWS[1:]),
+                         [f"1 of the {len(self.ROWS)} edits of missed.json are no longer run"])
+
+    def test_a_silent_miss_added_to_a_line(self):
+        more = row("CB-004", "D10", "not seen", kind=self.BOLD)
+        key = next(iter(M.missed([more])["misses"]))
+        self.assertEqual(self.lost(self.ROWS + [more]),
+                         [f"CB-004-D10 `not seen`: a silent miss not listed under {key} in missed.json",
+                          f"CB-004-D10 with a footer `not seen`: a silent miss not listed under {key} in missed.json"])
+        foot = {**row("CB-004", "D10", "as expected", kind=self.BOLD), "footer": more}
+        self.assertEqual(len(self.lost(self.ROWS + [foot])), 1)  # missed with a footer only
+
+    def test_a_swap_under_one_line(self):
+        """Two edits trade verdicts under one Detail line: the page is the same page, the list is not."""
+        a = [row("CB-001", "D10", "not seen", kind=self.BOLD), row("CB-004", "D10", "as expected", kind=self.BOLD)]
+        b = [row("CB-001", "D10", "as expected", kind=self.BOLD), row("CB-004", "D10", "not seen", kind=self.BOLD)]
+        rest = self.ROWS[1:]
+        self.assertEqual(M.page(rest + b), M.page(rest + a))
+        lost = self.lost(rest + b, rest + a)
+        self.assertEqual(len(lost), 2)
+        self.assertTrue(all(x.startswith("CB-004-D10") for x in lost))
+
+    def test_an_edit_now_not_run(self):
+        """An edit that met the goal and now changes nothing in the gdoc, or is not modelled: a loss."""
+        for verdict, how in (("no edit", M.NO_EDIT), ("not run", "not modelled: an image in the Doc")):
+            with self.subTest(how):
+                gone = {**self.ROWS[2], "verdict": verdict, "not_run": how}
+                lost = self.lost(self.ROWS[:2] + [gone] + self.ROWS[3:])
+                self.assertEqual(lost, [f"CB-001-D01 is now not run ({how}), which the page does not count"])
+        self.assertEqual(self.lost(self.ROWS + [row("CB-003", "D01", "not run")]), [])  # listed already
+
+    def test_footer_wrong(self):
+        r = {**row("CB-004", "D01", "as expected"),
+             "footer": {**row("CB-004", "D01", "footer wrong"), "footer_wrong": "the gdoc holds 2 footers"}}
+        self.assertEqual(self.lost(self.ROWS + [r]),
+                         ["CB-004-D01 with a footer `footer wrong`: the gdoc holds 2 footers"])
+
+    def test_a_loud_stop_added_is_no_loss(self):
+        stops = [row("TH-001", "D44", "stopped", kind="delete everything in the body", target="document"),
+                 row("TH-001", "D41", "conflict", target="structure"),
+                 {**whole("hole W5 of PD-005: a table row deleted", case="TB-001"), "verdict": "refused"}]
+        self.assertEqual(self.lost(self.ROWS + stops), [])
+        self.assertEqual(M.new_stops(self.ROWS + stops), [])
+
+    def test_a_loud_stop_in_no_group(self):
+        """A new kind of stop is a page out of date, not a loss."""
+        r = row("PA-001", "D01", "stopped", target="prose")
+        self.assertEqual(self.lost(self.ROWS + [r]), [])
+        self.assertEqual(M.new_stops(self.ROWS + [r]), ["PA-001-D01 `stopped` (in no group)"])
+
+    def test_a_silent_miss_in_no_group_hides_no_other_loss(self):
+        lost = self.lost(self.ROWS + [row("PA-001", "D02", "not seen", target="prose"),
+                                      row("CB-004", "D10", "not seen", kind=self.BOLD)])
+        self.assertIn("PA-001-D02 `not seen`: a silent miss no row of the page holds", lost)
+        self.assertTrue([x for x in lost if x.startswith("CB-004-D10 `not seen`")])
+        self.assertFalse([x for x in lost if "GROUPS" in x])
+
+    def test_an_edit_that_could_not_be_judged(self):
+        for how in ("crash KeyError", "init: exit 1", "the first sync not quiet: exit 0"):
+            with self.subTest(how):
+                r = {**row("CB-004", "D01", "not run"), "not_run": how}
+                self.assertEqual(self.lost(self.ROWS + [r]), [f"CB-004-D01 could not be judged: {how}"])
+        r = {**row("CB-004", "D01", "as expected"), "footer": {**row("CB-004", "D01", "not run"),
+                                                                "not_run": "crash AssertionError"}}
+        self.assertEqual(self.lost(self.ROWS + [r]),
+                         ["CB-004-D01 with a footer could not be judged: crash AssertionError"])
+
+    def test_the_list_holds_the_page_s_counts(self):
+        """The committed list sums to the Miss column of the committed page's summary table, each side, without a
+        footer and with one."""
+        import json
+        here = Path(__file__).resolve().parent
+        text = (here / "test-misses.md").read_text(encoding="utf-8")
+        held = json.loads((here / "roundtrip" / "missed.json").read_text(encoding="utf-8"))
+        for side, mark in (("gdoc", "g-"), ("md", "m-")):
+            for col, label in (("edits", f"{side} edits"), ("footer", f"{side} edits, with a footer")):
+                miss = int(re.search(rf"(?m)^\| {re.escape(label)} \| \d+ \| \d+ \| (\d+) \|", text).group(1))
+                listed = sum(len(at[col]) for key, at in held["misses"].items() if key.startswith(mark))
+                self.assertEqual(listed, miss, label)
+
+
 def paragraphs(get: dict) -> list:
     """Every top paragraph of a `documents.get`, each field of it but the ids Google makes up, its bullet with the
     first level of its list; a table as None."""

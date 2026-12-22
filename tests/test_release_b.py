@@ -921,6 +921,10 @@ class SwitchedOn(unittest.TestCase):
         self.C = test_cli
         self.tmp = tempfile.TemporaryDirectory()
         self.dir = Path(self.tmp.name)
+        # `auto --run` adds a line to the profile's auto.log: a config folder of its own, never the real one (PT-064)
+        env = mock.patch.dict(os.environ, {"MD2GDOC_CONFIG_DIR": str(self.dir / "config")})
+        env.start()
+        self.addCleanup(env.stop)
 
     def tearDown(self):
         self.tmp.cleanup()

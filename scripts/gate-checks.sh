@@ -5,7 +5,10 @@
 #            health note except a task waiting on a human and an already-landed commit
 #            with no QA-Gate trailer; `chadkit language check` on the changed Markdown
 #            (printed, never failing); the script's tests (tests/test_*.py) when the
-#            change touches a .py file or tests/; over added lines in .md, .py and .sh
+#            change touches a .py file or tests/, tests/test_content.py among them, every recorded edit run on
+#            the model and failing on a loss of content against tests/test-misses.md and its list
+#            tests/roundtrip/missed.json (PT-064); over added lines in
+#            .md, .py and .sh
 #            files, no line past 120 characters (table rows, URLs, the log, the task
 #            lines and the evidence folders under chadkit/work/ excepted) and no em dash;
 #            and linked references: an added line of a .md file that names a tracked

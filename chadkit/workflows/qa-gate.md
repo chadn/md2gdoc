@@ -61,7 +61,10 @@ it is not a drive-by edit in the shared file's sense.
 health note except a task waiting on a human and a commit with no QA-Gate trailer, which the stamp about to land
 resolves; the local copy of shared workflows, user-ck's copy script in check mode where its checkout is present and
 `skipped` where it is not; `chadkit language check` on the changed Markdown (printed, never failing; the copies left
-out); the sync script's tests under [tests/](../../tests/) when the change touches a Python file or a fixture; over
+out); the sync script's tests under [tests/](../../tests/) when the change touches a Python file or a fixture,
+[tests/test_content.py](../../tests/test_content.py) among them, every recorded edit run on the model and failing on
+a loss of content against [tests/test-misses.md](../../tests/test-misses.md) and its list
+[tests/roundtrip/missed.json](../../tests/roundtrip/missed.json); over
 added lines in `.md`, `.py` and `.sh` files, every line of an untracked file that git does not ignore among them
 (one not meant to land is ignored or removed first),
 no line past 120 characters (the evidence folders under

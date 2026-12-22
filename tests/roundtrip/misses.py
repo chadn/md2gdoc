@@ -3,8 +3,11 @@
 tests/test-misses.md, one table a side of what misses the goal.
 
     python3 tests/roundtrip/misses.py --rows PATH          # runs every edit, writes the facts, rewrites the page
-    python3 tests/roundtrip/misses.py --check --rows PATH  # writes nothing; exit 1 when the page differs
+    python3 tests/roundtrip/misses.py --check --rows PATH  # writes nothing; exit 1 on a loss, or when the page differs
     python3 tests/roundtrip/misses.py --no-run --rows PATH # rewrites the page from the facts in PATH
+
+The page is written with tests/roundtrip/missed.json beside it, each miss and each edit not run by its edit id;
+`--check` and tests/test_content.py fail on a loss against it (`losses`), or when either is not what the facts give.
 
 Each edit is a row of tests/test_writer.py `user_rows()`, run by `user_outcome()` itself: `init --no-footer` on the
 Doc Google's import made of the case's file, a quiet `sync`, the edit (in the gdoc or in the md), a `sync`, and a
@@ -1195,7 +1198,12 @@ def page(rows: list[dict], old: str = "") -> str:
                    "as that block where the md holds it, as md2gdoc itself reads it back.")
     out += ["- On the md edit side it cannot see colour, font, indent or comments in the gdoc."]
     out += _bullet(f"{sum(reasons.values())} edits were not run: {why}.")
-    out += ["- The Edits column counts how many cases the record holds, not how often a person makes that edit.", ""]
+    out += ["- The Edits column counts how many cases the record holds, not how often a person makes that edit."]
+    out += _bullet("The gate runs every edit ([test_content.py](test_content.py)) and fails on a loss: a miss that is "
+                   "not a refusal, a conflict or a stopped sync and is not listed under its Detail line in "
+                   "[missed.json](roundtrip/missed.json), an edit not run for a reason it is not listed under, "
+                   "`footer wrong`, or an edit that could not be judged. It fails too when this page or that list is "
+                   f"{OUT_OF_DATE}.") + [""]
     out += ["| Edits | Run | Meet the goal | Miss the goal | of which `not seen` | Not run |",
             "| --- | --- | --- | --- | --- | --- |"] + table + [""]
     out += _para("Each row below is one kind of miss. Answer it in its Answer column: `fix`, `accept` or `low`. "
@@ -1256,6 +1264,97 @@ def page(rows: list[dict], old: str = "") -> str:
     return "\n".join(out) + "\n"
 
 
+# ---- the losses (PT-064): what `--check` and tests/test_content.py fail on, beside a page or a list out of date. A
+# loud stop (`LOUD`: a refusal, a conflict, a stopped sync) said so, and nothing is lost; any other verdict that is not
+# `as expected` is a silent miss: the sync ended and the other side does not hold the edit, or holds more. `missed()`
+# lists, beside the page, every miss by its Detail line and every edit not run by its reason, each by its edit id,
+# without a footer and with one (MISSED, written with the page). A silent miss not listed under its line, an edit not
+# run for a reason it is not listed under, `footer wrong`, and an edit the run could not judge (`UNJUDGED`) are
+# losses. The list holds verdicts, not content: an edit listed as missed that loses more text passes.
+
+LOUD = ("refused", "conflict", "stopped")
+UNJUDGED = ("crash", "init", "the first sync")  # how `user_outcome` begins its answer when an edit could not be judged
+MISSED = HERE / "missed.json"
+OUT_OF_DATE = ("out of date; if a loss is reported too, fix that first: writing the page again makes each loss a "
+               "counted miss, seen only as a count that rose in the page's diff")
+
+
+def _groups(r: dict) -> list[str]:
+    return [gid for gid, side, _, rule in GROUPS if side == r["side"] and rule(r)]
+
+
+def _runs(rows: list[dict]):
+    """Each edit's facts with no footer, then with one, with the list's column for each."""
+    for col, run in (("edits", rows), ("footer", footed(rows))):
+        for r in run:
+            yield col, r
+
+
+def missed(rows: list[dict]) -> dict:
+    """Every miss by its Detail line's id and every edit not run by its reason, each a list of edit ids without a
+    footer (`edits`) and with one (`footer`); SystemExit, as the page's, for a miss in no group."""
+    out: dict = {"misses": {}, "not_run": {}}
+    for col, r in _runs(rows):
+        if r["verdict"] == "as expected":
+            continue
+        if r["verdict"] in OUT:
+            at = out["not_run"].setdefault(r["not_run"], {"edits": [], "footer": []})
+        else:
+            key = key_of(r["side"], r["kind"], r["target"], r["verdict"], group_of_miss(r))
+            at = out["misses"].setdefault(key, {"verdict": r["verdict"], "edits": [], "footer": []})
+        at[col].append(f"{r['case']}-{r['edit']}")
+    for part in out.values():
+        for at in part.values():
+            at["edits"].sort()
+            at["footer"].sort()
+    out["run"] = len(rows)  # every edit of the record, judged or not: fewer in a later run is a loss (`losses`)
+    return out
+
+
+def missed_text(rows: list[dict]) -> str:
+    return json.dumps(missed(rows), indent=1, sort_keys=True) + "\n"
+
+
+def losses(rows: list[dict], held: dict) -> list[str]:
+    """The losses of a run's facts against `held`, the list `missed()` gave the page, each said in a line."""
+    out, bare = [], {id(r) for r in rows}
+    if len(rows) < held.get("run", 0):
+        out.append(f"{held['run'] - len(rows)} of the {held['run']} edits of {MISSED.name} are no longer run")
+    for col, r in _runs(rows):
+        if col == "footer" and id(r) in bare and r["verdict"] in OUT:
+            continue  # not run with no footer, so not run with one: `_one` gives it no `footer`, said once
+        eid, said = f"{r['case']}-{r['edit']}", " with a footer" if col == "footer" else ""
+        v = r["verdict"]
+        if v == "as expected":
+            continue
+        if v in OUT:
+            if r["not_run"].startswith(UNJUDGED):
+                out.append(f"{eid}{said} could not be judged: {r['not_run']}")
+            elif eid not in held.get("not_run", {}).get(r["not_run"], {}).get(col, ()):
+                out.append(f"{eid}{said} is now not run ({r['not_run']}), which the page does not count")
+            continue
+        if v == "footer wrong":
+            out.append(f"{eid}{said} `footer wrong`: {r.get('footer_wrong')}")
+            continue
+        found = _groups(r)
+        if v in LOUD:
+            continue  # a stop in no group is a page out of date (`new_stops`), not a loss
+        if len(found) != 1:
+            out.append(f"{eid}{said} `{v}`: a silent miss no row of the page holds")
+            continue
+        key = key_of(r["side"], r["kind"], r["target"], v, found[0])
+        if eid not in held.get("misses", {}).get(key, {}).get(col, ()):
+            out.append(f"{eid}{said} `{v}`: a silent miss not listed under {key} in {MISSED.name}")
+    return out
+
+
+def new_stops(rows: list[dict]) -> list[str]:
+    """A refusal, a conflict or a stopped sync in no group of GROUPS, or in two: the page is out of date."""
+    out = [f"{r['case']}-{r['edit']} `{r['verdict']}` (in {', '.join(_groups(r)) or 'no group'})"
+           for _, r in _runs(rows) if r["verdict"] in LOUD and len(_groups(r)) != 1]
+    return list(dict.fromkeys(out))
+
+
 # ---- the run from the command line
 
 
@@ -1263,9 +1362,10 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--rows", type=Path, help="the facts per edit, as JSON: a run writes them there; --check and "
                                              "--no-run read them from there when the file exists")
-    p.add_argument("--check", action="store_true", help="write nothing (no page, no facts); exit 1 when the page "
-                                                        "differs from what the facts give; runs every edit when "
-                                                        "--rows names no file")
+    p.add_argument("--check", action="store_true", help="write nothing (no page, no facts); print each loss and exit "
+                                                        "1 on one (`losses`), or when the page or missed.json differs "
+                                                        "from what the facts give; runs every edit when --rows names "
+                                                        "no file")
     p.add_argument("--only", nargs="*", help="run these cases (CB-001) or case edits (CB-001-D10) alone; the page is "
                                              "not written")
     p.add_argument("--no-run", action="store_true", help="rewrite the page from the facts in --rows, running nothing")
@@ -1290,14 +1390,31 @@ def main(argv=None) -> int:
     if args.only:
         print("--only: the page is not written")
         return 0
-    text = page(rows, old)
     if args.check:
-        same = old == text
-        print(f"{PAGE.name} is the generator's output" if same else f"differ: {PAGE.name}")
-        return 0 if same else 1
+        held = json.loads(MISSED.read_text(encoding="utf-8")) if MISSED.exists() else {}
+        lost = losses(rows, held)
+        for line in lost:
+            print(f"loss: {line}")
+        stops = new_stops(rows)
+        for line in stops:
+            print(f"page out of date: a new kind of stop: {line}")
+        try:
+            same = old == page(rows, old) and MISSED.exists() and MISSED.read_text(encoding="utf-8") == \
+                missed_text(rows)
+        except SystemExit:  # a miss in no group, said above
+            same = False
+        print(f"{PAGE.name} and {MISSED.name} are the generator's output" if same else
+              f"differ: {PAGE.name} or {MISSED.name} {OUT_OF_DATE}")
+        return 0 if same and not lost else 1
+    text, listed = page(rows, old), missed_text(rows)
+    wrote = []
     if old != text:
         PAGE.write_text(text, encoding="utf-8")
-    print(f"wrote: {PAGE.name}" if old != text else "nothing to write")
+        wrote.append(PAGE.name)
+    if not MISSED.exists() or MISSED.read_text(encoding="utf-8") != listed:
+        MISSED.write_text(listed, encoding="utf-8")
+        wrote.append(MISSED.name)
+    print(f"wrote: {', '.join(wrote)}" if wrote else "nothing to write")
     return 0
 
 

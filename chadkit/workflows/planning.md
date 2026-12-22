@@ -3,8 +3,9 @@
 How a task gets a plan before it is built. The procedure is the shared planning file, user-ck's
 `chadkit/workflows/planning.md` at the revision `workflows.planning.from` names in
 [chadkit/config.yaml](../config.yaml), adopted 2026-12-22 on Chad's word (PLR-20261221-04); this file holds only this
-repository's parts, the shared file's Local list. No copy of the shared file is in the tree: the copy script that
-writes [user-ck/](user-ck/) does not carry it yet. A session reads it with
+repository's parts, the shared file's Local list. No copy of the shared file is in the tree yet: the copy script
+that writes [user-ck/](user-ck/) brings it at its next run, after Chad's merge of user-ck (PLR-20261222-05). Until
+then a session reads it with
 `git -C <user-ck's path> show main:chadkit/workflows/planning.md`.
 
 ## Local

@@ -48,4 +48,4 @@ workflows:
     from: user-ck@main         # the shared documentation focus as merged into user-ck's main (user-ck/PD-003)
   planning:
     from: user-ck@main         # the shared planning workflow, adopted 2026-12-22 (PLR-20261221-04); its local
-                               # parts are chadkit/workflows/planning.md; no copy of it is kept in the tree yet
+                               # parts are chadkit/workflows/planning.md; its copy comes at the copy script's next run
