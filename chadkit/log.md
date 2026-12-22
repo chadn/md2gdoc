@@ -1349,3 +1349,10 @@
 - Related: PT-081,PLR-20261217-06
 - Tags: #qa-gate
 
+### PLR-20261222-12 t_qa [PT-080] Plan review, PT-080 Recorder call cap: the plan would have stopped every live.py command and left three stages with no cap
+
+- Date: 2026-12-22
+- Summary: 9 confirmed and applied in chadkit/work/PT-080.md, 0 declined; the gate's judge on claude-opus-5-5, own plan first. Missed by the plan: a Live that stops with no ledger breaks live.py's Recorder, the fakes and the fixtures; the hash exception exempted all of Live and main, which make the record; after the change check_state refuses the recorder until begin, a new recording of about 880 gdocs with 47 of the allowance left; a cap per command gives a resumed run a fresh budget where live.py's ledger persists; a required --calls breaks the --jobs children; the in-place create sends two requests for one count. The estimate rose from 2.5 to 4.5 hours.
+- Related: PT-080
+- Tags: #qa-gate
+
