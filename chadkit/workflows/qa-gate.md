@@ -117,6 +117,10 @@ The shared documentation focus's Local list, for this repository.
     for an agent's author and the person installing its hooks.
   - [docs/examples.md](../../docs/examples.md) answers what common markdown looks like after a sync, for a user
     deciding whether it fits a file (PG-04); its footer is the tool's.
+  - [docs/concepts.md](../../docs/concepts.md) answers what to understand before the first sync so that nothing
+    md2gdoc does surprises them, for someone who just found md2gdoc and will sync their own md with a gdoc, having
+    read nothing else; its lines are claims about [md2gdoc.py](../../md2gdoc.py), so the requester names the
+    correctness focus as well.
   - [docs/similar.md](../../docs/similar.md) answers what else does this and how this tool differs, for someone
     choosing one, and for the evidence-citation check.
   - [PRIVACY.md](../../PRIVACY.md) answers who receives the user's data, for someone about to consent on the OAuth

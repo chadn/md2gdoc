@@ -1370,3 +1370,10 @@
 - Related: PT-080,PLR-20261222-12
 - Tags: #qa-gate
 
+### PLR-20261222-15 t_qa [PLR-20261203-07,PT-065] QA gate, PT-065 Key concepts: the first page was dense reference prose, not a first read; 62, then 88 on the confirmation
+
+- Date: 2026-12-22
+- Summary: 12 confirmed and applied at the first pass, the page replaced whole by the reviewer's rewrite; 2 more at the confirmation, applied and not judged again: a table row said the version history shows what changed after an edit, which nothing sourced, and a stray comma. A documenter on claude-opus-5-5; one agent, docs-gate-reviewer on claude-opus-5-5, judge and reviewer, then again as judge; full tier, documentation focus with each claim checked against md2gdoc.py; it also served as the plan's review. Missed by the draft: sentences chained by colons, table cells of 40 to 70 words, the forbidden word for a completed task, the one case of rules 1 a new user can meet (the Docs API off) left out, language.md line numbers off by 38 in the sources. The page says --edits-only as built: a run given --replace still replaces, where PLR-20261203-07 said never; Chad can override. The full checks script was not run; line length and links were checked on the changed files.
+- Related: PT-065
+- Tags: #qa-gate
+
