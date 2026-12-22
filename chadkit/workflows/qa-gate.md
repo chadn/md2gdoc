@@ -46,8 +46,9 @@ Google's converter; PG-05 anyone reading the repository cold, Chad and a session
 - PG-02: Could I download this one file, run it on my machine from `--help` alone, with no access it does not need?
 - PG-03: Was this examined independently before it landed, and does the record show what the examination missed?
 - PG-04: Is what survives the round trip proven by a fixture, is what does not survive written down, and does a
-  push, pull or sync leave the whole gdoc in place and change no text on its own on either side, the footer and
-  markers aside, changing formatting only in and around an edit?
+  push, pull or sync of an md of rules 2 with `avoid_whole_replace` true leave the whole gdoc in place unless given
+  `--replace`, and change no text on its own on either side, the footer and markers aside, changing formatting only
+  in and around an edit?
 - PG-05: If I read the tree cold after this change, does anything in it, in or out of the diff, say what the change
   made false, and does each concept the change names go by language.md's name, quoted mentions aside?
 
@@ -172,6 +173,9 @@ work where an edits-only file refuses them; the rest have no task yet, and where
 is not yet written down ([chadkit/work/PT-062.md](../work/PT-062.md), open questions).
 Since 2026-12-11 it asks whether a sync leaves the whole gdoc in place, changes no text on its own and changes
 formatting only in and around an edit, after Chad reworded the rule (PLR-20261211-02); a whole replace today fails it.
+Since 2026-12-22 it asks that only where `avoid_whole_replace` is true, after Chad reworded the goal
+(PLR-20261222-01); where it is false, a whole replace made in place of a refusal passes. PT-063 closed the same
+day; the refusals it left wait in PT-060, PT-076 and PT-083.
 The linked-references check passes a file's own name since 2026-12-03 (PT-058): the footer of
 [docs/examples.md](../../docs/examples.md), the first synced file the check reads, names that file.
 The line count takes [chadkit/work/](../work/) in since 2026-12-04, and findings, a plan or a design in a work file

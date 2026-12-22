@@ -4,7 +4,10 @@ This page is for Chad, deciding what release 0.2.0 fixes. It holds every edit of
 or in the md and synced with the commands a user runs, checked against the goal of release 0.2.0, in
 [chadkit/work/PT-062.md](../chadkit/work/PT-062.md):
 
-> A sync, push, or pull never replaces the whole gdoc. It carries every content edit across, md to gdoc or gdoc to md,
+> A sync, push, or pull ideally never replaces the whole gdoc when `avoid_whole_replace` is true (Chad,
+> 2026-12-22, PLR-20261222-01: "sync ideally never rewrites the whole doc when avoid_whole_replace is true"; before:
+> "never replaces the whole gdoc").
+> It carries every content edit across, md to gdoc or gdoc to md,
 > however many round trips. It never changes text on its own, except the md2gdoc footer and markers, and changes
 > formatting only in and around an edit. Where the other side cannot show an edit as is, such as a code block in the
 > gdoc, a workaround carries it: a different form, same text.

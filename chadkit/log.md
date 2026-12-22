@@ -1272,3 +1272,31 @@
 - Related: PT-063,PLR-20261221-03
 - Tags: #qa-gate
 
+### PLR-20261222-01 t_feedback [PT-064,PG-04,PT-062,PLR-20261211-02,PLR-20261221-03,PT-063,PT-060,PT-076,PT-083] Chad: the release goal reworded for the option avoid_whole_replace; PT-063 No whole replace is done, on to PT-064
+
+- Date: 2026-12-22
+- Source: Chad, in the session, 2026-12-22
+- Summary: Asked whether 0.2.0's No whole replace is done with the option avoid_whole_replace (36b3f99), the page docs/limits.md and no further fixes, Chad answered yes, and to move on to PT-064 Content round-trip test. He changed the release goal: "sync ideally never rewrites the whole doc when avoid_whole_replace is true". The words 'never replaces the whole gdoc' of PG-04, of PT-062.md and of the gate's standing question for PG-04 are his words of PLR-20261211-02 and change with this. No fix of the 12 hours of PLR-20261221-03 was built: after the task marks and the lists with sub-bullets, which he put after 0.2.0, his real past edits hit three other refusals, once each, and the option covers them.
+- Related: PT-062,PT-063,PT-064,PLR-20261221-03,PLR-20261211-02
+- Action: PG-04, PT-062.md's goal and the standing question reworded; PT-063 completed; the refusals not fixed stay listed in docs/limits.md and in PT-060, PT-076 and PT-083.
+
+### PLR-20261222-02 t_other [PT-064,PLR-20261221-04] The shared planning workflow adopted, answering PLR-20261221-04
+
+- Date: 2026-12-22
+- Summary: On Chad's word in the session of 2026-12-22, to look at user-ck before PT-064: workflows.planning.from: user-ck@main is in chadkit/config.yaml and the local parts in chadkit/workflows/planning.md: the goals, no #bychad, sonnet for the question-only review, and until the shared file holds them an estimate with its start time in every plan, a stop at about 10 times it, and a checker that plans first. No copy of the shared file is kept: the copy script does not carry it, which is told to user-ck in its log. PT-064 Content round-trip test is the first task planned under it.
+- Related: PLR-20261221-04,PT-064
+
+### PLR-20261222-03 t_qa [PG-04,PT-076,PLR-20261222-02,PT-063,PT-062,PLR-20261222-01] QA gate, PT-063 closed and the goal reworded: the goal said the option refuses on every md, which holds for rules 2 only; 79, then 88 on the confirmation
+
+- Date: 2026-12-22
+- Summary: 10 confirmed, 0 refuted, 0 declined at the first pass, 5 low ones at the confirmation, all applied and the last five not judged again; one agent, docs-gate-reviewer as judge and reviewer in one on claude-opus-5-5 (133,208 tokens, then 152,299 at the confirmation); full tier, since goals.md and the gate file are gated paths, documentation focus with correctness where the text says what the tool does. Missed by the session: with the option true a run given --replace, the one take-over of an md synced by 0.1.0 and an md of rules 1 still replace the whole gdoc, so PG-04 and the standing question now name them; the task line said fixes were built; three rows of PT-076.md said more than docs/limits.md holds. The same commit carries the adoption of the shared planning workflow (PLR-20261222-02), read at the confirmation. Whether the take-over should follow the option is put to Chad.
+- Related: PT-063,PT-062,PLR-20261222-01,PLR-20261222-02
+- Tags: #qa-gate
+
+### PLR-20261222-04 t_qa [PT-064,PLR-20261222-02] Plan review, PT-064 Content round-trip test: a crash counted as not run would have passed the check
+
+- Date: 2026-12-22
+- Summary: 8 confirmed and applied in chadkit/work/PT-064.md, 0 declined; one agent on claude-opus-5-5 that sketched its own plan from the goal before reading the session's, the first plan reviewed under the planning workflow. Missed by the session: crashes and a failed init are counted as not run, so the check would pass them; the page's rows mix verdicts, so counts are read from its Detail table; the new test must set its own config folder; the tests that write to the real auto.log are SwitchedOn in tests/test_release_b.py, not the judge; the estimate rose from 2 to 2.5 hours.
+- Related: PT-064,PLR-20261222-02
+- Tags: #qa-gate
+

@@ -21,9 +21,12 @@ record.
 ## PG-04 - Markdown fidelity is proven and documented
 
 The markdown features people use most survive the round trip. Which ones do is proven by fixtures, not assumed,
-and which ones do not is written where a user looks before syncing a file. A push, pull or sync
-never replaces the whole gdoc and never changes text on its own on either side, the md2gdoc footer and markers
-aside, however many times an md goes there and back. It changes formatting only in and around an edit; where the
+and which ones do not is written where a user looks before syncing a file. While the option
+`avoid_whole_replace` is true, its default, a push, pull or sync ideally never replaces the whole gdoc: on an md of
+rules 2 it refuses an edit it cannot write without one, and [docs/limits.md](../docs/limits.md) lists the refusals
+known; a run given `--replace`, the one take-over of an md synced by 0.1.0, and an md still of rules 1 replace it
+whole (PLR-20261222-01). A push, pull or sync never changes text on its own on either side, the md2gdoc footer and
+markers aside, however many times an md goes there and back. It changes formatting only in and around an edit; where the
 other side cannot show an edit as is, a workaround carries it in a different form with the same text (PLR-20261211-02).
 
 ## PG-05 - Correct, current and unambiguous

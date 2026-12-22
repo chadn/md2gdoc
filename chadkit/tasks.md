@@ -62,7 +62,7 @@
 - [ ] PT-060 [PG-01,PG-04] [needs:PT-062] Tricky Feature improvements: post 0.2.0 tasks: a resolved task line shown as resolved in the Doc, a blank line between two lists kept there, the [?] and [/] task boxes; asked in PLR-20261203-01. Work file chadkit/work/PT-060.md.
 - [ ] PT-061 [PG-02] [priority:low] Second person's setup: one person other than Chad sets the tool up from the README alone, and what stopped them is recorded and fixed; the first proof of PG-02; ok in PLR-20261203-01.
 - [ ] PT-062 [PG-01,PG-04,PG-02] [needs:PT-051,PT-058,PT-059,PT-063,PT-064,PT-065,PT-066,PT-073,PT-079,PT-080,PT-081] Release 0.2.0; asked in PLR-20261203-01, reworded in PLR-20261211-02. Members, proposed scope and open questions in chadkit/work/PT-062.md.
-- [ ] PT-063 [PG-01,PG-04] [needs:PT-066,PT-079] No whole replace: docs/limits.md lists by topic what a sync writes and what it refuses, each line held by a script, and the fixes Chad picks from it are built; the rest waits in PT-060, PT-076 and PT-083; narrowed, ok in PLR-20261221-01.
+- [x] PT-063 [PG-01,PG-04] [needs:PT-066,PT-079] No whole replace: option avoid_whole_replace, default true, refuses an edit a sync cannot write without one, false replaces whole; docs/limits.md lists what it writes and refuses; no fix, rest waits in PT-060, PT-076, PT-083; PLR-20261222-01. Completed: 2026-12-22
 - [ ] PT-064 [PG-04,PG-01] [needs:PT-066] Content round-trip test: tests/roundtrip/misses.py judges every edit of the round-trip record against the goal; left: the gate runs it and fails on a loss (chadkit/work/PT-079.md); ok in PLR-20261203-05. Scope in chadkit/work/PT-062.md, proposal 2.
 - [ ] PT-065 [PG-02,PG-05] [#docs] Key concepts: the few things a user reads first, starting with edits in place against the whole replace and what --edits-only means; its own doc or another's first section, linked from the README and docs/examples.md; asked in PLR-20261203-09.
 - [x] PT-066 [PG-04,PG-01,PG-03] Test examples file: since 2026-12-15 five steps until a sync writes the edits people really make, measured by replaying the git history of real files (PLR-20261215-06); settles content against formatting; asked in PLR-20261203-09. Completed: 2026-12-17
@@ -86,6 +86,6 @@
 
 Read-only Footer For Sync
 
-* md2gdoc sync last change: 2026-12-17 08:07pm PST
+* md2gdoc sync last change: 2026-12-21 05:55pm PST
 * `chadkit/tasks.md`
 * https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk

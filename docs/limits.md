@@ -176,6 +176,9 @@ Lists with no sub-bullets and no task marks.
 - A new `-` or numbered list put right after a heading.
   - md2gdoc says: "its rewrite needs a request md2gdoc has not yet seen Google apply in that place"
     (request: `insertText`)
+- A new `-` or numbered list put after a paragraph, right before a heading.
+  - md2gdoc says: "its rewrite needs a request md2gdoc has not yet seen Google apply in that place"
+    (request: `createParagraphBullets`)
 - Every item of a numbered list of three or more made a `-` item.
   - md2gdoc says: "its rewrite needs a request md2gdoc has not yet seen Google apply in that place"
     (request: `insertText`)
