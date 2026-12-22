@@ -10,6 +10,48 @@ Two-way sync between a local markdown task list, in one file or several, and one
 may add a task, edit its text, or tick it done; the script reconciles both. The script is a reusable single-file
 Python CLI, not tied to any repository's conventions. The first proof is a scratch Doc, not a real list.
 
+## The API constraint
+
+*The API constraint*: Google gives no way to write markdown into part of a gdoc. It is not what people expect of a
+document API (PLR-20261222-10), and it decides how all work on the sync is done: md2gdoc can replace the whole gdoc,
+or build each smaller edit from low-level requests whose result in a given place is known only once a run on Google
+has shown it. Work on what md2gdoc sends to Google is costed by what must be proven on Google, not by lines of code:
+PT-066, the build of the edit path, took over 126 session hours, and
+[its retrospective](../chadkit/work/PT-078/retrospective-of-66.md) says where they went; PT-059 below is a one-line
+case.
+
+Markdown reaches a gdoc only through Google's import, which makes a new gdoc (`files.create`) or replaces the whole of
+one (`files.update`), both Drive API calls ([Google API facts](#google-api-facts)); the Docs API has no request that
+takes markdown or HTML (Google's
+[requests reference](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request)). The
+whole replace can send any md, with what Google's import loses ([features.md](features.md)), at the cost option a
+lists under [Whole-document replace](#whole-document-replace-must-every-push-replace-the-doc), and every heading gets a
+new link (PT-052). Any smaller edit is built from Docs API `batchUpdate` requests, of the kinds `WRITER_KINDS` in
+[md2gdoc.py](../md2gdoc.py) lists, each placed by UTF-16 indexes that shift after every insert. What a request does to
+the layout around it Google documents only in general terms, such as an inserted text's style being "generally" or
+"in most cases" that of the text around it (`InsertTextRequest` in the same
+[reference](https://developers.google.com/workspace/docs/api/reference/rest/v1/documents/request)), never for a given
+place, so it is learned by sending it: the live runs saw Google drop the code mark from an insert (B1) and refuse a
+delete the model of a gdoc applied ([PD-006](../chadkit/decisions/PD-006-smallest-block-replace.md));
+`SEEN_OTHERWISE` in [md2gdoc.py](../md2gdoc.py) lists each request shape Google refused or wrote otherwise than the
+model.
+
+The writer's answer is the proof rule, its row in [chadkit/language.md](../chadkit/language.md), each shape it sends
+proven by the round-trip record ([tests/roundtrip/record/](../tests/roundtrip/record/)) or a live run
+([tests/roundtrip/live/](../tests/roundtrip/live/)). An md edit that needs a shape the rule does not send is written by
+its block rewrite where that is proven; else, on an md of rules 2, it is refused, exit 3, nothing written, or with
+`avoid_whole_replace` false written by the whole replace (Release B, under Script design); an md of rules 1 takes the
+whole replace, an edits-only file refusing it ([features.md](features.md), "Which push writes what").
+[limits.md](limits.md) lists, edit by edit, what is refused and, where that is the cause, the request not yet proven.
+
+A shape no recorded run holds is proven only by a live run: a stage of
+[tests/roundtrip/live.py](../tests/roundtrip/live.py) under caps of gdocs and calls to Google, each measurement on two
+new gdocs, whose shapes the command `shapes` of [tests/test_docmodel.py](../tests/test_docmodel.py) then writes into
+`SHAPES`. PT-059's footer label, one line of the md, was estimated at 5 hours of build, 8 after its plan review; its
+build found that a block added at the gdoc's end beside the new label is a write no recorded run proves, and the task
+left release 0.2.0; finishing it needs about 9 more hours and a run capped at 18 gdocs and 800 calls
+(PLR-20261222-09, [chadkit/work/PT-059.md](../chadkit/work/PT-059.md)).
+
 ## What is proven (2026-10-21, through the Google Drive connector, same converter as the API)
 
 - Importing `text/markdown` creates a native Doc. Checkboxes (`- [ ]`, `- [x]`), nested items, headings, bold,

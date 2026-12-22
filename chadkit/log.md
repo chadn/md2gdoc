@@ -1356,3 +1356,10 @@
 - Related: PT-080
 - Tags: #qa-gate
 
+### PLR-20261222-13 t_qa [PT-066,PT-059,PT-084,PLR-20261222-10] QA gate, PT-084 Document the API Constraint: the planning rule as first written would not have caught PT-059, and undocumented was too strong; 70, then 88 on the confirmation
+
+- Date: 2026-12-22
+- Summary: 13 confirmed and applied at the first pass, 1 left (a language.md row for the model of a gdoc); 3 more at the confirmation, 2 applied in the session's own words (the claim that no one expects it became Chad's words; PT-066's 126 hours no longer read as caused by the constraint alone) and 1 declined (clock times of the sitting, not kept). A documenter on claude-opus-5-5, one agent, docs-gate-reviewer on claude-opus-5-5, judge and reviewer, then again as judge; full tier, documentation focus. Missed by the draft: PT-059's plan did check its own requests and passed, so the plan section now also asks for the md edits beside the change that it makes refused; Google's request reference documents effects in general terms, so the docs say that and not undocumented; Chad's point came after the mechanism. Suspicion left: tests/test_content.py alone may not show a refusal that needs two syncs, as PT-059's did.
+- Related: PT-084,PLR-20261222-10
+- Tags: #qa-gate
+

@@ -7,6 +7,13 @@ Tool for 2-way sync between md files and google docs.
 - [Features](docs/features.md) are well documented - clearly found, clearly explained, tested, and
   [examples](docs/examples.md).
 
+Not every md edit can reach the gdoc as an edit. Google gives no way to write markdown into part of a gdoc, only to
+replace the whole gdoc, so md2gdoc writes a smaller change by low-level requests and sends only those it has seen
+Google apply in that place ([the API constraint](docs/design.md#the-api-constraint)). On an md of rules 2, which
+`init` makes, an edit md2gdoc cannot write that way is refused, nothing written: `md2gdoc sync --replace FILE`
+replaces the whole gdoc once, `avoid_whole_replace: false` (Usage, below) every time, and
+[docs/limits.md](docs/limits.md) lists what is refused and the similar edits that work.
+
 ## Install
 
 One file, [md2gdoc.py](md2gdoc.py), for Windows, macOS and Linux with Python 3.11 or later. Pick one way:

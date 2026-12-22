@@ -89,4 +89,4 @@ Read-only Footer For Sync
 * md2gdoc sync last change: 2026-12-22 11:11am PST
 * `chadkit/tasks.md`
 * https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk
-- [ ] PT-084 [PG-05,PG-02] Document the API Constraint: Cannot write markdown into part of a gdoc, must do whole replace, or build from low-level requests by position which is undocumented; in docs/design.md, README.md, AGENTS.md, planning.md; asked in PLR-20261222-10.
+- [x] PT-084 [PG-05,PG-02] Document the API Constraint: Cannot write markdown into part of a gdoc, must do whole replace, or build from low-level requests by position which is undocumented; in docs/design.md, README.md, AGENTS.md, planning.md; asked in PLR-20261222-10. Completed: 2026-12-22

@@ -3,6 +3,13 @@
 How an AI agent, in any agent tool, makes a change here. How an agent drives the tool itself is
 [docs/agents.md](docs/agents.md).
 
+- **A change to what md2gdoc sends to Google is costed by what must be proven on Google**, not by its lines of code
+  ([the API constraint](docs/design.md#the-api-constraint)). The writer sends a request only in a shape and place a
+  recorded run on Google proves, the proof rule (`proven()` and `SHAPES` in [md2gdoc.py](md2gdoc.py)); on the model
+  of a gdoc the tests run, a write that needs any other is refused and its message names the request, as
+  [docs/limits.md](docs/limits.md) quotes them. A new shape is proven only by a capped live run on Google
+  ([tests/roundtrip/live/README.md](tests/roundtrip/live/README.md)) on a Google Cloud setup of your own
+  ([docs/setup.md](docs/setup.md)); without one, name the unproven request in the pull request.
 - **Before a commit, run the gate.** [scripts/gate-checks.sh](scripts/gate-checks.sh) judges the change: the tests,
   line length, linked references, evidence citations; the checks that need the chadkit CLI or the maintainer's user-ck
   checkout print skipped, and the run's last line says so. Then an independent agent reviews the change by the QA gate
