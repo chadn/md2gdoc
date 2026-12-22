@@ -1315,3 +1315,10 @@
 - Related: PT-064,PLR-20261222-04,PLR-20261222-05
 - Tags: #qa-gate
 
+### PLR-20261222-07 t_qa [PD-005,PT-059,PLR-20261222-02] Plan review, PT-059 Footer improvement: the gate's own footer check was not in the plan
+
+- Date: 2026-12-22
+- Summary: 7 confirmed and applied in chadkit/work/PT-059.md, 0 declined; the gate's judge on claude-opus-5-5, which sketched its own plan before reading the session's and tried the central claim on the model. Missed by the plan: tests/roundtrip/misses.py reads the label only as a paragraph, so every new footer would be a loss in the content test; carrying a heading level across needs a state key and a request no run has proven, and the task line asks only that each side keeps its level; the conversion by edits holds only once the writer accepts a heading as the label; the examples file is held to a recorded state file and keeps the old label; PD-005 freezes split_footer and gets a dated Departure. The estimate rose from 5 to 8 hours of build.
+- Related: PT-059,PLR-20261222-02
+- Tags: #qa-gate
+
