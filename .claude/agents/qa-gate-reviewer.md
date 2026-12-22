@@ -1,6 +1,6 @@
 ---
 # Local copy of shared workflows (user-ck/PD-004): chadkit/workflows/agents/qa-gate-reviewer.md
-# at user-ck@c5e40d496dff1b56ee4de0d5c0bac76d07adb45e, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
+# at user-ck@448556b6f160816bf3ea7dde6bd58dada38514fc, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
 # edit the source, never this copy.
 name: qa-gate-reviewer
 description: >
@@ -9,7 +9,11 @@ description: >
   chadkit/config.yaml) it applies chadkit/workflows/qa-gate.md, and the shared file that one follows, with the
   repository's language.md; elsewhere it reviews against the repository's own conventions. Claude Code's cost and
   token records carry agent.name=qa-gate-reviewer for it where OTEL_LOG_TOOL_DETAILS=1 is set, which is what
-  marks a gate run with the correctness focus.
+  marks a gate run with the correctness focus. It runs on the language model pinned below, which is the judge's,
+  unless a dispatch names another or CLAUDE_CODE_SUBAGENT_MODEL_FORCE is set, which ignores the pin; a dispatch
+  of the reviewer alone, on the light tier or on a plan's questions, names `sonnet` (user-ck/PT-057).
+model: claude-fable-5-2
+effort: high
 tools: Read, Grep, Glob, Bash, WebFetch
 ---
 

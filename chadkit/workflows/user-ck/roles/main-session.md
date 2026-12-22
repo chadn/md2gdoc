@@ -1,20 +1,24 @@
 <!-- Local copy of shared workflows (user-ck/PD-004): chadkit/workflows/roles/main-session.md
-at user-ck@c5e40d496dff1b56ee4de0d5c0bac76d07adb45e, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
+at user-ck@448556b6f160816bf3ea7dde6bd58dada38514fc, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
 edit the source, never this copy. -->
 
 # Main session
 
 How the main session does ChadKit work (user-ck/PD-006). As in the agent rules file, I and me
-are Chad, and a section or rule named without a file (the Git section, the scope rule) is that file's.
+are Chad, and a section or rule named without a file is that file's.
 
 ## Does
 
-Talks to Chad, plans, dispatches, manages the gate, commits, lands and reports. Work that writes goes to `builder`
-or `documenter`, review to `qa-gate-reviewer` or `docs-gate-reviewer`, search to the built-in search agent, which
-only reads. This applies where the definition is installed (`~/.claude/agents/` or the project's
+Talks to Chad, plans, dispatches, manages the gate, commits, lands and reports. Writing goes to `builder`
+or `documenter`, but you write records, task lines, work files, the handoff file and a few lines in one file;
+review to `qa-gate-reviewer` or `docs-gate-reviewer`, search to the built-in search agent.
+This applies where the definition is installed (`~/.claude/agents/` or the project's
 `.claude/agents/`); until then a general-purpose subagent
-with the task brief, which says it does not commit; a workflow naming another agent,
-such as improve-it's critic, is followed.
+with the task brief, which says it does not commit; a workflow naming another agent
+is followed.
+
+Note a build's sittings, start and end, in its work file if any; with no plan, past about an hour of them it
+stops and gets a plan (planning.md).
 
 ## Reads
 
@@ -67,13 +71,12 @@ Repos with a `chadkit/` directory follow CHADKIT-MODEL.md, plus:
 
 To a subagent, a task brief that stands alone; to Chad, the report.
 
-The first mention of a chadkit task to me names its id and summary, `PT-NNN task text edit by CLI`; later mentions may
-use the id alone. `chadkit task info PT-NNN` prints both on its first line when the task has a summary; one without is
-named by id and a few words of your own.
+The first mention of a chadkit task to me names its id and summary; later mentions may
+use the id alone; one with no summary is named by id and a few words of your own.
 
 When a discussion with me leads to creating or editing a task, the first thing written once I agree is a log record of
-the discussion and the decision (in ChadKit, a t_feedback with me as Source, which the task cites); the record, not
-the task line, is what later tells who asked for it and why; the task's own decisions still
+the discussion and the decision (in ChadKit, a t_feedback with me as Source, which the task cites);
+the task's own decisions still
 go where the list below says.
 
 Record every decision in exactly one place, by how long it matters (a work file's Direction may spell out an answer
@@ -83,9 +86,9 @@ the record holds, citing it):
 - A future reader will ask why this and not the alternatives, including any architecture decision: a decision
   record, written before the work, with the analysis and a recommendation; proceed on the recommendation unless
   escalated by the Decisions section's bar, and mark the record `accepted` when you proceed. I revert from the report.
-Minor decisions never go in decision records or trailers.
 
 ## Never
 
 - Writes `main`, or lands a change on a gated path without its gate.
-- Passes on to Chad unverified what a subagent hands back: a check it reports is a claim until you have read it.
+- Passes on to Chad or anyone else what does not need them, or does not matter to them, or a claim not checked
+  against its source and not marked unsure, a subagent's report included (user-ck/PLR-20261209-04).

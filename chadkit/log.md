@@ -1322,3 +1322,9 @@
 - Related: PT-059,PLR-20261222-02
 - Tags: #qa-gate
 
+### PLR-20261222-08 t_other [PLR-20261222-05] Shared workflows refreshed: the planning copy taken, the local planning lines dropped
+
+- Date: 2026-12-22
+- Summary: Shared workflows refreshed from user-ck main 448556b after Chad's merge: the planning file's copy written, the three early local planning lines dropped as the shared file now holds them (own plan first now starts past the full line or over about three hours; hours are active session hours), and roles: true added to the config, which the copy script now needs to keep the role files and the builder and documenter definitions.
+- Related: PLR-20261222-05
+

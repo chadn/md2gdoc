@@ -41,6 +41,7 @@ workflows:
     since: main                # audit dev_tasks commits not yet merged onto main
     local:                     # opt-in to a local copy of shared workflows: user-ck's copy script writes the
       path: chadkit/workflows/user-ck/   # shared gate files here and the roles folder under it, and
+      roles: true                        # the role files too: the roles folder, the builder, the documenter
       agents: .claude/agents/            # the agent definitions here (the two reviewers, the builder, the
                                          # documenter), each headed by its source and commit;
                                          # scripts/gate-checks.sh checks them back
@@ -48,4 +49,4 @@ workflows:
     from: user-ck@main         # the shared documentation focus as merged into user-ck's main (user-ck/PD-003)
   planning:
     from: user-ck@main         # the shared planning workflow, adopted 2026-12-22 (PLR-20261221-04); its local
-                               # parts are chadkit/workflows/planning.md; its copy comes at the copy script's next run
+                               # parts are chadkit/workflows/planning.md

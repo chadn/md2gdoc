@@ -1,5 +1,5 @@
 <!-- Local copy of shared workflows (user-ck/PD-004): chadkit/workflows/roles/README.md
-at user-ck@c5e40d496dff1b56ee4de0d5c0bac76d07adb45e, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
+at user-ck@448556b6f160816bf3ea7dde6bd58dada38514fc, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
 edit the source, never this copy. -->
 
 # Roles
@@ -31,6 +31,14 @@ the unit an experiment changes: the experiment names the file, the projects and 
   agent rules file and take its gate ([qa-gate-local.md](../qa-gate-local.md), Documentation).
 - The safety block is the same text in every agent definition that has one, between its two marker comments;
   the checks script refuses a difference, and a definition that sets `omitClaudeMd` without the block.
-- A follower holding a local copy of shared workflows gets this folder and the definitions with its `qa-gate`
-  copy, written by [copy-shared-workflows.sh](../../../user-claude/scripts/copy-shared-workflows.sh).
+- A follower holding a local copy of shared workflows gets this folder and the builder's and the documenter's
+  definitions with its `qa-gate` copy only where its config says `roles: true` under `workflows.qa-gate.local`
+  (user-ck/PT-053); the reviewers' definitions come without the key. The copy is written by
+  [copy-shared-workflows.sh](../../../user-claude/scripts/copy-shared-workflows.sh).
+- Each agent definition pins its language model and effort in its frontmatter, the model by full id; its
+  description says "pinned below" and never names the model, so a change of model is that one line, and for the
+  documentation reviewer then the Language model paragraph of [docs-gate.md](../docs-gate.md) and its line in
+  [the overview](../README.md), in that order. Where a description says what a dispatch names, it gives the
+  alias, `fable` or `sonnet`, never a version: a dispatch can name only an alias, which Claude Code resolves
+  to the current version of that name (user-ck/PT-057).
 - Chad links a new agent definition from `~/.claude/agents/` once; until then no session can dispatch it.

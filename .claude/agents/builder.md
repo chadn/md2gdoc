@@ -1,6 +1,6 @@
 ---
 # Local copy of shared workflows (user-ck/PD-004): chadkit/workflows/agents/builder.md
-# at user-ck@c5e40d496dff1b56ee4de0d5c0bac76d07adb45e, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
+# at user-ck@448556b6f160816bf3ea7dde6bd58dada38514fc, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
 # edit the source, never this copy.
 name: builder
 description: >
@@ -10,6 +10,11 @@ description: >
   or the work file that holds it, the folder and branch to work in, and whether it commits. It starts without
   Chad's agent rules file and without the project's CLAUDE.md (omitClaudeMd), so its definition carries the safety
   block and it reads the project's own CLAUDE.md itself. It is the builder's role file (user-ck/PD-006).
+  It runs on the language model pinned below unless a dispatch names another or CLAUDE_CODE_SUBAGENT_MODEL_FORCE
+  is set, which ignores the pin; a dispatch names `fable` for a build whose task brief or plan leaves a design
+  choice to the builder (user-ck/PT-057).
+model: claude-opus-5-5
+effort: high
 tools: Read, Grep, Glob, Bash, Edit, Write, WebFetch
 omitClaudeMd: true
 ---

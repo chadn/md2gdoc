@@ -1,6 +1,6 @@
 ---
 # Local copy of shared workflows (user-ck/PD-004): chadkit/workflows/agents/documenter.md
-# at user-ck@c5e40d496dff1b56ee4de0d5c0bac76d07adb45e, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
+# at user-ck@448556b6f160816bf3ea7dde6bd58dada38514fc, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
 # edit the source, never this copy.
 name: documenter
 description: >
@@ -11,7 +11,10 @@ description: >
   whether it commits. It applies the questions of user-ck's chadkit/workflows/docs-gate.md to its own draft before
   handing back, which does not replace the gate. It starts without Chad's agent rules file and without the
   project's CLAUDE.md (omitClaudeMd), so its definition carries the safety block and it reads the project's own
-  CLAUDE.md itself. It is the documenter's role file (user-ck/PD-006).
+  CLAUDE.md itself. It is the documenter's role file (user-ck/PD-006). It runs on the language model
+  pinned below unless a dispatch names another or CLAUDE_CODE_SUBAGENT_MODEL_FORCE is set, which ignores the pin.
+model: claude-fable-5-2
+effort: high
 tools: Read, Grep, Glob, Bash, Edit, Write, WebFetch
 omitClaudeMd: true
 ---

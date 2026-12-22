@@ -1,5 +1,5 @@
 <!-- Local copy of shared workflows (user-ck/PD-004): chadkit/workflows/docs-gate.md
-at user-ck@c5e40d496dff1b56ee4de0d5c0bac76d07adb45e, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
+at user-ck@448556b6f160816bf3ea7dde6bd58dada38514fc, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
 edit the source, never this copy. -->
 
 # Documentation gate
@@ -62,7 +62,8 @@ gate's Roles, where a reviewer dispatched alone on the light tier runs on a chea
 the user's; Chad's is Claude Opus 5.5 for reading prose, made 2026-10-25 and first declared as chadnorwood.com's
 `docs-model` variant, which this file replaces. The agent definition pins the model id, so a dispatch names no
 model. The record names the language model the run used, as the QA gate's Roles ask, not the one the definition
-pins: a model named at dispatch or by the environment takes precedence over the definition (Claude Code's
+pins: a model named at dispatch, or `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` set, takes precedence over the
+definition (Claude Code's
 subagents reference, in [the work file](../work/PT-007.md)), and a record naming a model this paragraph does not
 is drift to explain. A new model is one edit to the definition and one to this paragraph, in that order.
 
