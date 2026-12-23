@@ -5075,13 +5075,17 @@ class AfterAWholeReplace(unittest.TestCase):
 
 class TakeOverGuard(unittest.TestCase):
     """R9's take-over writes the Doc again by the whole replace only while one more export equals the settled read
-    (R1): a person's Doc edit made between the read and the write, or during the read, is never overwritten; the
-    state stays rules 1, the run says so, and the next sync carries the edit by release A's paths and takes the
-    state over. With md2gdoc.TAKE_OVER on, as it is since stage 3c, the take-over follows release A's sync in the
-    same run, after that sync's own settled read: its read is the third and fourth export, its guard the fifth."""
+    (R1): a person's Doc edit made between the read and the write, or during the read, is never overwritten. With
+    md2gdoc.TAKE_OVER on, as it is since stage 3c, a Doc as its snapshot is taken over at once (PT-085), its read the
+    first and second export, its guard the third: a person typing then sends the run to release A's paths, which
+    carry the edit, and the take-over follows them in the same run. A Doc edited since the last sync is merged by
+    release A's sync first, its read the third and fourth export, and the take-over follows that sync, its read the
+    fifth and sixth, its guard the seventh: a person typing then leaves the state of rules 1, the run says so, and
+    the next sync carries the edit by release A's paths and takes the state over."""
 
     def test_a_person_typing_during_the_take_over(self):
-        for at, why in ((5, "the Doc changed while it was read"), (3, "the Doc changed since the last sync")):
+        for at, why in ((3, None), (7, "the Doc changed while it was read"),
+                        (5, "the Doc changed since the last sync")):
             with self.subTest(at=at):
                 f = Folder()
                 try:
@@ -5091,9 +5095,20 @@ class TakeOverGuard(unittest.TestCase):
                     with mock.patch.object(md2gdoc, "TAKE_OVER", False):  # the state of rules 1 a user has
                         code, out, err = f.run(drive, "init", "--no-footer")
                     self.assertEqual((code, f.state()["rules"]), (0, 1), err)
+                    if why is not None:  # a Doc edit since the last sync: release A's sync runs first
+                        located, _ = drive.doc.located()
+                        start = next(a for a, p, _, _ in located if p.text.startswith("Gamma"))
+                        drive.doc.apply([{"insertText": {"location": {"index": start}, "text": "Doc "}}])
                     drive.at, drive.count = at, 0
                     code, out, err = f.run(drive, "sync")
                     self.assertEqual(code, 0, err)
+                    if why is None:  # the guard of the take-over made at once: release A's paths, then the take-over
+                        self.assertIn("taken over: ", out)
+                        self.assertIn("Person Beta", f.md.read_text(encoding="utf-8"))
+                        self.assertEqual(f.state()["rules"], 2)
+                        self.assertFalse(getattr(drive, "overwritten", False))
+                        continue
+                    self.assertIn("Doc Gamma", f.md.read_text(encoding="utf-8"))
                     self.assertIn(f"not taken over to md2gdoc's new rules this time: {why}", out)
                     self.assertNotIn("update", drive.calls)
                     self.assertEqual(f.state()["rules"], 1)
@@ -5311,22 +5326,31 @@ class FinalBreakerRepair(unittest.TestCase):
 
     def test_9_a_comment_carried_twice_in_one_run_has_one_note(self):
         """Release A's whole replace (a rule added) and the take-over after it in the same run each carry the
-        comments: one note, naming the comment's author, not the token's user who wrote the first carry."""
-        f = Folder()
-        self.addCleanup(f.close)
-        drive = ImportingDrive(D.Doc.parse(PARAS))
-        f.md.write_text(PARAS, encoding="utf-8")
-        with mock.patch.object(md2gdoc, "TAKE_OVER", False):
-            code, out, err = f.run(drive, "init", "--no-footer")
-        _commented(drive)
-        f.md.write_text(PARAS + "\n---\n\nOmega after a rule.\n", encoding="utf-8")
-        with mock.patch.object(md2gdoc, "TAKE_OVER", True):
-            code, out, err = f.run(drive, "sync")
-        self.assertEqual((code, drive.calls.count("update"), f.state()["rules"]), (0, 2, md2gdoc.RULES_B), err)
-        carried = {c["anchored"]: (c["content"], c["replies"]) for c in drive.comments if c["anchored"]}
-        self.assertEqual(carried["Beta"], ("why beta?\n\n(carried over a sync; by Ann)",
-                                           [("token user", "because\n\n(carried over a sync; by Bob)")]))
-        self.assertEqual(carried["Alpha"], ("why alpha?\n\n(carried over a sync; by Ann)", []))
+        comments: one note, naming the comment's author, not the token's user who wrote the first carry. Since PT-085
+        release A's paths run first only where the Doc changed too (a word added in it here); with the Doc as its
+        snapshot the take-over is made at once, one whole replace, and the note is the same."""
+        for doc_edited, updates in ((True, 2), (False, 1)):
+            with self.subTest(doc_edited=doc_edited):
+                f = Folder()
+                self.addCleanup(f.close)
+                drive = ImportingDrive(D.Doc.parse(PARAS))
+                f.md.write_text(PARAS, encoding="utf-8")
+                with mock.patch.object(md2gdoc, "TAKE_OVER", False):
+                    code, out, err = f.run(drive, "init", "--no-footer")
+                _commented(drive)
+                if doc_edited:
+                    located, _ = drive.doc.located()
+                    at = next(a for a, p, _, _ in located if p.text.startswith("Gamma")) + len("Gamma para three")
+                    drive.doc.apply([{"insertText": {"location": {"index": at}, "text": " more"}}])
+                f.md.write_text(PARAS + "\n---\n\nOmega after a rule.\n", encoding="utf-8")
+                with mock.patch.object(md2gdoc, "TAKE_OVER", True):
+                    code, out, err = f.run(drive, "sync")
+                self.assertEqual((code, drive.calls.count("update"), f.state()["rules"]),
+                                 (0, updates, md2gdoc.RULES_B), err)
+                carried = {c["anchored"]: (c["content"], c["replies"]) for c in drive.comments if c["anchored"]}
+                self.assertEqual(carried["Beta"], ("why beta?\n\n(carried over a sync; by Ann)",
+                                                   [("token user", "because\n\n(carried over a sync; by Bob)")]))
+                self.assertEqual(carried["Alpha"], ("why alpha?\n\n(carried over a sync; by Ann)", []))
 
 
 # ---- The record: every file edit of the tool layer through the writer on the model

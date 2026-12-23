@@ -678,6 +678,23 @@ reading, with the id taken from the state file. No script here measures that dif
 **Amended by PD-006, 2026-12-12:** the take-over stays a whole replace, and under `edits_only` still waits for
 `--replace`; `edits_only` no longer changes how an edit is written ([PD-006](PD-006-smallest-block-replace.md)).
 
+**Amended 2026-12-23 ([PT-085](../work/PT-085.md)):** "the frozen paths first" below no longer holds where the Doc
+has not changed. On a state of rules 1 holding no `taking_over`, no pending conflict and no markers, a `sync`, `push`
+or `auto FILE --run` first takes the settled read, and where the Doc reads as its snapshot and none of the take-over's
+reasons to decline holds (`edits_only` without `--replace`, the Docs API off, a pending suggestion, one more export
+other than the read), it makes the take-over at once from the file as written (`_at_once()`): the frozen paths are not
+run, so the file is not written again in their normalized form, which dropped its escapes, its table alignment, its
+hard breaks and its nested lists' indent, and the Doc is written once where it was twice. Of the file only the
+footer is written, as the frozen `sync` writes it; `push` writes none of it. A dry run says the take-over it would
+make. Where the Doc changed, or a reason to decline holds, the frozen paths run first as below, and where they write
+the file again the run prints the diff of that write (`_rewritten()`); a merge by rules 2 on a state of rules 1 is a
+new design, not this fix (the case is in [PT-076](../work/PT-076.md)). Offline: `TakeOverKeepsTheMd` in
+[tests/test_release_b.py](../../tests/test_release_b.py), `TakeOverGuard` in
+[tests/test_writer.py](../../tests/test_writer.py). The request is the take-over's one whole replace, as measured by
+the live run's M6; nothing new is sent. The refusal of U+0000 and the other control characters "before any call to
+Google" that the next paragraph states is not in the code as of 2026-12-23: a search of
+[md2gdoc.py](../../md2gdoc.py) found no such refusal, so neither way of the take-over has one to keep.
+
 Before any call to Google, exit 3 naming the line: U+0000 and a control character below U+0020 other than tab, LF
 and CR (TX-008, CB-309 raw). Warned at `init`: U+E907, a lone CR in code, a file of more than 10,000 paragraphs.
 

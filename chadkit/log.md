@@ -1391,3 +1391,10 @@
 - Summary: Chad synced docs/examples.md twice on 2026-12-23. The first sync, on a file last synced by 0.1.0, rewrote the md by the old rules before the take-over and dropped its backslash escapes and the table's right alignment; restored by hand and written again with --replace, and Chad confirmed the gdoc. He answered ok to two tasks before 0.2.0: Take-over keeps the md, and Feature rows say which rules (docs/features.md converter rows and docs/design.md:58 describe rules 1 only).
 - Related: PT-058,PT-062
 
+### PLR-20261223-02 t_qa [PT-085,PD-005] QA gate PT-085 Take-over keeps the md: 83, then 89
+
+- Date: 2026-12-23
+- Summary: Full tier, correctness focus, one agent in both roles on opus; plan review first (build with changes, items A-H in PT-085.md). First pass 83, eight findings: task line promised more than built, language.md row stale, README and help wording, PD-005 R9's control-character refusal not in code, stale docstrings, test gaps. All met in a second commit; confirmation 89. The replay of docs/examples.md at 180fb43 found a blank line above the footer dropped, fixed. Open, low: the control-character refusal PD-005 R9 states is not built and no task holds it. No run on Google; the request is unchanged.
+- Related: PT-085,PD-005
+- Tags: #qa-gate
+

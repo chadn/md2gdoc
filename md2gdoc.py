@@ -18,8 +18,9 @@ replace" there). Several files share one Doc as a file group, `read_group` and `
 A state file of rules 2 is synced by PD-005's reading side, ported from its simulation: one reader of markdown
 (`md_parse`, `units`), the carry of a Doc's change into the file's own lines (`carry_checked`) and the commands on
 it (`sync_b`, `pull_b`, `push_cmd_b`), the merge of both sides' changes (`merge_b`) and the writer (`plan_b`,
-`push_b`); one of rules 1, which every Doc made before release B has, by release A's paths until a `sync` or `push`
-that ends in sync on both sides takes it over to rules 2 (`TAKE_OVER`, `_take_over`); `init` makes rules 2.
+`push_b`); one of rules 1, which every Doc made before release B has, is taken over to rules 2 by its first `sync`
+or `push` that finds the Doc as its last sync left it, at once from the file as written (`TAKE_OVER`, `_at_once`),
+else by release A's paths until one ends in sync on both sides (`_take_over`); `init` makes rules 2.
 The Google client libraries are imported only on the auth path, so the text layer and the tests run
 without them.
 """
@@ -100,10 +101,11 @@ _NO_BREAK = re.compile(r"^(?:$|#{1,6} |\||```|~~~|---|\*\*\*|=+$)")
 RULES = 1
 # The rules number of a state file under PD-005's rules (R2): it holds the file's body and the Doc's settled export
 # as read, nothing computed, so no normalizer reads it and RULES does not apply to it. A state file of RULES or lower
-# is synced by release A's paths, frozen, until a run ends in sync on both sides (`take_over`, R9).
+# is synced by release A's paths, frozen, until it is taken over (`take_over`, R9).
 RULES_B = 2
-# Whether release B's rules are on (PD-005, R9): `init` makes a state of rules 2, and a `sync` or `push` of release
-# A's paths that ends at exit 0 with both sides in sync takes its state of rules 1 over to rules 2 (`_take_over`):
+# Whether release B's rules are on (PD-005, R9): `init` makes a state of rules 2, and a `sync` or `push` takes a state
+# of rules 1 over to rules 2, at once where the Doc reads as its snapshot (`_at_once`), else after release A's paths
+# end at exit 0 with both sides in sync (`_take_over`):
 # one announced whole replace of the Doc from the file as written, so that the carry then reads a Doc in the form it
 # is proven on (tests/test_release_b.py, `TakeOverTurnedAround`). On since stage 3c of PT-066, after the live run's
 # M6 took twelve Docs over (tests/roundtrip/live/item-M6.json). Off, every command is release A's, as the replays of
@@ -4936,9 +4938,13 @@ line; `sync` merges both, `push` and `pull` move one way.
 A file `init` makes is synced by md2gdoc's new rules (`rules` 2 in its state file): each side is compared with its
 own last text, a change made in the Doc is carried into FILE's own lines, and FILE's change is edited into the Doc by
 requests a measurement proves, else the whole Doc is replaced and the run says why. A file an older md2gdoc synced
-(`rules` 1) keeps the older rules until a `sync` or `push` of it ends with both sides in sync; that run writes the
-Doc once more from FILE as written, its comments carried over, and from then on the file is of the new rules (the
-take-over). A run that does not take it over says why. Below, "rules 1" marks what holds for such a file alone.
+(`rules` 1) is taken over to the new rules by its first `sync` or `push` that finds the Doc as the last sync left it:
+that run writes the Doc once from FILE as written, its comments carried over, FILE kept as it is but for its footer,
+and from then on the file is of the new rules (the take-over). Where the Doc changed, a `sync` merges it by the older
+rules first and writes FILE again in their form, and the run prints the diff of that write; the take-over follows
+once both sides are in sync (a `push` is refused then, exit 3). With the Docs API off the file is not taken over,
+and every `sync` that finds FILE changed writes it again by the older rules, the diff printed. A run that does not
+take it over says why. Below, "rules 1" marks what holds for such a file alone.
 
 commands:
   init FILE      create the Doc from FILE as written and write the state file; prints the Doc's link
@@ -6583,16 +6589,24 @@ def _record(args, out: dict, md: Path, body: str, sent: str, state: dict, d: Dri
     state.pop(PENDING, None)  # a new base: what a conflict left to resolve was resolved against the old one
     save_state(md, state)
     lost = diff(sent, snapshot, f"{md} (sent)", f"{md} (Doc)")
-    came_back = [name for _, name in marks(snapshot)]
-    if state.get("files") and came_back != state["files"]:  # behind the join check: a line it did not foresee
-        errors = [*errors, f"the Doc came back with other file marks than the group's "
-                           f"({_marks_differ(came_back, state['files'])}): a line of a file reads as a file mark once "
-                           f"through Google, and the next sync will refuse; reword that line, then push"]
+    errors = [*errors, *marks_back(md, state, snapshot)]
     errors = [*errors] + ([f"the Doc holds a different text; `pull --force` would write it back (docs/features.md "
                            f"lists what the converter loses):\n{lost}"] if lost else [])
     return _finish(args, out, EXIT_OK, verb, pushed=True, doc_id=state["doc_id"], link=state["link"],
                    version=state["version"], converter_diff=lost, **fields,
                    lines=[f"{verb} {state['link']}" + (f" by {how}" if how else "")], errors=errors)
+
+
+def marks_back(md: Path, state: dict, snapshot: str) -> list[str]:
+    """After a write of a file group's Doc (`_record`, the take-over made at once, `_at_once`): the line that says the
+    Doc came back with other file marks than the group's, `snapshot` its text after the write in the file's form;
+    none where they are the group's or the file is no group."""
+    came_back = [name for _, name in marks(snapshot)]
+    if not state.get("files") or came_back == state["files"]:  # behind the join check: a line it did not foresee
+        return []
+    return [f"the Doc came back with other file marks than the group's ({_marks_differ(came_back, state['files'])}): "
+            f"a line of a file reads as a file mark once through Google, and the next sync will refuse; reword that "
+            f"line, then push"]
 
 
 # ---- Release B's commands on a state of rules 2 (PD-005). The state file holds the file's body as the command read
@@ -6603,9 +6617,10 @@ def _record(args, out: dict, md: Path, body: str, sent: str, state: dict, d: Dri
 # stretch it stops is written as one conflict, the rest carried; when both sides changed, the carried text and the
 # file are merged by `merge_b`, as release A merges them (R7) but for units both sides added at one place, which it
 # keeps apart; a place whose two versions read the same kept as the file has it. A file's change is written to the
-# Doc by `push_b`, R6's writer (below). A state of rules 1 is synced by release A's paths, frozen; `_take_over`
-# makes it one of rules 2, by R9's announced whole replace, where TAKE_OVER is on, after a `sync` or `push` of those
-# paths that ends in sync on both sides; `init` makes rules 2 itself (`_init_b`, `_attach_b`).
+# Doc by `push_b`, R6's writer (below). A state of rules 1 is synced by release A's paths, frozen; the take-over makes
+# it one of rules 2, by R9's announced whole replace, where TAKE_OVER is on: at once, those paths not run, where a
+# `sync` or `push` finds the Doc as its snapshot (`_at_once`), else after a run of them that ends in sync on both sides
+# (`_take_over`); `init` makes rules 2 itself (`_init_b`, `_attach_b`).
 #
 # A conflict, a stretch the carry stopped or a place both sides changed, is answered in the file as with release A
 # (PD-004): `pending` holds the Doc's text in the file's lines, each marked place with the Doc's side, as the base
@@ -6676,23 +6691,27 @@ def unfinished(md: Path, state: dict) -> str:
 
 
 def next_take_over(md: Path, state: dict, args) -> str:
-    """The line a dry run of `sync` or `push` and `status` add on a state of rules 1 (`_taking_over`)."""
+    """The line `status`, and a dry run of `sync` or `push` by release A's paths, add on a state of rules 1
+    (`_taking_over`); a dry run of the take-over made at once says its own (`_at_once`)."""
     if taking(md, state) is not None:
         return unfinished(md, state)
     if state.get("edits_only") and not getattr(args, "replace", False):
         return (f"not taken over to md2gdoc's new rules until `md2gdoc sync {md} --replace`, since "
                 f"{state_path(md).name} says `edits_only`: one whole replace of the Doc, comments carried")
-    return ("the next sync that ends in sync takes the Doc over to md2gdoc's new rules by one whole replace from "
-            f"{who(md, state)} as written, comments carried")
+    return ("the next sync takes the Doc over to md2gdoc's new rules by one whole replace from "
+            f"{who(md, state)} as written, comments carried, once a Doc changed since the last sync is merged by the "
+            f"older rules")
 
 
 def _taking_over(args, drive, run) -> int:
-    """`sync` or `push`, `run`, and where TAKE_OVER is on, R9's take-over after it (PD-005): on a state of rules 1, the
-    command runs by release A's paths, its result held, not printed (`_finish`); where it ends at exit 0, `_take_over`
-    is tried, and the result is printed once, with what the take-over did or why it did not. A state of rules 2 runs
-    as it is, and a dry run too, which on a state of rules 1 adds one line, the take-over the run would make. So a
-    changed side is synced by release A's paths first, and the take-over follows in the same run once both sides are
-    in sync; a conflict or a refusal leaves the state of rules 1 for the next run.
+    """`sync` or `push`, `run`, and where TAKE_OVER is on, R9's take-over (PD-005): on a state of rules 1 whose Doc
+    reads as its snapshot, the take-over is made at once from the file as written, and release A's paths are not run
+    (`_at_once`, R9's amendment of 2026-12-23). Else the command runs by release A's paths, its result held, not
+    printed (`_finish`), with the diff of the file where they wrote it again (`_rewritten`); where it ends at exit 0,
+    `_take_over` is tried, and the result is printed once, with what the take-over did or why it did not. A state of
+    rules 2 runs as it is, and a dry run of release A's paths too, which on a state of rules 1 adds one line, the
+    take-over the next sync makes. So a changed Doc is synced by release A's paths first, and the take-over follows in
+    the same run once both sides are in sync; a conflict or a refusal leaves the state of rules 1 for the next run.
 
     A state of rules 1 holding the mark of a take-over begun (`taking`) is never synced by release A's paths: the Doc
     may hold the file already, as Google's import gave it, which they would read as a Doc change and pull. The run
@@ -6718,6 +6737,12 @@ def _taking_over(args, drive, run) -> int:
         return _resumed(args, drive, run, md, state)
     if rules == RULES_B or state is None or not TAKE_OVER:
         return run(args, drive)
+    if (code := _at_once(args, drive, md, state)) is not None:
+        return code
+    try:
+        before = read_group(md, state)
+    except SystemExit:
+        before = None  # the command raises the same error itself
     held: list = []
     args.held = held
     try:
@@ -6730,6 +6755,7 @@ def _taking_over(args, drive, run) -> int:
     if args.dry_run:
         return _finish(args, out, code, reason, lines=[*lines, next_take_over(md, state, args)], errors=errors,
                        **fields)
+    errors = [*errors, *_rewritten(md, state, before, code == EXIT_CONFLICT)]
     if code != EXIT_OK:
         return _finish(args, out, code, reason, lines=lines, errors=errors, **fields)
     try:
@@ -6745,6 +6771,92 @@ def _taking_over(args, drive, run) -> int:
         reason = "taken_over"
         fields = {**fields, "pushed": True}
     return _finish(args, out, code, reason, lines=[*lines, *more], errors=[*errors, *wrong], **{**fields, **taken})
+
+
+def _at_once(args, drive, md: Path, state: dict) -> int | None:
+    """R9's take-over made at once (PD-005, its amendment of 2026-12-23, PT-085): on a state of rules 1 holding no
+    mark, where the settled read finds the Doc as its snapshot, so that only the file changed or neither side did,
+    the Doc is written once from the file as written by the take-over's whole replace (`_begin_take_over`), and
+    release A's paths are not run: they would write the file again in their normalized form, its escapes, a table's
+    alignment, a hard break's trailing spaces and a nested list's indent changed, and write the Doc twice. Of the
+    file only the footer is written, as release A's `sync` writes it (`footer_for`): `--no-footer` on `sync` takes it
+    out of the file and is remembered. `push` writes none of the file, as there: `--no-footer` is remembered, but a
+    file that holds a footer keeps it and the take-over sends it, so the next sync is not quiet, as release A's push
+    and the take-over after it left it before. Where the file ends in its footer as written, only the footer's lines
+    are written again, the blank lines above it kept. The read is the one the take-over writes against, and its guard
+    the one more export `_take_over` reads; the Doc's file marks after the write are checked as `_record` checks them.
+    A dry run says what it would do and writes nothing.
+
+    Returns the exit code, or None where release A's paths run as before, and the take-over after them (`_take_over`)
+    says why it is not made, where it is not: a conflict pending or markers left; a file group that cannot be joined,
+    which their run refuses; an `edits_only` file but on a run given --replace; a Doc the Docs API cannot read; a
+    pending suggestion, which their run refuses; a Doc changed since the last sync, which only they merge on a state
+    of rules 1; and one more export other than the settled read, a person typing. A read that does not settle ends
+    the command as their own read would, exit 1, nothing written."""
+    try:
+        text = read_group(md, state)
+    except SystemExit:
+        return None
+    if pending(state) is not None or markers_left(text, state) or edits_only(args, state, md):
+        return None
+    doc_id = state["doc_id"]
+    read = {**_out(args, md, {k: v for k, v in state.items() if k != REFRESHED}), "doc_id": doc_id,
+            "link": state["link"]}
+    d = drive(args.account, args.scope)
+    _, export, doc = read_doc(args, read, d, doc_id, None)
+    doc_body, doc_footer = split_footer(doc_form(export, state), doc_id)
+    if doc is None or pending_suggestions(doc) or doc_body != state["snapshot"] or \
+            not same_export(d.export(doc_id), export):
+        return None
+    out = {**_out(args, md, state), "doc_id": doc_id, "link": state["link"], "suggestions": 0}
+    if warned := [*out.get("warnings", []), *read.get("warnings", [])]:
+        out["warnings"] = warned
+    want = footer_wanted(args, state, md)
+    new = text
+    if args.command != "push":  # release A's push never writes the file
+        body, file_footer = split_footer(text, doc_id)
+        fresh = split_footer(normalize(text), doc_id)[0] != state["local"]
+        footer = footer_for(want, file_footer, doc_footer, md=md, link=state["link"], fresh=fresh)
+        if footer != file_footer:
+            old, now = (with_footer("", f) if f is not None else None for f in (file_footer, footer))
+            # the footer's lines alone where the file ends in them as written, the blank lines above them kept
+            new = text[:len(text) - len(old)] + now if old and now and text.endswith(old) else with_footer(body, footer)
+    name = who(md, state)
+    if args.dry_run:
+        changes = diff(text, new, f"{md} (local)", f"{md} (taken over)")
+        return _finish(args, out, EXIT_OK, "taken_over", written=False, pushed=False, write="replace",
+                       why=WHOLE["take_over"], diff_file=changes, lines=[
+                           f"would take the Doc over to md2gdoc's new rules: one whole replace of {state['link']} "
+                           f"from {name} as written, comments carried, and {name} "
+                           f"{'would change in its footer alone:' if changes else 'would not change'}",
+                           *([changes] if changes else [])])
+    written = new != text and write_group(md, new, state)
+    if written:
+        text = read_group(md, state)
+    more, wrong, taken = _begin_take_over(args, out, md, d, state, text, export)
+    return _finish(args, out, EXIT_OK, "taken_over", written=written, pushed=True, lines=more,
+                   errors=[*wrong, *marks_back(md, state, normalize(state["snapshot"]))], **taken)
+
+
+def _rewritten(md: Path, state: dict, before: str | None, marked: bool = False) -> list[str]:
+    """What a run of release A's paths on a state of rules 1 says after it wrote the file again (`_taking_over`): one
+    line naming what their normalized form drops from it, and the diff of the body, the footer aside, so that what
+    they changed can be put back (PD-005, R9's amendment of 2026-12-23); `marked`, a sync that wrote a conflict's
+    markers, which the diff holds too and the line names. None where the body is as it was."""
+    if before is None:
+        return []
+    try:
+        after = read_group(md, state)
+    except SystemExit:
+        return []
+    was, now = split_footer(before, state["doc_id"])[0], split_footer(after, state["doc_id"])[0]
+    if was == now:
+        return []
+    return [f"{who(md, state)} was written again by md2gdoc's older rules (rules 1), in their own form, which drops "
+            f"backslash escapes, a table's alignment and a hard break's trailing spaces, and indents a nested list by "
+            f"4 spaces. This diff holds every line they changed, the Doc's changes too where it changed"
+            f"{' and the conflict their markers mark, which you answer as the line above says' if marked else ''}, "
+            f"so you can put back what you want:\n{diff(was, now, f'{md} (before)', f'{md} (written)')}"]
 
 
 def changed_in_gap(md: Path, verb: str, unreadable: bool = False) -> str:
@@ -6790,7 +6902,8 @@ def _reads_as(export: str, text: str) -> bool:
 
 
 def _take_over(args, out: dict, md: Path, drive) -> tuple[list[str], list[str], dict]:
-    """R9's take-over, where TAKE_OVER is on, after a `sync` or `push` of release A's paths that ended at exit 0: where
+    """R9's take-over, where TAKE_OVER is on, after a `sync` or `push` of release A's paths that ended at exit 0, which
+    run first where it is not made at once (`_at_once`): where
     both sides read as in sync by release A's rules, the Doc is written again from the file as written, by the
     announced whole replace, the comments carried over, and the state becomes rules 2. Not taken over, and the state
     stays rules 1, saying why: a file under `edits_only` but on a run given --replace; where the Docs API cannot be
@@ -6833,9 +6946,17 @@ def _take_over(args, out: dict, md: Path, drive) -> tuple[list[str], list[str], 
     elif not same_export(d.export(doc_id), export):
         why = "the Doc changed while it was read"
     if why is not None:
-        return [f"not taken over to md2gdoc's new rules this time: {why}; the next sync that finds both sides in sync "
-                f"takes it over"], [], {"taken_over": False}
-    resp = d.get_doc(doc_id, comments=True)
+        return [f"not taken over to md2gdoc's new rules this time: {why}; the next sync tries again"], [], {
+            "taken_over": False}
+    return _begin_take_over(args, out, md, d, state, text, export)
+
+
+def _begin_take_over(args, out: dict, md: Path, d, state: dict, text: str, export: str
+                     ) -> tuple[list[str], list[str], dict]:
+    """The take-over begun, by `_take_over` or made at once (`_at_once`): the mark `taking_over` written into the
+    state, with the file `text` it sends and the Doc's open comments, from `export`, the settled read the take-over
+    writes against; then its writes (`_finish_take_over`)."""
+    resp = d.get_doc(state["doc_id"], comments=True)
     comments = anchored_comments(resp)
     state[TAKING] = {"text": text, "phase": "write", "export_before": export, "comments": comments,
                      "before": [c["commentId"] for c in resp.get("comments", [])]}
@@ -16071,9 +16192,9 @@ def main(argv: list[str] | None = None, drive=connect, scheduler=Scheduler) -> i
                            help="no footer naming the other side at the end of the file and the Doc; remembered")
         if name in ("push", "sync"):
             p.add_argument("--edits-only", action="store_true",
-                           help="write the Doc by edits alone: rules 1 refuses a whole replace, rules 2 holds back the "
-                                "take-over until --replace and refuses what avoid_whole_replace false would replace; "
-                                "remembered")
+                           help="write the Doc by edits alone: rules 1 refuses a whole replace and holds back the "
+                                "take-over until --replace, rules 2 refuses what avoid_whole_replace false would "
+                                "replace; remembered")
             p.add_argument("--replace", action="store_true",
                            help="write FILE to the Doc whole this once, its comments carried: the way out of a "
                                 "refusal, and for an edits-only file the whole replace it refuses")

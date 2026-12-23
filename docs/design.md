@@ -456,9 +456,13 @@ how far the current state has got; where the two differ, the end state wins and 
   body ends in a code block or an HTML block nothing closes, the text sent to Google gets the line that closes it
   (`closed()`, `to_send()`), and the file never does.
   `init` makes a state of rules 2 (`_init_b()`, `_attach_b()`).
-  A state of rules 1 syncs by the paths above until a `sync` or `push` of them, `auto FILE --run` included, ends at
-  exit 0 with both sides in sync; that run then takes it over (`_taking_over()`, `_take_over()`): one announced whole
-  replace from the file as written (`to_send()`), the comments carried over, and the state becomes rules 2.
+  A state of rules 1 is taken over (`_taking_over()`): one announced whole replace from the file as written
+  (`to_send()`), the comments carried over, and the state becomes rules 2. A `sync` or `push`, `auto FILE --run`
+  included, whose settled read finds the gdoc as its snapshot makes it at once, the paths above not run, so the md is
+  written in its footer alone (`_at_once()`; PT-085). Where the gdoc changed, or the take-over would decline (an
+  edits-only file, the Docs API off, a pending suggestion, one more export other than the read), the paths above run
+  first, the run printing the diff of the md where they write it again in their form (`_rewritten()`), and the
+  take-over follows a run of them that ends at exit 0 with both sides in sync (`_take_over()`).
   `pull`, `status`, a
   dry run, a conflict or a refusal leave rules 1. The take-over marks the state with `taking_over` before it writes
   the Doc, so a run cut short is finished by the next `sync`, or stops with exit 3 where the Doc may have changed

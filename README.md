@@ -253,9 +253,15 @@ scheme (`ftp:`, `tel:`), an empty target, `//host`, `?q` alone, or an IPv6 host.
 
 How many of the recorded file edits are refused on the model of a Doc is counted in
 [tests/test-misses.md](tests/test-misses.md).
-`init` makes a file of rules 2. A file synced by release 0.1.0 is of rules 1 and is synced
-by 0.1.0's rules, with this version's fixes to them, until a `sync`, `push` or `auto FILE --run` of it ends with both
-sides in sync; that run then writes the Doc again once from the file as written, an announced whole replace with the
+`init` makes a file of rules 2. A file synced by release 0.1.0 is of rules 1. Its first `sync`, `push` or `auto FILE
+--run` that finds the gdoc as the last sync left it takes it over: it writes the gdoc again once from the md as written,
+whether the md changed or not, and leaves the md as it is but for its footer. Where the gdoc changed, a `sync` syncs
+the md by 0.1.0's rules first, with this version's fixes to them, which write the md again in their own form: a
+backslash escape dropped, a table's alignment lost, a hard break's trailing spaces taken off, a nested list indented by
+4 spaces; the run prints the diff of that write, so you can put back what you want, and takes it over once both sides
+are in sync (a `push` is refused then, exit 3). With the Docs API off the file is not taken over, and every `sync` that
+finds the md changed writes it again by 0.1.0's rules, the diff printed. The take-over is an announced whole replace
+with the
 comments carried over, each written again by you naming its author; formatting made by hand in the Doc is lost and every
 heading gets a new link, as with any whole replace, and the file is of rules 2 from then on. `pull`, `status`, a dry
 run, a conflict or a refusal leave it of rules 1, and so does an edits-only file until a run given `--replace`; the run
