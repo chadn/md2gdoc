@@ -91,4 +91,4 @@ Read-only Footer For Sync
 * `chadkit/tasks.md`
 * https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk
 - [x] PT-085 [PG-01,PG-04] Take-over keeps the md: where the gdoc is as the last sync left it, the first sync of a file last synced by 0.1.0 takes it over from the md as written, so escapes and table alignment stay; else the run prints what the old rules rewrote; met on docs/examples.md; before 0.2.0; asked in PLR-20261223-01. Completed: 2026-12-23
-- [ ] PT-086 [PG-05] Feature rows say which rules: the converter table rows in docs/features.md and docs/design.md:58 that describe rules 1 only say what rules 2 does; before 0.2.0; asked in PLR-20261223-01.
+- [x] PT-086 [PG-05,PG-04] Feature rows say which rules: the converter table rows in docs/features.md and docs/design.md:58 that describe rules 1 only say what rules 2 does; before 0.2.0; asked in PLR-20261223-01. Completed: 2026-12-23

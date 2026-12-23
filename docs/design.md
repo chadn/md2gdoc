@@ -57,6 +57,14 @@ left release 0.2.0; finishing it needs about 9 more hours and a run capped at 18
 - Importing `text/markdown` creates a native Doc. Checkboxes (`- [ ]`, `- [x]`), nested items, headings, bold,
   italic, inline code, links, tables, footnotes, rules survive. A raw fenced code block does not; a code run
   does (Push form, below; PT-013).
+  Note of 2026-12-23 (PT-086): the round-trip record's raw imports of 2026-12-06, by `files.update`, show otherwise:
+  a fence sent as written is a code block in the gdoc, its lines byte for byte in the export, and so are a tilde fence
+  and a four-space indented block (CB-001, CB-006, CB-007 raw, [tests/roundtrip/record/](../tests/roundtrip/record/)),
+  as in the maintainer's sync of 2026-12-23 (PLR-20261223-01, [docs/examples.md.gdoc.json](examples.md.gdoc.json)).
+  Whether the date or the route (the connector then, `files.update` now) made the difference is not measured. An md
+  of rules 2 is sent as written, and the code run is rules 1's
+  alone (its row in [chadkit/language.md](../chadkit/language.md)); what each feature becomes under each:
+  [features.md](features.md), Markdown through Google's converter.
 - Exporting as `text/markdown` returns the content, including checkbox state and lines typed or ticked in the Docs
   UI, with deterministic noise (see Normalizer under Script design). A second round trip is stable.
 - Text typed in the Docs UI inherits the formatting of the text before it: T-004, typed after a bold line, came
@@ -102,9 +110,9 @@ how far the current state has got; where the two differ, the end state wins and 
   `files.update(fileId, media_body=<text/markdown>)`, `files.export(fileId, mimeType="text/markdown")` (10 MB
   limit), `files.get(fileId, fields="id,modifiedTime,headRevisionId,version")`, `revisions.list(fileId)`.
 - The real v3 API queries by `name`; the Claude connector queried by `title`. Do not copy connector syntax into code.
-- No API names a version. No API creates a code block. No API inserts HTML into an existing Doc. No API ticks a
-  checkbox: the Docs API has no request for its state, and none of four Word checkbox forms in a `.docx` imports as
-  a checklist (PT-009).
+- No API names a version. No Docs API request creates a code block; Google's import of a fence does (CB-001 raw). No
+  API inserts HTML into an existing Doc. No API ticks a checkbox: the Docs API has no request for its state, and none
+  of four Word checkbox forms in a `.docx` imports as a checklist (PT-009).
 - The Drive API cannot anchor a comment where a Doc shows it (Google's comments guide; not probed); Docs API
   `insertComment` can, and a `.docx` with anchored comments
   (python-docx 1.2 `add_comment`) converts to a Doc that has them. Drive `comments.list` keeps listing a comment

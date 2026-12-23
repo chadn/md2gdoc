@@ -1398,3 +1398,10 @@
 - Related: PT-085,PD-005
 - Tags: #qa-gate
 
+### PLR-20261223-03 t_qa [PT-085,PT-086] QA gate PT-086 Feature rows say which rules: 75, then 87
+
+- Date: 2026-12-23
+- Summary: Full tier, documentation focus, one agent in both roles on opus; plan review first with PT-085's (all 45 converter rows in scope, not six). First pass 75: the native code block row contradicted itself, six Status values were of rules 1 unmarked, the opening too long, docs/similar.md stale, sources narrowed. All met; confirmation 87, its two wording findings applied by the main session. All 67 cited gdoc edits rerun offline by the reviewer. Left: the Checkboxes Feature cell keeps 'ticked' since tests/roundtrip/cases.py names it word for word. No call to Google.
+- Related: PT-086
+- Tags: #qa-gate
+
