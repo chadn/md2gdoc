@@ -41,11 +41,11 @@ Text in **bold**, in *italic*, in ~~strikethrough~~, as `a code span` and as [a 
 ## Nested lists
 
 - a bullet
-  - a nested bullet
-    - nested again
+    - a nested bullet
+        - nested again
 
 1. a numbered item
-   1. a nested numbered item
+    1. a nested numbered item
 
 ## Task lists
 
@@ -118,9 +118,8 @@ A $5 coffee.
 
 The gdoc shows the math's source as text, not the formula, and the price as written.
 
-
 Read-only Footer For Sync
 
-* md2gdoc sync last change: 2026-12-03 08:13am PST
+* md2gdoc sync last change: 2026-12-23 10:09am PST
 * `docs/examples.md`
 * https://docs.google.com/document/d/1V4f-9UCE8j2C7oef-V-RKTjMya0E7ErlJuT6gVNtdIk/edit?usp=drivesdk

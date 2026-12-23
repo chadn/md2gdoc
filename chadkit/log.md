@@ -1384,3 +1384,10 @@
 - Related: PT-058
 - Tags: #qa-gate
 
+### PLR-20261223-01 t_feedback [PT-058,PT-062] Two tasks before 0.2.0, ok'd by Chad after the examples sync
+
+- Date: 2026-12-23
+- Source: Chad
+- Summary: Chad synced docs/examples.md twice on 2026-12-23. The first sync, on a file last synced by 0.1.0, rewrote the md by the old rules before the take-over and dropped its backslash escapes and the table's right alignment; restored by hand and written again with --replace, and Chad confirmed the gdoc. He answered ok to two tasks before 0.2.0: Take-over keeps the md, and Feature rows say which rules (docs/features.md converter rows and docs/design.md:58 describe rules 1 only).
+- Related: PT-058,PT-062
+
