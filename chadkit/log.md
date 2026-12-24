@@ -1405,3 +1405,10 @@
 - Related: PT-086
 - Tags: #qa-gate
 
+### PLR-20261224-01 t_feedback [PT-085,PT-062] Chad: 'take-over' does not mean upgrade to anyone; change it
+
+- Date: 2026-12-24
+- Source: Chad
+- Summary: 2026-12-24. Chad did not follow 'take-over' or 'taken over' in a report and said the term should be changed: it does not say upgrade to a person or an agent. He also said reports keep using terms he does not know, that only the QA judge consistently fixes this, and wondered whether the judge should run on any reply with a BLUF or Chad Needed. Task filed for the rename; the reply check is put to him as an approval.
+- Related: PT-085,PT-062
+
