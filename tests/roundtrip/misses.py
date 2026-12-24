@@ -877,6 +877,7 @@ def key_of(side: str, kind: str, target: str, verdict: str, group: str = "") -> 
 # written in place, the same words, last in what it prints.
 
 HOLE_END = "the Doc's last paragraph deleted, a range to the body's end"
+HOLE_SAID = md2gdoc.HOLE.split("{}")[1]  # a hole's words since PT-087; "hole W" in the records before it
 NO_REQUEST = "no request writes"
 LIST_SHAPES = ("a list's bullet or number", "a blank line between two items")
 STYLES_DOC = ("D10", "D25", "D26", "D27", "D28", "D29")
@@ -913,11 +914,11 @@ GROUPS = (  # (row id, side, what causes it or the edit and where, the rule)
     ("M1", "md", "md2gdoc will not send a request no recorded case has proven, and refuses the edit",
      lambda r: any(x in r["printed"] for x in ("no recorded case proves", "the writer is not proven for",
                                                "has not yet seen Google apply the request it would need there"))),
-    # M2: the sync printed a hole of the design ("hole W"), but not M3's
+    # M2: the sync printed a hole of the design (HOLE_SAID, before PT-087 "hole W"), but not M3's
     ("M2", "md", "a hole the design names (PD-005, holes W2, W3, W5, W8): the first block of the gdoc, a block "
                  "deleted between two it kept apart, a hard line break, a table added or deleted, a table's header "
                  "row deleted or a row of a table of merged cells, a nested or moved list item",
-     lambda r: "hole W" in r["printed"] and HOLE_END not in r["printed"]),
+     lambda r: ("hole W" in r["printed"] or HOLE_SAID in r["printed"]) and HOLE_END not in r["printed"]),
     # M3: the sync printed the hole of the gdoc's last paragraph deleted by a range to the body's end
     ("M3", "md", "the md edit takes away the last paragraph of the gdoc; most often a line joined to the last "
                  "line after it, then everything in the md deleted",

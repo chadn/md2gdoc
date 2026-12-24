@@ -7793,7 +7793,8 @@ Measured: 6 measurements, each on two Docs; the two runs agree in all 6. The fil
 Gathered from the file:
 
 - M2 BQ-002 a word changed, run A: md2gdoc reads the export after the last step as the file the edit gives: yes;
-  md2gdoc's plan_b on the Doc read before plans the whole replace, hole W2 of PD-005: a quote's depth changed.
+  md2gdoc's plan_b on the Doc read before plans the whole replace, a quote's depth changed (md2gdoc has no tested way
+  yet to write just this change).
 - M2 BQ-004 a word changed, run A: md2gdoc reads the export after the last step as the file the edit gives: yes;
   md2gdoc's plan_b on the Doc read before plans 2 requests.
 - M2 BQ-005 a word changed, run A: md2gdoc reads the export after the last step as the file the edit gives: yes;

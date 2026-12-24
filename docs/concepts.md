@@ -57,6 +57,7 @@ than replace. Where it is `false`, an edits-only md keeps refusing. `--replace` 
 release 0.1.0, or made by `init` with the Docs API off ([setup.md](setup.md), step 2). There an edit md2gdoc cannot
 make in place takes the whole replace, not a refusal, and with the Docs API off every push does. Its first `sync`,
 `push` or unattended run that finds the gdoc as the last sync left it, the Docs API on, makes one announced whole
-replace from the md as written and turns it into rules 2, the md kept as it is but for its footer. Where the gdoc
-changed, the older rules merge it first and write the md again in their own form, the run printing the diff of that
-write, and the take-over follows once both sides are in sync. An edits-only md waits for a run given `--replace`.
+replace from the md as written and turns it into rules 2, the md kept as it is but for its footer: the upgrade, to
+md2gdoc 0.2.0's way of syncing. Where the gdoc changed, md2gdoc 0.1.0's way merges it first and writes the md again as
+Google's markdown export gives it, the run printing the diff of that write, and the upgrade follows once both sides
+are in sync. An edits-only md waits for a run given `--replace`.

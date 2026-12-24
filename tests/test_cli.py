@@ -1077,7 +1077,9 @@ class OldState(_WithDoc):
         self.md.write_text(self.TEXT.replace("rises", "rises fast"), encoding="utf-8")
         code, out, err = self.run_cmd("sync", str(self.md))
         self.assertEqual(code, EXIT_OK, err)  # without the refresh: both sides changed that line, a conflict
-        self.assertIn("held both sides as older rules normalized them (rules 0, now %d); normalized" % RULES, err)
+        self.assertIn("held both sides as an older md2gdoc normalized them, evening out the noise in Google's export "
+                      "its own way (`rules` 0, now %d); normalized" % RULES,
+                      err)
         self.assertIn("1 line other than stored", err)
         self.assertNotIn("<<<<<<<", self.md.read_text(encoding="utf-8"))
         self.assertIn("Budget for R&D rises fast.", self.drive.docs["doc-1"])
@@ -1094,13 +1096,13 @@ class OldState(_WithDoc):
         self.assertEqual(code, EXIT_OK)
         self.assertIn("tasks.md: unchanged", out)
         self.assertIn("unchanged (version", out)
-        self.assertIn("rules 0, now", err)
+        self.assertIn("`rules` 0, now", err)
         self.assertEqual((self.state()["rules"], self.state()["local"]), (RULES, self.TEXT))
         self.assertEqual(self.run_cmd("status", str(self.md))[2], "")
         self.age()
         code, out, err = self.run_cmd("sync", str(self.md))
         self.assertIn("in sync", out)
-        self.assertIn("rules 0, now", err)
+        self.assertIn("`rules` 0, now", err)
         self.assertEqual(self.state()["snapshot"], self.TEXT)
 
     def test_a_dry_run_says_it_and_leaves_the_state_file(self):
@@ -1136,13 +1138,13 @@ class OldState(_WithDoc):
         with patch("md2gdoc.save_state", side_effect=PermissionError("read-only")):
             code, out, err = self.run_cmd("status", str(self.md))
         self.assertEqual(code, EXIT_OK)
-        self.assertIn("rules 0, now", err)
+        self.assertIn("`rules` 0, now", err)
 
     def test_the_warning_stands_beside_the_one_for_suggestions(self):
         self.age()
         self.drive.docs_api_enabled = False
         _, _, err = self.run_cmd("sync", str(self.md))
-        self.assertIn("rules 0, now", err)
+        self.assertIn("`rules` 0, now", err)
         self.assertIn("was not checked for pending suggestions", err)
 
     def test_a_state_file_of_newer_rules_is_refused(self):
@@ -2983,8 +2985,8 @@ class Writes(_WithDoc):
         result = json.loads(out)
         self.assertEqual((code, result["write"], result["why"], result["carried"], result["unplaced"],
                           result["undeleted"]), (EXIT_OK, "replace", "tick", 1, ["Done item"], 1))  # Ann's orphan
-        self.assertIn("by a whole replace (tick), 1 comments carried, 1 not placed", result["message"])
-        self.assertIn("could not be carried", result["message"])
+        self.assertIn("by a whole replace (tick), 1 comments put back, 1 not placed", result["message"])
+        self.assertIn("could not be put back", result["message"])
         self.assertEqual(self.drive.calls, ["export", "get_doc", "export", "export", "get_doc", "update", "get_doc",
                                             "insert_comment", "delete_comment", "export", "get_doc", "export"])
         self.assertEqual([(c["anchored"], c["author"]) for c in self.drive.comments["doc-1"]],

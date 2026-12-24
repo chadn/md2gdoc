@@ -61,6 +61,8 @@ import test_docmodel as D  # noqa: E402
 md2gdoc.READ_GAP = 0
 EVERYTHING = bool(os.environ.get("MD2GDOC_ROUNDTRIP_ALL"))
 WRITES = ("update", "batch_update", "create")
+HOLE_SAID = md2gdoc.HOLE.split("{}")[1]  # how a hole the design names ends its words since PT-087, not "hole W2"
+W6_SAID = re.compile(r"in its literal form[^.]*" + re.escape(HOLE_SAID))  # hole W6's words, each beside a literal
 
 
 class HttpError(Exception):
@@ -1068,12 +1070,13 @@ def rule_announcement(m) -> list[str]:
             code, out, err = f.run(drive, *argv)
             if code != code_wanted:
                 bad.append(f"{argv} edits_only={edits_only}: exit {code}, not {code_wanted}")
-            elif code == 0 and ("a whole replace of the Doc: hole W2" in getattr(drive, "said", "")) != said:
+            elif code == 0 and ("a whole replace of the Doc: " + m.HOLE.format("a unit first in the Doc") in
+                                getattr(drive, "said", "")) != said:
                 bad.append(f"{argv}: announced before the write is {not said}")
             elif code == 0 and drive.sent != edited:
                 bad.append(f"{argv}: the whole replace did not send the file as written")
-            elif code == 3 and ([c for c in drive.calls if c in WRITES] or "hole W2" not in err or
-                                 m.BLOCK_REFUSED not in err):
+            elif code == 3 and ([c for c in drive.calls if c in WRITES] or
+                                 m.HOLE.format("a unit first in the Doc") not in err or m.BLOCK_REFUSED not in err):
                 bad.append(f"{argv} edits_only={edits_only}: not PD-006's refusal: {drive.calls} {err[:120]}")
         finally:
             f.close()
@@ -1327,7 +1330,7 @@ def rule_untick(m) -> list[str]:
                                ("Alpha para.\n\n- [ ] Open one  \n- [x] Ticked two  \n- [ ] Open three\n\nEnd "
                                 "para.\n", "requests", ""),
                                ("Alpha para.\n\n- [ ] Top one  \n  - [x] Nested two\n\nEnd para.\n", "refused",
-                                "hole W3")):
+                                m.HOLE.format("an untick of a nested item"))):
         after = before.replace("[x]", "[ ]")
         code, how, err, drive, _ = synced(m, before, after)
         if (code, how) != exit_of(want) or says not in err or \
@@ -1508,9 +1511,11 @@ def rule_comments(m) -> list[str]:
                     left != [("Ann", "why alpha?"), ("Ann", "why beta?"), ("Cy", "on the whole Doc")]:
                 bad.append(f"{argv}: exit {code}, the comments after: {new} and {left}: {said[:150]}")
                 continue
-            if f"{carried} comments carried, {len(unplaced)} not placed (on words the Doc no longer holds, or on " \
-                    f"none)" not in said or \
-                    f"{len(unplaced)} comments could not be carried; they stay in the Doc's comment list without an " \
+            put = (f"its {carried} comments put back, {len(unplaced)} not placed (on words the gdoc no longer holds"
+                   if argv == ("take-over",) else
+                   f"{carried} comments put back, {len(unplaced)} not placed (on words the Doc no longer holds")
+            if f"{put}, or on none)" not in said or \
+                    f"{len(unplaced)} comments could not be put back; they stay in the Doc's comment list without an " \
                     f"anchor: {'; '.join(repr(t) for t in unplaced)}" not in said:
                 bad.append(f"{argv}: the line after the write does not say what became of the comments: {said[:200]}")
         finally:
@@ -1561,7 +1566,7 @@ def rule_link_beside(m) -> list[str]:
             code, how, err, drive, _ = synced(m, before, after)
         d27 = ("updateTextStyle", "link on", "para", "part", "plain", "link", "link")
         if (code, how) != exit_of(want) or want != "refused" and holds(drive.doc.export()) != holds(after) or \
-                "## " in after and "LK-001 raw D27" not in err or \
+                "## " in after and "Google gave the other words the new address" not in err or \
                 any(d27 in m.request_shapes(D.Doc.parse(before).get(), b) for b in drive.batches):
             bad.append(f"{after!r}: exit {code}, {how}: {err[:120]}")
     return bad
@@ -2365,7 +2370,8 @@ class LiveRules(unittest.TestCase):
                          {"insertTableRow", "deleteTableRow"})
         name = "W5 TB-001 a column added and filled"
         self._refused("W5", name, D.text_of(D.live_items()["W5"]["measurements"][name]["runs"][0]["steps"][0]
-                                          ["after"]["export"]).replace(":----", "---") + "\n", "W5")
+                                          ["after"]["export"]).replace(":----", "---") + "\n",
+                      md2gdoc.HOLE.format("a column added or deleted"))
         for name in ("W8 a footnote's words changed, FN-001", "W8 a footnote deleted without its paragraph, FN-001"):
             m = D.live_items()["W8"]["measurements"][name]
             code, how, _, _ = _on_live("W8", name, D.text_of(m["runs"][0]["steps"][0]["after"]["export"]) + "\n")
@@ -2663,7 +2669,7 @@ def rule_columns(m) -> list[str]:
     before = "Alpha para.\n\n| a | b |\n| :---- | :---- |\n| c | d |\n\nEnd para.\n"
     after = "Alpha para.\n\n| a | b | x |\n| :---- | :---- | :---- |\n| c | d | y |\n\nEnd para.\n"
     code, how, err, drive, _ = synced(m, before, after)
-    if (code, how) != exit_of("refused") or "hole W5" not in err:
+    if (code, how) != exit_of("refused") or m.HOLE.format("a column added or deleted") not in err:
         return [f"a column added: exit {code}, {how}: {err[:100]}"]
     return []
 
@@ -2675,9 +2681,10 @@ def rule_kept_apart(m) -> list[str]:
     own reason, so a guard that another one shadows still shows."""
     bad = []
     for before, after, says in (
-            ("Alpha para one.\n\n# **Head**\n\nBeta para two.\n", "Alpha para one.\n\nBeta para two.\n", "hole W2"),
+            ("Alpha para one.\n\n# **Head**\n\nBeta para two.\n", "Alpha para one.\n\nBeta para two.\n",
+             m.HOLE.format("a unit deleted between two paragraphs or items it kept apart")),
             ("Alpha para **one**\n\nBeta para two.\n", "Alpha para **one**\n\nNew para.\n\nBeta para two.\n",
-             "hole W11")):
+             m.HOLE.format("new words after a style they must not take"))):
         code, how, err, drive, _ = synced(m, before, after)
         if (code, how) != exit_of("refused") or says not in err:
             bad.append(f"{after!r}: exit {code}, {how}: {err[:120]}")
@@ -2950,7 +2957,7 @@ def rule_literal_block(m) -> list[str]:
                 bad.append(f"{what}: exit {code}, {text!r}: {(out + err)[:160]}; then {again[1][:60]}")
             elif code == 2 and ("qq \\= 1" not in text.split("=======")[-1] or "```python" not in text):
                 bad.append(f"{what}: the conflict lost a side: {text!r}")
-            elif code == 3 and ("hole W6" not in err or m.BLOCK_REFUSED not in err or f.files() != files or
+            elif code == 3 and (not W6_SAID.search(err) or m.BLOCK_REFUSED not in err or f.files() != files or
                                 [c for c in drive.calls[calls:] if c in WRITES]):
                 bad.append(f"{what}: {err[:200]}")
             elif what.endswith("elsewhere in the md") and drive.doc.export() != written.replace("Para after",
@@ -3011,7 +3018,7 @@ def rule_literal_block(m) -> list[str]:
                         f.md.read_text(encoding="utf-8") != edited or \
                         fields_lost(get, drive.doc.get()):
                     bad.append(f"{what}: exit {code}, {drive.doc.export()!r}: {(out + err)[-160:]}; {again[1][:60]}")
-            elif code != 3 or ("hole W6" not in err and "language" not in err) or f.files() != files or \
+            elif code != 3 or (not W6_SAID.search(err) and "language" not in err) or f.files() != files or \
                     [c for c in drive.calls[calls:] if c in WRITES]:
                 bad.append(f"{what}: exit {code}: {(out + err)[-160:]}")
         finally:
@@ -3045,7 +3052,7 @@ def rule_block_comments(m) -> list[str]:
             f.put(after, before, drive.doc.export())
             code, out, err = f.run(drive, "sync")
         mine = [(c["anchored"], c["content"]) for c in drive.comments if c["author"] == "token user"]
-        if code != 0 or "a block rewrite of the heading from 'Alpha head', 1 comments carried" not in out or \
+        if code != 0 or "a block rewrite of the heading from 'Alpha head', 1 comments put back" not in out or \
                 mine != [("Alpha head", "why alpha?\n\n(carried over a sync; by Ann)")] or \
                 sorted(c["content"] for c in drive.comments if c["author"] == "Ann") != ["why alpha?", "why beta?"]:
             return [f"exit {code}, the comments after: {drive.comments}: {(out + err)[:160]}"]
@@ -5073,6 +5080,28 @@ class AfterAWholeReplace(unittest.TestCase):
             f.close()
 
 
+class HoleNamed(unittest.TestCase):
+    """PT-087: a refusal's words no longer name the hole of the design its cause is (W2 to W11); `--json` gives the
+    name as `hole`, so an agent or a bug report can tell two apart, and gives none for another cause."""
+
+    def test_the_hole_in_json_alone(self):
+        for edited, hole, cause in (("> A new first quote.\n\n" + PARAS, "W2",
+                                     md2gdoc.HOLE.format("a unit first in the Doc")),):
+            f = Folder()
+            try:
+                drive = ModelDrive(D.Doc.parse(PARAS))
+                f.put(edited, PARAS, drive.doc.export())
+                code, out, err = f.run(drive, "sync", "--json")
+                obj = json.loads(out)
+                self.assertEqual((code, obj["reason"], obj.get("hole"), obj["cause"]),
+                                 (3, "refused_block", hole, cause))
+                self.assertNotRegex(obj["message"], r"\bhole\b")
+            finally:
+                f.close()
+        self.assertEqual(md2gdoc.hole_of(md2gdoc.Whole("W5", "a column added or deleted")), {"hole": "W5"})
+        self.assertEqual(md2gdoc.hole_of(md2gdoc.Whole("model", "x")), {})
+
+
 class TakeOverGuard(unittest.TestCase):
     """R9's take-over writes the Doc again by the whole replace only while one more export equals the settled read
     (R1): a person's Doc edit made between the read and the write, or during the read, is never overwritten. With
@@ -5103,13 +5132,13 @@ class TakeOverGuard(unittest.TestCase):
                     code, out, err = f.run(drive, "sync")
                     self.assertEqual(code, 0, err)
                     if why is None:  # the guard of the take-over made at once: release A's paths, then the take-over
-                        self.assertIn("taken over: ", out)
+                        self.assertRegex(out, r"(?m)^upgraded .* to md2gdoc 0\.2\.0's way of syncing: ")
                         self.assertIn("Person Beta", f.md.read_text(encoding="utf-8"))
                         self.assertEqual(f.state()["rules"], 2)
                         self.assertFalse(getattr(drive, "overwritten", False))
                         continue
                     self.assertIn("Doc Gamma", f.md.read_text(encoding="utf-8"))
-                    self.assertIn(f"not taken over to md2gdoc's new rules this time: {why}", out)
+                    self.assertIn(f"not upgraded to md2gdoc 0.2.0's way of syncing this time: {why}", out)
                     self.assertNotIn("update", drive.calls)
                     self.assertEqual(f.state()["rules"], 1)
                     self.assertIn("Person", drive.doc.export())
@@ -6300,7 +6329,7 @@ class AvoidWholeReplace(unittest.TestCase):
             "sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. "
             "The block it is in, the list of 2 items from 'one item', could not be rewritten either: its rewrite needs "
             "a request md2gdoc has not yet seen Google apply in that place. Nothing was written and case.md.gdoc.json "
-            "is as it was; `md2gdoc sync --replace X` writes the whole md to the gdoc instead, its comments carried. "
+            "is as it was; `md2gdoc sync --replace X` writes the whole md to the gdoc instead, its comments put back. "
             "Not in place: a change the Doc holds beyond the words and no request writes (a list's bullet or number)"))
 
     def test_a_gdoc_edit_survives_the_replace(self):
@@ -6332,7 +6361,7 @@ class AvoidWholeReplace(unittest.TestCase):
                               "replace is false, and the change can be written neither in place nor by its block's "
                               "rewrite)\n")
         self.assertTrue(err.startswith("md2gdoc cannot yet write this change to the gdoc by edits"), err)
-        self.assertIn("So the whole gdoc was replaced by the md, its comments carried, since avoid_whole_replace is "
+        self.assertIn("So the whole gdoc was replaced by the md, its comments put back, since avoid_whole_replace is "
                       "false; to refuse such a change instead, set `avoid_whole_replace: true` in config.yaml, or "
                       "`\"avoid_whole_replace\": true` in case.md.gdoc.json for this file alone", err)
 

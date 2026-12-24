@@ -195,7 +195,7 @@ how far the current state has got; where the two differ, the end state wins and 
   (PT-057). The raw texts are not kept, so a line an old rule stripped of what today's keeps still shows as a
   change in the Doc once, a conflict if the file edits it first (one such line in the fixtures,
   [chadkit/work/PT-057.md](../chadkit/work/PT-057.md)). A state of rules 2 holds both texts as read, nothing
-  normalized; `init` writes one, and the take-over turns one of rules 1 into one (Release B, below).
+  normalized; `init` writes one, and the upgrade turns one of rules 1 into one (Release B, below).
 - Normalizer (applied to both sides before any comparison; export noise observed in the fixtures and PT-013's probes,
   all reversible; a fence the text already holds and the inside of a code span are left as they are): strip `**`
   wrapping a heading; unescape `\-`, `\[`, `\]`, `\#`, `\_`, `\<`, `\>`, `\:`, `\*`, `\.`, `\!`, `\$`, `\\` (the last
@@ -464,22 +464,22 @@ how far the current state has got; where the two differ, the end state wins and 
   body ends in a code block or an HTML block nothing closes, the text sent to Google gets the line that closes it
   (`closed()`, `to_send()`), and the file never does.
   `init` makes a state of rules 2 (`_init_b()`, `_attach_b()`).
-  A state of rules 1 is taken over (`_taking_over()`): one announced whole replace from the file as written
+  A state of rules 1 is upgraded (`_taking_over()`): one announced whole replace from the file as written
   (`to_send()`), the comments carried over, and the state becomes rules 2. A `sync` or `push`, `auto FILE --run`
   included, whose settled read finds the gdoc as its snapshot makes it at once, the paths above not run, so the md is
-  written in its footer alone (`_at_once()`; PT-085). Where the gdoc changed, or the take-over would decline (an
+  written in its footer alone (`_at_once()`; PT-085). Where the gdoc changed, or the upgrade would decline (an
   edits-only file, the Docs API off, a pending suggestion, one more export other than the read), the paths above run
   first, the run printing the diff of the md where they write it again in their form (`_rewritten()`), and the
-  take-over follows a run of them that ends at exit 0 with both sides in sync (`_take_over()`).
+  upgrade follows a run of them that ends at exit 0 with both sides in sync (`_take_over()`).
   `pull`, `status`, a
-  dry run, a conflict or a refusal leave rules 1. The take-over marks the state with `taking_over` before it writes
+  dry run, a conflict or a refusal leave rules 1. The upgrade marks the state with `taking_over` before it writes
   the Doc, so a run cut short is finished by the next `sync`, or stops with exit 3 where the Doc may have changed
   since, the way out `sync --replace`; `pull` refuses meanwhile (`TakeOverCutShort`). With the Docs API off, `init`
   makes a state of rules 1. Proven offline in
   [tests/test_release_b.py](../tests/test_release_b.py) (`TakeOver`, `SwitchedOn`) and
   [tests/test_writer.py](../tests/test_writer.py) (`AsUsersRunIt`), while release A's tests run with the switch off;
   measured on Google by the live run, [tests/roundtrip/live/README.md](../tests/roundtrip/live/README.md), the
-  take-over in its item M6.
+  upgrade in its item M6.
 
 ## Whole-document replace: must every push replace the Doc?
 

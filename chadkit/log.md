@@ -1412,3 +1412,10 @@
 - Summary: 2026-12-24. Chad did not follow 'take-over' or 'taken over' in a report and said the term should be changed: it does not say upgrade to a person or an agent. He also said reports keep using terms he does not know, that only the QA judge consistently fixes this, and wondered whether the judge should run on any reply with a BLUF or Chad Needed. Task filed for the rename; the reply check is put to him as an approval.
 - Related: PT-085,PT-062
 
+### PLR-20261224-02 t_qa [PT-087,PT-059,PT-064,PT-066] QA gate PT-087 Rename take-over to upgrade: 76, then 86
+
+- Date: 2026-12-24
+- Summary: Full tier, one agent in both roles on opus, asked for the first time to read every changed message as a person who never read the docs; plan review first on sonnet (build with changes, items A-G in PT-087.md). First pass 76: the new test missed three paths and three old words, the builder's own phrases ('0.1.0's way' alone, 'in Google's style', 'comments carried') still needed the docs, the hole names were gone from the JSON. All met in a third commit with a JSON field hole; confirmation 86. scripts/gate-checks.sh: every test file passes; it prints FAILED only on long lines and unlinked paths in chadkit/work/PT-066.md, PT-059.md, PT-064.md and tests/test-examples.md, none in this change, as on every commit since PT-066. Left, low: two wordings named in PT-087.md. No call to Google.
+- Related: PT-087
+- Tags: #qa-gate
+

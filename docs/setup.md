@@ -20,7 +20,8 @@ it created; nothing else in your Drive is visible to it. Uses 2 APIs
    and [enable Docs API](https://console.cloud.google.com/flows/enableapi?apiid=docs.googleapis.com). Drive reads
    and writes whole Docs; the Docs API edits part of one and carries the comments over a replace (PT-009). Without
    it, `init` makes a file of rules 1, not of rules 2 ([README](../README.md)), and says so; a file of rules 1 is
-   not taken over to rules 2 and its every push replaces the whole Doc, as before PT-009, and says so; a push of a
+   not upgraded to rules 2, 0.2.0's way of syncing, and its every push replaces the whole Doc, as before PT-009, and
+   says so; a push of a
    change to a file of rules 2, made while the API was on, is exit 1 naming the API; and no command can see a pending
    suggestion, so a pull reads it as text and a push replaces the Doc over it (PT-028, PT-029).
 3. Configure consent: [Google Auth platform > Branding](https://console.cloud.google.com/auth/branding). If it says

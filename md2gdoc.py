@@ -21,6 +21,7 @@ it (`sync_b`, `pull_b`, `push_cmd_b`), the merge of both sides' changes (`merge_
 `push_b`); one of rules 1, which every Doc made before release B has, is taken over to rules 2 by its first `sync`
 or `push` that finds the Doc as its last sync left it, at once from the file as written (`TAKE_OVER`, `_at_once`),
 else by release A's paths until one ends in sync on both sides (`_take_over`); `init` makes rules 2.
+What md2gdoc prints calls the take-over the upgrade, to md2gdoc 0.2.0's way of syncing (PT-087).
 The Google client libraries are imported only on the auth path, so the text layer and the tests run
 without them.
 """
@@ -110,6 +111,7 @@ RULES_B = 2
 # is proven on (tests/test_release_b.py, `TakeOverTurnedAround`). On since stage 3c of PT-066, after the live run's
 # M6 took twelve Docs over (tests/roundtrip/live/item-M6.json). Off, every command is release A's, as the replays of
 # tests/test_release_a.py and tests/test_roundtrip.py hold it byte for byte, with the switch off for their run.
+# Messages call the take-over the upgrade, and rules 1 and 2 md2gdoc 0.1.0's and 0.2.0's way of syncing (PT-087).
 TAKE_OVER = True
 
 
@@ -4935,16 +4937,17 @@ HELP = f"""\
 Two-way sync between one or more markdown files and one native Google Doc. Either side may add, edit, or tick a
 line; `sync` merges both, `push` and `pull` move one way.
 
-A file `init` makes is synced by md2gdoc's new rules (`rules` 2 in its state file): each side is compared with its
-own last text, a change made in the Doc is carried into FILE's own lines, and FILE's change is edited into the Doc by
-requests a measurement proves, else the whole Doc is replaced and the run says why. A file an older md2gdoc synced
-(`rules` 1) is taken over to the new rules by its first `sync` or `push` that finds the Doc as the last sync left it:
-that run writes the Doc once from FILE as written, its comments carried over, FILE kept as it is but for its footer,
-and from then on the file is of the new rules (the take-over). Where the Doc changed, a `sync` merges it by the older
-rules first and writes FILE again in their form, and the run prints the diff of that write; the take-over follows
-once both sides are in sync (a `push` is refused then, exit 3). With the Docs API off the file is not taken over,
-and every `sync` that finds FILE changed writes it again by the older rules, the diff printed. A run that does not
-take it over says why. Below, "rules 1" marks what holds for such a file alone.
+A file `init` makes is synced by md2gdoc 0.2.0's way of syncing (`rules` 2 in its state file): each side is compared
+with its own last text, a change made in the Doc is carried into FILE's own lines, never rewriting the rest, and
+FILE's change is edited into the Doc by requests a measurement proves, else the whole Doc is replaced and the run
+says why. A file last synced by md2gdoc 0.1.0 (`rules` 1), which rewrote FILE as Google's markdown export gives it
+after a sync, is upgraded to 0.2.0's way once, by its first `sync` or `push` that finds the Doc as the last sync left
+it (the upgrade): that run replaces the whole Doc once with FILE as it stands, its comments put back, FILE kept as it
+is but for its footer. Where the Doc changed, a `sync` first merges it by md2gdoc 0.1.0's way of syncing and writes
+FILE again as Google's markdown export gives it, and the run prints the diff of that write; the upgrade follows once
+both sides are in sync (a `push` is refused then, exit 3). With the Docs API off the file is not upgraded, and every
+`sync` that finds FILE changed writes it again 0.1.0's way, the diff printed. A run that does not upgrade it says
+why. Below, "0.1.0's way" marks what holds for such a file alone, "0.2.0's way" what holds for the other.
 
 commands:
   init FILE      create the Doc from FILE as written and write the state file; prints the Doc's link
@@ -4964,8 +4967,9 @@ commands:
   pull FILE      carry the Doc's changes onto FILE, which keeps its own shape and its HTML comments away from
                  the changed lines; refused when FILE changed since the last sync; --force carries them all
                  the same and takes the Doc's side where FILE changed too or a change cannot be carried
-                 (rules 1: undoes the converter's noise first, and --force writes the Doc's text as it is,
-                 changed or not); a change the Doc made that cannot be carried is written to FILE as a
+                 (md2gdoc 0.1.0's way of syncing: undoes the converter's noise first, and --force writes the
+                 Doc's text as it is, changed or not); a change the Doc made that cannot be carried is written
+                 to FILE as a
                  conflict, as sync does; refused while the Doc holds a pending suggestion, which
                  the export cannot tell from the text (push, sync and init --doc refuse it too; a dry run of
                  init makes no call)
@@ -4977,13 +4981,13 @@ commands:
                  no measured request writes in place, as a new or moved code block, rule or quote, a footnote,
                  an image, a table's row deleted, is written by rewriting the smallest block that holds it (the
                  list, the table, the code block, the paragraphs it changed) where its requests are proven, its
-                 comments carried, else refused, exit 3, nothing written, the block and the reason said, and
+                 comments put back, else refused, exit 3, nothing written, the block and the reason said, and
                  `--replace` named as the way out (the whole replace is made only by a run given --replace, or
                  where `avoid_whole_replace: false` in config.yaml or the state file, which makes it in place of
                  that refusal and says so; an edits-only file still refuses); the
                  footer added or taken away is a block of its own, and where it cannot be written the Doc's
                  footer is left as it is, said so, and the rest written; after a write the Doc
-                 is read again and must read as FILE, else exit 3. Rules 1: a diff that ticks a box, changes a
+                 is read again and must read as FILE, else exit 3. 0.1.0's way: a diff that ticks a box, changes a
                  `-` list's nesting, or changes, adds or removes a table, code, a quote, an image or a rule
                  replaces the whole Doc. A whole replace writes the comments
                  again at their text, by you, naming each author; a closed fence at the margin is sent as
@@ -5034,7 +5038,7 @@ commands:
   auto --list    every md2gdoc schedule on this machine (macOS)
   auto FILE --run  what a schedule runs, the unattended run: as sync, a change it cannot write refused,
                  exit 3, nothing written, or with avoid_whole_replace false the whole Doc replaced, with nobody
-                 watching (rules 1: the whole replace when a change needs one, which an
+                 watching (0.1.0's way: the whole replace when a change needs one, which an
                  edits-only file refuses, exit 3: --edits-only below), but it never opens a browser (a token
                  that is missing or that Google refuses is exit 1; any command run by hand logs in again;
                  Google not reached is one more try after 5 seconds, then exit 1 with the token kept), and
@@ -5057,11 +5061,12 @@ commands:
                  with another Doc's link above other text, one in a fenced block, a heading for the label,
                  three bare lines
   --edits-only   on push, sync: from now on write this file's Doc by edits alone, so every heading keeps its link
-                 (#heading=...) and the Doc its outline, which a whole replace renews; the take-over of a
-                 Doc release 0.1.0 wrote then waits for a run given --replace; on a state file of rules 1 a
+                 (#heading=...) and the Doc its outline, which a whole replace renews; the upgrade of a
+                 file last synced by md2gdoc 0.1.0 then waits for a run given --replace; synced 0.1.0's way, a
                  push whose changes need the whole replace is refused, exit 3, the Doc untouched (sync has
-                 written FILE by then; the next sync tries again), and a dry run says so too; on rules 2
-                 every write is edits or a block's rewrite already, a whole replace made by --replace, and
+                 written FILE by then; the next sync tries again), and a dry run says so too; synced by
+                 md2gdoc 0.2.0's way of syncing, every write is edits or a block's rewrite already, a whole
+                 replace made by --replace, and
                  where avoid_whole_replace is false the replace it would make in place of a refusal is refused
                  instead, said;
                  remembered in the state file as `edits_only` once the run ends without a refusal (a dry run
@@ -5074,17 +5079,17 @@ commands:
   --json         on any command: one JSON object on stdout and nothing else: command, file, exit, reason (a
                  fixed word: created, attached, pulled, pushed, synced, status, in_sync, nothing_to_push,
                  conflict, markers, refused_doc_changed, refused_file_changed, refused_suggestions,
-                 refused_marks, refused_replace, error; taken_over; on rules 2 conflict_unmarkable,
+                 refused_marks, refused_replace, error; upgraded; 0.2.0's way: conflict_unmarkable,
                  refused_doc_emptied, refused_requests, check_failed, refused_block (a change written neither
                  in place nor by its block's rewrite, with block, why and cause; with avoid_whole_replace
-                 false the whole replace instead, its refusal an object of those); a take-over cut short:
-                 take_over_unfinished, refused_take_over_unfinished, refused_take_over_changed; from auto:
+                 false the whole replace instead, its refusal an object of those); an upgrade cut short:
+                 upgrade_unfinished, refused_upgrade_unfinished, refused_upgrade_changed; from auto:
                  scheduled, schedule, no_schedule,
                  unscheduled, schedules, by_hand), message (the prose), files (a file group's, FILE
                  first), and per
                  command written, pushed, conflicts, version, link, the diffs,
                  suggestions and warnings, write (edits or replace, with requests, or why and the comments
-                 carried); for agents (docs/agents.md)
+                 put back); for agents (docs/agents.md)
   --account NAME on any command: the profile to use (default: $MD2GDOC_ACCOUNT, else `default`)
   --scope NAME   on any command but auto: `drive.file` (default) or `drive`; chosen at a profile's first login,
                  then remembered in its token
@@ -5118,14 +5123,16 @@ files:
                        what the Doc held after the last sync and of what FILE held (the merge base), and
                        `footer: false` after --no-footer, `edits_only: true` after --edits-only; for a file
                        group, `files`, the other files'
-                       paths from FILE's folder; commit it, so a clone syncs the same Doc; `rules` 1: the
-                       normalizing rules that wrote the two texts, normalized again by the next command where an
-                       older md2gdoc wrote a lower number, status and a refused one too, dry runs aside, which
-                       says so when a line came out different; `rules` 2, what init and the take-over write:
-                       both texts as read, nothing normalized; a higher number than this md2gdoc knows is
-                       refused, exit 1; `taking_over`, in a state of rules 1 from the moment a take-over begins
-                       to write the Doc until it ends: what the next sync needs to finish it, never by a pull
-                       (exit codes, 3, says what stops it)
+                       paths from FILE's folder; commit it, so a clone syncs the same Doc; `rules` 1 (md2gdoc
+                       0.1.0's way of syncing): the normalizing rules (how md2gdoc evened out the noise in Google's
+                       export) that wrote the two texts, normalized again by the next command
+                       where an older md2gdoc wrote a lower number, status and a refused one too, dry runs aside,
+                       which says so when a line came out different; `rules` 2 (md2gdoc 0.2.0's way of syncing),
+                       what init and the
+                       upgrade write: both texts as read, nothing normalized; a higher number than this md2gdoc
+                       knows is refused, exit 1; `taking_over` marks an upgrade in progress: written when the
+                       upgrade begins to write the Doc and gone when it ends, it holds what the next sync needs to
+                       finish it, never by a pull (exit codes, 3, says what stops it)
   <config>/NAME/       one folder per profile, NAME the account name, holding that profile's {CLIENT_FILE}
                        (the OAuth client, from a Cloud project under that Google account) and {TOKEN_FILE} (the
                        cached token, which remembers the scope); neither is ever in a repository; and
@@ -5135,10 +5142,10 @@ files:
                        or sync without --dry-run, before the command runs, so also by one that then fails (status,
                        auto and any dry run only read it): each option with its default and its other
                        values commented out under it: account, scope, footer, edits_only, avoid_whole_replace
-                       (true by default; false: where a file of rules 2 would refuse a change edits cannot write,
-                       refused_block, the whole Doc is replaced instead, as --replace does, and said), read_gap
-                       (the seconds between the two exports of a read, 2 to 60), and tick, which a file of rules 1
-                       does not read. A flag of the run comes first, then $MD2GDOC_ACCOUNT, then the
+                       (true by default; false: where a file synced 0.2.0's way would refuse a change edits cannot
+                       write, refused_block, the whole Doc is replaced instead, as --replace does, and said), read_gap
+                       (the seconds between the two exports of a read, 2 to 60), and tick, which a file synced
+                       0.1.0's way does not read. A flag of the run comes first, then $MD2GDOC_ACCOUNT, then the
                        state file's own key, then this file, then the default, each option at the places it has;
                        a line of another shape, an unknown option or a value it does not take is a warning, and
                        the default stands, and so is a state file's key of a value its option does not take;
@@ -5151,7 +5158,8 @@ exit codes:
   0  done            1  usage, setup, state file or Google error; auto FILE WHEN on Linux and Windows, where
      nothing is installed, and auto --off and --list there; an install or a removal launchd refused; a read
      of the Doc that did not settle (reading the Doc, above)
-  2  conflict: both sides changed one line (sync, and pull on rules 2; auto --run, which then writes neither
+  2  conflict: both sides changed one line (sync, and pull by md2gdoc 0.2.0's way of syncing; auto --run, which
+     then writes neither
      FILE nor the Doc), or
      FILE, or a file
      of its group, still holds conflict markers (sync, push): more marker lines than it held before the sync
@@ -5159,14 +5167,15 @@ exit codes:
   3  refused: push when the Doc changed since the last sync, pull when FILE did (sync, or pull --force);
      sync when the Doc changed between its export and its push (run it again); pull, push, sync and
      init --doc while the Doc holds a pending suggestion (accept or reject it in the Doc); pull, sync and
-     init --doc when a file group's file marks in the Doc are not the ones expected; rules 1: push and sync of
-     an edits-only file when the changes need a whole replace; not rules 1: push, sync and auto --run when a
+     init --doc when a file group's file marks in the Doc are not the ones expected; md2gdoc 0.1.0's way of
+     syncing: push and sync of an edits-only file when the changes need a whole replace; 0.2.0's way: push, sync
+     and auto --run when a
      change can be written neither in place nor by rewriting its block, nothing written, the block and the
      reason said (`sync --replace` writes FILE to the Doc whole instead); pull and sync when the Doc was emptied
      of words since the last sync (`pull --force` writes the empty Doc into FILE, `sync --replace` FILE into the
      Doc), push and sync when Google refused the requests, and push and sync when the Doc does not read as FILE
      after the write (the state file as it was, so the next sync merges what the Doc then holds); pull, pull
-     --force and --edits-only while a take-over cut short is not finished; sync, push and auto --run when the
+     --force and --edits-only while an upgrade cut short is not finished; sync, push and auto --run when the
      Doc may have changed since it was cut short, or its record cannot be read: `sync --replace` sends FILE to the Doc,
      overwriting whatever was changed in the Doc since the interrupted run, so copy that out of the Doc first
 """
@@ -5805,10 +5814,11 @@ def _out(args, md: Path, state: dict | None = None) -> dict:
         if was["lines"]:
             out["state_refreshed"] = was
             out["warnings"] = [
-                f"{state_path(md).name} held both sides as older rules normalized them (rules {was['from']}, now "
-                f"{was['to']}); {'would normalize' if args.dry_run else 'normalized'} them again, {was['lines']} "
-                f"line{'s' if was['lines'] > 1 else ''} other than stored, so a line only the rules changed is "
-                f"not read as a change"]
+                f"{state_path(md).name} held both sides as an older md2gdoc normalized them, evening out the noise "
+                f"in Google's export its own way (`rules` {was['from']}, now {was['to']}); "
+                f"{'would normalize' if args.dry_run else 'normalized'} them again, {was['lines']} "
+                f"line{'s' if was['lines'] > 1 else ''} other than stored, so a line that only this changed is "
+                f"not read as an edit"]
     return out
 
 
@@ -5956,8 +5966,8 @@ def _init_b(args, out: dict, md: Path, d, state: dict, text: str, name: str) -> 
 
 
 NO_API_RULES = ("the Docs API is not enabled in the Cloud project (docs/setup.md): {} is synced as md2gdoc 0.1.0 "
-                "synced it, each push a whole replace of the Doc, until the first sync after it is enabled takes the "
-                "Doc over to the new rules")
+                "synced it, each push a whole replace of the Doc, until the first sync after it is enabled upgrades "
+                "it to md2gdoc 0.2.0's way of syncing")
 
 
 def _api_off(d, doc_id: str) -> bool:
@@ -6232,7 +6242,7 @@ def cmd_pull(args, drive) -> int:
     if taking(md, state) is not None:  # the Doc may hold the file already, as Google's import gave it, or the Doc
         # may still be release 0.1.0's: never pulled, with --force or not
         out.update(doc_id=state["doc_id"], link=state["link"])
-        return _finish(args, out, EXIT_MOVED, "refused_take_over_unfinished", written=False,
+        return _finish(args, out, EXIT_MOVED, "refused_upgrade_unfinished", written=False,
                        errors=[f"pull refused: {unfinished(md, state)}"])
     local, file_footer = split_footer(normalize(text), state["doc_id"])
     want = footer_wanted(args, state, md)
@@ -6566,10 +6576,10 @@ def _write(args, out: dict, md: Path, doc_text: str, file_text: str, body: str, 
             f"{verb[:-2]} refused: the Doc changed while writing; run it again"])
     how = f"{wrote['requests']} edits" if wrote["write"] == "edits" else f"a whole replace ({wrote['why']})"
     if wrote.get("carried") or wrote.get("unplaced"):
-        how += f", {wrote['carried']} comments carried"
+        how += f", {wrote['carried']} comments put back"
         if wrote["unplaced"]:
             how += f", {len(wrote['unplaced'])} not placed (their text changed)"
-    errors = [f"{len(wrote['unplaced'])} comments could not be carried; they stay in the Doc's comment list "
+    errors = [f"{len(wrote['unplaced'])} comments could not be put back; they stay in the Doc's comment list "
               f"without an anchor: {'; '.join(repr(t) for t in wrote['unplaced'])}"] if wrote.get("unplaced") else []
     sent = doc_view(file_text) if wrote["write"] == "replace" else doc_text
     return _record(args, out, md, body, split_footer(sent, state["doc_id"])[0], state, d, verb, how, errors, **wrote)
@@ -6683,11 +6693,11 @@ def unfinished(md: Path, state: dict) -> str:
     """What `pull`, `status` and a dry run say of a take-over begun and cut short (`taking`); where its mark cannot
     be read, the one way out and its warning, as the stop says it (`changed_in_gap`)."""
     if (taking(md, state) or {}).get("phase") == "unreadable":
-        return (f"a take-over to md2gdoc's new rules was cut short, and its record in {state_path(md).name} cannot be "
-                f"read; `md2gdoc sync --replace {md}` sends the file to the Doc, overwriting whatever was changed in "
-                f"the Doc since the interrupted run: copy that out of the Doc first")
-    return (f"a take-over to md2gdoc's new rules was cut short after it began to write the Doc again from {md}; "
-            f"`md2gdoc sync {md}` finishes it, from the file as it was then")
+        return (f"an upgrade to md2gdoc 0.2.0's way of syncing was cut short, and its record in {state_path(md).name} "
+                f"cannot be read; `md2gdoc sync --replace {md}` sends the file to the Doc, overwriting whatever was "
+                f"changed in the Doc since the interrupted run: copy that out of the Doc first")
+    return (f"an upgrade to md2gdoc 0.2.0's way of syncing was cut short after it began to write the Doc again from "
+            f"{md}; `md2gdoc sync {md}` finishes it, from the file as it was then")
 
 
 def next_take_over(md: Path, state: dict, args) -> str:
@@ -6696,11 +6706,13 @@ def next_take_over(md: Path, state: dict, args) -> str:
     if taking(md, state) is not None:
         return unfinished(md, state)
     if state.get("edits_only") and not getattr(args, "replace", False):
-        return (f"not taken over to md2gdoc's new rules until `md2gdoc sync {md} --replace`, since "
-                f"{state_path(md).name} says `edits_only`: one whole replace of the Doc, comments carried")
-    return ("the next sync takes the Doc over to md2gdoc's new rules by one whole replace from "
-            f"{who(md, state)} as written, comments carried, once a Doc changed since the last sync is merged by the "
-            f"older rules")
+        return (f"not upgraded to md2gdoc 0.2.0's way of syncing until `md2gdoc sync {md} --replace`, since "
+                f"{state_path(md).name} says `edits_only` and the upgrade replaces the whole gdoc once with {md} as "
+                f"it stands, comments put back")
+    return (f"the next sync upgrades {who(md, state)} to md2gdoc 0.2.0's way of syncing: it replaces the whole gdoc "
+            f"once with {who(md, state)} as it stands, comments put back; if the gdoc changed since the last sync, it "
+            f"first merges that change as md2gdoc 0.1.0 did, which rewrites {who(md, state)} as Google exports it, and "
+            f"prints the diff")
 
 
 def _taking_over(args, drive, run) -> int:
@@ -6725,13 +6737,13 @@ def _taking_over(args, drive, run) -> int:
         state, rules, mark = None, None, None  # the command raises the same error itself
     if mark is not None and args.dry_run:
         out = {**_out(args, md, state), "doc_id": state["doc_id"], "link": state["link"]}
-        return _finish(args, out, EXIT_OK, "take_over_unfinished", written=False, pushed=False,
+        return _finish(args, out, EXIT_OK, "upgrade_unfinished", written=False, pushed=False,
                        lines=[unfinished(md, state)])
     if mark is not None and getattr(args, "edits_only", False):  # the take-over's write is a whole replace
         out = {**_out(args, md, state), "doc_id": state["doc_id"], "link": state["link"]}
-        return _finish(args, out, EXIT_MOVED, "refused_take_over_unfinished", written=False, pushed=False, errors=[
-            f"{'sync' if args.command == 'auto' else args.command} refused: a take-over to md2gdoc's new rules is "
-            f"unfinished, and it writes the whole Doc, which --edits-only does not allow; nothing written. "
+        return _finish(args, out, EXIT_MOVED, "refused_upgrade_unfinished", written=False, pushed=False, errors=[
+            f"{'sync' if args.command == 'auto' else args.command} refused: an upgrade to md2gdoc 0.2.0's way of "
+            f"syncing is unfinished, and it writes the whole Doc, which --edits-only does not allow; nothing written. "
             f"`md2gdoc sync {md}`, without --edits-only, finishes it"])
     if mark is not None:
         return _resumed(args, drive, run, md, state)
@@ -6767,8 +6779,8 @@ def _taking_over(args, drive, run) -> int:
             for line in lines:
                 print(line)
         raise
-    if taken.get("taken_over"):
-        reason = "taken_over"
+    if taken.get("upgraded"):
+        reason = "upgraded"
         fields = {**fields, "pushed": True}
     return _finish(args, out, code, reason, lines=[*lines, *more], errors=[*errors, *wrong], **{**fields, **taken})
 
@@ -6823,18 +6835,18 @@ def _at_once(args, drive, md: Path, state: dict) -> int | None:
             new = text[:len(text) - len(old)] + now if old and now and text.endswith(old) else with_footer(body, footer)
     name = who(md, state)
     if args.dry_run:
-        changes = diff(text, new, f"{md} (local)", f"{md} (taken over)")
-        return _finish(args, out, EXIT_OK, "taken_over", written=False, pushed=False, write="replace",
+        changes = diff(text, new, f"{md} (local)", f"{md} (upgraded)")
+        return _finish(args, out, EXIT_OK, "upgraded", written=False, pushed=False, write="replace",
                        why=WHOLE["take_over"], diff_file=changes, lines=[
-                           f"would take the Doc over to md2gdoc's new rules: one whole replace of {state['link']} "
-                           f"from {name} as written, comments carried, and {name} "
+                           f"would upgrade {name} to md2gdoc 0.2.0's way of syncing: it would replace the whole "
+                           f"gdoc {state['link']} once with {name} as it stands, comments put back, and {name} "
                            f"{'would change in its footer alone:' if changes else 'would not change'}",
                            *([changes] if changes else [])])
     written = new != text and write_group(md, new, state)
     if written:
         text = read_group(md, state)
     more, wrong, taken = _begin_take_over(args, out, md, d, state, text, export)
-    return _finish(args, out, EXIT_OK, "taken_over", written=written, pushed=True, lines=more,
+    return _finish(args, out, EXIT_OK, "upgraded", written=written, pushed=True, lines=more,
                    errors=[*wrong, *marks_back(md, state, normalize(state["snapshot"]))], **taken)
 
 
@@ -6852,10 +6864,10 @@ def _rewritten(md: Path, state: dict, before: str | None, marked: bool = False) 
     was, now = split_footer(before, state["doc_id"])[0], split_footer(after, state["doc_id"])[0]
     if was == now:
         return []
-    return [f"{who(md, state)} was written again by md2gdoc's older rules (rules 1), in their own form, which drops "
-            f"backslash escapes, a table's alignment and a hard break's trailing spaces, and indents a nested list by "
-            f"4 spaces. This diff holds every line they changed, the Doc's changes too where it changed"
-            f"{' and the conflict their markers mark, which you answer as the line above says' if marked else ''}, "
+    return [f"{who(md, state)} was rewritten as md2gdoc 0.1.0 does, since it is not yet upgraded: as Google exports "
+            f"it, which drops backslash escapes, a table's alignment and a hard break's trailing spaces, and indents a "
+            f"nested list by 4 spaces. This diff holds every line that changed, the Doc's changes too where it changed"
+            f"{' and the conflict the markers mark, which you answer as the line above says' if marked else ''}, "
             f"so you can put back what you want:\n{diff(was, now, f'{md} (before)', f'{md} (written)')}"]
 
 
@@ -6864,7 +6876,8 @@ def changed_in_gap(md: Path, verb: str, unreadable: bool = False) -> str:
     (`_finish_take_over`): exit 3, nothing written, one way out."""
     why = (f"its record in {state_path(md).name} cannot be read" if unreadable else
            "the Doc may have been changed since")
-    return (f"{verb} refused: the take-over to md2gdoc's new rules was interrupted, and {why}; nothing written. "
+    return (f"{verb} refused: the upgrade to md2gdoc 0.2.0's way of syncing was interrupted, and {why}; nothing "
+            f"written. "
             f"`md2gdoc sync --replace {md}` sends the file to the Doc, overwriting whatever was changed in the Doc "
             f"since the interrupted run: copy that out of the Doc first")
 
@@ -6877,7 +6890,7 @@ def _resumed(args, drive, run, md: Path, state: dict) -> int:
     d = drive(args.account, args.scope)
     more, wrong, taken = _finish_take_over(args, out, md, d, state, resumed=True)
     if taken.get("stopped"):
-        return _finish(args, out, EXIT_MOVED, "refused_take_over_changed", written=False, pushed=False,
+        return _finish(args, out, EXIT_MOVED, "refused_upgrade_changed", written=False, pushed=False,
                        errors=[changed_in_gap(md, "sync" if args.command == "auto" else args.command,
                                               taken["stopped"] == "unreadable")])
     held: list = []
@@ -6925,20 +6938,21 @@ def _take_over(args, out: dict, md: Path, drive) -> tuple[list[str], list[str], 
     doc_id = state["doc_id"]
     name = state_path(md).name
     if edits_only(args, state, md):
-        return [f"not taken over to md2gdoc's new rules: {name} says `edits_only`, and the take-over is one whole "
-                f"replace of the Doc from {who(md, state)} as written, comments carried; `md2gdoc sync {md} --replace` "
-                f"allows it once, until then release A's rules sync it"], [], {"taken_over": False}
+        return [f"not upgraded to md2gdoc 0.2.0's way of syncing: {name} says `edits_only`, and the upgrade replaces "
+                f"the whole gdoc once with {who(md, state)} as it stands, comments put back; `md2gdoc sync {md} "
+                f"--replace` allows it once, until then it is synced as md2gdoc 0.1.0 synced it"], [], {
+            "upgraded": False}
     d = drive(args.account, args.scope)
     try:
-        _, export, doc = read_doc(args, out, d, doc_id, None, "nothing was taken over; the next sync tries again")
+        _, export, doc = read_doc(args, out, d, doc_id, None, "nothing was upgraded; the next sync tries again")
     except SystemExit as e:
-        return [f"not taken over to md2gdoc's new rules this time: {e.code}"], [], {"taken_over": False}
+        return [f"not upgraded to md2gdoc 0.2.0's way of syncing this time: {e.code}"], [], {"upgraded": False}
     if doc is None:  # short: the command's own warning above it says why the Docs API cannot read the Doc
-        return ["not taken over to md2gdoc's new rules: they need the Docs API, which cannot read this Doc"], [], {
-            "taken_over": False}
+        return ["not upgraded to md2gdoc 0.2.0's way of syncing: it needs the Docs API, which cannot read this Doc"
+                ], [], {"upgraded": False}
     why = None
     if pending_suggestions(doc):
-        why = "the Doc holds a pending suggestion, which the take-over's whole replace would drop"
+        why = "the Doc holds a pending suggestion, which the upgrade's whole replace would drop"
     elif split_footer(normalize(text), doc_id)[0] != state["local"]:
         why = f"{who(md, state)} changed since the last sync"
     elif split_footer(doc_form(export, state), doc_id)[0] != state["snapshot"]:
@@ -6946,8 +6960,8 @@ def _take_over(args, out: dict, md: Path, drive) -> tuple[list[str], list[str], 
     elif not same_export(d.export(doc_id), export):
         why = "the Doc changed while it was read"
     if why is not None:
-        return [f"not taken over to md2gdoc's new rules this time: {why}; the next sync tries again"], [], {
-            "taken_over": False}
+        return [f"not upgraded to md2gdoc 0.2.0's way of syncing this time: {why}; the next sync tries again"], [], {
+            "upgraded": False}
     return _begin_take_over(args, out, md, d, state, text, export)
 
 
@@ -7001,7 +7015,7 @@ def _finish_take_over(args, out: dict, md: Path, d, state: dict, resumed: bool =
     state[TAKING] = mark
     text = mark["text"]
     sent = closed_text(text, doc_id)
-    left = f"the Doc was written again and {name} was not; the next sync finishes the take-over"
+    left = f"the Doc was written again and {name} was not; the next sync finishes the upgrade"
     export = None
     if resumed and not force:
         _, now, _ = read_doc(args, out, d, doc_id, None, "nothing was written; run it again")
@@ -7038,19 +7052,23 @@ def _finish_take_over(args, out: dict, md: Path, d, state: dict, resumed: bool =
     save_state(md, state)
     wrong = _uncarried(moved) + ([
         f"{name}'s record of the Doc's comments could not be read whole: of the {held} comments the Doc held, "
-        f"{moved['carried']} were carried from the words they still stood on; the others could not be carried and "
+        f"{moved['carried']} were put back on the words they still stood on; the others could not be put back and "
         f"stay in its comment list without an anchor"] if held is not None else [])
     if not _reads_as(export, sent) and not _reads_as(export, text):
         wrong.append(f"the Doc reads otherwise than the file after Google's import; `pull --force` would write it "
                      f"back (docs/features.md lists what the converter loses):\n"
                      f"{diff(sent, export, f'{md} (sent)', f'{md} (Doc)')}")
-    began = "the take-over an earlier run began and did not end finished: " if resumed else "taken over: "
-    return [f"{began}{state['link']} written again once from {who(md, state)} as "
-            f"{'it was then' if resumed else 'written'}{_carried(moved)}, and {name} now of rules {RULES_B}: from now "
-            f"on md2gdoc compares each side only with its own last text and carries a Doc edit into the file's own "
-            f"lines"], wrong, {
-        "taken_over": True, "version": state["version"],
-        "take_over": {"write": "replace", "why": WHOLE["take_over"], **moved}}
+    began = (f"finished the upgrade of {who(md, state)} to md2gdoc 0.2.0's way of syncing, which an earlier run "
+             f"began: " if resumed else f"upgraded {who(md, state)} to md2gdoc 0.2.0's way of syncing: ")
+    n = moved.get("carried", 0)
+    put = (f", its {n} comment{'' if n == 1 else 's'} put back" if n or moved.get("unplaced") else "") + (
+        f", {len(moved['unplaced'])} not placed (on words the gdoc no longer holds, or on none)"
+        if moved.get("unplaced") else "")
+    return [f"{began}the gdoc {state['link']} was replaced once by {who(md, state)} as "
+            f"{'it stood then' if resumed else 'it stands'}{put}, formatting made by hand in the gdoc lost; from now "
+            f"on a sync writes only what was edited on either side, or says why it cannot"], wrong, {
+        "upgraded": True, "version": state["version"],
+        "upgrade": {"write": "replace", "why": WHOLE["take_over"], **moved}}
 
 
 def _carrying(comments: list[dict]) -> str:
@@ -7062,13 +7080,13 @@ def _carried(moved: dict) -> str:
     """What became of the comments, in the line that says how the Doc was written, as release A's `_write` says it."""
     if not (moved.get("carried") or moved.get("unplaced")):
         return ""
-    return f", {moved['carried']} comments carried" + (
+    return f", {moved['carried']} comments put back" + (
         f", {len(moved['unplaced'])} not placed (on words the Doc no longer holds, or on none)" if moved["unplaced"]
         else "")
 
 
 def _uncarried(moved: dict) -> list[str]:
-    return [f"{len(moved['unplaced'])} comments could not be carried; they stay in the Doc's comment list without "
+    return [f"{len(moved['unplaced'])} comments could not be put back; they stay in the Doc's comment list without "
             f"an anchor: {'; '.join(repr(t) for t in moved['unplaced'])}"] if moved.get("unplaced") else []
 
 
@@ -9752,22 +9770,25 @@ WRITER_KINDS = ("insertText", "deleteContentRange", "updateTextStyle", "updatePa
 # PD-006 and its block's rewrite or a refusal since, `replace` and `take_over` alone the whole replace still, and
 # `option` where `avoid_whole_replace` is false (`replace_instead`): the one place they are listed. A reason with `{}`
 # names the change.
+# A hole the design names (PD-005, W2 to W11): a change no request tested on Google writes in place yet. The hole's
+# name is the reason's key (`Whole.key`), no longer in the words a person reads (PT-087).
+HOLE = "{} (md2gdoc has no tested way yet to write just this change)"
 WHOLE = {
     "replace": "a run given --replace",
     "option": "avoid_whole_replace is false, and the change can be written neither in place nor by its block's "
               "rewrite",
-    "take_over": "the take-over of a Doc release A wrote (PD-005, R9)",
+    "take_over": "the one-time upgrade of a file last synced by md2gdoc 0.1.0 to 0.2.0's way of syncing",
     "tick": "`tick: replace` asks the whole replace for a box's state",
     "new_block": "a new or moved code block, rule or quote ({}): no literal form of it is measured there",
     "footnote": "a footnote ({}): no request of the writer writes one",
     "image": "an image ({}): no request of the writer writes one",
-    "W2": "hole W2 of PD-005: {}",
-    "W3": "hole W3 of PD-005: {}",
-    "W4": "hole W4 of PD-005: {}",
-    "W5": "hole W5 of PD-005: {}",
-    "W6": "hole W6 of PD-005: {}",
-    "W8": "hole W8 of PD-005: {}",
-    "W11": "hole W11 of PD-005: {}",
+    "W2": HOLE,
+    "W3": HOLE,
+    "W4": HOLE,
+    "W5": HOLE,
+    "W6": HOLE,
+    "W8": HOLE,
+    "W11": HOLE,
     "mapping": "the Doc's paragraphs do not read as its export's units ({})",
     "unproven": "a change the writer is not proven for ({})",
     "model": "a request no recorded case proves on the model of a Doc ({}), until a live run measures it",
@@ -11579,8 +11600,8 @@ def _box(plan: _Plan, e: dict, du: dict, a: dict, words: list[tuple], tick: str)
         if du["paras"][0]["level"] or a["kind"][4] > 1:
             raise Whole("W3", "an untick of a nested item")
         if e.get("said") or not words:
-            raise Whole("model", "an untick of a real tick beside the tool's literal (hole W1), or of an item with "
-                                 "no words, which the pair has no text to act on")
+            raise Whole("model", "an untick of a real tick beside the tool's literal, or of an item with no words, "
+                                 "which the pair has no text to act on")  # the first, hole W1 of PD-005
     lit = "" if want == "ticked" and real == "ticked" else _literal(want)
     return [(u, frozenset(), None) for u in _units16(lit)] + words
 
@@ -12261,10 +12282,10 @@ def _delete(plan: _Plan, k: int, du: dict, body_end: int) -> None:
     if du["kind"] == "code" and len(end["chars"]) > 1:
         raise Whole("W2", "a code block whose closing mark shares its paragraph")
     if first.get("mark"):  # no measured delete; one to the heading's end would join the mark to the next paragraph
-        raise Whole("W2", "a heading that shares a code block's closing mark deleted (CB-351)")
+        raise Whole("W2", "a heading that shares a code block's closing mark deleted")  # CB-351
     before, after = _beside(plan.doc, first["start"], end["end"])
     if du["kind"] == "code" and after == "own":
-        raise Whole("W2", "a code block deleted with a code block or a heading right after it (CB-024 raw D23)")
+        raise Whole("W2", "a code block deleted with a code block or a heading right after it")  # CB-024 raw D23
     if before == after and before in ("text", "list"):
         if du["kind"] != "item" or not _inside_one_list(plan.doc, first, end):  # inside one list: K2, K4, both runs
             raise Whole("W2", "a unit deleted between two paragraphs or items it kept apart")
@@ -14686,12 +14707,18 @@ def _block_comments(d, doc_id: str, blocks: list[dict]) -> list[dict]:
     return [c for c in anchored_comments(resp) if c["id"] in inside]
 
 
+def hole_of(w: Whole) -> dict:
+    """`--json`'s `hole`: the name of the hole of the design a cause is (W2 to W11, `HOLE`), which its words no longer
+    say (PT-087), so that an agent or a bug report can tell two apart; none for another cause."""
+    return {"hole": w.key} if WHOLE.get(w.key) == HOLE else {}
+
+
 def plain_cause(w: Whole) -> str:
     """Why a change is not written in place, in words a person reads: WHOLE's, but a request's shape, which `--json`
     gives (`shape`), left out."""
     if w.key == "model" and (" paragraph, " in w.what and "between" in w.what or "TableRow" in w.what):
         return "md2gdoc has not yet seen Google apply the request it would need there"
-    return str(w).replace(" of PD-005: ", ": ")
+    return str(w)
 
 
 def _left_said(left: list[Path]) -> str:
@@ -14712,11 +14739,12 @@ def _refused_block(args, out: dict, md: Path, verb: str, r: Refusal, doc_text: s
         fields["written"] = True
     said = (_left_said(left)[0].upper() + _left_said(left)[1:]) if left else "Nothing was written"
     return _finish(args, out, EXIT_MOVED, "refused_block", pushed=False, block=r.block, why=r.reason,
-                   cause=str(r.cause), **({"shape": r.detail} if r.detail else {}), **fields, errors=[
+                   cause=str(r.cause), **hole_of(r.cause), **({"shape": r.detail} if r.detail else {}), **fields,
+                   errors=[
                        f"{verb} refused: md2gdoc {BLOCK_REFUSED}. The block it is in, {r.block}, could not be "
                        f"rewritten either: {r.reason}. {said} and {state_path(md).name} is as it was; "
                        f"`md2gdoc {verb} --replace {md}` writes the whole md to the gdoc instead, its comments "
-                       f"carried{_white_lost(doc_text, after)}. Not in place: {plain_cause(r.cause)}" +
+                       f"put back{_white_lost(doc_text, after)}. Not in place: {plain_cause(r.cause)}" +
                        (f".{held}" if held else "")])
 
 
@@ -14724,12 +14752,13 @@ def _instead_said(md: Path, r: Refusal, doc_text: str, after: str, done: bool) -
     """What a whole replace made instead of PD-006's refusal says (`replace_instead`): `--json`'s `refusal`, the
     refusal it stands for, and the line that says which change, why edits cannot write it, that the gdoc is replaced
     whole because `avoid_whole_replace` is false, and how to turn that off."""
-    fields = {"block": r.block, "why": r.reason, "cause": str(r.cause), **({"shape": r.detail} if r.detail else {})}
+    fields = {"block": r.block, "why": r.reason, "cause": str(r.cause), **hole_of(r.cause),
+              **({"shape": r.detail} if r.detail else {})}
     return fields, (
         f"md2gdoc cannot yet write this change to the gdoc by edits without risking the gdoc's other content. The "
         f"block it is in, {r.block}, "
         f"could not be rewritten either: {r.reason}. Not in place: {plain_cause(r.cause)}. So the whole gdoc "
-        f"{'was' if done else 'would be'} replaced by the md, its comments carried"
+        f"{'was' if done else 'would be'} replaced by the md, its comments put back"
         f"{_white_lost(doc_text, after)}, since avoid_whole_replace is false; to refuse such a change instead, set "
         f"`avoid_whole_replace: true` in {CONFIG_FILE}, or `\"avoid_whole_replace\": true` in "
         f"{state_path(md).name} for this file alone")
@@ -14810,7 +14839,8 @@ def _planned(args, state: dict, export: str, doc: dict | None, before: str, afte
     if [reading(u) for u in a] == [reading(u) for u in b] and held(a) == held(b):
         return None, ""  # a change no Doc shows: the file's own form (`held`)
     if doc is None:
-        raise SystemExit(f"md2gdoc: {NO_DOCS_API}; a state of rules 2 writes the Doc by its requests")
+        raise SystemExit(f"md2gdoc: {NO_DOCS_API}; a file synced md2gdoc 0.2.0's way edits the gdoc through the Docs "
+                         f"API; enable it (docs/setup.md, step 2)")
     cfg = settings(args, state)
     if cfg.get("tick") == "replace":  # not built since PD-006 (`TICK_REPLACE`): said once a run, the literal written
         if "tick: replace" not in _WARNED:
@@ -15118,7 +15148,7 @@ def unproven(doc: dict, requests: list[dict]) -> None:
         name, what, kind, where, before, after, over = shape
         if name == "updateTextStyle" and what == "link on" and "link" in (before, after, over):
             raise Whole("model", "a link put on or changed beside another link: Google gave the other words the new "
-                                 "address (LK-001 raw D27)")
+                                 "address")  # LK-001 raw D27
         raise Whole("model", _shape_said(shape))
 
 
@@ -16192,11 +16222,11 @@ def main(argv: list[str] | None = None, drive=connect, scheduler=Scheduler) -> i
                            help="no footer naming the other side at the end of the file and the Doc; remembered")
         if name in ("push", "sync"):
             p.add_argument("--edits-only", action="store_true",
-                           help="write the Doc by edits alone: rules 1 refuses a whole replace and holds back the "
-                                "take-over until --replace, rules 2 refuses what avoid_whole_replace false would "
-                                "replace; remembered")
+                           help="write the Doc by edits alone: a file synced md2gdoc 0.1.0's way refuses a whole "
+                                "replace and holds back its upgrade until --replace, one synced 0.2.0's way refuses "
+                                "what avoid_whole_replace false would replace; remembered")
             p.add_argument("--replace", action="store_true",
-                           help="write FILE to the Doc whole this once, its comments carried: the way out of a "
+                           help="write FILE to the Doc whole this once, its comments put back: the way out of a "
                                 "refusal, and for an edits-only file the whole replace it refuses")
         p.set_defaults(fn=fn)
     p = sub.add_parser("auto", help="a schedule for an unattended run: install, show, remove, list")

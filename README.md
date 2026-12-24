@@ -253,25 +253,25 @@ scheme (`ftp:`, `tel:`), an empty target, `//host`, `?q` alone, or an IPv6 host.
 
 How many of the recorded file edits are refused on the model of a Doc is counted in
 [tests/test-misses.md](tests/test-misses.md).
-`init` makes a file of rules 2. A file synced by release 0.1.0 is of rules 1. Its first `sync`, `push` or `auto FILE
---run` that finds the gdoc as the last sync left it takes it over: it writes the gdoc again once from the md as written,
-whether the md changed or not, and leaves the md as it is but for its footer. Where the gdoc changed, a `sync` syncs
-the md by 0.1.0's rules first, with this version's fixes to them, which write the md again in their own form: a
-backslash escape dropped, a table's alignment lost, a hard break's trailing spaces taken off, a nested list indented by
-4 spaces; the run prints the diff of that write, so you can put back what you want, and takes it over once both sides
-are in sync (a `push` is refused then, exit 3). With the Docs API off the file is not taken over, and every `sync` that
-finds the md changed writes it again by 0.1.0's rules, the diff printed. The take-over is an announced whole replace
-with the
-comments carried over, each written again by you naming its author; formatting made by hand in the Doc is lost and every
-heading gets a new link, as with any whole replace, and the file is of rules 2 from then on. `pull`, `status`, a dry
-run, a conflict or a refusal leave it of rules 1, and so does an edits-only file until a run given `--replace`; the run
-prints why it did not take it over.
+`init` makes a file of rules 2, synced md2gdoc 0.2.0's way. A file last synced by md2gdoc 0.1.0, which rewrote the md as
+Google's markdown export gives it after a sync, is of rules 1; it is upgraded to 0.2.0's way once, by its first `sync`,
+`push` or `auto FILE --run` that finds the gdoc as the last sync left it (the upgrade): that run writes the gdoc again
+once from the md as written, whether the md changed or not, and leaves the md as it is but for its footer. Where the
+gdoc changed, a `sync` syncs the md 0.1.0's way first, with this version's fixes to it, which writes the md again as
+Google's markdown export gives it: a backslash escape dropped, a table's alignment lost, a hard break's trailing spaces
+taken off, a nested list indented by 4 spaces; the run prints the diff of that write, so you can put back what you want,
+and upgrades the md once both sides are in sync (a `push` is refused then, exit 3). With the Docs API off the file is
+not upgraded, and every `sync` that finds the md changed writes it again 0.1.0's way, the diff printed. The upgrade is
+an announced whole replace with the comments put back, each written again by you naming its author; formatting made
+by hand in the Doc is lost and every heading gets a new link, as with any whole replace, and the file is of rules 2 from
+then on. `pull`, `status`, a dry run, a conflict or a refusal leave it of rules 1, and so does an edits-only file until
+a run given `--replace`; the run prints why it did not upgrade it.
 
 Files:
 
 | File | Where | What |
 |---|---|---|
-| `FILE.gdoc.json` | next to `FILE` | the state file: Doc id, link, Drive version, both sides' text at the last sync, `pending` between a sync that marked a conflict and the next one that completes (the Doc's text of that sync, which the resolved file is then read against), `taking_over` (in a state of rules 1 only, from the start of a take-over to the state write that makes it rules 2; while it stands `sync`, `push` and `auto --run` finish the take-over, but where the Doc may have changed since the interrupted run or the entry cannot be read they stop with exit 3 and write nothing, and the one way out is `sync --replace`, which sends the file to the Doc and overwrites whatever was changed in the Doc since the interrupted run, so copy that out of the Doc first; `pull` and `pull --force` refuse with exit 3, and `status` and `--dry-run` say to run `sync`), `rules` (1, the number of the normalizer's rules that wrote them, where a state file with a lower one is normalized again when read; 2 for a file of PD-005's rules, whose two texts are kept as read, nothing normalized), `footer` and `edits_only` where those options were given, `avoid_whole_replace` where you set it for that md, and for a file group `files`, the other files; commit it, so a clone syncs the same Doc |
+| `FILE.gdoc.json` | next to `FILE` | the state file: Doc id, link, Drive version, both sides' text at the last sync, `pending` between a sync that marked a conflict and the next one that completes (the Doc's text of that sync, which the resolved file is then read against), `taking_over` (marks an upgrade in progress: in a state of rules 1 only, from the start of the upgrade to the state write that makes it rules 2; while it stands `sync`, `push` and `auto --run` finish the upgrade, but where the Doc may have changed since the interrupted run or the entry cannot be read they stop with exit 3 and write nothing, and the one way out is `sync --replace`, which sends the file to the Doc and overwrites whatever was changed in the Doc since the interrupted run, so copy that out of the Doc first; `pull` and `pull --force` refuse with exit 3, and `status` and `--dry-run` say to run `sync`), `rules` (1, the number of the normalizer's rules that wrote them, where a state file with a lower one is normalized again when read; 2 for a file of PD-005's rules, whose two texts are kept as read, nothing normalized), `footer` and `edits_only` where those options were given, `avoid_whole_replace` where you set it for that md, and for a file group `files`, the other files; commit it, so a clone syncs the same Doc |
 | `config.yaml` | `<config>/` | the settings of every synced file, written with each option and its default at the start of the first `init`, `pull`, `push` or `sync` without `--dry-run`, before the command runs, so also by one that then fails (`status`, `auto` and a dry run only read it): `account`, `scope`, `footer`, `edits_only`, `avoid_whole_replace` (above), `read_gap` (the seconds between the two exports of a read, 2 to 60) and `tick`, which only a file of rules 2 reads (above); a flag of the run comes first, then `MD2GDOC_ACCOUNT`, then the state file's own key, then this file; a line it cannot read is a warning and the default stands |
 | `client_secret.json` | `<config>/<account>/` | the OAuth client from your Cloud project; never in a repository |
 | `token.json` | `<config>/<account>/` | the cached token, which remembers the scope; never in a repository |
