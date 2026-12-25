@@ -1457,3 +1457,11 @@
 - Related: PT-059,PLR-20261222-09
 - Action: Update the plan in chadkit/work/PT-059.md, review it, build.
 
+### PLR-20261225-03 t_feedback [PT-062] Release 0.2.0 failed GitHub's tests; a 0.2.1 task ok'd, its task branch may be pushed
+
+- Date: 2026-12-25
+- Source: Chad
+- Summary: Chad on 2026-12-25 pointed at the failed run of GitHub's tests on release 0.2.0 (run 51823214598) and asked for it to be investigated first. Found: md2gdoc.py does not parse on Python 3.11, the oldest version it supports (an f-string over two lines at md2gdoc.py:14866; a backslash in an f-string expression in tests/test_release_a.py:729); two tests read git history that GitHub's checkout does not fetch (tests/test_live.py at import, tests/test_writer.py FourthLiveRun); on Windows 31 tests fail, most on Unix-only calls in the tests (fcntl, fork, SIGHUP, SIGALRM), temporary files not deleted while open, CRLF line ends in the examples tests, and one auto-sync schedule check not yet investigated. No work since 0.1.0 had run on GitHub, nothing having been pushed since 2026-10-30; the gate runs on one Mac and a newer Python. Chad answered ok to a task for release 0.2.1 and ok to pushing its task branch so GitHub's tests run before it lands.
+- Related: PT-062
+- Action: File the task, build on a task branch, push that branch, land when GitHub's tests pass.
+
