@@ -1248,14 +1248,15 @@ class TakeOverKeepsTheMd(unittest.TestCase):
         self.tmp.cleanup()
 
     def made(self, *argv, drive=None) -> None:
-        """A state of rules 1, as release A's `init` made it, of TEXT, then the md edited to EDITED."""
-        self.md.write_text(self.TEXT, encoding="utf-8")
+        """A state of rules 1, as release A's `init` made it, of TEXT, then the md edited to EDITED. Written LF on every
+        system, since the tests compare the md's bytes: Windows' `write_text` writes CRLF."""
+        self.md.write_text(self.TEXT, encoding="utf-8", newline="\n")
         md2gdoc.state_path(self.md).unlink(missing_ok=True)
         self.drive = drive or self.C.FakeDrive()
         self.assertEqual(release_a_init(str(self.md), *argv, drive=self.drive), 0)
         self.assertEqual(self.state()["rules"], md2gdoc.RULES)
         footer = md2gdoc.split_footer(self.md.read_text(encoding="utf-8"), "doc-1")[1]
-        self.md.write_text(md2gdoc.with_footer(self.EDITED, footer), encoding="utf-8")
+        self.md.write_text(md2gdoc.with_footer(self.EDITED, footer), encoding="utf-8", newline="\n")
         self.drive.calls.clear()
 
     def run_cmd(self, *argv) -> tuple[int, str, str]:
@@ -1339,7 +1340,7 @@ class TakeOverKeepsTheMd(unittest.TestCase):
     def test_neither_side_changed(self):
         """In sync on both sides: taken over at once too, the md not written at all."""
         self.made("--no-footer")
-        self.md.write_text(self.TEXT, encoding="utf-8")
+        self.md.write_text(self.TEXT, encoding="utf-8", newline="\n")
         code, out, err = self.run_cmd("sync")
         self.assertEqual((code, self.writes()), (0, ["update"]), err)
         self.assertEqual(self.md.read_bytes(), self.TEXT.encode("utf-8"))
@@ -1349,9 +1350,9 @@ class TakeOverKeepsTheMd(unittest.TestCase):
     def test_a_file_group_each_file_as_written(self):
         other = self.dir / "more.md"
         more = "# More\n\nA \\*literal\\* star  \nand a hard break.\n"
-        other.write_text(more, encoding="utf-8")
+        other.write_text(more, encoding="utf-8", newline="\n")
         self.made(str(other), "--no-footer")
-        other.write_text(more + "\nOne more line.\n", encoding="utf-8")
+        other.write_text(more + "\nOne more line.\n", encoding="utf-8", newline="\n")
         code, out, err = self.run_cmd("sync")
         self.assertEqual((code, self.writes()), (0, ["update"]), err)
         self.assertEqual((self.md.read_bytes(), other.read_bytes()),

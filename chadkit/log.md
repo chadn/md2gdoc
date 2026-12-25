@@ -1472,3 +1472,25 @@
 - Related: PT-059,PLR-20261225-02
 - Action: none; the build waits on the maintainer's word and on PT-090
 
+### PLR-20261225-05 t_release [PT-090] md2gdoc 0.2.1: Python 3.12 or later, and the tests fit GitHub's three systems
+
+- Date: 2026-12-25
+- Version: 0.2.1
+- Summary: md2gdoc now needs Python 3.12 or later: 0.2.0 named 3.11 as supported but used syntax only 3.12 allows, so it did not start on 3.11; nothing else a user sees changes. The tests no longer need git history that a shallow clone or main lacks; on Windows the round-trip recorder's tests, which run on Unix only, are skipped, and seven tests and two test tools that were wrong there are corrected. Auto-sync on Windows does what the docs say: it installs nothing and prints the schtasks command. The gate now parses every .py file on the oldest Python supported.
+- Related: PT-090
+
+### PLR-20261225-06 t_feedback [PT-090,PD-002] Python 3.12 may be the floor
+
+- Date: 2026-12-25
+- Source: Chad
+- Summary: Chad on 2026-12-25, while PT-090 was building: if Python 3.11 is buggy or adds any extra work, it can be a requirement to use 3.12 or later. The main session passed this to the builder with a stricter condition of its own (keep 3.11 only for a handful of syntax edits and no test behaving differently there); the builder dropped 3.11. The gate's review showed 3.11 could have been kept by three one-line edits. The main session kept 3.12 on Chad's allowance, its reason being the standing cost: the code is written on a newer Python and no session runs 3.11, which is how 0.2.0 came to use syntax 3.11 lacks.
+- Related: PT-090,PD-002
+- Action: PD-002 amended; requires-python 3.12.
+
+### PLR-20261225-07 t_qa [PLR-20261225-06,PT-090,PLR-20261225-03] PT-090 Release 0.2.1: full gate, 79 then 90; GitHub's tests green on nine jobs
+
+- Date: 2026-12-25
+- Summary: qa-gate-reviewer on opus as judge and reviewer, full tier, correctness focus. First pass 79, no product fault: the task marked completed before GitHub's tests had run; docs/features.md implied the 3.12 jobs had passed; the reason recorded for dropping Python 3.11 overstated (three one-line edits would have kept it) and the maintainer's word in no record; the release note's count of tests corrected; README's release steps not requiring GitHub's tests. All applied, with PLR-20261225-06 for the maintainer's word; 3.12 kept for the standing cost. Confirmation 90, two wording findings applied. GitHub's tests on the pushed task branch, run 51836437805: nine jobs green, Linux, macOS and Windows on Python 3.12, 3.13 and 3.14. The builder's run of scripts/gate-checks.sh: all 16 test files pass; FAILED only on the shared-workflow copy check, files this change does not touch, which wait for a refresh from user-ck. Improve: release steps now require GitHub's tests on the pushed task branch, and the gate parses every .py file on the oldest supported Python.
+- Related: PT-090,PLR-20261225-03
+- Action: none
+

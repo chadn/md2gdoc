@@ -25,11 +25,39 @@ import live  # noqa: E402
 import md2gdoc  # noqa: E402
 import pilot  # noqa: E402
 import record as rt  # noqa: E402
-from test_pilot import ID_SHAPES  # noqa: E402
+from test_pilot import ID_SHAPES, unix_only  # noqa: E402
+
+
+class Planned(dict):
+    """Each item's measurements as `live.measurements` plans them; an item made from git history the clone does not
+    hold (`live.NoHistory`) is in `absent` instead, with why, and a test that reads it there is skipped, saying so."""
+
+    def __init__(self):
+        super().__init__()
+        self.absent = {}
+        for item in live.ITEMS:
+            try:
+                self[item] = live.measurements(item)
+            except live.NoHistory as e:
+                self.absent[item] = f"{item} is {e}"
+
+    def __missing__(self, item):
+        if item in self.absent:
+            raise unittest.SkipTest(self.absent[item])
+        raise KeyError(item)
+
+    def skipped(self, test: unittest.TestCase, item: str) -> bool:
+        """Whether the item is absent; if so, a subtest of it is reported skipped, and the test goes on."""
+        if item not in self.absent:
+            return False
+        with test.subTest(item=item):
+            test.skipTest(self.absent[item])
+        return True
+
 
 FOLDER = live.LIVE_DIR  # the tree's folder, or the one MD2GDOC_ROUNDTRIP_LIVE names, for a planted copy
 ITEMS = {item: live.load_item(item) for item in live.ITEMS}
-PLANNED = {item: live.measurements(item) for item in live.ITEMS}
+PLANNED = Planned()
 STORED = {item: rec for item, rec in ITEMS.items() if rec is not None}
 
 
@@ -63,6 +91,8 @@ class TestLiveFiles(unittest.TestCase):
 
     def test_every_run_is_whole(self):
         for item, rec in STORED.items():
+            if PLANNED.skipped(self, item):
+                continue
             planned = {m["name"]: m for m in PLANNED[item]}
             for name, m in rec["measurements"].items():
                 with self.subTest(item=item, measurement=name):
@@ -193,9 +223,10 @@ def _isolated(tmp: str):
 class TestLiveRecorder(unittest.TestCase):
     """The recorder against pilot.py's fake: the code paths, the ledger and the trash. Nothing here is Google's."""
 
+    @unix_only
     def test_a_dry_run_creates_and_trashes(self):
         with tempfile.TemporaryDirectory() as tmp, patch("builtins.print"):
-            got = live.dry(Path(tmp))
+            got = live.dry(Path(tmp), list(PLANNED))  # every item, but one made from git history the clone lacks
         self.assertEqual((got["failed"], got["alive"], got["left"]), (0, {}, []))
         self.assertEqual(got["created"], sum(len(live.runs_of(m)) for ms in PLANNED.values() for m in ms))
         self.assertEqual(got["status"]["docs_created"], got["created"])
@@ -293,6 +324,7 @@ class TestLiveRecorder(unittest.TestCase):
         self.assertLessEqual(sum(live.ITEMS[item]["docs"] for item in stage6), live.STAGE_MOST[6])
         self.assertLessEqual(live.STAGE_MOST[6], live.CAPS["gdocs"])
 
+    @unix_only
     def test_stage_6_on_the_model_writes_and_refuses_as_planned(self):
         """Each sync of stage 6 run by md2gdoc on the model of a gdoc: one planned to write is exit 0 with one batch,
         the gdoc every field the model's and holding the md, the sync after it quiet; one planned to refuse is exit 3
@@ -355,6 +387,8 @@ class TestLiveRecorder(unittest.TestCase):
         six, eight = D.stage_rule(6), D.stage_rule(8)
         by_7 = {k for k, clause in eight.items() if clause == "admitted" and six.get(k) != "admitted"}
         for item in stage7:
+            if PLANNED.skipped(self, item):
+                continue
             self.assertEqual(sum(len(live.runs_of(m)) for m in PLANNED[item]), live.ITEMS[item]["docs"], item)
             for m in PLANNED[item]:
                 ran = (STORED.get(item) or {}).get("measurements", {}).get(m["name"])  # as the run named them, where
@@ -418,6 +452,8 @@ class TestLiveRecorder(unittest.TestCase):
         by_8 = {k for k, clause in eight.items() if clause == "admitted" and seven.get(k) != "admitted"}
         docs = calls = 0
         for item in stage8:
+            if PLANNED.skipped(self, item):
+                continue
             self.assertEqual(sum(len(live.runs_of(m)) for m in PLANNED[item]), live.ITEMS[item]["docs"], item)
             for m in PLANNED[item]:
                 ran = STORED[item]["measurements"][m["name"]]
@@ -436,6 +472,8 @@ class TestLiveRecorder(unittest.TestCase):
         escapes and its import, a bare address Google makes a link that the model's import does not; every sync
         planned to write exit 0 with one batch, every quiet one quiet."""
         for item in ("K1", "K2", "K3", "K4"):
+            if PLANNED.skipped(self, item):
+                continue
             for m in PLANNED[item]:
                 stored = STORED[item]["measurements"][m["name"]]
                 with self.subTest(measurement=m["name"]):
@@ -499,6 +537,7 @@ class TestLiveRecorder(unittest.TestCase):
         self.assertNotEqual(live._bare(a), live._bare(b))
         self.assertEqual(live._bare(a, True), live._bare(b, True))
 
+    @unix_only
     def test_the_ceiling_refuses_doc_701(self):
         with tempfile.TemporaryDirectory() as tmp:
             env, folder, wait, gap, quiet = _isolated(tmp)
@@ -516,6 +555,7 @@ class TestLiveRecorder(unittest.TestCase):
                 rec.trash(made["doc_id"])
                 self.assertEqual((live.alive(), rec.named()), ({}, []))
 
+    @unix_only
     def test_the_stage_limit_refuses_one_past_it(self):
         with tempfile.TemporaryDirectory() as tmp:
             env, folder, wait, gap, quiet = _isolated(tmp)
@@ -540,6 +580,7 @@ class TestLiveRecorder(unittest.TestCase):
         with self.assertRaises(SystemExit):
             live.main(["run", "--stage", str(max(live.STAGE_MOST) + 1), "--limit", "1"])
 
+    @unix_only
     def test_a_run_that_dies_trashes_its_doc(self):
         with tempfile.TemporaryDirectory() as tmp:
             env, folder, wait, gap, quiet = _isolated(tmp)
@@ -593,6 +634,7 @@ class TestStage4Caps(unittest.TestCase):
     """Stage 4's caps and ledger against the fake: a call past the cap is never sent, the trash of every gdoc made
     always is, and the ledger is never in the repository or in md2gdoc's config directory."""
 
+    @unix_only
     def test_the_cap_of_calls_stops_the_run_and_every_gdoc_is_trashed(self):
         with tempfile.TemporaryDirectory() as tmp:
             env, folder, wait, gap, quiet = _isolated(tmp)
@@ -612,6 +654,7 @@ class TestStage4Caps(unittest.TestCase):
                 self.assertTrue(all(g["trashed"] for g in got["gdocs"].values()))
                 self.assertEqual(got["creates_sent"], len(got["gdocs"]))
 
+    @unix_only
     def test_the_gate_keeps_back_a_call_for_each_trash_and_check(self):
         with tempfile.TemporaryDirectory() as tmp:
             led = Path(tmp) / "led.json"
@@ -645,6 +688,7 @@ class TestStage4Caps(unittest.TestCase):
         finally:
             rt.pool_dir = keep
 
+    @unix_only
     def test_capped_counts_each_try_once(self):
         """`Capped` counts each try in its own ledger and record.py's `Live.count` counts nothing for it, where the
         environment names that ledger too; with record.py's count it would be twice. And with no ledger named it
@@ -675,6 +719,7 @@ class TestStage4Caps(unittest.TestCase):
                     rec.call("files.export (md2gdoc)", lambda: sent.append(1), again=False)
             self.assertEqual(sent, [])
 
+    @unix_only
     def test_token_leftover_and_sweep_count_their_calls(self):
         """Each under the caps of the ledger it names, the lock, the count of gdocs and the list of gdocs alive the
         config directory's, shared with record.py and pilot.py; `sweep` by name too."""
@@ -702,6 +747,7 @@ class TestStage4Caps(unittest.TestCase):
             for stage in live.STAGE_MOST:
                 self.assertEqual(live.main(["verify", "--stage", str(stage), "--ledger", "x"]), stage)
 
+    @unix_only
     def test_a_run_s_sweep_is_of_the_stage_it_was_given_before_any_item(self):
         """A run stopped before its first item sweeps as its stage does: by name too for stages 1 to 3, by id alone
         for stage 4 on, never by the recorder's default stage."""
@@ -725,6 +771,7 @@ class TestStage4Caps(unittest.TestCase):
                 self.assertEqual(code, rt.STOPPED)
                 self.assertEqual(live._ledger_read(led)["by_call"], {"files.list": listings})
 
+    @unix_only
     def test_stages_1_to_3_stop_at_the_cap(self):
         """`run` of stages 1 to 3 under a cap of calls (PT-080), `--calls` setting it at the ledger's first use and CAPS
         the cap of gdocs: a measurement begun, the call past the cap refused, every gdoc made trashed, the listings by
@@ -878,6 +925,7 @@ class TestTheConfigDirectory(unittest.TestCase):
     """A product run's md2gdoc reads and writes a config directory of the run's own, never the real one: the one
     the recorder's ledger is in, nor md2gdoc's default in the home folder."""
 
+    @unix_only
     def test_every_product_command_ran_on_a_config_directory_of_its_own(self):
         seen = []
         real = md2gdoc.configure
@@ -901,6 +949,7 @@ class TestTheConfigDirectory(unittest.TestCase):
                 if "config_after" in step:
                     self.assertIn("tick:", step["config_after"]["text"], name)
 
+    @unix_only
     def test_a_run_whose_config_directory_is_the_real_one_is_refused(self):
         for real in (lambda tmp: Path.home() / ".config" / "md2gdoc", lambda tmp: Path(tmp) / "config"):
             with tempfile.TemporaryDirectory() as tmp:

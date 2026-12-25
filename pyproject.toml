@@ -6,7 +6,7 @@ dynamic = ["version"]  # from `__version__` in md2gdoc.py (PT-048)
 description = "Two-way sync between one or more markdown files and one native Google Doc"
 readme = "README.md"
 license = "MIT"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
   "google-api-python-client",
   "google-auth-oauthlib",

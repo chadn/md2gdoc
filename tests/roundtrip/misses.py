@@ -766,7 +766,11 @@ def run_all(only=None, jobs: int | None = None) -> list[dict]:
     global _ROWS
     W = _writer()
     _ROWS = [r for r in W.user_rows() if only is None or (r[0], r[1]) in only or r[0] in only]
-    ctx = multiprocessing.get_context("fork")  # the workers inherit the record, loaded once
+    try:
+        ctx = multiprocessing.get_context("fork")  # the workers inherit the record, loaded once
+    except ValueError:  # no fork, as on Windows: every row in this process, one after another
+        _init()
+        return [_one(k) for k in range(len(_ROWS))]
     with ctx.Pool(jobs or os.cpu_count(), initializer=_init) as pool:
         return pool.map(_one, range(len(_ROWS)), chunksize=8)
 

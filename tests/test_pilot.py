@@ -31,6 +31,17 @@ ID_SHAPES = (re.compile(r"\bkix\.[a-z0-9]{6,}"), re.compile(r"\bh\.[a-z0-9]{8,}"
              re.compile(r"[\w.+-]+@(?!example\.(?:com|org|net)\b)[\w-]+\.[A-Za-z]{2,}"),
              re.compile(r"docs\.google\.com/document/d/(?!0+\b)"), re.compile(r"\b1[A-Za-z0-9_-]{43}\b"),
              re.compile(r"(?i)\bchad\b|norwood"))
+# The round-trip recorders run on Unix alone: record.py locks its ledger with fcntl and stops on SIGHUP, neither of
+# which Windows has, and record.py does not change but with the record made again (tests/test_roundtrip.py,
+# RECORD_PY_AFTER_THE_CAP). A test that runs those parts is skipped where they are missing.
+try:
+    import fcntl  # noqa: F401
+    import signal
+    UNIX = hasattr(signal, "SIGHUP")
+except ImportError:
+    UNIX = False
+unix_only = unittest.skipUnless(UNIX, "the round-trip recorder runs on Unix only: record.py locks its ledger with "
+                                      "fcntl and stops on SIGHUP, which this system has not (Windows)")
 
 
 class TestPilotFiles(unittest.TestCase):
@@ -132,6 +143,7 @@ class TestPilotFiles(unittest.TestCase):
 class TestPilotRecorder(unittest.TestCase):
     """The recorder against its fake: the code paths, the count of Docs and the trash. Nothing here is Google's."""
 
+    @unix_only
     def test_a_dry_run_takes_every_step_and_leaves_no_doc(self):
         with tempfile.TemporaryDirectory() as tmp, patch("builtins.print"):
             got = pilot.dry(Path(tmp))
@@ -147,6 +159,7 @@ class TestPilotRecorder(unittest.TestCase):
     def test_the_whole_pilot_fits_the_limit(self):
         self.assertLessEqual(2 * sum(len(ms) for ms in PLANNED.values()), pilot.DOCS_LIMIT)
 
+    @unix_only
     def test_at_the_limit_no_doc_is_created_and_what_was_created_is_trashed(self):
         with tempfile.TemporaryDirectory() as tmp, patch("builtins.print"), patch.object(pilot, "DOCS_LIMIT", 5):
             with patch.dict("os.environ", {"MD2GDOC_CONFIG_DIR": str(Path(tmp) / "config")}), \
@@ -164,6 +177,7 @@ class TestPilotRecorder(unittest.TestCase):
                     live.create("past the limit", "Para after the block.\n")
                 self.assertEqual(pilot.docs_counted()["created"], 5)
 
+    @unix_only
     def test_a_run_that_dies_trashes_its_doc(self):
         with tempfile.TemporaryDirectory() as tmp, patch("builtins.print"):
             with patch.dict("os.environ", {"MD2GDOC_CONFIG_DIR": str(Path(tmp) / "config")}), \

@@ -18,7 +18,7 @@ replaces the whole gdoc once, `avoid_whole_replace: false` (Usage, below) every 
 
 ## Install
 
-One file, [md2gdoc.py](md2gdoc.py), for Windows, macOS and Linux with Python 3.11 or later. Pick one way:
+One file, [md2gdoc.py](md2gdoc.py), for Windows, macOS and Linux with Python 3.12 or later. Pick one way:
 
 ```text
 curl -O https://raw.githubusercontent.com/chadn/md2gdoc/main/md2gdoc.py    # the one file, then
@@ -313,7 +313,8 @@ The version is `__version__` in [md2gdoc.py](md2gdoc.py), which [pyproject.toml]
 prints it, with the commit and its date when run from md2gdoc's git checkout. Pre-1.0: a minor bump for a changed
 command, option, state file or footer, a patch for a fix.
 
-1. The work landed on `dev_tasks`, gated, tests and [scripts/gate-checks.sh](scripts/gate-checks.sh) green.
+1. The work landed on `dev_tasks`, gated, tests and [scripts/gate-checks.sh](scripts/gate-checks.sh) green, and
+   GitHub's tests ([.github/workflows/tests.yml](.github/workflows/tests.yml)) green on the pushed task branch.
 2. Set `__version__`; `chadkit log add --type t_release --version X.Y.Z --summary "..." --related PT-...` as the
    release note; commit as `Release X.Y.Z`.
 3. Once that commit is on `main`, the maintainer tags it and pushes the tag: `git tag -a vX.Y.Z -m "md2gdoc X.Y.Z"`,

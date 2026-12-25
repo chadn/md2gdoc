@@ -7,6 +7,7 @@ import io
 import json
 import os
 import plistlib
+import shlex
 import sys
 import types
 import unittest
@@ -383,10 +384,15 @@ class _Auto(_WithDoc):
         self.md.write_text(self.md.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
 
     def in_folder(self, folder: Path) -> None:
-        """Run the rest of the test from that folder, as a FILE typed without its folder needs."""
-        before = os.getcwd()
+        """Run the rest of the test from that folder, as a FILE typed without its folder needs; left in tearDown,
+        before the temporary folder is removed, since Windows removes no folder a process stands in."""
+        self.before = os.getcwd()
         os.chdir(folder)
-        self.addCleanup(os.chdir, before)
+
+    def tearDown(self):
+        if hasattr(self, "before"):
+            os.chdir(self.before)
+        super().tearDown()
 
     def read_plist(self) -> dict:
         with open(self.plist, "rb") as f:
@@ -1281,7 +1287,8 @@ class Linux(_Auto):
     def test_a_file_typed_without_its_folder_stays_as_typed_after_the_cd(self):
         self.in_folder(self.tmp_path)
         code, obj = self.auto_json("tasks.md", "daily 3am")
-        self.assertTrue(obj["line"].startswith(f"0 3 * * * cd {self.tmp_path} && "), obj["line"])
+        # quoted as the shell needs: a path of Windows' own, where the tests run there, holds a backslash
+        self.assertTrue(obj["line"].startswith(f"0 3 * * * cd {shlex.quote(str(self.tmp_path))} && "), obj["line"])
         self.assertTrue(obj["line"].endswith(" auto tasks.md --run"), obj["line"])
         self.auto("tasks.md", "--run")
         self.assertEqual(self.logged()[-1]["file"], str(self.md))

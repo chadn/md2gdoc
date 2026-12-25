@@ -7,7 +7,8 @@
 #            (printed, never failing); the script's tests (tests/test_*.py) when the
 #            change touches a .py file or tests/, tests/test_content.py among them, every recorded edit run on
 #            the model and failing on a loss of content against tests/test-misses.md and its list
-#            tests/roundtrip/missed.json (PT-064); over added lines in
+#            tests/roundtrip/missed.json (PT-064); every .py file parses on the oldest Python pyproject.toml
+#            supports, by pythonX.Y or one uv has installed, skipped where neither is (PT-090); over added lines in
 #            .md, .py and .sh
 #            files, no line past 120 characters (table rows, URLs, the log, the task
 #            lines and the evidence folders under chadkit/work/ excepted) and no em dash;
@@ -157,6 +158,36 @@ if printf '%s\n' "$changed" | grep -qE '\.py$|^tests/'; then
     fi
 else
     echo "== tests: not due (no .py or fixture change)"
+fi
+
+# The oldest Python md2gdoc supports, requires-python in pyproject.toml: every .py file git tracks or does not ignore
+# parses on it, so syntax only a newer Python allows fails here, not first on GitHub (PT-090: 0.2.0 held 3.12's
+# f-strings where 3.11 was named). The interpreter is pythonX.Y on the PATH, else one uv has installed, never
+# downloaded; skipped and said where neither gives one. A check that cannot run fails the gate.
+oldest=$(sed -n 's/^requires-python = ">=\([0-9]*\.[0-9]*\)".*/\1/p' pyproject.toml)
+if [ -z "$oldest" ]; then
+    echo "== oldest Python: pyproject.toml names no requires-python \">=X.Y\" (the gate fails)"; status=1
+else
+    pyold=$(command -v "python$oldest" || { command -v uv >/dev/null 2>&1 \
+        && uv python find --no-project --no-python-downloads "$oldest" 2>/dev/null; })
+    if [ -z "$pyold" ]; then
+        echo "== Python $oldest parse: skipped (no python$oldest on the PATH, and uv has none installed)"
+        skipped=1
+    else
+        echo "== Python $oldest parse: every .py file, by $("$pyold" --version 2>&1)"
+        git ls-files -z --cached --others --exclude-standard -- '*.py' | xargs -0 "$pyold" -W ignore -c '
+import ast, os, sys
+files = [f for f in sys.argv[1:] if os.path.isfile(f) and not os.path.islink(f)]
+def fails(f):
+    try:
+        ast.parse(open(f, "rb").read(), f)
+    except SyntaxError as e:
+        print(f"{f}:{e.lineno}: {e.msg}")
+        return True
+    return False
+sys.exit(1 if [f for f in files if fails(f)] else 0)' \
+            || { echo "gate: failed: a .py file does not parse on Python $oldest"; status=1; }
+    fi
 fi
 
 # Lines past 120 characters, in what a person reads or edits: added lines only, so old text is not judged; a
@@ -363,7 +394,7 @@ if [ "$status" -ne 0 ]; then
     exit 1
 fi
 if [ "$cli" = 0 ] || [ "$skipped" = 1 ]; then
-    echo "== gate checks passed, with checks skipped above (a contributor's run; the maintainer's gate runs them)"
+    echo "== gate checks passed, with checks skipped above (checks skipped above did not judge this change)"
 else
     echo "== gate checks passed"
 fi

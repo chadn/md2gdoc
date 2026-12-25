@@ -1,6 +1,6 @@
 #!/usr/bin/env -S uv run --script
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.12"
 # dependencies = [
 #   "google-api-python-client",
 #   "google-auth-oauthlib",
@@ -2910,6 +2910,11 @@ PLACE = (("Para before the block.\n\n", "\n\nPara after the block.\n"))  # what 
 _PAIRS: dict = {}
 
 
+class NoHistory(LookupError):
+    """An item made from this repository's git history up to `replay.PIN`, in a clone that does not hold it: a shallow
+    clone, as GitHub's checkout makes, or a branch of squashed releases such as `main` (`replay.missing`)."""
+
+
 def _neutral(text: str) -> str:
     """A link target the item file's leak check reads as an id (a decision's file name, a gdoc's address) made a short
     one of its own, the same for the same target in every version, so no file holds it; the link stays a link, and a
@@ -2931,9 +2936,12 @@ def commit_pair(file: str, commit: str, https: bool = True) -> tuple[str, str]:
     (`_neutral`); with `https`, every relative link target made absolute, as stage 7's first part had them, else each
     as the commit wrote it (J1 to J3)."""
     import replay  # noqa: PLC0415 - read where stage 7 needs it
+    src = {"repo": str(ROOT), "file": file, "last": replay.PIN, "outside": False}
+    if (file, https) not in _PAIRS and (why := replay.missing(src)):
+        raise NoHistory(f"made from {file}'s git history up to {replay.PIN[:10]}, and {why}")
     if (file, https) not in _PAIRS:
         pairs, prev = {}, None
-        for h, t in replay.versions({"repo": str(ROOT), "file": file, "last": replay.PIN, "outside": False}, https):
+        for h, t in replay.versions(src, https):
             t = _neutral(t) if t is not None else None
             if prev is not None and t is not None and prev != t:
                 pairs[h] = (prev, t)

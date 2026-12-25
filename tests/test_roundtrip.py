@@ -36,6 +36,7 @@ import hand  # noqa: E402
 import record as rt  # noqa: E402
 import report  # noqa: E402
 import store  # noqa: E402
+from test_pilot import unix_only  # noqa: E402
 
 md2gdoc.READ_GAP = 0  # no wait between the two exports of a settled read (PD-005, R1)
 
@@ -2531,6 +2532,7 @@ class Faults(unittest.TestCase):
         del os.environ[rt.CALLS_ASKED]  # made: no Live of the test's sets it again
         return path
 
+    @unix_only
     def test_the_call_past_the_cap_is_not_sent_and_the_ledger_is_unchanged(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = self.calls_ledger(tmp, 10)
@@ -2545,6 +2547,7 @@ class Faults(unittest.TestCase):
             self.assertEqual((len(sent), path.read_bytes()), (room, before))
             self.assertEqual(rt._ledger_read(path)["by_call"], {"files.export": room})
 
+    @unix_only
     def test_a_trash_and_its_check_are_sent_at_the_cap_and_not_past_it(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = self.calls_ledger(tmp, 10)
@@ -2560,6 +2563,7 @@ class Faults(unittest.TestCase):
             self.assertEqual(sent, ["trash", "check", "trash"])
             self.assertEqual((rt._ledger_read(path)["calls"], rt._ledger_read(path)["alive"]), (10, 0))
 
+    @unix_only
     def test_a_call_is_kept_back_for_each_gdoc_alive(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = self.calls_ledger(tmp, 10)
@@ -2591,6 +2595,7 @@ class Faults(unittest.TestCase):
             self.assertEqual(rt._ledger_read(path)["alive"], 1)
             self.assertEqual(rt._ledger_read(path)["calls"], 7, "every try counted, the refused ones too")
 
+    @unix_only
     def test_a_create_counted_keeps_its_calls_back_at_once(self):
         """The reservation of a create is in the ledger from its count, in the same change, so a process of
         `--jobs` cannot spend it while the create is on its way."""
@@ -2606,6 +2611,7 @@ class Faults(unittest.TestCase):
             rt.gate(path, "files.update (trash)")  # the gdoc's trash, from what was kept back for it
             self.assertEqual(rt._ledger_read(path)["calls"], 9)
 
+    @unix_only
     def test_recount_counts_the_gdocs_alive_again_from_the_pool_s_lists(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()) as said:
             path = self.calls_ledger(tmp, 10)
@@ -2618,6 +2624,7 @@ class Faults(unittest.TestCase):
             self.assertEqual(rt._ledger_read(path)["alive"], 2)
             self.assertIn("5 before, 2 now", said.getvalue())
 
+    @unix_only
     def test_recount_refuses_while_a_recorder_runs(self):
         import fcntl
         with tempfile.TemporaryDirectory() as tmp:
@@ -2630,6 +2637,7 @@ class Faults(unittest.TestCase):
             self.assertIn("another recorder command is running", str(caught.exception))
             self.assertEqual(rt._ledger_read(path)["alive"], 5)
 
+    @unix_only
     def test_a_cap_set_inside_a_command_of_md2gdoc_s_stays_out_of_its_kept_stderr(self):
         """`run_tool` keeps md2gdoc's stderr for the record; the cap's line goes to the real stderr, outside it."""
         with tempfile.TemporaryDirectory() as tmp, patch.object(sys, "__stderr__", io.StringIO()) as real:
@@ -2641,6 +2649,7 @@ class Faults(unittest.TestCase):
             self.assertEqual(kept.getvalue(), "")
             self.assertIn("raised from 10 to 20", real.getvalue())
 
+    @unix_only
     def test_init_s_create_answered_in_place_counts_two(self):
         """`Proxy.create` on a reused Doc sends an update and a lookup in one try of the recorder's."""
         with tempfile.TemporaryDirectory() as tmp:
@@ -2667,6 +2676,7 @@ class Faults(unittest.TestCase):
                 proxy.export("0" * 44)
             self.assertEqual((sent, proxy.passing, proxy.traffic), ([], [], []))
 
+    @unix_only
     def test_a_live_with_no_ledger_named_stops_before_any_call(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(rt.md2gdoc, "connect") as connect:
             env = {k: v for k, v in os.environ.items() if k != rt.CALLS}
@@ -2679,6 +2689,7 @@ class Faults(unittest.TestCase):
                 self.assertEqual(rt.Live().ledger, path)
                 connect.assert_called_once()
 
+    @unix_only
     def test_two_processes_share_one_ledger_and_its_cap(self):
         code = ("import sys\nsys.path[:0] = [sys.argv[1]]\nfrom pathlib import Path\nimport record as rt\n"
                 "try:\n    for _ in range(40):\n        rt.gate(Path(sys.argv[2]), 'files.export')\n"
@@ -2692,6 +2703,7 @@ class Faults(unittest.TestCase):
             self.assertIn(rt.STOPPED, codes, "80 tried, 50 sent: one process at least was stopped")
             self.assertLessEqual(codes, {0, rt.STOPPED})
 
+    @unix_only
     def test_a_run_stopped_and_run_again_keeps_its_count_and_its_cap(self):
         """The cap only raised; each change said, old and new, and a cap asked below the stored one said to hold; once
         for one command's mark, its processes of `--jobs` saying nothing more."""
@@ -2716,6 +2728,7 @@ class Faults(unittest.TestCase):
                 rt.use_calls(0)
             self.assertEqual(os.environ[rt.CALLS], str(path))
 
+    @unix_only
     def test_a_command_its_own_checks_refuse_leaves_the_cap_as_it_was(self):
         """`run --calls` refused by `check_state`, the recording begun by another record.py: the cap stays, and is
         raised by the first call of a command that passes them."""
@@ -2734,6 +2747,7 @@ class Faults(unittest.TestCase):
             self.assertEqual(rt._ledger_read(path)["caps"]["calls"], 20)
             self.assertIn("raised from 10 to 20", said.getvalue())
 
+    @unix_only
     def test_the_processes_of_jobs_inherit_the_ledger_and_the_cap_asked(self):
         envs = []
 
@@ -2756,6 +2770,7 @@ class Faults(unittest.TestCase):
             self.assertEqual(env[rt.CALLS_ASKED].split(" ")[0], "30")
             self.assertEqual(env[rt.PARENT], str(os.getpid()))
 
+    @unix_only
     def test_a_process_of_jobs_needs_no_calls_and_every_other_live_command_does(self):
         worked = []
         with tempfile.TemporaryDirectory() as tmp, patch.object(rt.signal, "signal"), \

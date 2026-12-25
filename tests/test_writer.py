@@ -7018,8 +7018,11 @@ class FourthLiveRun(unittest.TestCase):
         Under the strict rule docs/features.md at 9f1ce0722a, whole commit and single edit, is so written by its block,
         and refused with the smallest rewrite taken. Under PD-006's looser rule (rejected), chadkit/language.md at
         8527450621 and docs/features.md at 5aff49e4db likewise; language.md at bc6df1e047 is refused there for another
-        request, two spaces put in a cell, which only G1's first syncs sent."""
+        request, two spaces put in a cell, which only G1's first syncs sent. Read from git history up to the replay's
+        pin: skipped where the clone does not hold it (a shallow clone, or `main`'s squashed releases)."""
         import replay as R  # noqa: PLC0415
+        if why := R.missing({"repo": str(ROOT), "file": "docs/features.md", "last": R.PIN, "outside": False}):
+            self.skipTest(f"this repository's history up to {R.PIN[:10]}: {why}")
         keep = md2gdoc._cell_again
 
         def smallest(doc, p, words):  # `_cell_again` as it was: the smallest rewrite wherever its requests are proven

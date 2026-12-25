@@ -29,6 +29,9 @@ history but informed by it and by single-file Python CLI practice, for anyone wh
   [similar.md](../../docs/similar.md) records the overlap.
 - **Platforms.** Windows, macOS and Linux, Python 3.11 or later, CI running the tests on all three; CRLF files
   read and written as found; UTF-8 forced on stdout and stderr.
+  Amended 2026-12-25 (PT-090, PLR-20261225-06): Python 3.12 or later. The maintainer allowed it; 3.11 could have
+  been kept by three one-line edits, and is dropped for its standing cost: the code is written on a newer Python and
+  only GitHub ran 3.11, which is how release 0.2.0 came to use syntax 3.11 lacks.
 - **Config directory.** A per-user directory holds everything but the state file: `$XDG_CONFIG_HOME/md2gdoc`,
   default `~/.config/md2gdoc`, on macOS and Linux; `%APPDATA%\md2gdoc` on Windows; `MD2GDOC_CONFIG_DIR`
   overrides. No new dependency for the path logic. Shared by name with benstein's tool; their client file is

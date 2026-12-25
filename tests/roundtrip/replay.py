@@ -319,8 +319,10 @@ def _alarm(*_):
 
 
 def run_one(job: tuple) -> tuple[str, str, dict]:
-    signal.signal(signal.SIGALRM, _alarm)
-    signal.alarm(TIMEOUT)
+    timed = hasattr(signal, "SIGALRM")  # Windows has no SIGALRM: there a sync runs to its end, with no time limit
+    if timed:
+        signal.signal(signal.SIGALRM, _alarm)
+        signal.alarm(TIMEOUT)
     try:
         return outcome(job[2], job[3])
     except TimeoutError:
@@ -328,7 +330,8 @@ def run_one(job: tuple) -> tuple[str, str, dict]:
     except Exception as e:  # counted, never raised: a fault of one sync stops no other
         return "error", type(e).__name__, {}
     finally:
-        signal.alarm(0)
+        if timed:
+            signal.alarm(0)
 
 
 # ---- the rule
