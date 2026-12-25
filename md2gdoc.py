@@ -54,7 +54,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 # The one version string (PT-048): pyproject.toml reads it, `--version` prints it, a release sets it (README, Release).
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 # A heading whose whole text the export wrapped in bold.
 _HEADING_BOLD = re.compile(r"^(#{1,6} )\*\*((?:(?!\*\*).)+)\*\*[ \t]*$")

@@ -1442,3 +1442,10 @@
 - Related: PG-04,PLR-20261224-04
 - Action: none
 
+### PLR-20261225-01 t_release [PT-059,PT-083,PT-076,PT-088,PT-089,PT-062] md2gdoc 0.2.0: a sync writes only what was edited
+
+- Date: 2026-12-25
+- Version: 0.2.0
+- Summary: A sync, push or pull now sends the md as written and never rewrites it; an edit on either side is written as that edit, the gdoc's version history showing it, where 0.1.0 replaced the whole gdoc. Where an edit cannot be written without replacing the whole gdoc, the run refuses, names the reason and writes nothing (the option avoid_whole_replace, true by default; --replace or the option set false replaces). docs/limits.md lists what is refused. A file last synced by 0.1.0 is upgraded once at its first sync. New: auto-sync (md2gdoc auto), a JSON result for agents (docs/agents.md), an examples page synced to a public gdoc (docs/examples.md), the API constraint written down (docs/design.md). The footer and state file changed. After 0.2.0: footer heading (PT-059), sub-bullets (PT-083), edge cases (PT-076), PT-088, PT-089.
+- Related: PT-062
+
