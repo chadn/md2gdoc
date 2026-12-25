@@ -1,0 +1,297 @@
+{
+ "format":2,
+ "id":"EM-521",
+ "feature":"emphasis",
+ "title":"$2b3512",
+ "tier":"CORE",
+ "covers":"$2b3512",
+ "input":"$8df74d",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"16e19ead5c5b690d703adc47a2d53258d2c53621a59bced3486f3a7ae86e3ad6",
+  "runs":[
+   {"started":"2026-12-06T13:21:27Z","finished":"2026-12-06T13:22:11Z"},
+   {"started":"2026-12-06T13:22:11Z","finished":"2026-12-06T13:22:51Z"}
+  ],
+  "digest":"14d88f92c7b577826d81ade188a7fed4376ad5a9dfb9862b70bf8c429efdc4b4",
+  "agreement":"~6c186c",
+  "observed":{
+   "route":"files.update",
+   "edits":{
+    "D01":{"edit":"~976504","before_equals_import":true,"used":"~8bf940","requests":"~1bc9b2","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":"$726f49","documents.get":"$349d34"},"landed":"$123dfc"},
+    "D03":{"edit":"~5f7e23","before_equals_import":true,"used":"$f8a8ad","requests":"$7962a9","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":"$dae33b","documents.get":"$8e8959"},"landed":"$15b12e"},
+    "D05":{"edit":"~c9c5ae","before_equals_import":true,"used":"$083ebd","requests":"$bb48ae","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":"~2bdb3e","landed":"$5736c9"},
+    "D10":{"edit":"~75fb75","before_equals_import":true,"used":"~8bf940","requests":"~6919dc","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":"$6bab5f","documents.get":"$980221"},"landed":"$49385f"}
+   },
+   "import":{
+    "route":["files.update"],
+    "export":"$546d0d",
+    "documents.get":"$a4c71b",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"9c95cc74ca9336e43752253af7f7162aa5716f701ec288c8ec67cc54e7777e77",
+  "runs":[
+   {"started":"2026-12-06T13:23:10Z","finished":"2026-12-06T13:24:53Z"},
+   {"started":"2026-12-06T13:24:53Z","finished":"2026-12-06T13:26:35Z"}
+  ],
+  "digest":"a627fbd1a89742fdffb8048c3880751ab0009aecb0b463c8c152c9646e3f12ea",
+  "agreement":"~c79284",
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":"$b90c93","route":["files.create"],"$calls":[["create","$e50126","result","~b65518",1,""],"$2acbb3","~b564fb"]},
+    "file_after":"$8df74d",
+    "state":"$dbe0ea",
+    "export_after":"$546d0d",
+    "documents.get":"$a4c71b",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~029d84",
+    "before_equals_init":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":["$e3dcc5","$2acbb3","~b564fb"]},
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$8df74d",
+    "state_after":"$dbe0ea",
+    "export_after":"$546d0d",
+    "documents.get":"$a4c71b",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{
+    "D01":{"_start":"~029d84","before_equals_init":true,"edit":"~976504","used":"~8bf940","requests":"~1bc9b2","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$726f49","documents.get_after_edit":"$72b66d","landed":"$123dfc","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$4acccc"},"file_after":"$02a194","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$02a194","local":"$02a194","rules":1},"export_after":"$726f49","documents.get":"$349d34","route":"~7b58c7","sync_second":"$801e2a","tool_reads_equal_settled":true},
+    "D03":{"_start":"~029d84","before_equals_init":true,"edit":"~5f7e23","used":"$f8a8ad","requests":"$7962a9","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$dae33b","documents.get_after_edit":"$3eadf9","landed":"$15b12e","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$b94b2e"},"file_after":"$0fb7d7","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$0fb7d7","local":"$0fb7d7","rules":1},"export_after":"$dae33b","documents.get":"$8e8959","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$b94b2e"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D05":{"_start":"~07a6e4","before_equals_init":true,"edit":"~c9c5ae","used":"$083ebd","requests":"$bb48ae","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"~9cdaab","documents.get_after_edit":"~942f6f","landed":"$5736c9","sync":"~1646ee","file_after":"~f47503","state_after":"~7ad32d","export_after":"~9cdaab","documents.get":"~4c8f70","route":"~7b58c7","sync_second":"~fb1b01","tool_reads_equal_settled":true},
+    "D10":{"_start":"~029d84","before_equals_init":true,"edit":"~75fb75","used":"~8bf940","requests":"~6919dc","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$6bab5f","documents.get_after_edit":"$9a0759","landed":"$49385f","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$4b7817"},"file_after":"$d8e50b","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$d8e50b","local":"$d8e50b","rules":1},"export_after":"$6bab5f","documents.get":"$980221","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$4b7817"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true}
+   },
+   "file_edits":{
+    "F01":{"_start":"~029d84","before_equals_init":true,"edit":"~6e2646","file_before_sync":"$73ada5","landed":{"at":2,"before":["An alpha sum 2*3*4 = 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.\n"],"after":["An CHANGED sum 2*3*4 = 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.\n"]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~e6b947","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,5 +1,5 @@\n Para before the block.\n \n-An CHANGED sum 2*3*4 = 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.\n+An CHANGED sum 2*3*4 \\= 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.\n \n Para after the block.\n\n","odd":"~86fc3a"},"route":["files.update"],"$calls":["$e3dcc5","$2acbb3","~b564fb","$2acbb3","$e3dcc5","$9e5acb",["update",{"doc_id":"DOC","markdown":"$73ada5"},"result","VERSION",1,""],"$50c130","~b564fb"],"wrote":"~2671bc"},"file_after":"$73ada5","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$02a194","local":"$73ada5","rules":1},"export_after":"$726f49","documents.get":"$349d34","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":"$801e2a","tool_reads_equal_settled":true},
+    "F03":{"_start":"~029d84","before_equals_init":true,"edit":"~45c044","file_before_sync":"$cd9d13","landed":"~938e93","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~b3ce7f","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,6 +1,6 @@\n Para before the block.\n \n-An alpha sum 2*3*4 = 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.\n-ADDEDLINE = 9\n+An alpha sum 2*3*4 \\= 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.\n+ADDEDLINE \\= 9\n \n Para after the block.\n\n","odd":"~6ca051"},"route":["files.update"],"$calls":["$e3dcc5","$2acbb3","~b564fb","$2acbb3","$e3dcc5","$9e5acb",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nAn alpha sum 2*3*4 = 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.  \nADDEDLINE = 9\n\nPara after the block.\n","odd":"~ed0b83"}},"result","VERSION",1,""],"$1a7c88","~b564fb"],"wrote":"~03c107"},"file_after":"$cd9d13","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\nAn alpha sum 2*3*4 \\= 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.\nADDEDLINE \\= 9\n\nPara after the block.\n","odd":[]},"local":"$cd9d13","rules":1},"export_after":"$f1e864","documents.get":"$e7105a","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$e7105a"},1,""],"$1a7c88","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true}
+   }
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"55846263cf6fbcd9a3a995195e95696e37af36e548d1da96f751252e7b21325b",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"~801a1d",
+    "started":"2026-12-06T13:26:35Z",
+    "finished":"2026-12-06T13:26:49Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":"~26b077","stderr":"$b90c93","route":"~45ccde","$calls":[["create","$e50126","result","~0de182",1,"~e9eb3e"],"$2acbb3",["get_doc","~06e8ff","result",{"documents.get":{"$meta":"~97b8f1","body":"$772947"}},1,""],["get_doc","~2c2141","result",{"documents.get":{"$meta":{"revisionId":"REVISION_ID","suggestionsViewMode":"SUGGESTIONS_INLINE","documentId":"~801a1d","commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","dropped_styles_sha256":"~3ad509"},"tabs":"$64ead2"}},1,""],["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nAn alpha sum 2*3*4 \\= 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/0_0000000000000000000000000-0000000000000000/edit?usp=drivesdk\n","odd":[]}},"result","VERSION",1,""],"$49442f","~b564fb"]},"file_after":"$b60b40","state":"$7066d8","export_after":"$14e4df","documents.get":"$64cfa4","_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$64cfa4"},1,""],"$49442f","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$b60b40","state_after":"$7066d8","export_after":"$14e4df","documents.get":"$64cfa4","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~45ccde"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"~a73499",
+    "started":"2026-12-06T13:26:49Z",
+    "finished":"2026-12-06T13:27:03Z",
+    "observed":"~5f85db"
+   }
+  ],
+  "differ":false,
+  "differences":[],
+  "runs_again":{},
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "025b78":{
+   "startIndex":0,
+   "endIndex":80,
+   "paragraph":{"elements":["$a7bf44","$eb6cd4","$9c04fb"],"paragraphStyle":"~09c686"}
+  },
+  "02a194":{
+   "text":"Para before the block.\n\nAn CHANGED sum 2*3*4 \\= 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "083ebd":{"place":0,"needle":"alpha","start":25,"end":105,"scope":"line"},
+  "0fb7d7":{
+   "text":"Para before the block.\n\nAn alpha sum 2*3*4 \\= 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.\nADDEDLINE\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "11bec1":{"content":"4 = 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.\n","textStyle":{}},
+  "123dfc":{
+   "at":2,
+   "before":"$77da12",
+   "after":["An CHANGED sum 234 = 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.\n"],
+   "text_is_the_request_applied":true,
+   "rest_equals_before":true
+  },
+  "14e4df":{
+   "text":"Para before the block.\n\nAn alpha sum 2*3*4 \\= 24, spaced \\*\\* not bold \\*\\* stars and three \\~\\~\\~tildes\\~\\~\\~ here.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* [https\\://docs.google.com/document/d/0\\_0000000000000000000000000-0000000000000000/edit?usp=drivesdk](https://docs.google.com/document/d/0_0000000000000000000000000-0000000000000000/edit?usp=drivesdk)",
+   "odd":"~a933d0"
+  },
+  "15b12e":{
+   "at":2,
+   "before":"$77da12",
+   "after":["$6644cf","ADDEDLINE\n"],
+   "text_is_the_request_applied":true,
+   "rest_equals_before":true
+  },
+  "1a7c88":["export",{"doc_id":"DOC"},"result","$f1e864",1,""],
+  "2acbb3":["export",{"doc_id":"DOC"},"result","$546d0d",1,""],
+  "2b3512":"asterisks and tildes that are text: 2*3*4, spaced stars, three tildes",
+  "336a15":{
+   "text":"Para before the block.\n\nAn alpha sum 2*3*4 \\= 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "349d34":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":82,"paragraph":{"elements":[{"startIndex":0,"endIndex":16,"textRun":{"content":"An CHANGED sum 2","textStyle":{}}},{"startIndex":16,"endIndex":17,"textRun":"~0f8bb5"},{"startIndex":17,"endIndex":82,"textRun":"$11bec1"}],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "3eadf9":{"documents.get":"$8e8959"},
+  "49385f":{
+   "at":2,
+   "before":"$77da12",
+   "after":"$77da12",
+   "text_is_the_request_applied":true,
+   "rest_equals_before":true
+  },
+  "49442f":["export",{"doc_id":"DOC"},"result","$14e4df",1,""],
+  "4acccc":[["get_doc","~06e8ff","result","$72b66d",1,""],"$50c130","~b564fb"],
+  "4b7817":[
+   ["get_doc","~06e8ff","result","$9a0759",1,""],
+   ["export",{"doc_id":"DOC"},"result","$6bab5f",1,""],
+   "~b564fb"
+  ],
+  "50c130":["export",{"doc_id":"DOC"},"result","$726f49",1,""],
+  "546d0d":{
+   "text":"Para before the block.\n\nAn alpha sum 2*3*4 \\= 24, spaced \\*\\* not bold \\*\\* stars and three \\~\\~\\~tildes\\~\\~\\~ here.\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "5736c9":{"at":2,"before":"$77da12","after":[],"text_is_the_request_applied":true,"rest_equals_before":true},
+  "64cfa4":{
+   "$meta":"~97b8f1",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395","$025b78","~f01395","~0211a0","~f01395","~8f8c34","~f01395","~9c6771","~ac2e95",{"startIndex":0,"endIndex":98,"paragraph":{"elements":[{"startIndex":0,"endIndex":97,"textRun":{"content":"~9dec41","textStyle":{"underline":true,"foregroundColor":"~9bba45","link":{"url":"~9dec41"}}}},"~a9b353"],"paragraphStyle":"~16c851","bullet":"~e55afa"}}]
+   },
+   "lists":"~8d584a"
+  },
+  "64ead2":[{"tabProperties":"~4ebe8e","documentTab":{"body":"$772947"}}],
+  "6644cf":"An alpha sum 234 = 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.\n",
+  "6bab5f":{
+   "text":"Para before the block.\n\nAn **alpha** sum 2*3*4 \\= 24, spaced \\*\\* not bold \\*\\* stars and three \\~\\~\\~tildes\\~\\~\\~ here.\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "7066d8":{
+   "doc_id":"~801a1d",
+   "link":"~9dec41",
+   "version":"VERSION",
+   "snapshot":"$336a15",
+   "local":"$8df74d",
+   "rules":1
+  },
+  "726f49":{
+   "text":"Para before the block.\n\nAn CHANGED sum 2*3*4 \\= 24, spaced \\*\\* not bold \\*\\* stars and three \\~\\~\\~tildes\\~\\~\\~ here.\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "72b66d":{"documents.get":"$349d34"},
+  "73ada5":{
+   "text":"Para before the block.\n\nAn CHANGED sum 2*3*4 = 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "772947":{"$content":"[~11661e ~73a9d8 ~f01395 $025b78 ~f01395 ~0211a0]"},
+  "77da12":["$6644cf"],
+  "7962a9":[{"insertText":{"location":{"index":104},"text":"\nADDEDLINE"}}],
+  "801e2a":{
+   "sync":{
+    "argv":["sync","case.md"],
+    "exit":0,
+    "stdout":"~13f269",
+    "stderr":{"text":"","odd":[]},
+    "route":[],
+    "$calls":"$4acccc"
+   },
+   "reports_in_sync":true,
+   "after_equals_before":"~612ec4"
+  },
+  "8df74d":{
+   "text":"Para before the block.\n\nAn alpha sum 2*3*4 = 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "8e8959":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 $025b78 ~39e50d ~f01395 ~0211a0]"}},
+  "980221":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":80,"paragraph":{"elements":["~24ce67","~1c0f34",{"startIndex":8,"endIndex":14,"textRun":{"content":" sum 2","textStyle":{}}},"$eb6cd4","$9c04fb"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "9a0759":{"documents.get":"$980221"},
+  "9c04fb":{"startIndex":15,"endIndex":80,"textRun":"$11bec1"},
+  "9e5acb":["get_doc","~2c2141","result",{"documents.get":{"$meta":"~9658de","tabs":"$64ead2"}},1,""],
+  "a4c71b":{"$meta":"~51ab57","body":"$772947"},
+  "a7bf44":{"startIndex":0,"endIndex":14,"textRun":{"content":"An alpha sum 2","textStyle":{}}},
+  "b60b40":{
+   "text":"Para before the block.\n\nAn alpha sum 2*3*4 = 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/0_0000000000000000000000000-0000000000000000/edit?usp=drivesdk\n",
+   "odd":[]
+  },
+  "b90c93":{
+   "text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,5 +1,5 @@\n Para before the block.\n \n-An alpha sum 2*3*4 = 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.\n+An alpha sum 2*3*4 \\= 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.\n \n Para after the block.\n\n",
+   "odd":"~86fc3a"
+  },
+  "b94b2e":[
+   ["get_doc","~06e8ff","result","$3eadf9",1,""],
+   ["export",{"doc_id":"DOC"},"result","$dae33b",1,""],
+   "~b564fb"
+  ],
+  "bb48ae":[{"deleteContentRange":{"range":{"startIndex":25,"endIndex":105}}}],
+  "cd9d13":{
+   "text":"Para before the block.\n\nAn alpha sum 2*3*4 = 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.\nADDEDLINE = 9\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "d8e50b":{
+   "text":"Para before the block.\n\nAn **alpha** sum 2*3*4 \\= 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "dae33b":{
+   "text":"Para before the block.\n\nAn alpha sum 2*3*4 \\= 24, spaced \\*\\* not bold \\*\\* stars and three \\~\\~\\~tildes\\~\\~\\~ here.  \nADDEDLINE\n\nPara after the block.",
+   "odd":"~d897e8"
+  },
+  "dbe0ea":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$336a15",
+   "local":"$8df74d",
+   "rules":1
+  },
+  "e3dcc5":["get_doc","~06e8ff","result",{"documents.get":"$a4c71b"},1,""],
+  "e50126":{"name":"md2gdoc roundtrip tool","markdown":"$8df74d","folder":null},
+  "e7105a":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":94,"paragraph":{"elements":["$a7bf44","$eb6cd4",{"startIndex":15,"endIndex":94,"textRun":{"content":"4 = 24, spaced ** not bold ** stars and three ~~~tildes~~~ here.\u000bADDEDLINE = 9\n","textStyle":{}}}],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "eb6cd4":{"startIndex":14,"endIndex":15,"textRun":"~0f8bb5"},
+  "f1e864":{
+   "text":"Para before the block.\n\nAn alpha sum 2*3*4 \\= 24, spaced \\*\\* not bold \\*\\* stars and three \\~\\~\\~tildes\\~\\~\\~ here.  \nADDEDLINE \\= 9\n\nPara after the block.",
+   "odd":"~d897e8"
+  },
+  "f8a8ad":{"place":0,"needle":"alpha","start":104,"end":104,"scope":"line_end","index":104}
+ }
+}

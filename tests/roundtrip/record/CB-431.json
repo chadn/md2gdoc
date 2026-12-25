@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-431",
+ "feature":"code block",
+ "title":"mixed 21: a 4-tilde fence, the language text, a fence line of the other kind, after nothing, no blank line after it",
+ "tier":"IMPORT",
+ "covers":"~c02e6d",
+ "input":{
+  "text":"~~~~text\nalpha = 1\n```\ninner = 2\n```\ngamma = 3\n~~~~\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"99852e79ae40f14d4821a924ea46ae143fec3f4ffb70b1b1cce97ba6c2b6ff96",
+  "runs":[
+   {"started":"2026-12-06T07:24:14Z","finished":"2026-12-06T07:24:24Z"},
+   {"started":"2026-12-06T07:24:24Z","finished":"2026-12-06T07:24:34Z"}
+  ],
+  "digest":"c7cac9f47451e7f1f4e67d20f4582c6b010b05ab1e041fb495fe02dc24ce1862",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"\n\n````\nalpha = 1\n```\ninner = 2\n```\ngamma = 3\n````\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~0b5ac0 ~296ef7 ~c33498 ~6e722f ~c33498 ~7f7914 ~6379e2 ~0211a0]"}},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

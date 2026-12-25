@@ -1,0 +1,21 @@
+Installed 25 packages in 30ms
+para  'Title\n'
+table ''
+para  'Code\n'
+para  'x = 1\x0by = 2\n'
+para  'Quote\n'
+para  'quoted\n'
+para  'List\n'
+para  'one\n'
+para  'two\n'
+para  '\n'
+para  'z = 3\x0b \n'
+para  'Rule\n'
+para  '?\n'
+para  'Table last\n'
+table ''
+para  'End\n'
+para  'Last.\n'
+maps: True | export equals source: True
+edit: ['deleteContentRange', 'insertText', 'updateTextStyle', 'insertText', 'updateTextStyle'] | export equals the text sent: True
+Doc trashed

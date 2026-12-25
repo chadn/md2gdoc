@@ -1,0 +1,447 @@
+{
+ "format":1,
+ "item":"D6",
+ "stage":2,
+ "title":"white space first or last in a unit",
+ "asked":"A paragraph, a heading, an item, a table cell and a quote. (a) Typed by the API in each, first and last: a non-breaking space, a tab, two spaces; then a word changed beside each in the file and synced, the second sync quiet. (b) The same white space in a file imported.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "D6 (a) typed by the API":{
+   "case":null,
+   "input":"$18b914",
+   "input_from":"live.py: a paragraph, a heading, an item, a table and a quote, between the two paragraphs every case has",
+   "planned":[{"step":"typed","what":"$e0ce78","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T16:09:05Z","route":"files.create","before":"$5efda7","steps":"$2aae11"},
+    {"run":"B","_at":"2026-12-09T16:09:17Z","route":"files.create","before":"$5efda7","steps":"$2aae11"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "D6 (a) typed, then a word beside each changed in the file":{
+   "case":null,
+   "input":"$18b914",
+   "input_from":"live.py: the file of D6 (a)",
+   "planned":[
+    {"step":"typed","what":"$6cf8db","kind":"doc edit"},
+    {"step":"write","what":"$01c7c4","kind":"sync"},
+    {"step":"second sync","what":"$de2609","kind":"sync"},
+    {"step":"Doc edit","what":"$737506","kind":"doc edit"},
+    {"step":"carry","what":"$459062","kind":"sync"}
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T16:09:21Z","route":"files.create","before":"$5efda7","_id_shape":{"underscore_beside_dash":false,"underscores":1,"dashes":0},"file_before":"$18b914","state_before":"$5f1fd1","steps":"$e04573"},
+    {"run":"B","_at":"2026-12-09T16:10:12Z","route":"files.create","before":"$5efda7","_id_shape":{"underscore_beside_dash":false,"underscores":0,"dashes":1},"file_before":"$18b914","state_before":"$5f1fd1","steps":"$e04573"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"requests that keep the Doc's white space at each edge (`_doc_edges`); the second sync quiet",
+   "offline":null
+  },
+  "D6 (b) imported":{
+   "case":null,
+   "input":{
+    "text":"Para before the block.\n\n\u00a0Alpha para words.\t\n\n## \tBeta heading words  \n\n*   Gamma item words\u00a0\n* Delta item words\n\n| Head one | Head two |\n| --- | --- |\n| \u00a0Cell one\t | Cell two |\n\n> \tQuote words here.  \n\nPara after the block.\n",
+    "odd":["$c1c9ea","tab: 4 on lines 3, 5, 12, 14","trailing spaces on lines (count): 5 (2), 14 (2)"]
+   },
+   "input_from":"live.py: the file of D6 (a) with the same white space in it",
+   "planned":[],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T16:11:11Z","route":"files.create","before":"$23197f","steps":[]},
+    {"run":"B","_at":"2026-12-09T16:11:17Z","route":"files.create","before":"$23197f","steps":[]}
+   ],
+   "agree":true,
+   "differences":[]
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "01c7c4":"the word beside each white space changed in the file: `Alpha para words.` made `Alef para wordz.`, `Beta heading words` made `Bet heading wordz`, `Gamma item words` made `Gimel item wordz`, `Cell one` made `Celz onz`, `Quote words here.` made `Quotz words herz.`, then `md2gdoc sync`",
+  "0211a0":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "089db1":{"namedStyleType":"NORMAL_TEXT","alignment":"START","direction":"LEFT_TO_RIGHT"},
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "0a2bf6":{
+   "text":"Para before the block.\n\nAlef para wordz.\n\n## **Bet heading wordz**\n\n* Gimel item wordz  \n* Delta item words\n\n| Head one | Head two |\n| :---- | :---- |\n| Celz onz | Cell two |\n\n> Quotz words herz.\n\nPara after the Edited.",
+   "odd":"$8ab55e"
+  },
+  "0bf3c7":{
+   "export":"$2d5ca0",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $73a9d8 $f01395 $d35ee3 $89f10d $732c89 $9c64a3 $f01395 $babd53 $f01395 $449415 $f01395 $0211a0]"},
+    "lists":"$a19d15"
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "16c851":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spacingMode":"COLLAPSE_LISTS",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "18b914":{
+   "text":"Para before the block.\n\nAlpha para words.\n\n## Beta heading words\n\n* Gamma item words\n* Delta item words\n\n| Head one | Head two |\n| --- | --- |\n| Cell one | Cell two |\n\n> Quote words here.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "19b4ca":{
+   "replies":[{},{},{},{},{},{},{},{},{},{}],
+   "writeControl":"$4dc1b2",
+   "documentId":"$281919",
+   "suggestionResponses":[{},{},{},{},{},{},{},{},{},{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "1d12fb":{"widthType":"EVENLY_DISTRIBUTED"},
+  "1e5f10":{
+   "text":"Para before the block.\n\nAlef para wordz.\n\n## Bet heading wordz\n\n* Gimel item wordz\n* Delta item words\n\n| Head one | Head two |\n| --- | --- |\n| Celz onz | Cell two |\n\n> Quotz words herz.\n\nPara after the Edited.\n",
+   "odd":[]
+  },
+  "1e808e":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Delta item words\n","textStyle":{}}}],
+  "23197f":{
+   "export":{
+    "text":"Para before the block.\n\n Alpha para words.\n\n## **Beta heading words**\n\n* Gamma item words   \n* Delta item words\n\n| Head one | Head two |\n| :---- | :---- |\n|  Cell one | Cell two |\n\n> Quote words here.\n\nPara after the block.",
+    "odd":["trailing spaces on lines (count): 7 (3)","no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":19,"paragraph":{"elements":[{"startIndex":0,"endIndex":19,"textRun":{"content":" Alpha para words.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$e53b2e",{"startIndex":0,"endIndex":18,"paragraph":{"elements":[{"startIndex":0,"endIndex":18,"textRun":{"content":"Gamma item words \n","textStyle":{}}}],"paragraphStyle":"$16c851","bullet":"$e55afa"}},"$e2fb9f","$f01395",{"startIndex":0,"endIndex":45,"table":{"rows":2,"columns":2,"tableRows":["$b74d3c",{"startIndex":22,"endIndex":44,"tableCells":[{"startIndex":23,"endIndex":34,"content":[{"startIndex":24,"endIndex":34,"paragraph":{"elements":[{"startIndex":24,"endIndex":34,"textRun":{"content":" Cell one\n","textStyle":{}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":34,"endIndex":44,"content":[{"startIndex":35,"endIndex":44,"paragraph":{"elements":[{"startIndex":35,"endIndex":44,"textRun":"$fdbffe"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"$b00f76"}},"$f01395","$e1f860","$f01395","$0211a0"]},
+    "lists":"$8d584a"
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "281919":"00000000000000000000000000000000000000000000",
+  "2aae11":[
+   {
+    "step":"typed",
+    "what":"$e0ce78",
+    "kind":"batch",
+    "requests":"$499f82",
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$19b4ca",
+    "after":{"export":"$67b104","documents.get":"$9f1b78","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":{"is_the_one_read_before_the_step":false,"is_the_one_in_the_reply":true}}
+   }
+  ],
+  "2d5ca0":{
+   "text":"Para before the block.\n\nAlef para wordz.\n\n## **Bet heading wordz**\n\n* Gimel item wordz  \n* Delta item words\n\n| Head one | Head two |\n| :---- | :---- |\n| Celz onz | Cell two |\n\n> Quotz words herz.\n\nPara after the block.",
+   "odd":"$8ab55e"
+  },
+  "331260":"the requiredRevisionId of the documents.get before",
+  "449415":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":18,"textRun":{"content":"Quotz words herz.\n","textStyle":{}}}],
+    "paragraphStyle":"$7ba581"
+   }
+  },
+  "456a27":{
+   "bold":false,
+   "italic":false,
+   "underline":false,
+   "strikethrough":false,
+   "smallCaps":false,
+   "backgroundColor":{},
+   "foregroundColor":{"color":{"rgbColor":{}}},
+   "fontSize":{"magnitude":11,"unit":"PT"},
+   "weightedFontFamily":{"fontFamily":"Arial","weight":400},
+   "baselineOffset":"NONE"
+  },
+  "459062":"`md2gdoc sync`: it must carry the Doc's edit, `Edited`, into the file",
+  "499f82":[
+   {"insertText":{"location":{"index":159},"text":"  "}},
+   {"insertText":{"location":{"index":142},"text":"\t"}},
+   {"insertText":{"location":{"index":129},"text":"\t"}},
+   {"insertText":{"location":{"index":121},"text":"\u00a0"}},
+   {"insertText":{"location":{"index":78},"text":"\u00a0"}},
+   {"insertText":{"location":{"index":62},"text":"  "}},
+   {"insertText":{"location":{"index":61},"text":"  "}},
+   {"insertText":{"location":{"index":43},"text":"\t"}},
+   {"insertText":{"location":{"index":42},"text":"\t"}},
+   {"insertText":{"location":{"index":25},"text":"\u00a0"}}
+  ],
+  "49fbbc":{"reads":3,"differing":0,"tried_again":0,"check":"three equal reads"},
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5c95de":{
+   "text":"Para before the block.\n\nAlef para wordz.\n\n## Bet heading wordz\n\n* Gimel item wordz\n* Delta item words\n\n| Head one | Head two |\n| --- | --- |\n| Celz onz | Cell two |\n\n> Quotz words herz.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "5efda7":{
+   "export":"$649b12",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":18,"paragraph":{"elements":[{"startIndex":0,"endIndex":18,"textRun":{"content":"Alpha para words.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$e53b2e",{"startIndex":0,"endIndex":17,"paragraph":{"elements":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Gamma item words\n","textStyle":{}}}],"paragraphStyle":"$16c851","bullet":"$e55afa"}},"$e2fb9f","$f01395",{"startIndex":0,"endIndex":44,"table":{"rows":2,"columns":2,"tableRows":["$b74d3c",{"startIndex":22,"endIndex":43,"tableCells":[{"startIndex":23,"endIndex":33,"content":[{"startIndex":24,"endIndex":33,"paragraph":{"elements":[{"startIndex":24,"endIndex":33,"textRun":{"content":"Cell one\n","textStyle":{}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$65f61e"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"$b00f76"}},"$f01395","$e1f860","$f01395","$0211a0"]},
+    "lists":"$8d584a"
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "5f1fd1":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$649b12",
+   "local":"$18b914",
+   "rules":2,
+   "footer":false
+  },
+  "615e35":["export","get_doc","export","version"],
+  "649b12":{
+   "text":"Para before the block.\n\nAlpha para words.\n\n## **Beta heading words**\n\n* Gamma item words  \n* Delta item words\n\n| Head one | Head two |\n| :---- | :---- |\n| Cell one | Cell two |\n\n> Quote words here.\n\nPara after the block.",
+   "odd":"$8ab55e"
+  },
+  "65f61e":{
+   "startIndex":33,
+   "endIndex":43,
+   "content":[
+    {"startIndex":34,"endIndex":43,"paragraph":{"elements":[{"startIndex":34,"endIndex":43,"textRun":"$fdbffe"}],"paragraphStyle":"$089db1"}}
+   ],
+   "tableCellStyle":"$82ca2e"
+  },
+  "67b104":{
+   "text":"Para before the block.\n\n\u00a0Alpha para words.\t\n\n## \t**Beta heading words**  \n\n*   Gamma item words\u00a0  \n* Delta item words\n\n| Head one | Head two |\n| :---- | :---- |\n| \u00a0Cell one\t | Cell two |\n\n> \tQuote words here.  \n\nPara after the block.",
+   "odd":[
+    "$c1c9ea",
+    "tab: 4 on lines 3, 5, 12, 14",
+    "trailing spaces on lines (count): 5 (2), 7 (2), 14 (2)",
+    "no newline at the end"
+   ]
+  },
+  "6cf8db":"`insertText` of white space first and last in a paragraph, a heading, an item, a cell and a quote: `Alpha para words.` a non-breaking space first and a tab last; `Beta heading words` a tab first and two spaces last; `Gamma item words` two spaces first and a non-breaking space last; `Cell one` a non-breaking space first and a tab last; `Quote words here.` a tab first and two spaces last, one batch; the file unchanged, the state made again from the settled read, as a sync that carried the edit leaves it, since the reading drops white space at a unit's edge",
+  "6f01d0":"https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk",
+  "732c89":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Gimel item wordz\n","textStyle":{}}}],
+    "paragraphStyle":"$16c851",
+    "bullet":"$a3737f"
+   }
+  },
+  "737506":"a word changed in the Doc by the API, `block` of `Para after the block.` made `Edited`, one batch (deleteContentRange, insertText)",
+  "73a9d8":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "7ba581":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "indentFirstLine":{"magnitude":30,"unit":"PT"},
+   "indentStart":{"magnitude":30,"unit":"PT"},
+   "indentEnd":{"magnitude":30,"unit":"PT"}
+  },
+  "82ca2e":{
+   "rowSpan":1,
+   "columnSpan":1,
+   "backgroundColor":{},
+   "paddingLeft":{"magnitude":5,"unit":"PT"},
+   "paddingRight":{"magnitude":5,"unit":"PT"},
+   "paddingTop":{"magnitude":5,"unit":"PT"},
+   "paddingBottom":{"magnitude":5,"unit":"PT"},
+   "contentAlignment":"TOP"
+  },
+  "89f10d":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":18,"textRun":{"content":"Bet heading wordz\n","textStyle":{}}}],
+    "paragraphStyle":{"headingId":"HEADING_2","namedStyleType":"HEADING_2","direction":"LEFT_TO_RIGHT"}
+   }
+  },
+  "8ab55e":["trailing spaces on lines (count): 7 (2)","no newline at the end"],
+  "8d584a":{"LIST_1":"$cd40af"},
+  "9c64a3":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$1e808e","paragraphStyle":"$16c851","bullet":"$a3737f"}
+  },
+  "9f1b78":{
+   "$meta":"$51ab57",
+   "body":{
+    "$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":20,"paragraph":{"elements":[{"startIndex":0,"endIndex":20,"textRun":{"content":"\u00a0Alpha para words.\t\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},{"startIndex":0,"endIndex":22,"paragraph":{"elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"\tBeta heading words  \n","textStyle":{}}}],"paragraphStyle":"$dd1504"}},{"startIndex":0,"endIndex":20,"paragraph":{"elements":[{"startIndex":0,"endIndex":20,"textRun":{"content":"  Gamma item words\u00a0\n","textStyle":{}}}],"paragraphStyle":"$16c851","bullet":"$e55afa"}},"$e2fb9f","$f01395",{"startIndex":0,"endIndex":46,"table":{"rows":2,"columns":2,"tableRows":["$b74d3c",{"startIndex":22,"endIndex":45,"tableCells":[{"startIndex":23,"endIndex":35,"content":[{"startIndex":24,"endIndex":35,"paragraph":{"elements":[{"startIndex":24,"endIndex":35,"textRun":{"content":"\u00a0Cell one\t\n","textStyle":{}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":35,"endIndex":45,"content":[{"startIndex":36,"endIndex":45,"paragraph":{"elements":[{"startIndex":36,"endIndex":45,"textRun":"$fdbffe"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"$b00f76"}},"$f01395",{"startIndex":0,"endIndex":21,"paragraph":{"elements":[{"startIndex":0,"endIndex":21,"textRun":{"content":"\tQuote words here.  \n","textStyle":{}}}],"paragraphStyle":"$7ba581"}},"$f01395","$0211a0"]
+   },
+   "lists":"$8d584a"
+  },
+  "a19d15":{"LIST_2":"$cd40af"},
+  "a3737f":{"listId":"LIST_2","textStyle":{}},
+  "abccd7":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$2d5ca0",
+   "local":"$5c95de",
+   "rules":2,
+   "footer":false
+  },
+  "b00f76":{"tableColumnProperties":["$1d12fb","$1d12fb"]},
+  "b74d3c":{
+   "startIndex":1,
+   "endIndex":22,
+   "tableCells":[
+    {"startIndex":2,"endIndex":12,"content":[{"startIndex":3,"endIndex":12,"paragraph":{"elements":[{"startIndex":3,"endIndex":12,"textRun":{"content":"Head one\n","textStyle":{"bold":true}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},
+    {"startIndex":12,"endIndex":22,"content":[{"startIndex":13,"endIndex":22,"paragraph":{"elements":[{"startIndex":13,"endIndex":22,"textRun":{"content":"Head two\n","textStyle":{"bold":true}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}
+   ],
+   "tableRowStyle":{"minRowHeight":{"unit":"PT"},"tableHeader":true}
+  },
+  "babd53":{
+   "startIndex":0,
+   "endIndex":44,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$b74d3c",{"startIndex":22,"endIndex":43,"tableCells":[{"startIndex":23,"endIndex":33,"content":[{"startIndex":24,"endIndex":33,"paragraph":{"elements":[{"startIndex":24,"endIndex":33,"textRun":{"content":"Celz onz\n","textStyle":{}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$65f61e"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "c1c9ea":"U+00A0 no-break space: 3 on lines 3, 7, 12",
+  "cd40af":{
+   "listProperties":{
+    "nestingLevels":[{"bulletAlignment":"START","glyphSymbol":"\u25cf","glyphFormat":"%0","indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25cb","glyphFormat":"%1","indentFirstLine":{"magnitude":54,"unit":"PT"},"indentStart":{"magnitude":72,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25a0","glyphFormat":"%2","indentFirstLine":{"magnitude":90,"unit":"PT"},"indentStart":{"magnitude":108,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25cf","glyphFormat":"%3","indentFirstLine":{"magnitude":126,"unit":"PT"},"indentStart":{"magnitude":144,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25cb","glyphFormat":"%4","indentFirstLine":{"magnitude":162,"unit":"PT"},"indentStart":{"magnitude":180,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25a0","glyphFormat":"%5","indentFirstLine":{"magnitude":198,"unit":"PT"},"indentStart":{"magnitude":216,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25cf","glyphFormat":"%6","indentFirstLine":{"magnitude":234,"unit":"PT"},"indentStart":{"magnitude":252,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25cb","glyphFormat":"%7","indentFirstLine":{"magnitude":270,"unit":"PT"},"indentStart":{"magnitude":288,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25a0","glyphFormat":"%8","indentFirstLine":{"magnitude":306,"unit":"PT"},"indentStart":{"magnitude":324,"unit":"PT"},"textStyle":"$456a27","startNumber":1}]
+   }
+  },
+  "d35ee3":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Alef para wordz.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "dd1504":{"headingId":"HEADING_1","namedStyleType":"HEADING_2","direction":"LEFT_TO_RIGHT"},
+  "de2609":"`md2gdoc sync` again at once: it must say in sync and send nothing",
+  "e04573":[
+   {
+    "step":"typed",
+    "what":"$6cf8db",
+    "kind":"doc edit",
+    "requests":"$499f82",
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$19b4ca",
+    "after":{"export":"$67b104","documents.get":"$9f1b78","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "restated":{"file":"$18b914","state":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$67b104","local":"$18b914","rules":2,"footer":false}}
+   },
+   {
+    "step":"write",
+    "what":"$01c7c4",
+    "kind":"sync",
+    "file_before":"$5c95de",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by a whole replace (a request no recorded case proves on the model of a Doc (deleteContentRange on a cell paragraph, part, between plain and plain), until a live run measures it)\n","odd":[]},"stderr":{"text":"a whole replace of the Doc: a request no recorded case proves on the model of a Doc (deleteContentRange on a cell paragraph, part, between plain and plain), until a live run measures it; the Doc holds 7 tab or non-breaking space characters more than the file, which it drops\n","odd":[]},"sent":[{"call":"update","args":{"markdown":"$5c95de"},"reply":"VERSION"}],"_reads":["export","get_doc","export","version","export","get_doc (comments)","export","get_doc","export","version"]},
+    "way":"whole replace",
+    "why":"a request no recorded case proves on the model of a Doc (deleteContentRange on a cell paragraph, part, between plain and plain), until a live run measures it; the Doc holds 7 tab or non-breaking space characters more than the file, which it drops",
+    "closing_check":"not run: no requests sent",
+    "after":"$0bf3c7",
+    "file_after":"$5c95de",
+    "state_after":"$abccd7",
+    "reads_as_file":true
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"in sync: neither case.md nor the Doc changed since the last sync\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[],"_reads":"$615e35"},
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$0bf3c7",
+    "file_after":"$5c95de",
+    "state_after":"$abccd7",
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$737506",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":174,"endIndex":179}}},{"insertText":{"location":{"index":174},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":{"replies":[{},{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{},{}],"commentUpdateState":"NO_UPDATES_REQUESTED"},
+    "after":{"export":"$0a2bf6","documents.get":"$f7ef2e","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk: pulled, nothing to push\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[],"_reads":"$615e35"},
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$0a2bf6","documents.get":"$f7ef2e","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$1e5f10",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$0a2bf6","local":"$1e5f10","rules":2,"footer":false},
+    "reads_as_file":true,
+    "carried":true
+   }
+  ],
+  "e0ce78":"`insertText` of white space first and last in a paragraph, a heading, an item, a cell and a quote: `Alpha para words.` a non-breaking space first and a tab last; `Beta heading words` a tab first and two spaces last; `Gamma item words` two spaces first and a non-breaking space last; `Cell one` a non-breaking space first and a tab last; `Quote words here.` a tab first and two spaces last, one batch, the last place first",
+  "e1f860":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":18,"textRun":{"content":"Quote words here.\n","textStyle":{}}}],
+    "paragraphStyle":"$7ba581"
+   }
+  },
+  "e2fb9f":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$1e808e","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "e53b2e":{
+   "startIndex":0,
+   "endIndex":19,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Beta heading words\n","textStyle":{}}}],
+    "paragraphStyle":"$dd1504"
+   }
+  },
+  "e55afa":{"listId":"LIST_1","textStyle":{}},
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f7ef2e":{
+   "$meta":"$51ab57",
+   "body":{
+    "$content":["$11661e","$73a9d8","$f01395","$d35ee3","$89f10d","$732c89","$9c64a3","$f01395","$babd53","$f01395","$449415","$f01395",{"startIndex":0,"endIndex":23,"paragraph":{"elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para after the Edited.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}}]
+   },
+   "lists":"$a19d15"
+  },
+  "fdbffe":{"content":"Cell two\n","textStyle":{}}
+ }
+}

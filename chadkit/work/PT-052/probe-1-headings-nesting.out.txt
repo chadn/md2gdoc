@@ -1,0 +1,229 @@
+
+== 0 as imported
+   heading 'Title'                HEADING_1  id h.2sj3ga6vjxpt
+   heading 'Alpha'                HEADING_2  id h.ahjv1bs3v2h1
+   heading 'Beta'                 HEADING_2  id h.ycjnhg1vz684
+   item    'one'                  level 0 list kix.62og7iqwk18i
+   item    'sub a'                level 1 list kix.62og7iqwk18i
+   item    'sub b'                level 1 list kix.62og7iqwk18i
+   item    'two'                  level 0 list kix.62og7iqwk18i
+   heading 'Gamma'                HEADING_2  id h.4i3qbod15x6l
+
+== A heading text edited in part: insert ' edited' at its end
+   heading 'Title'                HEADING_1  id h.2sj3ga6vjxpt
+   heading 'Alpha edited'         HEADING_2  id h.ahjv1bs3v2h1
+   heading 'Beta'                 HEADING_2  id h.ycjnhg1vz684
+   item    'one'                  level 0 list kix.62og7iqwk18i
+   item    'sub a'                level 1 list kix.62og7iqwk18i
+   item    'sub b'                level 1 list kix.62og7iqwk18i
+   item    'two'                  level 0 list kix.62og7iqwk18i
+   heading 'Gamma'                HEADING_2  id h.4i3qbod15x6l
+
+== B heading text replaced whole: delete all its characters, insert 'Beta2'
+   heading 'Title'                HEADING_1  id h.2sj3ga6vjxpt
+   heading 'Alpha edited'         HEADING_2  id h.ahjv1bs3v2h1
+   heading 'Beta2'                HEADING_2  id h.ycjnhg1vz684
+   item    'one'                  level 0 list kix.62og7iqwk18i
+   item    'sub a'                level 1 list kix.62og7iqwk18i
+   item    'sub b'                level 1 list kix.62og7iqwk18i
+   item    'two'                  level 0 list kix.62og7iqwk18i
+   heading 'Gamma'                HEADING_2  id h.4i3qbod15x6l
+
+== C heading level changed, H2 to H3
+   heading 'Title'                HEADING_1  id h.2sj3ga6vjxpt
+   heading 'Alpha edited'         HEADING_2  id h.ahjv1bs3v2h1
+   heading 'Beta2'                HEADING_2  id h.ycjnhg1vz684
+   item    'one'                  level 0 list kix.62og7iqwk18i
+   item    'sub a'                level 1 list kix.62og7iqwk18i
+   item    'sub b'                level 1 list kix.62og7iqwk18i
+   item    'two'                  level 0 list kix.62og7iqwk18i
+   heading 'Gamma'                HEADING_3  id h.4i3qbod15x6l
+
+== D new heading inserted before Gamma (text + newline at its start, then styled H2)
+   heading 'Title'                HEADING_1  id h.2sj3ga6vjxpt
+   heading 'Alpha edited'         HEADING_2  id h.ahjv1bs3v2h1
+   heading 'Beta2'                HEADING_2  id h.ycjnhg1vz684
+   item    'one'                  level 0 list kix.62og7iqwk18i
+   item    'sub a'                level 1 list kix.62og7iqwk18i
+   item    'sub b'                level 1 list kix.62og7iqwk18i
+   item    'two'                  level 0 list kix.62og7iqwk18i
+   heading 'Delta'                HEADING_2  id h.69xd0lt8uptn
+   heading 'Gamma'                HEADING_3  id h.4i3qbod15x6l
+
+== E prose paragraph edited above the headings (indexes of all below move)
+   heading 'Title'                HEADING_1  id h.2sj3ga6vjxpt
+   heading 'Alpha edited'         HEADING_2  id h.ahjv1bs3v2h1
+   heading 'Beta2'                HEADING_2  id h.ycjnhg1vz684
+   item    'one'                  level 0 list kix.62og7iqwk18i
+   item    'sub a'                level 1 list kix.62og7iqwk18i
+   item    'sub b'                level 1 list kix.62og7iqwk18i
+   item    'two'                  level 0 list kix.62og7iqwk18i
+   heading 'Delta'                HEADING_2  id h.69xd0lt8uptn
+   heading 'Gamma'                HEADING_3  id h.4i3qbod15x6l
+
+-- export, after A-E
+# Title
+
+## Alpha edited
+
+Para one. More.
+
+## Beta2
+
+1. one
+    1. sub a
+    2. sub b
+2. two
+
+## Delta
+
+### Gamma
+
+Last.
+
+
+== F nested item's text edited in place: insert ' edited' at its end
+   heading 'Title'                HEADING_1  id h.2sj3ga6vjxpt
+   heading 'Alpha edited'         HEADING_2  id h.ahjv1bs3v2h1
+   heading 'Beta2'                HEADING_2  id h.ycjnhg1vz684
+   item    'one'                  level 0 list kix.62og7iqwk18i
+   item    'sub a edited'         level 1 list kix.62og7iqwk18i
+   item    'sub b'                level 1 list kix.62og7iqwk18i
+   item    'two'                  level 0 list kix.62og7iqwk18i
+   heading 'Delta'                HEADING_2  id h.69xd0lt8uptn
+   heading 'Gamma'                HEADING_3  id h.4i3qbod15x6l
+
+== G new item after a nested item: insert newline + 'sub c' at its end
+   heading 'Title'                HEADING_1  id h.2sj3ga6vjxpt
+   heading 'Alpha edited'         HEADING_2  id h.ahjv1bs3v2h1
+   heading 'Beta2'                HEADING_2  id h.ycjnhg1vz684
+   item    'one'                  level 0 list kix.62og7iqwk18i
+   item    'sub a edited'         level 1 list kix.62og7iqwk18i
+   item    'sub b'                level 1 list kix.62og7iqwk18i
+   item    'sub c'                level 1 list kix.62og7iqwk18i
+   item    'two'                  level 0 list kix.62og7iqwk18i
+   heading 'Delta'                HEADING_2  id h.69xd0lt8uptn
+   heading 'Gamma'                HEADING_3  id h.4i3qbod15x6l
+
+== H nested item removed: delete its paragraph
+   heading 'Title'                HEADING_1  id h.2sj3ga6vjxpt
+   heading 'Alpha edited'         HEADING_2  id h.ahjv1bs3v2h1
+   heading 'Beta2'                HEADING_2  id h.ycjnhg1vz684
+   item    'one'                  level 0 list kix.62og7iqwk18i
+   item    'sub b'                level 1 list kix.62og7iqwk18i
+   item    'sub c'                level 1 list kix.62og7iqwk18i
+   item    'two'                  level 0 list kix.62og7iqwk18i
+   heading 'Delta'                HEADING_2  id h.69xd0lt8uptn
+   heading 'Gamma'                HEADING_3  id h.4i3qbod15x6l
+
+== I new item after a level-0 item, text led by a tab
+   heading 'Title'                HEADING_1  id h.2sj3ga6vjxpt
+   heading 'Alpha edited'         HEADING_2  id h.ahjv1bs3v2h1
+   heading 'Beta2'                HEADING_2  id h.ycjnhg1vz684
+   item    'one'                  level 0 list kix.62og7iqwk18i
+   item    'sub b'                level 1 list kix.62og7iqwk18i
+   item    'sub c'                level 1 list kix.62og7iqwk18i
+   item    'two'                  level 0 list kix.62og7iqwk18i
+   item    '\tsub under two'      level 0 list kix.62og7iqwk18i
+   heading 'Delta'                HEADING_2  id h.69xd0lt8uptn
+   heading 'Gamma'                HEADING_3  id h.4i3qbod15x6l
+
+-- export, after F-I
+# Title
+
+## Alpha edited
+
+Para one. More.
+
+## Beta2
+
+1. one
+    1. sub b
+    2. sub c
+2. two
+3. 	sub under two
+
+## Delta
+
+### Gamma
+
+Last.
+
+
+== J list written again: delete its paragraphs, insert lines with tabs, NUMBERED_DECIMAL_ALPHA_ROMAN
+   heading 'Title'                HEADING_1  id h.2sj3ga6vjxpt
+   heading 'Alpha edited'         HEADING_2  id h.ahjv1bs3v2h1
+   heading 'Beta2'                HEADING_2  id h.ycjnhg1vz684
+   item    'one'                  level 0 list kix.h66zxzgnhd31
+   item    'sub b'                level 1 list kix.h66zxzgnhd31
+   item    'sub c'                level 1 list kix.h66zxzgnhd31
+   item    'two'                  level 0 list kix.h66zxzgnhd31
+   item    'sub under two'        level 1 list kix.h66zxzgnhd31
+   item    'deeper'               level 2 list kix.h66zxzgnhd31
+   item    'three'                level 0 list kix.h66zxzgnhd31
+   heading 'Delta'                HEADING_2  id h.69xd0lt8uptn
+   heading 'Gamma'                HEADING_3  id h.4i3qbod15x6l
+
+-- export, after J
+# Title
+
+## Alpha edited
+
+Para one. More.
+
+## Beta2
+
+1. one
+    1. sub b
+    2. sub c
+2. two
+    1. sub under two
+        1. deeper
+3. three
+
+## Delta
+
+### Gamma
+
+Last.
+
+
+== K whole replace: files.update with the Doc's own normalized export
+   heading 'Title'                HEADING_1  id h.5su3a22jgh4z
+   heading 'Alpha edited'         HEADING_2  id h.9j82j0opdro9
+   heading 'Beta2'                HEADING_2  id h.xdzzp33qx0ti
+   item    'one'                  level 0 list kix.xmo37xu3nrph
+   item    'sub b'                level 1 list kix.xmo37xu3nrph
+   item    'sub c'                level 1 list kix.xmo37xu3nrph
+   item    'two'                  level 0 list kix.xmo37xu3nrph
+   item    'sub under two'        level 1 list kix.x3n5vt5t1q2u
+   item    'deeper'               level 2 list kix.x3n5vt5t1q2u
+   item    'three'                level 0 list kix.x3n5vt5t1q2u
+   heading 'Delta'                HEADING_2  id h.co7l51i15em9
+   heading 'Gamma'                HEADING_3  id h.5hx5e5jkdzno
+   'Title'          CHANGED h.2sj3ga6vjxpt -> h.5su3a22jgh4z
+   'Alpha edited'   CHANGED h.ahjv1bs3v2h1 -> h.9j82j0opdro9
+   'Beta2'          CHANGED h.ycjnhg1vz684 -> h.xdzzp33qx0ti
+   'Delta'          CHANGED h.69xd0lt8uptn -> h.co7l51i15em9
+   'Gamma'          CHANGED h.4i3qbod15x6l -> h.5hx5e5jkdzno
+
+== L whole replace again, same text
+   heading 'Title'                HEADING_1  id h.urrdtgptfypn
+   heading 'Alpha edited'         HEADING_2  id h.f4yutzcfmad
+   heading 'Beta2'                HEADING_2  id h.143pgtzc0h1t
+   item    'one'                  level 0 list kix.l6u5dag7yi9j
+   item    'sub b'                level 1 list kix.l6u5dag7yi9j
+   item    'sub c'                level 1 list kix.l6u5dag7yi9j
+   item    'two'                  level 0 list kix.l6u5dag7yi9j
+   item    'sub under two'        level 1 list kix.4483dgs2hmh3
+   item    'deeper'               level 2 list kix.4483dgs2hmh3
+   item    'three'                level 0 list kix.4483dgs2hmh3
+   heading 'Delta'                HEADING_2  id h.jm2tdee7bwox
+   heading 'Gamma'                HEADING_3  id h.svb84a23fy6m
+   'Title'          CHANGED h.5su3a22jgh4z -> h.urrdtgptfypn
+   'Alpha edited'   CHANGED h.9j82j0opdro9 -> h.f4yutzcfmad
+   'Beta2'          CHANGED h.xdzzp33qx0ti -> h.143pgtzc0h1t
+   'Delta'          CHANGED h.co7l51i15em9 -> h.jm2tdee7bwox
+   'Gamma'          CHANGED h.5hx5e5jkdzno -> h.svb84a23fy6m
+
+Doc trashed

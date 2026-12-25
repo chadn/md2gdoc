@@ -1,0 +1,222 @@
+{
+ "format":1,
+ "row":4,
+ "title":"a footnote by requests",
+ "pd005":{
+  "sent":"`createFootnote`, then its text; and the first batch alone",
+  "on":"PA-001, FN-001",
+  "read":"Export",
+  "decides":"The footnote default, and what half of it leaves"
+ },
+ "added":null,
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "PA-001 footnote":{
+   "case":"PA-001",
+   "input":{
+    "text":"Para before the block.\n\nAlpha line one\nbeta line two\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "input_from":"cases.py, PA-001",
+   "planned":[{"step":"createFootnote","what":"$ae82bc","kind":"batch"},"$493c73"],
+   "runs":[
+    {"run":"A","_at":"2026-12-07T21:50:57Z","route":"files.create","before":"$e762d7","steps":"$a35470"},
+    {"run":"B","_at":"2026-12-07T21:51:14Z","route":"files.create","before":"$e762d7","steps":"$a35470"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "FN-001 footnote":{
+   "case":"FN-001",
+   "input":{
+    "text":"Para before the block.\n\nA line with an alpha note[^1] in it.\n\n[^1]: The beta footnote text.\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "input_from":"cases.py, FN-001",
+   "planned":[{"step":"createFootnote","what":"$6c7dca","kind":"batch"},"$493c73"],
+   "runs":[
+    {"run":"A","_at":"2026-12-07T21:51:31Z","route":"files.create","before":"$8653e2","steps":"$675d5b"},
+    {"run":"B","_at":"2026-12-07T21:51:47Z","route":"files.create","before":"$8653e2","steps":"$675d5b"}
+   ],
+   "agree":true,
+   "differences":[]
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "0211a0":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "281919":"00000000000000000000000000000000000000000000",
+  "331260":"the requiredRevisionId of the documents.get before",
+  "493c73":{"step":"its text","what":"$55ce85","kind":"batch"},
+  "4ac2a4":{
+   "footnoteId":"OBJECT_1",
+   "content":[
+    {"endIndex":24,"paragraph":{"elements":[{"endIndex":24,"textRun":{"content":"The beta footnote text.\n","textStyle":"$add041"}}],"paragraphStyle":{"namedStyleType":"NORMAL_TEXT","lineSpacing":100,"direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"}}}}
+   ]
+  },
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "55ce85":"`QQNOTE footnote text.` put into the new footnote by `insertText`, in a second batch",
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5b9e6a":{"is_the_one_read_before_the_step":false,"is_the_one_in_the_reply":true},
+  "5c3f9f":[
+   {
+    "endIndex":23,
+    "paragraph":{"elements":[{"endIndex":23,"textRun":{"content":" QQNOTE footnote text.\n","textStyle":"$add041"}}],"paragraphStyle":"$b534a1"}
+   }
+  ],
+  "675d5b":[
+   {
+    "step":"createFootnote",
+    "what":"$6c7dca",
+    "kind":"batch",
+    "requests":[{"createFootnote":{"location":{"index":80}}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":{"replies":[{"createFootnote":{"footnoteId":"OBJECT_2"}}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{}],"commentUpdateState":"NO_UPDATES_REQUESTED"},
+    "after":{"export":{"text":"Para before the block.\n\nA line with an alpha note[^1] in it.\n\nPara after the block[^2].\n\n[^1]: The beta footnote text.\n\n[^2]:  ","odd":["trailing spaces on lines (count): 9 (2)","no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":"$80461c","footnotes":{"OBJECT_1":"$4ac2a4","OBJECT_2":{"footnoteId":"OBJECT_2","content":"$6e5c26"}}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {
+    "step":"its text",
+    "what":"$55ce85",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"segmentId":"OBJECT_2","index":1},"text":"QQNOTE footnote text."}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\nA line with an alpha note[^1] in it.\n\nPara after the block[^2].\n\n[^1]: The beta footnote text.\n\n[^2]:  QQNOTE footnote text.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":"$80461c","footnotes":{"OBJECT_1":"$4ac2a4","OBJECT_2":{"footnoteId":"OBJECT_2","content":"$5c3f9f"}}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "6c7dca":"`createFootnote` right after `Para after the block`, and nothing else: the first batch alone",
+  "6e5c26":[
+   {
+    "endIndex":2,
+    "paragraph":{"elements":[{"endIndex":2,"textRun":{"content":" \n","textStyle":"$add041"}}],"paragraphStyle":"$b534a1"}
+   }
+  ],
+  "73a9d8":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "7ed988":{
+   "$content":[
+    "$11661e",
+    "$73a9d8",
+    "$f01395",
+    {"startIndex":0,"endIndex":30,"paragraph":{"elements":[{"startIndex":0,"endIndex":28,"textRun":{"content":"Alpha line one beta line two","textStyle":{}}},{"startIndex":28,"endIndex":29,"footnoteReference":"$8bb5bc"},{"startIndex":29,"endIndex":30,"textRun":{"content":"\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},
+    "$f01395",
+    "$0211a0"
+   ]
+  },
+  "80461c":{
+   "$content":[
+    "$11661e",
+    "$73a9d8",
+    "$f01395",
+    "$97e398",
+    "$f01395",
+    {"startIndex":0,"endIndex":23,"paragraph":{"elements":[{"startIndex":0,"endIndex":20,"textRun":{"content":"Para after the block","textStyle":{}}},{"startIndex":20,"endIndex":21,"footnoteReference":{"footnoteId":"OBJECT_2","footnoteNumber":"2","textStyle":{}}},{"startIndex":21,"endIndex":23,"textRun":{"content":".\n","textStyle":{}}}],"paragraphStyle":"$09c686"}}
+   ]
+  },
+  "8653e2":{
+   "export":{
+    "text":"Para before the block.\n\nA line with an alpha note[^1] in it.\n\nPara after the block.\n\n[^1]: The beta footnote text.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $73a9d8 $f01395 $97e398 $f01395 $0211a0]"},
+    "footnotes":{"OBJECT_1":"$4ac2a4"}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "8bb5bc":{"footnoteId":"OBJECT_1","footnoteNumber":"1","textStyle":{}},
+  "97e398":{
+   "startIndex":0,
+   "endIndex":34,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":25,"textRun":{"content":"A line with an alpha note","textStyle":{}}},{"startIndex":25,"endIndex":26,"footnoteReference":"$8bb5bc"},{"startIndex":26,"endIndex":34,"textRun":{"content":" in it.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "a35470":[
+   {
+    "step":"createFootnote",
+    "what":"$ae82bc",
+    "kind":"batch",
+    "requests":[{"createFootnote":{"location":{"index":53}}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":{"replies":[{"createFootnote":{"footnoteId":"OBJECT_1"}}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{}],"commentUpdateState":"NO_UPDATES_REQUESTED"},
+    "after":{"export":{"text":"Para before the block.\n\nAlpha line one beta line two[^1]\n\nPara after the block.\n\n[^1]:  ","odd":["trailing spaces on lines (count): 7 (2)","no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":"$7ed988","footnotes":{"OBJECT_1":{"footnoteId":"OBJECT_1","content":"$6e5c26"}}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {
+    "step":"its text",
+    "what":"$55ce85",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"segmentId":"OBJECT_1","index":1},"text":"QQNOTE footnote text."}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\nAlpha line one beta line two[^1]\n\nPara after the block.\n\n[^1]:  QQNOTE footnote text.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":"$7ed988","footnotes":{"OBJECT_1":{"footnoteId":"OBJECT_1","content":"$5c3f9f"}}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "add041":{"fontSize":{"magnitude":10,"unit":"PT"}},
+  "ae82bc":"`createFootnote` right after `beta line two`, and nothing else: the first batch alone",
+  "b534a1":{"namedStyleType":"NORMAL_TEXT","lineSpacing":100,"direction":"LEFT_TO_RIGHT"},
+  "df36cd":{
+   "replies":[{}],
+   "writeControl":"$4dc1b2",
+   "documentId":"$281919",
+   "suggestionResponses":[{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "e762d7":{
+   "export":{
+    "text":"Para before the block.\n\nAlpha line one beta line two\n\nPara after the block.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":29,"paragraph":{"elements":[{"startIndex":0,"endIndex":29,"textRun":{"content":"Alpha line one beta line two\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  }
+ }
+}

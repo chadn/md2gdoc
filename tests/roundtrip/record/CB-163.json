@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-163",
+ "feature":"code block",
+ "title":"the language `javascript`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```javascript\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"8d06ca8ee10b904a4ee41515e7962600db9d99470289d2e5d3a1925b9c1b8662",
+  "runs":[
+   {"started":"2026-12-06T05:40:07Z","finished":"2026-12-06T05:40:17Z"},
+   {"started":"2026-12-06T05:40:17Z","finished":"2026-12-06T05:40:26Z"}
+  ],
+  "digest":"0d83a8a3a50920e3908a2702ef524088154a925f2c93fc7e2d1082e762295b1a",
+  "agreement":"~11c501",
+  "observed":{"route":"files.update","edits":{},"import":"~8eddad"}
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

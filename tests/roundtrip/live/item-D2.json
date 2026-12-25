@@ -1,0 +1,287 @@
+{
+ "format":1,
+ "item":"D2",
+ "stage":1,
+ "title":"characters no case shows Google keeping",
+ "asked":"A soft hyphen U+00AD; a flag of tag characters; U+2061 to U+2064; U+202A, U+202B, U+202D; a private-use character; U+FFFC; U+0001, U+0008, U+001B. Each imported, and each sent by `insertText` on PA-001, all in one batch. Read back: documents.get's text, the export.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "D2 imported":{
+   "case":null,
+   "input":{
+    "text":"Para before the block.\n\nQ01 a\u00adb\n\nQ02 a\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7fb\n\nQ03 a\u2061b\n\nQ04 a\u2062b\n\nQ05 a\u2063b\n\nQ06 a\u2064b\n\nQ07 a\u202ab\n\nQ08 a\u202bb\n\nQ09 a\u202db\n\nQ10 a\ue000b\n\nQ11 a\ufffcb\n\nQ12 a\u0001b\n\nQ13 a\bb\n\nQ14 a\u001bb\n\nPara after the block.\n",
+    "odd":["U+00AD: 1 on line 3","U+1F3F4: 1 on line 5","U+E0067: 2 on line 5","U+E0062: 1 on line 5","U+E0065: 1 on line 5","U+E006E: 1 on line 5","U+E007F: 1 on line 5","U+2061: 1 on line 7","U+2062: 1 on line 9","U+2063: 1 on line 11","U+2064: 1 on line 13","U+202A: 1 on line 15","U+202B: 1 on line 17","U+202D: 1 on line 19","U+E000: 1 on line 21","U+FFFC: 1 on line 23","U+0001: 1 on line 25","U+0008: 1 on line 27","U+001B: 1 on line 29"]
+   },
+   "input_from":"live.py: a paragraph for each character, `Q01 a?b` and on, between the two paragraphs every case has",
+   "planned":[],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T14:19:20Z","route":"files.create","before":"$3d2da7","steps":[]},
+    {"run":"B","_at":"2026-12-09T14:19:26Z","route":"files.create","before":"$3d2da7","steps":[]}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "D2 by insertText":{
+   "case":"PA-001",
+   "input":{
+    "text":"Para before the block.\n\nAlpha line one\nbeta line two\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "input_from":"cases.py, PA-001",
+   "planned":[
+    {"step":"all in one batch","what":"$e7c214","kind":"batch"},
+    {"step":"U+00AD soft hyphen alone","what":"$5f3ac5","kind":"batch"},
+    {"step":"$2ef0e6","what":"$0d9ac7","kind":"batch"},
+    {"step":"U+2061 alone","what":"$c29a10","kind":"batch"},
+    {"step":"U+2062 alone","what":"$42a312","kind":"batch"},
+    {"step":"U+2063 alone","what":"$bbe991","kind":"batch"},
+    {"step":"U+2064 alone","what":"$42435b","kind":"batch"},
+    {"step":"U+202A alone","what":"$3b715c","kind":"batch"},
+    {"step":"U+202B alone","what":"$290173","kind":"batch"},
+    {"step":"U+202D alone","what":"$8fbc58","kind":"batch"},
+    {"step":"U+E000 private use alone","what":"$29b239","kind":"batch"},
+    {"step":"U+FFFC alone","what":"$183e94","kind":"batch"},
+    {"step":"U+0001 alone","what":"$d512de","kind":"batch"},
+    {"step":"U+0008 alone","what":"$e5c4c8","kind":"batch"},
+    {"step":"U+001B alone","what":"$e97269","kind":"batch"}
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T14:19:34Z","route":"files.create","before":"$e762d7","steps":"$8a7439"},
+    {"run":"B","_at":"2026-12-09T14:19:46Z","route":"files.create","before":"$e762d7","steps":"$8a7439"}
+   ],
+   "agree":true,
+   "differences":[]
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "0211a0":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "0b5ac0":{"startIndex":0,"endIndex":1,"paragraph":{"elements":"$c84773","paragraphStyle":"$09c686"}},
+  "0d9ac7":"only where the batch of all was refused: `insertText` of `\\n\\nQ02 aa?b` with a flag of tag characters alone",
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "13a74f":{
+   "startIndex":0,
+   "endIndex":8,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":8,"textRun":{"content":"Q07 a\u202ab\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "183e94":"only where the batch of all was refused: `insertText` of `\\n\\nQ11 aa?b` with U+FFFC alone",
+  "1c83ef":{
+   "startIndex":0,
+   "endIndex":21,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":21,"textRun":{"content":"Q02 a\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7fb\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "1fada4":{
+   "startIndex":0,
+   "endIndex":7,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":7,"textRun":{"content":"Q12 ab\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "281919":"00000000000000000000000000000000000000000000",
+  "290173":"only where the batch of all was refused: `insertText` of `\\n\\nQ08 aa?b` with U+202B alone",
+  "29b239":"only where the batch of all was refused: `insertText` of `\\n\\nQ10 aa?b` with U+E000 private use alone",
+  "2b4e9a":{
+   "startIndex":0,
+   "endIndex":7,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":7,"textRun":{"content":"Q13 ab\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "2ef0e6":"a flag of tag characters alone",
+  "3b715c":"only where the batch of all was refused: `insertText` of `\\n\\nQ07 aa?b` with U+202A alone",
+  "3d2da7":{
+   "export":{
+    "text":"Para before the block.\n\nQ01 a\u00adb\n\nQ02 a\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7fb\n\nQ03 a\u2061b\n\nQ04 a\u2062b\n\nQ05 a\u2063b\n\nQ06 a\u2064b\n\nQ07 a\u202ab\n\nQ08 a\u202bb\n\nQ09 a\u202db\n\nQ10 ab\n\nQ11 a\ufffcb\n\nQ12 ab\n\nQ13 ab\n\nQ14 ab\n\nPara after the block.",
+    "odd":["U+00AD: 1 on line 3","U+1F3F4: 1 on line 5","U+E0067: 2 on line 5","U+E0062: 1 on line 5","U+E0065: 1 on line 5","U+E006E: 1 on line 5","U+E007F: 1 on line 5","U+2061: 1 on line 7","U+2062: 1 on line 9","U+2063: 1 on line 11","U+2064: 1 on line 13","U+202A: 1 on line 15","U+202B: 1 on line 17","U+202D: 1 on line 19","U+FFFC: 1 on line 23","no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $73a9d8 $f01395 $f8fe5a $f01395 $1c83ef $f01395 $cd856c $f01395 $88eb8a $f01395 $aeedb8 $f01395 $51ba3c $f01395 $13a74f $f01395 $931e04 $f01395 $64f9b8 $f01395 $9a7ca7 $f01395 $ee1c94 $f01395 $1fada4 $f01395 $2b4e9a $f01395 $5b0909 $f01395 $0211a0]"}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "42435b":"only where the batch of all was refused: `insertText` of `\\n\\nQ06 aa?b` with U+2064 alone",
+  "42a312":"only where the batch of all was refused: `insertText` of `\\n\\nQ04 aa?b` with U+2062 alone",
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "51ba3c":{
+   "startIndex":0,
+   "endIndex":8,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":8,"textRun":{"content":"Q06 a\u2064b\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5b0909":{
+   "startIndex":0,
+   "endIndex":7,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":7,"textRun":{"content":"Q14 ab\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "5f3ac5":"only where the batch of all was refused: `insertText` of `\\n\\nQ01 aa?b` with U+00AD soft hyphen alone",
+  "64f9b8":{
+   "startIndex":0,
+   "endIndex":8,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":8,"textRun":{"content":"Q09 a\u202db\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "6eb429":{
+   "startIndex":0,
+   "endIndex":29,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":29,"textRun":{"content":"Alpha line one beta line two\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "73a9d8":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "88eb8a":{
+   "startIndex":0,
+   "endIndex":8,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":8,"textRun":{"content":"Q04 a\u2062b\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "8a7439":[
+   {
+    "step":"all in one batch",
+    "what":"$e7c214",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":76},"text":"\n\nQ01 a\u00adb\n\nQ02 a\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7fb\n\nQ03 a\u2061b\n\nQ04 a\u2062b\n\nQ05 a\u2063b\n\nQ06 a\u2064b\n\nQ07 a\u202ab\n\nQ08 a\u202bb\n\nQ09 a\u202db\n\nQ10 a\ue000b\n\nQ11 a\ufffcb\n\nQ12 a\u0001b\n\nQ13 a\bb\n\nQ14 a\u001bb"}}],
+    "write_control":"the requiredRevisionId of the documents.get before",
+    "_tries":{"n":1,"failed":[]},
+    "reply":{"replies":[{}],"writeControl":{"requiredRevisionId":"REVISION_ID"},"documentId":"$281919","suggestionResponses":[{}],"commentUpdateState":"NO_UPDATES_REQUESTED"},
+    "after":{"export":{"text":"Para before the block.\n\nAlpha line one beta line two\n\nPara after the block.\n\nQ01 a\u00adb\n\nQ02 a\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7fb\n\nQ03 a\u2061b\n\nQ04 a\u2062b\n\nQ05 a\u2063b\n\nQ06 a\u2064b\n\nQ07 a\u202ab\n\nQ08 a\u202bb\n\nQ09 a\u202db\n\nQ10 ab\n\nQ11 a\ufffcb\n\nQ12 ab\n\nQ13 ab\n\nQ14 ab","odd":["U+00AD: 1 on line 7","U+1F3F4: 1 on line 9","U+E0067: 2 on line 9","U+E0062: 1 on line 9","U+E0065: 1 on line 9","U+E006E: 1 on line 9","U+E007F: 1 on line 9","U+2061: 1 on line 11","U+2062: 1 on line 13","U+2063: 1 on line 15","U+2064: 1 on line 17","U+202A: 1 on line 19","U+202B: 1 on line 21","U+202D: 1 on line 23","U+FFFC: 1 on line 27","no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $6eb429 $f01395 $0211a0 $0b5ac0 $f8fe5a $0b5ac0 $1c83ef $0b5ac0 $cd856c $0b5ac0 $88eb8a $0b5ac0 $aeedb8 $0b5ac0 $51ba3c $0b5ac0 $13a74f $0b5ac0 $931e04 $0b5ac0 $64f9b8 $0b5ac0 $9a7ca7 $0b5ac0 $ee1c94 $0b5ac0 $1fada4 $0b5ac0 $2b4e9a $0b5ac0 $5b0909]"}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":{"is_the_one_read_before_the_step":false,"is_the_one_in_the_reply":true}}
+   },
+   {"step":"U+00AD soft hyphen alone","what":"$5f3ac5","kind":"batch","no_place":"$ced10b"},
+   {"step":"$2ef0e6","what":"$0d9ac7","kind":"batch","no_place":"$ced10b"},
+   {"step":"U+2061 alone","what":"$c29a10","kind":"batch","no_place":"$ced10b"},
+   {"step":"U+2062 alone","what":"$42a312","kind":"batch","no_place":"$ced10b"},
+   {"step":"U+2063 alone","what":"$bbe991","kind":"batch","no_place":"$ced10b"},
+   {"step":"U+2064 alone","what":"$42435b","kind":"batch","no_place":"$ced10b"},
+   {"step":"U+202A alone","what":"$3b715c","kind":"batch","no_place":"$ced10b"},
+   {"step":"U+202B alone","what":"$290173","kind":"batch","no_place":"$ced10b"},
+   {"step":"U+202D alone","what":"$8fbc58","kind":"batch","no_place":"$ced10b"},
+   {"step":"U+E000 private use alone","what":"$29b239","kind":"batch","no_place":"$ced10b"},
+   {"step":"U+FFFC alone","what":"$183e94","kind":"batch","no_place":"$ced10b"},
+   {"step":"U+0001 alone","what":"$d512de","kind":"batch","no_place":"$ced10b"},
+   {"step":"U+0008 alone","what":"$e5c4c8","kind":"batch","no_place":"$ced10b"},
+   {"step":"U+001B alone","what":"$e97269","kind":"batch","no_place":"$ced10b"}
+  ],
+  "8fbc58":"only where the batch of all was refused: `insertText` of `\\n\\nQ09 aa?b` with U+202D alone",
+  "931e04":{
+   "startIndex":0,
+   "endIndex":8,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":8,"textRun":{"content":"Q08 a\u202bb\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "9a7ca7":{
+   "startIndex":0,
+   "endIndex":7,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":7,"textRun":{"content":"Q10 ab\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "aeedb8":{
+   "startIndex":0,
+   "endIndex":8,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":8,"textRun":{"content":"Q05 a\u2063b\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "bbe991":"only where the batch of all was refused: `insertText` of `\\n\\nQ05 aa?b` with U+2063 alone",
+  "c29a10":"only where the batch of all was refused: `insertText` of `\\n\\nQ03 aa?b` with U+2061 alone",
+  "c84773":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+  "cd856c":{
+   "startIndex":0,
+   "endIndex":8,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":8,"textRun":{"content":"Q03 a\u2061b\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "ced10b":"not sent: the batch before it was applied",
+  "d512de":"only where the batch of all was refused: `insertText` of `\\n\\nQ12 aa?b` with U+0001 alone",
+  "e5c4c8":"only where the batch of all was refused: `insertText` of `\\n\\nQ13 aa?b` with U+0008 alone",
+  "e762d7":{
+   "export":{
+    "text":"Para before the block.\n\nAlpha line one beta line two\n\nPara after the block.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $6eb429 $f01395 $0211a0]"}},
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "e7c214":"`insertText` of 14 new paragraphs, `Q01 a?b` to `Q14 a?b`, each with one of the characters in place of `?`, at the end of `Para after the block.`, two newlines before each, as R6's new paragraph after a paragraph",
+  "e97269":"only where the batch of all was refused: `insertText` of `\\n\\nQ14 aa?b` with U+001B alone",
+  "ee1c94":{
+   "startIndex":0,
+   "endIndex":8,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":8,"textRun":{"content":"Q11 a\ufffcb\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":"$c84773",
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f8fe5a":{
+   "startIndex":0,
+   "endIndex":8,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":8,"textRun":{"content":"Q01 a\u00adb\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  }
+ }
+}

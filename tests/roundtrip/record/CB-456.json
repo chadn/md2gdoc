@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-456",
+ "feature":"code block",
+ "title":"mixed 46: a 3-backtick fence, the language python, an entity and a tag, in a bullet item, after a table and a blank line, no blank line after it",
+ "tier":"IMPORT",
+ "covers":"~c02e6d",
+ "input":{
+  "text":"| Name | Value |\n| --- | --- |\n| one | two |\n\n- Item:\n\n  ```python\n  alpha = 1\n  &amp; <b>x</b>\n  gamma = 3\n  ```\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"3cbc75c9fa0cf6ec019f724e3f41546f797f3e1152ce2dc351782676da4d1bbf",
+  "runs":[
+   {"started":"2026-12-06T07:25:56Z","finished":"2026-12-06T07:26:05Z"},
+   {"started":"2026-12-06T07:26:05Z","finished":"2026-12-06T07:26:15Z"}
+  ],
+  "digest":"240b4830ae7e26ba427b7793448321f48ae63a8d1b5fcc5f6fd9354f8b651cb9",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"\n\n| Name | Value |\n| :---- | :---- |\n| one | two |\n\n- Item:\n\n```py\nalpha = 1\n&amp; <b>x</b>\ngamma = 3\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":"~3e174a",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

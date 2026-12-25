@@ -1,0 +1,552 @@
+{
+ "format":1,
+ "item":"L2",
+ "stage":7,
+ "title":"the rest of a URL's characters",
+ "asked":"What Google stores and exports for the characters a URL may hold that L1 did not send, each target put on by md2gdoc's `sync`: a port, a user part, every sub-delimiter, `:` and `@` in a path, a query and a fragment, an IPv4 host, `localhost`, a host in capitals, a Google Docs heading link, a non-ASCII path, an anchor with `.` `_` `:` and `\u00fc`, a relative target with `, + @ =`, and mailto with two addresses, a cc and a body; then a word changed beside each, and quiet syncs.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "L2 the rest of a URL's characters":{
+   "case":null,
+   "input":"$b0b909",
+   "input_from":"live.py: plain paragraphs, one for each target",
+   "planned":[
+    {"step":"likely targets put in","what":"$7ba9b4","kind":"sync"},
+    {"step":"the other targets put in","what":"$71f631","kind":"sync"},
+    {"step":"quiet, the links","what":"$de2609","kind":"sync"},
+    {"step":"words beside each","what":"$e452d0","kind":"sync"},
+    {"step":"quiet","what":"$de2609","kind":"sync"}
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-17T23:10:25Z","route":"files.create","before":"$7704f2","_id_shape":"$49aa84","file_before":"$b0b909","state_before":"$9bf3d6","steps":"$b524b3"},
+    {"run":"B","_at":"2026-12-17T23:11:02Z","route":"files.create","before":"$7704f2","_id_shape":{"underscore_beside_dash":false,"underscores":1,"dashes":1},"file_before":"$b0b909","state_before":"$9bf3d6","steps":"$b524b3"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":null,
+   "offline":null,
+   "shapes_not_proven_when_sent":[["likely targets put in",[]],["the other targets put in",[]],["words beside each",[]]],
+   "allowed":[],
+   "model":{
+    "run":"model",
+    "_at":"2026-12-17T23:10:25Z",
+    "route":"files.create",
+    "before":{"export":"$5a5e86","documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-1","dropped_styles_sha256":"$db4700"},"body":{"$content":["$6f79bd","$baf190","$8edca0",{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$b47ddf","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$477db4","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":26,"paragraph":{"elements":"$4650ff","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$eb5238","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":28,"paragraph":{"elements":"$6b1df2","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":30,"paragraph":{"elements":"$72de0c","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":27,"paragraph":{"elements":"$e6fdaa","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":27,"paragraph":{"elements":"$16614b","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":29,"paragraph":{"elements":"$77812b","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":24,"paragraph":{"elements":"$91974d","paragraphStyle":"$872b6c"}},"$8edca0","$ac40e8","$8edca0","$1a7c00","$8edca0","$2ba906","$8edca0","$6d3c49","$8edca0","$7b65be","$8edca0","$10e43b"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "_id_shape":"$49aa84",
+    "file_before":"$b0b909",
+    "state_before":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$5a5e86","local":"$b0b909","rules":2,"footer":false},
+    "steps":[{"step":"likely targets put in","what":"$7ba9b4","kind":"sync","file_before":"$1f5e6c","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit by 10 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$4beb49","requiredRevisionId":"rev-1"},"reply":{"writeControl":{"requiredRevisionId":"rev-2"}}}],"_reads":"$043089"},"way":"requests","closing_check":"passed","after":{"export":"$38bb72","documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-2","dropped_styles_sha256":"$db4700"},"body":{"$content":"[$6f79bd $baf190 $8edca0 $180a54 $8edca0 $c73646 $8edca0 $c651f6 $8edca0 $cc11d5 $8edca0 $64e8c2 $8edca0 $5cabc9 $8edca0 $1a7a68 $8edca0 $20f7be $8edca0 $f7f036 $8edca0 $bb05fe $8edca0 $ac40e8 $8edca0 $1a7c00 $8edca0 $2ba906 $8edca0 $6d3c49 $8edca0 $7b65be $8edca0 $10e43b]"}},"_settle":"md2gdoc's own settled read"},"file_after":"$1f5e6c","state_after":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$38bb72","local":"$1f5e6c","rules":2,"footer":false},"reads_as_file":true},{"step":"the other targets put in","what":"$71f631","kind":"sync","file_before":"$108eb0","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit by 5 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$b6d9ac","requiredRevisionId":"rev-2"},"reply":{"writeControl":{"requiredRevisionId":"rev-3"}}}],"_reads":"$043089"},"way":"requests","closing_check":"passed","after":"$e18097","file_after":"$108eb0","state_after":"$e8f985","reads_as_file":true},{"step":"quiet, the links","what":"$de2609","kind":"sync","file_before":"$108eb0","gdoc_as_last_read":true,"command":"$bb9695","way":"nothing written","closing_check":"not run: no requests sent","after":"$e18097","file_after":"$108eb0","state_after":"$e8f985","reads_as_file":true,"quiet":true},{"step":"words beside each","what":"$e452d0","kind":"sync","file_before":"$b3151d","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit by 15 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$e5b3ee","requiredRevisionId":"rev-3"},"reply":{"writeControl":{"requiredRevisionId":"rev-4"}}}],"_reads":"$043089"},"way":"requests","closing_check":"passed","after":"$0d9342","file_after":"$b3151d","state_after":"$849c1a","reads_as_file":true},{"step":"quiet","what":"$de2609","kind":"sync","file_before":"$b3151d","gdoc_as_last_read":true,"command":"$bb9695","way":"nothing written","closing_check":"not run: no requests sent","after":"$0d9342","file_after":"$b3151d","state_after":"$849c1a","reads_as_file":true,"quiet":true}]
+   }
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "0040e5":[{"startIndex":0,"endIndex":25,"textRun":{"content":"User line of words here.\n","textStyle":{}}}],
+  "00fd68":{
+   "startIndex":0,
+   "endIndex":3,
+   "textRun":{"content":"Two","textStyle":{"underline":true,"foregroundColor":"$9bba45","link":"$9b854d"}}
+  },
+  "0211a0":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$4a1e93","paragraphStyle":"$09c686"}},
+  "02fb3a":["$810988","$c95b8b"],
+  "0344de":{"startIndex":6,"endIndex":27,"textRun":"$8b4267"},
+  "043089":["export","get_doc","export","version","export","get_doc","export","version"],
+  "047523":{
+   "startIndex":0,
+   "endIndex":5,
+   "textRun":{"content":"Local","textStyle":{"underline":true,"foregroundColor":"$9bba45","link":"$948204"}}
+  },
+  "0571d4":["$f55bca","$9dacef"],
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "0d870b":{"url":"http://docs/a,b+c@d=e.md"},
+  "0d9342":{
+   "export":"$d787a2",
+   "documents.get":{
+    "$meta":{"documentId":"doc-1","revisionId":"rev-4","dropped_styles_sha256":"$db4700"},
+    "body":{"$content":["$6f79bd","$baf190","$8edca0",{"startIndex":0,"endIndex":29,"paragraph":{"elements":"$656216","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":29,"paragraph":{"elements":"$02fb3a","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":30,"paragraph":{"elements":"$2e475e","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":27,"paragraph":{"elements":"$5eee83","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":32,"paragraph":{"elements":"$555481","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":34,"paragraph":{"elements":"$9abcc6","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":31,"paragraph":{"elements":"$1f0ed4","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":31,"paragraph":{"elements":"$528b94","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":33,"paragraph":{"elements":"$b2ad32","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":28,"paragraph":{"elements":"$58b662","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":29,"paragraph":{"elements":"$1ffe7f","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":29,"paragraph":{"elements":"$9c8ed2","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":30,"paragraph":{"elements":"$0571d4","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":33,"paragraph":{"elements":"$557040","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":31,"paragraph":{"elements":"$cb864a","paragraphStyle":"$872b6c"}},"$8edca0","$10e43b"]}
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "0e22d8":{"startIndex":0,"endIndex":26,"paragraph":{"elements":"$e47340","paragraphStyle":"$09c686"}},
+  "0f4382":{"startIndex":0,"endIndex":26,"paragraph":{"elements":"$578bfe","paragraphStyle":"$09c686"}},
+  "108eb0":{
+   "text":"Para before the block.\n\n[Caps](https://Example.COM/Docs/Page) line of words here.\n\n[Port](https://example.com:8080/a/b?x=1) line of words here.\n\n[Local](http://localhost:8000/) line of words here.\n\n[Ip](https://127.0.0.1/x) line of words here.\n\n[Heading](https://docs.google.com/document/d/000000000000000000000000000000/edit#heading=h.abc123) line of words here.\n\n[Subdelims](https://example.org/a,b;c=d/e+f?q=1,2&r=a+b#frag) line of words here.\n\n[Accent](https://example.net/\u00fcber/stra\u00dfe) line of words here.\n\n[Anchor](#my.anchor_x:\u00fc) line of words here.\n\n[Relative](docs/a,b+c@d=e.md) line of words here.\n\n[Two](mailto:alice@example.com,bob@example.org) line of words here.\n\n[User](https://user:pass@example.com/x) line of words here.\n\n[Path](https://example.com/a:b@c!d$e&f'g(h)i*j~k%2F) line of words here.\n\n[Query](https://example.com/x?a=b!c$d&e='f'(g)*h;i/j?k:l@m) line of words here.\n\n[Fragment](https://example.com/x#a!b$c&d'e(f)g*h+i,j;k=l:m@n/o?p) line of words here.\n\n[Mailcc](mailto:carol@example.net?cc=dave@example.com&body=Hello%20there) line of words here.\n\nPara after the block.\n",
+   "odd":"$761f4f"
+  },
+  "10e43b":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$4a1e93","paragraphStyle":"$872b6c"}},
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "142166":{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$282a13","paragraphStyle":"$09c686"}},
+  "14f640":{"url":"https://user:pass@example.com/x"},
+  "158a64":["$4158b0","$0344de"],
+  "16614b":[{"startIndex":0,"endIndex":27,"textRun":{"content":"Anchor line of words here.\n","textStyle":{}}}],
+  "180a54":{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$282a13","paragraphStyle":"$872b6c"}},
+  "188053":{"startIndex":6,"endIndex":31,"textRun":"$bae68f"},
+  "19fbf4":["$a0b8dd","$4d5263"],
+  "1a7a68":{"startIndex":0,"endIndex":27,"paragraph":{"elements":"$158a64","paragraphStyle":"$872b6c"}},
+  "1a7c00":{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$40bb23","paragraphStyle":"$872b6c"}},
+  "1ed06f":{"startIndex":0,"endIndex":24,"paragraph":{"elements":"$9f44b0","paragraphStyle":"$09c686"}},
+  "1f0ed4":["$4158b0","$188053"],
+  "1f5e6c":{
+   "text":"Para before the block.\n\n[Caps](https://Example.COM/Docs/Page) line of words here.\n\n[Port](https://example.com:8080/a/b?x=1) line of words here.\n\n[Local](http://localhost:8000/) line of words here.\n\n[Ip](https://127.0.0.1/x) line of words here.\n\n[Heading](https://docs.google.com/document/d/000000000000000000000000000000/edit#heading=h.abc123) line of words here.\n\n[Subdelims](https://example.org/a,b;c=d/e+f?q=1,2&r=a+b#frag) line of words here.\n\n[Accent](https://example.net/\u00fcber/stra\u00dfe) line of words here.\n\n[Anchor](#my.anchor_x:\u00fc) line of words here.\n\n[Relative](docs/a,b+c@d=e.md) line of words here.\n\n[Two](mailto:alice@example.com,bob@example.org) line of words here.\n\nUser line of words here.\n\nPath line of words here.\n\nQuery line of words here.\n\nFragment line of words here.\n\nMailcc line of words here.\n\nPara after the block.\n",
+   "odd":"$761f4f"
+  },
+  "1ffe7f":["$f1cada","$c95b8b"],
+  "20f7be":{"startIndex":0,"endIndex":27,"paragraph":{"elements":"$e7613f","paragraphStyle":"$872b6c"}},
+  "21c021":{"url":"https://example.com:8080/a/b?x=1"},
+  "234e77":{"startIndex":0,"endIndex":29,"paragraph":{"elements":"$a267cc","paragraphStyle":"$09c686"}},
+  "262153":["$e9f426","$a787e2"],
+  "281919":"00000000000000000000000000000000000000000000",
+  "282a13":["$2a7728","$4d5263"],
+  "2a7728":{
+   "startIndex":0,
+   "endIndex":4,
+   "textRun":{"content":"Caps","textStyle":{"underline":true,"foregroundColor":"$9bba45","link":"$a4f514"}}
+  },
+  "2ba906":{"startIndex":0,"endIndex":26,"paragraph":{"elements":"$e47340","paragraphStyle":"$872b6c"}},
+  "2e475e":["$047523","$9dacef"],
+  "3055bc":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$a8c9be",
+   "local":"$108eb0",
+   "rules":2,
+   "footer":false
+  },
+  "30b48c":{"url":"https://docs.google.com/document/d/000000000000000000000000000000/edit#heading=h.abc123"},
+  "369a48":{"url":"mailto:carol@example.net?cc=dave@example.com&body=Hello%20there"},
+  "38bb72":{
+   "text":"Para before the block.\n\n[Caps](https://Example.COM/Docs/Page) line of words here.\n\n[Port](https://example.com:8080/a/b?x=1) line of words here.\n\n[Local](http://localhost:8000/) line of words here.\n\n[Ip](https://127.0.0.1/x) line of words here.\n\n[Heading](https://docs.google.com/document/d/000000000000000000000000000000/edit#heading=h.abc123) line of words here.\n\n[Subdelims](https://example.org/a,b;c=d/e+f?q=1,2&r=a+b#frag) line of words here.\n\n[Accent](https://example.net/%C3%BCber/stra%C3%9Fe) line of words here.\n\n[Anchor](#my.anchor_x:%C3%BC) line of words here.\n\n[Relative](http://docs/a,b+c@d=e.md) line of words here.\n\n[Two](mailto:alice@example.com,bob@example.org) line of words here.\n\nUser line of words here.\n\nPath line of words here.\n\nQuery line of words here.\n\nFragment line of words here.\n\nMailcc line of words here.\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "40bb23":[{"startIndex":0,"endIndex":25,"textRun":{"content":"Path line of words here.\n","textStyle":{}}}],
+  "4158b0":{
+   "startIndex":0,
+   "endIndex":6,
+   "textRun":{"content":"Accent","textStyle":{"underline":true,"foregroundColor":"$9bba45","link":"$712b31"}}
+  },
+  "43c434":"https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit",
+  "4650ff":[{"startIndex":0,"endIndex":26,"textRun":{"content":"Local line of words here.\n","textStyle":{}}}],
+  "477db4":[{"startIndex":0,"endIndex":25,"textRun":{"content":"Port line of words here.\n","textStyle":{}}}],
+  "49aa84":{"underscore_beside_dash":false,"underscores":0,"dashes":0},
+  "4a1e93":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+  "4beb49":[
+   {
+    "updateTextStyle":{"range":{"startIndex":274,"endIndex":277},"textStyle":{"link":"$9b854d"},"fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":244,"endIndex":252},"textStyle":{"link":"$0d870b"},"fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":216,"endIndex":222},"textStyle":{"link":{"url":"#my.anchor_x:%C3%BC"}},"fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":188,"endIndex":194},"textStyle":{"link":"$712b31"},"fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":157,"endIndex":166},"textStyle":{"link":"$9e589f"},"fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":128,"endIndex":135},"textStyle":{"link":"$30b48c"},"fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":104,"endIndex":106},"textStyle":{"link":{"url":"https://127.0.0.1/x"}},"fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":77,"endIndex":82},"textStyle":{"link":"$948204"},"fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":51,"endIndex":55},"textStyle":{"link":"$21c021"},"fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":25,"endIndex":29},"textStyle":{"link":"$a4f514"},"fields":"link"}
+   }
+  ],
+  "4d5263":{"startIndex":4,"endIndex":25,"textRun":"$8b4267"},
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "524765":["$f1cada","$4d5263"],
+  "528b94":["$6e1718","$188053"],
+  "555481":["$56c0ee",{"startIndex":7,"endIndex":32,"textRun":"$bae68f"}],
+  "557040":["$e9f426","$95a651"],
+  "55d9a6":{"startIndex":0,"endIndex":29,"paragraph":{"elements":"$6f4e2e","paragraphStyle":"$09c686"}},
+  "56c0ee":{
+   "startIndex":0,
+   "endIndex":7,
+   "textRun":{"content":"Heading","textStyle":{"underline":true,"foregroundColor":"$9bba45","link":"$30b48c"}}
+  },
+  "578bfe":["$047523","$f66e0b"],
+  "58b662":["$00fd68",{"startIndex":3,"endIndex":28,"textRun":"$bae68f"}],
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5a5e86":{
+   "text":"Para before the block.\n\nCaps line of words here.\n\nPort line of words here.\n\nLocal line of words here.\n\nIp line of words here.\n\nHeading line of words here.\n\nSubdelims line of words here.\n\nAccent line of words here.\n\nAnchor line of words here.\n\nRelative line of words here.\n\nTwo line of words here.\n\nUser line of words here.\n\nPath line of words here.\n\nQuery line of words here.\n\nFragment line of words here.\n\nMailcc line of words here.\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "5cabc9":{"startIndex":0,"endIndex":30,"paragraph":{"elements":"$7d0932","paragraphStyle":"$872b6c"}},
+  "5eee83":["$c92dfa",{"startIndex":2,"endIndex":27,"textRun":"$bae68f"}],
+  "64e8c2":{"startIndex":0,"endIndex":28,"paragraph":{"elements":"$7ba933","paragraphStyle":"$872b6c"}},
+  "656216":["$2a7728","$c95b8b"],
+  "6b1df2":[
+   {"startIndex":0,"endIndex":28,"textRun":{"content":"Heading line of words here.\n","textStyle":{}}}
+  ],
+  "6d3c49":{"startIndex":0,"endIndex":29,"paragraph":{"elements":"$6f4e2e","paragraphStyle":"$872b6c"}},
+  "6e1718":{
+   "startIndex":0,
+   "endIndex":6,
+   "textRun":{
+    "content":"Anchor",
+    "textStyle":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"#my.anchor_x:%C3%BC"}}
+   }
+  },
+  "6f01d0":"https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk",
+  "6f4e2e":[
+   {"startIndex":0,"endIndex":29,"textRun":{"content":"Fragment line of words here.\n","textStyle":{}}}
+  ],
+  "6f79bd":{"endIndex":1,"sectionBreak":{}},
+  "712b31":{"url":"https://example.net/%C3%BCber/stra%C3%9Fe"},
+  "71f631":"the same on five more: a user part, every sub-delimiter and `: @` in a path, in a query and in a fragment, mailto with a cc and a body; then `md2gdoc sync`",
+  "72de0c":[
+   {
+    "startIndex":0,
+    "endIndex":30,
+    "textRun":{"content":"Subdelims line of words here.\n","textStyle":{}}
+   }
+  ],
+  "730836":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$d787a2",
+   "local":"$b3151d",
+   "rules":2,
+   "footer":false
+  },
+  "73a9d8":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$fd0f7c","paragraphStyle":"$09c686"}},
+  "75cd68":{"startIndex":0,"endIndex":27,"paragraph":{"elements":"$cb2898","paragraphStyle":"$09c686"}},
+  "761f4f":["U+00FC: 2 on lines 15, 17","U+00DF: 1 on line 15"],
+  "7704f2":{
+   "export":"$5a5e86",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$b47ddf","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$477db4","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":26,"paragraph":{"elements":"$4650ff","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$eb5238","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":28,"paragraph":{"elements":"$6b1df2","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":30,"paragraph":{"elements":"$72de0c","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":27,"paragraph":{"elements":"$e6fdaa","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":27,"paragraph":{"elements":"$16614b","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":29,"paragraph":{"elements":"$77812b","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":24,"paragraph":{"elements":"$91974d","paragraphStyle":"$09c686"}},"$f01395","$c8559a","$f01395","$d679c6","$f01395","$0e22d8","$f01395","$55d9a6","$f01395","$75cd68","$f01395","$0211a0"]}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "77812b":[
+   {"startIndex":0,"endIndex":29,"textRun":{"content":"Relative line of words here.\n","textStyle":{}}}
+  ],
+  "7b118b":["$f55bca","$f66e0b"],
+  "7b65be":{"startIndex":0,"endIndex":27,"paragraph":{"elements":"$cb2898","paragraphStyle":"$872b6c"}},
+  "7ba933":["$56c0ee",{"startIndex":7,"endIndex":28,"textRun":"$8b4267"}],
+  "7ba9b4":"a new link on the first word of each of ten paragraphs: a host in capitals, a port, `localhost`, an IPv4 host, a Google Docs heading link, `, ; = +` in a path and a query, an unescaped non-ASCII path, an anchor with `.` `_` `:` and `\u00fc`, a relative target with `, + @ =`, mailto with two addresses; then `md2gdoc sync`",
+  "7be857":{"startIndex":0,"endIndex":27,"paragraph":{"elements":"$158a64","paragraphStyle":"$09c686"}},
+  "7d0932":["$85e6a3",{"startIndex":9,"endIndex":30,"textRun":"$8b4267"}],
+  "7d1a03":{"url":"https://example.com/a:b@c!d$e&f'g(h)i*j~k%2F"},
+  "810988":{
+   "startIndex":0,
+   "endIndex":4,
+   "textRun":{"content":"Port","textStyle":{"underline":true,"foregroundColor":"$9bba45","link":"$21c021"}}
+  },
+  "849c1a":{
+   "doc_id":"$281919",
+   "link":"$43c434",
+   "version":"VERSION",
+   "snapshot":"$d787a2",
+   "local":"$b3151d",
+   "rules":2,
+   "footer":false
+  },
+  "85e6a3":{
+   "startIndex":0,
+   "endIndex":9,
+   "textRun":{"content":"Subdelims","textStyle":{"underline":true,"foregroundColor":"$9bba45","link":"$9e589f"}}
+  },
+  "872b6c":{"namedStyleType":"NORMAL_TEXT"},
+  "879c71":["$aa75e7","$0344de"],
+  "8b0d13":{"startIndex":0,"endIndex":28,"paragraph":{"elements":"$7ba933","paragraphStyle":"$09c686"}},
+  "8b4267":{"content":" line of words here.\n","textStyle":{}},
+  "8edca0":{"startIndex":0,"endIndex":1,"paragraph":{"elements":"$c84773","paragraphStyle":"$872b6c"}},
+  "91974d":[{"startIndex":0,"endIndex":24,"textRun":{"content":"Two line of words here.\n","textStyle":{}}}],
+  "948204":{"url":"http://localhost:8000/"},
+  "95a651":{"startIndex":8,"endIndex":33,"textRun":"$bae68f"},
+  "9abcc6":["$85e6a3",{"startIndex":9,"endIndex":34,"textRun":"$bae68f"}],
+  "9b854d":{"url":"mailto:alice@example.com,bob@example.org"},
+  "9bba45":{"color":{"rgbColor":{"red":0.06666667,"green":0.33333334,"blue":0.8}}},
+  "9bf3d6":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$5a5e86",
+   "local":"$b0b909",
+   "rules":2,
+   "footer":false
+  },
+  "9c8ed2":["$a0b8dd","$c95b8b"],
+  "9dacef":{"startIndex":5,"endIndex":30,"textRun":"$bae68f"},
+  "9e589f":{"url":"https://example.org/a,b;c=d/e+f?q=1,2&r=a+b#frag"},
+  "9f44b0":["$00fd68",{"startIndex":3,"endIndex":24,"textRun":"$8b4267"}],
+  "a0b8dd":{
+   "startIndex":0,
+   "endIndex":4,
+   "textRun":{"content":"Path","textStyle":{"underline":true,"foregroundColor":"$9bba45","link":"$7d1a03"}}
+  },
+  "a267cc":["$f641f4","$a787e2"],
+  "a4f514":{"url":"https://Example.COM/Docs/Page"},
+  "a6a2b7":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$b6d51b","paragraphStyle":"$09c686"}},
+  "a787e2":{"startIndex":8,"endIndex":29,"textRun":"$8b4267"},
+  "a88335":{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$db369f","paragraphStyle":"$09c686"}},
+  "a8c9be":{
+   "text":"Para before the block.\n\n[Caps](https://Example.COM/Docs/Page) line of words here.\n\n[Port](https://example.com:8080/a/b?x=1) line of words here.\n\n[Local](http://localhost:8000/) line of words here.\n\n[Ip](https://127.0.0.1/x) line of words here.\n\n[Heading](https://docs.google.com/document/d/000000000000000000000000000000/edit#heading=h.abc123) line of words here.\n\n[Subdelims](https://example.org/a,b;c=d/e+f?q=1,2&r=a+b#frag) line of words here.\n\n[Accent](https://example.net/%C3%BCber/stra%C3%9Fe) line of words here.\n\n[Anchor](#my.anchor_x:%C3%BC) line of words here.\n\n[Relative](http://docs/a,b+c@d=e.md) line of words here.\n\n[Two](mailto:alice@example.com,bob@example.org) line of words here.\n\n[User](https://user:pass@example.com/x) line of words here.\n\n[Path](https://example.com/a:b@c!d$e&f'g\\(h\\)i*j~k%2F) line of words here.\n\n[Query](https://example.com/x?a=b!c$d&e='f'\\(g\\)*h;i/j?k:l@m) line of words here.\n\n[Fragment](https://example.com/x#a!b$c&d'e\\(f\\)g*h+i,j;k=l:m@n/o?p) line of words here.\n\n[Mailcc](mailto:carol@example.net?cc=dave@example.com&body=Hello%20there) line of words here.\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "aa75e7":{
+   "startIndex":0,
+   "endIndex":6,
+   "textRun":{"content":"Mailcc","textStyle":{"underline":true,"foregroundColor":"$9bba45","link":"$369a48"}}
+  },
+  "ac40e8":{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$0040e5","paragraphStyle":"$872b6c"}},
+  "acdeec":{"url":"https://example.com/x#a!b$c&d'e(f)g*h+i,j;k=l:m@n/o?p"},
+  "b0b909":{
+   "text":"Para before the block.\n\nCaps line of words here.\n\nPort line of words here.\n\nLocal line of words here.\n\nIp line of words here.\n\nHeading line of words here.\n\nSubdelims line of words here.\n\nAccent line of words here.\n\nAnchor line of words here.\n\nRelative line of words here.\n\nTwo line of words here.\n\nUser line of words here.\n\nPath line of words here.\n\nQuery line of words here.\n\nFragment line of words here.\n\nMailcc line of words here.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "b2ad32":["$f641f4","$95a651"],
+  "b2bb38":[{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}],
+  "b3151d":{
+   "text":"Para before the block.\n\n[Caps](https://Example.COM/Docs/Page) line of new words here.\n\n[Port](https://example.com:8080/a/b?x=1) line of new words here.\n\n[Local](http://localhost:8000/) line of new words here.\n\n[Ip](https://127.0.0.1/x) line of new words here.\n\n[Heading](https://docs.google.com/document/d/000000000000000000000000000000/edit#heading=h.abc123) line of new words here.\n\n[Subdelims](https://example.org/a,b;c=d/e+f?q=1,2&r=a+b#frag) line of new words here.\n\n[Accent](https://example.net/\u00fcber/stra\u00dfe) line of new words here.\n\n[Anchor](#my.anchor_x:\u00fc) line of new words here.\n\n[Relative](docs/a,b+c@d=e.md) line of new words here.\n\n[Two](mailto:alice@example.com,bob@example.org) line of new words here.\n\n[User](https://user:pass@example.com/x) line of new words here.\n\n[Path](https://example.com/a:b@c!d$e&f'g(h)i*j~k%2F) line of new words here.\n\n[Query](https://example.com/x?a=b!c$d&e='f'(g)*h;i/j?k:l@m) line of new words here.\n\n[Fragment](https://example.com/x#a!b$c&d'e(f)g*h+i,j;k=l:m@n/o?p) line of new words here.\n\n[Mailcc](mailto:carol@example.net?cc=dave@example.com&body=Hello%20there) line of new words here.\n\nPara after the block.\n",
+   "odd":"$761f4f"
+  },
+  "b47ddf":[{"startIndex":0,"endIndex":25,"textRun":{"content":"Caps line of words here.\n","textStyle":{}}}],
+  "b524b3":[
+   {
+    "step":"likely targets put in",
+    "what":"$7ba9b4",
+    "kind":"sync",
+    "file_before":"$1f5e6c",
+    "gdoc_as_last_read":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 10 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$4beb49","requiredRevisionId":"REVISION_ID"},"reply":{"replies":[{},{},{},{},{},{},{},{},{},{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{},{},{},{},{},{},{},{},{},{}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}],"_reads":"$043089"},
+    "way":"requests",
+    "closing_check":"passed",
+    "after":{"export":"$38bb72","documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $142166 $f01395 $a88335 $f01395 $0f4382 $f01395 $a6a2b7 $f01395 $8b0d13 $f01395 $dabf57 $f01395 $7be857 $f01395 $cf16eb $f01395 $234e77 $f01395 $1ed06f $f01395 $c8559a $f01395 $d679c6 $f01395 $0e22d8 $f01395 $55d9a6 $f01395 $75cd68 $f01395 $0211a0]"}},"_settle":"md2gdoc's own settled read"},
+    "file_after":"$1f5e6c",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$38bb72","local":"$1f5e6c","rules":2,"footer":false},
+    "reads_as_file":true
+   },
+   {
+    "step":"the other targets put in",
+    "what":"$71f631",
+    "kind":"sync",
+    "file_before":"$108eb0",
+    "gdoc_as_last_read":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 5 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$b6d9ac","requiredRevisionId":"REVISION_ID"},"reply":{"replies":[{},{},{},{},{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{},{},{},{},{}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}],"_reads":"$043089"},
+    "way":"requests",
+    "closing_check":"passed",
+    "after":"$ee4f85",
+    "file_after":"$108eb0",
+    "state_after":"$3055bc",
+    "reads_as_file":true
+   },
+   {
+    "step":"quiet, the links",
+    "what":"$de2609",
+    "kind":"sync",
+    "file_before":"$108eb0",
+    "gdoc_as_last_read":true,
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$ee4f85",
+    "file_after":"$108eb0",
+    "state_after":"$3055bc",
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"words beside each",
+    "what":"$e452d0",
+    "kind":"sync",
+    "file_before":"$b3151d",
+    "gdoc_as_last_read":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 15 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$e5b3ee","requiredRevisionId":"REVISION_ID"},"reply":{"replies":"$b2bb38","writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":"$b2bb38","commentUpdateState":"NO_UPDATES_REQUESTED"}}],"_reads":"$043089"},
+    "way":"requests",
+    "closing_check":"passed",
+    "after":"$c61f65",
+    "file_after":"$b3151d",
+    "state_after":"$730836",
+    "reads_as_file":true
+   },
+   {
+    "step":"quiet",
+    "what":"$de2609",
+    "kind":"sync",
+    "file_before":"$b3151d",
+    "gdoc_as_last_read":true,
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$c61f65",
+    "file_after":"$b3151d",
+    "state_after":"$730836",
+    "reads_as_file":true,
+    "quiet":true
+   }
+  ],
+  "b6d51b":["$c92dfa",{"startIndex":2,"endIndex":23,"textRun":"$8b4267"}],
+  "b6d9ac":[
+   {
+    "updateTextStyle":{"range":{"startIndex":408,"endIndex":414},"textStyle":{"link":"$369a48"},"fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":378,"endIndex":386},"textStyle":{"link":"$acdeec"},"fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":351,"endIndex":356},"textStyle":{"link":"$e9a56d"},"fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":325,"endIndex":329},"textStyle":{"link":"$7d1a03"},"fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":299,"endIndex":303},"textStyle":{"link":"$14f640"},"fields":"link"}
+   }
+  ],
+  "bae68f":{"content":" line of new words here.\n","textStyle":{}},
+  "baf190":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$fd0f7c","paragraphStyle":"$872b6c"}},
+  "bb05fe":{"startIndex":0,"endIndex":24,"paragraph":{"elements":"$9f44b0","paragraphStyle":"$872b6c"}},
+  "bb9695":{
+   "argv":["sync","case.md"],
+   "exit":0,
+   "stdout":{"text":"in sync: neither case.md nor the Doc changed since the last sync\n","odd":[]},
+   "stderr":{"text":"","odd":[]},
+   "sent":[],
+   "_reads":["export","get_doc","export","version"]
+  },
+  "c61f65":{
+   "export":"$d787a2",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":29,"paragraph":{"elements":"$656216","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":29,"paragraph":{"elements":"$02fb3a","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":30,"paragraph":{"elements":"$2e475e","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":27,"paragraph":{"elements":"$5eee83","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":32,"paragraph":{"elements":"$555481","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":34,"paragraph":{"elements":"$9abcc6","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":31,"paragraph":{"elements":"$1f0ed4","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":31,"paragraph":{"elements":"$528b94","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":33,"paragraph":{"elements":"$b2ad32","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":28,"paragraph":{"elements":"$58b662","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":29,"paragraph":{"elements":"$1ffe7f","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":29,"paragraph":{"elements":"$9c8ed2","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":30,"paragraph":{"elements":"$0571d4","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":33,"paragraph":{"elements":"$557040","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":31,"paragraph":{"elements":"$cb864a","paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "c651f6":{"startIndex":0,"endIndex":26,"paragraph":{"elements":"$578bfe","paragraphStyle":"$872b6c"}},
+  "c73646":{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$db369f","paragraphStyle":"$872b6c"}},
+  "c84773":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+  "c8559a":{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$0040e5","paragraphStyle":"$09c686"}},
+  "c92dfa":{
+   "startIndex":0,
+   "endIndex":2,
+   "textRun":{
+    "content":"Ip",
+    "textStyle":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"https://127.0.0.1/x"}}
+   }
+  },
+  "c95b8b":{"startIndex":4,"endIndex":29,"textRun":"$bae68f"},
+  "cb2898":[{"startIndex":0,"endIndex":27,"textRun":{"content":"Mailcc line of words here.\n","textStyle":{}}}],
+  "cb864a":["$aa75e7","$188053"],
+  "cc11d5":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$b6d51b","paragraphStyle":"$872b6c"}},
+  "cf16eb":{"startIndex":0,"endIndex":27,"paragraph":{"elements":"$e7613f","paragraphStyle":"$09c686"}},
+  "d679c6":{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$40bb23","paragraphStyle":"$09c686"}},
+  "d787a2":{
+   "text":"Para before the block.\n\n[Caps](https://Example.COM/Docs/Page) line of new words here.\n\n[Port](https://example.com:8080/a/b?x=1) line of new words here.\n\n[Local](http://localhost:8000/) line of new words here.\n\n[Ip](https://127.0.0.1/x) line of new words here.\n\n[Heading](https://docs.google.com/document/d/000000000000000000000000000000/edit#heading=h.abc123) line of new words here.\n\n[Subdelims](https://example.org/a,b;c=d/e+f?q=1,2&r=a+b#frag) line of new words here.\n\n[Accent](https://example.net/%C3%BCber/stra%C3%9Fe) line of new words here.\n\n[Anchor](#my.anchor_x:%C3%BC) line of new words here.\n\n[Relative](http://docs/a,b+c@d=e.md) line of new words here.\n\n[Two](mailto:alice@example.com,bob@example.org) line of new words here.\n\n[User](https://user:pass@example.com/x) line of new words here.\n\n[Path](https://example.com/a:b@c!d$e&f'g\\(h\\)i*j~k%2F) line of new words here.\n\n[Query](https://example.com/x?a=b!c$d&e='f'\\(g\\)*h;i/j?k:l@m) line of new words here.\n\n[Fragment](https://example.com/x#a!b$c&d'e\\(f\\)g*h+i,j;k=l:m@n/o?p) line of new words here.\n\n[Mailcc](mailto:carol@example.net?cc=dave@example.com&body=Hello%20there) line of new words here.\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "dabf57":{"startIndex":0,"endIndex":30,"paragraph":{"elements":"$7d0932","paragraphStyle":"$09c686"}},
+  "db369f":["$810988","$4d5263"],
+  "db4700":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "de2609":"`md2gdoc sync` again at once: it must say in sync and send nothing",
+  "e18097":{
+   "export":"$a8c9be",
+   "documents.get":{
+    "$meta":{"documentId":"doc-1","revisionId":"rev-3","dropped_styles_sha256":"$db4700"},
+    "body":{"$content":["$6f79bd","$baf190","$8edca0","$180a54","$8edca0","$c73646","$8edca0","$c651f6","$8edca0","$cc11d5","$8edca0","$64e8c2","$8edca0","$5cabc9","$8edca0","$1a7a68","$8edca0","$20f7be","$8edca0","$f7f036","$8edca0","$bb05fe","$8edca0",{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$524765","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$19fbf4","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":26,"paragraph":{"elements":"$7b118b","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":29,"paragraph":{"elements":"$262153","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":27,"paragraph":{"elements":"$879c71","paragraphStyle":"$872b6c"}},"$8edca0","$10e43b"]}
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "e452d0":"a word put in beside each link; then `md2gdoc sync`",
+  "e47340":[{"startIndex":0,"endIndex":26,"textRun":{"content":"Query line of words here.\n","textStyle":{}}}],
+  "e5b3ee":[
+   {"insertText":{"location":{"index":423},"text":"new "}},
+   {"insertText":{"location":{"index":395},"text":"new "}},
+   {"insertText":{"location":{"index":365},"text":"new "}},
+   {"insertText":{"location":{"index":338},"text":"new "}},
+   {"insertText":{"location":{"index":312},"text":"new "}},
+   {"insertText":{"location":{"index":286},"text":"new "}},
+   {"insertText":{"location":{"index":261},"text":"new "}},
+   {"insertText":{"location":{"index":231},"text":"new "}},
+   {"insertText":{"location":{"index":203},"text":"new "}},
+   {"insertText":{"location":{"index":175},"text":"new "}},
+   {"insertText":{"location":{"index":144},"text":"new "}},
+   {"insertText":{"location":{"index":115},"text":"new "}},
+   {"insertText":{"location":{"index":91},"text":"new "}},
+   {"insertText":{"location":{"index":64},"text":"new "}},
+   {"insertText":{"location":{"index":38},"text":"new "}}
+  ],
+  "e6fdaa":[{"startIndex":0,"endIndex":27,"textRun":{"content":"Accent line of words here.\n","textStyle":{}}}],
+  "e7613f":["$6e1718","$0344de"],
+  "e8f985":{
+   "doc_id":"$281919",
+   "link":"$43c434",
+   "version":"VERSION",
+   "snapshot":"$a8c9be",
+   "local":"$108eb0",
+   "rules":2,
+   "footer":false
+  },
+  "e9a56d":{"url":"https://example.com/x?a=b!c$d&e='f'(g)*h;i/j?k:l@m"},
+  "e9f426":{
+   "startIndex":0,
+   "endIndex":8,
+   "textRun":{"content":"Fragment","textStyle":{"underline":true,"foregroundColor":"$9bba45","link":"$acdeec"}}
+  },
+  "eb5238":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Ip line of words here.\n","textStyle":{}}}],
+  "ee4f85":{
+   "export":"$a8c9be",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395","$142166","$f01395","$a88335","$f01395","$0f4382","$f01395","$a6a2b7","$f01395","$8b0d13","$f01395","$dabf57","$f01395","$7be857","$f01395","$cf16eb","$f01395","$234e77","$f01395","$1ed06f","$f01395",{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$524765","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$19fbf4","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":26,"paragraph":{"elements":"$7b118b","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":29,"paragraph":{"elements":"$262153","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":27,"paragraph":{"elements":"$879c71","paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":"$c84773",
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f1cada":{
+   "startIndex":0,
+   "endIndex":4,
+   "textRun":{"content":"User","textStyle":{"underline":true,"foregroundColor":"$9bba45","link":"$14f640"}}
+  },
+  "f55bca":{
+   "startIndex":0,
+   "endIndex":5,
+   "textRun":{"content":"Query","textStyle":{"underline":true,"foregroundColor":"$9bba45","link":"$e9a56d"}}
+  },
+  "f641f4":{
+   "startIndex":0,
+   "endIndex":8,
+   "textRun":{"content":"Relative","textStyle":{"underline":true,"foregroundColor":"$9bba45","link":"$0d870b"}}
+  },
+  "f66e0b":{"startIndex":5,"endIndex":26,"textRun":"$8b4267"},
+  "f7f036":{"startIndex":0,"endIndex":29,"paragraph":{"elements":"$a267cc","paragraphStyle":"$872b6c"}},
+  "fd0f7c":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}]
+ }
+}

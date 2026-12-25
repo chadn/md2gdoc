@@ -1,0 +1,295 @@
+{
+ "format":1,
+ "row":8,
+ "title":"another edit before and after the pilot's own",
+ "pd005":{
+  "sent":"An edit put between `documents.get` and the `batchUpdate`; and one put between the `batchUpdate` and the read after it",
+  "on":"PA-001, TL-001",
+  "read":"The status and the error; the read",
+  "decides":"Whether a refused revision is read again and planned again, or exit 3; and R2's \"the state stays\""
+ },
+ "added":null,
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "PA-001 another edit":{
+   "case":"PA-001",
+   "input":{
+    "text":"Para before the block.\n\nAlpha line one\nbeta line two\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "input_from":"cases.py, PA-001",
+   "planned":[
+    {"step":"an edit before the pilot's","what":"$6f5f0c","kind":"stale"},
+    {"step":"read and planned again","what":"$c993b7","kind":"batch"},
+    {"step":"an edit after the pilot's","what":"$d785e9","kind":"overtaken"}
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-07T21:52:49Z","route":"files.create","before":"$e762d7","steps":"$c3a30b"},
+    {"run":"B","_at":"2026-12-07T21:53:12Z","route":"files.create","before":"$e762d7","steps":"$c3a30b"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "TL-001 another edit":{
+   "case":"TL-001",
+   "input":{
+    "text":"Para before the block.\n\n- [ ] Alpha task one\n- [x] Beta task two\n- [ ] Gamma task three\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "input_from":"cases.py, TL-001",
+   "planned":[
+    {"step":"an edit before the pilot's","what":"$a8be08","kind":"stale"},
+    {"step":"read and planned again","what":"$a49595","kind":"batch"},
+    {"step":"an edit after the pilot's","what":"$8b8a3b","kind":"overtaken"}
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-07T21:53:34Z","route":"files.create","before":"$281ba4","steps":"$d0ad98"},
+    {"run":"B","_at":"2026-12-07T21:53:56Z","route":"files.create","before":"$281ba4","steps":"$d0ad98"}
+   ],
+   "agree":true,
+   "differences":[]
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "0211a0":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "071aed":{
+   "startIndex":0,
+   "endIndex":30,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":30,"textRun":{"content":"QQLATE Para before the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "16c851":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spacingMode":"COLLAPSE_LISTS",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "281919":"00000000000000000000000000000000000000000000",
+  "281ba4":{
+   "export":{
+    "text":"Para before the block.\n\n- [ ] Alpha task one  \n- [x] Beta task two  \n- [ ] Gamma task three\n\nPara after the block.",
+    "odd":"$8bc3e2"
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $73a9d8 $f01395 $b1f9d5 $9d1f3c $460292 $f01395 $0211a0]"},
+    "lists":"$c666e4"
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "32f375":{"is_the_one_read_before_the_step":false,"is_the_one_in_the_reply":null},
+  "331260":"the requiredRevisionId of the documents.get before",
+  "35bb6b":{
+   "requests":[{"insertText":{"location":{"index":1},"text":"QQLATE "}}],
+   "write_control":"none",
+   "_tries":{"n":1,"failed":[]},
+   "reply":"$df36cd"
+  },
+  "456a27":{
+   "bold":false,
+   "italic":false,
+   "underline":false,
+   "strikethrough":false,
+   "smallCaps":false,
+   "backgroundColor":{},
+   "foregroundColor":{"color":{"rgbColor":{}}},
+   "fontSize":{"magnitude":11,"unit":"PT"},
+   "weightedFontFamily":{"fontFamily":"Arial","weight":400},
+   "baselineOffset":"NONE"
+  },
+  "460292":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Gamma task three\n","textStyle":{}}}],
+    "paragraphStyle":"$16c851",
+    "bullet":"$e55afa"
+   }
+  },
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5b9e6a":{"is_the_one_read_before_the_step":false,"is_the_one_in_the_reply":true},
+  "6baa68":{
+   "startIndex":0,
+   "endIndex":31,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":31,"textRun":{"content":"QQTHEIRS Para after the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "6eb429":{
+   "startIndex":0,
+   "endIndex":29,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":29,"textRun":{"content":"Alpha line one beta line two\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "6f5f0c":"after the `documents.get`, another batchUpdate puts `QQTHEIRS ` before `Para after the block.`; then the pilot's puts `QQOURS ` before `Alpha line one` with the `requiredRevisionId` of that `documents.get`",
+  "73a9d8":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "822c57":{
+   "status":400,
+   "message":"The required revision ID 'REVISION_ID' does not match the latest revision.",
+   "text":"<HttpError 400 when requesting https://docs.googleapis.com/v1/documents/00000000000000000000000000000000000000000000:batchUpdate?alt=json returned \"The required revision ID 'REVISION_ID' does not match the latest revision.\". Details: \"The required revision ID 'REVISION_ID' does not match the latest revision.\">"
+  },
+  "8b8a3b":"the pilot's batchUpdate puts `QQSECOND ` before `Alpha task one` with the `requiredRevisionId`; right after its answer and before any read, another batchUpdate puts `QQLATE ` at the start of the Doc",
+  "8bc3e2":["trailing spaces on lines (count): 3 (2), 4 (2)","no newline at the end"],
+  "9575a5":[{"insertText":{"location":{"index":25},"text":"QQOURS "}}],
+  "9d1f3c":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":14,"textRun":{"content":"Beta task two\n","textStyle":{}}}],
+    "paragraphStyle":"$16c851",
+    "bullet":"$e55afa"
+   }
+  },
+  "9da5ee":{"is_the_one_read_before_the_step":false,"is_the_one_in_the_reply":false},
+  "a49595":"`QQOURS ` before `Alpha task one` planned again from a new `documents.get`, with its `requiredRevisionId`",
+  "a8be08":"after the `documents.get`, another batchUpdate puts `QQTHEIRS ` before `Para after the block.`; then the pilot's puts `QQOURS ` before `Alpha task one` with the `requiredRevisionId` of that `documents.get`",
+  "b1f9d5":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Alpha task one\n","textStyle":{}}}],
+    "paragraphStyle":"$16c851",
+    "bullet":"$e55afa"
+   }
+  },
+  "c13aec":[{"insertText":{"location":{"index":32},"text":"QQSECOND "}}],
+  "c3a30b":[
+   {
+    "step":"an edit before the pilot's",
+    "what":"$6f5f0c",
+    "kind":"stale",
+    "between":{"requests":[{"insertText":{"location":{"index":55},"text":"QQTHEIRS "}}],"write_control":"none","_tries":{"n":1,"failed":[]},"reply":"$df36cd"},
+    "requests":"$9575a5",
+    "write_control":"$331260",
+    "error":"$822c57",
+    "_tries":{"n":1,"failed":[]},
+    "after":{"export":{"text":"Para before the block.\n\nAlpha line one beta line two\n\nQQTHEIRS Para after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $6eb429 $f01395 $6baa68]"}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$32f375"}
+   },
+   {
+    "step":"read and planned again",
+    "what":"$c993b7",
+    "kind":"batch",
+    "requests":"$9575a5",
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\nQQOURS Alpha line one beta line two\n\nQQTHEIRS Para after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":36,"paragraph":{"elements":[{"startIndex":0,"endIndex":36,"textRun":{"content":"QQOURS Alpha line one beta line two\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$f01395","$6baa68"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {
+    "step":"an edit after the pilot's",
+    "what":"$d785e9",
+    "kind":"overtaken",
+    "requests":"$c13aec",
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "right_after":"$35bb6b",
+    "after":{"export":{"text":"QQLATE Para before the block.\n\nQQOURS QQSECOND Alpha line one beta line two\n\nQQTHEIRS Para after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$071aed","$f01395",{"startIndex":0,"endIndex":45,"paragraph":{"elements":[{"startIndex":0,"endIndex":45,"textRun":{"content":"QQOURS QQSECOND Alpha line one beta line two\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$f01395","$6baa68"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$9da5ee"}
+   }
+  ],
+  "c666e4":{
+   "LIST_1":{
+    "listProperties":{"nestingLevels":[{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%0","indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%1","indentFirstLine":{"magnitude":54,"unit":"PT"},"indentStart":{"magnitude":72,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%2","indentFirstLine":{"magnitude":90,"unit":"PT"},"indentStart":{"magnitude":108,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%3","indentFirstLine":{"magnitude":126,"unit":"PT"},"indentStart":{"magnitude":144,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%4","indentFirstLine":{"magnitude":162,"unit":"PT"},"indentStart":{"magnitude":180,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%5","indentFirstLine":{"magnitude":198,"unit":"PT"},"indentStart":{"magnitude":216,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%6","indentFirstLine":{"magnitude":234,"unit":"PT"},"indentStart":{"magnitude":252,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%7","indentFirstLine":{"magnitude":270,"unit":"PT"},"indentStart":{"magnitude":288,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%8","indentFirstLine":{"magnitude":306,"unit":"PT"},"indentStart":{"magnitude":324,"unit":"PT"},"textStyle":"$456a27","startNumber":1}]}
+   }
+  },
+  "c993b7":"`QQOURS ` before `Alpha line one` planned again from a new `documents.get`, with its `requiredRevisionId`",
+  "d0ad98":[
+   {
+    "step":"an edit before the pilot's",
+    "what":"$a8be08",
+    "kind":"stale",
+    "between":{"requests":[{"insertText":{"location":{"index":72},"text":"QQTHEIRS "}}],"write_control":"none","_tries":{"n":1,"failed":[]},"reply":"$df36cd"},
+    "requests":"$9575a5",
+    "write_control":"$331260",
+    "error":"$822c57",
+    "_tries":{"n":1,"failed":[]},
+    "after":{"export":{"text":"Para before the block.\n\n- [ ] Alpha task one  \n- [x] Beta task two  \n- [ ] Gamma task three\n\nQQTHEIRS Para after the block.","odd":"$8bc3e2"},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $b1f9d5 $9d1f3c $460292 $f01395 $6baa68]"},"lists":"$c666e4"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$32f375"}
+   },
+   {
+    "step":"read and planned again",
+    "what":"$a49595",
+    "kind":"batch",
+    "requests":"$9575a5",
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\n- [ ] QQOURS Alpha task one  \n- [x] Beta task two  \n- [ ] Gamma task three\n\nQQTHEIRS Para after the block.","odd":"$8bc3e2"},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":22,"paragraph":{"elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"QQOURS Alpha task one\n","textStyle":{}}}],"paragraphStyle":"$16c851","bullet":"$e55afa"}},"$9d1f3c","$460292","$f01395","$6baa68"]},"lists":"$c666e4"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {
+    "step":"an edit after the pilot's",
+    "what":"$8b8a3b",
+    "kind":"overtaken",
+    "requests":"$c13aec",
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "right_after":"$35bb6b",
+    "after":{"export":{"text":"QQLATE Para before the block.\n\n- [ ] QQOURS QQSECOND Alpha task one  \n- [x] Beta task two  \n- [ ] Gamma task three\n\nQQTHEIRS Para after the block.","odd":"$8bc3e2"},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$071aed","$f01395",{"startIndex":0,"endIndex":31,"paragraph":{"elements":[{"startIndex":0,"endIndex":31,"textRun":{"content":"QQOURS QQSECOND Alpha task one\n","textStyle":{}}}],"paragraphStyle":"$16c851","bullet":"$e55afa"}},"$9d1f3c","$460292","$f01395","$6baa68"]},"lists":"$c666e4"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$9da5ee"}
+   }
+  ],
+  "d785e9":"the pilot's batchUpdate puts `QQSECOND ` before `Alpha line one` with the `requiredRevisionId`; right after its answer and before any read, another batchUpdate puts `QQLATE ` at the start of the Doc",
+  "df36cd":{
+   "replies":[{}],
+   "writeControl":{"requiredRevisionId":"REVISION_ID"},
+   "documentId":"$281919",
+   "suggestionResponses":[{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "e55afa":{"listId":"LIST_1","textStyle":{}},
+  "e762d7":{
+   "export":{
+    "text":"Para before the block.\n\nAlpha line one beta line two\n\nPara after the block.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $6eb429 $f01395 $0211a0]"}},
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  }
+ }
+}

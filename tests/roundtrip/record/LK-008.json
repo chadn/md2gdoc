@@ -1,0 +1,185 @@
+{
+ "format":2,
+ "id":"LK-008",
+ "feature":"link",
+ "title":"$1749e9",
+ "tier":"IMPORT",
+ "covers":"$1749e9",
+ "input":"$409b92",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"4ec50229b9db7d0fad277e064c80df14d5b594c29cb57201778396662c7d4878",
+  "runs":[
+   {"started":"2026-12-06T09:00:16Z","finished":"2026-12-06T09:00:30Z"},
+   {"started":"2026-12-06T09:00:30Z","finished":"2026-12-06T09:00:40Z"}
+  ],
+  "digest":"49315f34e053d93d748a5e46143a4f2af24d09a31f8bf1442159e32ee2572d8f",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":"$bf172e",
+    "documents.get":"$c3806b",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"09c7f9cc8124f7463b2f177a2063defacd11cded086d9eaa06648fae89180627",
+  "runs":[
+   {"started":"2026-12-06T09:01:00Z","finished":"2026-12-06T09:01:07Z"},
+   {"started":"2026-12-06T09:01:07Z","finished":"2026-12-06T09:01:14Z"}
+  ],
+  "digest":"547a337f504cd9c56a2db66c858700c6744556fc7cae0c77d7ccf3c539ad6ec4",
+  "agreement":"~58ea04",
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,5 +1,7 @@\n Para before the block.\n \n-A [**bold** and `code` link](https://example.com/page) and a [link [with] brackets](https://example.com/b) and a [![alt](https://github.githubassets.com/favicons/favicon.png)](https://example.com/img) here.\n+A [**bold** and `code` link](https://example.com/page) and a [link [with] brackets](https://example.com/b) and a [![alt][image1]](https://example.com/img) here.\n \n Para after the block.\n+\n+[image1]: <data:image/png;base64,masked.868.bytes.71f38a2e3713ea2a>\n\n","odd":"~86fc3a"},"route":["files.create"],"$calls":[["create","$1710f4","result","~b65518",1,""],"$6e948c","~b564fb"]},
+    "file_after":"$409b92",
+    "state":"$94d6f2",
+    "export_after":"$bf172e",
+    "documents.get":"$c3806b",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~07a6e4",
+    "before_equals_init":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":["$6a2d11","$6e948c","~b564fb"]},
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$409b92",
+    "state_after":"$94d6f2",
+    "export_after":"$bf172e",
+    "documents.get":"$c3806b",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{},
+   "file_edits":{}
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"5988182b3d11bc74362d02d92de3ba076841dd5a5cb7be540d832c9ce184e15a",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"~281919",
+    "started":"2026-12-06T09:01:14Z",
+    "finished":"2026-12-06T09:01:29Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":"~b5ee65","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,5 +1,8 @@\n Para before the block.\n \n-A [**bold** and `code` link](https://example.com/page) and a [link [with] brackets](https://example.com/b) and a [![alt](https://github.githubassets.com/favicons/favicon.png)](https://example.com/img) here.\n+A [**bold** and `code` link](https://example.com/page) and a [link [with] brackets](https://example.com/b) and a [![alt][image1]](https://example.com/img) here.\n \n Para after the block.\n+\n+\n+[image1]: <data:image/png;base64,masked.868.bytes.71f38a2e3713ea2a>\n\n","odd":"~86fc3a"},"route":"~45ccde","$calls":[["create","$1710f4","result","~b65518",1,"~e9eb3e"],"$6e948c","$6a2d11",["get_doc","~2c2141","result",{"documents.get":{"$meta":"~9658de","tabs":[{"tabProperties":"~4ebe8e","documentTab":{"body":"$959cbb","inlineObjects":"~1509b7"}}]}},1,""],["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nA [**bold** and `code` link](https://example.com/page) and a [link [with] brackets](https://example.com/b) and a [![alt][image1]](https://example.com/img) here.\n\nPara after the block.\n\n[image1]: <data:image/png;base64,masked.868.bytes.71f38a2e3713ea2a>\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk\n","odd":[]}},"result","VERSION",1,""],"$ef0c6e","~b564fb"]},"file_after":"$722bb0","state":"$5ce1d5","export_after":"$8d8141","documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":62,"paragraph":{"elements":["~9e394b","$0ce609","$6a9489","$5c411d","$baf89b","$a6029e","$825321","$03ab13",{"startIndex":54,"endIndex":55,"inlineObjectElement":{"inlineObjectId":"OBJECT_2","textStyle":"$df31dc"}},"$3183e4"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0","~f01395","~8f8c34","~f01395","~9c6771","~ac2e95","~0717c6"]},"lists":"~8d584a","inlineObjects":"~7a4be5"},"_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$3a162e"},1,""],"$ef0c6e","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$722bb0","state_after":"$5ce1d5","export_after":"$8d8141","documents.get":"$3a162e","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~45ccde"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"~281919",
+    "started":"2026-12-06T09:01:29Z",
+    "finished":"2026-12-06T09:01:44Z",
+    "observed":"~5f85db"
+   }
+  ],
+  "differ":false,
+  "differences":[],
+  "runs_again":{},
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "03ab13":{"startIndex":47,"endIndex":54,"textRun":"~f8ac4f"},
+  "0ce609":{"startIndex":2,"endIndex":6,"textRun":{"content":"bold","textStyle":"~b2db0c"}},
+  "1710f4":{"name":"md2gdoc roundtrip tool","markdown":"$409b92","folder":null},
+  "1749e9":"links holding formatting, brackets and an image",
+  "3183e4":{"startIndex":55,"endIndex":62,"textRun":"~f11f11"},
+  "3a162e":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":"[~11661e ~73a9d8 ~f01395 $fd7031 ~f01395 ~0211a0 ~f01395 ~8f8c34 ~f01395 ~9c6771 ~ac2e95 ~0717c6]"
+   },
+   "lists":"~8d584a",
+   "inlineObjects":"~1509b7"
+  },
+  "409b92":{
+   "text":"Para before the block.\n\nA [**bold** and `code` link](https://example.com/page) and a [link [with] brackets](https://example.com/b) and a [![alt](https://github.githubassets.com/favicons/favicon.png)](https://example.com/img) here.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "5c411d":{
+   "startIndex":11,
+   "endIndex":15,
+   "textRun":{
+    "content":"code",
+    "textStyle":{"underline":true,"foregroundColor":"~9bba45","weightedFontFamily":"~3168f9","link":"~c4e571"}
+   }
+  },
+  "5ce1d5":{
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para before the block.\n\nA [**bold** and `code` link](https://example.com/page) and a [link [with] brackets](https://example.com/b) and a [![alt][image1]](https://example.com/img) here.\n\nPara after the block.\n\n\n[image1]: <data:image/png;base64,masked.868.bytes.71f38a2e3713ea2a>\n",
+    "odd":[]
+   },
+   "local":"$409b92",
+   "rules":1
+  },
+  "6a2d11":["get_doc","~06e8ff","result",{"documents.get":"$c3806b"},1,""],
+  "6a9489":{"startIndex":6,"endIndex":11,"textRun":{"content":" and ","textStyle":"~f28374"}},
+  "6e948c":["export",{"doc_id":"DOC"},"result","$bf172e",1,""],
+  "722bb0":{
+   "text":"Para before the block.\n\nA [**bold** and `code` link](https://example.com/page) and a [link [with] brackets](https://example.com/b) and a [![alt](https://github.githubassets.com/favicons/favicon.png)](https://example.com/img) here.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk\n",
+   "odd":[]
+  },
+  "825321":{"startIndex":27,"endIndex":47,"textRun":{"content":"link [with] brackets","textStyle":"~d48fd3"}},
+  "8d8141":{
+   "text":"Para before the block.\n\nA [**bold** and `code` link](https://example.com/page) and a [link \\[with\\] brackets](https://example.com/b) and a [![alt][image1]](https://example.com/img) here.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* [https\\://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk](https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk)\n\n[image1]: <data:image/png;base64,masked.868.bytes.71f38a2e3713ea2a>",
+   "odd":"~a933d0"
+  },
+  "94d6f2":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para before the block.\n\nA [**bold** and `code` link](https://example.com/page) and a [link [with] brackets](https://example.com/b) and a [![alt][image1]](https://example.com/img) here.\n\nPara after the block.\n\n[image1]: <data:image/png;base64,masked.868.bytes.71f38a2e3713ea2a>\n",
+    "odd":[]
+   },
+   "local":"$409b92",
+   "rules":1
+  },
+  "959cbb":{"$content":"[~11661e ~73a9d8 ~f01395 $fd7031 ~f01395 ~0211a0]"},
+  "a6029e":{"startIndex":20,"endIndex":27,"textRun":"~f8ac4f"},
+  "baf89b":{"startIndex":15,"endIndex":20,"textRun":{"content":" link","textStyle":"~f28374"}},
+  "bf172e":{
+   "text":"Para before the block.\n\nA [**bold** and `code` link](https://example.com/page) and a [link \\[with\\] brackets](https://example.com/b) and a [![alt][image1]](https://example.com/img) here.\n\nPara after the block.\n\n[image1]: <data:image/png;base64,masked.868.bytes.71f38a2e3713ea2a>",
+   "odd":["no newline at the end"]
+  },
+  "c3806b":{"$meta":"~51ab57","body":"$959cbb","inlineObjects":"~1509b7"},
+  "df31dc":{"underline":true,"foregroundColor":"~9bba45","link":{"url":"https://example.com/img"}},
+  "ef0c6e":["export",{"doc_id":"DOC"},"result","$8d8141",1,""],
+  "fd7031":{
+   "startIndex":0,
+   "endIndex":62,
+   "paragraph":{
+    "elements":["~9e394b","$0ce609","$6a9489","$5c411d","$baf89b","$a6029e","$825321","$03ab13",{"startIndex":54,"endIndex":55,"inlineObjectElement":{"inlineObjectId":"OBJECT_1","textStyle":"$df31dc"}},"$3183e4"],
+    "paragraphStyle":"~09c686"
+   }
+  }
+ }
+}

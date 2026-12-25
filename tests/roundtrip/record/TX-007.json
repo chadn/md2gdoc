@@ -1,0 +1,41 @@
+{
+ "format":2,
+ "id":"TX-007",
+ "feature":"text",
+ "title":"$a84b0c",
+ "tier":"CORE",
+ "covers":"$a84b0c",
+ "input":{
+  "text":"Para before the block.\n\nControls soh\u0001, bs\b, ff\f, esc\u001b, del\u007f, ls\u2028, ps\u2029 and nel\u0085 here.\n\nPara after the block.\n",
+  "odd":[
+   "U+0001: 1 on line 3",
+   "U+0008: 1 on line 3",
+   "U+000C: 1 on line 3",
+   "U+001B: 1 on line 3",
+   "U+007F: 1 on line 3",
+   "U+2028: 1 on line 3",
+   "U+2029: 1 on line 3",
+   "U+0085: 1 on line 3"
+  ]
+ },
+ "account":"~3ab8cc",
+ "events":[
+  {
+   "n":1,
+   "at":"2026-12-06T12:18:18Z",
+   "recorder":8,
+   "layer":"tool",
+   "scenario":"plain/init",
+   "run":"A",
+   "kind":"error_in_command",
+   "cause":"Google's answer: HTTP 500",
+   "sent":"~08af4f",
+   "saw":"~c2f146",
+   "did":"~56b606",
+   "acted":[]
+  }
+ ],
+ "earlier_events":[],
+ "hand":"~1f2a5a",
+ "store":{"a84b0c":"control characters, U+2028, U+2029 and U+0085 in a sentence"}
+}

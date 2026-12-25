@@ -1,0 +1,312 @@
+{
+ "format":2,
+ "id":"EM-556",
+ "feature":"emphasis",
+ "title":"$88b02e",
+ "tier":"CORE",
+ "covers":"$88b02e",
+ "input":"$52d22d",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"84f9b2a243f1512ce8cfa197225fb63aec338e151bceb6b8a906609328ccd677",
+  "runs":[
+   {"started":"2026-12-06T13:59:25Z","finished":"2026-12-06T14:00:08Z"},
+   {"started":"2026-12-06T14:00:08Z","finished":"2026-12-06T14:00:47Z"}
+  ],
+  "digest":"a69d5f7eefcfbe83b2e4df28175b8ce0a529bc045546e5265eace598e26b65df",
+  "agreement":"~6c186c",
+  "observed":{
+   "route":"files.update",
+   "edits":{
+    "D01":{"edit":"~976504","before_equals_import":true,"used":"~7d9240","requests":"~bf3018","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\nA line with **CHANGED bold wrapped here** in it.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":45,"paragraph":{"elements":["~0a76b2",{"startIndex":12,"endIndex":37,"textRun":{"content":"CHANGED bold wrapped here","textStyle":{"bold":true}}},"~1bf883"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]}}},"landed":{"at":2,"before":"$c573ce","after":["A line with CHANGED bold wrapped here in it.\n"],"text_is_the_request_applied":true,"rest_equals_before":true}},
+    "D03":{"edit":"~5f7e23","before_equals_import":true,"used":"~e6cf58","requests":"~38af15","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\nA line with **alpha bold wrapped here** in it.  \nADDEDLINE\n\nPara after the block.","odd":"~d897e8"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 $104214 ~39e50d ~f01395 ~0211a0]"}}},"landed":{"at":2,"before":"$c573ce","after":["$0ce266","ADDEDLINE\n"],"text_is_the_request_applied":true,"rest_equals_before":true}},
+    "D05":{"edit":"~c9c5ae","before_equals_import":true,"used":"~5679a0","requests":"~88da78","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":"~2bdb3e","landed":{"at":2,"before":"$c573ce","after":[],"text_is_the_request_applied":true,"rest_equals_before":true}},
+    "D10":{"edit":"~75fb75","before_equals_import":true,"used":"~7d9240","requests":"~882a29","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":"$68ac74","documents.get":"$76437c"},"landed":{"at":2,"before":"$c573ce","after":"$c573ce","text_is_the_request_applied":true,"rest_equals_before":true}}
+   },
+   "import":{
+    "route":["files.update"],
+    "export":"$68ac74",
+    "documents.get":"$76437c",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"57ed49700268bad5ae378f2656b3c242c759175c1ce3f1fa3f7ce7b8ec00b72f",
+  "runs":[
+   {"started":"2026-12-06T14:01:07Z","finished":"2026-12-06T14:02:47Z"},
+   {"started":"2026-12-06T14:02:47Z","finished":"2026-12-06T14:04:26Z"}
+  ],
+  "digest":"c51acae0827f6b66898772723c3dc9c5e909d1c3fadb7cdf8019571c210d5ff6",
+  "agreement":"~c79284",
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":"$52f29b","route":["files.create"],"$calls":[["create","$2460ea","result","~b65518",1,""],"$6b9502","~b564fb"]},
+    "file_after":"$52d22d",
+    "state":"$e1e969",
+    "export_after":"$32080d",
+    "documents.get":"$7c6bd7",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~029d84",
+    "before_equals_init":true,
+    "command":"$a4d16d",
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$52d22d",
+    "state_after":"$e1e969",
+    "export_after":"$32080d",
+    "documents.get":"$7c6bd7",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{
+    "D01":{"_start":"~029d84","before_equals_init":true,"edit":"~976504","used":"~7d9240","requests":"~bf3018","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$acec49","documents.get_after_edit":"$572a5b","landed":{"at":2,"before":"$1108e9","after":["A line with CHANGED bold\u000bwrapped here in it.\n"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$8b4476"},"file_after":"$cb7161","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$cb7161","local":"$cb7161","rules":1},"export_after":"$acec49","documents.get":"$6df3a9","route":"~7b58c7","sync_second":"$555720","tool_reads_equal_settled":true},
+    "D03":{"_start":"~029d84","before_equals_init":true,"edit":"~5f7e23","used":"~6fff69","requests":"~00c823","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$f24189","documents.get_after_edit":"$478d75","landed":{"at":2,"before":"$1108e9","after":["A line with alpha bold\n","ADDEDLINE\u000bwrapped here in it.\n"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$3e7145"},"file_after":"$47d42d","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$47d42d","local":"$47d42d","rules":1},"export_after":"$f24189","documents.get":"$e5a85e","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$3e7145"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D05":{"_start":"~07a6e4","before_equals_init":true,"edit":"~c9c5ae","used":"~01f9b4","requests":"~b52fc9","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$110433","documents.get_after_edit":"$5b6a4d","landed":{"at":2,"before":"$1108e9","after":["wrapped here in it.\n"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$e4d78b"},"file_after":"$729cd6","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$729cd6","local":"$729cd6","rules":1},"export_after":"$110433","documents.get":"$0a6cd4","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$e4d78b"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D10":{"_start":"~029d84","before_equals_init":true,"edit":"~75fb75","used":"~7d9240","requests":"~882a29","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$32080d","documents.get_after_edit":"$d5aff0","landed":{"at":2,"before":"$1108e9","after":"$1108e9","text_is_the_request_applied":true,"rest_equals_before":true},"sync":"$a4d16d","file_after":"$52d22d","state_after":"$e1e969","export_after":"$32080d","documents.get":"$7c6bd7","route":"~7b58c7","sync_second":{"sync":"$a4d16d","reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true}
+   },
+   "file_edits":{
+    "F01":{"_start":"~029d84","before_equals_init":true,"edit":"~6e2646","file_before_sync":"$a7b630","landed":{"at":2,"before":["A line with **alpha bold\n"],"after":["A line with **CHANGED bold\n"]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,6 +1,6 @@\n Para before the block.\n \n-A line with **CHANGED bold\n-wrapped here** in it.\n+A line with **CHANGED bold**\n+**wrapped here** in it.\n \n Para after the block.\n\n","odd":"~6ca051"},"route":["files.update"],"$calls":["$9b9ddd","$6b9502","~b564fb","$6b9502","$9b9ddd","$b3f2d2",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nA line with **CHANGED bold  \nwrapped here** in it.\n\nPara after the block.\n","odd":"~ed0b83"}},"result","VERSION",1,""],"$7a92e7","~b564fb"],"wrote":"~84b4e7"},"file_after":"$a7b630","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$cb7161","local":"$a7b630","rules":1},"export_after":"$acec49","documents.get":"$6df3a9","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":"$555720","tool_reads_equal_settled":true},
+    "F03":{"_start":"~029d84","before_equals_init":true,"edit":"~45c044","file_before_sync":"$5baaea","landed":"~938e93","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,7 +1,7 @@\n Para before the block.\n \n-A line with **alpha bold\n-ADDEDLINE = 9\n-wrapped here** in it.\n+A line with **alpha bold**\n+**ADDEDLINE \\= 9**\n+**wrapped here** in it.\n \n Para after the block.\n\n","odd":"~8a0755"},"route":["files.update"],"$calls":["$9b9ddd","$6b9502","~b564fb","$6b9502","$9b9ddd","$b3f2d2",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nA line with **alpha bold  \nADDEDLINE = 9  \nwrapped here** in it.\n\nPara after the block.\n","odd":"~a465bd"}},"result","VERSION",1,""],"$6acc24","~b564fb"],"wrote":"~84b4e7"},"file_after":"$5baaea","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\nA line with **alpha bold**\n**ADDEDLINE \\= 9**\n**wrapped here** in it.\n\nPara after the block.\n","odd":[]},"local":"$5baaea","rules":1},"export_after":"$fc48b4","documents.get":"$57c666","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$57c666"},1,""],"$6acc24","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true}
+   }
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"1f3528fef3374904f6706b9ffc222b961e1dbf15add7376910b8378d1e4f8331",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"~281919",
+    "started":"2026-12-06T14:04:26Z",
+    "finished":"2026-12-06T14:04:40Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":"~b5ee65","stderr":"$52f29b","route":"~45ccde","$calls":[["create","$2460ea","result","~b65518",1,"~e9eb3e"],"$6b9502","$9b9ddd","$b3f2d2",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nA line with **alpha bold**  \n**wrapped here** in it.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk\n","odd":"~ed0b83"}},"result","VERSION",1,""],"$bd8262","~b564fb"]},"file_after":"$258417","state":"$714789","export_after":"$b791b5","documents.get":"$29d0f9","_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$29d0f9"},1,""],"$bd8262","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$258417","state_after":"$714789","export_after":"$b791b5","documents.get":"$29d0f9","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~45ccde"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"~281919",
+    "started":"2026-12-06T14:04:40Z",
+    "finished":"2026-12-06T14:04:53Z",
+    "observed":"~5f85db"
+   }
+  ],
+  "differ":false,
+  "differences":[],
+  "runs_again":{},
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "0a6cd4":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":20,"paragraph":{"elements":[{"startIndex":0,"endIndex":12,"textRun":"$a9d6e3"},"~5af916"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "0ce266":"A line with alpha bold wrapped here in it.\n",
+  "104214":{
+   "startIndex":0,
+   "endIndex":43,
+   "paragraph":{
+    "elements":["~0a76b2",{"startIndex":12,"endIndex":35,"textRun":{"content":"alpha bold wrapped here","textStyle":{"bold":true}}},"~7a588d"],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "110433":{
+   "text":"Para before the block.\n\n**wrapped here** in it.\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "1108e9":["A line with alpha bold\u000bwrapped here in it.\n"],
+  "118587":{
+   "text":"Para before the block.\n\nA line with **alpha bold**\n**wrapped here** in it.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "2460ea":{
+   "name":"md2gdoc roundtrip tool",
+   "markdown":{
+    "text":"Para before the block.\n\nA line with **alpha bold  \nwrapped here** in it.\n\nPara after the block.\n",
+    "odd":"~ed0b83"
+   },
+   "folder":null
+  },
+  "258417":{
+   "text":"Para before the block.\n\nA line with **alpha bold\nwrapped here** in it.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk\n",
+   "odd":[]
+  },
+  "29d0f9":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":43,"paragraph":{"elements":["~0a76b2","~481744","~599010",{"startIndex":23,"endIndex":35,"textRun":"$a9d6e3"},"~7a588d"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0","~f01395","~8f8c34","~f01395","~9c6771","~ac2e95","~0717c6"]
+   },
+   "lists":"~8d584a"
+  },
+  "32080d":{
+   "text":"Para before the block.\n\nA line with **alpha bold**  \n**wrapped here** in it.\n\nPara after the block.",
+   "odd":"~d897e8"
+  },
+  "3e7145":[
+   ["get_doc","~06e8ff","result","$478d75",1,""],
+   ["export",{"doc_id":"DOC"},"result","$f24189",1,""],
+   "~b564fb"
+  ],
+  "478d75":{"documents.get":"$e5a85e"},
+  "47d42d":{
+   "text":"Para before the block.\n\nA line with **alpha bold**\n**ADDEDLINE**\n**wrapped here** in it.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "52d22d":{
+   "text":"Para before the block.\n\nA line with **alpha bold\nwrapped here** in it.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "52f29b":{
+   "text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,6 +1,6 @@\n Para before the block.\n \n-A line with **alpha bold\n-wrapped here** in it.\n+A line with **alpha bold**\n+**wrapped here** in it.\n \n Para after the block.\n\n",
+   "odd":"~6ca051"
+  },
+  "555720":{
+   "sync":{
+    "argv":["sync","case.md"],
+    "exit":0,
+    "stdout":"~13f269",
+    "stderr":{"text":"","odd":[]},
+    "route":[],
+    "$calls":"$8b4476"
+   },
+   "reports_in_sync":true,
+   "after_equals_before":"~612ec4"
+  },
+  "572a5b":{"documents.get":"$6df3a9"},
+  "57c666":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":57,"paragraph":{"elements":["~0a76b2",{"startIndex":12,"endIndex":49,"textRun":{"content":"alpha bold\u000bADDEDLINE = 9\u000bwrapped here","textStyle":{"bold":true}}},"~686d92"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "5b6a4d":{"documents.get":"$0a6cd4"},
+  "5baaea":{
+   "text":"Para before the block.\n\nA line with **alpha bold\nADDEDLINE = 9\nwrapped here** in it.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "68ac74":{
+   "text":"Para before the block.\n\nA line with **alpha bold wrapped here** in it.\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "6acc24":["export",{"doc_id":"DOC"},"result","$fc48b4",1,""],
+  "6b9502":["export",{"doc_id":"DOC"},"result","$32080d",1,""],
+  "6df3a9":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":45,"paragraph":{"elements":["~0a76b2",{"startIndex":12,"endIndex":37,"textRun":{"content":"CHANGED bold\u000bwrapped here","textStyle":{"bold":true}}},"~1bf883"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "714789":{
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$118587",
+   "local":"$52d22d",
+   "rules":1
+  },
+  "729cd6":{"text":"Para before the block.\n\n**wrapped here** in it.\n\nPara after the block.\n","odd":[]},
+  "76437c":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 $104214 ~f01395 ~0211a0]"}},
+  "7a92e7":["export",{"doc_id":"DOC"},"result","$acec49",1,""],
+  "7c6bd7":{"$meta":"~51ab57","body":"$e05e7d"},
+  "88b02e":"bold that wraps over a soft break",
+  "8b4476":[["get_doc","~06e8ff","result","$572a5b",1,""],"$7a92e7","~b564fb"],
+  "9b9ddd":["get_doc","~06e8ff","result","$d5aff0",1,""],
+  "a4d16d":{
+   "argv":["sync","case.md"],
+   "exit":0,
+   "stdout":"~13f269",
+   "stderr":{"text":"","odd":[]},
+   "route":[],
+   "$calls":["$9b9ddd","$6b9502","~b564fb"]
+  },
+  "a7b630":{
+   "text":"Para before the block.\n\nA line with **CHANGED bold\nwrapped here** in it.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "a9d6e3":{"content":"wrapped here","textStyle":{"bold":true}},
+  "acec49":{
+   "text":"Para before the block.\n\nA line with **CHANGED bold**  \n**wrapped here** in it.\n\nPara after the block.",
+   "odd":"~d897e8"
+  },
+  "b3f2d2":[
+   "get_doc",
+   "~2c2141",
+   "result",
+   {
+    "documents.get":{"$meta":"~9658de","tabs":[{"tabProperties":"~4ebe8e","documentTab":{"body":"$e05e7d"}}]}
+   },
+   1,
+   ""
+  ],
+  "b791b5":{
+   "text":"Para before the block.\n\nA line with **alpha bold**  \n**wrapped here** in it.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* [https\\://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk](https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk)",
+   "odd":"~aeb4e8"
+  },
+  "bd8262":["export",{"doc_id":"DOC"},"result","$b791b5",1,""],
+  "c573ce":["$0ce266"],
+  "cb7161":{
+   "text":"Para before the block.\n\nA line with **CHANGED bold**\n**wrapped here** in it.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "d5aff0":{"documents.get":"$7c6bd7"},
+  "e05e7d":{
+   "$content":[
+    "~11661e",
+    "~73a9d8",
+    "~f01395",
+    {"startIndex":0,"endIndex":43,"paragraph":{"elements":["~0a76b2",{"startIndex":12,"endIndex":35,"textRun":{"content":"alpha bold\u000bwrapped here","textStyle":{"bold":true}}},"~7a588d"],"paragraphStyle":"~09c686"}},
+    "~f01395",
+    "~0211a0"
+   ]
+  },
+  "e1e969":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$118587",
+   "local":"$52d22d",
+   "rules":1
+  },
+  "e4d78b":[
+   ["get_doc","~06e8ff","result","$5b6a4d",1,""],
+   ["export",{"doc_id":"DOC"},"result","$110433",1,""],
+   "~b564fb"
+  ],
+  "e5a85e":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":23,"paragraph":{"elements":["~0a76b2",{"startIndex":12,"endIndex":23,"textRun":{"content":"alpha bold\n","textStyle":{"bold":true}}}],"paragraphStyle":"~09c686"}},{"startIndex":0,"endIndex":30,"paragraph":{"elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"ADDEDLINE\u000bwrapped here","textStyle":{"bold":true}}},"~f423f8"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "f24189":{
+   "text":"Para before the block.\n\nA line with **alpha bold**  \n**ADDEDLINE**  \n**wrapped here** in it.\n\nPara after the block.",
+   "odd":"~8bc3e2"
+  },
+  "fc48b4":{
+   "text":"Para before the block.\n\nA line with **alpha bold**  \n**ADDEDLINE \\= 9**  \n**wrapped here** in it.\n\nPara after the block.",
+   "odd":"~8bc3e2"
+  }
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "format":2,
+ "id":"CB-438",
+ "feature":"code block",
+ "title":"mixed 28: a 3-backtick fence, indented 2, the language python, one line, in a nested bullet item, after a heading, a blank line after it",
+ "tier":"IMPORT",
+ "covers":"~c02e6d",
+ "input":{
+  "text":"## A heading\n- Outer:\n  - Inner:\n\n      ```python\n      alpha = 1\n      ```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"8e3eca6964821c2df5f92a8ec9d54bdc5200c11d5053f8a48a035cc8f9bf7852",
+  "runs":["~1b6fd3",{"started":"2026-12-06T07:24:52Z","finished":"2026-12-06T07:25:03Z"}],
+  "digest":"5ff7288d1dde23de622e88f29a681df3c2f0edea9201590acc4c2f0d9d4a7ad3",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"## **A heading**\n\n- Outer:  \n    \n  - Inner:\n\n```py\nalpha = 1\n```\n\nPara after the block.","odd":"~925fd4"},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~a8327f ~52991f ~eb167c ~977513 ~f01395 ~7db0b9 ~080409 ~0211a0]"},"lists":"~b02cdd"},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

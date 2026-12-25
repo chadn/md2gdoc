@@ -1,0 +1,4066 @@
+{
+ "format":1,
+ "item":"M4",
+ "stage":2,
+ "title":"the fuzz's rows on Docs Google imported",
+ "asked":"The fuzz's rows on Docs Google imported of generated files: tests/test_writer.py ROWS, one file per row of the generator (`a_file`) sent by files.create, one edit each, then the second sync and a Doc edit. A sample: 17 rows x 1 file.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "M4 words in a paragraph, heading, item or cell, file 1":{
+   "case":null,
+   "input":"$c81152",
+   "input_from":"tests/test_writer.py `a_file` and ROWS, seed `M4 words in a paragraph, heading, item or cell 0`",
+   "planned":[{"step":"write","what":"$45c674","kind":"sync"},"$43ff3f","$98de68","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T16:11:18Z","route":"files.create","before":"$9b5e07","_id_shape":{"underscore_beside_dash":false,"underscores":3,"dashes":0},"file_before":"$c81152","state_before":"$de2779","steps":"$1d3213"},
+    {"run":"B","_at":"2026-12-09T16:12:06Z","route":"files.create","before":"$9b5e07","_id_shape":"$862002","file_before":"$c81152","state_before":"$de2779","steps":"$1d3213"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"$785ece",
+   "offline":{
+    "way":"requests",
+    "exit":0,
+    "export_after":{"text":"~~na\u00efve~~ sigma na\u00efve.\n\n> Kappa1x sigma smile\ud83d\ude003x na\u00efve alpha.\n\n- ~~lambda~~ na\u00efve smile\ud83d\ude00 fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 beta7x  \n  - `beta5x` kappa gamma `cafe\u03011x` smile\ud83d\ude009x  \n- Heart\u2764\ufe0f CHANGED\u2764\ufe0f\n\n[kappa](https://example.com/kappa) kappa gamma zeta.","odd":["U+00EF: 4 on lines 1, 3, 5","U+1F600: 3 on lines 3, 5, 6","U+1F468: 1 on line 5","U+200D: 2 on line 5","U+1F469: 1 on line 5","U+1F467: 1 on line 5","U+0301: 1 on line 6","U+2764: 2 on line 7","U+FE0F: 2 on line 7","$98064f","no newline at the end"]},
+    "file_after":"$4edb4e"
+   }
+  },
+  "M4 a style or a link put on words, file 1":{
+   "case":null,
+   "input":"$6fdf2f",
+   "input_from":"tests/test_writer.py `a_file` and ROWS, seed `M4 a style or a link put on words 0`",
+   "planned":[{"step":"write","what":"$7e40d6","kind":"sync"},"$43ff3f","$98de68","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T16:12:54Z","route":"files.create","before":"$981bd7","_id_shape":"$1d2dc1","file_before":"$6fdf2f","state_before":"$dcf818","steps":"$164ae5"},
+    {"run":"B","_at":"2026-12-09T16:13:42Z","route":"files.create","before":"$981bd7","_id_shape":"$07755b","file_before":"$6fdf2f","state_before":"$dcf818","steps":"$164ae5"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"$785ece",
+   "offline":{"way":"requests","exit":0,"export_after":"$00a3e8","file_after":"$7787ca"}
+  },
+  "M4 a style taken off words, file 1":{
+   "case":null,
+   "input":"$3b1d65",
+   "input_from":"tests/test_writer.py `a_file` and ROWS, seed `M4 a style taken off words 0`",
+   "planned":[{"step":"write","what":"$6321c5","kind":"sync"},"$43ff3f","$98de68","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T16:14:32Z","route":"files.create","before":"$57d90c","_id_shape":"$29198f","file_before":"$3b1d65","state_before":"$8853a2","steps":"$21ab45"},
+    {"run":"B","_at":"2026-12-09T16:15:21Z","route":"files.create","before":"$57d90c","_id_shape":"$29198f","file_before":"$3b1d65","state_before":"$8853a2","steps":"$21ab45"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"$785ece",
+   "offline":{"way":"whole replace","exit":0,"why":"$30525d","file_after":"$54eb13"}
+  },
+  "M4 a code block's lines, file 1":{
+   "case":null,
+   "input":"$6e48c8",
+   "input_from":"tests/test_writer.py `a_file` and ROWS, seed `M4 a code block's lines 0`",
+   "planned":[{"step":"write","what":"$e48edd","kind":"sync"},"$43ff3f","$98de68","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T16:16:12Z","route":"files.create","before":"$8c5a4e","_id_shape":"$1d2dc1","file_before":"$6e48c8","state_before":"$21615d","steps":"$7e553c"},
+    {"run":"B","_at":"2026-12-09T16:17:02Z","route":"files.create","before":"$8c5a4e","_id_shape":"$269219","file_before":"$6e48c8","state_before":"$21615d","steps":"$7e553c"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"$785ece",
+   "offline":{"way":"whole replace","exit":0,"why":"$51aeff","file_after":"$20593c"}
+  },
+  "M4 a unit deleted, file 1":{
+   "case":null,
+   "input":"$070a62",
+   "input_from":"tests/test_writer.py `a_file` and ROWS, seed `M4 a unit deleted 3`",
+   "planned":[{"step":"write","what":"$da3eac","kind":"sync"},"$43ff3f","$98de68","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T16:17:53Z","route":"files.create","before":"$eb5475","_id_shape":{"underscore_beside_dash":false,"underscores":0,"dashes":3},"file_before":"$070a62","state_before":"$ee0d93","steps":"$05398d"},
+    {"run":"B","_at":"2026-12-09T16:18:43Z","route":"files.create","before":"$eb5475","_id_shape":"$29198f","file_before":"$070a62","state_before":"$ee0d93","steps":"$05398d"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"$785ece",
+   "offline":{"way":"whole replace","exit":0,"why":"$e0de83","file_after":"$3c0637"}
+  },
+  "M4 a new paragraph after a paragraph or an item, file 1":{
+   "case":null,
+   "input":"$112cfd",
+   "input_from":"tests/test_writer.py `a_file` and ROWS, seed `M4 a new paragraph after a paragraph or an item 5`",
+   "planned":[{"step":"write","what":"$0b3ecb","kind":"sync"},"$43ff3f","$98de68","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T16:19:32Z","route":"files.create","before":"$0fe6f6","_id_shape":"$269219","file_before":"$112cfd","state_before":"$7f1783","steps":"$1f5984"},
+    {"run":"B","_at":"2026-12-09T16:20:25Z","route":"files.create","before":"$0fe6f6","_id_shape":"$49aa84","file_before":"$112cfd","state_before":"$7f1783","steps":"$1f5984"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"$785ece",
+   "offline":{"way":"whole replace","exit":0,"why":"$ee4363","file_after":"$c94514"}
+  },
+  "M4 a new paragraph after a heading, code, table or rule, file 1":{
+   "case":null,
+   "input":"$93134a",
+   "input_from":"tests/test_writer.py `a_file` and ROWS, seed `M4 a new paragraph after a heading, code, table or rule 0`",
+   "planned":[{"step":"write","what":"$7c8525","kind":"sync"},"$43ff3f","$98de68","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T16:21:15Z","route":"files.create","before":"$2a6cf8","_id_shape":"$29198f","file_before":"$93134a","state_before":"$ddb2af","steps":"$a6858a"},
+    {"run":"B","_at":"2026-12-09T16:22:04Z","route":"files.create","before":"$2a6cf8","_id_shape":"$27e297","file_before":"$93134a","state_before":"$ddb2af","steps":"$a6858a"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"$785ece",
+   "offline":{"way":"whole replace","exit":0,"why":"$e2c623","file_after":"$d29b65"}
+  },
+  "M4 a new paragraph first in the Doc, file 1":{
+   "case":null,
+   "input":"$c1b4ce",
+   "input_from":"tests/test_writer.py `a_file` and ROWS, seed `M4 a new paragraph first in the Doc 0`",
+   "planned":[{"step":"write","what":"$2391dd","kind":"sync"},"$43ff3f","$98de68","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T16:22:56Z","route":"files.create","before":"$557253","_id_shape":"$1d2dc1","file_before":"$c1b4ce","state_before":"$d4d13c","steps":"$127f45"},
+    {"run":"B","_at":"2026-12-09T16:23:44Z","route":"files.create","before":"$557253","_id_shape":"$07755b","file_before":"$c1b4ce","state_before":"$d4d13c","steps":"$127f45"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"$785ece",
+   "offline":{"way":"whole replace","exit":0,"why":"$36d5c5","file_after":"$a4285e"}
+  },
+  "M4 a unit's kind changed, file 1":{
+   "case":null,
+   "input":"$82d65c",
+   "input_from":"tests/test_writer.py `a_file` and ROWS, seed `M4 a unit's kind changed 0`",
+   "planned":[{"step":"write","what":"$516cb6","kind":"sync"},"$43ff3f","$98de68","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T16:26:39Z","route":"files.create","before":"$5bacde","_id_shape":"$49aa84","file_before":"$82d65c","state_before":"$acf7da","steps":"$083789"},
+    {"run":"B","_at":"2026-12-09T16:27:26Z","route":"files.create","before":"$5bacde","_id_shape":"$1d2dc1","file_before":"$82d65c","state_before":"$acf7da","steps":"$083789"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"$785ece",
+   "offline":{"way":"requests","exit":0,"export_after":"$8c4880","file_after":"$8d01da"}
+  },
+  "M4 an item nested, file 1":{
+   "case":null,
+   "input":"$ce1727",
+   "input_from":"tests/test_writer.py `a_file` and ROWS, seed `M4 an item nested 6`",
+   "planned":[{"step":"write","what":"$ea07e6","kind":"sync"},"$43ff3f","$98de68","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T16:28:19Z","route":"files.create","before":"$f8211e","_id_shape":"$49aa84","file_before":"$ce1727","state_before":"$babb5d","steps":"$dfe373"},
+    {"run":"B","_at":"2026-12-09T16:29:08Z","route":"files.create","before":"$f8211e","_id_shape":"$49aa84","file_before":"$ce1727","state_before":"$babb5d","steps":"$dfe373"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"$785ece",
+   "offline":{"way":"whole replace","exit":0,"why":"$243944","file_after":"$229818"}
+  },
+  "M4 a unit moved, file 1":{
+   "case":null,
+   "input":"$5361d1",
+   "input_from":"tests/test_writer.py `a_file` and ROWS, seed `M4 a unit moved 0`",
+   "planned":[{"step":"write","what":"$98717a","kind":"sync"},"$43ff3f","$98de68","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T16:30:01Z","route":"files.create","before":"$d47650","_id_shape":"$862002","file_before":"$5361d1","state_before":"$0bc3ec","steps":"$2f1be6"},
+    {"run":"B","_at":"2026-12-09T16:30:53Z","route":"files.create","before":"$d47650","_id_shape":"$269219","file_before":"$5361d1","state_before":"$0bc3ec","steps":"$2f1be6"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"$785ece",
+   "offline":{"way":"whole replace","exit":0,"why":"$0c47c1","file_after":"$39753b"}
+  },
+  "M4 a box ticked, unticked or resolved, file 1":{
+   "case":null,
+   "input":"$1a9e4f",
+   "input_from":"tests/test_writer.py `a_file` and ROWS, seed `M4 a box ticked, unticked or resolved 6`",
+   "planned":[{"step":"write","what":"$a7df6b","kind":"sync"},"$43ff3f","$98de68","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T16:31:44Z","route":"files.create","before":"$1bca55","_id_shape":"$27e297","file_before":"$1a9e4f","state_before":"$9840a2","steps":"$e9f134"},
+    {"run":"B","_at":"2026-12-09T16:32:54Z","route":"files.create","before":"$1bca55","_id_shape":"$49aa84","file_before":"$1a9e4f","state_before":"$9840a2","steps":"$e9f134"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"$785ece",
+   "offline":{"way":"whole replace","exit":0,"why":"$57d475","file_after":"$02b4be"}
+  },
+  "M4 a table row added or deleted, file 1":{
+   "case":null,
+   "input":"$f24139",
+   "input_from":"tests/test_writer.py `a_file` and ROWS, seed `M4 a table row added or deleted 1`",
+   "planned":[{"step":"write","what":"$0f3401","kind":"sync"},"$43ff3f","$98de68","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T16:33:45Z","route":"files.create","before":"$b98f43","_id_shape":"$269219","file_before":"$f24139","state_before":"$05e17e","steps":"$8e6c7f"},
+    {"run":"B","_at":"2026-12-09T16:34:33Z","route":"files.create","before":"$b98f43","_id_shape":"$862002","file_before":"$f24139","state_before":"$05e17e","steps":"$8e6c7f"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"$785ece",
+   "offline":{"way":"whole replace","exit":0,"why":"$b65833","file_after":"$53e029"}
+  },
+  "M4 a new code block, rule or quote, file 1":{
+   "case":null,
+   "input":"$a84547",
+   "input_from":"tests/test_writer.py `a_file` and ROWS, seed `M4 a new code block, rule or quote 0`",
+   "planned":[{"step":"write","what":"$9f3a7e","kind":"sync"},"$43ff3f","$98de68","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T16:35:23Z","route":"files.create","before":"$fab740","_id_shape":"$862002","file_before":"$a84547","state_before":"$f10b0b","steps":"$9fe2bc"},
+    {"run":"B","_at":"2026-12-09T16:36:11Z","route":"files.create","before":"$fab740","_id_shape":"$269219","file_before":"$a84547","state_before":"$f10b0b","steps":"$9fe2bc"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"$785ece",
+   "offline":{"way":"whole replace","exit":0,"why":"$733a6e","file_after":"$cb1ce6"}
+  },
+  "M4 a character of several units changed, file 1":{
+   "case":null,
+   "input":"$b4103b",
+   "input_from":"tests/test_writer.py `a_file` and ROWS, seed `M4 a character of several units changed 0`",
+   "planned":[{"step":"write","what":"$ea023b","kind":"sync"},"$43ff3f","$98de68","$1dbb33"],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T16:37:00Z","route":"files.create","before":"$da32a3","_id_shape":"$49aa84","file_before":"$b4103b","state_before":"$183625","steps":"$5718a3"},
+    {"run":"B","_at":"2026-12-09T16:37:50Z","route":"files.create","before":"$da32a3","_id_shape":{"underscore_beside_dash":false,"underscores":2,"dashes":1},"file_before":"$b4103b","state_before":"$183625","steps":"$5718a3"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"$785ece",
+   "offline":{"way":"whole replace","exit":0,"why":"$5e0f39","file_after":"$dd2922"}
+  }
+ },
+ "unfinished":{
+  "M4 a new list item or box, file 1":"md2gdoc's `sync` met an answer that may not come again: export: HTTP 500",
+  "M4 a new heading, file 1":"md2gdoc's `sync` met an answer that may not come again: export: no answer (TimeoutError)"
+ },
+ "store":{
+  "000ff2":{
+   "startIndex":0,
+   "endIndex":11,
+   "paragraph":{
+    "elements":["$e65b6b",{"startIndex":1,"endIndex":9,"textRun":{"content":"cafe\u0301 = ","textStyle":"$78e7b1"}},"$2864c9"],
+    "paragraphStyle":"$4dad61"
+   }
+  },
+  "00a3e8":{
+   "text":"Smile\ud83d\ude00 *kappa* na\u00efve.\n\nCafe\u0301 zeta lambda theta gamma.\n\nDelta zeta gamma.\n\nOmega alpha.",
+   "odd":"$e95cfa"
+  },
+  "02b4be":{
+   "text":"Lambda beta lambda.\n\n---\n\n- [x] Theta omega `cafe\u0301` delta sigma8x  \n- [ ] Lambda flag\ud83c\uddeb\ud83c\uddf7 cafe\u0301 flag\ud83c\uddeb\ud83c\uddf7\n\nKappa kappa1x delta.\n",
+   "odd":"$d21913"
+  },
+  "03fcee":[
+   "$dd0df0",
+   {
+    "startIndex":1,
+    "endIndex":23,
+    "textRun":{"content":"Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 sigma zeta","textStyle":{"bold":true}}
+   },
+   {"startIndex":23,"endIndex":24,"textRun":{"content":"\n","textStyle":{}}}
+  ],
+  "043089":["export","get_doc","export","version","export","get_doc","export","version"],
+  "0495ca":{
+   "startIndex":0,
+   "endIndex":32,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":6,"textRun":{"content":"Gamma ","textStyle":{}}},{"startIndex":6,"endIndex":11,"textRun":"$d36f8c"},{"startIndex":11,"endIndex":32,"textRun":"$ff71a3"}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "05398d":[
+   {
+    "step":"write",
+    "what":"$da3eac",
+    "kind":"sync",
+    "file_before":"$3c0637",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by a whole replace (hole W2 of PD-005: a unit deleted between two lists, which the export would then show as one)\n","odd":[]},"stderr":{"text":"a whole replace of the Doc: hole W2 of PD-005: a unit deleted between two lists, which the export would then show as one\n","odd":[]},"sent":[{"call":"update","args":{"markdown":"$3c0637"},"reply":"VERSION"}],"_reads":"$165ea0"},
+    "way":"whole replace",
+    "why":"$e0de83",
+    "closing_check":"not run: no requests sent",
+    "after":"$48a70a",
+    "file_after":"$3c0637",
+    "state_after":"$a02c70",
+    "reads_as_file":true
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$48a70a",
+    "file_after":"$3c0637",
+    "state_after":"$a02c70",
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$ef4f9f",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":164,"endIndex":169}}},{"insertText":{"location":{"index":164},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$37e451","documents.get":"$748821","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$37e451","documents.get":"$748821","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$fef738",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$37e451","local":"$fef738","rules":2,"footer":false},
+    "reads_as_file":true,
+    "carried":true
+   }
+  ],
+  "0559db":[
+   "$5fc199",
+   "$db24ad",
+   "U+1F600: 2 on lines 3, 12",
+   "U+0301: 1 on line 3",
+   "$d68392",
+   "$ec2eed",
+   "U+1F468: 3 on lines 5, 9",
+   "U+200D: 6 on lines 5, 9",
+   "U+1F469: 3 on lines 5, 9",
+   "U+1F467: 3 on lines 5, 9",
+   "U+0308: 1 on line 9",
+   "U+00EF: 2 on lines 12, 13",
+   "$a1d678"
+  ],
+  "05e17e":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$39216e",
+   "local":"$f24139",
+   "rules":2,
+   "footer":false
+  },
+  "06ccc3":{
+   "text":"Sigma3x heart\u2764\ufe0f.\n\n```py\nflag\ud83c\uddeb\ud83c\uddf7 = 0\ntheta = 1\nsmile\ud83d\ude00 = 2\nalpha = 3\n```\n\n> Flag\ud83c\uddeb\ud83c\uddf7 zeta na\u00efve lambda delta.  \n> \n\n* ~~theta~~ lambda beta heart\u2764\ufe0f cafe\u0301  \n* Smile\ud83d\ude00 zeta delta *na\u00efve*  \n* Heart\u2764\ufe0f lambda *kappa2x* zeta1x beta\n\nSigma2x zeta heart\u2764\ufe0f4x.",
+   "odd":"$67c69d"
+  },
+  "070a62":{
+   "text":"*omega6x* gamma8x omega sigma alpha1x.\n\n```js\ncafe\u0301 = 0\ndelta = 1\n```\n\n* Omega cafe\u03017x zeta na\u00efve  \n* Omega alpha gamma\n\n> Theta smile\ud83d\ude00 zeta.\n\n1. `theta` gamma heart\u2764\ufe0f na\u00efve  \n2. Flag\ud83c\uddeb\ud83c\uddf78x flag\ud83c\uddeb\ud83c\uddf7 fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\n\nHeart\u2764\ufe0f fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 delta delta2x.\n",
+   "odd":[
+    "U+0301: 2 on lines 4, 8",
+    "U+00EF: 2 on lines 8, 13",
+    "U+1F600: 1 on line 11",
+    "U+2764: 2 on lines 13, 16",
+    "U+FE0F: 2 on lines 13, 16",
+    "U+1F1EB: 2 on line 14",
+    "U+1F1F7: 2 on line 14",
+    "U+1F468: 2 on lines 14, 16",
+    "U+200D: 4 on lines 14, 16",
+    "U+1F469: 2 on lines 14, 16",
+    "U+1F467: 2 on lines 14, 16",
+    "trailing spaces on lines (count): 8 (2), 13 (2)"
+   ]
+  },
+  "071da2":{"minRowHeight":{"unit":"PT"},"tableHeader":true},
+  "07755b":{"underscore_beside_dash":false,"underscores":1,"dashes":2},
+  "080409":{"startIndex":0,"endIndex":2,"paragraph":{"elements":"$79ecdb","paragraphStyle":"$a3615c"}},
+  "08086b":{"content":"Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc672x kappa\n","textStyle":{}},
+  "083789":[
+   {
+    "step":"write",
+    "what":"$516cb6",
+    "kind":"sync",
+    "file_before":"$8d01da",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"$7c60f6","stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":[{"updateParagraphStyle":{"range":{"startIndex":1,"endIndex":15},"paragraphStyle":{"namedStyleType":"HEADING_2"},"fields":"namedStyleType"}}],"requiredRevisionId":"REVISION_ID"},"reply":"$df36cd"}],"_reads":"$043089"},
+    "way":"requests",
+    "closing_check":"passed",
+    "after":"$f16930",
+    "file_after":"$8d01da",
+    "state_after":"$71ac63",
+    "reads_as_file":true
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$f16930",
+    "file_after":"$8d01da",
+    "state_after":"$71ac63",
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$ef4f9f",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":154,"endIndex":159}}},{"insertText":{"location":{"index":154},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$c28166","documents.get":"$84ad88","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$c28166","documents.get":"$84ad88","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$beea4e",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$c28166","local":"$beea4e","rules":2,"footer":false},
+    "reads_as_file":true,
+    "carried":true
+   }
+  ],
+  "089db1":{"namedStyleType":"NORMAL_TEXT","alignment":"START","direction":"LEFT_TO_RIGHT"},
+  "08b941":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":8,"textRun":{"content":"alpha = ","textStyle":"$78e7b1"}},"$a45f01"],
+    "paragraphStyle":"$4dad61"
+   }
+  },
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "09eb68":"U+1F600: 4 on lines 3, 5, 7, 12",
+  "09ed00":[
+   "U+00EF: 4 on lines 1, 3, 5",
+   "U+1F600: 3 on lines 3, 5, 6",
+   "U+1F468: 1 on line 5",
+   "U+200D: 2 on line 5",
+   "U+1F469: 1 on line 5",
+   "U+1F467: 1 on line 5",
+   "U+0301: 1 on line 6",
+   "U+2764: 2 on line 7",
+   "U+FE0F: 2 on line 7",
+   "$98064f"
+  ],
+  "09eeb5":{
+   "startIndex":0,
+   "endIndex":56,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":[{"startIndex":1,"endIndex":31,"tableCells":[{"startIndex":2,"endIndex":18,"content":[{"startIndex":3,"endIndex":18,"paragraph":{"elements":[{"startIndex":3,"endIndex":18,"textRun":{"content":"Lambda alpha4x\n","textStyle":{"bold":true}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":18,"endIndex":31,"content":[{"startIndex":19,"endIndex":31,"paragraph":{"elements":[{"startIndex":19,"endIndex":31,"textRun":{"content":"Sigma cafe\u0301\n","textStyle":{"bold":true}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":"$071da2"},{"startIndex":31,"endIndex":55,"tableCells":[{"startIndex":32,"endIndex":44,"content":[{"startIndex":33,"endIndex":44,"paragraph":{"elements":[{"startIndex":33,"endIndex":44,"textRun":{"content":"Kappa zeta\n","textStyle":{}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":44,"endIndex":55,"content":[{"startIndex":45,"endIndex":55,"paragraph":{"elements":[{"startIndex":45,"endIndex":55,"textRun":{"content":"Beta zeta\n","textStyle":{}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "0a079c":{
+   "bulletAlignment":"START",
+   "glyphSymbol":"-",
+   "glyphFormat":"%2",
+   "indentFirstLine":{"magnitude":90,"unit":"PT"},
+   "indentStart":{"magnitude":108,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "0b3ecb":"the fuzz's edit of the row \"a new paragraph after a paragraph or an item\" made in the file, then `md2gdoc sync`",
+  "0b5ac0":{"startIndex":0,"endIndex":1,"paragraph":{"elements":"$c84773","paragraphStyle":"$09c686"}},
+  "0b7b13":{
+   "text":"Smile\ud83d\ude00 *kappa* na\u00efve.\n\nCafe\u0301 zeta lambda theta gamma.\n\nDelta zeta gamma.\n\nEdited alpha.\n",
+   "odd":"$83670c"
+  },
+  "0bc3ec":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$df7b68",
+   "local":"$5361d1",
+   "rules":2,
+   "footer":false
+  },
+  "0c16f6":{
+   "startIndex":0,
+   "endIndex":100,
+   "table":{
+    "rows":3,
+    "columns":2,
+    "tableRows":[{"startIndex":1,"endIndex":34,"tableCells":[{"startIndex":2,"endIndex":21,"content":[{"startIndex":3,"endIndex":21,"paragraph":{"elements":[{"startIndex":3,"endIndex":21,"textRun":{"content":"Heart\u2764\ufe0f9x smile\ud83d\ude00\n","textStyle":{"bold":true}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":21,"endIndex":34,"content":[{"startIndex":22,"endIndex":34,"paragraph":{"elements":[{"startIndex":22,"endIndex":34,"textRun":{"content":"Sigma theta\n","textStyle":{"bold":true}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":"$071da2"},{"startIndex":34,"endIndex":61,"tableCells":[{"startIndex":35,"endIndex":47,"content":[{"startIndex":36,"endIndex":47,"paragraph":{"elements":[{"startIndex":36,"endIndex":47,"textRun":{"content":"Na\u00efve beta\n","textStyle":{}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":47,"endIndex":61,"content":[{"startIndex":48,"endIndex":61,"paragraph":{"elements":[{"startIndex":48,"endIndex":61,"textRun":{"content":"Theta lambda\n","textStyle":{}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}},{"startIndex":61,"endIndex":99,"tableCells":[{"startIndex":62,"endIndex":83,"content":[{"startIndex":63,"endIndex":83,"paragraph":{"elements":[{"startIndex":63,"endIndex":83,"textRun":{"content":"Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 heart\u2764\ufe0f\n","textStyle":{}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":83,"endIndex":99,"content":[{"startIndex":84,"endIndex":99,"paragraph":{"elements":[{"startIndex":84,"endIndex":99,"textRun":{"content":"Lambda7x kappa\n","textStyle":{}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "0c47c1":"hole W2 of PD-005: the Doc's last paragraph deleted, a range to the body's end",
+  "0d3d6e":{
+   "$meta":"$51ab57",
+   "body":{
+    "$content":["$11661e","$228611","$f01395","$563cae","$f9f510","$3768f8","$f01395","$d90d50","$f01395","$aa1f63","$f01395",{"startIndex":0,"endIndex":14,"paragraph":{"elements":[{"startIndex":0,"endIndex":14,"textRun":{"content":"A new Edited.\n","textStyle":{}}}],"paragraphStyle":"$7ba581"}}]
+   },
+   "lists":"$d858e9"
+  },
+  "0eaea1":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$c95bef",
+   "local":"$53e029",
+   "rules":2,
+   "footer":false
+  },
+  "0f3401":"the fuzz's edit of the row \"a table row added or deleted\" made in the file, then `md2gdoc sync`",
+  "0fe6f6":{
+   "export":"$111b60",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$63a5f5","$f01395","$1984fd","$f01395",{"startIndex":0,"endIndex":39,"paragraph":{"elements":"$31c8f0","paragraphStyle":"$16c851","bullet":"$e55afa"}},{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$c53e64","paragraphStyle":"$16c851","bullet":"$e55afa"}},{"startIndex":0,"endIndex":36,"paragraph":{"elements":"$e4767d","paragraphStyle":{"headingId":"HEADING_1","namedStyleType":"HEADING_1","direction":"LEFT_TO_RIGHT"}}},"$0c16f6","$f01395","$d0fa8a"]},
+    "lists":"$8d584a"
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "10519a":{"LIST_3":"$be5150","LIST_4":"$921e84"},
+  "111b60":{
+   "text":"Zeta ~~omega~~.\n\nSmile\ud83d\ude00 heart\u2764\ufe0f flag\ud83c\uddeb\ud83c\uddf7 gamma.\n\n* `omega` beta smile\ud83d\ude004x fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 cafe\u0301  \n* Alpha4x **gamma** kappa3x\n\n# **Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 kappa omega sigma kappa**\n\n| Heart\u2764\ufe0f9x smile\ud83d\ude00 | Sigma theta |\n| :---- | :---- |\n| Na\u00efve beta | Theta lambda |\n| Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 heart\u2764\ufe0f | Lambda7x kappa |\n\n[gamma](https://example.com/gamma) sigma6x **omega** zeta cafe\u0301.",
+   "odd":[
+    "U+1F600: 3 on lines 3, 5, 10",
+    "U+2764: 3 on lines 3, 10, 13",
+    "U+FE0F: 3 on lines 3, 10, 13",
+    "U+1F1EB: 1 on line 3",
+    "U+1F1F7: 1 on line 3",
+    "U+1F468: 3 on lines 5, 8, 13",
+    "U+200D: 6 on lines 5, 8, 13",
+    "U+1F469: 3 on lines 5, 8, 13",
+    "U+1F467: 3 on lines 5, 8, 13",
+    "U+0301: 2 on lines 5, 15",
+    "U+00EF: 1 on line 12",
+    "$a648c2",
+    "no newline at the end"
+   ]
+  },
+  "112cfd":{
+   "text":"Zeta ~~omega~~.\n\nSmile\ud83d\ude00 heart\u2764\ufe0f flag\ud83c\uddeb\ud83c\uddf7 gamma.\n\n* `omega` beta smile\ud83d\ude004x fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 cafe\u0301  \n* Alpha4x **gamma** kappa3x\n\n# **Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 kappa omega sigma kappa**\n\n| Heart\u2764\ufe0f9x smile\ud83d\ude00 | Sigma theta |\n| :---- | :---- |\n| Na\u00efve beta | Theta lambda |\n| Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 heart\u2764\ufe0f | Lambda7x kappa |\n\n[gamma](https://example.com/gamma) sigma6x **omega** zeta cafe\u0301.\n",
+   "odd":[
+    "U+1F600: 3 on lines 3, 5, 10",
+    "U+2764: 3 on lines 3, 10, 13",
+    "U+FE0F: 3 on lines 3, 10, 13",
+    "U+1F1EB: 1 on line 3",
+    "U+1F1F7: 1 on line 3",
+    "U+1F468: 3 on lines 5, 8, 13",
+    "U+200D: 6 on lines 5, 8, 13",
+    "U+1F469: 3 on lines 5, 8, 13",
+    "U+1F467: 3 on lines 5, 8, 13",
+    "U+0301: 2 on lines 5, 15",
+    "U+00EF: 1 on line 12",
+    "$a648c2"
+   ]
+  },
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "122863":{
+   "$meta":"$51ab57",
+   "body":{
+    "$content":["$11661e","$d032c6","$f01395","$b6863c","$f01395","$cb47c6","$f01395",{"startIndex":0,"endIndex":14,"paragraph":{"elements":[{"startIndex":0,"endIndex":14,"textRun":{"content":"Edited alpha.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}}]
+   }
+  },
+  "125914":{
+   "bulletAlignment":"START",
+   "glyphType":"ALPHA",
+   "glyphFormat":"%7.",
+   "indentFirstLine":{"magnitude":270,"unit":"PT"},
+   "indentStart":{"magnitude":288,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "127f45":[
+   {
+    "step":"write",
+    "what":"$2391dd",
+    "kind":"sync",
+    "file_before":"$a4285e",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by a whole replace (hole W2 of PD-005: a unit first in the Doc)\n","odd":[]},"stderr":{"text":"a whole replace of the Doc: hole W2 of PD-005: a unit first in the Doc\n","odd":[]},"sent":[{"call":"update","args":{"markdown":"$a4285e"},"reply":"VERSION"}],"_reads":"$165ea0"},
+    "way":"whole replace",
+    "why":"$36d5c5",
+    "closing_check":"not run: no requests sent",
+    "after":"$d76e49",
+    "file_after":"$a4285e",
+    "state_after":"$5aa23b",
+    "reads_as_file":true
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$d76e49",
+    "file_after":"$a4285e",
+    "state_after":"$5aa23b",
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$ef4f9f",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":128,"endIndex":132}}},{"insertText":{"location":{"index":128},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$fab4f0","documents.get":"$5a7596","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$fab4f0","documents.get":"$5a7596","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$91b3eb",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$fab4f0","local":"$91b3eb","rules":2,"footer":false},
+    "reads_as_file":true,
+    "carried":true
+   }
+  ],
+  "133ffe":{
+   "bulletAlignment":"START",
+   "glyphSymbol":"\u25cf",
+   "glyphFormat":"%0",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "136ce0":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$3bd9a4",
+   "local":"$39753b",
+   "rules":2,
+   "footer":false
+  },
+  "13df70":{
+   "startIndex":0,
+   "endIndex":34,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":34,"textRun":{"content":"Flag\ud83c\uddeb\ud83c\uddf7 zeta na\u00efve lambda delta.\n","textStyle":{}}}],
+    "paragraphStyle":"$7ba581"
+   }
+  },
+  "1448a1":{
+   "startIndex":0,
+   "endIndex":33,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":33,"textRun":{"content":"Na\u00efve alpha heart\u2764\ufe0f delta kappa.\n","textStyle":{}}}],
+    "paragraphStyle":"$7ba581"
+   }
+  },
+  "145878":{
+   "$meta":"$51ab57",
+   "body":{
+    "$content":["$11661e","$adca4f","$f01395","$3b1af3","$f01395","$ed04b4","$283f61","$f01395","$2be684","$f01395",{"startIndex":0,"endIndex":34,"paragraph":{"elements":[{"startIndex":0,"endIndex":34,"textRun":{"content":"Edited\u2764\ufe0f fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 theta sigma.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}}]
+   },
+   "lists":"$833236"
+  },
+  "15335d":[{"startIndex":0,"endIndex":13,"textRun":{"content":"Gamma zeta5x\n","textStyle":{}}}],
+  "164ae5":[
+   {
+    "step":"write",
+    "what":"$7e40d6",
+    "kind":"sync",
+    "file_before":"$7787ca",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"$7c60f6","stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":[{"updateTextStyle":{"range":{"startIndex":9,"endIndex":14},"textStyle":{"italic":true},"fields":"italic"}}],"requiredRevisionId":"REVISION_ID"},"reply":"$df36cd"}],"_reads":"$043089"},
+    "way":"requests",
+    "closing_check":"passed",
+    "after":"$72149c",
+    "file_after":"$7787ca",
+    "state_after":"$4be55b",
+    "reads_as_file":true
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$72149c",
+    "file_after":"$7787ca",
+    "state_after":"$4be55b",
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$ef4f9f",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":74,"endIndex":79}}},{"insertText":{"location":{"index":74},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$9a69b4","documents.get":"$122863","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$9a69b4","documents.get":"$122863","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$0b7b13",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$9a69b4","local":"$0b7b13","rules":2,"footer":false},
+    "reads_as_file":true,
+    "carried":true
+   }
+  ],
+  "165ea0":[
+   "export",
+   "get_doc",
+   "export",
+   "version",
+   "export",
+   "get_doc (comments)",
+   "export",
+   "get_doc",
+   "export",
+   "version"
+  ],
+  "16c851":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spacingMode":"COLLAPSE_LISTS",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "16f68b":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":["$b295d9","$d62c3f"],"paragraphStyle":"$4dad61"}
+  },
+  "176c77":[
+   {"startIndex":0,"endIndex":5,"textRun":{"content":"theta","textStyle":{"strikethrough":true}}},
+   {
+    "startIndex":5,
+    "endIndex":32,
+    "textRun":{"content":" lambda beta heart\u2764\ufe0f cafe\u0301\n","textStyle":{}}
+   }
+  ],
+  "1787a0":{
+   "text":"*omega6x* gamma8x omega sigma alpha1x.\n\n```js\ncafe\u0301 = 0\ndelta = 1\n```\n\n* Omega cafe\u03017x zeta na\u00efve  \n* Omega alpha gamma\n\n>   \n> Theta smile\ud83d\ude00 zeta.  \n> \n\n1. `theta` gamma heart\u2764\ufe0f na\u00efve  \n2. Flag\ud83c\uddeb\ud83c\uddf78x flag\ud83c\uddeb\ud83c\uddf7 fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\n\nHeart\u2764\ufe0f fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 delta delta2x.",
+   "odd":[
+    "U+0301: 2 on lines 4, 8",
+    "U+00EF: 2 on lines 8, 15",
+    "U+1F600: 1 on line 12",
+    "U+2764: 2 on lines 15, 18",
+    "U+FE0F: 2 on lines 15, 18",
+    "U+1F1EB: 2 on line 16",
+    "U+1F1F7: 2 on line 16",
+    "U+1F468: 2 on lines 16, 18",
+    "U+200D: 4 on lines 16, 18",
+    "U+1F469: 2 on lines 16, 18",
+    "U+1F467: 2 on lines 16, 18",
+    "trailing spaces on lines (count): 8 (2), 11 (3), 12 (2), 13 (1), 15 (2)",
+    "no newline at the end"
+   ]
+  },
+  "183625":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$b4839d",
+   "local":"$b4103b",
+   "rules":2,
+   "footer":false
+  },
+  "1984fd":{
+   "startIndex":0,
+   "endIndex":32,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":32,"textRun":{"content":"Smile\ud83d\ude00 heart\u2764\ufe0f flag\ud83c\uddeb\ud83c\uddf7 gamma.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "1a9e4f":{
+   "text":"Lambda beta lambda.\n\n---\n\n- [x] Theta omega `cafe\u0301` delta sigma8x  \n- [x] Lambda flag\ud83c\uddeb\ud83c\uddf7 cafe\u0301 flag\ud83c\uddeb\ud83c\uddf7\n\nKappa kappa1x delta.\n",
+   "odd":"$d21913"
+  },
+  "1b4705":{
+   "bulletAlignment":"START",
+   "glyphSymbol":"-",
+   "glyphFormat":"%6",
+   "indentFirstLine":{"magnitude":234,"unit":"PT"},
+   "indentStart":{"magnitude":252,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "1bca55":{
+   "export":"$a6a08a",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$9cc74b","$f01395","$2be684","$f01395",{"startIndex":0,"endIndex":32,"paragraph":{"elements":"$ff91c5","paragraphStyle":"$16c851","bullet":"$e55afa"}},{"startIndex":0,"endIndex":31,"paragraph":{"elements":"$58ab63","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$f01395","$62fc07"]},
+    "lists":"$c666e4"
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "1bfcf8":{
+   "startIndex":0,
+   "endIndex":37,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":6,"textRun":{"content":"beta5x","textStyle":"$45f38d"}},{"startIndex":6,"endIndex":19,"textRun":{"content":" kappa gamma ","textStyle":{}}},{"startIndex":19,"endIndex":26,"textRun":{"content":"cafe\u03011x","textStyle":"$45f38d"}},{"startIndex":26,"endIndex":37,"textRun":{"content":" smile\ud83d\ude009x\n","textStyle":{}}}],
+    "paragraphStyle":"$503e13",
+    "bullet":"$3bbc18"
+   }
+  },
+  "1d12fb":{"widthType":"EVENLY_DISTRIBUTED"},
+  "1d2dc1":{"underscore_beside_dash":false,"underscores":0,"dashes":2},
+  "1d3213":[
+   {
+    "step":"write",
+    "what":"$45c674",
+    "kind":"sync",
+    "file_before":"$4edb4e",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 2 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":[{"deleteContentRange":{"range":{"startIndex":144,"endIndex":149}}},{"insertText":{"location":{"index":144},"text":"CHANGED"}}],"requiredRevisionId":"REVISION_ID"},"reply":"$d0869d"}],"_reads":"$043089"},
+    "way":"requests",
+    "closing_check":"passed",
+    "after":"$7d494d",
+    "file_after":"$4edb4e",
+    "state_after":"$4274e2",
+    "reads_as_file":true
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$7d494d",
+    "file_after":"$4edb4e",
+    "state_after":"$4274e2",
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$ef4f9f",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":161,"endIndex":166}}},{"insertText":{"location":{"index":161},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$98e182","documents.get":"$80aa03","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$98e182","documents.get":"$80aa03","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$35bf36",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$98e182","local":"$35bf36","rules":2,"footer":false},
+    "reads_as_file":true,
+    "carried":true
+   }
+  ],
+  "1dbb33":{"step":"carry","what":"$459062","kind":"sync"},
+  "1df8eb":{
+   "text":"Kappa smile\ud83d\ude00.\n\nAlpha gamma lambda fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67.\n\n1. Heart\u2764\ufe0f **heart\u2764\ufe0f** cafe\u0301 omega  \n2. *cafe\u0301* flag\ud83c\uddeb\ud83c\uddf7 gamma\n\n---\n\nEdited\u2764\ufe0f fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 theta sigma.",
+   "odd":"$ddd13d"
+  },
+  "1ef1bc":{
+   "startIndex":0,
+   "endIndex":35,
+   "paragraph":{"elements":"$5d261f","paragraphStyle":"$16c851","bullet":"$a3737f"}
+  },
+  "1f5984":[
+   {
+    "step":"write",
+    "what":"$0b3ecb",
+    "kind":"sync",
+    "file_before":"$c94514",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by a whole replace (a request no recorded case proves on the model of a Doc (insertText \\n\\nw astral,mark,symbol on a para paragraph, end, between plain and edge), until a live run measures it)\n","odd":[]},"stderr":{"text":"a whole replace of the Doc: a request no recorded case proves on the model of a Doc (insertText \\n\\nw astral,mark,symbol on a para paragraph, end, between plain and edge), until a live run measures it\n","odd":[]},"sent":[{"call":"update","args":{"markdown":"$c94514"},"reply":"VERSION"}],"_reads":"$165ea0"},
+    "way":"whole replace",
+    "why":"$ee4363",
+    "closing_check":"not run: no requests sent",
+    "after":"$70455f",
+    "file_after":"$c94514",
+    "state_after":"$bc92ea",
+    "reads_as_file":true
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$70455f",
+    "file_after":"$c94514",
+    "state_after":"$bc92ea",
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$ef4f9f",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":283,"endIndex":288}}},{"insertText":{"location":{"index":283},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$691598","documents.get":"$afe97a","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$691598","documents.get":"$afe97a","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$e6fd60",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$691598","local":"$e6fd60","rules":2,"footer":false},
+    "reads_as_file":true,
+    "carried":true
+   }
+  ],
+  "20593c":{
+   "text":"`heart\u2764\ufe0f5x` beta7x beta cafe\u0301 flag\ud83c\uddeb\ud83c\uddf7.\n\n```js\ncafe\u0301 = 0\n```\n\n```js\nzeta = 0\n```\n\n```\nbeta = 0\nadded = 7\n```\n\n### **Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 sigma zeta**\n\nSmile\ud83d\ude003x cafe\u0301 beta fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67.\n",
+   "odd":"$a6b648"
+  },
+  "2071c1":"trailing spaces on lines (count): 11 (2)",
+  "21615d":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$2c22e3",
+   "local":"$6e48c8",
+   "rules":2,
+   "footer":false
+  },
+  "21870f":{
+   "bulletAlignment":"START",
+   "glyphSymbol":"\u25a0",
+   "glyphFormat":"%5",
+   "indentFirstLine":{"magnitude":198,"unit":"PT"},
+   "indentStart":{"magnitude":216,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "21ab45":[
+   {
+    "step":"write",
+    "what":"$6321c5",
+    "kind":"sync",
+    "file_before":"$54eb13",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by a whole replace (hole W11 of PD-005: a style or a link taken off words)\n","odd":[]},"stderr":{"text":"a whole replace of the Doc: hole W11 of PD-005: a style or a link taken off words\n","odd":[]},"sent":[{"call":"update","args":{"markdown":"$54eb13"},"reply":"VERSION"}],"_reads":"$165ea0"},
+    "way":"whole replace",
+    "why":"$30525d",
+    "closing_check":"not run: no requests sent",
+    "after":"$72520c",
+    "file_after":"$54eb13",
+    "state_after":"$984802",
+    "reads_as_file":true
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$72520c",
+    "file_after":"$54eb13",
+    "state_after":"$984802",
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$ef4f9f",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":132,"endIndex":137}}},{"insertText":{"location":{"index":132},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$c03cbb","documents.get":"$bfa90d","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$c03cbb","documents.get":"$bfa90d","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$f9e3b1",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$c03cbb","local":"$f9e3b1","rules":2,"footer":false},
+    "reads_as_file":true,
+    "carried":true
+   }
+  ],
+  "228611":{
+   "startIndex":0,
+   "endIndex":34,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":20,"textRun":{"content":"Smile\ud83d\ude00 delta kappa ","textStyle":{}}},{"startIndex":20,"endIndex":25,"textRun":{"content":"sigma","textStyle":{"strikethrough":true}}},{"startIndex":25,"endIndex":34,"textRun":{"content":" lambda.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "229818":{
+   "text":"Sigma3x heart\u2764\ufe0f.\n\n```py\nflag\ud83c\uddeb\ud83c\uddf7 = 0\ntheta = 1\nsmile\ud83d\ude00 = 2\nalpha = 3\n```\n\n> Flag\ud83c\uddeb\ud83c\uddf7 zeta na\u00efve lambda delta.\n\n* ~~theta~~ lambda beta heart\u2764\ufe0f cafe\u0301  \n  * Smile\ud83d\ude00 zeta delta *na\u00efve*  \n* Heart\u2764\ufe0f lambda *kappa2x* zeta1x beta\n\nSigma2x zeta heart\u2764\ufe0f4x.\n",
+   "odd":"$3d2313"
+  },
+  "22c02b":{
+   "$meta":"$51ab57",
+   "body":{
+    "$content":["$11661e","$22cce3","$f01395","$f58c48","$895d48","$60a884","$f01395","$8655ed","$f01395","$c7d1d3","$24b1be","$b5f584","$f01395","$2be684","$f01395",{"startIndex":0,"endIndex":33,"paragraph":{"elements":["$485613",{"startIndex":7,"endIndex":12,"textRun":"$d36f8c"},{"startIndex":12,"endIndex":33,"textRun":"$ff71a3"}],"paragraphStyle":"$09c686"}}]
+   },
+   "lists":"$10519a"
+  },
+  "22cce3":{
+   "startIndex":0,
+   "endIndex":24,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":24,"textRun":{"content":"Lambda alpha heart\u2764\ufe0f3x.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "2391dd":"the fuzz's edit of the row \"a new paragraph first in the Doc\" made in the file, then `md2gdoc sync`",
+  "243944":"hole W3 of PD-005: an item nested or brought out",
+  "24b1be":{
+   "startIndex":0,
+   "endIndex":37,
+   "paragraph":{
+    "elements":"$3dba1f",
+    "paragraphStyle":"$503e13",
+    "bullet":{"listId":"LIST_4","nestingLevel":1,"textStyle":{}}
+   }
+  },
+  "24d922":{
+   "startIndex":0,
+   "endIndex":37,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":7,"textRun":{"content":"omega6x","textStyle":{"italic":true}}},{"startIndex":7,"endIndex":37,"textRun":{"content":" gamma8x omega sigma alpha1x.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "25961a":"trailing spaces on lines (count): 7 (2)",
+  "262d48":{"startIndex":1,"endIndex":2,"textRun":{"content":"\n","textStyle":{}}},
+  "269219":{"underscore_beside_dash":false,"underscores":0,"dashes":1},
+  "26de28":{"content":" zeta cafe\u0301.\n","textStyle":{}},
+  "27e297":{"underscore_beside_dash":false,"underscores":2,"dashes":0},
+  "281919":"00000000000000000000000000000000000000000000",
+  "283f61":{
+   "startIndex":0,
+   "endIndex":21,
+   "paragraph":{"elements":"$b23c92","paragraphStyle":"$16c851","bullet":"$a3737f"}
+  },
+  "2864c9":{"startIndex":9,"endIndex":11,"textRun":"$4f85cc"},
+  "288996":{
+   "startIndex":0,
+   "endIndex":37,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":37,"textRun":{"content":"Kappa1x sigma smile\ud83d\ude003x na\u00efve alpha.\n","textStyle":{}}}],
+    "paragraphStyle":"$7ba581"
+   }
+  },
+  "29043b":{
+   "text":"Smile\ud83d\ude00 delta kappa ~~sigma~~ lambda.\n\n- Flag\ud83c\uddeb\ud83c\uddf7 alpha  \n  - Smile\ud83d\ude005x delta4x  \n- Gamma omega2x delta6x flag\ud83c\uddeb\ud83c\uddf77x alpha7x\n\nAlpha omega fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 sigma.\n\nSmile\ud83d\ude00 cafe\u0301.\n\n> A new Edited.\n",
+   "odd":"$3ba40d"
+  },
+  "29198f":{"underscore_beside_dash":false,"underscores":1,"dashes":1},
+  "2a6cf8":{
+   "export":"$c68656",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$885739","$f01395",{"startIndex":0,"endIndex":14,"paragraph":{"elements":"$5e4f27","paragraphStyle":"$16c851","bullet":"$e55afa"}},{"startIndex":0,"endIndex":17,"paragraph":{"elements":"$2ccde4","paragraphStyle":"$503e13","bullet":"$3bbc18"}},{"startIndex":0,"endIndex":12,"paragraph":{"elements":"$a51d1f","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$f01395",{"startIndex":0,"endIndex":90,"table":{"rows":3,"columns":2,"tableRows":["$c00eeb","$2f1ae8",{"startIndex":60,"endIndex":89,"tableCells":[{"startIndex":61,"endIndex":73,"content":[{"startIndex":62,"endIndex":73,"paragraph":{"elements":[{"startIndex":62,"endIndex":73,"textRun":{"content":"Zeta kappa\n","textStyle":{}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":73,"endIndex":89,"content":[{"startIndex":74,"endIndex":89,"paragraph":{"elements":[{"startIndex":74,"endIndex":89,"textRun":{"content":"Flag\ud83c\uddeb\ud83c\uddf7 gamma\n","textStyle":{}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"$b00f76"}},"$f01395",{"startIndex":0,"endIndex":20,"paragraph":{"elements":"$68ce09","paragraphStyle":"$16c851","bullet":"$a3737f"}},"$f01395","$8db0fb"]},
+    "lists":{"LIST_1":"$b09055","LIST_2":"$62ad84"}
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "2bbcda":{"listId":"LIST_3","textStyle":{}},
+  "2be684":{
+   "startIndex":0,
+   "endIndex":2,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":1,"horizontalRule":{"textStyle":{}}},"$262d48"],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "2c22e3":{
+   "text":"`heart\u2764\ufe0f5x` beta7x beta cafe\u0301 flag\ud83c\uddeb\ud83c\uddf7.\n\n```js\ncafe\u0301 = 0\n```\n\n```js\nzeta = 0\n```\n\n```\nbeta = 0\n```\n\n### **Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 sigma zeta**\n\nSmile\ud83d\ude003x cafe\u0301 beta fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67.",
+   "odd":[
+    "U+2764: 1 on line 1",
+    "U+FE0F: 1 on line 1",
+    "U+0301: 3 on lines 1, 4, 17",
+    "U+1F1EB: 1 on line 1",
+    "U+1F1F7: 1 on line 1",
+    "U+1F468: 2 on lines 15, 17",
+    "U+200D: 4 on lines 15, 17",
+    "U+1F469: 2 on lines 15, 17",
+    "U+1F467: 2 on lines 15, 17",
+    "U+1F600: 1 on line 17",
+    "no newline at the end"
+   ]
+  },
+  "2ccde4":[
+   {"startIndex":0,"endIndex":5,"textRun":{"content":"gamma","textStyle":{"italic":true}}},
+   {"startIndex":5,"endIndex":17,"textRun":{"content":" zeta cafe\u0301\n","textStyle":{}}}
+  ],
+  "2d2e4a":{
+   "text":"Lambda alpha heart\u2764\ufe0f3x.\n\n1. Smile\ud83d\ude001x lambda3x cafe\u0301 kappa4x heart\u2764\ufe0f  \n2. Omega lambda flag\ud83c\uddeb\ud83c\uddf7 *beta*  \n3. Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 `heart\u2764\ufe0f2x` omega alpha\n\n| Delta beta | Lambda lambda1x | Flag\ud83c\uddeb\ud83c\uddf7 sigma |\n| :---- | :---- | :---- |\n| Heart\u2764\ufe0f heart\u2764\ufe0f | Nai\u0308ve fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 | Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc672x kappa |\n\n- Gamma2x gamma theta heart\u2764\ufe0f theta  \n  - Flag\ud83c\uddeb\ud83c\uddf7 theta smile\ud83d\ude006x sigma na\u00efve  \n- Na\u00efve [zeta](https://example.com/zeta) kappa gamma\n\n---\n\nGamma `sigma` heart\u2764\ufe0f4x flag\ud83c\uddeb\ud83c\uddf7.",
+   "odd":"$7cf133"
+  },
+  "2f001f":{"startIndex":0,"endIndex":24,"paragraph":{"elements":"$03fcee","paragraphStyle":"$d6df15"}},
+  "2f00c6":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":["$bf2a84","$a45f01"],"paragraphStyle":"$4dad61"}
+  },
+  "2f1ae8":{
+   "startIndex":32,
+   "endIndex":60,
+   "tableCells":[
+    {"startIndex":33,"endIndex":48,"content":[{"startIndex":34,"endIndex":48,"paragraph":{"elements":[{"startIndex":34,"endIndex":48,"textRun":{"content":"Gamma7x sigma\n","textStyle":{}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},
+    {"startIndex":48,"endIndex":60,"content":[{"startIndex":49,"endIndex":60,"paragraph":{"elements":[{"startIndex":49,"endIndex":60,"textRun":{"content":"Zeta na\u00efve\n","textStyle":{}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}
+   ],
+   "tableRowStyle":{"minRowHeight":{"unit":"PT"}}
+  },
+  "2f1be6":[
+   {
+    "step":"write",
+    "what":"$98717a",
+    "kind":"sync",
+    "file_before":"$39753b",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by a whole replace (hole W2 of PD-005: the Doc's last paragraph deleted, a range to the body's end)\n","odd":[]},"stderr":{"text":"a whole replace of the Doc: hole W2 of PD-005: the Doc's last paragraph deleted, a range to the body's end\n","odd":[]},"sent":[{"call":"update","args":{"markdown":"$39753b"},"reply":"VERSION"}],"_reads":"$165ea0"},
+    "way":"whole replace",
+    "why":"$0c47c1",
+    "closing_check":"not run: no requests sent",
+    "after":"$57d9dd",
+    "file_after":"$39753b",
+    "state_after":"$136ce0",
+    "reads_as_file":true
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$57d9dd",
+    "file_after":"$39753b",
+    "state_after":"$136ce0",
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$ef4f9f",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":103,"endIndex":108}}},{"insertText":{"location":{"index":103},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$1df8eb","documents.get":"$145878","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$1df8eb","documents.get":"$145878","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$e18421",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$1df8eb","local":"$e18421","rules":2,"footer":false},
+    "reads_as_file":true,
+    "carried":true
+   }
+  ],
+  "2fede2":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{
+    "elements":"$41390d",
+    "paragraphStyle":{"headingId":"HEADING_2","namedStyleType":"HEADING_2","direction":"LEFT_TO_RIGHT"}
+   }
+  },
+  "2ff253":[
+   {"startIndex":0,"endIndex":5,"textRun":{"content":"theta","textStyle":"$45f38d"}},
+   {
+    "startIndex":5,
+    "endIndex":26,
+    "textRun":{"content":" gamma heart\u2764\ufe0f na\u00efve\n","textStyle":{}}
+   }
+  ],
+  "30525d":"hole W11 of PD-005: a style or a link taken off words",
+  "3168f9":{"fontFamily":"Roboto Mono","weight":400},
+  "31c8f0":[
+   {"startIndex":0,"endIndex":5,"textRun":{"content":"omega","textStyle":"$45f38d"}},
+   {
+    "startIndex":5,
+    "endIndex":39,
+    "textRun":{"content":" beta smile\ud83d\ude004x fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 cafe\u0301\n","textStyle":{}}
+   }
+  ],
+  "331260":"the requiredRevisionId of the documents.get before",
+  "33b0e2":{
+   "export":"$403caa",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $9cc74b $f01395 $2be684 $f01395 $65dcfd $f6bc73 $f01395 $62fc07]"},
+    "lists":"$62467d"
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "35019f":{"content":".\n","textStyle":{}},
+  "35856a":{"headingId":"HEADING_1","namedStyleType":"HEADING_3","direction":"LEFT_TO_RIGHT"},
+  "35bba1":{
+   "bulletAlignment":"START",
+   "glyphSymbol":"\u25a0",
+   "glyphFormat":"%8",
+   "indentFirstLine":{"magnitude":306,"unit":"PT"},
+   "indentStart":{"magnitude":324,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "35bf36":{
+   "text":"~~na\u00efve~~ sigma na\u00efve.\n\n> Kappa1x sigma smile\ud83d\ude003x na\u00efve alpha.\n\n- ~~lambda~~ na\u00efve smile\ud83d\ude00 fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 beta7x  \n  - `beta5x` kappa gamma `cafe\u03011x` smile\ud83d\ude009x  \n- Heart\u2764\ufe0f CHANGED\u2764\ufe0f\n\n[kappa](https://example.com/kappa) Edited gamma zeta.\n",
+   "odd":"$09ed00"
+  },
+  "36d5c5":"hole W2 of PD-005: a unit first in the Doc",
+  "3768f8":{
+   "startIndex":0,
+   "endIndex":41,
+   "paragraph":{"elements":"$bd3e47","paragraphStyle":"$16c851","bullet":"$a3737f"}
+  },
+  "37e451":{
+   "text":"*omega6x* gamma8x omega sigma alpha1x.\n\n```js\ncafe\u0301 = 0\ndelta = 1\n```\n\n* Omega cafe\u03017x zeta na\u00efve  \n* Omega alpha gamma  \n1. `theta` gamma heart\u2764\ufe0f na\u00efve  \n2. Flag\ud83c\uddeb\ud83c\uddf78x flag\ud83c\uddeb\ud83c\uddf7 fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\n\nEdited\u2764\ufe0f fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 delta delta2x.",
+   "odd":"$af9956"
+  },
+  "39216e":{
+   "text":"~~alpha~~ gamma ~~zeta~~ theta kappa.\n\n| Kappa lambda5x | Lambda lambda |\n| :---- | :---- |\n| Gamma sigma | Lambda gamma |\n\n```py\ntheta = 0\n```\n\n- [x] Delta [omega](https://example.com/omega) gamma  \n- [x] Gamma zeta5x\n\nSigma ~~flag\ud83c\uddeb\ud83c\uddf71x~~ na\u00efve na\u00efve omega.",
+   "odd":[
+    "U+1F1EB: 1 on line 14",
+    "U+1F1F7: 1 on line 14",
+    "U+00EF: 2 on line 14",
+    "$2071c1",
+    "no newline at the end"
+   ]
+  },
+  "39753b":{
+   "text":"Kappa smile\ud83d\ude00.\n\nAlpha gamma lambda fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67.\n\n1. Heart\u2764\ufe0f **heart\u2764\ufe0f** cafe\u0301 omega  \n2. *cafe\u0301* flag\ud83c\uddeb\ud83c\uddf7 gamma\n\n---\n\nHeart\u2764\ufe0f fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 theta sigma.\n",
+   "odd":"$8d0e4e"
+  },
+  "3ac04a":{
+   "startIndex":0,
+   "endIndex":36,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":6,"textRun":{"content":"Sigma ","textStyle":{}}},{"startIndex":6,"endIndex":16,"textRun":"$55f1e1"},{"startIndex":16,"endIndex":36,"textRun":"$534911"}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "3b19f3":[
+   "U+00EF: 1 on line 5",
+   "U+1F1EB: 1 on line 5",
+   "U+1F1F7: 1 on line 5",
+   "U+0301: 2 on line 7",
+   "U+2764: 1 on line 7",
+   "U+FE0F: 1 on line 7",
+   "U+1F468: 1 on line 7",
+   "U+200D: 2 on line 7",
+   "U+1F469: 1 on line 7",
+   "U+1F467: 1 on line 7"
+  ],
+  "3b1af3":{
+   "startIndex":0,
+   "endIndex":32,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":32,"textRun":{"content":"Alpha gamma lambda fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "3b1d65":{
+   "text":"Cafe\u0301 theta [theta](https://example.com/theta) beta **fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67**.\n\n| Lambda alpha4x | Sigma cafe\u0301 |\n| :---- | :---- |\n| Kappa zeta | Beta zeta |\n\n> Na\u00efve alpha heart\u2764\ufe0f delta ~~kappa~~.\n\n---\n\nSigma fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 alpha5x.\n",
+   "odd":"$954c38"
+  },
+  "3ba40d":[
+   "U+1F600: 3 on lines 1, 4, 9",
+   "U+1F1EB: 2 on lines 3, 5",
+   "U+1F1F7: 2 on lines 3, 5",
+   "U+1F468: 1 on line 7",
+   "U+200D: 2 on line 7",
+   "U+1F469: 1 on line 7",
+   "U+1F467: 1 on line 7",
+   "U+0301: 1 on line 9",
+   "$cb2cca"
+  ],
+  "3bbc18":{"listId":"LIST_1","nestingLevel":1,"textStyle":{}},
+  "3bd9a4":{
+   "text":"Kappa smile\ud83d\ude00.\n\nAlpha gamma lambda fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67.\n\n1. Heart\u2764\ufe0f **heart\u2764\ufe0f** cafe\u0301 omega  \n2. *cafe\u0301* flag\ud83c\uddeb\ud83c\uddf7 gamma\n\n---\n\nHeart\u2764\ufe0f fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 theta sigma.",
+   "odd":"$ddd13d"
+  },
+  "3c0637":{
+   "text":"*omega6x* gamma8x omega sigma alpha1x.\n\n```js\ncafe\u0301 = 0\ndelta = 1\n```\n\n* Omega cafe\u03017x zeta na\u00efve  \n* Omega alpha gamma\n\n1. `theta` gamma heart\u2764\ufe0f na\u00efve  \n2. Flag\ud83c\uddeb\ud83c\uddf78x flag\ud83c\uddeb\ud83c\uddf7 fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\n\nHeart\u2764\ufe0f fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 delta delta2x.\n",
+   "odd":"$7672de"
+  },
+  "3ca226":{"content":"theta = ","textStyle":"$78e7b1"},
+  "3d2313":[
+   "U+2764: 4 on lines 1, 12, 14, 16",
+   "U+FE0F: 4 on lines 1, 12, 14, 16",
+   "U+1F1EB: 2 on lines 4, 10",
+   "U+1F1F7: 2 on lines 4, 10",
+   "U+1F600: 2 on lines 6, 13",
+   "U+00EF: 2 on lines 10, 13",
+   "U+0301: 1 on line 12",
+   "trailing spaces on lines (count): 12 (2), 13 (2)"
+  ],
+  "3dba1f":[
+   {
+    "startIndex":0,
+    "endIndex":37,
+    "textRun":{"content":"Flag\ud83c\uddeb\ud83c\uddf7 theta smile\ud83d\ude006x sigma na\u00efve\n","textStyle":{}}
+   }
+  ],
+  "3e1da9":{
+   "bulletAlignment":"START",
+   "glyphSymbol":"-",
+   "glyphFormat":"%7",
+   "indentFirstLine":{"magnitude":270,"unit":"PT"},
+   "indentStart":{"magnitude":288,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "3e75b2":{
+   "startIndex":0,
+   "endIndex":36,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":36,"textRun":{"content":"Alpha cafe\u0301 fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 omega theta\n","textStyle":{}}}],
+    "paragraphStyle":"$16c851",
+    "bullet":"$e55afa"
+   }
+  },
+  "3fc609":{
+   "bulletAlignment":"START",
+   "glyphSymbol":"\u25cf",
+   "glyphFormat":"%6",
+   "indentFirstLine":{"magnitude":234,"unit":"PT"},
+   "indentStart":{"magnitude":252,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "403caa":{
+   "text":"Lambda beta lambda.\n\n---\n\n- [x] Theta omega `cafe\u0301` delta sigma8x  \n- [ ] Lambda flag\ud83c\uddeb\ud83c\uddf7 cafe\u0301 flag\ud83c\uddeb\ud83c\uddf7\n\nKappa kappa1x delta.",
+   "odd":"$978c98"
+  },
+  "4113d9":{
+   "text":"Sigma3x heart\u2764\ufe0f.\n\n```py\nflag\ud83c\uddeb\ud83c\uddf7 = 0\ntheta = 1\nsmile\ud83d\ude00 = 2\nalpha = 3\n```\n\n> Flag\ud83c\uddeb\ud83c\uddf7 zeta na\u00efve lambda delta.  \n> \n\n* ~~theta~~ lambda beta heart\u2764\ufe0f cafe\u0301  \n  * Smile\ud83d\ude00 zeta delta *na\u00efve*  \n* Heart\u2764\ufe0f lambda *kappa2x* zeta1x beta\n\nSigma2x zeta heart\u2764\ufe0f4x.",
+   "odd":"$67c69d"
+  },
+  "41390d":[{"startIndex":0,"endIndex":14,"textRun":{"content":"Beta3x omega.\n","textStyle":{}}}],
+  "420ef9":{
+   "bulletAlignment":"END",
+   "glyphType":"ROMAN",
+   "glyphFormat":"%2.",
+   "indentFirstLine":{"magnitude":90,"unit":"PT"},
+   "indentStart":{"magnitude":108,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "42208d":{
+   "foregroundColor":{"color":{"rgbColor":{"red":0.77254903,"green":0.13333334,"blue":0.12156863}}},
+   "fontSize":{"magnitude":9,"unit":"PT"},
+   "weightedFontFamily":"$3168f9"
+  },
+  "426464":{
+   "text":"`heart\u2764\ufe0f5x` beta7x beta cafe\u0301 flag\ud83c\uddeb\ud83c\uddf7.\n\n```js\ncafe\u0301 = 0\n```\n\n```js\nzeta = 0\n```\n\n```\nbeta = 0\nadded = 7\n```\n\n### **Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 sigma zeta**\n\nEdited\ud83d\ude003x cafe\u0301 beta fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67.\n",
+   "odd":"$a6b648"
+  },
+  "4274e2":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$a95841",
+   "local":"$4edb4e",
+   "rules":2,
+   "footer":false
+  },
+  "43a6a9":{
+   "text":"Gamma smile\ud83d\ude00 omega.\n\n- Kappa smile\ud83d\ude00  \n  - *gamma* zeta cafe\u0301  \n- Alpha cafe\u0301\n\n| Delta kappa5x | Alpha kappa3x |\n| :---- | :---- |\n| Gamma7x sigma | Zeta na\u00efve |\n\nGamma flag\ud83c\uddeb\ud83c\uddf7 beta heart\u2764\ufe0f delta new. \\| Zeta kappa \\| Flag\ud83c\uddeb\ud83c\uddf7 gamma \\|\n\n* Kappa gamma ~~cafe\u03016x~~\n\nEdited smile\ud83d\ude00 sigma.",
+   "odd":"$5784ec"
+  },
+  "43ff3f":{"step":"second sync","what":"$de2609","kind":"sync"},
+  "456a27":{
+   "bold":false,
+   "italic":false,
+   "underline":false,
+   "strikethrough":false,
+   "smallCaps":false,
+   "backgroundColor":{},
+   "foregroundColor":{"color":{"rgbColor":{}}},
+   "fontSize":{"magnitude":11,"unit":"PT"},
+   "weightedFontFamily":{"fontFamily":"Arial","weight":400},
+   "baselineOffset":"NONE"
+  },
+  "457bf4":{"LIST_4":"$c6b0c8","LIST_3":"$cd40af"},
+  "459062":"`md2gdoc sync`: it must carry the Doc's edit, `Edited`, into the file",
+  "45b670":{
+   "startIndex":0,
+   "endIndex":33,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":33,"textRun":{"content":"Heart\u2764\ufe0f fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 theta sigma.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "45c674":"the fuzz's edit of the row \"words in a paragraph, heading, item or cell\" made in the file, then `md2gdoc sync`",
+  "45f38d":{"foregroundColor":"$7186f8","weightedFontFamily":"$3168f9"},
+  "47a81c":{
+   "bulletAlignment":"START",
+   "glyphType":"DECIMAL",
+   "glyphFormat":"%3.",
+   "indentFirstLine":{"magnitude":126,"unit":"PT"},
+   "indentStart":{"magnitude":144,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "485613":{"startIndex":0,"endIndex":7,"textRun":{"content":"Edited ","textStyle":{}}},
+  "48a70a":{
+   "export":"$5380e7",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $24d922 $f01395 $000ff2 $a3e7c4 $080409 $9e7a55 $8c997a $7404fd $6b8a49 $f01395 $a803f3]"},
+    "lists":"$457bf4"
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "49aa84":{"underscore_beside_dash":false,"underscores":0,"dashes":0},
+  "49fbbc":{"reads":3,"differing":0,"tried_again":0,"check":"three equal reads"},
+  "4a3c36":{
+   "startIndex":0,
+   "endIndex":32,
+   "paragraph":{"elements":"$176c77","paragraphStyle":"$16c851","bullet":"$a3737f"}
+  },
+  "4be55b":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$00a3e8",
+   "local":"$7787ca",
+   "rules":2,
+   "footer":false
+  },
+  "4cd629":{
+   "startIndex":0,
+   "endIndex":20,
+   "paragraph":{"elements":"$68ce09","paragraphStyle":"$16c851","bullet":"$9d0194"}
+  },
+  "4dad61":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spaceAbove":{"unit":"PT"},
+   "spaceBelow":{"unit":"PT"}
+  },
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "4dde7b":{
+   "text":"New first paragraph.\n\nSigma beta7x lambda kappa.\n\n### **Zeta na\u00efve9x flag\ud83c\uddeb\ud83c\uddf7 delta2x sigma**\n\n> Cafe\u0301 kappa cafe\u03015x ~~heart\u2764\ufe0f~~ fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67.\n\nBeta7x zeta sigma theta gamma.",
+   "odd":"$b107b1"
+  },
+  "4df105":[
+   {
+    "startIndex":0,
+    "endIndex":25,
+    "textRun":{"content":"Omega cafe\u03017x zeta na\u00efve\n","textStyle":{}}
+   }
+  ],
+  "4ed0fa":{
+   "startIndex":1,
+   "endIndex":47,
+   "tableCells":[
+    {"startIndex":2,"endIndex":14,"content":[{"startIndex":3,"endIndex":14,"paragraph":{"elements":[{"startIndex":3,"endIndex":14,"textRun":{"content":"Delta beta\n","textStyle":{"bold":true}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},
+    {"startIndex":14,"endIndex":31,"content":[{"startIndex":15,"endIndex":31,"paragraph":{"elements":[{"startIndex":15,"endIndex":31,"textRun":{"content":"Lambda lambda1x\n","textStyle":{"bold":true}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},
+    {"startIndex":31,"endIndex":47,"content":[{"startIndex":32,"endIndex":47,"paragraph":{"elements":[{"startIndex":32,"endIndex":47,"textRun":{"content":"Flag\ud83c\uddeb\ud83c\uddf7 sigma\n","textStyle":{"bold":true}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}
+   ],
+   "tableRowStyle":"$071da2"
+  },
+  "4edb4e":{
+   "text":"~~na\u00efve~~ sigma na\u00efve.\n\n> Kappa1x sigma smile\ud83d\ude003x na\u00efve alpha.\n\n- ~~lambda~~ na\u00efve smile\ud83d\ude00 fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 beta7x  \n  - `beta5x` kappa gamma `cafe\u03011x` smile\ud83d\ude009x  \n- Heart\u2764\ufe0f CHANGED\u2764\ufe0f\n\n[kappa](https://example.com/kappa) kappa gamma zeta.\n",
+   "odd":"$09ed00"
+  },
+  "4f85cc":{"content":"0\n","textStyle":"$42208d"},
+  "4f9a0a":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$b0e358",
+   "local":"$d29b65",
+   "rules":2,
+   "footer":false
+  },
+  "5015bf":{
+   "export":"$2d2e4a",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $22cce3 $f01395 $f58c48 $895d48 $60a884 $f01395 $8655ed $f01395 $c7d1d3 $24b1be $b5f584 $f01395 $2be684 $f01395 $0495ca]"},
+    "lists":"$10519a"
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "503e13":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spacingMode":"COLLAPSE_LISTS",
+   "indentFirstLine":{"magnitude":54,"unit":"PT"},
+   "indentStart":{"magnitude":72,"unit":"PT"}
+  },
+  "51609f":{
+   "text":"Zeta ~~omega~~.\n\nSmile\ud83d\ude008x heart\u2764\ufe0f alpha7x new.\n\nSmile\ud83d\ude00 heart\u2764\ufe0f flag\ud83c\uddeb\ud83c\uddf7 gamma.\n\n* `omega` beta smile\ud83d\ude004x fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 cafe\u0301  \n* Alpha4x **gamma** kappa3x\n\n# **Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 kappa omega sigma kappa**\n\n| Heart\u2764\ufe0f9x smile\ud83d\ude00 | Sigma theta |\n| :---- | :---- |\n| Na\u00efve beta | Theta lambda |\n| Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 heart\u2764\ufe0f | Lambda7x kappa |\n\n[gamma](https://example.com/gamma) sigma6x **omega** zeta cafe\u0301.",
+   "odd":"$518b74"
+  },
+  "516cb6":"the fuzz's edit of the row \"a unit's kind changed\" made in the file, then `md2gdoc sync`",
+  "518b74":[
+   "$09eb68",
+   "$b6e2a4",
+   "$5625c7",
+   "U+1F1EB: 1 on line 5",
+   "U+1F1F7: 1 on line 5",
+   "U+1F468: 3 on lines 7, 10, 15",
+   "U+200D: 6 on lines 7, 10, 15",
+   "U+1F469: 3 on lines 7, 10, 15",
+   "U+1F467: 3 on lines 7, 10, 15",
+   "U+0301: 2 on lines 7, 17",
+   "U+00EF: 1 on line 14",
+   "$25961a",
+   "no newline at the end"
+  ],
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "51aeff":"the Doc's paragraphs do not read as its export's units (6 units in the export, 5 in the Doc)",
+  "51df5e":{
+   "$meta":"$51ab57",
+   "body":{
+    "$content":["$11661e","$9cc74b","$f01395","$2be684","$f01395","$65dcfd","$f6bc73","$f01395",{"startIndex":0,"endIndex":22,"paragraph":{"elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Edited kappa1x delta.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}}]
+   },
+   "lists":"$62467d"
+  },
+  "51e5c4":{
+   "startIndex":0,
+   "endIndex":27,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":27,"textRun":{"content":"Sigma beta7x lambda kappa.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "520b51":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{
+    "elements":["$e65b6b",{"startIndex":1,"endIndex":8,"textRun":{"content":"zeta = ","textStyle":"$78e7b1"}},{"startIndex":8,"endIndex":10,"textRun":"$4f85cc"}],
+    "paragraphStyle":"$4dad61"
+   }
+  },
+  "5251b7":[
+   "U+1F1EB: 3 on lines 3, 10, 16",
+   "U+1F1F7: 3 on lines 3, 10, 16",
+   "$b9cde9",
+   "U+1F468: 1 on line 7",
+   "U+200D: 2 on line 7",
+   "U+1F469: 1 on line 7",
+   "U+1F467: 1 on line 7",
+   "$98064f",
+   "no newline at the end"
+  ],
+  "534911":{"content":" na\u00efve na\u00efve omega.\n","textStyle":{}},
+  "5361d1":{
+   "text":"Kappa smile\ud83d\ude00.\n\n1. Heart\u2764\ufe0f **heart\u2764\ufe0f** cafe\u0301 omega  \n2. *cafe\u0301* flag\ud83c\uddeb\ud83c\uddf7 gamma\n\n---\n\nHeart\u2764\ufe0f fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 theta sigma.\n\nAlpha gamma lambda fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67.\n",
+   "odd":[
+    "U+1F600: 1 on line 1",
+    "U+2764: 3 on lines 3, 8",
+    "U+FE0F: 3 on lines 3, 8",
+    "U+0301: 2 on lines 3, 4",
+    "U+1F1EB: 1 on line 4",
+    "U+1F1F7: 1 on line 4",
+    "U+1F468: 2 on lines 8, 10",
+    "U+200D: 4 on lines 8, 10",
+    "U+1F469: 2 on lines 8, 10",
+    "U+1F467: 2 on lines 8, 10",
+    "$e0526f"
+   ]
+  },
+  "5380e7":{
+   "text":"*omega6x* gamma8x omega sigma alpha1x.\n\n```js\ncafe\u0301 = 0\ndelta = 1\n```\n\n* Omega cafe\u03017x zeta na\u00efve  \n* Omega alpha gamma  \n1. `theta` gamma heart\u2764\ufe0f na\u00efve  \n2. Flag\ud83c\uddeb\ud83c\uddf78x flag\ud83c\uddeb\ud83c\uddf7 fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\n\nHeart\u2764\ufe0f fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 delta delta2x.",
+   "odd":"$af9956"
+  },
+  "53e029":{
+   "text":"~~alpha~~ gamma ~~zeta~~ theta kappa.\n\n| Kappa lambda5x | Lambda lambda |\n| :---- | :---- |\n\n```py\ntheta = 0\n```\n\n- [x] Delta [omega](https://example.com/omega) gamma  \n- [x] Gamma zeta5x\n\nSigma ~~flag\ud83c\uddeb\ud83c\uddf71x~~ na\u00efve na\u00efve omega.\n",
+   "odd":"$ba789b"
+  },
+  "54589c":{
+   "export":"$cd3e7e",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$228611","$f01395","$563cae","$f9f510","$3768f8","$f01395","$d90d50","$f01395","$aa1f63","$f01395",{"startIndex":0,"endIndex":13,"paragraph":{"elements":[{"startIndex":0,"endIndex":13,"textRun":{"content":"A new quote.\n","textStyle":{}}}],"paragraphStyle":"$7ba581"}}]},
+    "lists":"$d858e9"
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "54eb13":{
+   "text":"Cafe\u0301 theta [theta](https://example.com/theta) beta **fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67**.\n\n| Lambda alpha4x | Sigma cafe\u0301 |\n| :---- | :---- |\n| Kappa zeta | Beta zeta |\n\n> Na\u00efve alpha heart\u2764\ufe0f delta kappa.\n\n---\n\nSigma fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 alpha5x.\n",
+   "odd":"$954c38"
+  },
+  "557253":{
+   "export":"$9da980",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$51e5c4",{"startIndex":0,"endIndex":36,"paragraph":{"elements":"$ae911a","paragraphStyle":"$35856a"}},"$9e668a","$f01395","$f19ca5"]}
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "55dd02":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":10,"textRun":{"content":"added = 7\n","textStyle":"$a280c2"}}],
+    "paragraphStyle":"$4dad61"
+   }
+  },
+  "55f1e1":{"content":"flag\ud83c\uddeb\ud83c\uddf71x","textStyle":{"strikethrough":true}},
+  "55fc63":{
+   "startIndex":0,
+   "endIndex":36,
+   "paragraph":{
+    "elements":"$e4767d",
+    "paragraphStyle":{"headingId":"HEADING_2","namedStyleType":"HEADING_1","direction":"LEFT_TO_RIGHT"}
+   }
+  },
+  "5625c7":"U+FE0F: 4 on lines 3, 5, 12, 15",
+  "563cae":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$890f68","paragraphStyle":"$16c851","bullet":"$a3737f"}
+  },
+  "5718a3":[
+   {
+    "step":"write",
+    "what":"$ea023b",
+    "kind":"sync",
+    "file_before":"$dd2922",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by a whole replace (a request no recorded case proves on the model of a Doc (deleteContentRange on a cell paragraph, part, between plain and plain), until a live run measures it)\n","odd":[]},"stderr":{"text":"a whole replace of the Doc: a request no recorded case proves on the model of a Doc (deleteContentRange on a cell paragraph, part, between plain and plain), until a live run measures it\n","odd":[]},"sent":[{"call":"update","args":{"markdown":"$dd2922"},"reply":"VERSION"}],"_reads":"$165ea0"},
+    "way":"whole replace",
+    "why":"$5e0f39",
+    "closing_check":"not run: no requests sent",
+    "after":"$5015bf",
+    "file_after":"$dd2922",
+    "state_after":"$6ff117",
+    "reads_as_file":true
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$5015bf",
+    "file_after":"$dd2922",
+    "state_after":"$6ff117",
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$ef4f9f",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":335,"endIndex":340}}},{"insertText":{"location":{"index":335},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$ec9ee7","documents.get":"$22c02b","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$ec9ee7","documents.get":"$22c02b","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$adf8be",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$ec9ee7","local":"$adf8be","rules":2,"footer":false},
+    "reads_as_file":true,
+    "carried":true
+   }
+  ],
+  "577999":{
+   "$meta":"$51ab57",
+   "body":{
+    "$content":["$11661e","$752ba6","$f01395","$68057c","$16f68b","$81a650","$08b941","$080409","$13df70","$aff318","$4a3c36","$cac67d","$1ef1bc","$f01395",{"startIndex":0,"endIndex":25,"paragraph":{"elements":[{"startIndex":0,"endIndex":25,"textRun":{"content":"Edited2x zeta heart\u2764\ufe0f4x.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}}]
+   },
+   "lists":"$a19d15"
+  },
+  "5784ec":[
+   "U+1F600: 3 on lines 1, 3, 15",
+   "U+0301: 3 on lines 4, 5, 13",
+   "U+00EF: 1 on line 9",
+   "U+1F1EB: 2 on line 11",
+   "U+1F1F7: 2 on line 11",
+   "U+2764: 1 on line 11",
+   "U+FE0F: 1 on line 11",
+   "$cb2cca",
+   "no newline at the end"
+  ],
+  "57d475":"a request no recorded case proves on the model of a Doc (an untick of a real tick, its bullet made again: pilot 12 kept the list once and made a new one twice), until a live run measures it",
+  "57d90c":{
+   "export":"$5ba8d5",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$f4ec93","$f01395","$09eeb5","$f01395",{"startIndex":0,"endIndex":33,"paragraph":{"elements":[{"startIndex":0,"endIndex":26,"textRun":{"content":"Na\u00efve alpha heart\u2764\ufe0f delta ","textStyle":{}}},{"startIndex":26,"endIndex":31,"textRun":{"content":"kappa","textStyle":{"strikethrough":true}}},{"startIndex":31,"endIndex":33,"textRun":"$35019f"}],"paragraphStyle":"$7ba581"}},"$f01395","$2be684","$f01395","$fa5f08"]}
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "57d9dd":{
+   "export":"$3bd9a4",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $adca4f $f01395 $3b1af3 $f01395 $ed04b4 $283f61 $f01395 $2be684 $f01395 $45b670]"},
+    "lists":"$833236"
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "5825a2":{
+   "text":"Lambda beta lambda.\n\n---\n\n- [x] Theta omega `cafe\u0301` delta sigma8x  \n- [ ] Lambda flag\ud83c\uddeb\ud83c\uddf7 cafe\u0301 flag\ud83c\uddeb\ud83c\uddf7\n\nEdited kappa1x delta.\n",
+   "odd":"$d21913"
+  },
+  "585165":{
+   "text":"Smile\ud83d\ude00 kappa na\u00efve.\n\nCafe\u0301 zeta lambda theta gamma.\n\nDelta zeta gamma.\n\nOmega alpha.",
+   "odd":"$e95cfa"
+  },
+  "585bee":{
+   "bulletAlignment":"START",
+   "glyphSymbol":"\u25cb",
+   "glyphFormat":"%4",
+   "indentFirstLine":{"magnitude":162,"unit":"PT"},
+   "indentStart":{"magnitude":180,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "58ab63":[
+   {
+    "startIndex":0,
+    "endIndex":31,
+    "textRun":{"content":"Lambda flag\ud83c\uddeb\ud83c\uddf7 cafe\u0301 flag\ud83c\uddeb\ud83c\uddf7\n","textStyle":{}}
+   }
+  ],
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5a7596":{
+   "$meta":"$51ab57",
+   "body":{
+    "$content":["$11661e","$8ede89","$f01395","$51e5c4","$c0859e","$9e668a","$f01395",{"startIndex":0,"endIndex":33,"paragraph":{"elements":[{"startIndex":0,"endIndex":33,"textRun":{"content":"Edited7x zeta sigma theta gamma.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}}]
+   }
+  },
+  "5aa23b":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$4dde7b",
+   "local":"$a4285e",
+   "rules":2,
+   "footer":false
+  },
+  "5ba8d5":{
+   "text":"Cafe\u0301 theta [theta](https://example.com/theta) beta **fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67**.\n\n| Lambda alpha4x | Sigma cafe\u0301 |\n| :---- | :---- |\n| Kappa zeta | Beta zeta |\n\n> Na\u00efve alpha heart\u2764\ufe0f delta ~~kappa~~.\n\n---\n\nSigma fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 alpha5x.",
+   "odd":"$e8d2fd"
+  },
+  "5bacde":{
+   "export":"$9c1a35",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e",{"startIndex":0,"endIndex":14,"paragraph":{"elements":"$41390d","paragraphStyle":"$09c686"}},"$d6bc75","$fe4f77","$cafdb9","$3e75b2","$f01395","$68057c","$e0cf8c","$d4a851","$2f00c6","$080409","$7c760a"]},
+    "lists":"$c666e4"
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "5c78c6":{
+   "text":"Smile\ud83d\ude00 delta kappa ~~sigma~~ lambda.\n\n- Flag\ud83c\uddeb\ud83c\uddf7 alpha  \n  - Smile\ud83d\ude005x delta4x  \n- Gamma omega2x delta6x flag\ud83c\uddeb\ud83c\uddf77x alpha7x\n\nAlpha omega fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 sigma.\n\nSmile\ud83d\ude00 cafe\u0301.\n\n> A new Edited.",
+   "odd":"$6b0352"
+  },
+  "5d261f":[
+   {"startIndex":0,"endIndex":15,"textRun":{"content":"Heart\u2764\ufe0f lambda ","textStyle":{}}},
+   {"startIndex":15,"endIndex":22,"textRun":{"content":"kappa2x","textStyle":{"italic":true}}},
+   {"startIndex":22,"endIndex":35,"textRun":{"content":" zeta1x beta\n","textStyle":{}}}
+  ],
+  "5e0f39":"a request no recorded case proves on the model of a Doc (deleteContentRange on a cell paragraph, part, between plain and plain), until a live run measures it",
+  "5e4f27":[{"startIndex":0,"endIndex":14,"textRun":{"content":"Kappa smile\ud83d\ude00\n","textStyle":{}}}],
+  "5e7495":{"content":"Heart\u2764\ufe0f heart\u2764\ufe0f\n","textStyle":{}},
+  "5f38a3":{
+   "export":"$c9b050",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $faf394 $f01395 $000ff2 $9b79ea $520b51 $9b79ea $6bd3c0 $55dd02 $2f001f $7246e5]"}
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "5fb1eb":[
+   "$09eb68",
+   "$b6e2a4",
+   "$5625c7",
+   "U+1F1EB: 1 on line 5",
+   "U+1F1F7: 1 on line 5",
+   "U+1F468: 3 on lines 7, 10, 15",
+   "U+200D: 6 on lines 7, 10, 15",
+   "U+1F469: 3 on lines 7, 10, 15",
+   "U+1F467: 3 on lines 7, 10, 15",
+   "U+0301: 2 on lines 7, 17",
+   "U+00EF: 1 on line 14",
+   "$25961a"
+  ],
+  "5fc199":"U+2764: 7 on lines 1, 3, 5, 9, 11, 17",
+  "60163d":{
+   "bulletAlignment":"START",
+   "glyphSymbol":"\u25cb",
+   "glyphFormat":"%7",
+   "indentFirstLine":{"magnitude":270,"unit":"PT"},
+   "indentStart":{"magnitude":288,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "60a884":{
+   "startIndex":0,
+   "endIndex":34,
+   "paragraph":{"elements":"$bdec46","paragraphStyle":"$16c851","bullet":"$2bbcda"}
+  },
+  "615e35":["export","get_doc","export","version"],
+  "61f8fd":{
+   "startIndex":0,
+   "endIndex":19,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":5,"textRun":{"content":"na\u00efve","textStyle":{"strikethrough":true}}},{"startIndex":5,"endIndex":19,"textRun":{"content":" sigma na\u00efve.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "62467d":{"LIST_2":"$70b33d"},
+  "62ad84":{
+   "listProperties":{
+    "nestingLevels":["$133ffe","$b9357f","$0a079c","$b39650","$f66daa","$7a5c16","$1b4705","$3e1da9","$c193d6"]
+   }
+  },
+  "62f6b6":[{"startIndex":0,"endIndex":18,"textRun":{"content":"Omega alpha gamma\n","textStyle":{}}}],
+  "62fc07":{
+   "startIndex":0,
+   "endIndex":21,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":21,"textRun":{"content":"Kappa kappa1x delta.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "6321c5":"the fuzz's edit of the row \"a style taken off words\" made in the file, then `md2gdoc sync`",
+  "63a5f5":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":5,"textRun":{"content":"Zeta ","textStyle":{}}},{"startIndex":5,"endIndex":10,"textRun":{"content":"omega","textStyle":{"strikethrough":true}}},{"startIndex":10,"endIndex":12,"textRun":"$35019f"}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "65dcfd":{
+   "startIndex":0,
+   "endIndex":32,
+   "paragraph":{"elements":"$ff91c5","paragraphStyle":"$16c851","bullet":"$a3737f"}
+  },
+  "66f5af":{
+   "bulletAlignment":"START",
+   "glyphSymbol":"\u25cf",
+   "glyphFormat":"%3",
+   "indentFirstLine":{"magnitude":126,"unit":"PT"},
+   "indentStart":{"magnitude":144,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "67c69d":[
+   "U+2764: 4 on lines 1, 13, 15, 17",
+   "U+FE0F: 4 on lines 1, 13, 15, 17",
+   "U+1F1EB: 2 on lines 4, 10",
+   "U+1F1F7: 2 on lines 4, 10",
+   "U+1F600: 2 on lines 6, 14",
+   "U+00EF: 2 on lines 10, 14",
+   "U+0301: 1 on line 13",
+   "trailing spaces on lines (count): 10 (2), 11 (1), 13 (2), 14 (2)",
+   "no newline at the end"
+  ],
+  "68057c":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{
+    "elements":["$e65b6b",{"startIndex":1,"endIndex":12,"textRun":{"content":"flag\ud83c\uddeb\ud83c\uddf7 = ","textStyle":"$78e7b1"}},{"startIndex":12,"endIndex":14,"textRun":"$4f85cc"}],
+    "paragraphStyle":"$4dad61"
+   }
+  },
+  "683b0c":{
+   "startIndex":0,
+   "endIndex":30,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":5,"textRun":{"content":"alpha","textStyle":{"strikethrough":true}}},{"startIndex":5,"endIndex":12,"textRun":{"content":" gamma ","textStyle":{}}},{"startIndex":12,"endIndex":16,"textRun":{"content":"zeta","textStyle":{"strikethrough":true}}},{"startIndex":16,"endIndex":30,"textRun":{"content":" theta kappa.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "684699":{
+   "startIndex":48,
+   "endIndex":65,
+   "content":[
+    {"startIndex":49,"endIndex":65,"paragraph":{"elements":[{"startIndex":49,"endIndex":65,"textRun":"$5e7495"}],"paragraphStyle":"$089db1"}}
+   ],
+   "tableCellStyle":"$82ca2e"
+  },
+  "68ce09":[
+   {"startIndex":0,"endIndex":12,"textRun":{"content":"Kappa gamma ","textStyle":{}}},
+   {
+    "startIndex":12,
+    "endIndex":19,
+    "textRun":{"content":"cafe\u03016x","textStyle":{"strikethrough":true}}
+   },
+   {"startIndex":19,"endIndex":20,"textRun":{"content":"\n","textStyle":{}}}
+  ],
+  "691598":{
+   "text":"Zeta ~~omega~~.\n\nSmile\ud83d\ude008x heart\u2764\ufe0f alpha7x new.\n\nSmile\ud83d\ude00 heart\u2764\ufe0f flag\ud83c\uddeb\ud83c\uddf7 gamma.\n\n* `omega` beta smile\ud83d\ude004x fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 cafe\u0301  \n* Alpha4x **gamma** kappa3x\n\n# **Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 kappa omega sigma kappa**\n\n| Heart\u2764\ufe0f9x smile\ud83d\ude00 | Sigma theta |\n| :---- | :---- |\n| Na\u00efve beta | Theta lambda |\n| Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 heart\u2764\ufe0f | Lambda7x kappa |\n\n[gamma](https://example.com/gamma) Edited6x **omega** zeta cafe\u0301.",
+   "odd":"$518b74"
+  },
+  "69c30e":{
+   "export":"$c95bef",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $683b0c $f01395 $a7513e $0b5ac0 $ab99a7 $080409 $c83238 $a44870 $f01395 $3ac04a]"},
+    "lists":"$62467d"
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "6b0352":[
+   "U+1F600: 3 on lines 1, 4, 9",
+   "U+1F1EB: 2 on lines 3, 5",
+   "U+1F1F7: 2 on lines 3, 5",
+   "U+1F468: 1 on line 7",
+   "U+200D: 2 on line 7",
+   "U+1F469: 1 on line 7",
+   "U+1F467: 1 on line 7",
+   "U+0301: 1 on line 9",
+   "$cb2cca",
+   "no newline at the end"
+  ],
+  "6b8a49":{
+   "startIndex":0,
+   "endIndex":32,
+   "paragraph":{"elements":"$d1d5be","paragraphStyle":"$16c851","bullet":"$9d0194"}
+  },
+  "6bd3c0":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{
+    "elements":["$dd0df0",{"startIndex":1,"endIndex":10,"textRun":{"content":"beta = 0\n","textStyle":"$a280c2"}}],
+    "paragraphStyle":"$4dad61"
+   }
+  },
+  "6cbcfe":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":18,"textRun":{"content":"Heart\u2764\ufe0f CHANGED\u2764\ufe0f\n","textStyle":{}}}],
+    "paragraphStyle":"$16c851",
+    "bullet":"$e55afa"
+   }
+  },
+  "6e48c8":{
+   "text":"`heart\u2764\ufe0f5x` beta7x beta cafe\u0301 flag\ud83c\uddeb\ud83c\uddf7.\n\n```js\ncafe\u0301 = 0\n```\n\n```js\nzeta = 0\n```\n\n```\nbeta = 0\n```\n\n### **Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 sigma zeta**\n\nSmile\ud83d\ude003x cafe\u0301 beta fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67.\n",
+   "odd":[
+    "U+2764: 1 on line 1",
+    "U+FE0F: 1 on line 1",
+    "U+0301: 3 on lines 1, 4, 17",
+    "U+1F1EB: 1 on line 1",
+    "U+1F1F7: 1 on line 1",
+    "U+1F468: 2 on lines 15, 17",
+    "U+200D: 4 on lines 15, 17",
+    "U+1F469: 2 on lines 15, 17",
+    "U+1F467: 2 on lines 15, 17",
+    "U+1F600: 1 on line 17"
+   ]
+  },
+  "6f01d0":"https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk",
+  "6fdf2f":{
+   "text":"Smile\ud83d\ude00 kappa na\u00efve.\n\nCafe\u0301 zeta lambda theta gamma.\n\nDelta zeta gamma.\n\nOmega alpha.\n",
+   "odd":"$83670c"
+  },
+  "6ff117":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$2d2e4a",
+   "local":"$dd2922",
+   "rules":2,
+   "footer":false
+  },
+  "7007f4":{
+   "text":"Sigma3x heart\u2764\ufe0f.\n\n```py\nflag\ud83c\uddeb\ud83c\uddf7 = 0\ntheta = 1\nsmile\ud83d\ude00 = 2\nalpha = 3\n```\n\n> Flag\ud83c\uddeb\ud83c\uddf7 zeta na\u00efve lambda delta.\n\n* ~~theta~~ lambda beta heart\u2764\ufe0f cafe\u0301  \n  * Smile\ud83d\ude00 zeta delta *na\u00efve*  \n* Heart\u2764\ufe0f lambda *kappa2x* zeta1x beta\n\nEdited2x zeta heart\u2764\ufe0f4x.\n",
+   "odd":"$3d2313"
+  },
+  "70455f":{
+   "export":"$51609f",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $63a5f5 $f01395 $c2eaca $f01395 $1984fd $f01395 $99f4cd $ce41b8 $55fc63 $0c16f6 $f01395 $d0fa8a]"},
+    "lists":"$a19d15"
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "70b33d":{
+   "listProperties":{
+    "nestingLevels":[{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%0","indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%1","indentFirstLine":{"magnitude":54,"unit":"PT"},"indentStart":{"magnitude":72,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%2","indentFirstLine":{"magnitude":90,"unit":"PT"},"indentStart":{"magnitude":108,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%3","indentFirstLine":{"magnitude":126,"unit":"PT"},"indentStart":{"magnitude":144,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%4","indentFirstLine":{"magnitude":162,"unit":"PT"},"indentStart":{"magnitude":180,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%5","indentFirstLine":{"magnitude":198,"unit":"PT"},"indentStart":{"magnitude":216,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%6","indentFirstLine":{"magnitude":234,"unit":"PT"},"indentStart":{"magnitude":252,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%7","indentFirstLine":{"magnitude":270,"unit":"PT"},"indentStart":{"magnitude":288,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%8","indentFirstLine":{"magnitude":306,"unit":"PT"},"indentStart":{"magnitude":324,"unit":"PT"},"textStyle":"$456a27","startNumber":1}]
+   }
+  },
+  "7186f8":{"color":{"rgbColor":{"red":0.09411765,"green":0.5019608,"blue":0.21960784}}},
+  "71ac63":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$8c4880",
+   "local":"$8d01da",
+   "rules":2,
+   "footer":false
+  },
+  "72149c":{
+   "export":"$00a3e8",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $d032c6 $f01395 $b6863c $f01395 $cb47c6 $f01395 $ea6d15]"}
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "7246e5":{
+   "startIndex":0,
+   "endIndex":34,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":34,"textRun":{"content":"Smile\ud83d\ude003x cafe\u0301 beta fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "72520c":{
+   "export":"$fd7216",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $f4ec93 $f01395 $09eeb5 $f01395 $1448a1 $f01395 $2be684 $f01395 $fa5f08]"}
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "733a6e":"a new or moved code block, rule or quote (a quote): the literal form is not built",
+  "7404fd":{
+   "startIndex":0,
+   "endIndex":26,
+   "paragraph":{"elements":"$2ff253","paragraphStyle":"$16c851","bullet":"$9d0194"}
+  },
+  "748821":{
+   "$meta":"$51ab57",
+   "body":{
+    "$content":["$11661e","$24d922","$f01395","$000ff2","$a3e7c4","$080409","$9e7a55","$8c997a","$7404fd","$6b8a49","$f01395",{"startIndex":0,"endIndex":36,"paragraph":{"elements":[{"startIndex":0,"endIndex":36,"textRun":{"content":"Edited\u2764\ufe0f fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 delta delta2x.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}}]
+   },
+   "lists":"$457bf4"
+  },
+  "752ba6":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Sigma3x heart\u2764\ufe0f.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "757e2f":[
+   {
+    "startIndex":0,
+    "endIndex":22,
+    "textRun":{"content":"Omega lambda flag\ud83c\uddeb\ud83c\uddf7 ","textStyle":{}}
+   },
+   {"startIndex":22,"endIndex":26,"textRun":{"content":"beta","textStyle":{"italic":true}}},
+   {"startIndex":26,"endIndex":27,"textRun":{"content":"\n","textStyle":{}}}
+  ],
+  "7672de":[
+   "U+0301: 2 on lines 4, 8",
+   "U+00EF: 2 on lines 8, 11",
+   "U+2764: 2 on lines 11, 14",
+   "U+FE0F: 2 on lines 11, 14",
+   "U+1F1EB: 2 on line 12",
+   "U+1F1F7: 2 on line 12",
+   "U+1F468: 2 on lines 12, 14",
+   "U+200D: 4 on lines 12, 14",
+   "U+1F469: 2 on lines 12, 14",
+   "U+1F467: 2 on lines 12, 14",
+   "trailing spaces on lines (count): 8 (2), 11 (2)"
+  ],
+  "7787ca":{
+   "text":"Smile\ud83d\ude00 *kappa* na\u00efve.\n\nCafe\u0301 zeta lambda theta gamma.\n\nDelta zeta gamma.\n\nOmega alpha.\n",
+   "odd":"$83670c"
+  },
+  "785ece":"the way the fuzz's model gives (`offline`)",
+  "78e7b1":{"foregroundColor":"$daccfa","fontSize":{"magnitude":9,"unit":"PT"},"weightedFontFamily":"$3168f9"},
+  "79ecdb":["$e65b6b","$262d48"],
+  "7a5c16":{
+   "bulletAlignment":"START",
+   "glyphSymbol":"-",
+   "glyphFormat":"%5",
+   "indentFirstLine":{"magnitude":198,"unit":"PT"},
+   "indentStart":{"magnitude":216,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "7b1aff":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$cd3e7e",
+   "local":"$cb1ce6",
+   "rules":2,
+   "footer":false
+  },
+  "7ba581":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "indentFirstLine":{"magnitude":30,"unit":"PT"},
+   "indentStart":{"magnitude":30,"unit":"PT"},
+   "indentEnd":{"magnitude":30,"unit":"PT"}
+  },
+  "7bd2ad":{
+   "bulletAlignment":"END",
+   "glyphType":"ROMAN",
+   "glyphFormat":"%8.",
+   "indentFirstLine":{"magnitude":306,"unit":"PT"},
+   "indentStart":{"magnitude":324,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "7c60f6":{
+   "text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 1 requests\n",
+   "odd":[]
+  },
+  "7c760a":{
+   "startIndex":0,
+   "endIndex":38,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":38,"textRun":{"content":"Sigma cafe\u03011x flag\ud83c\uddeb\ud83c\uddf7 alpha omega4x.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "7c8525":"the fuzz's edit of the row \"a new paragraph after a heading, code, table or rule\" made in the file, then `md2gdoc sync`",
+  "7cf133":[
+   "$5fc199",
+   "$db24ad",
+   "U+1F600: 2 on lines 3, 12",
+   "U+0301: 1 on line 3",
+   "$d68392",
+   "$ec2eed",
+   "U+1F468: 3 on lines 5, 9",
+   "U+200D: 6 on lines 5, 9",
+   "U+1F469: 3 on lines 5, 9",
+   "U+1F467: 3 on lines 5, 9",
+   "U+0308: 1 on line 9",
+   "U+00EF: 2 on lines 12, 13",
+   "$a1d678",
+   "no newline at the end"
+  ],
+  "7d494d":{
+   "export":"$a95841",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $61f8fd $f01395 $288996 $aff318 $c6d6a7 $1bfcf8 $6cbcfe $f01395 $f5776c]"},
+    "lists":"$b02cdd"
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "7dd327":[
+   "U+1F1EB: 3 on lines 3, 10, 16",
+   "U+1F1F7: 3 on lines 3, 10, 16",
+   "$b9cde9",
+   "U+1F468: 1 on line 7",
+   "U+200D: 2 on line 7",
+   "U+1F469: 1 on line 7",
+   "U+1F467: 1 on line 7",
+   "$98064f"
+  ],
+  "7dfc4c":{"content":"omega","textStyle":{"bold":true}},
+  "7e40d6":"the fuzz's edit of the row \"a style or a link put on words\" made in the file, then `md2gdoc sync`",
+  "7e553c":[
+   {
+    "step":"write",
+    "what":"$e48edd",
+    "kind":"sync",
+    "file_before":"$20593c",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by a whole replace (the Doc's paragraphs do not read as its export's units (6 units in the export, 5 in the Doc))\n","odd":[]},"stderr":{"text":"a whole replace of the Doc: the Doc's paragraphs do not read as its export's units (6 units in the export, 5 in the Doc)\n","odd":[]},"sent":[{"call":"update","args":{"markdown":"$20593c"},"reply":"VERSION"}],"_reads":"$165ea0"},
+    "way":"whole replace",
+    "why":"$51aeff",
+    "closing_check":"not run: no requests sent",
+    "after":"$5f38a3",
+    "file_after":"$20593c",
+    "state_after":"$e73b59",
+    "reads_as_file":true
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$5f38a3",
+    "file_after":"$20593c",
+    "state_after":"$e73b59",
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$ef4f9f",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":109,"endIndex":114}}},{"insertText":{"location":{"index":109},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$da83f8","documents.get":"$952d34","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$da83f8","documents.get":"$952d34","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$426464",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$da83f8","local":"$426464","rules":2,"footer":false},
+    "reads_as_file":true,
+    "carried":true
+   }
+  ],
+  "7f1783":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$111b60",
+   "local":"$112cfd",
+   "rules":2,
+   "footer":false
+  },
+  "80aa03":{
+   "$meta":"$51ab57",
+   "body":{
+    "$content":["$11661e","$61f8fd","$f01395","$288996","$aff318","$c6d6a7","$1bfcf8","$6cbcfe","$f01395",{"startIndex":0,"endIndex":25,"paragraph":{"elements":["$bfe264",{"startIndex":5,"endIndex":25,"textRun":{"content":" Edited gamma zeta.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}}]
+   },
+   "lists":"$b02cdd"
+  },
+  "81a650":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":10,"textRun":{"content":"smile\ud83d\ude00 = ","textStyle":"$78e7b1"}},{"startIndex":10,"endIndex":12,"textRun":"$cd1d5a"}],
+    "paragraphStyle":"$4dad61"
+   }
+  },
+  "82ca2e":{
+   "rowSpan":1,
+   "columnSpan":1,
+   "backgroundColor":{},
+   "paddingLeft":{"magnitude":5,"unit":"PT"},
+   "paddingRight":{"magnitude":5,"unit":"PT"},
+   "paddingTop":{"magnitude":5,"unit":"PT"},
+   "paddingBottom":{"magnitude":5,"unit":"PT"},
+   "contentAlignment":"TOP"
+  },
+  "82d65c":{
+   "text":"Beta3x omega.\n\n## **Omega7x flag\ud83c\uddeb\ud83c\uddf7**\n\n- [x] Gamma gamma lambda cafe\u0301  \n- [x] Cafe\u0301 **delta4x**  \n- [ ] Alpha cafe\u0301 fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 omega theta\n\n```py\nflag\ud83c\uddeb\ud83c\uddf7 = 0\nomega = 1\ntheta = 2\nomega = 3\n```\n\nSigma cafe\u03011x flag\ud83c\uddeb\ud83c\uddf7 alpha omega4x.\n",
+   "odd":"$7dd327"
+  },
+  "833236":{"LIST_2":"$be5150"},
+  "83670c":["U+1F600: 1 on line 1","U+00EF: 1 on line 1","U+0301: 1 on line 3"],
+  "84ad88":{
+   "$meta":"$51ab57",
+   "body":{
+    "$content":["$11661e","$2fede2","$d6bc75","$fe4f77","$cafdb9","$3e75b2","$f01395","$68057c","$e0cf8c","$d4a851","$2f00c6","$080409",{"startIndex":0,"endIndex":39,"paragraph":{"elements":[{"startIndex":0,"endIndex":39,"textRun":{"content":"Edited cafe\u03011x flag\ud83c\uddeb\ud83c\uddf7 alpha omega4x.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}}]
+   },
+   "lists":"$c666e4"
+  },
+  "862002":{"underscore_beside_dash":false,"underscores":1,"dashes":0},
+  "8655ed":{
+   "startIndex":0,
+   "endIndex":107,
+   "table":{
+    "rows":2,
+    "columns":3,
+    "tableRows":["$4ed0fa",{"startIndex":47,"endIndex":106,"tableCells":["$684699",{"startIndex":65,"endIndex":85,"content":[{"startIndex":66,"endIndex":85,"paragraph":{"elements":[{"startIndex":66,"endIndex":85,"textRun":{"content":"Nai\u0308ve fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\n","textStyle":{}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":85,"endIndex":106,"content":[{"startIndex":86,"endIndex":106,"paragraph":{"elements":[{"startIndex":86,"endIndex":106,"textRun":"$08086b"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$a2d00f"
+   }
+  },
+  "8853a2":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$5ba8d5",
+   "local":"$3b1d65",
+   "rules":2,
+   "footer":false
+  },
+  "885739":{
+   "startIndex":0,
+   "endIndex":21,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":21,"textRun":{"content":"Gamma smile\ud83d\ude00 omega.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "890f68":[
+   {
+    "startIndex":0,
+    "endIndex":15,
+    "textRun":{"content":"Flag\ud83c\uddeb\ud83c\uddf7 alpha\n","textStyle":{}}
+   }
+  ],
+  "895d48":{
+   "startIndex":0,
+   "endIndex":27,
+   "paragraph":{"elements":"$757e2f","paragraphStyle":"$16c851","bullet":"$2bbcda"}
+  },
+  "8ae630":[
+   "U+1F600: 3 on lines 1, 3, 16",
+   "U+0301: 3 on lines 4, 5, 14",
+   "U+00EF: 1 on line 9",
+   "U+1F1EB: 2 on lines 11, 12",
+   "U+1F1F7: 2 on lines 11, 12",
+   "U+2764: 1 on line 11",
+   "U+FE0F: 1 on line 11",
+   "$cb2cca"
+  ],
+  "8c4880":{
+   "text":"## **Beta3x omega.**\n\n## **Omega7x flag\ud83c\uddeb\ud83c\uddf7**\n\n- [x] Gamma gamma lambda cafe\u0301  \n- [x] Cafe\u0301 **delta4x**  \n- [ ] Alpha cafe\u0301 fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 omega theta\n\n```py\nflag\ud83c\uddeb\ud83c\uddf7 = 0\nomega = 1\ntheta = 2\nomega = 3\n```\n\nSigma cafe\u03011x flag\ud83c\uddeb\ud83c\uddf7 alpha omega4x.",
+   "odd":"$5251b7"
+  },
+  "8c5a4e":{
+   "export":"$2c22e3",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$faf394","$f01395","$000ff2","$9b79ea","$520b51","$9b79ea","$6bd3c0",{"startIndex":0,"endIndex":24,"paragraph":{"elements":"$03fcee","paragraphStyle":"$35856a"}},"$7246e5"]}
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "8c8b82":{
+   "text":"~~na\u00efve~~ sigma na\u00efve.\n\n> Kappa1x sigma smile\ud83d\ude003x na\u00efve alpha.  \n> \n\n- ~~lambda~~ na\u00efve smile\ud83d\ude00 fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 beta7x  \n  - `beta5x` kappa gamma `cafe\u03011x` smile\ud83d\ude009x  \n- Heart\u2764\ufe0f heart\u2764\ufe0f\n\n[kappa](https://example.com/kappa) kappa gamma zeta.",
+   "odd":"$df91aa"
+  },
+  "8c997a":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{"elements":"$62f6b6","paragraphStyle":"$16c851","bullet":"$2bbcda"}
+  },
+  "8d01da":{
+   "text":"## Beta3x omega.\n\n## **Omega7x flag\ud83c\uddeb\ud83c\uddf7**\n\n- [x] Gamma gamma lambda cafe\u0301  \n- [x] Cafe\u0301 **delta4x**  \n- [ ] Alpha cafe\u0301 fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 omega theta\n\n```py\nflag\ud83c\uddeb\ud83c\uddf7 = 0\nomega = 1\ntheta = 2\nomega = 3\n```\n\nSigma cafe\u03011x flag\ud83c\uddeb\ud83c\uddf7 alpha omega4x.\n",
+   "odd":"$7dd327"
+  },
+  "8d0e4e":[
+   "U+1F600: 1 on line 1",
+   "U+1F468: 2 on lines 3, 10",
+   "U+200D: 4 on lines 3, 10",
+   "U+1F469: 2 on lines 3, 10",
+   "U+1F467: 2 on lines 3, 10",
+   "U+2764: 3 on lines 5, 10",
+   "U+FE0F: 3 on lines 5, 10",
+   "U+0301: 2 on lines 5, 6",
+   "U+1F1EB: 1 on line 6",
+   "U+1F1F7: 1 on line 6",
+   "$a648c2"
+  ],
+  "8d584a":{"LIST_1":"$cd40af"},
+  "8db0fb":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Lambda smile\ud83d\ude00 sigma.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "8e6c7f":[
+   {
+    "step":"write",
+    "what":"$0f3401",
+    "kind":"sync",
+    "file_before":"$53e029",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by a whole replace (hole W5 of PD-005: a table row deleted)\n","odd":[]},"stderr":{"text":"a whole replace of the Doc: hole W5 of PD-005: a table row deleted\n","odd":[]},"sent":[{"call":"update","args":{"markdown":"$53e029"},"reply":"VERSION"}],"_reads":"$165ea0"},
+    "way":"whole replace",
+    "why":"$b65833",
+    "closing_check":"not run: no requests sent",
+    "after":"$69c30e",
+    "file_after":"$53e029",
+    "state_after":"$0eaea1",
+    "reads_as_file":true
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$69c30e",
+    "file_after":"$53e029",
+    "state_after":"$0eaea1",
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$ef4f9f",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":112,"endIndex":117}}},{"insertText":{"location":{"index":112},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$eccaf5","documents.get":"$d8280c","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$eccaf5","documents.get":"$d8280c","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$ff0184",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$eccaf5","local":"$ff0184","rules":2,"footer":false},
+    "reads_as_file":true,
+    "carried":true
+   }
+  ],
+  "8ece21":{
+   "text":"Gamma smile\ud83d\ude00 omega.\n\n- Kappa smile\ud83d\ude00  \n  - *gamma* zeta cafe\u0301  \n- Alpha cafe\u0301\n\n| Delta kappa5x | Alpha kappa3x |\n| :---- | :---- |\n| Gamma7x sigma | Zeta na\u00efve |\n\nGamma flag\ud83c\uddeb\ud83c\uddf7 beta heart\u2764\ufe0f delta new.\n| Zeta kappa | Flag\ud83c\uddeb\ud83c\uddf7 gamma |\n\n* Kappa gamma ~~cafe\u03016x~~\n\nEdited smile\ud83d\ude00 sigma.\n",
+   "odd":"$8ae630"
+  },
+  "8ede89":{
+   "startIndex":0,
+   "endIndex":21,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":21,"textRun":{"content":"New first paragraph.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "91b3eb":{
+   "text":"New first paragraph.\n\nSigma beta7x lambda kappa.\n\n### **Zeta na\u00efve9x flag\ud83c\uddeb\ud83c\uddf7 delta2x sigma**\n\n> Cafe\u0301 kappa cafe\u03015x ~~heart\u2764\ufe0f~~ fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67.\n\nEdited7x zeta sigma theta gamma.\n",
+   "odd":"$3b19f3"
+  },
+  "921e84":{
+   "listProperties":{
+    "nestingLevels":["$c7a63c","$b9357f","$420ef9","$47a81c","$92e150","$b492c3","$c00683","$125914","$7bd2ad"]
+   }
+  },
+  "92e150":{
+   "bulletAlignment":"START",
+   "glyphType":"ALPHA",
+   "glyphFormat":"%4.",
+   "indentFirstLine":{"magnitude":162,"unit":"PT"},
+   "indentStart":{"magnitude":180,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "92f584":[
+   {"startIndex":0,"endIndex":18,"textRun":{"content":"Smile\ud83d\ude005x delta4x\n","textStyle":{}}}
+  ],
+  "93134a":{
+   "text":"Gamma smile\ud83d\ude00 omega.\n\n- Kappa smile\ud83d\ude00  \n  - *gamma* zeta cafe\u0301  \n- Alpha cafe\u0301\n\n| Delta kappa5x | Alpha kappa3x |\n| :---- | :---- |\n| Gamma7x sigma | Zeta na\u00efve |\n| Zeta kappa | Flag\ud83c\uddeb\ud83c\uddf7 gamma |\n\n* Kappa gamma ~~cafe\u03016x~~\n\nLambda smile\ud83d\ude00 sigma.\n",
+   "odd":[
+    "U+1F600: 3 on lines 1, 3, 14",
+    "U+0301: 3 on lines 4, 5, 12",
+    "U+00EF: 1 on line 9",
+    "U+1F1EB: 1 on line 10",
+    "U+1F1F7: 1 on line 10",
+    "$cb2cca"
+   ]
+  },
+  "952d34":{
+   "$meta":"$51ab57",
+   "body":{
+    "$content":["$11661e","$faf394","$f01395","$000ff2","$9b79ea","$520b51","$9b79ea","$6bd3c0","$55dd02","$2f001f",{"startIndex":0,"endIndex":35,"paragraph":{"elements":[{"startIndex":0,"endIndex":35,"textRun":{"content":"Edited\ud83d\ude003x cafe\u0301 beta fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}}]
+   }
+  },
+  "95373b":[
+   {
+    "startIndex":0,
+    "endIndex":34,
+    "textRun":{"content":"Gamma2x gamma theta heart\u2764\ufe0f theta\n","textStyle":{}}
+   }
+  ],
+  "954c38":[
+   "U+0301: 2 on lines 1, 3",
+   "U+1F468: 2 on lines 1, 11",
+   "U+200D: 4 on lines 1, 11",
+   "U+1F469: 2 on lines 1, 11",
+   "U+1F467: 2 on lines 1, 11",
+   "U+00EF: 1 on line 7",
+   "U+2764: 1 on line 7",
+   "U+FE0F: 1 on line 7"
+  ],
+  "978c98":[
+   "U+0301: 2 on lines 5, 6",
+   "U+1F1EB: 2 on line 6",
+   "U+1F1F7: 2 on line 6",
+   "$a648c2",
+   "no newline at the end"
+  ],
+  "98064f":"trailing spaces on lines (count): 5 (2), 6 (2)",
+  "981bd7":{
+   "export":"$585165",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e",{"startIndex":0,"endIndex":21,"paragraph":{"elements":[{"startIndex":0,"endIndex":21,"textRun":{"content":"Smile\ud83d\ude00 kappa na\u00efve.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$f01395","$b6863c","$f01395","$cb47c6","$f01395","$ea6d15"]}
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "9840a2":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$a6a08a",
+   "local":"$1a9e4f",
+   "rules":2,
+   "footer":false
+  },
+  "984802":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$fd7216",
+   "local":"$54eb13",
+   "rules":2,
+   "footer":false
+  },
+  "987024":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{
+    "elements":"$2ccde4",
+    "paragraphStyle":"$503e13",
+    "bullet":{"listId":"LIST_3","nestingLevel":1,"textStyle":{}}
+   }
+  },
+  "98717a":"the fuzz's edit of the row \"a unit moved\" made in the file, then `md2gdoc sync`",
+  "98de68":{"step":"Doc edit","what":"$ef4f9f","kind":"doc edit"},
+  "98e182":{
+   "text":"~~na\u00efve~~ sigma na\u00efve.\n\n> Kappa1x sigma smile\ud83d\ude003x na\u00efve alpha.  \n> \n\n- ~~lambda~~ na\u00efve smile\ud83d\ude00 fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 beta7x  \n  - `beta5x` kappa gamma `cafe\u03011x` smile\ud83d\ude009x  \n- Heart\u2764\ufe0f CHANGED\u2764\ufe0f\n\n[kappa](https://example.com/kappa) Edited gamma zeta.",
+   "odd":"$df91aa"
+  },
+  "99ed64":[
+   {"startIndex":0,"endIndex":6,"textRun":{"content":"Delta ","textStyle":{}}},
+   {
+    "startIndex":6,
+    "endIndex":11,
+    "textRun":{"content":"omega","textStyle":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"https://example.com/omega"}}}
+   },
+   {"startIndex":11,"endIndex":18,"textRun":{"content":" gamma\n","textStyle":{}}}
+  ],
+  "99f4cd":{
+   "startIndex":0,
+   "endIndex":39,
+   "paragraph":{"elements":"$31c8f0","paragraphStyle":"$16c851","bullet":"$a3737f"}
+  },
+  "9a69b4":{
+   "text":"Smile\ud83d\ude00 *kappa* na\u00efve.\n\nCafe\u0301 zeta lambda theta gamma.\n\nDelta zeta gamma.\n\nEdited alpha.",
+   "odd":"$e95cfa"
+  },
+  "9b3072":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$4113d9",
+   "local":"$229818",
+   "rules":2,
+   "footer":false
+  },
+  "9b5e07":{
+   "export":"$8c8b82",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$61f8fd","$f01395","$288996","$aff318","$c6d6a7","$1bfcf8",{"startIndex":0,"endIndex":16,"paragraph":{"elements":[{"startIndex":0,"endIndex":16,"textRun":"$5e7495"}],"paragraphStyle":"$16c851","bullet":"$e55afa"}},"$f01395","$f5776c"]},
+    "lists":"$b02cdd"
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "9b79ea":{"startIndex":0,"endIndex":2,"paragraph":{"elements":"$79ecdb","paragraphStyle":"$09c686"}},
+  "9bba45":{"color":{"rgbColor":{"red":0.06666667,"green":0.33333334,"blue":0.8}}},
+  "9c1a35":{
+   "text":"Beta3x omega.\n\n## **Omega7x flag\ud83c\uddeb\ud83c\uddf7**\n\n- [x] Gamma gamma lambda cafe\u0301  \n- [x] Cafe\u0301 **delta4x**  \n- [ ] Alpha cafe\u0301 fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 omega theta\n\n```py\nflag\ud83c\uddeb\ud83c\uddf7 = 0\nomega = 1\ntheta = 2\nomega = 3\n```\n\nSigma cafe\u03011x flag\ud83c\uddeb\ud83c\uddf7 alpha omega4x.",
+   "odd":"$5251b7"
+  },
+  "9cc74b":{
+   "startIndex":0,
+   "endIndex":20,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":20,"textRun":{"content":"Lambda beta lambda.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "9d0194":{"listId":"LIST_4","textStyle":{}},
+  "9da980":{
+   "text":"Sigma beta7x lambda kappa.\n\n### **Zeta na\u00efve9x flag\ud83c\uddeb\ud83c\uddf7 delta2x sigma**\n\n> Cafe\u0301 kappa cafe\u03015x ~~heart\u2764\ufe0f~~ fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67.\n\nBeta7x zeta sigma theta gamma.",
+   "odd":[
+    "U+00EF: 1 on line 3",
+    "U+1F1EB: 1 on line 3",
+    "U+1F1F7: 1 on line 3",
+    "U+0301: 2 on line 5",
+    "U+2764: 1 on line 5",
+    "U+FE0F: 1 on line 5",
+    "U+1F468: 1 on line 5",
+    "U+200D: 2 on line 5",
+    "U+1F469: 1 on line 5",
+    "U+1F467: 1 on line 5",
+    "no newline at the end"
+   ]
+  },
+  "9e3170":{
+   "startIndex":0,
+   "endIndex":5,
+   "textRun":{
+    "content":"gamma",
+    "textStyle":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"https://example.com/gamma"}}
+   }
+  },
+  "9e5d41":{
+   "bulletAlignment":"START",
+   "glyphSymbol":"\u25a0",
+   "glyphFormat":"%2",
+   "indentFirstLine":{"magnitude":90,"unit":"PT"},
+   "indentStart":{"magnitude":108,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "9e668a":{
+   "startIndex":0,
+   "endIndex":41,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":20,"textRun":{"content":"Cafe\u0301 kappa cafe\u03015x ","textStyle":{}}},{"startIndex":20,"endIndex":27,"textRun":{"content":"heart\u2764\ufe0f","textStyle":{"strikethrough":true}}},{"startIndex":27,"endIndex":41,"textRun":{"content":" fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67.\n","textStyle":{}}}],
+    "paragraphStyle":"$7ba581"
+   }
+  },
+  "9e7a55":{
+   "startIndex":0,
+   "endIndex":25,
+   "paragraph":{"elements":"$4df105","paragraphStyle":"$16c851","bullet":"$2bbcda"}
+  },
+  "9ec0c6":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{"elements":"$5e4f27","paragraphStyle":"$16c851","bullet":"$2bbcda"}
+  },
+  "9f3a7e":"the fuzz's edit of the row \"a new code block, rule or quote\" made in the file, then `md2gdoc sync`",
+  "9fe2bc":[
+   {
+    "step":"write",
+    "what":"$9f3a7e",
+    "kind":"sync",
+    "file_before":"$cb1ce6",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by a whole replace (a new or moved code block, rule or quote (a quote): the literal form is not built)\n","odd":[]},"stderr":{"text":"a whole replace of the Doc: a new or moved code block, rule or quote (a quote): the literal form is not built\n","odd":[]},"sent":[{"call":"update","args":{"markdown":"$cb1ce6"},"reply":"VERSION"}],"_reads":"$165ea0"},
+    "way":"whole replace",
+    "why":"$733a6e",
+    "closing_check":"not run: no requests sent",
+    "after":"$54589c",
+    "file_after":"$cb1ce6",
+    "state_after":"$7b1aff",
+    "reads_as_file":true
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$54589c",
+    "file_after":"$cb1ce6",
+    "state_after":"$7b1aff",
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$ef4f9f",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":165,"endIndex":170}}},{"insertText":{"location":{"index":165},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$5c78c6","documents.get":"$0d3d6e","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$5c78c6","documents.get":"$0d3d6e","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$29043b",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$5c78c6","local":"$29043b","rules":2,"footer":false},
+    "reads_as_file":true,
+    "carried":true
+   }
+  ],
+  "a02c70":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$5380e7",
+   "local":"$3c0637",
+   "rules":2,
+   "footer":false
+  },
+  "a19d15":{"LIST_2":"$cd40af"},
+  "a1d678":"trailing spaces on lines (count): 3 (2), 4 (2), 11 (2), 12 (2)",
+  "a280c2":{"foregroundColor":"$7186f8","fontSize":{"magnitude":9,"unit":"PT"},"weightedFontFamily":"$3168f9"},
+  "a2d00f":{"tableColumnProperties":["$1d12fb","$1d12fb","$1d12fb"]},
+  "a3615c":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spaceAbove":{"unit":"PT"},
+   "spaceBelow":{"unit":"PT"},
+   "indentFirstLine":{"unit":"PT"},
+   "indentStart":{"unit":"PT"}
+  },
+  "a3737f":{"listId":"LIST_2","textStyle":{}},
+  "a38095":[
+   {"startIndex":0,"endIndex":6,"textRun":{"content":"Na\u00efve ","textStyle":{}}},
+   {
+    "startIndex":6,
+    "endIndex":10,
+    "textRun":{"content":"zeta","textStyle":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"https://example.com/zeta"}}}
+   },
+   {"startIndex":10,"endIndex":23,"textRun":{"content":" kappa gamma\n","textStyle":{}}}
+  ],
+  "a3e7c4":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":8,"textRun":{"content":"delta = ","textStyle":"$78e7b1"}},"$d62c3f"],
+    "paragraphStyle":"$4dad61"
+   }
+  },
+  "a4285e":{
+   "text":"New first paragraph.\n\nSigma beta7x lambda kappa.\n\n### **Zeta na\u00efve9x flag\ud83c\uddeb\ud83c\uddf7 delta2x sigma**\n\n> Cafe\u0301 kappa cafe\u03015x ~~heart\u2764\ufe0f~~ fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67.\n\nBeta7x zeta sigma theta gamma.\n",
+   "odd":"$3b19f3"
+  },
+  "a44870":{
+   "startIndex":0,
+   "endIndex":13,
+   "paragraph":{"elements":"$15335d","paragraphStyle":"$16c851","bullet":"$a3737f"}
+  },
+  "a45f01":{"startIndex":8,"endIndex":10,"textRun":{"content":"3\n","textStyle":"$42208d"}},
+  "a461ad":[
+   {"startIndex":0,"endIndex":8,"textRun":{"content":"Heart\u2764\ufe0f ","textStyle":{}}},
+   {"startIndex":8,"endIndex":15,"textRun":{"content":"heart\u2764\ufe0f","textStyle":{"bold":true}}},
+   {"startIndex":15,"endIndex":28,"textRun":{"content":" cafe\u0301 omega\n","textStyle":{}}}
+  ],
+  "a51d1f":[{"startIndex":0,"endIndex":12,"textRun":{"content":"Alpha cafe\u0301\n","textStyle":{}}}],
+  "a648c2":"trailing spaces on lines (count): 5 (2)",
+  "a6858a":[
+   {
+    "step":"write",
+    "what":"$7c8525",
+    "kind":"sync",
+    "file_before":"$d29b65",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by a whole replace (hole W2 of PD-005: a row made a para)\n","odd":[]},"stderr":{"text":"a whole replace of the Doc: hole W2 of PD-005: a row made a para\n","odd":[]},"sent":[{"call":"update","args":{"markdown":"$d29b65"},"reply":"VERSION"}],"_reads":"$165ea0"},
+    "way":"whole replace",
+    "why":"$e2c623",
+    "closing_check":"not run: no requests sent",
+    "after":"$e0b9a2",
+    "file_after":"$d29b65",
+    "state_after":"$4f9a0a",
+    "reads_as_file":true
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$e0b9a2",
+    "file_after":"$d29b65",
+    "state_after":"$4f9a0a",
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$ef4f9f",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":222,"endIndex":228}}},{"insertText":{"location":{"index":222},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$43a6a9","documents.get":"$f4d0bd","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$43a6a9","documents.get":"$f4d0bd","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$8ece21",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$43a6a9","local":"$8ece21","rules":2,"footer":false},
+    "reads_as_file":true,
+    "carried":true
+   }
+  ],
+  "a6a08a":{
+   "text":"Lambda beta lambda.\n\n---\n\n- [x] Theta omega `cafe\u0301` delta sigma8x  \n- [x] Lambda flag\ud83c\uddeb\ud83c\uddf7 cafe\u0301 flag\ud83c\uddeb\ud83c\uddf7\n\nKappa kappa1x delta.",
+   "odd":"$978c98"
+  },
+  "a6b648":[
+   "U+2764: 1 on line 1",
+   "U+FE0F: 1 on line 1",
+   "U+0301: 3 on lines 1, 4, 18",
+   "U+1F1EB: 1 on line 1",
+   "U+1F1F7: 1 on line 1",
+   "U+1F468: 2 on lines 16, 18",
+   "U+200D: 4 on lines 16, 18",
+   "U+1F469: 2 on lines 16, 18",
+   "U+1F467: 2 on lines 16, 18",
+   "U+1F600: 1 on line 18"
+  ],
+  "a7513e":{
+   "startIndex":0,
+   "endIndex":34,
+   "table":{"rows":1,"columns":2,"tableRows":["$ef4ca9"],"tableStyle":"$b00f76"}
+  },
+  "a7df6b":"the fuzz's edit of the row \"a box ticked, unticked or resolved\" made in the file, then `md2gdoc sync`",
+  "a803f3":{
+   "startIndex":0,
+   "endIndex":35,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":35,"textRun":{"content":"Heart\u2764\ufe0f fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 delta delta2x.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "a84547":{
+   "text":"Smile\ud83d\ude00 delta kappa ~~sigma~~ lambda.\n\n- Flag\ud83c\uddeb\ud83c\uddf7 alpha  \n  - Smile\ud83d\ude005x delta4x  \n- Gamma omega2x delta6x flag\ud83c\uddeb\ud83c\uddf77x alpha7x\n\nAlpha omega fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 sigma.\n\nSmile\ud83d\ude00 cafe\u0301.\n",
+   "odd":"$3ba40d"
+  },
+  "a95841":{
+   "text":"~~na\u00efve~~ sigma na\u00efve.\n\n> Kappa1x sigma smile\ud83d\ude003x na\u00efve alpha.  \n> \n\n- ~~lambda~~ na\u00efve smile\ud83d\ude00 fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 beta7x  \n  - `beta5x` kappa gamma `cafe\u03011x` smile\ud83d\ude009x  \n- Heart\u2764\ufe0f CHANGED\u2764\ufe0f\n\n[kappa](https://example.com/kappa) kappa gamma zeta.",
+   "odd":"$df91aa"
+  },
+  "aa1f63":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Smile\ud83d\ude00 cafe\u0301.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "ab99a7":{
+   "startIndex":0,
+   "endIndex":11,
+   "paragraph":{
+    "elements":["$e65b6b",{"startIndex":1,"endIndex":9,"textRun":"$3ca226"},"$2864c9"],
+    "paragraphStyle":"$4dad61"
+   }
+  },
+  "acf7da":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$9c1a35",
+   "local":"$82d65c",
+   "rules":2,
+   "footer":false
+  },
+  "adca4f":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Kappa smile\ud83d\ude00.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "adf8be":{
+   "text":"Lambda alpha heart\u2764\ufe0f3x.\n\n1. Smile\ud83d\ude001x lambda3x cafe\u0301 kappa4x heart\u2764\ufe0f  \n2. Omega lambda flag\ud83c\uddeb\ud83c\uddf7 *beta*  \n3. Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 `heart\u2764\ufe0f2x` omega alpha\n\n| Delta beta | Lambda lambda1x | Flag\ud83c\uddeb\ud83c\uddf7 sigma |\n| :---- | :---- | :---- |\n| Heart\u2764\ufe0f heart\u2764\ufe0f | Nai\u0308ve fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 | Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc672x kappa |\n\n- Gamma2x gamma theta heart\u2764\ufe0f theta  \n  - Flag\ud83c\uddeb\ud83c\uddf7 theta smile\ud83d\ude006x sigma na\u00efve  \n- Na\u00efve [zeta](https://example.com/zeta) kappa gamma\n\n---\n\nEdited `sigma` heart\u2764\ufe0f4x flag\ud83c\uddeb\ud83c\uddf7.\n",
+   "odd":"$0559db"
+  },
+  "ae911a":[
+   {
+    "startIndex":0,
+    "endIndex":35,
+    "textRun":{"content":"Zeta na\u00efve9x flag\ud83c\uddeb\ud83c\uddf7 delta2x sigma","textStyle":{"bold":true}}
+   },
+   "$d0a5f4"
+  ],
+  "af9956":[
+   "U+0301: 2 on lines 4, 8",
+   "U+00EF: 2 on lines 8, 10",
+   "U+2764: 2 on lines 10, 13",
+   "U+FE0F: 2 on lines 10, 13",
+   "U+1F1EB: 2 on line 11",
+   "U+1F1F7: 2 on line 11",
+   "U+1F468: 2 on lines 11, 13",
+   "U+200D: 4 on lines 11, 13",
+   "U+1F469: 2 on lines 11, 13",
+   "U+1F467: 2 on lines 11, 13",
+   "trailing spaces on lines (count): 8 (2), 9 (2), 10 (2)",
+   "no newline at the end"
+  ],
+  "afe97a":{
+   "$meta":"$51ab57",
+   "body":{
+    "$content":["$11661e","$63a5f5","$f01395","$c2eaca","$f01395","$1984fd","$f01395","$99f4cd","$ce41b8","$55fc63","$0c16f6","$f01395",{"startIndex":0,"endIndex":33,"paragraph":{"elements":["$9e3170",{"startIndex":5,"endIndex":15,"textRun":{"content":" Edited6x ","textStyle":{}}},{"startIndex":15,"endIndex":20,"textRun":"$7dfc4c"},{"startIndex":20,"endIndex":33,"textRun":"$26de28"}],"paragraphStyle":"$09c686"}}]
+   },
+   "lists":"$a19d15"
+  },
+  "aff318":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":"$c84773",
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"magnitude":30,"unit":"PT"},"indentStart":{"magnitude":30,"unit":"PT"}}
+   }
+  },
+  "b00f76":{"tableColumnProperties":["$1d12fb","$1d12fb"]},
+  "b02cdd":{"LIST_1":"$b09055"},
+  "b07fb6":{
+   "export":"$4113d9",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $752ba6 $f01395 $68057c $16f68b $81a650 $08b941 $080409 $13df70 $aff318 $4a3c36 $cac67d $1ef1bc $f01395 $f80acd]"},
+    "lists":"$a19d15"
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "b09055":{
+   "listProperties":{
+    "nestingLevels":["$c7a63c","$b9357f","$0a079c","$b39650","$f66daa","$7a5c16","$1b4705","$3e1da9","$c193d6"]
+   }
+  },
+  "b0e358":{
+   "text":"Gamma smile\ud83d\ude00 omega.\n\n- Kappa smile\ud83d\ude00  \n  - *gamma* zeta cafe\u0301  \n- Alpha cafe\u0301\n\n| Delta kappa5x | Alpha kappa3x |\n| :---- | :---- |\n| Gamma7x sigma | Zeta na\u00efve |\n\nGamma flag\ud83c\uddeb\ud83c\uddf7 beta heart\u2764\ufe0f delta new. \\| Zeta kappa \\| Flag\ud83c\uddeb\ud83c\uddf7 gamma \\|\n\n* Kappa gamma ~~cafe\u03016x~~\n\nLambda smile\ud83d\ude00 sigma.",
+   "odd":"$5784ec"
+  },
+  "b107b1":[
+   "U+00EF: 1 on line 5",
+   "U+1F1EB: 1 on line 5",
+   "U+1F1F7: 1 on line 5",
+   "U+0301: 2 on line 7",
+   "U+2764: 1 on line 7",
+   "U+FE0F: 1 on line 7",
+   "U+1F468: 1 on line 7",
+   "U+200D: 2 on line 7",
+   "U+1F469: 1 on line 7",
+   "U+1F467: 1 on line 7",
+   "no newline at the end"
+  ],
+  "b23c92":[
+   {"startIndex":0,"endIndex":5,"textRun":{"content":"cafe\u0301","textStyle":{"italic":true}}},
+   {
+    "startIndex":5,
+    "endIndex":21,
+    "textRun":{"content":" flag\ud83c\uddeb\ud83c\uddf7 gamma\n","textStyle":{}}
+   }
+  ],
+  "b295d9":{"startIndex":0,"endIndex":8,"textRun":"$3ca226"},
+  "b39650":{
+   "bulletAlignment":"START",
+   "glyphSymbol":"-",
+   "glyphFormat":"%3",
+   "indentFirstLine":{"magnitude":126,"unit":"PT"},
+   "indentStart":{"magnitude":144,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "b4103b":{
+   "text":"Lambda alpha heart\u2764\ufe0f3x.\n\n1. Smile\ud83d\ude001x lambda3x cafe\u0301 kappa4x heart\u2764\ufe0f  \n2. Omega lambda flag\ud83c\uddeb\ud83c\uddf7 *beta*  \n3. Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 `heart\u2764\ufe0f2x` omega alpha\n\n| Delta beta | Lambda lambda1x | Flag\ud83c\uddeb\ud83c\uddf7 sigma |\n| :---- | :---- | :---- |\n| Heart\u2764\ufe0f heart\u2764\ufe0f | Na\u00efve fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 | Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc672x kappa |\n\n- Gamma2x gamma theta heart\u2764\ufe0f theta  \n  - Flag\ud83c\uddeb\ud83c\uddf7 theta smile\ud83d\ude006x sigma na\u00efve  \n- Na\u00efve [zeta](https://example.com/zeta) kappa gamma\n\n---\n\nGamma `sigma` heart\u2764\ufe0f4x flag\ud83c\uddeb\ud83c\uddf7.\n",
+   "odd":[
+    "$5fc199",
+    "$db24ad",
+    "U+1F600: 2 on lines 3, 12",
+    "U+0301: 1 on line 3",
+    "$d68392",
+    "$ec2eed",
+    "U+1F468: 3 on lines 5, 9",
+    "U+200D: 6 on lines 5, 9",
+    "U+1F469: 3 on lines 5, 9",
+    "U+1F467: 3 on lines 5, 9",
+    "U+00EF: 3 on lines 9, 12, 13",
+    "$a1d678"
+   ]
+  },
+  "b4839d":{
+   "text":"Lambda alpha heart\u2764\ufe0f3x.\n\n1. Smile\ud83d\ude001x lambda3x cafe\u0301 kappa4x heart\u2764\ufe0f  \n2. Omega lambda flag\ud83c\uddeb\ud83c\uddf7 *beta*  \n3. Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 `heart\u2764\ufe0f2x` omega alpha\n\n| Delta beta | Lambda lambda1x | Flag\ud83c\uddeb\ud83c\uddf7 sigma |\n| :---- | :---- | :---- |\n| Heart\u2764\ufe0f heart\u2764\ufe0f | Na\u00efve fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 | Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc672x kappa |\n\n- Gamma2x gamma theta heart\u2764\ufe0f theta  \n  - Flag\ud83c\uddeb\ud83c\uddf7 theta smile\ud83d\ude006x sigma na\u00efve  \n- Na\u00efve [zeta](https://example.com/zeta) kappa gamma\n\n---\n\nGamma `sigma` heart\u2764\ufe0f4x flag\ud83c\uddeb\ud83c\uddf7.",
+   "odd":[
+    "$5fc199",
+    "$db24ad",
+    "U+1F600: 2 on lines 3, 12",
+    "U+0301: 1 on line 3",
+    "$d68392",
+    "$ec2eed",
+    "U+1F468: 3 on lines 5, 9",
+    "U+200D: 6 on lines 5, 9",
+    "U+1F469: 3 on lines 5, 9",
+    "U+1F467: 3 on lines 5, 9",
+    "U+00EF: 3 on lines 9, 12, 13",
+    "$a1d678",
+    "no newline at the end"
+   ]
+  },
+  "b492c3":{
+   "bulletAlignment":"END",
+   "glyphType":"ROMAN",
+   "glyphFormat":"%5.",
+   "indentFirstLine":{"magnitude":198,"unit":"PT"},
+   "indentStart":{"magnitude":216,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "b5f584":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{"elements":"$a38095","paragraphStyle":"$16c851","bullet":"$9d0194"}
+  },
+  "b65833":"hole W5 of PD-005: a table row deleted",
+  "b6863c":{
+   "startIndex":0,
+   "endIndex":31,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":31,"textRun":{"content":"Cafe\u0301 zeta lambda theta gamma.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "b6e2a4":"U+2764: 4 on lines 3, 5, 12, 15",
+  "b9357f":{
+   "bulletAlignment":"START",
+   "glyphSymbol":"-",
+   "glyphFormat":"%1",
+   "indentFirstLine":{"magnitude":54,"unit":"PT"},
+   "indentStart":{"magnitude":72,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "b98f43":{
+   "export":"$39216e",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$683b0c","$f01395",{"startIndex":0,"endIndex":62,"table":{"rows":2,"columns":2,"tableRows":["$ef4ca9",{"startIndex":33,"endIndex":61,"tableCells":[{"startIndex":34,"endIndex":47,"content":[{"startIndex":35,"endIndex":47,"paragraph":{"elements":[{"startIndex":35,"endIndex":47,"textRun":{"content":"Gamma sigma\n","textStyle":{}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":47,"endIndex":61,"content":[{"startIndex":48,"endIndex":61,"paragraph":{"elements":[{"startIndex":48,"endIndex":61,"textRun":{"content":"Lambda gamma\n","textStyle":{}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"$b00f76"}},"$0b5ac0","$ab99a7","$080409",{"startIndex":0,"endIndex":18,"paragraph":{"elements":"$99ed64","paragraphStyle":"$16c851","bullet":"$e55afa"}},{"startIndex":0,"endIndex":13,"paragraph":{"elements":"$15335d","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$f01395","$3ac04a"]},
+    "lists":"$c666e4"
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "b9cde9":"U+0301: 4 on lines 5, 6, 7, 16",
+  "ba789b":["U+1F1EB: 1 on line 13","U+1F1F7: 1 on line 13","U+00EF: 2 on line 13","$fd87c9"],
+  "babb5d":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$06ccc3",
+   "local":"$ce1727",
+   "rules":2,
+   "footer":false
+  },
+  "bad6ed":{
+   "text":"Lambda beta lambda.\n\n---\n\n- [x] Theta omega `cafe\u0301` delta sigma8x  \n- [ ] Lambda flag\ud83c\uddeb\ud83c\uddf7 cafe\u0301 flag\ud83c\uddeb\ud83c\uddf7\n\nEdited kappa1x delta.",
+   "odd":"$978c98"
+  },
+  "bb9695":{
+   "argv":["sync","case.md"],
+   "exit":0,
+   "stdout":{"text":"in sync: neither case.md nor the Doc changed since the last sync\n","odd":[]},
+   "stderr":{"text":"","odd":[]},
+   "sent":[],
+   "_reads":"$615e35"
+  },
+  "bc92ea":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$51609f",
+   "local":"$c94514",
+   "rules":2,
+   "footer":false
+  },
+  "bd3e47":[
+   {
+    "startIndex":0,
+    "endIndex":41,
+    "textRun":{"content":"Gamma omega2x delta6x flag\ud83c\uddeb\ud83c\uddf77x alpha7x\n","textStyle":{}}
+   }
+  ],
+  "bdec46":[
+   {
+    "startIndex":0,
+    "endIndex":12,
+    "textRun":{"content":"Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 ","textStyle":{}}
+   },
+   {"startIndex":12,"endIndex":21,"textRun":{"content":"heart\u2764\ufe0f2x","textStyle":"$45f38d"}},
+   {"startIndex":21,"endIndex":34,"textRun":{"content":" omega alpha\n","textStyle":{}}}
+  ],
+  "be5150":{
+   "listProperties":{
+    "nestingLevels":["$e04a39",{"bulletAlignment":"START","glyphType":"ALPHA","glyphFormat":"%1.","indentFirstLine":{"magnitude":54,"unit":"PT"},"indentStart":{"magnitude":72,"unit":"PT"},"textStyle":"$456a27","startNumber":1},"$420ef9","$47a81c","$92e150","$b492c3","$c00683","$125914","$7bd2ad"]
+   }
+  },
+  "beea4e":{
+   "text":"## Beta3x omega.\n\n## **Omega7x flag\ud83c\uddeb\ud83c\uddf7**\n\n- [x] Gamma gamma lambda cafe\u0301  \n- [x] Cafe\u0301 **delta4x**  \n- [ ] Alpha cafe\u0301 fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 omega theta\n\n```py\nflag\ud83c\uddeb\ud83c\uddf7 = 0\nomega = 1\ntheta = 2\nomega = 3\n```\n\nEdited cafe\u03011x flag\ud83c\uddeb\ud83c\uddf7 alpha omega4x.\n",
+   "odd":"$7dd327"
+  },
+  "bf2a84":{"startIndex":0,"endIndex":8,"textRun":{"content":"omega = ","textStyle":"$78e7b1"}},
+  "bfa90d":{
+   "$meta":"$51ab57",
+   "body":{
+    "$content":["$11661e","$f4ec93","$f01395","$09eeb5","$f01395","$1448a1","$f01395","$2be684","$f01395",{"startIndex":0,"endIndex":28,"paragraph":{"elements":[{"startIndex":0,"endIndex":28,"textRun":{"content":"Edited fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 alpha5x.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}}]
+   }
+  },
+  "bfd518":[
+   "U+2764: 1 on line 1",
+   "U+FE0F: 1 on line 1",
+   "U+0301: 3 on lines 1, 4, 18",
+   "U+1F1EB: 1 on line 1",
+   "U+1F1F7: 1 on line 1",
+   "U+1F468: 2 on lines 16, 18",
+   "U+200D: 4 on lines 16, 18",
+   "U+1F469: 2 on lines 16, 18",
+   "U+1F467: 2 on lines 16, 18",
+   "U+1F600: 1 on line 18",
+   "no newline at the end"
+  ],
+  "bfe264":{
+   "startIndex":0,
+   "endIndex":5,
+   "textRun":{
+    "content":"kappa",
+    "textStyle":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"https://example.com/kappa"}}
+   }
+  },
+  "c00683":{
+   "bulletAlignment":"START",
+   "glyphType":"DECIMAL",
+   "glyphFormat":"%6.",
+   "indentFirstLine":{"magnitude":234,"unit":"PT"},
+   "indentStart":{"magnitude":252,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "c00eeb":{
+   "startIndex":1,
+   "endIndex":32,
+   "tableCells":[
+    {"startIndex":2,"endIndex":17,"content":[{"startIndex":3,"endIndex":17,"paragraph":{"elements":[{"startIndex":3,"endIndex":17,"textRun":{"content":"Delta kappa5x\n","textStyle":{"bold":true}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},
+    {"startIndex":17,"endIndex":32,"content":[{"startIndex":18,"endIndex":32,"paragraph":{"elements":[{"startIndex":18,"endIndex":32,"textRun":{"content":"Alpha kappa3x\n","textStyle":{"bold":true}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}
+   ],
+   "tableRowStyle":"$071da2"
+  },
+  "c03cbb":{
+   "text":"Cafe\u0301 theta [theta](https://example.com/theta) beta **fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67**.\n\n| Lambda alpha4x | Sigma cafe\u0301 |\n| :---- | :---- |\n| Kappa zeta | Beta zeta |\n\n> Na\u00efve alpha heart\u2764\ufe0f delta kappa.\n\n---\n\nEdited fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 alpha5x.",
+   "odd":"$e8d2fd"
+  },
+  "c0859e":{"startIndex":0,"endIndex":36,"paragraph":{"elements":"$ae911a","paragraphStyle":"$d6df15"}},
+  "c193d6":{
+   "bulletAlignment":"START",
+   "glyphSymbol":"-",
+   "glyphFormat":"%8",
+   "indentFirstLine":{"magnitude":306,"unit":"PT"},
+   "indentStart":{"magnitude":324,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "c1b4ce":{
+   "text":"Sigma beta7x lambda kappa.\n\n### **Zeta na\u00efve9x flag\ud83c\uddeb\ud83c\uddf7 delta2x sigma**\n\n> Cafe\u0301 kappa cafe\u03015x ~~heart\u2764\ufe0f~~ fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67.\n\nBeta7x zeta sigma theta gamma.\n",
+   "odd":[
+    "U+00EF: 1 on line 3",
+    "U+1F1EB: 1 on line 3",
+    "U+1F1F7: 1 on line 3",
+    "U+0301: 2 on line 5",
+    "U+2764: 1 on line 5",
+    "U+FE0F: 1 on line 5",
+    "U+1F468: 1 on line 5",
+    "U+200D: 2 on line 5",
+    "U+1F469: 1 on line 5",
+    "U+1F467: 1 on line 5"
+   ]
+  },
+  "c28166":{
+   "text":"## **Beta3x omega.**\n\n## **Omega7x flag\ud83c\uddeb\ud83c\uddf7**\n\n- [x] Gamma gamma lambda cafe\u0301  \n- [x] Cafe\u0301 **delta4x**  \n- [ ] Alpha cafe\u0301 fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 omega theta\n\n```py\nflag\ud83c\uddeb\ud83c\uddf7 = 0\nomega = 1\ntheta = 2\nomega = 3\n```\n\nEdited cafe\u03011x flag\ud83c\uddeb\ud83c\uddf7 alpha omega4x.",
+   "odd":"$5251b7"
+  },
+  "c2eaca":{
+   "startIndex":0,
+   "endIndex":31,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":31,"textRun":{"content":"Smile\ud83d\ude008x heart\u2764\ufe0f alpha7x new.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "c53e64":[
+   {"startIndex":0,"endIndex":8,"textRun":{"content":"Alpha4x ","textStyle":{}}},
+   {"startIndex":8,"endIndex":13,"textRun":{"content":"gamma","textStyle":{"bold":true}}},
+   {"startIndex":13,"endIndex":22,"textRun":{"content":" kappa3x\n","textStyle":{}}}
+  ],
+  "c666e4":{"LIST_1":"$70b33d"},
+  "c68656":{
+   "text":"Gamma smile\ud83d\ude00 omega.\n\n- Kappa smile\ud83d\ude00  \n  - *gamma* zeta cafe\u0301  \n- Alpha cafe\u0301\n\n| Delta kappa5x | Alpha kappa3x |\n| :---- | :---- |\n| Gamma7x sigma | Zeta na\u00efve |\n| Zeta kappa | Flag\ud83c\uddeb\ud83c\uddf7 gamma |\n\n* Kappa gamma ~~cafe\u03016x~~\n\nLambda smile\ud83d\ude00 sigma.",
+   "odd":[
+    "U+1F600: 3 on lines 1, 3, 14",
+    "U+0301: 3 on lines 4, 5, 12",
+    "U+00EF: 1 on line 9",
+    "U+1F1EB: 1 on line 10",
+    "U+1F1F7: 1 on line 10",
+    "$cb2cca",
+    "no newline at the end"
+   ]
+  },
+  "c6b0c8":{
+   "listProperties":{
+    "nestingLevels":["$e04a39","$c9c823","$9e5d41","$66f5af","$585bee","$21870f","$3fc609","$60163d","$35bba1"]
+   }
+  },
+  "c6d6a7":{
+   "startIndex":0,
+   "endIndex":40,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":6,"textRun":{"content":"lambda","textStyle":{"strikethrough":true}}},{"startIndex":6,"endIndex":40,"textRun":{"content":" na\u00efve smile\ud83d\ude00 fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 beta7x\n","textStyle":{}}}],
+    "paragraphStyle":"$16c851",
+    "bullet":"$e55afa"
+   }
+  },
+  "c7a63c":{
+   "bulletAlignment":"START",
+   "glyphSymbol":"-",
+   "glyphFormat":"%0",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "c7d1d3":{
+   "startIndex":0,
+   "endIndex":34,
+   "paragraph":{"elements":"$95373b","paragraphStyle":"$16c851","bullet":"$9d0194"}
+  },
+  "c81152":{
+   "text":"~~na\u00efve~~ sigma na\u00efve.\n\n> Kappa1x sigma smile\ud83d\ude003x na\u00efve alpha.\n\n- ~~lambda~~ na\u00efve smile\ud83d\ude00 fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 beta7x  \n  - `beta5x` kappa gamma `cafe\u03011x` smile\ud83d\ude009x  \n- Heart\u2764\ufe0f heart\u2764\ufe0f\n\n[kappa](https://example.com/kappa) kappa gamma zeta.\n",
+   "odd":"$09ed00"
+  },
+  "c83238":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{"elements":"$99ed64","paragraphStyle":"$16c851","bullet":"$a3737f"}
+  },
+  "c84773":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+  "c91053":{
+   "text":"Sigma3x heart\u2764\ufe0f.\n\n```py\nflag\ud83c\uddeb\ud83c\uddf7 = 0\ntheta = 1\nsmile\ud83d\ude00 = 2\nalpha = 3\n```\n\n> Flag\ud83c\uddeb\ud83c\uddf7 zeta na\u00efve lambda delta.  \n> \n\n* ~~theta~~ lambda beta heart\u2764\ufe0f cafe\u0301  \n  * Smile\ud83d\ude00 zeta delta *na\u00efve*  \n* Heart\u2764\ufe0f lambda *kappa2x* zeta1x beta\n\nEdited2x zeta heart\u2764\ufe0f4x.",
+   "odd":"$67c69d"
+  },
+  "c94514":{
+   "text":"Zeta ~~omega~~.\n\nSmile\ud83d\ude008x heart\u2764\ufe0f alpha7x new.\n\nSmile\ud83d\ude00 heart\u2764\ufe0f flag\ud83c\uddeb\ud83c\uddf7 gamma.\n\n* `omega` beta smile\ud83d\ude004x fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 cafe\u0301  \n* Alpha4x **gamma** kappa3x\n\n# **Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 kappa omega sigma kappa**\n\n| Heart\u2764\ufe0f9x smile\ud83d\ude00 | Sigma theta |\n| :---- | :---- |\n| Na\u00efve beta | Theta lambda |\n| Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 heart\u2764\ufe0f | Lambda7x kappa |\n\n[gamma](https://example.com/gamma) sigma6x **omega** zeta cafe\u0301.\n",
+   "odd":"$5fb1eb"
+  },
+  "c9528e":[
+   "U+1F1EB: 1 on line 13",
+   "U+1F1F7: 1 on line 13",
+   "U+00EF: 2 on line 13",
+   "$fd87c9",
+   "no newline at the end"
+  ],
+  "c95bef":{
+   "text":"~~alpha~~ gamma ~~zeta~~ theta kappa.\n\n| Kappa lambda5x | Lambda lambda |\n| :---- | :---- |\n\n```py\ntheta = 0\n```\n\n- [x] Delta [omega](https://example.com/omega) gamma  \n- [x] Gamma zeta5x\n\nSigma ~~flag\ud83c\uddeb\ud83c\uddf71x~~ na\u00efve na\u00efve omega.",
+   "odd":"$c9528e"
+  },
+  "c9b050":{
+   "text":"`heart\u2764\ufe0f5x` beta7x beta cafe\u0301 flag\ud83c\uddeb\ud83c\uddf7.\n\n```js\ncafe\u0301 = 0\n```\n\n```js\nzeta = 0\n```\n\n```\nbeta = 0\nadded = 7\n```\n\n### **Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 sigma zeta**\n\nSmile\ud83d\ude003x cafe\u0301 beta fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67.",
+   "odd":"$bfd518"
+  },
+  "c9c823":{
+   "bulletAlignment":"START",
+   "glyphSymbol":"\u25cb",
+   "glyphFormat":"%1",
+   "indentFirstLine":{"magnitude":54,"unit":"PT"},
+   "indentStart":{"magnitude":72,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "cac67d":{
+   "startIndex":0,
+   "endIndex":25,
+   "paragraph":{"elements":"$ecf456","paragraphStyle":"$503e13","bullet":"$e6cc70"}
+  },
+  "cafdb9":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":6,"textRun":{"content":"Cafe\u0301 ","textStyle":{}}},{"startIndex":6,"endIndex":13,"textRun":{"content":"delta4x","textStyle":{"bold":true}}},{"startIndex":13,"endIndex":14,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":"$16c851",
+    "bullet":"$e55afa"
+   }
+  },
+  "cb1ce6":{
+   "text":"Smile\ud83d\ude00 delta kappa ~~sigma~~ lambda.\n\n- Flag\ud83c\uddeb\ud83c\uddf7 alpha  \n  - Smile\ud83d\ude005x delta4x  \n- Gamma omega2x delta6x flag\ud83c\uddeb\ud83c\uddf77x alpha7x\n\nAlpha omega fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 sigma.\n\nSmile\ud83d\ude00 cafe\u0301.\n\n> A new quote.\n",
+   "odd":"$3ba40d"
+  },
+  "cb2cca":"trailing spaces on lines (count): 3 (2), 4 (2)",
+  "cb47c6":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":18,"textRun":{"content":"Delta zeta gamma.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "cd1d5a":{"content":"2\n","textStyle":"$42208d"},
+  "cd3e7e":{
+   "text":"Smile\ud83d\ude00 delta kappa ~~sigma~~ lambda.\n\n- Flag\ud83c\uddeb\ud83c\uddf7 alpha  \n  - Smile\ud83d\ude005x delta4x  \n- Gamma omega2x delta6x flag\ud83c\uddeb\ud83c\uddf77x alpha7x\n\nAlpha omega fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 sigma.\n\nSmile\ud83d\ude00 cafe\u0301.\n\n> A new quote.",
+   "odd":"$6b0352"
+  },
+  "cd40af":{
+   "listProperties":{
+    "nestingLevels":["$133ffe","$c9c823","$9e5d41","$66f5af","$585bee","$21870f","$3fc609","$60163d","$35bba1"]
+   }
+  },
+  "ce1727":{
+   "text":"Sigma3x heart\u2764\ufe0f.\n\n```py\nflag\ud83c\uddeb\ud83c\uddf7 = 0\ntheta = 1\nsmile\ud83d\ude00 = 2\nalpha = 3\n```\n\n> Flag\ud83c\uddeb\ud83c\uddf7 zeta na\u00efve lambda delta.\n\n* ~~theta~~ lambda beta heart\u2764\ufe0f cafe\u0301  \n* Smile\ud83d\ude00 zeta delta *na\u00efve*  \n* Heart\u2764\ufe0f lambda *kappa2x* zeta1x beta\n\nSigma2x zeta heart\u2764\ufe0f4x.\n",
+   "odd":"$3d2313"
+  },
+  "ce41b8":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{"elements":"$c53e64","paragraphStyle":"$16c851","bullet":"$a3737f"}
+  },
+  "d032c6":{
+   "startIndex":0,
+   "endIndex":21,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":8,"textRun":{"content":"Smile\ud83d\ude00 ","textStyle":{}}},{"startIndex":8,"endIndex":13,"textRun":{"content":"kappa","textStyle":{"italic":true}}},{"startIndex":13,"endIndex":21,"textRun":{"content":" na\u00efve.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "d07580":{
+   "argv":["sync","case.md"],
+   "exit":0,
+   "stdout":{
+    "text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk: pulled, nothing to push\n",
+    "odd":[]
+   },
+   "stderr":{"text":"","odd":[]},
+   "sent":[],
+   "_reads":"$615e35"
+  },
+  "d0869d":{
+   "replies":[{},{}],
+   "writeControl":"$4dc1b2",
+   "documentId":"$281919",
+   "suggestionResponses":[{},{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "d0a5f4":{"startIndex":35,"endIndex":36,"textRun":{"content":"\n","textStyle":{}}},
+  "d0fa8a":{
+   "startIndex":0,
+   "endIndex":32,
+   "paragraph":{
+    "elements":["$9e3170",{"startIndex":5,"endIndex":14,"textRun":{"content":" sigma6x ","textStyle":{}}},{"startIndex":14,"endIndex":19,"textRun":"$7dfc4c"},{"startIndex":19,"endIndex":32,"textRun":"$26de28"}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "d1d5be":[
+   {
+    "startIndex":0,
+    "endIndex":32,
+    "textRun":{"content":"Flag\ud83c\uddeb\ud83c\uddf78x flag\ud83c\uddeb\ud83c\uddf7 fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\n","textStyle":{}}
+   }
+  ],
+  "d21913":["U+0301: 2 on lines 5, 6","U+1F1EB: 2 on line 6","U+1F1F7: 2 on line 6","$a648c2"],
+  "d29b65":{
+   "text":"Gamma smile\ud83d\ude00 omega.\n\n- Kappa smile\ud83d\ude00  \n  - *gamma* zeta cafe\u0301  \n- Alpha cafe\u0301\n\n| Delta kappa5x | Alpha kappa3x |\n| :---- | :---- |\n| Gamma7x sigma | Zeta na\u00efve |\n\nGamma flag\ud83c\uddeb\ud83c\uddf7 beta heart\u2764\ufe0f delta new.\n| Zeta kappa | Flag\ud83c\uddeb\ud83c\uddf7 gamma |\n\n* Kappa gamma ~~cafe\u03016x~~\n\nLambda smile\ud83d\ude00 sigma.\n",
+   "odd":"$8ae630"
+  },
+  "d36f8c":{"content":"sigma","textStyle":"$45f38d"},
+  "d47650":{
+   "export":"$df7b68",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$adca4f","$f01395",{"startIndex":0,"endIndex":28,"paragraph":{"elements":"$a461ad","paragraphStyle":"$16c851","bullet":"$e55afa"}},{"startIndex":0,"endIndex":21,"paragraph":{"elements":"$b23c92","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$f01395","$2be684","$f01395","$45b670","$f01395","$3b1af3"]},
+    "lists":{"LIST_1":"$be5150"}
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "d4a851":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{
+    "elements":["$b295d9",{"startIndex":8,"endIndex":10,"textRun":"$cd1d5a"}],
+    "paragraphStyle":"$4dad61"
+   }
+  },
+  "d4d13c":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$9da980",
+   "local":"$c1b4ce",
+   "rules":2,
+   "footer":false
+  },
+  "d62c3f":{"startIndex":8,"endIndex":10,"textRun":{"content":"1\n","textStyle":"$42208d"}},
+  "d68392":"U+1F1EB: 4 on lines 4, 7, 12, 17",
+  "d6bc75":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":16,"textRun":{"content":"Omega7x flag\ud83c\uddeb\ud83c\uddf7","textStyle":{"bold":true}}},{"startIndex":16,"endIndex":17,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":{"headingId":"HEADING_1","namedStyleType":"HEADING_2","direction":"LEFT_TO_RIGHT"}
+   }
+  },
+  "d6df15":{"headingId":"HEADING_2","namedStyleType":"HEADING_3","direction":"LEFT_TO_RIGHT"},
+  "d76e49":{
+   "export":"$4dde7b",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $8ede89 $f01395 $51e5c4 $c0859e $9e668a $f01395 $f19ca5]"}
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "d8280c":{
+   "$meta":"$51ab57",
+   "body":{
+    "$content":["$11661e","$683b0c","$f01395","$a7513e","$0b5ac0","$ab99a7","$080409","$c83238","$a44870","$f01395",{"startIndex":0,"endIndex":37,"paragraph":{"elements":["$485613",{"startIndex":7,"endIndex":17,"textRun":"$55f1e1"},{"startIndex":17,"endIndex":37,"textRun":"$534911"}],"paragraphStyle":"$09c686"}}]
+   },
+   "lists":"$62467d"
+  },
+  "d858e9":{"LIST_2":"$b09055"},
+  "d8d539":{"LIST_3":"$b09055","LIST_4":"$62ad84"},
+  "d90d50":{
+   "startIndex":0,
+   "endIndex":31,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":31,"textRun":{"content":"Alpha omega fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 sigma.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "da32a3":{
+   "export":"$b4839d",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$22cce3","$f01395",{"startIndex":0,"endIndex":41,"paragraph":{"elements":"$fb2132","paragraphStyle":"$16c851","bullet":"$e55afa"}},{"startIndex":0,"endIndex":27,"paragraph":{"elements":"$757e2f","paragraphStyle":"$16c851","bullet":"$e55afa"}},{"startIndex":0,"endIndex":34,"paragraph":{"elements":"$bdec46","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$f01395",{"startIndex":0,"endIndex":106,"table":{"rows":2,"columns":3,"tableRows":["$4ed0fa",{"startIndex":47,"endIndex":105,"tableCells":["$684699",{"startIndex":65,"endIndex":84,"content":[{"startIndex":66,"endIndex":84,"paragraph":{"elements":[{"startIndex":66,"endIndex":84,"textRun":{"content":"Na\u00efve fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\n","textStyle":{}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":84,"endIndex":105,"content":[{"startIndex":85,"endIndex":105,"paragraph":{"elements":[{"startIndex":85,"endIndex":105,"textRun":"$08086b"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"$a2d00f"}},"$f01395",{"startIndex":0,"endIndex":34,"paragraph":{"elements":"$95373b","paragraphStyle":"$16c851","bullet":"$a3737f"}},{"startIndex":0,"endIndex":37,"paragraph":{"elements":"$3dba1f","paragraphStyle":"$503e13","bullet":"$e6cc70"}},{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$a38095","paragraphStyle":"$16c851","bullet":"$a3737f"}},"$f01395","$2be684","$f01395","$0495ca"]},
+    "lists":{"LIST_1":"$be5150","LIST_2":"$921e84"}
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "da3eac":"the fuzz's edit of the row \"a unit deleted\" made in the file, then `md2gdoc sync`",
+  "da83f8":{
+   "text":"`heart\u2764\ufe0f5x` beta7x beta cafe\u0301 flag\ud83c\uddeb\ud83c\uddf7.\n\n```js\ncafe\u0301 = 0\n```\n\n```js\nzeta = 0\n```\n\n```\nbeta = 0\nadded = 7\n```\n\n### **Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 sigma zeta**\n\nEdited\ud83d\ude003x cafe\u0301 beta fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67.",
+   "odd":"$bfd518"
+  },
+  "daccfa":{"color":{"rgbColor":{"red":0.21568628,"green":0.2784314,"blue":0.30980393}}},
+  "db24ad":"U+FE0F: 7 on lines 1, 3, 5, 9, 11, 17",
+  "dcf818":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$585165",
+   "local":"$6fdf2f",
+   "rules":2,
+   "footer":false
+  },
+  "dd0df0":{
+   "startIndex":0,
+   "endIndex":1,
+   "textRun":{"content":"\ue907","textStyle":{"foregroundColor":"$7186f8"}}
+  },
+  "dd2922":{
+   "text":"Lambda alpha heart\u2764\ufe0f3x.\n\n1. Smile\ud83d\ude001x lambda3x cafe\u0301 kappa4x heart\u2764\ufe0f  \n2. Omega lambda flag\ud83c\uddeb\ud83c\uddf7 *beta*  \n3. Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 `heart\u2764\ufe0f2x` omega alpha\n\n| Delta beta | Lambda lambda1x | Flag\ud83c\uddeb\ud83c\uddf7 sigma |\n| :---- | :---- | :---- |\n| Heart\u2764\ufe0f heart\u2764\ufe0f | Nai\u0308ve fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 | Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc672x kappa |\n\n- Gamma2x gamma theta heart\u2764\ufe0f theta  \n  - Flag\ud83c\uddeb\ud83c\uddf7 theta smile\ud83d\ude006x sigma na\u00efve  \n- Na\u00efve [zeta](https://example.com/zeta) kappa gamma\n\n---\n\nGamma `sigma` heart\u2764\ufe0f4x flag\ud83c\uddeb\ud83c\uddf7.\n",
+   "odd":"$0559db"
+  },
+  "dd477c":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":"$a51d1f","paragraphStyle":"$16c851","bullet":"$2bbcda"}
+  },
+  "ddb2af":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$c68656",
+   "local":"$93134a",
+   "rules":2,
+   "footer":false
+  },
+  "ddd13d":[
+   "U+1F600: 1 on line 1",
+   "U+1F468: 2 on lines 3, 10",
+   "U+200D: 4 on lines 3, 10",
+   "U+1F469: 2 on lines 3, 10",
+   "U+1F467: 2 on lines 3, 10",
+   "U+2764: 3 on lines 5, 10",
+   "U+FE0F: 3 on lines 5, 10",
+   "U+0301: 2 on lines 5, 6",
+   "U+1F1EB: 1 on line 6",
+   "U+1F1F7: 1 on line 6",
+   "$a648c2",
+   "no newline at the end"
+  ],
+  "de2609":"`md2gdoc sync` again at once: it must say in sync and send nothing",
+  "de2779":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$8c8b82",
+   "local":"$c81152",
+   "rules":2,
+   "footer":false
+  },
+  "df36cd":{
+   "replies":[{}],
+   "writeControl":"$4dc1b2",
+   "documentId":"$281919",
+   "suggestionResponses":[{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "df7b68":{
+   "text":"Kappa smile\ud83d\ude00.\n\n1. Heart\u2764\ufe0f **heart\u2764\ufe0f** cafe\u0301 omega  \n2. *cafe\u0301* flag\ud83c\uddeb\ud83c\uddf7 gamma\n\n---\n\nHeart\u2764\ufe0f fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 theta sigma.\n\nAlpha gamma lambda fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67.",
+   "odd":[
+    "U+1F600: 1 on line 1",
+    "U+2764: 3 on lines 3, 8",
+    "U+FE0F: 3 on lines 3, 8",
+    "U+0301: 2 on lines 3, 4",
+    "U+1F1EB: 1 on line 4",
+    "U+1F1F7: 1 on line 4",
+    "U+1F468: 2 on lines 8, 10",
+    "U+200D: 4 on lines 8, 10",
+    "U+1F469: 2 on lines 8, 10",
+    "U+1F467: 2 on lines 8, 10",
+    "$e0526f",
+    "no newline at the end"
+   ]
+  },
+  "df91aa":[
+   "U+00EF: 4 on lines 1, 3, 6",
+   "U+1F600: 3 on lines 3, 6, 7",
+   "U+1F468: 1 on line 6",
+   "U+200D: 2 on line 6",
+   "U+1F469: 1 on line 6",
+   "U+1F467: 1 on line 6",
+   "U+0301: 1 on line 7",
+   "U+2764: 2 on line 8",
+   "U+FE0F: 2 on line 8",
+   "trailing spaces on lines (count): 3 (2), 4 (1), 6 (2), 7 (2)",
+   "no newline at the end"
+  ],
+  "dfe373":[
+   {
+    "step":"write",
+    "what":"$ea07e6",
+    "kind":"sync",
+    "file_before":"$229818",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by a whole replace (hole W3 of PD-005: an item nested or brought out)\n","odd":[]},"stderr":{"text":"a whole replace of the Doc: hole W3 of PD-005: an item nested or brought out\n","odd":[]},"sent":[{"call":"update","args":{"markdown":"$229818"},"reply":"VERSION"}],"_reads":"$165ea0"},
+    "way":"whole replace",
+    "why":"$243944",
+    "closing_check":"not run: no requests sent",
+    "after":"$b07fb6",
+    "file_after":"$229818",
+    "state_after":"$9b3072",
+    "reads_as_file":true
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$b07fb6",
+    "file_after":"$229818",
+    "state_after":"$9b3072",
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$ef4f9f",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":195,"endIndex":200}}},{"insertText":{"location":{"index":195},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$c91053","documents.get":"$577999","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$c91053","documents.get":"$577999","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$7007f4",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$c91053","local":"$7007f4","rules":2,"footer":false},
+    "reads_as_file":true,
+    "carried":true
+   }
+  ],
+  "e02676":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$403caa",
+   "local":"$02b4be",
+   "rules":2,
+   "footer":false
+  },
+  "e04a39":{
+   "bulletAlignment":"START",
+   "glyphType":"DECIMAL",
+   "glyphFormat":"%0.",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "e0526f":"trailing spaces on lines (count): 3 (2)",
+  "e0b9a2":{
+   "export":"$b0e358",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $885739 $f01395 $9ec0c6 $987024 $dd477c $f01395 $f42847 $f01395 $ec98cc $f01395 $4cd629 $f01395 $8db0fb]"},
+    "lists":"$d8d539"
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "e0cf8c":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{"elements":["$bf2a84","$d62c3f"],"paragraphStyle":"$4dad61"}
+  },
+  "e0de83":"hole W2 of PD-005: a unit deleted between two lists, which the export would then show as one",
+  "e18421":{
+   "text":"Kappa smile\ud83d\ude00.\n\nAlpha gamma lambda fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67.\n\n1. Heart\u2764\ufe0f **heart\u2764\ufe0f** cafe\u0301 omega  \n2. *cafe\u0301* flag\ud83c\uddeb\ud83c\uddf7 gamma\n\n---\n\nEdited\u2764\ufe0f fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 theta sigma.\n",
+   "odd":"$8d0e4e"
+  },
+  "e2c623":"hole W2 of PD-005: a row made a para",
+  "e4767d":[
+   {
+    "startIndex":0,
+    "endIndex":35,
+    "textRun":{"content":"Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 kappa omega sigma kappa","textStyle":{"bold":true}}
+   },
+   "$d0a5f4"
+  ],
+  "e48edd":"the fuzz's edit of the row \"a code block's lines\" made in the file, then `md2gdoc sync`",
+  "e55afa":{"listId":"LIST_1","textStyle":{}},
+  "e65b6b":{
+   "startIndex":0,
+   "endIndex":1,
+   "textRun":{"content":"\ue907","textStyle":{"foregroundColor":"$daccfa"}}
+  },
+  "e6cc70":{"listId":"LIST_2","nestingLevel":1,"textStyle":{}},
+  "e6fd60":{
+   "text":"Zeta ~~omega~~.\n\nSmile\ud83d\ude008x heart\u2764\ufe0f alpha7x new.\n\nSmile\ud83d\ude00 heart\u2764\ufe0f flag\ud83c\uddeb\ud83c\uddf7 gamma.\n\n* `omega` beta smile\ud83d\ude004x fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 cafe\u0301  \n* Alpha4x **gamma** kappa3x\n\n# **Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 kappa omega sigma kappa**\n\n| Heart\u2764\ufe0f9x smile\ud83d\ude00 | Sigma theta |\n| :---- | :---- |\n| Na\u00efve beta | Theta lambda |\n| Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 heart\u2764\ufe0f | Lambda7x kappa |\n\n[gamma](https://example.com/gamma) Edited6x **omega** zeta cafe\u0301.\n",
+   "odd":"$5fb1eb"
+  },
+  "e73b59":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$c9b050",
+   "local":"$20593c",
+   "rules":2,
+   "footer":false
+  },
+  "e8d2fd":[
+   "U+0301: 2 on lines 1, 3",
+   "U+1F468: 2 on lines 1, 11",
+   "U+200D: 4 on lines 1, 11",
+   "U+1F469: 2 on lines 1, 11",
+   "U+1F467: 2 on lines 1, 11",
+   "U+00EF: 1 on line 7",
+   "U+2764: 1 on line 7",
+   "U+FE0F: 1 on line 7",
+   "no newline at the end"
+  ],
+  "e95cfa":["U+1F600: 1 on line 1","U+00EF: 1 on line 1","U+0301: 1 on line 3","no newline at the end"],
+  "e98712":{
+   "text":"Smile\ud83d\ude00 delta kappa ~~sigma~~ lambda.\n\n- Flag\ud83c\uddeb\ud83c\uddf7 alpha  \n  - Smile\ud83d\ude005x delta4x  \n- Gamma omega2x delta6x flag\ud83c\uddeb\ud83c\uddf77x alpha7x\n\nAlpha omega fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 sigma.\n\nSmile\ud83d\ude00 cafe\u0301.",
+   "odd":"$6b0352"
+  },
+  "e9f134":[
+   {
+    "step":"write",
+    "what":"$a7df6b",
+    "kind":"sync",
+    "file_before":"$02b4be",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by a whole replace (a request no recorded case proves on the model of a Doc (an untick of a real tick, its bullet made again: pilot 12 kept the list once and made a new one twice), until a live run measures it)\n","odd":[]},"stderr":{"text":"a whole replace of the Doc: a request no recorded case proves on the model of a Doc (an untick of a real tick, its bullet made again: pilot 12 kept the list once and made a new one twice), until a live run measures it\n","odd":[]},"sent":[{"call":"update","args":{"markdown":"$02b4be"},"reply":"VERSION"}],"_reads":"$165ea0"},
+    "way":"whole replace",
+    "why":"$57d475",
+    "closing_check":"not run: no requests sent",
+    "after":"$33b0e2",
+    "file_after":"$02b4be",
+    "state_after":"$e02676",
+    "reads_as_file":true
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$33b0e2",
+    "file_after":"$02b4be",
+    "state_after":"$e02676",
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$ef4f9f",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":89,"endIndex":94}}},{"insertText":{"location":{"index":89},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$bad6ed","documents.get":"$51df5e","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$bad6ed","documents.get":"$51df5e","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$5825a2",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$bad6ed","local":"$5825a2","rules":2,"footer":false},
+    "reads_as_file":true,
+    "carried":true
+   }
+  ],
+  "ea023b":"the fuzz's edit of the row \"a character of several units changed\" made in the file, then `md2gdoc sync`",
+  "ea07e6":"the fuzz's edit of the row \"an item nested\" made in the file, then `md2gdoc sync`",
+  "ea6d15":{
+   "startIndex":0,
+   "endIndex":13,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":13,"textRun":{"content":"Omega alpha.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "eb5475":{
+   "export":"$1787a0",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$24d922","$f01395","$000ff2","$a3e7c4","$080409",{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$4df105","paragraphStyle":"$16c851","bullet":"$e55afa"}},{"startIndex":0,"endIndex":18,"paragraph":{"elements":"$62f6b6","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$aff318",{"startIndex":0,"endIndex":20,"paragraph":{"elements":[{"startIndex":0,"endIndex":20,"textRun":{"content":"Theta smile\ud83d\ude00 zeta.\n","textStyle":{}}}],"paragraphStyle":"$7ba581"}},"$aff318",{"startIndex":0,"endIndex":26,"paragraph":{"elements":"$2ff253","paragraphStyle":"$16c851","bullet":"$a3737f"}},{"startIndex":0,"endIndex":32,"paragraph":{"elements":"$d1d5be","paragraphStyle":"$16c851","bullet":"$a3737f"}},"$f01395","$a803f3"]},
+    "lists":{"LIST_2":"$c6b0c8","LIST_1":"$cd40af"}
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "ec2eed":"U+1F1F7: 4 on lines 4, 7, 12, 17",
+  "ec98cc":{
+   "startIndex":0,
+   "endIndex":71,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":71,"textRun":{"content":"Gamma flag\ud83c\uddeb\ud83c\uddf7 beta heart\u2764\ufe0f delta new. | Zeta kappa | Flag\ud83c\uddeb\ud83c\uddf7 gamma |\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "ec9ee7":{
+   "text":"Lambda alpha heart\u2764\ufe0f3x.\n\n1. Smile\ud83d\ude001x lambda3x cafe\u0301 kappa4x heart\u2764\ufe0f  \n2. Omega lambda flag\ud83c\uddeb\ud83c\uddf7 *beta*  \n3. Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 `heart\u2764\ufe0f2x` omega alpha\n\n| Delta beta | Lambda lambda1x | Flag\ud83c\uddeb\ud83c\uddf7 sigma |\n| :---- | :---- | :---- |\n| Heart\u2764\ufe0f heart\u2764\ufe0f | Nai\u0308ve fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 | Fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc672x kappa |\n\n- Gamma2x gamma theta heart\u2764\ufe0f theta  \n  - Flag\ud83c\uddeb\ud83c\uddf7 theta smile\ud83d\ude006x sigma na\u00efve  \n- Na\u00efve [zeta](https://example.com/zeta) kappa gamma\n\n---\n\nEdited `sigma` heart\u2764\ufe0f4x flag\ud83c\uddeb\ud83c\uddf7.",
+   "odd":"$7cf133"
+  },
+  "eccaf5":{
+   "text":"~~alpha~~ gamma ~~zeta~~ theta kappa.\n\n| Kappa lambda5x | Lambda lambda |\n| :---- | :---- |\n\n```py\ntheta = 0\n```\n\n- [x] Delta [omega](https://example.com/omega) gamma  \n- [x] Gamma zeta5x\n\nEdited ~~flag\ud83c\uddeb\ud83c\uddf71x~~ na\u00efve na\u00efve omega.",
+   "odd":"$c9528e"
+  },
+  "ecf456":[
+   {"startIndex":0,"endIndex":19,"textRun":{"content":"Smile\ud83d\ude00 zeta delta ","textStyle":{}}},
+   {"startIndex":19,"endIndex":24,"textRun":{"content":"na\u00efve","textStyle":{"italic":true}}},
+   {"startIndex":24,"endIndex":25,"textRun":{"content":"\n","textStyle":{}}}
+  ],
+  "ed04b4":{
+   "startIndex":0,
+   "endIndex":28,
+   "paragraph":{"elements":"$a461ad","paragraphStyle":"$16c851","bullet":"$a3737f"}
+  },
+  "ee0d93":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$1787a0",
+   "local":"$070a62",
+   "rules":2,
+   "footer":false
+  },
+  "ee4363":"a request no recorded case proves on the model of a Doc (insertText \\n\\nw astral,mark,symbol on a para paragraph, end, between plain and edge), until a live run measures it",
+  "ef4ca9":{
+   "startIndex":1,
+   "endIndex":33,
+   "tableCells":[
+    {"startIndex":2,"endIndex":18,"content":[{"startIndex":3,"endIndex":18,"paragraph":{"elements":[{"startIndex":3,"endIndex":18,"textRun":{"content":"Kappa lambda5x\n","textStyle":{"bold":true}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},
+    {"startIndex":18,"endIndex":33,"content":[{"startIndex":19,"endIndex":33,"paragraph":{"elements":[{"startIndex":19,"endIndex":33,"textRun":{"content":"Lambda lambda\n","textStyle":{"bold":true}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}
+   ],
+   "tableRowStyle":"$071da2"
+  },
+  "ef4f9f":"a word changed in the Doc by the API, a word of the Doc's last paragraph made `Edited`, one batch (deleteContentRange, insertText)",
+  "f01395":{"startIndex":0,"endIndex":1,"paragraph":{"elements":"$c84773","paragraphStyle":"$a3615c"}},
+  "f10b0b":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$e98712",
+   "local":"$a84547",
+   "rules":2,
+   "footer":false
+  },
+  "f16930":{
+   "export":"$8c4880",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $2fede2 $d6bc75 $fe4f77 $cafdb9 $3e75b2 $f01395 $68057c $e0cf8c $d4a851 $2f00c6 $080409 $7c760a]"},
+    "lists":"$c666e4"
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "f19ca5":{
+   "startIndex":0,
+   "endIndex":31,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":31,"textRun":{"content":"Beta7x zeta sigma theta gamma.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "f24139":{
+   "text":"~~alpha~~ gamma ~~zeta~~ theta kappa.\n\n| Kappa lambda5x | Lambda lambda |\n| :---- | :---- |\n| Gamma sigma | Lambda gamma |\n\n```py\ntheta = 0\n```\n\n- [x] Delta [omega](https://example.com/omega) gamma  \n- [x] Gamma zeta5x\n\nSigma ~~flag\ud83c\uddeb\ud83c\uddf71x~~ na\u00efve na\u00efve omega.\n",
+   "odd":["U+1F1EB: 1 on line 14","U+1F1F7: 1 on line 14","U+00EF: 2 on line 14","$2071c1"]
+  },
+  "f42847":{
+   "startIndex":0,
+   "endIndex":61,
+   "table":{"rows":2,"columns":2,"tableRows":["$c00eeb","$2f1ae8"],"tableStyle":"$b00f76"}
+  },
+  "f4d0bd":{
+   "$meta":"$51ab57",
+   "body":{
+    "$content":["$11661e","$885739","$f01395","$9ec0c6","$987024","$dd477c","$f01395","$f42847","$f01395","$ec98cc","$f01395","$4cd629","$f01395",{"startIndex":0,"endIndex":22,"paragraph":{"elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Edited smile\ud83d\ude00 sigma.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}}]
+   },
+   "lists":"$d8d539"
+  },
+  "f4ec93":{
+   "startIndex":0,
+   "endIndex":36,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":12,"textRun":{"content":"Cafe\u0301 theta ","textStyle":{}}},{"startIndex":12,"endIndex":17,"textRun":{"content":"theta","textStyle":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"https://example.com/theta"}}}},{"startIndex":17,"endIndex":23,"textRun":{"content":" beta ","textStyle":{}}},{"startIndex":23,"endIndex":34,"textRun":{"content":"fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67","textStyle":{"bold":true}}},{"startIndex":34,"endIndex":36,"textRun":"$35019f"}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "f5776c":{
+   "startIndex":0,
+   "endIndex":24,
+   "paragraph":{
+    "elements":["$bfe264",{"startIndex":5,"endIndex":24,"textRun":{"content":" kappa gamma zeta.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "f58c48":{
+   "startIndex":0,
+   "endIndex":41,
+   "paragraph":{"elements":"$fb2132","paragraphStyle":"$16c851","bullet":"$2bbcda"}
+  },
+  "f66daa":{
+   "bulletAlignment":"START",
+   "glyphSymbol":"-",
+   "glyphFormat":"%4",
+   "indentFirstLine":{"magnitude":162,"unit":"PT"},
+   "indentStart":{"magnitude":180,"unit":"PT"},
+   "textStyle":"$456a27",
+   "startNumber":1
+  },
+  "f6bc73":{
+   "startIndex":0,
+   "endIndex":31,
+   "paragraph":{"elements":"$58ab63","paragraphStyle":"$16c851","bullet":"$a3737f"}
+  },
+  "f80acd":{
+   "startIndex":0,
+   "endIndex":24,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":24,"textRun":{"content":"Sigma2x zeta heart\u2764\ufe0f4x.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "f8211e":{
+   "export":"$06ccc3",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$752ba6","$f01395","$68057c","$16f68b","$81a650","$08b941","$080409","$13df70","$aff318",{"startIndex":0,"endIndex":32,"paragraph":{"elements":"$176c77","paragraphStyle":"$16c851","bullet":"$e55afa"}},{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$ecf456","paragraphStyle":"$16c851","bullet":"$e55afa"}},{"startIndex":0,"endIndex":35,"paragraph":{"elements":"$5d261f","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$f01395","$f80acd"]},
+    "lists":"$8d584a"
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "f9e3b1":{
+   "text":"Cafe\u0301 theta [theta](https://example.com/theta) beta **fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67**.\n\n| Lambda alpha4x | Sigma cafe\u0301 |\n| :---- | :---- |\n| Kappa zeta | Beta zeta |\n\n> Na\u00efve alpha heart\u2764\ufe0f delta kappa.\n\n---\n\nEdited fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 alpha5x.\n",
+   "odd":"$954c38"
+  },
+  "f9f510":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{"elements":"$92f584","paragraphStyle":"$503e13","bullet":"$e6cc70"}
+  },
+  "fa5f08":{
+   "startIndex":0,
+   "endIndex":27,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":27,"textRun":{"content":"Sigma fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 alpha5x.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "fab4f0":{
+   "text":"New first paragraph.\n\nSigma beta7x lambda kappa.\n\n### **Zeta na\u00efve9x flag\ud83c\uddeb\ud83c\uddf7 delta2x sigma**\n\n> Cafe\u0301 kappa cafe\u03015x ~~heart\u2764\ufe0f~~ fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67.\n\nEdited7x zeta sigma theta gamma.",
+   "odd":"$b107b1"
+  },
+  "fab740":{
+   "export":"$e98712",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$228611","$f01395",{"startIndex":0,"endIndex":15,"paragraph":{"elements":"$890f68","paragraphStyle":"$16c851","bullet":"$e55afa"}},{"startIndex":0,"endIndex":18,"paragraph":{"elements":"$92f584","paragraphStyle":"$503e13","bullet":"$3bbc18"}},{"startIndex":0,"endIndex":41,"paragraph":{"elements":"$bd3e47","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$f01395","$d90d50","$f01395","$aa1f63"]},
+    "lists":"$b02cdd"
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "faf394":{
+   "startIndex":0,
+   "endIndex":38,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":9,"textRun":{"content":"heart\u2764\ufe0f5x","textStyle":"$45f38d"}},{"startIndex":9,"endIndex":38,"textRun":{"content":" beta7x beta cafe\u0301 flag\ud83c\uddeb\ud83c\uddf7.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "fb2132":[
+   {
+    "startIndex":0,
+    "endIndex":41,
+    "textRun":{"content":"Smile\ud83d\ude001x lambda3x cafe\u0301 kappa4x heart\u2764\ufe0f\n","textStyle":{}}
+   }
+  ],
+  "fd7216":{
+   "text":"Cafe\u0301 theta [theta](https://example.com/theta) beta **fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67**.\n\n| Lambda alpha4x | Sigma cafe\u0301 |\n| :---- | :---- |\n| Kappa zeta | Beta zeta |\n\n> Na\u00efve alpha heart\u2764\ufe0f delta kappa.\n\n---\n\nSigma fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 alpha5x.",
+   "odd":"$e8d2fd"
+  },
+  "fd87c9":"trailing spaces on lines (count): 10 (2)",
+  "fe4f77":{
+   "startIndex":0,
+   "endIndex":25,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":25,"textRun":{"content":"Gamma gamma lambda cafe\u0301\n","textStyle":{}}}],
+    "paragraphStyle":"$16c851",
+    "bullet":"$e55afa"
+   }
+  },
+  "fef738":{
+   "text":"*omega6x* gamma8x omega sigma alpha1x.\n\n```js\ncafe\u0301 = 0\ndelta = 1\n```\n\n* Omega cafe\u03017x zeta na\u00efve  \n* Omega alpha gamma\n\n1. `theta` gamma heart\u2764\ufe0f na\u00efve  \n2. Flag\ud83c\uddeb\ud83c\uddf78x flag\ud83c\uddeb\ud83c\uddf7 fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67\n\nEdited\u2764\ufe0f fam\ud83d\udc68\u200d\ud83d\udc69\u200d\ud83d\udc67 delta delta2x.\n",
+   "odd":"$7672de"
+  },
+  "ff0184":{
+   "text":"~~alpha~~ gamma ~~zeta~~ theta kappa.\n\n| Kappa lambda5x | Lambda lambda |\n| :---- | :---- |\n\n```py\ntheta = 0\n```\n\n- [x] Delta [omega](https://example.com/omega) gamma  \n- [x] Gamma zeta5x\n\nEdited ~~flag\ud83c\uddeb\ud83c\uddf71x~~ na\u00efve na\u00efve omega.\n",
+   "odd":"$ba789b"
+  },
+  "ff71a3":{"content":" heart\u2764\ufe0f4x flag\ud83c\uddeb\ud83c\uddf7.\n","textStyle":{}},
+  "ff91c5":[
+   {"startIndex":0,"endIndex":12,"textRun":{"content":"Theta omega ","textStyle":{}}},
+   {"startIndex":12,"endIndex":17,"textRun":{"content":"cafe\u0301","textStyle":"$45f38d"}},
+   {"startIndex":17,"endIndex":32,"textRun":{"content":" delta sigma8x\n","textStyle":{}}}
+  ]
+ }
+}

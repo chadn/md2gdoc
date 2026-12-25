@@ -1,0 +1,86 @@
+
+== 0 as imported
+   'Title'          bullet False indentStart None indentFirstLine None
+   'one'            bullet True  indentStart {'magnitude': 36, 'unit': 'PT'} indentFirstLine {'magnitude': 18, 'unit': 'PT'}
+   'sub a'          bullet True  indentStart {'magnitude': 72, 'unit': 'PT'} indentFirstLine {'magnitude': 54, 'unit': 'PT'}
+   ''               bullet False indentStart {'unit': 'PT'} indentFirstLine {'unit': 'PT'}
+   'Last.'          bullet False indentStart None indentFirstLine None
+   ''               bullet False indentStart {'unit': 'PT'} indentFirstLine {'unit': 'PT'}
+   'box'            bullet True  indentStart {'magnitude': 36, 'unit': 'PT'} indentFirstLine {'magnitude': 18, 'unit': 'PT'}
+   'sub box'        bullet True  indentStart {'magnitude': 72, 'unit': 'PT'} indentFirstLine {'magnitude': 54, 'unit': 'PT'}
+   ''               bullet False indentStart {'unit': 'PT'} indentFirstLine {'unit': 'PT'}
+   'End.'           bullet False indentStart None indentFirstLine None
+-- export
+# Title
+
+1. one
+    1. sub a
+
+Last.
+
+- [ ] box
+    - [ ] sub box
+
+End.
+
+
+== A paragraph after a nested numbered item, bullet removed
+   'Title'          bullet False indentStart None indentFirstLine None
+   'one'            bullet True  indentStart {'magnitude': 36, 'unit': 'PT'} indentFirstLine {'magnitude': 18, 'unit': 'PT'}
+   'sub a'          bullet True  indentStart {'magnitude': 72, 'unit': 'PT'} indentFirstLine {'magnitude': 54, 'unit': 'PT'}
+   'prose after sub a' bullet False indentStart {'magnitude': 36, 'unit': 'PT'} indentFirstLine {'magnitude': 36, 'unit': 'PT'}
+   ''               bullet False indentStart {'unit': 'PT'} indentFirstLine {'unit': 'PT'}
+   'Last.'          bullet False indentStart None indentFirstLine None
+   ''               bullet False indentStart {'unit': 'PT'} indentFirstLine {'unit': 'PT'}
+   'box'            bullet True  indentStart {'magnitude': 36, 'unit': 'PT'} indentFirstLine {'magnitude': 18, 'unit': 'PT'}
+   'sub box'        bullet True  indentStart {'magnitude': 72, 'unit': 'PT'} indentFirstLine {'magnitude': 54, 'unit': 'PT'}
+   ''               bullet False indentStart {'unit': 'PT'} indentFirstLine {'unit': 'PT'}
+   'End.'           bullet False indentStart None indentFirstLine None
+-- export
+# Title
+
+1. one
+    1. sub a
+
+   prose after sub a
+
+Last.
+
+- [ ] box
+    - [ ] sub box
+
+End.
+
+
+== B paragraph after a nested box, bullet removed and indents set to 0
+   'Title'          bullet False indentStart None indentFirstLine None
+   'one'            bullet True  indentStart {'magnitude': 36, 'unit': 'PT'} indentFirstLine {'magnitude': 18, 'unit': 'PT'}
+   'sub a'          bullet True  indentStart {'magnitude': 72, 'unit': 'PT'} indentFirstLine {'magnitude': 54, 'unit': 'PT'}
+   'prose after sub a' bullet False indentStart {'magnitude': 36, 'unit': 'PT'} indentFirstLine {'magnitude': 36, 'unit': 'PT'}
+   ''               bullet False indentStart {'unit': 'PT'} indentFirstLine {'unit': 'PT'}
+   'Last.'          bullet False indentStart None indentFirstLine None
+   ''               bullet False indentStart {'unit': 'PT'} indentFirstLine {'unit': 'PT'}
+   'box'            bullet True  indentStart {'magnitude': 36, 'unit': 'PT'} indentFirstLine {'magnitude': 18, 'unit': 'PT'}
+   'sub box'        bullet True  indentStart {'magnitude': 72, 'unit': 'PT'} indentFirstLine {'magnitude': 54, 'unit': 'PT'}
+   'prose after sub box' bullet False indentStart {'unit': 'PT'} indentFirstLine {'unit': 'PT'}
+   ''               bullet False indentStart {'unit': 'PT'} indentFirstLine {'unit': 'PT'}
+   'End.'           bullet False indentStart None indentFirstLine None
+-- export
+# Title
+
+1. one
+    1. sub a
+
+   prose after sub a
+
+Last.
+
+- [ ] box
+    - [ ] sub box
+
+prose after sub box
+
+End.
+
+
+Doc trashed

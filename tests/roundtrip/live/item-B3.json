@@ -1,0 +1,144 @@
+{
+ "format":1,
+ "item":"B3",
+ "stage":4,
+ "title":"a heading's bold",
+ "asked":"A heading's bold: updateTextStyle with fields bold and an empty text style on a heading; text made a heading where a bold run was.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "B3 a heading's bold cleared, HD-001":{
+   "case":"HD-001",
+   "input":{"text":"Para before the block.\n\n## Alpha heading here\n\nPara after the block.\n","odd":[]},
+   "input_from":"cases.py, HD-001",
+   "planned":[{"step":"bold cleared","what":"$91b312","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-13T01:17:22Z","route":"files.create","before":"$b0cf91","steps":"$6cfe5d"},
+    {"run":"B","_at":"2026-12-13T01:17:35Z","route":"files.create","before":"$b0cf91","steps":"$6cfe5d"}
+   ],
+   "agree":true,
+   "differences":[],
+   "shapes_not_proven_when_sent":[["bold cleared",[["updateTextStyle","bold off","heading","text","edge","edge","plain"]]]]
+  },
+  "B3 a paragraph opening with bold words made a heading by the block rewrite":{
+   "case":null,
+   "input":{"text":"Para before the block.\n\n**Alpha bold** words one.\n\nPara after the block.\n","odd":[]},
+   "input_from":"live.py: a paragraph opening with bold words between the two paragraphs every case has",
+   "planned":[{"step":"rewrite","what":"$b4551a","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-13T01:17:49Z","route":"files.create","before":"$22f200","steps":"$bfc483"},
+    {"run":"B","_at":"2026-12-13T01:18:00Z","route":"files.create","before":"$22f200","steps":"$bfc483"}
+   ],
+   "agree":true,
+   "differences":[],
+   "file_after":{"text":"Para before the block.\n\n## Alpha heading words.\n\nPara after the block.\n","odd":[]},
+   "shapes_not_proven_when_sent":[
+    ["rewrite",[["deleteContentRange","","para","text","edge","edge","styled"],["deleteParagraphBullets","","heading","text","empty","empty",""],["updateParagraphStyle","fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode","heading","text","empty","empty",""],["updateTextStyle","italic off","heading","text","edge","edge","plain"],["updateTextStyle","strikethrough off","heading","text","edge","edge","plain"],["updateTextStyle","weightedFontFamily off","heading","text","edge","edge","plain"],["updateTextStyle","link off","heading","text","edge","edge","plain"],["updateTextStyle","backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off","heading","text","edge","edge","plain"]]]
+   ]
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "0211a0":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "22f200":{
+   "export":{
+    "text":"Para before the block.\n\n**Alpha bold** words one.\n\nPara after the block.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":22,"paragraph":{"elements":[{"startIndex":0,"endIndex":10,"textRun":{"content":"Alpha bold","textStyle":{"bold":true}}},{"startIndex":10,"endIndex":22,"textRun":{"content":" words one.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "281919":"00000000000000000000000000000000000000000000",
+  "331260":"the requiredRevisionId of the documents.get before",
+  "43ce9e":{
+   "$meta":"$51ab57",
+   "body":{
+    "$content":["$11661e","$73a9d8",{"startIndex":0,"endIndex":19,"paragraph":{"elements":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Alpha heading here\n","textStyle":{}}}],"paragraphStyle":"$dd1504"}},"$0211a0"]
+   }
+  },
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5b9e6a":{"is_the_one_read_before_the_step":false,"is_the_one_in_the_reply":true},
+  "6cfe5d":[
+   {
+    "step":"bold cleared",
+    "what":"$91b312",
+    "kind":"batch",
+    "requests":[{"updateTextStyle":{"range":{"startIndex":24,"endIndex":42},"textStyle":{},"fields":"bold"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":{"replies":[{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{}],"commentUpdateState":"NO_UPDATES_REQUESTED"},
+    "after":{"export":"$a7d0bd","documents.get":"$43ce9e","_settle":{"reads":3,"differing":0,"tried_again":0,"check":"three equal reads"},"_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "73a9d8":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "91b312":"`updateTextStyle` with an empty text style and the field `bold` over the heading's words `Alpha heading here`",
+  "a7d0bd":{
+   "text":"Para before the block.\n\n## **Alpha heading here**\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "b0cf91":{
+   "export":"$a7d0bd",
+   "documents.get":"$43ce9e",
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "b4551a":"`**Alpha bold** words one.` made `## Alpha heading words.` in the file: the batch md2gdoc's block rewrite plans for it, made to rewrite the block, its guard off",
+  "bfc483":[
+   {
+    "step":"rewrite",
+    "what":"$b4551a",
+    "kind":"batch",
+    "requests":[{"deleteContentRange":"$e6e423"},{"insertText":{"location":{"index":25},"text":"Alpha heading words."}},{"updateParagraphStyle":{"range":{"startIndex":25,"endIndex":46},"paragraphStyle":{"namedStyleType":"HEADING_2"},"fields":"namedStyleType"}},{"deleteParagraphBullets":"$e6e423"},{"updateParagraphStyle":{"range":{"startIndex":25,"endIndex":46},"paragraphStyle":{},"fields":"alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode"}},{"updateTextStyle":{"range":{"startIndex":25,"endIndex":45},"textStyle":{"italic":false},"fields":"italic"}},{"updateTextStyle":{"range":{"startIndex":25,"endIndex":45},"textStyle":{"strikethrough":false},"fields":"strikethrough"}},{"updateTextStyle":{"range":{"startIndex":25,"endIndex":45},"textStyle":{},"fields":"weightedFontFamily"}},{"updateTextStyle":{"range":{"startIndex":25,"endIndex":45},"textStyle":{},"fields":"link"}},{"updateTextStyle":{"range":{"startIndex":25,"endIndex":45},"textStyle":{},"fields":"backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":{"replies":[{},{},{},{},{},{},{},{},{},{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{},{},{},{},{},{},{},{},{},{}],"commentUpdateState":"NO_UPDATES_REQUESTED"},
+    "after":{"export":{"text":"Para before the block.\n\n## **Alpha heading words.**\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":21,"paragraph":{"elements":[{"startIndex":0,"endIndex":21,"textRun":{"content":"Alpha heading words.\n","textStyle":{}}}],"paragraphStyle":"$dd1504"}},"$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"},
+    "closing_check":"passed"
+   }
+  ],
+  "dd1504":{"headingId":"HEADING_1","namedStyleType":"HEADING_2","direction":"LEFT_TO_RIGHT"},
+  "e6e423":{"range":{"startIndex":25,"endIndex":46}},
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  }
+ }
+}

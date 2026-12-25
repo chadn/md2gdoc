@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-188",
+ "feature":"code block",
+ "title":"the language `css`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```css\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"1c75c9403755514abf3651e13e2b50635852a7cefe03ce4540a9a118792f8429",
+  "runs":[
+   {"started":"2026-12-06T05:43:00Z","finished":"2026-12-06T05:43:10Z"},
+   {"started":"2026-12-06T05:43:10Z","finished":"2026-12-06T05:43:19Z"}
+  ],
+  "digest":"282676e232156d01da1ed0ffecfbbbdddfb4c5d6d7a523a8c84dbf71776b31f7",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\n```css\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":"~813299",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

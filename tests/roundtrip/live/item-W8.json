@@ -1,0 +1,447 @@
+{
+ "format":1,
+ "item":"W8",
+ "stage":3,
+ "title":"footnotes, an image line, hard breaks",
+ "asked":"A footnote's words changed; a footnote deleted without its paragraph; a new footnote by createFootnote then insertText in its segment by a second batch, and that second batch refused; the literal form of an image line; a hard break (U+000B) in an item and in a cell.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "W8 a footnote's words changed, FN-001":{
+   "case":"FN-001",
+   "input":"$e82adc",
+   "input_from":"cases.py, FN-001",
+   "planned":[{"step":"word","what":"$b30a14","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:59:25Z","route":"files.create","before":"$8653e2","steps":"$db7823"},
+    {"run":"B","_at":"2026-12-09T17:59:37Z","route":"files.create","before":"$8653e2","steps":"$db7823"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W8 a footnote deleted without its paragraph, FN-001":{
+   "case":"FN-001",
+   "input":"$e82adc",
+   "input_from":"cases.py, FN-001",
+   "planned":[{"step":"delete","what":"$464e2f","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:59:52Z","route":"files.create","before":"$8653e2","steps":"$a5fdd9"},
+    {"run":"B","_at":"2026-12-09T18:00:03Z","route":"files.create","before":"$8653e2","steps":"$a5fdd9"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W8 a new footnote and its text by a second batch, PA-001":{
+   "case":"PA-001",
+   "input":"$b5760b",
+   "input_from":"cases.py, PA-001",
+   "planned":["$4c1e86",{"step":"text","what":"$1066b3","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T18:00:17Z","route":"files.create","before":"$e762d7","steps":"$be877c"},
+    {"run":"B","_at":"2026-12-09T18:00:33Z","route":"files.create","before":"$e762d7","steps":"$be877c"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W8 a new footnote whose second batch is refused, PA-001":{
+   "case":"PA-001",
+   "input":"$b5760b",
+   "input_from":"cases.py, PA-001",
+   "planned":["$4c1e86",{"step":"text","what":"$55e074","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T18:00:49Z","route":"files.create","before":"$e762d7","steps":"$de81e8"},
+    {"run":"B","_at":"2026-12-09T18:01:09Z","route":"files.create","before":"$e762d7","steps":"$de81e8"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W8 the literal form of an image line, PA-001":{
+   "case":"PA-001",
+   "input":"$b5760b",
+   "input_from":"cases.py, PA-001",
+   "planned":[{"step":"literal","what":"$20159a","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T18:01:28Z","route":"files.create","before":"$e762d7","steps":"$772f54"},
+    {"run":"B","_at":"2026-12-09T18:01:40Z","route":"files.create","before":"$e762d7","steps":"$772f54"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W8 a hard break in an item, LI-001":{
+   "case":"LI-001",
+   "input":{
+    "text":"Para before the block.\n\n- Alpha item one\n- Beta item two\n- Gamma item three\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "input_from":"cases.py, LI-001",
+   "planned":[{"step":"break","what":"$830c5c","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T18:01:52Z","route":"files.create","before":"$c548cb","steps":"$02a408"},
+    {"run":"B","_at":"2026-12-09T18:02:04Z","route":"files.create","before":"$c548cb","steps":"$02a408"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W8 a hard break in a cell, TB-001":{
+   "case":"TB-001",
+   "input":{
+    "text":"Para before the block.\n\n| Name | Value |\n| --- | --- |\n| alpha cell | one |\n| gamma cell | three |\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "input_from":"cases.py, TB-001",
+   "planned":[{"step":"break","what":"$bab1a3","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T18:02:16Z","route":"files.create","before":"$c31f97","steps":"$a7ac7d"},
+    {"run":"B","_at":"2026-12-09T18:02:27Z","route":"files.create","before":"$c31f97","steps":"$a7ac7d"}
+   ],
+   "agree":true,
+   "differences":[]
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "0211a0":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "02a408":[
+   {
+    "step":"break",
+    "what":"$830c5c",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":39},"text":"\u000bsecond line"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\n- Alpha item one  \n  second line  \n- Beta item two  \n- Gamma item three\n\nPara after the block.","odd":["trailing spaces on lines (count): 3 (2), 4 (2), 5 (2)","no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":27,"paragraph":{"elements":[{"startIndex":0,"endIndex":27,"textRun":{"content":"Alpha item one\u000bsecond line\n","textStyle":{}}}],"paragraphStyle":"$16c851","bullet":"$e55afa"}},"$f393cd","$335344","$f01395","$0211a0"]},"lists":"$b02cdd"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "0513a0":{
+   "startIndex":1,
+   "endIndex":15,
+   "tableCells":[
+    {"startIndex":2,"endIndex":8,"content":[{"startIndex":3,"endIndex":8,"paragraph":{"elements":[{"startIndex":3,"endIndex":8,"textRun":{"content":"Name\n","textStyle":{"bold":true}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},
+    {"startIndex":8,"endIndex":15,"content":[{"startIndex":9,"endIndex":15,"paragraph":{"elements":[{"startIndex":9,"endIndex":15,"textRun":{"content":"Value\n","textStyle":{"bold":true}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}
+   ],
+   "tableRowStyle":{"minRowHeight":{"unit":"PT"},"tableHeader":true}
+  },
+  "089db1":{"namedStyleType":"NORMAL_TEXT","alignment":"START","direction":"LEFT_TO_RIGHT"},
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "0dec3d":{
+   "$meta":"$51ab57",
+   "body":"$9a8d10",
+   "footnotes":{
+    "OBJECT_1":{"footnoteId":"OBJECT_1","content":[{"endIndex":2,"paragraph":{"elements":[{"endIndex":2,"textRun":{"content":" \n","textStyle":"$add041"}}],"paragraphStyle":"$b534a1"}}]}
+   }
+  },
+  "1066b3":"a second batch: `insertText` of `Delta note words.` in the new footnote's segment, before its last newline",
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "16c851":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spacingMode":"COLLAPSE_LISTS",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "1d12fb":{"widthType":"EVENLY_DISTRIBUTED"},
+  "20159a":"`insertText` of `\\n![delta image](https://example.com/delta.png)` at the end of `Para before the block.`: text, which Google fetches nothing for",
+  "2496e7":{"content":"one\n","textStyle":{}},
+  "281919":"00000000000000000000000000000000000000000000",
+  "28a95e":{"content":"three\n","textStyle":{}},
+  "2baf8b":{
+   "text":"Para before the block.\n\nAlpha line one[^1] beta line two\n\nPara after the block.\n\n[^1]:  ",
+   "odd":["trailing spaces on lines (count): 7 (2)","no newline at the end"]
+  },
+  "331260":"the requiredRevisionId of the documents.get before",
+  "335344":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Gamma item three\n","textStyle":{}}}],
+    "paragraphStyle":"$16c851",
+    "bullet":"$e55afa"
+   }
+  },
+  "456a27":{
+   "bold":false,
+   "italic":false,
+   "underline":false,
+   "strikethrough":false,
+   "smallCaps":false,
+   "backgroundColor":{},
+   "foregroundColor":{"color":{"rgbColor":{}}},
+   "fontSize":{"magnitude":11,"unit":"PT"},
+   "weightedFontFamily":{"fontFamily":"Arial","weight":400},
+   "baselineOffset":"NONE"
+  },
+  "464e2f":"`deleteContentRange` of the footnote reference alone",
+  "4c1e86":{"step":"footnote","what":"$aa55f3","kind":"batch"},
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "53d39c":{
+   "namedStyleType":"NORMAL_TEXT",
+   "lineSpacing":100,
+   "direction":"LEFT_TO_RIGHT",
+   "spaceAbove":{"unit":"PT"},
+   "spaceBelow":{"unit":"PT"}
+  },
+  "55e074":"a second batch Google must refuse: `insertText` in the new footnote's segment at an index 50 past its end",
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5b9e6a":{"is_the_one_read_before_the_step":false,"is_the_one_in_the_reply":true},
+  "61493e":{"content":"gamma cell\n","textStyle":{}},
+  "6eb429":{
+   "startIndex":0,
+   "endIndex":29,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":29,"textRun":{"content":"Alpha line one beta line two\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "73a9d8":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "76f4b6":{
+   "$content":[
+    "$11661e",
+    "$73a9d8",
+    "$f01395",
+    {"startIndex":0,"endIndex":34,"paragraph":{"elements":[{"startIndex":0,"endIndex":25,"textRun":{"content":"A line with an alpha note","textStyle":{}}},{"startIndex":25,"endIndex":26,"footnoteReference":"$8bb5bc"},{"startIndex":26,"endIndex":34,"textRun":{"content":" in it.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},
+    "$f01395",
+    "$0211a0"
+   ]
+  },
+  "772f54":[
+   {
+    "step":"literal",
+    "what":"$20159a",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":23},"text":"\n![delta image](https://example.com/delta.png)"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.  \n\\!\\[delta image\\](https\\://example.com/delta.png)\n\nAlpha line one beta line two\n\nPara after the block.","odd":["trailing spaces on lines (count): 1 (2)","no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8",{"startIndex":0,"endIndex":46,"paragraph":{"elements":[{"startIndex":0,"endIndex":46,"textRun":{"content":"![delta image](https://example.com/delta.png)\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$f01395","$6eb429","$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "82ca2e":{
+   "rowSpan":1,
+   "columnSpan":1,
+   "backgroundColor":{},
+   "paddingLeft":{"magnitude":5,"unit":"PT"},
+   "paddingRight":{"magnitude":5,"unit":"PT"},
+   "paddingTop":{"magnitude":5,"unit":"PT"},
+   "paddingBottom":{"magnitude":5,"unit":"PT"},
+   "contentAlignment":"TOP"
+  },
+  "830c5c":"`insertText` of `\\u000bsecond line` at the end of `Alpha item one`'s words",
+  "8653e2":{
+   "export":{
+    "text":"Para before the block.\n\nA line with an alpha note[^1] in it.\n\nPara after the block.\n\n[^1]: The beta footnote text.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":"$76f4b6",
+    "footnotes":{"OBJECT_1":{"footnoteId":"OBJECT_1","content":[{"endIndex":24,"paragraph":{"elements":[{"endIndex":24,"textRun":{"content":"The beta footnote text.\n","textStyle":"$add041"}}],"paragraphStyle":"$53d39c"}}]}}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "8bb5bc":{"footnoteId":"OBJECT_1","footnoteNumber":"1","textStyle":{}},
+  "92a595":{
+   "step":"footnote",
+   "what":"$aa55f3",
+   "kind":"batch",
+   "requests":[{"createFootnote":{"location":{"index":39}}}],
+   "write_control":"$331260",
+   "_tries":{"n":1,"failed":[]},
+   "reply":{
+    "replies":[{"createFootnote":{"footnoteId":"OBJECT_1"}}],
+    "writeControl":"$4dc1b2",
+    "documentId":"$281919",
+    "suggestionResponses":[{}],
+    "commentUpdateState":"NO_UPDATES_REQUESTED"
+   },
+   "after":{
+    "export":"$2baf8b",
+    "documents.get":"$0dec3d",
+    "_settle":"$59f175",
+    "_reads_that_were_not_the_settled_one":0,
+    "_rounds":1,
+    "revision_id":"$5b9e6a"
+   }
+  },
+  "9a8d10":{
+   "$content":[
+    "$11661e",
+    "$73a9d8",
+    "$f01395",
+    {"startIndex":0,"endIndex":30,"paragraph":{"elements":[{"startIndex":0,"endIndex":14,"textRun":{"content":"Alpha line one","textStyle":{}}},{"startIndex":14,"endIndex":15,"footnoteReference":"$8bb5bc"},{"startIndex":15,"endIndex":30,"textRun":{"content":" beta line two\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},
+    "$f01395",
+    "$0211a0"
+   ]
+  },
+  "a5fdd9":[
+   {
+    "step":"delete",
+    "what":"$464e2f",
+    "kind":"batch",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":50,"endIndex":51}}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\nA line with an alpha note in it.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":33,"paragraph":{"elements":[{"startIndex":0,"endIndex":33,"textRun":{"content":"A line with an alpha note in it.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "a7ac7d":[
+   {
+    "step":"break",
+    "what":"$bab1a3",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":52},"text":"\u000bsecond line"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\n| Name | Value |\n| :---- | :---- |\n| alpha cell\u000bsecond line | one |\n| gamma cell | three |\n\nPara after the block.","odd":["U+000B vertical tab: 1 on line 5","no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":66,"table":{"rows":3,"columns":2,"tableRows":["$0513a0",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":[{"startIndex":17,"endIndex":40,"textRun":{"content":"alpha cell\u000bsecond line\n","textStyle":{}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":40,"endIndex":45,"content":[{"startIndex":41,"endIndex":45,"paragraph":{"elements":[{"startIndex":41,"endIndex":45,"textRun":"$2496e7"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}},{"startIndex":45,"endIndex":65,"tableCells":[{"startIndex":46,"endIndex":58,"content":[{"startIndex":47,"endIndex":58,"paragraph":{"elements":[{"startIndex":47,"endIndex":58,"textRun":"$61493e"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":58,"endIndex":65,"content":[{"startIndex":59,"endIndex":65,"paragraph":{"elements":[{"startIndex":59,"endIndex":65,"textRun":"$28a95e"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"$b00f76"}},"$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "aa55f3":"`createFootnote` at the index after `Alpha line one`'s `one`",
+  "add041":{"fontSize":{"magnitude":10,"unit":"PT"}},
+  "b00f76":{"tableColumnProperties":["$1d12fb","$1d12fb"]},
+  "b02cdd":{
+   "LIST_1":{
+    "listProperties":{"nestingLevels":[{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%0","indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%1","indentFirstLine":{"magnitude":54,"unit":"PT"},"indentStart":{"magnitude":72,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%2","indentFirstLine":{"magnitude":90,"unit":"PT"},"indentStart":{"magnitude":108,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%3","indentFirstLine":{"magnitude":126,"unit":"PT"},"indentStart":{"magnitude":144,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%4","indentFirstLine":{"magnitude":162,"unit":"PT"},"indentStart":{"magnitude":180,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%5","indentFirstLine":{"magnitude":198,"unit":"PT"},"indentStart":{"magnitude":216,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%6","indentFirstLine":{"magnitude":234,"unit":"PT"},"indentStart":{"magnitude":252,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%7","indentFirstLine":{"magnitude":270,"unit":"PT"},"indentStart":{"magnitude":288,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%8","indentFirstLine":{"magnitude":306,"unit":"PT"},"indentStart":{"magnitude":324,"unit":"PT"},"textStyle":"$456a27","startNumber":1}]}
+   }
+  },
+  "b30a14":"`beta` of the footnote's text made `delta`: `deleteContentRange` and `insertText` in the footnote's segment",
+  "b534a1":{"namedStyleType":"NORMAL_TEXT","lineSpacing":100,"direction":"LEFT_TO_RIGHT"},
+  "b5760b":{
+   "text":"Para before the block.\n\nAlpha line one\nbeta line two\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "bab1a3":"`insertText` of `\\u000bsecond line` at the end of `alpha cell`'s words",
+  "be877c":[
+   "$92a595",
+   {
+    "step":"text",
+    "what":"$1066b3",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"segmentId":"OBJECT_1","index":1},"text":"Delta note words."}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\nAlpha line one[^1] beta line two\n\nPara after the block.\n\n[^1]:  Delta note words.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":"$9a8d10","footnotes":{"OBJECT_1":{"footnoteId":"OBJECT_1","content":[{"endIndex":19,"paragraph":{"elements":[{"endIndex":19,"textRun":{"content":" Delta note words.\n","textStyle":"$add041"}}],"paragraphStyle":"$b534a1"}}]}}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "c31f97":{
+   "export":{
+    "text":"Para before the block.\n\n| Name | Value |\n| :---- | :---- |\n| alpha cell | one |\n| gamma cell | three |\n\nPara after the block.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":54,"table":{"rows":3,"columns":2,"tableRows":["$0513a0",{"startIndex":15,"endIndex":33,"tableCells":[{"startIndex":16,"endIndex":28,"content":[{"startIndex":17,"endIndex":28,"paragraph":{"elements":[{"startIndex":17,"endIndex":28,"textRun":{"content":"alpha cell\n","textStyle":{}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":28,"endIndex":33,"content":[{"startIndex":29,"endIndex":33,"paragraph":{"elements":[{"startIndex":29,"endIndex":33,"textRun":"$2496e7"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}},{"startIndex":33,"endIndex":53,"tableCells":[{"startIndex":34,"endIndex":46,"content":[{"startIndex":35,"endIndex":46,"paragraph":{"elements":[{"startIndex":35,"endIndex":46,"textRun":"$61493e"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":46,"endIndex":53,"content":[{"startIndex":47,"endIndex":53,"paragraph":{"elements":[{"startIndex":47,"endIndex":53,"textRun":"$28a95e"}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"$b00f76"}},"$f01395","$0211a0"]}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "c548cb":{
+   "export":{
+    "text":"Para before the block.\n\n- Alpha item one  \n- Beta item two  \n- Gamma item three\n\nPara after the block.",
+    "odd":["trailing spaces on lines (count): 3 (2), 4 (2)","no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":15,"paragraph":{"elements":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Alpha item one\n","textStyle":{}}}],"paragraphStyle":"$16c851","bullet":"$e55afa"}},"$f393cd","$335344","$f01395","$0211a0"]},
+    "lists":"$b02cdd"
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "db7823":[
+   {
+    "step":"word",
+    "what":"$b30a14",
+    "kind":"batch",
+    "requests":[{"deleteContentRange":{"range":{"segmentId":"OBJECT_1","startIndex":4,"endIndex":8}}},{"insertText":{"location":{"segmentId":"OBJECT_1","index":4},"text":"delta"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":{"replies":[{},{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{},{}],"commentUpdateState":"NO_UPDATES_REQUESTED"},
+    "after":{"export":{"text":"Para before the block.\n\nA line with an alpha note[^1] in it.\n\nPara after the block.\n\n[^1]: The delta footnote text.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":"$76f4b6","footnotes":{"OBJECT_1":{"footnoteId":"OBJECT_1","content":[{"endIndex":25,"paragraph":{"elements":[{"endIndex":25,"textRun":{"content":"The delta footnote text.\n","textStyle":"$add041"}}],"paragraphStyle":"$53d39c"}}]}}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "de81e8":[
+   "$92a595",
+   {
+    "step":"text",
+    "what":"$55e074",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"segmentId":"OBJECT_1","index":51},"text":"Delta note words."}}],
+    "write_control":"$331260",
+    "error":{"status":400,"message":"Invalid requests[0].insertText: Index 51 must be less than the end index of the referenced segment, 2.","text":"<HttpError 400 when requesting https://docs.googleapis.com/v1/documents/00000000000000000000000000000000000000000000:batchUpdate?alt=json returned \"Invalid requests[0].insertText: Index 51 must be less than the end index of the referenced segment, 2.\". Details: \"Invalid requests[0].insertText: Index 51 must be less than the end index of the referenced segment, 2.\">"},
+    "_tries":{"n":1,"failed":[]},
+    "after":{"export":"$2baf8b","documents.get":"$0dec3d","_settle":{"reads":3,"differing":0,"tried_again":0,"check":"three equal reads"},"_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":{"is_the_one_read_before_the_step":true,"is_the_one_in_the_reply":null}}
+   }
+  ],
+  "df36cd":{
+   "replies":[{}],
+   "writeControl":"$4dc1b2",
+   "documentId":"$281919",
+   "suggestionResponses":[{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "e55afa":{"listId":"LIST_1","textStyle":{}},
+  "e762d7":{
+   "export":{
+    "text":"Para before the block.\n\nAlpha line one beta line two\n\nPara after the block.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $6eb429 $f01395 $0211a0]"}},
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "e82adc":{
+   "text":"Para before the block.\n\nA line with an alpha note[^1] in it.\n\n[^1]: The beta footnote text.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f393cd":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":14,"textRun":{"content":"Beta item two\n","textStyle":{}}}],
+    "paragraphStyle":"$16c851",
+    "bullet":"$e55afa"
+   }
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-427",
+ "feature":"code block",
+ "title":"mixed 17: a 3-tilde fence, the language c++, a backslash and a bar, in a quote, after a paragraph, no blank line after it",
+ "tier":"IMPORT",
+ "covers":"~c02e6d",
+ "input":{
+  "text":"Para before the block.\n> ~~~c++\n> alpha = 1\n> a \\ b | c\n> gamma = 3\n> ~~~\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"75fc5fae648bb7c9d97c16e02f49ab98a5bb2c488711223b4a414f3743060458",
+  "runs":[
+   {"started":"2026-12-06T07:23:54Z","finished":"2026-12-06T07:24:03Z"},
+   {"started":"2026-12-06T07:24:03Z","finished":"2026-12-06T07:24:14Z"}
+  ],
+  "digest":"583b5b87806efedc13d21d1523319b2bbfd6a60985eb96fbc11af5333f588ea8",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\n```c\nalpha = 1\na \\ b | c\ngamma = 3\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~7db0b9 ~a4d48b ~b1a04a ~080409 ~0211a0]"}},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

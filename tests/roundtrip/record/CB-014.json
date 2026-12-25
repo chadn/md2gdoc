@@ -1,0 +1,1066 @@
+{
+ "format":2,
+ "id":"CB-014",
+ "feature":"code block",
+ "title":"a code line of spaces only",
+ "tier":"FULL",
+ "covers":"a code line of spaces only",
+ "input":"$07e1fd",
+ "account":"~3ab8cc",
+ "events":[
+  {
+   "n":1,
+   "at":"2026-12-06T02:58:43Z",
+   "recorder":8,
+   "layer":"tool",
+   "scenario":"doc_edits/D16",
+   "run":"A",
+   "kind":"error_in_command",
+   "cause":"~39057f",
+   "sent":"~fc94c7",
+   "saw":"The read operation timed out",
+   "did":"~34590b",
+   "acted":[]
+  }
+ ],
+ "earlier_events":[
+  {
+   "n":1,
+   "at":"2026-12-05T15:12:36Z",
+   "recorder":5,
+   "layer":"tool",
+   "scenario":"doc_edits/D11",
+   "run":"A",
+   "kind":"transient_read",
+   "cause":"~fc0e17",
+   "sent":"~76ad5c",
+   "saw":{
+    "export":{"text":"Para **before** the block.\n\nalpha \\= 1  \n   \nbeta \\= 2  \ngamma \\= 3\n\nPara after the block.","odd":"$227781"}
+   },
+   "did":"~a2a5ea",
+   "acted":[],
+   "recorded_by":"~a6c6ac"
+  },
+  {
+   "n":2,
+   "at":"2026-12-05T15:16:07Z",
+   "recorder":5,
+   "layer":"tool",
+   "scenario":"file_edits/F05",
+   "run":"A",
+   "kind":"transient_read",
+   "cause":"~fc0e17",
+   "sent":"~5c4339",
+   "saw":{"export":"$c79e8b"},
+   "did":"~a2a5ea",
+   "acted":[],
+   "recorded_by":"~a6c6ac"
+  },
+  {
+   "n":3,
+   "at":"2026-12-05T15:18:31Z",
+   "recorder":5,
+   "layer":"tool",
+   "scenario":"doc_edits/D01",
+   "run":"B",
+   "kind":"transient_read",
+   "cause":"~fc0e17",
+   "sent":"~199052",
+   "saw":{
+    "export":{"text":"Para before the block.\n\nCHANGED \\= 1  \n   \nbeta \\= 2  \ngamma \\= 3\n\nPara after the block.","odd":"$227781"}
+   },
+   "did":"~a2a5ea",
+   "acted":[],
+   "recorded_by":"~a6c6ac"
+  },
+  {
+   "n":4,
+   "at":"2026-12-05T15:20:54Z",
+   "recorder":5,
+   "layer":"tool",
+   "scenario":"doc_edits/D10",
+   "run":"B",
+   "kind":"transient_read",
+   "cause":"~fc0e17",
+   "sent":"~7b7a10",
+   "saw":{
+    "export":{"text":"Para before the block.\n\n**alpha** \\= 1  \n   \nbeta \\= 2  \ngamma \\= 3\n\nPara after the block.","odd":"$227781"}
+   },
+   "did":"~a2a5ea",
+   "acted":[],
+   "recorded_by":"~a6c6ac"
+  },
+  {
+   "n":5,
+   "at":"2026-12-05T15:23:47Z",
+   "recorder":5,
+   "layer":"tool",
+   "scenario":"doc_edits/D22",
+   "run":"B",
+   "kind":"transient_read",
+   "cause":"~fc0e17",
+   "sent":"~199052",
+   "saw":{
+    "export":{"text":"Para before the block.\n\nalpha \\= 1  \n   \nbeta \\= 2  \ngamma \\= 3  \nRUNLAST\n\nPara after the block.","odd":"$550b54"}
+   },
+   "did":"~a2a5ea",
+   "acted":[],
+   "recorded_by":"~a6c6ac"
+  },
+  {
+   "n":6,
+   "at":"2026-12-05T15:26:42Z",
+   "recorder":5,
+   "layer":"tool",
+   "scenario":"file_edits/F05",
+   "run":"A",
+   "kind":"run_differs",
+   "cause":"~974f2f",
+   "sent":"delete a code line",
+   "places":"~eb160f",
+   "saw":{
+    "_start":"~029d84",
+    "before_equals_init":true,
+    "edit":"~e4ddbe",
+    "file_before_sync":"$f923e1",
+    "landed":"~ba5bf6",
+    "sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":"$630055","route":["files.update"],"$calls":["$808de3","$31360f","~b564fb","$31360f","$808de3","$772f65","$35db28",["export",{"doc_id":"DOC"},"result","$c79e8b",1,""],"~b564fb"],"wrote":"~84b4e7"},
+    "file_after":"$f923e1",
+    "state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n\nbeta \\= 2\ngamma \\= 3\n\nPara after the block.\n","odd":[]},"local":"$f923e1","rules":1},
+    "export_after":"~4185b1",
+    "documents.get":"~6c07a6",
+    "_settle":"~979e43",
+    "tool_last_read_equals_settled":false,
+    "route":["files.create","files.update"]
+   },
+   "did":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":"$630055"},
+   "acted":"~b3484e",
+   "start":"reset",
+   "recorded_by":"~a6c6ac"
+  }
+ ],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"81d13e10b7411ffbbd8b2894044d5f1800c84097d81d582863fe5a1b7a2931d2",
+  "runs":[
+   {"started":"2026-12-06T02:42:43Z","finished":"2026-12-06T02:48:04Z"},
+   {"started":"2026-12-06T02:48:04Z","finished":"2026-12-06T02:53:14Z"}
+  ],
+  "digest":"4f6d408b245f2e3925c6256dd8d969e7f2e29d4af82d77f8878430fcce31786c",
+  "agreement":"~683d1c",
+  "observed":{
+   "route":"files.update",
+   "edits":{
+    "D01":{"edit":"~3f694e","before_equals_import":true,"used":"~e41a63","requests":"~14af18","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n```py\nCHANGED = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.","odd":"$a6d1e7"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~b689d9 $10486a ~9d27e2 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~1afaea"},
+    "D02":{"edit":"~de4c68","before_equals_import":true,"used":"~5b9642","requests":"~fe5f61","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para CHANGED the block.\n\n```py\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.","odd":"$a6d1e7"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~fec70f ~f01395 ~7db0b9 $10486a ~9d27e2 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~ada3bf"},
+    "D03":{"edit":"~c2b903","before_equals_import":true,"used":"~b8a237","requests":"~0b255e","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n```py\nalpha = 1\nADDEDLINE\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.","odd":"$8940e1"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~7db0b9 ~4d2319 $10486a ~9d27e2 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~8bfee5"},
+    "D04":{"edit":"~42d761","before_equals_import":true,"used":"~b53587","requests":"~5c7e17","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.  \nADDEDLINE paragraph.\n\n```py\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.","odd":"~12e924"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~0adc0a ~f01395 ~7db0b9 $10486a ~9d27e2 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~1b149a"},
+    "D05":{"edit":"~7af6f0","before_equals_import":true,"used":"~99fbfb","requests":"~2d171c","error":"~8b2d18","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~d2c613","after":"$698a0b","landed":"~e21206"},
+    "D06":{"edit":"~8ff297","before_equals_import":true,"used":"~2551da","requests":"~8563eb","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n```py\nalpha\n = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.","odd":"$8940e1"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~e2ccc2 ~c735f3 $10486a ~9d27e2 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~3da46a"},
+    "D07":{"edit":"~7601d5","before_equals_import":true,"used":"~741910","requests":"~704522","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n```py\nalpha = 1    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.","odd":["~f21c3b","no newline at the end"]},"documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":15,"paragraph":{"elements":["~e65b6b","~cecab3",{"startIndex":9,"endIndex":15,"textRun":{"content":"1    \n","textStyle":"~42208d"}}],"paragraphStyle":"~4dad61"}},"~9d27e2","~b1a04a","~080409","~0211a0"]}}},"landed":{"at":2,"before":["\ue907alpha = 1\n","    \n"],"after":["\ue907alpha = 1    \n"],"text_is_the_request_applied":true,"rest_equals_before":true}},
+    "D08":{"edit":"~a4a894","before_equals_import":true,"used":"~68fe2f","requests":"~bc01ff","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"STARTLINE here.  \nPara before the block.\n\n```py\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.","odd":"~12e924"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~9e0a0f ~73a9d8 ~f01395 ~7db0b9 $10486a ~9d27e2 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~a9217c"},
+    "D09":{"edit":"~f95df6","before_equals_import":true,"used":{"place":0,"needle":"DOC_END","start":83,"end":83,"index":83},"requests":[{"insertText":{"location":{"index":83},"text":"\nENDLINE here."}}],"_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n```py\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.  \nENDLINE here.","odd":["trailing spaces on lines (count): 5 (4), 10 (2)","no newline at the end"]},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~7db0b9 $10486a ~9d27e2 ~b1a04a ~080409 ~0211a0 ~0c2690]"}}},"landed":"~b7fdf9"},
+    "D10":{"edit":"~ca3635","before_equals_import":true,"used":"~e41a63","requests":"~3cce97","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":"$150802","documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~778ed6 $10486a ~9d27e2 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~682ace"},
+    "D11":{"edit":"~41705c","before_equals_import":true,"used":"~5b9642","requests":"~c6bfb5","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"Para **before** the block.\n\n```py\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.","odd":"$a6d1e7"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~a102b1 ~f01395 ~7db0b9 $10486a ~9d27e2 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~a9ae50"},
+    "D12":{"edit":"~e8005c","before_equals_import":true,"used":"~2551da","requests":"~c8eed5","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n```py\nalpha\u000b = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.","odd":"$195894"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~cf4498 $10486a ~9d27e2 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~be0e39"},
+    "D13":{"edit":"~868d88","before_equals_import":true,"used":"~0cd988","requests":"~59cb45","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":"$e61075","documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~5684c2 ~f01395 ~7db0b9 $10486a ~9d27e2 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~db149b"},
+    "D14":{"edit":"~11d69f","before_equals_import":true,"used":"~8fa261","requests":"~f05887","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n```py\nQQAFTERalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.","odd":"$a6d1e7"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~6c1f61 $10486a ~9d27e2 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~b87b32"},
+    "D15":{"edit":"~a0d5fa","before_equals_import":true,"used":"~5ab959","requests":"~370993","error":"~f0ffcb","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~d2c613","after":"$698a0b","landed":"~e21206"},
+    "D16":{"edit":"~2ec741","before_equals_import":true,"used":"$7fa13f","requests":[{"insertText":{"location":{"index":59},"text":"\nLASTADDED"}}],"_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n```py\nalpha = 1\n    \nbeta = 2\ngamma = 3\nLASTADDED\n```\n\nPara after the block.","odd":"$a6d1e7"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~7db0b9 $10486a ~9d27e2 ~b1a04a ~fe5728 ~080409 ~0211a0]"}}},"landed":"~577a56"},
+    "D17":{"edit":"~b24970","before_equals_import":true,"used":"~2551da","requests":"~bc1470","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n```py\nalphaMIDDLE = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.","odd":"$a6d1e7"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~0ebf5d $10486a ~9d27e2 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~04ceb2"},
+    "D18":{"edit":"~78ba09","before_equals_import":true,"used":"~72abf3","requests":"~e80a08","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"\n\n```py\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.","odd":"$a6d1e7"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~f01395 ~7db0b9 $10486a ~9d27e2 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~7e1734"},
+    "D19":{"edit":"~b388db","before_equals_import":true,"used":"~0cd988","requests":"~19dd5a","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":"$e61075","documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~4ba291 ~928eca ~f01395 ~7db0b9 $10486a ~9d27e2 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~c399fd"},
+    "D20":{"edit":"~038c7f","before_equals_import":true,"used":"~a18d78","requests":"~cbcf46","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":"$150802","documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~7db0b9 $10486a ~9d27e2 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~6e2df8"},
+    "D21":{"edit":"~09a6da","before_equals_import":true,"used":"~b8a237","requests":"~69642a","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n```py\nalpha = 1\u000bRUNLINE\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.","odd":"$195894"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~04998d $10486a ~9d27e2 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~28f834"},
+    "D22":{"edit":"~91d7df","before_equals_import":true,"used":"$7fa13f","requests":[{"insertText":{"location":{"index":59},"text":"\u000bRUNLAST"}}],"_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n```py\nalpha = 1\n    \nbeta = 2\ngamma = 3\u000bRUNLAST\n```\n\nPara after the block.","odd":["~54187d","$55e647","no newline at the end"]},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~7db0b9 $10486a ~9d27e2 ~0dcaed ~080409 ~0211a0]"}}},"landed":"~68f798"},
+    "D23":{"edit":"~1bad42","before_equals_import":true,"used":{"place":0,"needle":"alpha = 1","start":25,"end":62,"scope":"block"},"requests":"~a30b60","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":"~2af23a","landed":{"at":2,"before":["\ue907alpha = 1\n","    \n","beta = 2\n","gamma = 3\n","\ue907\n"],"after":[],"text_is_the_request_applied":true,"rest_equals_before":true}},
+    "D25":{"edit":"~4c6689","before_equals_import":true,"used":"~e41a63","requests":"~50a1d6","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":"$150802","documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~8dbb9c $10486a ~9d27e2 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~682ace"},
+    "D26":{"edit":"~67f8af","before_equals_import":true,"used":"~e41a63","requests":"~3f1ff9","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":"$150802","documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~2a9fce $10486a ~9d27e2 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~682ace"},
+    "D27":{"edit":"~d15645","before_equals_import":true,"used":"~e41a63","requests":"~086779","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":"$150802","documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~e595b2 $10486a ~9d27e2 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~682ace"},
+    "D28":{"edit":"~335d59","before_equals_import":true,"used":"~e41a63","requests":"~bfde11","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":"$698a0b","landed":"~682ace"},
+    "D29":{"edit":"~de6f2c","before_equals_import":true,"used":"~e41a63","requests":"~b02094","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":"$150802","documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~b478e4 $10486a ~9d27e2 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~682ace"},
+    "D44":{"edit":"~c291da","before_equals_import":true,"used":{"place":0,"needle":"DOC_ALL","start":1,"end":83},"requests":[{"deleteContentRange":{"range":{"startIndex":1,"endIndex":83}}}],"_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":"~e378a5","landed":{"at":0,"before":["Para before the block.\n","\n","\ue907alpha = 1\n","    \n","beta = 2\n","gamma = 3\n","\ue907\n","Para after the block.\n"],"after":["\n"],"text_is_the_request_applied":true,"rest_equals_before":true}}
+   },
+   "import":{
+    "route":["files.update"],
+    "export":"$150802",
+    "documents.get":"$1cc27d",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"4be3b85c60ef302f2ea09104ba54d75a6e5d3ff2e21d1f96678963958d6a5340",
+  "runs":[
+   {"started":"2026-12-06T02:53:34Z","finished":"2026-12-06T03:06:41Z"},
+   {"started":"2026-12-06T03:06:41Z","finished":"2026-12-06T03:18:41Z"}
+  ],
+  "digest":"2e0c600ef77eed08ffd378f34735b30fea6583149ae347cd7bddfb87aec3ad21",
+  "agreement":{
+   "scenarios":49,
+   "agreed_in_two_runs":49,
+   "runs_of_the_others":{},
+   "unstable":[],
+   "first_after_init":{"A":{"scenario":"doc_edits/D13","agreed_with_the_reset_run":true},"B":"~2bbfe8"}
+  },
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":"$8358c4","route":["files.create"],"$calls":[["create","$d68d1e","result","~b65518",1,""],"$31360f","~b564fb"]},
+    "file_after":"$07e1fd",
+    "state":"$60b3ba",
+    "export_after":"$7d1bca",
+    "documents.get":"$3f2dc4",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~029d84",
+    "before_equals_init":true,
+    "command":"$db8af7",
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$07e1fd",
+    "state_after":"$60b3ba",
+    "export_after":"$7d1bca",
+    "documents.get":"$3f2dc4",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{
+    "D01":{"_start":"~029d84","before_equals_init":true,"edit":"~3f694e","used":"~a5cb87","requests":"~d462b9","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$cde059","documents.get_after_edit":"$7cfd21","landed":{"at":2,"before":"$054c86","after":["CHANGED = 1\u000b \u000bbeta = 2\u000bgamma = 3\n"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$72456b"},"file_after":"$70c40e","state_after":"$089ab7","export_after":"$cde059","documents.get":"$c706c2","route":"~7b58c7","sync_second":"$2f70d2","tool_reads_equal_settled":true},
+    "D02":{"_start":"~029d84","before_equals_init":true,"edit":"~de4c68","used":"~5b9642","requests":"~fe5f61","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$271123","documents.get_after_edit":"$d0e6c0","landed":"~ada3bf","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$2eded4"},"file_after":"$aae17b","state_after":"$687b9b","export_after":"$271123","documents.get":"$b4b4ee","route":"~7b58c7","sync_second":"$77e967","tool_reads_equal_settled":true},
+    "D03":{"_start":"~029d84","before_equals_init":true,"edit":"~c2b903","used":"~596085","requests":"~8333dd","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$cff30f","documents.get_after_edit":"$4bba13","landed":{"at":2,"before":"$054c86","after":["alpha = 1\n","ADDEDLINE\u000b \u000bbeta = 2\u000bgamma = 3\n"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$059f13"},"file_after":"$69166f","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n```python\nalpha = 1\nADDEDLINE\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n","odd":[]},"local":"$69166f","rules":1},"export_after":"$cff30f","documents.get":"$96ec28","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$059f13"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D04":{"_start":"~029d84","before_equals_init":true,"edit":"~42d761","used":"~b53587","requests":"~5c7e17","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$b4a2b1","documents.get_after_edit":"$6efd8a","landed":"~1b149a","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$b4e23a"},"file_after":"$3c8c55","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\nADDEDLINE paragraph.\n\n```python\nalpha = 1\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n","odd":[]},"local":"$3c8c55","rules":1},"export_after":"$b4a2b1","documents.get":"$135b84","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$b4e23a"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D05":{"_start":"~029d84","before_equals_init":true,"edit":"~7af6f0","used":"~3a69a9","requests":"~3c3278","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"~4185b1","documents.get_after_edit":"~2d9061","landed":{"at":2,"before":"$054c86","after":"~0909b7","text_is_the_request_applied":true,"rest_equals_before":true},"sync":"~1fbe34","file_after":"$f923e1","state_after":"$02c390","export_after":"~4185b1","documents.get":"~6c07a6","route":"~7b58c7","sync_second":"~441f83","tool_reads_equal_settled":true},
+    "D06":{"_start":"~029d84","before_equals_init":true,"edit":"~8ff297","used":"~f253dc","requests":"~b80bcb","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$7f5dc1","documents.get_after_edit":"$2d3770","landed":{"at":2,"before":"$054c86","after":["alpha\n"," = 1\u000b \u000bbeta = 2\u000bgamma = 3\n"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$aca52d"},"file_after":"$039e9c","state_after":"$dd719e","export_after":"$7f5dc1","documents.get":"$217c3a","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$aca52d"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D07":{"_start":"~029d84","before_equals_init":true,"edit":"~7601d5","used":"~4aaa7b","requests":"~f366c1","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$aaa3dd","documents.get_after_edit":"$298ab0","landed":{"at":2,"before":"$054c86","after":["alpha = 1 \u000bbeta = 2\u000bgamma = 3\n"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$ca9ad1"},"file_after":"~1f08fa","state_after":"~2129b3","export_after":"$aaa3dd","documents.get":"$943516","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$ca9ad1"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D08":{"_start":"~029d84","before_equals_init":true,"edit":"~a4a894","used":"~68fe2f","requests":"~bc01ff","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$d89d40","documents.get_after_edit":"$8c7559","landed":"~a9217c","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$8313d4"},"file_after":"$0ecd67","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"STARTLINE here.\nPara before the block.\n\n```python\nalpha = 1\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n","odd":[]},"local":"$0ecd67","rules":1},"export_after":"$d89d40","documents.get":"$1bb6c6","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$8313d4"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D09":{"_start":"~029d84","before_equals_init":true,"edit":"~f95df6","used":"~e75420","requests":"~e850e1","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$e98b8f","documents.get_after_edit":"$d35f6a","landed":"~54b69a","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$389ae8"},"file_after":"$517058","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n```python\nalpha = 1\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\nENDLINE here.\n","odd":[]},"local":"$517058","rules":1},"export_after":"$e98b8f","documents.get":"$56865a","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$389ae8"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D10":{"_start":"~029d84","before_equals_init":true,"edit":"~ca3635","used":"~a5cb87","requests":"~c60ff5","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$0ca064","documents.get_after_edit":"$241e59","landed":"$69b4c6","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$e06895"},"file_after":"$ca1927","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n**`alpha`** `= 1`\n```python\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n","odd":[]},"local":"$ca1927","rules":1},"export_after":"$0ca064","documents.get":"$17b5f1","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$e06895"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D11":{"_start":"~029d84","before_equals_init":true,"edit":"~41705c","used":"~5b9642","requests":"~c6bfb5","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$95cc78","documents.get_after_edit":"$cb0b6f","landed":"~a9ae50","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$50a201"},"file_after":"$fe4e59","state_after":"$7dab20","export_after":"$95cc78","documents.get":"$000d17","route":"~7b58c7","sync_second":"$7a2e97","tool_reads_equal_settled":true},
+    "D12":{"_start":"~029d84","before_equals_init":true,"edit":"~e8005c","used":"~f253dc","requests":"~2bca4b","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$7f5dc1","documents.get_after_edit":"$493d31","landed":{"at":2,"before":"$054c86","after":["alpha\u000b = 1\u000b \u000bbeta = 2\u000bgamma = 3\n"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$985f42"},"file_after":"$039e9c","state_after":"$dd719e","export_after":"$7f5dc1","documents.get":"$0a3c7b","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$985f42"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D13":{"_start":"~07a6e4","before_equals_init":true,"edit":"~868d88","used":"~0cd988","requests":"~59cb45","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$529c09","documents.get_after_edit":"$bab6b5","landed":"~db149b","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$daef4f"},"file_after":"$927165","state_after":"$7e23bb","export_after":"$529c09","documents.get":"$ceecf4","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$daef4f"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D14":"~84ceac",
+    "D15":"~662e73",
+    "D16":{"_start":"~029d84","before_equals_init":true,"edit":"~2ec741","used":"$8f4dff","requests":"~1cd37a","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$a8c7f1","documents.get_after_edit":"$a6e2b6","landed":{"at":2,"before":"$054c86","after":["$fe1959","LASTADDED\n"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$02724c"},"file_after":"$756a06","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n```python\nalpha = 1\n\nbeta = 2\ngamma = 3\nLASTADDED\n```\n\nPara after the block.\n","odd":[]},"local":"$756a06","rules":1},"export_after":"$a8c7f1","documents.get":"$fe970f","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$02724c"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D17":{"_start":"~029d84","before_equals_init":true,"edit":"~b24970","used":"~f253dc","requests":"~fefed3","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$8d8c01","documents.get_after_edit":"$6ba301","landed":{"at":2,"before":"$054c86","after":["alphaMIDDLE = 1\u000b \u000bbeta = 2\u000bgamma = 3\n"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$ae21c1"},"file_after":"$fd5499","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n```python\nalphaMIDDLE = 1\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n","odd":[]},"local":"$fd5499","rules":1},"export_after":"$8d8c01","documents.get":"$6e9aae","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$ae21c1"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D18":{"_start":"~029d84","before_equals_init":true,"edit":"~78ba09","used":"~72abf3","requests":"~e80a08","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$56a6c2","documents.get_after_edit":"$51b656","landed":"~7e1734","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$31c4f3"},"file_after":"$eef592","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$61c35e","local":"$eef592","rules":1},"export_after":"$56a6c2","documents.get":"$e21078","route":"~7b58c7","sync_second":"$5365c1","tool_reads_equal_settled":true},
+    "D19":{"_start":"~029d84","before_equals_init":true,"edit":"~b388db","used":"~0cd988","requests":"~19dd5a","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$529c09","documents.get_after_edit":"$0ab22a","landed":"~c399fd","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$d85499"},"file_after":"$927165","state_after":"$7e23bb","export_after":"$529c09","documents.get":"$ac0896","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$d85499"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D20":{"_start":"~029d84","before_equals_init":true,"edit":"~038c7f","used":"~a18d78","requests":"~cbcf46","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$6de032","documents.get_after_edit":"$87a37f","landed":"~6e2df8","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$67e4cb"},"file_after":"$cfb6d7","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n```python\nalpha = 1\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n","odd":[]},"local":"$cfb6d7","rules":1},"export_after":"$6de032","documents.get":"$8cadaf","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$67e4cb"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D21":{"_start":"~029d84","before_equals_init":true,"edit":"~09a6da","used":"~596085","requests":"~249391","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$07bf43","documents.get_after_edit":"$432aff","landed":{"at":2,"before":"$054c86","after":["alpha = 1\u000bRUNLINE\u000b \u000bbeta = 2\u000bgamma = 3\n"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$786027"},"file_after":"$d68d3f","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n```python\nalpha = 1\nRUNLINE\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n","odd":[]},"local":"$d68d3f","rules":1},"export_after":"$07bf43","documents.get":"$6d0b66","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$786027"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D22":{"_start":"~029d84","before_equals_init":true,"edit":"~91d7df","used":"$8f4dff","requests":[{"insertText":{"location":{"index":55},"text":"\u000bRUNLAST"}}],"_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$2ed595","documents.get_after_edit":"$bb5dfb","landed":{"at":2,"before":"$054c86","after":["alpha = 1\u000b \u000bbeta = 2\u000bgamma = 3\u000bRUNLAST\n"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$98254c"},"file_after":"$8c4858","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n```python\nalpha = 1\n\nbeta = 2\ngamma = 3\nRUNLAST\n```\n\nPara after the block.\n","odd":[]},"local":"$8c4858","rules":1},"export_after":"$2ed595","documents.get":"$9df00c","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$98254c"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D23":{"_start":"~029d84","before_equals_init":true,"edit":"~1bad42","used":"~610160","requests":"~59d77c","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"~9cdaab","documents.get_after_edit":"~942f6f","landed":{"at":2,"before":"$054c86","after":[],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":"~1646ee","file_after":"~f47503","state_after":"~7ad32d","export_after":"~9cdaab","documents.get":"~4c8f70","route":"~7b58c7","sync_second":"~fb1b01","tool_reads_equal_settled":true},
+    "D25":{"_start":"~029d84","before_equals_init":true,"edit":"~4c6689","used":"~a5cb87","requests":"~b2cca8","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$891642","documents.get_after_edit":"$6355f8","landed":"$69b4c6","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$d5b568"},"file_after":"$a454f1","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n*`alpha`* `= 1`\n```python\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n","odd":[]},"local":"$a454f1","rules":1},"export_after":"$891642","documents.get":"$2e22c6","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$d5b568"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D26":{"_start":"~029d84","before_equals_init":true,"edit":"~67f8af","used":"~a5cb87","requests":"~73e70b","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$40d325","documents.get_after_edit":"$b64e49","landed":"$69b4c6","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$ea899a"},"file_after":"$c1b9d9","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n~~`alpha`~~ `= 1`\n```python\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n","odd":[]},"local":"$c1b9d9","rules":1},"export_after":"$40d325","documents.get":"$803a9d","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$ea899a"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D27":{"_start":"~029d84","before_equals_init":true,"edit":"~d15645","used":"~a5cb87","requests":"~526493","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$3d1b4f","documents.get_after_edit":"$fa4006","landed":"$69b4c6","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$087639"},"file_after":"$a9e222","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n[`alpha`](https://example.com/linked) `= 1`\n```python\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n","odd":[]},"local":"$a9e222","rules":1},"export_after":"$3d1b4f","documents.get":"$7548ff","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$087639"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D28":{"_start":"~029d84","before_equals_init":true,"edit":"~335d59","used":"~a5cb87","requests":"~7ef7de","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$7d1bca","documents.get_after_edit":"$8909ab","landed":"$69b4c6","sync":"$db8af7","file_after":"$07e1fd","state_after":"$60b3ba","export_after":"$7d1bca","documents.get":"$3f2dc4","route":"~7b58c7","sync_second":"$9e444e","tool_reads_equal_settled":true},
+    "D29":{"_start":"~029d84","before_equals_init":true,"edit":"~de6f2c","used":"~a5cb87","requests":"~faf884","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$7d1bca","documents.get_after_edit":"$77ffdc","landed":"$69b4c6","sync":"$363269","file_after":"$07e1fd","state_after":"$60b3ba","export_after":"$7d1bca","documents.get":"$b965d1","route":"~7b58c7","sync_second":{"sync":"$363269","reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D44":{"_start":"~029d84","before_equals_init":true,"edit":"~c291da","used":"~3a850d","requests":"~94e603","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":{"text":"","odd":[]},"documents.get_after_edit":"~788655","landed":{"at":0,"before":["Para before the block.\n","\n","$fe1959","\n","Para after the block.\n"],"after":["\n"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":"~ecd930","file_after":"$3d3ff4","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"\n","odd":[]},"local":"$3d3ff4","rules":1},"export_after":{"text":"","odd":[]},"documents.get":"~9cad0e","route":"~7b58c7","sync_second":"~44b69f","tool_reads_equal_settled":true}
+   },
+   "file_edits":{
+    "F01":{"_start":"~029d84","before_equals_init":true,"edit":"~2bd9f6","file_before_sync":"$70c40e","landed":"~11db3d","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -2,7 +2,7 @@\n \n ```python\n CHANGED = 1\n-    \n+\n beta = 2\n gamma = 3\n ```\n\n","odd":"$e63a44"},"route":["files.update"],"$calls":["$808de3","$31360f","~b564fb","$31360f","$808de3","$772f65",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n`CHANGED = 1`  \n&nbsp;  \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.\n","odd":"~9dd4a0"}},"result","VERSION",1,""],"$d6fdf9","~b564fb"],"wrote":"~84b4e7"},"file_after":"$70c40e","state_after":"$089ab7","export_after":"$cde059","documents.get":"$c706c2","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":"$2f70d2","tool_reads_equal_settled":true},
+    "F02":{"_start":"~029d84","before_equals_init":true,"edit":"~1445fa","file_before_sync":"$aae17b","landed":"~4ff291","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~482ee3","stderr":{"text":"","odd":[]},"route":["Docs API edit"],"$calls":["$808de3","$31360f","~b564fb","$31360f","$808de3","~f3bdb5","$36d158","~b564fb"],"wrote":{"how":"edits","requests":3}},"file_after":"$aae17b","state_after":"$687b9b","export_after":"$271123","documents.get":"$b4b4ee","_settle":"~49fbbc","route":"~7b58c7","sync_second":"$77e967","tool_reads_equal_settled":true},
+    "F03":{"_start":"~029d84","before_equals_init":true,"edit":"~d9a982","file_before_sync":"$1a8ad0","landed":"~0b0016","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -3,7 +3,7 @@\n ```python\n alpha = 1\n ADDEDLINE = 9\n-    \n+\n beta = 2\n gamma = 3\n ```\n\n","odd":"$3954cd"},"route":["files.update"],"$calls":["$808de3","$31360f","~b564fb","$31360f","$808de3","$772f65",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n`alpha = 1`  \n`ADDEDLINE = 9`  \n&nbsp;  \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.\n","odd":"~cf196c"}},"result","VERSION",1,""],"$214452","~b564fb"],"wrote":"~84b4e7"},"file_after":"$1a8ad0","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n```python\nalpha = 1\nADDEDLINE = 9\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n","odd":[]},"local":"$1a8ad0","rules":1},"export_after":"$6633fc","documents.get":"$38df83","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$38df83"},1,""],"$214452","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F04":{"_start":"~029d84","before_equals_init":true,"edit":"~b1a238","file_before_sync":"$966a28","landed":"~94f921","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~482ee3","stderr":{"text":"","odd":[]},"route":["Docs API edit"],"$calls":["$808de3","$31360f","~b564fb","$31360f","$808de3","~efbd3b","$0c72cf","~b564fb"],"wrote":{"how":"edits","requests":3}},"file_after":"$966a28","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\nADDEDLINE paragraph.\n\n```python\nalpha = 1\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n","odd":[]},"local":"$966a28","rules":1},"export_after":"$d658cb","documents.get":"$96a81f","_settle":"~49fbbc","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$96a81f"},1,""],"$0c72cf","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F05":{"_start":"~029d84","before_equals_init":true,"edit":"~e4ddbe","file_before_sync":"$f923e1","landed":"~ba5bf6","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,7 +1,7 @@\n Para before the block.\n \n ```python\n-    \n+\n beta = 2\n gamma = 3\n ```\n\n","odd":["trailing spaces on lines (count): 6 (1), 8 (4)"]},"route":["files.update"],"$calls":["$808de3","$31360f","~b564fb","$31360f","$808de3","$772f65","$35db28","~04b394","~b564fb"],"wrote":"~84b4e7"},"file_after":"$f923e1","state_after":"$02c390","export_after":"~4185b1","documents.get":"~6c07a6","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":"~441f83","tool_reads_equal_settled":true},
+    "F06":{"_start":"~029d84","before_equals_init":true,"edit":"~3e2ea7","file_before_sync":"$039e9c","landed":"~9e70cd","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -3,7 +3,7 @@\n ```python\n alpha\n  = 1\n-    \n+\n beta = 2\n gamma = 3\n ```\n\n","odd":"$3954cd"},"route":["files.update"],"$calls":["$808de3","$31360f","~b564fb","$31360f","$808de3","$772f65",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n`alpha`  \n&nbsp;`= 1`  \n&nbsp;  \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.\n","odd":"~cf196c"}},"result","VERSION",1,""],"$f6b92e","~b564fb"],"wrote":"~84b4e7"},"file_after":"$039e9c","state_after":"$dd719e","export_after":"$7f5dc1","documents.get":"$8fddf3","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$8fddf3"},1,""],"$f6b92e","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F07":"~06c914",
+    "F08":{"_start":"~029d84","before_equals_init":true,"edit":"~b16216","file_before_sync":"$9a6a69","landed":"~0f6605","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~482ee3","stderr":{"text":"","odd":[]},"route":["Docs API edit"],"$calls":["$808de3","$31360f","~b564fb","$31360f","$808de3","~20e30a","$4fab3e","~b564fb"],"wrote":{"how":"edits","requests":3}},"file_after":"$9a6a69","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"STARTLINE here.\n\nPara before the block.\n\n```python\nalpha = 1\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n","odd":[]},"local":"$9a6a69","rules":1},"export_after":"$292dec","documents.get":"$c4c8d2","_settle":"~49fbbc","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$c4c8d2"},1,""],"$4fab3e","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F09":{"_start":"~029d84","before_equals_init":true,"edit":"~7d07d7","file_before_sync":"$fbd68b","landed":"~69fa30","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~482ee3","stderr":{"text":"","odd":[]},"route":["Docs API edit"],"$calls":["$808de3","$31360f","~b564fb","$31360f","$808de3","~240c77","$ca4b7f","~b564fb"],"wrote":{"how":"edits","requests":3}},"file_after":"$fbd68b","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n```python\nalpha = 1\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\nENDLINE here.\n","odd":[]},"local":"$fbd68b","rules":1},"export_after":"$411eb6","documents.get":"$fd5aad","_settle":"~49fbbc","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$fd5aad"},1,""],"$ca4b7f","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F10":{"_start":"~029d84","before_equals_init":true,"edit":"~23f99d","file_before_sync":"$fe4e59","landed":"~b0266e","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~41ef5d","stderr":{"text":"","odd":[]},"route":["Docs API edit"],"$calls":["$808de3","$31360f","~b564fb","$31360f","$808de3","~93e057","$888ad2","~b564fb"],"wrote":{"how":"edits","requests":2}},"file_after":"$fe4e59","state_after":"$7dab20","export_after":"$95cc78","documents.get":"$000d17","_settle":"~49fbbc","route":"~7b58c7","sync_second":"$7a2e97","tool_reads_equal_settled":true},
+    "F11":{"_start":"~029d84","before_equals_init":true,"edit":"~b1a206","file_before_sync":"$8f50c0","landed":"~3ec0e4","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -2,7 +2,7 @@\n \n ```python\n alpha = 1\n-    \n+\n beta = 2\n gamma = 3\n LASTADDED = 9\n\n","odd":"$e63a44"},"route":["files.update"],"$calls":["$808de3","$31360f","~b564fb","$31360f","$808de3","$772f65",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n`alpha = 1`  \n&nbsp;  \n`beta = 2`  \n`gamma = 3`  \n`LASTADDED = 9`\n\nPara after the block.\n","odd":"~cf196c"}},"result","VERSION",1,""],"$4f7842","~b564fb"],"wrote":"~84b4e7"},"file_after":"$8f50c0","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n```python\nalpha = 1\n\nbeta = 2\ngamma = 3\nLASTADDED = 9\n```\n\nPara after the block.\n","odd":[]},"local":"$8f50c0","rules":1},"export_after":"$a4e1b8","documents.get":"$ead865","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$ead865"},1,""],"$4f7842","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F12":{"_start":"~029d84","before_equals_init":true,"edit":"~74fb53","file_before_sync":"$91da96","landed":"~29b1ff","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~b55818","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,5 +1,5 @@\n+```python\n \n-```python\n alpha = 1\n \n beta = 2\n\n","odd":"~86fc3a"},"route":["Docs API edit"],"$calls":["$808de3","$31360f","~b564fb","$31360f","$808de3","~e246fa","$b1f16c","~b564fb"],"wrote":{"how":"edits","requests":1}},"file_after":"$91da96","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$61c35e","local":"$91da96","rules":1},"export_after":"$56a6c2","documents.get":"$e21078","_settle":"~49fbbc","route":"~7b58c7","sync_second":"$5365c1","tool_reads_equal_settled":true},
+    "F13":{"_start":"~029d84","before_equals_init":true,"edit":"~9a6c7d","file_before_sync":"$927165","landed":"~beb725","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,9 +1,9 @@\n Para before\n- the block.\n+the block.\n \n ```python\n alpha = 1\n-    \n+\n beta = 2\n gamma = 3\n ```\n\n","odd":["trailing spaces on lines (count): 8 (1), 11 (4)"]},"route":["files.update"],"$calls":["$808de3","$31360f","~b564fb","$31360f","$808de3","$772f65",["update",{"doc_id":"DOC","markdown":{"text":"Para before  \n the block.\n\n`alpha = 1`  \n&nbsp;  \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.\n","odd":"~d492d5"}},"result","VERSION",1,""],"$070a91","~b564fb"],"wrote":"~84b4e7"},"file_after":"$927165","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before\nthe block.\n\n```python\nalpha = 1\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n","odd":[]},"local":"$927165","rules":1},"export_after":"$d89c9e","documents.get":"$20613c","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$20613c"},1,""],"$070a91","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F15":{"_start":"~029d84","before_equals_init":true,"edit":"~27383a","file_before_sync":{"text":"Para before the block.```python\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n","odd":["trailing spaces on lines (count): 3 (4)"]},"landed":"~ab3ca2","sync":"$fe51dd","file_after":{"text":"Para before the block.```python\nalpha = 1\n\n<<<<<<< api-edited\n=======\n```\nalpha = 1\n    \n>>>>>>> hand-edited\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n","odd":"$3954cd"},"state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$5ae6e0","local":"$07e1fd","rules":1,"pending":{"local":"$79b735","snapshot":"$f94577","base":"6f1658beaec84dd9","steps":[["$582910","$582910"]]}},"export_after":"$7d1bca","documents.get":"$3f2dc4","_settle":"~49fbbc","route":["files.create"],"sync_second":"~a3b417","tool_reads_equal_settled":true},
+    "F22":{"_start":"~029d84","before_equals_init":true,"edit":"~ed5d4d","file_before_sync":"~a9c575","landed":{"at":2,"before":["```python\n","alpha = 1\n","    \n","beta = 2\n","gamma = 3\n","```\n"],"after":[]},"sync":"$fe51dd","file_after":{"text":"Para before the block.\n\n<<<<<<< api-edited\n=======\n```\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n>>>>>>> hand-edited\n\nPara after the block.\n","odd":"$da2eac"},"state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$5ae6e0","local":"$07e1fd","rules":1,"pending":{"local":"$79b735","snapshot":"$f94577","base":"6f1658beaec84dd9","steps":"~a434fb"}},"export_after":"$7d1bca","documents.get":"$3f2dc4","_settle":"~49fbbc","route":["files.create"],"sync_second":"~a3b417","tool_reads_equal_settled":true},
+    "F27":{"_start":"~029d84","before_equals_init":true,"edit":"~1eb994","file_before_sync":"$6af219","landed":"~1f4411","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$97f777"},"file_after":"$6af219","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\n```js\nalpha = 1\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n","odd":[]},"local":"$6af219","rules":1},"export_after":"$7d1bca","documents.get":"$3f2dc4","_settle":"~49fbbc","route":["files.create"],"sync_second":"$9e444e","tool_reads_equal_settled":true},
+    "F37":"~857155",
+    "F41":{"_start":"~029d84","before_equals_init":true,"edit":"~57b3c8","file_before_sync":{"text":"","odd":[]},"landed":{"at":0,"before":["Para before the block.\n","\n","```python\n","alpha = 1\n","    \n","beta = 2\n","gamma = 3\n","```\n","\n","Para after the block.\n"],"after":[]},"sync":"$fe51dd","file_after":{"text":"\n<<<<<<< api-edited\n=======\n```\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n>>>>>>> hand-edited\n","odd":"$c7ba3a"},"state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$5ae6e0","local":"$07e1fd","rules":1,"pending":{"local":"$79b735","snapshot":"$f94577","base":"6f1658beaec84dd9","steps":[["\n","\n"]]}},"export_after":"$7d1bca","documents.get":"$3f2dc4","_settle":"~49fbbc","route":["files.create"],"sync_second":"~a3b417","tool_reads_equal_settled":true}
+   }
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"fad75a831fc657ddc864c1e8dc65f11010cd9a2fd03a9a26b8aa8354a0655f20",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"~801a1d",
+    "started":"2026-12-06T03:18:41Z",
+    "finished":"2026-12-06T03:18:55Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":"~26b077","stderr":"$8358c4","route":"~bb03a2","$calls":[["create","$d68d1e","result","~0de182",1,"~e9eb3e"],"$31360f",["get_doc","~06e8ff","result",{"documents.get":{"$meta":"~97b8f1","body":"$4d06fe"}},1,""],["batch_update",{"doc_id":"DOC","requests":[{"insertText":{"location":{"index":78},"text":"\nhttps://docs.google.com/document/d/0_0000000000000000000000000-0000000000000000/edit?usp=drivesdk"}},"~62e500","~95656c","~855c16","~999642","~3b8e36","~8de15e","~b5eacb","~6991b2","~f5c040","~f101f1","~46dd60","~bc2223","~f101f1"],"revision_id":"REVISION_ID"},"result",{"replies":"~732b7f","writeControl":"~4dc1b2","documentId":"~801a1d","suggestionResponses":"~732b7f","commentUpdateState":"NO_UPDATES_REQUESTED"},1,""],"$b2eb42","~b564fb"]},"file_after":"$31f58f","state":"$881610","export_after":"$6b6e27","documents.get":"$e230be","_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$e230be"},1,""],"$b2eb42","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$31f58f","state_after":"$881610","export_after":"$6b6e27","documents.get":"$e230be","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~bb03a2"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"~281919",
+    "started":"2026-12-06T03:18:55Z",
+    "finished":"2026-12-06T03:19:09Z",
+    "observed":"~5f85db"
+   }
+  ],
+  "differ":false,
+  "differences":[],
+  "runs_again":{},
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "000d17":{"$meta":"~51ab57","body":{"$content":"[~11661e ~a102b1 ~f01395 $1eb495 ~f01395 ~0211a0]"}},
+  "02724c":[
+   ["get_doc","~06e8ff","result","$a6e2b6",1,""],
+   ["export",{"doc_id":"DOC"},"result","$a8c7f1",1,""],
+   "~b564fb"
+  ],
+  "02c390":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"~e4f57b",
+   "local":"$f923e1",
+   "rules":1
+  },
+  "039e9c":{
+   "text":"Para before the block.\n\n```python\nalpha\n = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$c7ba3a"
+  },
+  "054c86":["$fe1959"],
+  "059f13":[
+   ["get_doc","~06e8ff","result","$4bba13",1,""],
+   ["export",{"doc_id":"DOC"},"result","$cff30f",1,""],
+   "~b564fb"
+  ],
+  "066d3c":["export",{"doc_id":"DOC"},"result","$529c09",1,""],
+  "070a91":["export",{"doc_id":"DOC"},"result","$d89c9e",1,""],
+  "07bf43":{
+   "text":"Para before the block.\n\n`alpha = 1`  \n`RUNLINE`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"~df3ea7"
+  },
+  "07e1fd":{
+   "text":"Para before the block.\n\n```python\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$d8e4b4"
+  },
+  "087639":[
+   ["get_doc","~06e8ff","result","$fa4006",1,""],
+   ["export",{"doc_id":"DOC"},"result","$3d1b4f",1,""],
+   "~b564fb"
+  ],
+  "089ab7":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para before the block.\n\n```python\nCHANGED = 1\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "local":"$70c40e",
+   "rules":1
+  },
+  "0a3c7b":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":32,"paragraph":{"elements":["~af1b50","$178ffe","~73a3cd","~1b9c73","~b8fbca","~595d1c"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "0ab22a":{"documents.get":"$ac0896"},
+  "0c72cf":["export",{"doc_id":"DOC"},"result","$d658cb",1,""],
+  "0ca064":{
+   "text":"Para before the block.\n\n**`alpha`** `= 1`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"$227781"
+  },
+  "0ecd67":{
+   "text":"STARTLINE here.\nPara before the block.\n\n```python\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$c7ba3a"
+  },
+  "10486a":{
+   "startIndex":0,
+   "endIndex":5,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":5,"textRun":{"content":"    \n","textStyle":"~42208d"}}],
+    "paragraphStyle":"~4dad61"
+   }
+  },
+  "135b84":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~0adc0a ~f01395 $1eb495 ~f01395 ~0211a0]"}},
+  "150802":{
+   "text":"Para before the block.\n\n```py\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.",
+   "odd":"$a6d1e7"
+  },
+  "178ffe":{"startIndex":10,"endIndex":13,"textRun":"~09578f"},
+  "17b5f1":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":31,"paragraph":{"elements":["~3e36f0","~b3b68b","~79a9a6","~c13357","~299191","~6d5801","~1fac0e"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "195894":["~32e15b","$55e647","no newline at the end"],
+  "1a8ad0":{
+   "text":"Para before the block.\n\n```python\nalpha = 1\nADDEDLINE = 9\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$c7ba3a"
+  },
+  "1bb6c6":{"$meta":"~51ab57","body":{"$content":"[~11661e ~9e0a0f ~73a9d8 ~f01395 $1eb495 ~f01395 ~0211a0]"}},
+  "1cc27d":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~73a9d8 ~f01395 ~7db0b9 $10486a ~9d27e2 ~b1a04a ~080409 ~0211a0]"}
+  },
+  "1eb495":{
+   "startIndex":0,
+   "endIndex":31,
+   "paragraph":{
+    "elements":["~1c9c00","~79a9a6","~c13357","~299191","~6d5801","~1fac0e"],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "20613c":{"$meta":"~51ab57","body":{"$content":"[~11661e ~1de895 ~f01395 $1eb495 ~f01395 ~0211a0]"}},
+  "214452":["export",{"doc_id":"DOC"},"result","$6633fc",1,""],
+  "217c3a":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395","~14ae19",{"startIndex":0,"endIndex":26,"paragraph":{"elements":["~bf663c","~d1305b","~fd948d","~61e98a","~0cdf61","~0c95c8"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "227781":["~648915","no newline at the end"],
+  "241e59":{"documents.get":"$17b5f1"},
+  "271123":{
+   "text":"Para CHANGED the block.\n\n`alpha = 1`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"$227781"
+  },
+  "292dec":{
+   "text":"STARTLINE here.\n\nPara before the block.\n\n`alpha = 1`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"$f4aa8c"
+  },
+  "298ab0":{"documents.get":"$943516"},
+  "2d3770":{"documents.get":"$217c3a"},
+  "2e22c6":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":31,"paragraph":{"elements":["~921604","~b3b68b","~79a9a6","~c13357","~299191","~6d5801","~1fac0e"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "2ed595":{
+   "text":"Para before the block.\n\n`alpha = 1`  \n   \n`beta = 2`  \n`gamma = 3`  \n`RUNLAST`\n\nPara after the block.",
+   "odd":"$550b54"
+  },
+  "2eded4":[["get_doc","~06e8ff","result","$d0e6c0",1,""],"$36d158","~b564fb"],
+  "2f70d2":{
+   "sync":{
+    "argv":["sync","case.md"],
+    "exit":0,
+    "stdout":"~13f269",
+    "stderr":{"text":"","odd":[]},
+    "route":[],
+    "$calls":"$72456b"
+   },
+   "reports_in_sync":true,
+   "after_equals_before":"~612ec4"
+  },
+  "31360f":["export",{"doc_id":"DOC"},"result","$7d1bca",1,""],
+  "31c4f3":[["get_doc","~06e8ff","result","$51b656",1,""],"$b1f16c","~b564fb"],
+  "31f58f":{
+   "text":"Para before the block.\n\n```python\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/0_0000000000000000000000000-0000000000000000/edit?usp=drivesdk\n",
+   "odd":"$d8e4b4"
+  },
+  "32462b":"trailing spaces on lines (count): 6 (4)",
+  "35db28":[
+   "update",
+   {
+    "doc_id":"DOC",
+    "markdown":{"text":"Para before the block.\n\n&nbsp;  \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.\n","odd":"~a465bd"}
+   },
+   "result",
+   "VERSION",
+   1,
+   ""
+  ],
+  "363269":{
+   "argv":["sync","case.md"],
+   "exit":0,
+   "stdout":"~13f269",
+   "stderr":{"text":"","odd":[]},
+   "route":[],
+   "$calls":[["get_doc","~06e8ff","result","$77ffdc",1,""],"$31360f","~b564fb"]
+  },
+  "36d158":["export",{"doc_id":"DOC"},"result","$271123",1,""],
+  "389ae8":[
+   ["get_doc","~06e8ff","result","$d35f6a",1,""],
+   ["export",{"doc_id":"DOC"},"result","$e98b8f",1,""],
+   "~b564fb"
+  ],
+  "38df83":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":45,"paragraph":{"elements":["~1c9c00","~c285c0","~507dc8",{"startIndex":23,"endIndex":26,"textRun":"~09578f"},"~4e3dc9","~b90507","~b814e8","~eca445"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "3954cd":["trailing spaces on lines (count): 8 (4)"],
+  "3c8c55":{
+   "text":"Para before the block.\nADDEDLINE paragraph.\n\n```python\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$c7ba3a"
+  },
+  "3d1b4f":{
+   "text":"Para before the block.\n\n[`alpha`](https://example.com/linked) `= 1`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"$227781"
+  },
+  "3d3ff4":{"text":"\n    ","odd":["trailing spaces on lines (count): 2 (4)","no newline at the end"]},
+  "3f2dc4":{"$meta":"~51ab57","body":"$4d06fe"},
+  "40d325":{
+   "text":"Para before the block.\n\n~~`alpha`~~ `= 1`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"$227781"
+  },
+  "411eb6":{
+   "text":"Para before the block.\n\n`alpha = 1`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.\n\nENDLINE here.",
+   "odd":"$227781"
+  },
+  "432aff":{"documents.get":"$6d0b66"},
+  "493d31":{"documents.get":"$0a3c7b"},
+  "4bba13":{"documents.get":"$96ec28"},
+  "4d06fe":{"$content":"[~11661e ~73a9d8 ~f01395 $1eb495 ~f01395 ~0211a0]"},
+  "4f7842":["export",{"doc_id":"DOC"},"result","$a4e1b8",1,""],
+  "4fab3e":["export",{"doc_id":"DOC"},"result","$292dec",1,""],
+  "50a201":[["get_doc","~06e8ff","result","$cb0b6f",1,""],"$888ad2","~b564fb"],
+  "517058":{
+   "text":"Para before the block.\n\n```python\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\nENDLINE here.\n",
+   "odd":"$d8e4b4"
+  },
+  "51b656":{"documents.get":"$e21078"},
+  "529c09":{
+   "text":"Para before  \n the block.\n\n`alpha = 1`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"$577ee8"
+  },
+  "5365c1":{
+   "sync":{
+    "argv":["sync","case.md"],
+    "exit":0,
+    "stdout":"~13f269",
+    "stderr":{"text":"","odd":[]},
+    "route":[],
+    "$calls":"$31c4f3"
+   },
+   "reports_in_sync":true,
+   "after_equals_before":"~612ec4"
+  },
+  "550b54":["trailing spaces on lines (count): 3 (2), 4 (3), 5 (2), 6 (2)","no newline at the end"],
+  "55e647":"trailing spaces on lines (count): 5 (4)",
+  "56865a":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 $1eb495 ~f01395 ~0211a0 ~0c2690]"}},
+  "56a6c2":{
+   "text":"  \n`alpha = 1`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"$86d799"
+  },
+  "577ee8":["trailing spaces on lines (count): 1 (2), 4 (2), 5 (3), 6 (2)","no newline at the end"],
+  "582910":"Para before the block.```python\nalpha = 1\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "5ae6e0":{
+   "text":"Para before the block.\n\n```python\nalpha = 1\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "60b3ba":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$5ae6e0",
+   "local":"$07e1fd",
+   "rules":1
+  },
+  "61c35e":{"text":"```python\n\nalpha = 1\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n","odd":[]},
+  "630055":{
+   "text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,9 +1,7 @@\n Para before the block.\n \n-```python\n-    \n-beta = 2\n-gamma = 3\n-```\n+\n+beta \\= 2\n+gamma \\= 3\n \n Para after the block.\n\n",
+   "odd":["trailing spaces on lines (count): 6 (1), 8 (4), 15 (1)"]
+  },
+  "6355f8":{"documents.get":"$2e22c6"},
+  "6633fc":{
+   "text":"Para before the block.\n\n`alpha = 1`  \n`ADDEDLINE = 9`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"~df3ea7"
+  },
+  "67e4cb":[
+   ["get_doc","~06e8ff","result","$87a37f",1,""],
+   ["export",{"doc_id":"DOC"},"result","$6de032",1,""],
+   "~b564fb"
+  ],
+  "687b9b":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para CHANGED the block.\n\n```python\nalpha = 1\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "local":"$aae17b",
+   "rules":1
+  },
+  "69166f":{
+   "text":"Para before the block.\n\n```python\nalpha = 1\nADDEDLINE\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$c7ba3a"
+  },
+  "698a0b":{"export":"$150802","documents.get":"$1cc27d"},
+  "69b4c6":{
+   "at":2,
+   "before":"$054c86",
+   "after":"$054c86",
+   "text_is_the_request_applied":true,
+   "rest_equals_before":true
+  },
+  "6af219":{
+   "text":"Para before the block.\n\n```js\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$d8e4b4"
+  },
+  "6b6e27":{
+   "text":"Para before the block.\n\n`alpha = 1`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* https\\://docs.google.com/document/d/0\\_0000000000000000000000000-0000000000000000/edit?usp=drivesdk",
+   "odd":["~0993d3","no newline at the end"]
+  },
+  "6ba301":{"documents.get":"$6e9aae"},
+  "6d0b66":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":39,"paragraph":{"elements":["~0bceb8","~9d1c9d","~5364d1","~33b3e9","~87220a","~c58984"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "6de032":{
+   "text":"Para before the block.  \n`alpha = 1`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"$86d799"
+  },
+  "6e9aae":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":37,"paragraph":{"elements":["~c8ab40",{"startIndex":15,"endIndex":18,"textRun":"~09578f"},"~a248cb","~82dc3f","~bc1f6c","~0805d7"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "6efd8a":{"documents.get":"$135b84"},
+  "70c40e":{
+   "text":"Para before the block.\n\n```python\nCHANGED = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$d8e4b4"
+  },
+  "72456b":[["get_doc","~06e8ff","result","$7cfd21",1,""],"$d6fdf9","~b564fb"],
+  "7548ff":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":31,"paragraph":{"elements":["~8c2b7c","~b3b68b","~79a9a6","~c13357","~299191","~6d5801","~1fac0e"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "756a06":{
+   "text":"Para before the block.\n\n```python\nalpha = 1\n    \nbeta = 2\ngamma = 3\nLASTADDED\n```\n\nPara after the block.\n",
+   "odd":"$d8e4b4"
+  },
+  "772f65":[
+   "get_doc",
+   "~2c2141",
+   "result",
+   {
+    "documents.get":{"$meta":"~9658de","tabs":[{"tabProperties":"~4ebe8e","documentTab":{"body":"$4d06fe"}}]}
+   },
+   1,
+   ""
+  ],
+  "77e967":{
+   "sync":{
+    "argv":["sync","case.md"],
+    "exit":0,
+    "stdout":"~13f269",
+    "stderr":{"text":"","odd":[]},
+    "route":[],
+    "$calls":"$2eded4"
+   },
+   "reports_in_sync":true,
+   "after_equals_before":"~612ec4"
+  },
+  "77ffdc":{"documents.get":"$b965d1"},
+  "786027":[
+   ["get_doc","~06e8ff","result","$432aff",1,""],
+   ["export",{"doc_id":"DOC"},"result","$07bf43",1,""],
+   "~b564fb"
+  ],
+  "79b735":"Para before the block.\n\n```\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "7a2e97":{
+   "sync":{
+    "argv":["sync","case.md"],
+    "exit":0,
+    "stdout":"~13f269",
+    "stderr":{"text":"","odd":[]},
+    "route":[],
+    "$calls":"$50a201"
+   },
+   "reports_in_sync":true,
+   "after_equals_before":"~612ec4"
+  },
+  "7cfd21":{"documents.get":"$c706c2"},
+  "7d1bca":{
+   "text":"Para before the block.\n\n`alpha = 1`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"$227781"
+  },
+  "7dab20":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para **before** the block.\n\n```python\nalpha = 1\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "local":"$fe4e59",
+   "rules":1
+  },
+  "7e23bb":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para before\n the block.\n\n```python\nalpha = 1\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "local":"$927165",
+   "rules":1
+  },
+  "7f5dc1":{
+   "text":"Para before the block.\n\n`alpha`  \n `= 1`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"~df3ea7"
+  },
+  "7fa13f":{"place":0,"needle":"gamma = 3","start":59,"end":59,"scope":"line_end","index":59},
+  "803a9d":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":31,"paragraph":{"elements":["~7fe1b4","~b3b68b","~79a9a6","~c13357","~299191","~6d5801","~1fac0e"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "808de3":["get_doc","~06e8ff","result","$8909ab",1,""],
+  "8313d4":[
+   ["get_doc","~06e8ff","result","$8c7559",1,""],
+   ["export",{"doc_id":"DOC"},"result","$d89d40",1,""],
+   "~b564fb"
+  ],
+  "8358c4":{
+   "text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -2,7 +2,7 @@\n \n ```python\n alpha = 1\n-    \n+\n beta = 2\n gamma = 3\n ```\n\n",
+   "odd":"$e63a44"
+  },
+  "86d799":["trailing spaces on lines (count): 1 (2), 2 (2), 3 (3), 4 (2)","no newline at the end"],
+  "87a37f":{"documents.get":"$8cadaf"},
+  "881610":{
+   "doc_id":"~801a1d",
+   "link":"~9dec41",
+   "version":"VERSION",
+   "snapshot":"$5ae6e0",
+   "local":"$07e1fd",
+   "rules":1
+  },
+  "888ad2":["export",{"doc_id":"DOC"},"result","$95cc78",1,""],
+  "8909ab":{"documents.get":"$3f2dc4"},
+  "891642":{
+   "text":"Para before the block.\n\n*`alpha`* `= 1`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"$227781"
+  },
+  "8940e1":["$32462b","no newline at the end"],
+  "8c4858":{
+   "text":"Para before the block.\n\n```python\nalpha = 1\n    \nbeta = 2\ngamma = 3\nRUNLAST\n```\n\nPara after the block.\n",
+   "odd":"$d8e4b4"
+  },
+  "8c7559":{"documents.get":"$1bb6c6"},
+  "8cadaf":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 $1eb495 ~f01395 ~0211a0]"}},
+  "8d8c01":{
+   "text":"Para before the block.\n\n`alphaMIDDLE = 1`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"$227781"
+  },
+  "8f4dff":{"place":0,"needle":"gamma = 3","start":55,"end":55,"scope":"line_end","index":55},
+  "8f50c0":{
+   "text":"Para before the block.\n\n```python\nalpha = 1\n    \nbeta = 2\ngamma = 3\nLASTADDED = 9\n```\n\nPara after the block.\n",
+   "odd":"$d8e4b4"
+  },
+  "8fddf3":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":32,"paragraph":{"elements":["~bef30b","~e470bb","~0c1761","$178ffe","~73a3cd","~1b9c73","~b8fbca","~595d1c"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "91da96":{
+   "text":"\n```python\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"~28d677"
+  },
+  "927165":{
+   "text":"Para before\n the block.\n\n```python\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$c7ba3a"
+  },
+  "943516":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":30,"paragraph":{"elements":["~1c9c00",{"startIndex":9,"endIndex":11,"textRun":"~50b53d"},"~d2b994","~b2e956","~af2619","~d685bb"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "95cc78":{
+   "text":"Para **before** the block.\n\n`alpha = 1`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"$227781"
+  },
+  "966a28":{
+   "text":"Para before the block.\n\nADDEDLINE paragraph.\n\n```python\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$da2eac"
+  },
+  "96a81f":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~73a9d8 ~0b5ac0 ~0adc0a ~f01395 $1eb495 ~f01395 ~0211a0]"}
+  },
+  "96ec28":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395","~b3c596",{"startIndex":0,"endIndex":31,"paragraph":{"elements":["~c7349e","~79a9a6","~c13357","~299191","~6d5801","~1fac0e"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "97f777":["$808de3","$31360f","~b564fb"],
+  "98254c":[
+   ["get_doc","~06e8ff","result","$bb5dfb",1,""],
+   ["export",{"doc_id":"DOC"},"result","$2ed595",1,""],
+   "~b564fb"
+  ],
+  "985f42":[["get_doc","~06e8ff","result","$493d31",1,""],"$f6b92e","~b564fb"],
+  "9a6a69":{
+   "text":"STARTLINE here.\n\nPara before the block.\n\n```python\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$da2eac"
+  },
+  "9df00c":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":39,"paragraph":{"elements":["~1c9c00","~79a9a6","~c13357","~299191",{"startIndex":21,"endIndex":38,"textRun":"~6857bc"},"~c58984"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "9e444e":{"sync":"$db8af7","reports_in_sync":true,"after_equals_before":"~612ec4"},
+  "a454f1":{
+   "text":"Para before the block.\n\n*`alpha`* `= 1`\n```python\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$d8e4b4"
+  },
+  "a4e1b8":{
+   "text":"Para before the block.\n\n`alpha = 1`  \n   \n`beta = 2`  \n`gamma = 3`  \n`LASTADDED = 9`\n\nPara after the block.",
+   "odd":"$550b54"
+  },
+  "a6d1e7":["$55e647","no newline at the end"],
+  "a6e2b6":{"documents.get":"$fe970f"},
+  "a8c7f1":{
+   "text":"Para before the block.\n\n`alpha = 1`  \n   \n`beta = 2`  \n`gamma = 3`  \n`LASTADDED`\n\nPara after the block.",
+   "odd":"$550b54"
+  },
+  "a9e222":{
+   "text":"Para before the block.\n\n[`alpha`](https://example.com/linked) `= 1`\n```python\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$d8e4b4"
+  },
+  "aaa3dd":{
+   "text":"Para before the block.\n\n`alpha = 1`   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"~20a20b"
+  },
+  "aae17b":{
+   "text":"Para CHANGED the block.\n\n```python\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$d8e4b4"
+  },
+  "ac0896":{"$meta":"~51ab57","body":{"$content":"[~11661e ~4ba291 ~928eca ~f01395 $1eb495 ~f01395 ~0211a0]"}},
+  "aca52d":[["get_doc","~06e8ff","result","$2d3770",1,""],"$f6b92e","~b564fb"],
+  "ae21c1":[
+   ["get_doc","~06e8ff","result","$6ba301",1,""],
+   ["export",{"doc_id":"DOC"},"result","$8d8c01",1,""],
+   "~b564fb"
+  ],
+  "b1f16c":["export",{"doc_id":"DOC"},"result","$56a6c2",1,""],
+  "b2eb42":["export",{"doc_id":"DOC"},"result","$6b6e27",1,""],
+  "b4a2b1":{
+   "text":"Para before the block.  \nADDEDLINE paragraph.\n\n`alpha = 1`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"$577ee8"
+  },
+  "b4b4ee":{"$meta":"~51ab57","body":{"$content":"[~11661e ~fec70f ~f01395 $1eb495 ~f01395 ~0211a0]"}},
+  "b4e23a":[
+   ["get_doc","~06e8ff","result","$6efd8a",1,""],
+   ["export",{"doc_id":"DOC"},"result","$b4a2b1",1,""],
+   "~b564fb"
+  ],
+  "b64e49":{"documents.get":"$803a9d"},
+  "b965d1":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":31,"paragraph":{"elements":["~1f004b","~b3b68b","~79a9a6","~c13357","~299191","~6d5801","~1fac0e"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "bab6b5":{"documents.get":"$ceecf4"},
+  "bb5dfb":{"documents.get":"$9df00c"},
+  "c1b9d9":{
+   "text":"Para before the block.\n\n~~`alpha`~~ `= 1`\n```python\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$d8e4b4"
+  },
+  "c4c8d2":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~9e0a0f ~0b5ac0 ~73a9d8 ~f01395 $1eb495 ~f01395 ~0211a0]"}
+  },
+  "c706c2":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":33,"paragraph":{"elements":["~b2eac9","~fc6536","~f2a8eb","~599010","~4ec68d","~4f6e84"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "c79e8b":{
+   "text":"Para before the block.\n\n   \nbeta \\= 2  \ngamma \\= 3\n\nPara after the block.",
+   "odd":"~20a20b"
+  },
+  "c7ba3a":["$32462b"],
+  "ca1927":{
+   "text":"Para before the block.\n\n**`alpha`** `= 1`\n```python\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$d8e4b4"
+  },
+  "ca4b7f":["export",{"doc_id":"DOC"},"result","$411eb6",1,""],
+  "ca9ad1":[
+   ["get_doc","~06e8ff","result","$298ab0",1,""],
+   ["export",{"doc_id":"DOC"},"result","$aaa3dd",1,""],
+   "~b564fb"
+  ],
+  "cb0b6f":{"documents.get":"$000d17"},
+  "cde059":{
+   "text":"Para before the block.\n\n`CHANGED = 1`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"$227781"
+  },
+  "ceecf4":{"$meta":"~51ab57","body":{"$content":"[~11661e ~5684c2 ~f01395 $1eb495 ~f01395 ~0211a0]"}},
+  "cfb6d7":{
+   "text":"Para before the block.\n```python\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"~28d677"
+  },
+  "cff30f":{
+   "text":"Para before the block.\n\n`alpha = 1`  \n`ADDEDLINE`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"~df3ea7"
+  },
+  "d0e6c0":{"documents.get":"$b4b4ee"},
+  "d35f6a":{"documents.get":"$56865a"},
+  "d5b568":[
+   ["get_doc","~06e8ff","result","$6355f8",1,""],
+   ["export",{"doc_id":"DOC"},"result","$891642",1,""],
+   "~b564fb"
+  ],
+  "d658cb":{
+   "text":"Para before the block.\n\nADDEDLINE paragraph.\n\n`alpha = 1`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"$f4aa8c"
+  },
+  "d68d1e":{
+   "name":"md2gdoc roundtrip tool",
+   "markdown":{
+    "text":"Para before the block.\n\n`alpha = 1`  \n&nbsp;  \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.\n",
+    "odd":"~9dd4a0"
+   },
+   "folder":null
+  },
+  "d68d3f":{
+   "text":"Para before the block.\n\n```python\nalpha = 1\nRUNLINE\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$c7ba3a"
+  },
+  "d6fdf9":["export",{"doc_id":"DOC"},"result","$cde059",1,""],
+  "d85499":[["get_doc","~06e8ff","result","$0ab22a",1,""],"$066d3c","~b564fb"],
+  "d89c9e":{
+   "text":"Para before  \nthe block.\n\n`alpha = 1`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"$577ee8"
+  },
+  "d89d40":{
+   "text":"STARTLINE here.  \nPara before the block.\n\n`alpha = 1`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"$577ee8"
+  },
+  "d8e4b4":["$55e647"],
+  "da2eac":["trailing spaces on lines (count): 7 (4)"],
+  "daef4f":[["get_doc","~06e8ff","result","$bab6b5",1,""],"$066d3c","~b564fb"],
+  "db8af7":{
+   "argv":["sync","case.md"],
+   "exit":0,
+   "stdout":"~13f269",
+   "stderr":{"text":"","odd":[]},
+   "route":[],
+   "$calls":"$97f777"
+  },
+  "dd719e":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para before the block.\n\n```python\nalpha\n = 1\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "local":"$039e9c",
+   "rules":1
+  },
+  "e06895":[
+   ["get_doc","~06e8ff","result","$241e59",1,""],
+   ["export",{"doc_id":"DOC"},"result","$0ca064",1,""],
+   "~b564fb"
+  ],
+  "e21078":{"$meta":"~51ab57","body":{"$content":"[~11661e ~f01395 $1eb495 ~f01395 ~0211a0]"}},
+  "e230be":{
+   "$meta":"~97b8f1",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395","$1eb495","~f01395","~0211a0","~0b5ac0","~8f8c34","~0b5ac0","~460fe6","~9a6ecb",{"startIndex":0,"endIndex":98,"paragraph":{"elements":[{"startIndex":0,"endIndex":98,"textRun":{"content":"https://docs.google.com/document/d/0_0000000000000000000000000-0000000000000000/edit?usp=drivesdk\n","textStyle":{}}}],"paragraphStyle":"~16c851","bullet":"~916774"}}]
+   },
+   "lists":"~87e439"
+  },
+  "e61075":{
+   "text":"Para before  \n the block.\n\n```py\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.",
+   "odd":"~12e924"
+  },
+  "e63a44":["trailing spaces on lines (count): 5 (1), 8 (4)"],
+  "e98b8f":{
+   "text":"Para before the block.\n\n`alpha = 1`  \n   \n`beta = 2`  \n`gamma = 3`\n\nPara after the block.  \nENDLINE here.",
+   "odd":["trailing spaces on lines (count): 3 (2), 4 (3), 5 (2), 8 (2)","no newline at the end"]
+  },
+  "ea899a":[
+   ["get_doc","~06e8ff","result","$b64e49",1,""],
+   ["export",{"doc_id":"DOC"},"result","$40d325",1,""],
+   "~b564fb"
+  ],
+  "ead865":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":45,"paragraph":{"elements":["~1c9c00","~79a9a6","~c13357","~299191","~6d5801","~bdbfb3",{"startIndex":31,"endIndex":44,"textRun":"~e66a3e"},"~eca445"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "eef592":{
+   "text":"```python\n\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"~28d677"
+  },
+  "f4aa8c":["trailing spaces on lines (count): 5 (2), 6 (3), 7 (2)","no newline at the end"],
+  "f6b92e":["export",{"doc_id":"DOC"},"result","$7f5dc1",1,""],
+  "f923e1":{
+   "text":"Para before the block.\n\n```python\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"~28d677"
+  },
+  "f94577":"Para before the block.\n\n```\nalpha = 1\n\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "fa4006":{"documents.get":"$7548ff"},
+  "fbd68b":{
+   "text":"Para before the block.\n\n```python\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n\nENDLINE here.\n",
+   "odd":"$d8e4b4"
+  },
+  "fd5499":{
+   "text":"Para before the block.\n\n```python\nalphaMIDDLE = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$d8e4b4"
+  },
+  "fd5aad":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~73a9d8 ~f01395 $1eb495 ~f01395 ~0211a0 ~0b5ac0 ~0c2690]"}
+  },
+  "fe1959":"alpha = 1\u000b \u000bbeta = 2\u000bgamma = 3\n",
+  "fe4e59":{
+   "text":"Para **before** the block.\n\n```python\nalpha = 1\n    \nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":"$d8e4b4"
+  },
+  "fe51dd":{
+   "argv":["sync","case.md"],
+   "exit":2,
+   "stdout":{"text":"","odd":[]},
+   "stderr":"~f49b7a",
+   "route":[],
+   "$calls":"$97f777"
+  },
+  "fe970f":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":31,"paragraph":{"elements":["~1c9c00","~79a9a6","~c13357","~299191",{"startIndex":21,"endIndex":31,"textRun":"~a587df"}],"paragraphStyle":"~09c686"}},"~5a679a","~f01395","~0211a0"]
+   }
+  }
+ }
+}

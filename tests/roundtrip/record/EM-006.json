@@ -1,0 +1,232 @@
+{
+ "format":2,
+ "id":"EM-006",
+ "feature":"emphasis",
+ "title":"$11d5ed",
+ "tier":"IMPORT",
+ "covers":"$11d5ed",
+ "input":"$7842ba",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"6fe2f912d8be6ce09cee02ece31058b38bbe2d78952fbf62a0a1102efbf82159",
+  "runs":[
+   {"started":"2026-12-06T08:10:14Z","finished":"2026-12-06T08:10:25Z"},
+   {"started":"2026-12-06T08:10:25Z","finished":"2026-12-06T08:10:35Z"}
+  ],
+  "digest":"1ab3004fdceb3acab017df5a82e4e81c3f90b0a4de3cf1dc341c49801e9c209c",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\nBold **opens here and closes** there.\n\nBold **with `code` and [a link](https://example.com/page)** inside.\n\nRuns **a**b**c** and *x**y**z* and a\\_\\_b\\_\\_c.\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":34,"paragraph":{"elements":["$1853b7",{"startIndex":5,"endIndex":26,"textRun":{"content":"opens here and closes","textStyle":{"bold":true}}},"$d4e8c0"],"paragraphStyle":"~09c686"}},"~f01395","$45b8f9","~f01395","$da7acd","~f01395","~0211a0"]}},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"f91c9b7827faeda6b9edf0096154544db5e2f33d0eb6dd81eab01cdc51036ca7",
+  "runs":[
+   {"started":"2026-12-06T08:10:54Z","finished":"2026-12-06T08:11:00Z"},
+   {"started":"2026-12-06T08:11:00Z","finished":"2026-12-06T08:11:06Z"}
+  ],
+  "digest":"2775d686660a146ab45dd9f59605d18da95ce216fbed7040ff04b8a7db7d1e67",
+  "agreement":"~58ea04",
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":"$f59813","route":["files.create"],"$calls":[["create","$35b27c","result","~b65518",1,""],"$7ee1b6","~b564fb"]},
+    "file_after":"$7842ba",
+    "state":"$67e6cb",
+    "export_after":"$90d42d",
+    "documents.get":"$f06a07",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~07a6e4",
+    "before_equals_init":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":["$383ca4","$7ee1b6","~b564fb"]},
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$7842ba",
+    "state_after":"$67e6cb",
+    "export_after":"$90d42d",
+    "documents.get":"$f06a07",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{},
+   "file_edits":{}
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"563e62c027c576a436be9bbb42adcd666ede47ae9dccc7fab9177dc485fa08da",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"~281919",
+    "started":"2026-12-06T08:11:07Z",
+    "finished":"2026-12-06T08:11:20Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":"~b5ee65","stderr":"$f59813","route":"~45ccde","$calls":[["create","$35b27c","result","~b65518",1,"~e9eb3e"],"$7ee1b6","$383ca4",["get_doc","~2c2141","result",{"documents.get":{"$meta":"~9658de","tabs":[{"tabProperties":"~4ebe8e","documentTab":{"body":"$4d6bdf"}}]}},1,""],["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nBold **opens here**  \n**and closes** there.\n\nBold **with `code` and [a link](https://example.com/page)** inside.\n\nRuns **a**b**c** and *x**y**z* and a__b__c.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk\n","odd":"~ed0b83"}},"result","VERSION",1,""],"$1ab8a3","~b564fb"]},"file_after":"$c0fb68","state":"$ff889c","export_after":"$28a8aa","documents.get":"$375e23","_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$375e23"},1,""],"$1ab8a3","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$c0fb68","state_after":"$ff889c","export_after":"$28a8aa","documents.get":"$375e23","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~45ccde"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"$236e05",
+    "started":"2026-12-06T08:11:20Z",
+    "finished":"2026-12-06T08:11:34Z",
+    "observed":{"route":"~5f85db","init":{"command":{"argv":"~5f85db","exit":0,"stdout":{"text":"created https://docs.google.com/document/d/000000000000000000000000000000_000000000_000/edit?usp=drivesdk\n","odd":[]},"stderr":"~5f85db","route":"~5f85db","traffic":[{"call":"create","args":"~5f85db","result":{"doc_id":"$236e05","link":"$4cc42e","version":"VERSION"},"_tries":1,"_answered_by":"~5f85db"},"~5f85db",{"call":"get_doc","args":"~5f85db","result":{"documents.get":{"$meta":{"body":"~5f85db","revisionId":"REVISION_ID","suggestionsViewMode":"SUGGESTIONS_INLINE","documentId":"$236e05","commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED","dropped_styles_sha256":"~5f85db"}}},"_tries":1},{"call":"get_doc","args":"~5f85db","result":{"documents.get":{"$meta":{"revisionId":"REVISION_ID","suggestionsViewMode":"SUGGESTIONS_INLINE","documentId":"$236e05","tabs":"~5f85db","commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","dropped_styles_sha256":"~5f85db"}}},"_tries":1},{"call":"update","args":{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nBold **opens here**  \n**and closes** there.\n\nBold **with `code` and [a link](https://example.com/page)** inside.\n\nRuns **a**b**c** and *x**y**z* and a__b__c.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/000000000000000000000000000000_000000000_000/edit?usp=drivesdk\n","odd":"~5f85db"}},"result":"VERSION","_tries":1},"$b911ae","~5f85db"]},"file_after":"$c6b37f","state":"$056004","export_after":"$001efa","documents.get":"$6aa31b","_settle":"~5f85db","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~5f85db","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~5f85db","stderr":{"text":"","odd":[]},"route":[],"traffic":[{"call":"get_doc","args":"~5f85db","result":{"documents.get":"$6aa31b"},"_tries":1},"$b911ae","~5f85db"]},"reports_in_sync":true,"file_changed":false,"file_after":"$c6b37f","state_after":"$056004","export_after":"$001efa","documents.get":"$6aa31b","_settle":"~5f85db","tool_reads_equal_settled":true,"route":"~5f85db"},"doc_edits":{},"file_edits":{}}
+   }
+  ],
+  "differ":false,
+  "differences":[],
+  "runs_again":{},
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "001efa":{
+   "text":"Para before the block.\n\nBold **opens here**  \n**and closes** there.\n\nBold **with `code` and [a link](https://example.com/page)** inside.\n\nRuns **a**b**c** and *x**y**z* and a\\_\\_b\\_\\_c.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* [https\\://docs.google.com/document/d/000000000000000000000000000000\\_000000000\\_000/edit?usp=drivesdk](https://docs.google.com/document/d/000000000000000000000000000000_000000000_000/edit?usp=drivesdk)",
+   "odd":"~5f85db"
+  },
+  "056004":{
+   "doc_id":"$236e05",
+   "link":"$4cc42e",
+   "version":"VERSION",
+   "snapshot":"~5f85db",
+   "local":"~5f85db",
+   "rules":1
+  },
+  "11d5ed":"emphasis across a line break, around a code span and a link, and runs back to back",
+  "1853b7":{"startIndex":0,"endIndex":5,"textRun":{"content":"Bold ","textStyle":{}}},
+  "1ab8a3":["export",{"doc_id":"DOC"},"result","$28a8aa",1,""],
+  "236e05":"000000000000000000000000000000_000000000_000",
+  "28a8aa":{
+   "text":"Para before the block.\n\nBold **opens here**  \n**and closes** there.\n\nBold **with `code` and [a link](https://example.com/page)** inside.\n\nRuns **a**b**c** and *x**y**z* and a\\_\\_b\\_\\_c.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* [https\\://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk](https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk)",
+   "odd":["trailing spaces on lines (count): 3 (2), 14 (2), 15 (2)","no newline at the end"]
+  },
+  "35b27c":{
+   "name":"md2gdoc roundtrip tool",
+   "markdown":{
+    "text":"Para before the block.\n\nBold **opens here  \nand closes** there.\n\nBold **with `code` and [a link](https://example.com/page)** inside.\n\nRuns **a**b**c** and *x**y**z* and a__b__c.\n\nPara after the block.\n",
+    "odd":"~ed0b83"
+   },
+   "folder":null
+  },
+  "375e23":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":34,"paragraph":{"elements":["$1853b7",{"startIndex":5,"endIndex":15,"textRun":{"content":"opens here","textStyle":{"bold":true}}},"~61e98a",{"startIndex":16,"endIndex":26,"textRun":{"content":"and closes","textStyle":{"bold":true}}},"$d4e8c0"],"paragraphStyle":"~09c686"}},"~f01395","$45b8f9","~f01395","$da7acd","~f01395","~0211a0","~f01395","~8f8c34","~f01395","~9c6771","~ac2e95","~0717c6"]
+   },
+   "lists":"~8d584a"
+  },
+  "383ca4":["get_doc","~06e8ff","result",{"documents.get":"$f06a07"},1,""],
+  "45b8f9":{
+   "startIndex":0,
+   "endIndex":34,
+   "paragraph":{
+    "elements":["$1853b7",{"startIndex":5,"endIndex":10,"textRun":{"content":"with ","textStyle":{"bold":true}}},{"startIndex":10,"endIndex":14,"textRun":{"content":"code","textStyle":"~05aea9"}},{"startIndex":14,"endIndex":19,"textRun":{"content":" and ","textStyle":{"bold":true}}},{"startIndex":19,"endIndex":25,"textRun":{"content":"a link","textStyle":"~b2db0c"}},{"startIndex":25,"endIndex":34,"textRun":"~b786b8"}],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "4cc42e":"https://docs.google.com/document/d/000000000000000000000000000000_000000000_000/edit?usp=drivesdk",
+  "4d6bdf":{
+   "$content":[
+    "~11661e",
+    "~73a9d8",
+    "~f01395",
+    {"startIndex":0,"endIndex":34,"paragraph":{"elements":["$1853b7",{"startIndex":5,"endIndex":26,"textRun":{"content":"opens here\u000band closes","textStyle":{"bold":true}}},"$d4e8c0"],"paragraphStyle":"~09c686"}},
+    "~f01395",
+    "$45b8f9",
+    "~f01395",
+    "$da7acd",
+    "~f01395",
+    "~0211a0"
+   ]
+  },
+  "55b453":{
+   "text":"Para before the block.\n\nBold **opens here**\n**and closes** there.\n\nBold **with `code` and [a link](https://example.com/page)** inside.\n\nRuns **a**b**c** and *x**y**z* and a__b__c.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "67e6cb":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$55b453",
+   "local":"$7842ba",
+   "rules":1
+  },
+  "6aa31b":{
+   "$meta":{
+    "lists":"~5f85db",
+    "revisionId":"REVISION_ID",
+    "suggestionsViewMode":"SUGGESTIONS_INLINE",
+    "documentId":"$236e05",
+    "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+    "dropped_styles_sha256":"~5f85db"
+   },
+   "body":{
+    "content":["~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db",{"startIndex":233,"endIndex":331,"paragraph":{"elements":[{"startIndex":233,"endIndex":330,"textRun":{"content":"$4cc42e","textStyle":{"underline":true,"foregroundColor":"~5f85db","link":{"url":"$4cc42e"}}}},"~5f85db"],"paragraphStyle":"~5f85db","bullet":"~5f85db"}}]
+   }
+  },
+  "7842ba":{
+   "text":"Para before the block.\n\nBold **opens here\nand closes** there.\n\nBold **with `code` and [a link](https://example.com/page)** inside.\n\nRuns **a**b**c** and *x**y**z* and a__b__c.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "7ee1b6":["export",{"doc_id":"DOC"},"result","$90d42d",1,""],
+  "90d42d":{
+   "text":"Para before the block.\n\nBold **opens here**  \n**and closes** there.\n\nBold **with `code` and [a link](https://example.com/page)** inside.\n\nRuns **a**b**c** and *x**y**z* and a\\_\\_b\\_\\_c.\n\nPara after the block.",
+   "odd":"~d897e8"
+  },
+  "b911ae":{"call":"export","args":{"doc_id":"DOC"},"result":"$001efa","_tries":1},
+  "c0fb68":{
+   "text":"Para before the block.\n\nBold **opens here\nand closes** there.\n\nBold **with `code` and [a link](https://example.com/page)** inside.\n\nRuns **a**b**c** and *x**y**z* and a__b__c.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk\n",
+   "odd":[]
+  },
+  "c6b37f":{
+   "text":"Para before the block.\n\nBold **opens here\nand closes** there.\n\nBold **with `code` and [a link](https://example.com/page)** inside.\n\nRuns **a**b**c** and *x**y**z* and a__b__c.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/000000000000000000000000000000_000000000_000/edit?usp=drivesdk\n",
+   "odd":[]
+  },
+  "d4e8c0":{"startIndex":26,"endIndex":34,"textRun":{"content":" there.\n","textStyle":{}}},
+  "da7acd":{
+   "startIndex":0,
+   "endIndex":30,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":5,"textRun":{"content":"Runs ","textStyle":{}}},{"startIndex":5,"endIndex":6,"textRun":{"content":"a","textStyle":{"bold":true}}},{"startIndex":6,"endIndex":7,"textRun":{"content":"b","textStyle":{}}},{"startIndex":7,"endIndex":8,"textRun":{"content":"c","textStyle":{"bold":true}}},{"startIndex":8,"endIndex":13,"textRun":"~0dcd87"},{"startIndex":13,"endIndex":14,"textRun":{"content":"x","textStyle":{"italic":true}}},{"startIndex":14,"endIndex":15,"textRun":{"content":"y","textStyle":{"bold":true,"italic":true}}},{"startIndex":15,"endIndex":16,"textRun":{"content":"z","textStyle":{"italic":true}}},{"startIndex":16,"endIndex":30,"textRun":{"content":" and a__b__c.\n","textStyle":{}}}],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "f06a07":{"$meta":"~51ab57","body":"$4d6bdf"},
+  "f59813":{
+   "text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,7 +1,7 @@\n Para before the block.\n \n-Bold **opens here\n-and closes** there.\n+Bold **opens here**\n+**and closes** there.\n \n Bold **with `code` and [a link](https://example.com/page)** inside.\n \n\n",
+   "odd":"~687ce0"
+  },
+  "ff889c":{
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$55b453",
+   "local":"$7842ba",
+   "rules":1
+  }
+ }
+}

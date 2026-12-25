@@ -1,0 +1,37 @@
+{
+ "format":2,
+ "id":"CB-453",
+ "feature":"code block",
+ "title":"mixed 43: a 3-backtick fence, the language js, one line, in a quote, after a heading and a blank line, no blank line after it",
+ "tier":"IMPORT",
+ "covers":"~c02e6d",
+ "input":{"text":"## A heading\n\n> ```js\n> alpha = 1\n> ```\nPara after the block.\n","odd":[]},
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"b3e6a1e77cffd1dfbef19118cf6ce33478859e06f3f7ff7f9fc4a962717d6587",
+  "runs":[
+   {"started":"2026-12-06T07:25:41Z","finished":"2026-12-06T07:25:51Z"},
+   {"started":"2026-12-06T07:25:51Z","finished":"2026-12-06T07:26:00Z"}
+  ],
+  "digest":"17390d299be3dd642b1ea1cce832fbb71f1c0bd2b4fcd7b7c43012c5d82c5de5",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"## **A heading**\n\n```js\nalpha = 1\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~a8327f ~7db0b9 ~080409 ~0211a0]"}},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-205",
+ "feature":"code block",
+ "title":"an info string with a `#`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```c#\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"308af9d96fd658f1b5133d48cfd30b5224f929ea2aaaff0f1a8f4c2ac7c9cb0e",
+  "runs":[
+   {"started":"2026-12-06T05:44:14Z","finished":"2026-12-06T05:44:23Z"},
+   {"started":"2026-12-06T05:44:23Z","finished":"2026-12-06T05:44:33Z"}
+  ],
+  "digest":"~30977d",
+  "agreement":"~11c501",
+  "observed":"~5be30c"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

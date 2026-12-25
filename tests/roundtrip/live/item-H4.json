@@ -1,0 +1,244 @@
+{
+ "format":1,
+ "item":"H4",
+ "stage":7,
+ "title":"other relative link targets",
+ "asked":"What Google stores and exports for `../x.md`, `./x.md`, `/x`, `x.md#part` and `folder/`, imported and by request.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "H4 other relative link targets":{
+   "case":null,
+   "input":{
+    "text":"Para before the block.\n\nUp [link](../x.md) words here.\n\nDot [link](./x.md) words here.\n\nRoot [link](/x) words here.\n\nPart [link](x.md#part) words here.\n\nFolder [link](folder/) words here.\n\nPlain words six seven eight nine ten.\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "input_from":"live.py: a paragraph with a link of each form",
+   "planned":[
+    {"step":"up and dot","what":"$6198be","kind":"batch"},
+    {"step":"part and folder","what":"$aaa015","kind":"batch"},
+    {"step":"root","what":"$69aa80","kind":"batch"}
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-17T03:34:38Z","route":"files.create","before":"$4be017","steps":"$8bae7d"},
+    {"run":"B","_at":"2026-12-17T03:34:58Z","route":"files.create","before":"$4be017","steps":"$8bae7d"}
+   ],
+   "agree":true,
+   "differences":[],
+   "shapes_not_proven_when_sent":[["up and dot",[]],["part and folder",[]],["root",[]]],
+   "allowed":[],
+   "model":{
+    "run":"model",
+    "_at":"2026-12-17T03:34:32Z",
+    "route":"files.create",
+    "before":{"export":{"text":"Para before the block.\n\nUp [link](http://../x.md) words here.\n\nDot [link](http://./x.md) words here.\n\nRoot [link](http:///x) words here.\n\nPart [link](http://x.md#part) words here.\n\nFolder [link](http://folder/) words here.\n\nPlain words six seven eight nine ten.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-1","dropped_styles_sha256":"$db4700"},"body":{"$content":["$6f79bd","$baf190","$8edca0","$fcb9f6","$8edca0","$63fcaf","$8edca0","$846cfa","$8edca0","$668b18","$8edca0","$3f5ee6","$8edca0",{"startIndex":0,"endIndex":38,"paragraph":{"elements":"$73642e","paragraphStyle":"$872b6c"}},"$8edca0","$10e43b"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "steps":[{"step":"up and dot","what":"$6198be","kind":"batch","requests":"$9cab85","write_control":"$331260","_tries":{"n":1,"failed":[]},"reply":{"writeControl":{"requiredRevisionId":"rev-2"}},"after":{"export":{"text":"Para before the block.\n\nUp [link](http://../x.md) words here.\n\nDot [link](http://./x.md) words here.\n\nRoot [link](http:///x) words here.\n\nPart [link](http://x.md#part) words here.\n\nFolder [link](http://folder/) words here.\n\nPlain words [six](http://../x.md) [seven](http://./x.md) eight nine ten.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-2","dropped_styles_sha256":"$db4700"},"body":{"$content":["$6f79bd","$baf190","$8edca0","$fcb9f6","$8edca0","$63fcaf","$8edca0","$846cfa","$8edca0","$668b18","$8edca0","$3f5ee6","$8edca0",{"startIndex":0,"endIndex":38,"paragraph":{"elements":"$455d03","paragraphStyle":"$872b6c"}},"$8edca0","$10e43b"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}},{"step":"part and folder","what":"$aaa015","kind":"batch","requests":"$78f878","write_control":"$331260","_tries":{"n":1,"failed":[]},"reply":{"writeControl":{"requiredRevisionId":"rev-3"}},"after":{"export":{"text":"Para before the block.\n\nUp [link](http://../x.md) words here.\n\nDot [link](http://./x.md) words here.\n\nRoot [link](http:///x) words here.\n\nPart [link](http://x.md#part) words here.\n\nFolder [link](http://folder/) words here.\n\nPlain words [six](http://../x.md) [seven](http://./x.md) eight [nine](http://x.md#part) [ten](http://folder/).\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-3","dropped_styles_sha256":"$db4700"},"body":{"$content":["$6f79bd","$baf190","$8edca0","$fcb9f6","$8edca0","$63fcaf","$8edca0","$846cfa","$8edca0","$668b18","$8edca0","$3f5ee6","$8edca0",{"startIndex":0,"endIndex":38,"paragraph":{"elements":"$f40b71","paragraphStyle":"$872b6c"}},"$8edca0","$10e43b"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}},{"step":"root","what":"$69aa80","kind":"batch","requests":"$7494d7","write_control":"$331260","_tries":{"n":1,"failed":[]},"reply":{"writeControl":{"requiredRevisionId":"rev-4"}},"after":{"export":{"text":"Para before the block.\n\nUp [link](http://../x.md) words here.\n\nDot [link](http://./x.md) words here.\n\nRoot [link](http:///x) words here.\n\nPart [link](http://x.md#part) words here.\n\nFolder [link](http://folder/) words here.\n\nPlain words [six](http://../x.md) [seven](http://./x.md) [eight](http:///x) [nine](http://x.md#part) [ten](http://folder/).\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-4","dropped_styles_sha256":"$db4700"},"body":{"$content":["$6f79bd","$baf190","$8edca0","$fcb9f6","$8edca0","$63fcaf","$8edca0","$846cfa","$8edca0","$668b18","$8edca0","$3f5ee6","$8edca0",{"startIndex":0,"endIndex":38,"paragraph":{"elements":"$2ade2c","paragraphStyle":"$872b6c"}},"$8edca0","$10e43b"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}}]
+   }
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "0211a0":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$4a1e93","paragraphStyle":"$09c686"}},
+  "0841da":[
+   {"startIndex":0,"endIndex":7,"textRun":{"content":"Folder ","textStyle":{}}},
+   {"startIndex":7,"endIndex":11,"textRun":{"content":"link","textStyle":"$aac0e2"}},
+   {"startIndex":11,"endIndex":24,"textRun":"$2f65a8"}
+  ],
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "10e43b":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$4a1e93","paragraphStyle":"$872b6c"}},
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "22ca82":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"http://./x.md"}},
+  "281919":"00000000000000000000000000000000000000000000",
+  "2ade2c":[
+   "$b406ba",
+   "$63ce86",
+   "$a8ca2b",
+   "$adc55c",
+   {"startIndex":21,"endIndex":22,"textRun":{"content":" ","textStyle":{}}},
+   {"startIndex":22,"endIndex":27,"textRun":{"content":"eight","textStyle":"$d16944"}},
+   {"startIndex":27,"endIndex":28,"textRun":{"content":" ","textStyle":{}}},
+   "$6fa5b3",
+   "$c845be",
+   "$8d033b",
+   "$43c6a6"
+  ],
+  "2f65a8":{"content":" words here.\n","textStyle":{}},
+  "331260":"the requiredRevisionId of the documents.get before",
+  "3f5ee6":{"startIndex":0,"endIndex":24,"paragraph":{"elements":"$0841da","paragraphStyle":"$872b6c"}},
+  "43c6a6":{"startIndex":36,"endIndex":38,"textRun":{"content":".\n","textStyle":{}}},
+  "455d03":[
+   "$b406ba",
+   "$63ce86",
+   "$a8ca2b",
+   "$adc55c",
+   {"startIndex":21,"endIndex":38,"textRun":{"content":" eight nine ten.\n","textStyle":{}}}
+  ],
+  "476d8e":[
+   {"startIndex":0,"endIndex":4,"textRun":{"content":"Dot ","textStyle":{}}},
+   {"startIndex":4,"endIndex":8,"textRun":{"content":"link","textStyle":"$22ca82"}},
+   {"startIndex":8,"endIndex":21,"textRun":"$2f65a8"}
+  ],
+  "4a1e93":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+  "4be017":{
+   "export":{
+    "text":"Para before the block.\n\nUp [link](../x.md) words here.\n\nDot [link](./x.md) words here.\n\nRoot [link](http:///x) words here.\n\nPart [link](http://x.md#part) words here.\n\nFolder [link](http://folder/) words here.\n\nPlain words six seven eight nine ten.\n\nPara after the block.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395","$f3fd8b","$f01395","$e0d09b","$f01395","$8ae55d","$f01395","$edf0c5","$f01395","$ae1cd9","$f01395",{"startIndex":0,"endIndex":38,"paragraph":{"elements":"$73642e","paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5b9e6a":{"is_the_one_read_before_the_step":false,"is_the_one_in_the_reply":true},
+  "5c30ab":{"startIndex":9,"endIndex":22,"textRun":"$2f65a8"},
+  "6198be":"`updateTextStyle` link `../x.md` over `six` and `./x.md` over `seven`, one batch",
+  "63ce86":{"startIndex":12,"endIndex":15,"textRun":{"content":"six","textStyle":"$ba2485"}},
+  "63fcaf":{"startIndex":0,"endIndex":21,"paragraph":{"elements":"$476d8e","paragraphStyle":"$872b6c"}},
+  "668b18":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$aff853","paragraphStyle":"$872b6c"}},
+  "69aa80":"`updateTextStyle` link `/x` over `eight`",
+  "6f79bd":{"endIndex":1,"sectionBreak":{}},
+  "6fa5b3":{"startIndex":28,"endIndex":32,"textRun":{"content":"nine","textStyle":"$885598"}},
+  "73642e":[
+   {
+    "startIndex":0,
+    "endIndex":38,
+    "textRun":{"content":"Plain words six seven eight nine ten.\n","textStyle":{}}
+   }
+  ],
+  "73a9d8":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$fd0f7c","paragraphStyle":"$09c686"}},
+  "7494d7":[
+   {
+    "updateTextStyle":{"range":{"startIndex":161,"endIndex":166},"textStyle":{"link":{"url":"/x"}},"fields":"link"}
+   }
+  ],
+  "78f878":[
+   {
+    "updateTextStyle":{"range":{"startIndex":167,"endIndex":171},"textStyle":{"link":{"url":"x.md#part"}},"fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":172,"endIndex":175},"textStyle":{"link":{"url":"folder/"}},"fields":"link"}
+   }
+  ],
+  "846cfa":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$b88825","paragraphStyle":"$872b6c"}},
+  "872b6c":{"namedStyleType":"NORMAL_TEXT"},
+  "885598":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"http://x.md#part"}},
+  "8ae55d":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$b88825","paragraphStyle":"$09c686"}},
+  "8bae7d":[
+   {
+    "step":"up and dot",
+    "what":"$6198be",
+    "kind":"batch",
+    "requests":"$9cab85",
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":{"text":"Para before the block.\n\nUp [link](../x.md) words here.\n\nDot [link](./x.md) words here.\n\nRoot [link](http:///x) words here.\n\nPart [link](http://x.md#part) words here.\n\nFolder [link](http://folder/) words here.\n\nPlain words [six](../x.md) [seven](./x.md) eight nine ten.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395","$f3fd8b","$f01395","$e0d09b","$f01395","$8ae55d","$f01395","$edf0c5","$f01395","$ae1cd9","$f01395",{"startIndex":0,"endIndex":38,"paragraph":{"elements":"$455d03","paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {
+    "step":"part and folder",
+    "what":"$aaa015",
+    "kind":"batch",
+    "requests":"$78f878",
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":{"text":"Para before the block.\n\nUp [link](../x.md) words here.\n\nDot [link](./x.md) words here.\n\nRoot [link](http:///x) words here.\n\nPart [link](http://x.md#part) words here.\n\nFolder [link](http://folder/) words here.\n\nPlain words [six](../x.md) [seven](./x.md) eight [nine](http://x.md#part) [ten](http://folder/).\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395","$f3fd8b","$f01395","$e0d09b","$f01395","$8ae55d","$f01395","$edf0c5","$f01395","$ae1cd9","$f01395",{"startIndex":0,"endIndex":38,"paragraph":{"elements":"$f40b71","paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {
+    "step":"root",
+    "what":"$69aa80",
+    "kind":"batch",
+    "requests":"$7494d7",
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":{"replies":[{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{}],"commentUpdateState":"NO_UPDATES_REQUESTED"},
+    "after":{"export":{"text":"Para before the block.\n\nUp [link](../x.md) words here.\n\nDot [link](./x.md) words here.\n\nRoot [link](http:///x) words here.\n\nPart [link](http://x.md#part) words here.\n\nFolder [link](http://folder/) words here.\n\nPlain words [six](../x.md) [seven](./x.md) [eight](http:///x) [nine](http://x.md#part) [ten](http://folder/).\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395","$f3fd8b","$f01395","$e0d09b","$f01395","$8ae55d","$f01395","$edf0c5","$f01395","$ae1cd9","$f01395",{"startIndex":0,"endIndex":38,"paragraph":{"elements":"$2ade2c","paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "8d033b":{"startIndex":33,"endIndex":36,"textRun":{"content":"ten","textStyle":"$aac0e2"}},
+  "8edca0":{"startIndex":0,"endIndex":1,"paragraph":{"elements":"$c84773","paragraphStyle":"$872b6c"}},
+  "9bba45":{"color":{"rgbColor":{"red":0.06666667,"green":0.33333334,"blue":0.8}}},
+  "9cab85":[
+   {
+    "updateTextStyle":{"range":{"startIndex":151,"endIndex":154},"textStyle":{"link":{"url":"../x.md"}},"fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":155,"endIndex":160},"textStyle":{"link":{"url":"./x.md"}},"fields":"link"}
+   }
+  ],
+  "a8ca2b":{"startIndex":15,"endIndex":16,"textRun":{"content":" ","textStyle":{}}},
+  "aaa015":"`updateTextStyle` link `x.md#part` over `nine` and `folder/` over `ten`, one batch",
+  "aac0e2":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"http://folder/"}},
+  "adc55c":{"startIndex":16,"endIndex":21,"textRun":{"content":"seven","textStyle":"$22ca82"}},
+  "ae1cd9":{"startIndex":0,"endIndex":24,"paragraph":{"elements":"$0841da","paragraphStyle":"$09c686"}},
+  "aff853":[
+   {"startIndex":0,"endIndex":5,"textRun":{"content":"Part ","textStyle":{}}},
+   {"startIndex":5,"endIndex":9,"textRun":{"content":"link","textStyle":"$885598"}},
+   "$5c30ab"
+  ],
+  "b406ba":{"startIndex":0,"endIndex":12,"textRun":{"content":"Plain words ","textStyle":{}}},
+  "b88825":[
+   {"startIndex":0,"endIndex":5,"textRun":{"content":"Root ","textStyle":{}}},
+   {"startIndex":5,"endIndex":9,"textRun":{"content":"link","textStyle":"$d16944"}},
+   "$5c30ab"
+  ],
+  "ba2485":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"http://../x.md"}},
+  "baf190":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$fd0f7c","paragraphStyle":"$872b6c"}},
+  "c1720e":[
+   {"startIndex":0,"endIndex":3,"textRun":{"content":"Up ","textStyle":{}}},
+   {"startIndex":3,"endIndex":7,"textRun":{"content":"link","textStyle":"$ba2485"}},
+   {"startIndex":7,"endIndex":20,"textRun":"$2f65a8"}
+  ],
+  "c845be":{"startIndex":32,"endIndex":33,"textRun":{"content":" ","textStyle":{}}},
+  "c84773":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+  "d0869d":{
+   "replies":[{},{}],
+   "writeControl":"$4dc1b2",
+   "documentId":"$281919",
+   "suggestionResponses":[{},{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "d16944":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"http:///x"}},
+  "db4700":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "e0d09b":{"startIndex":0,"endIndex":21,"paragraph":{"elements":"$476d8e","paragraphStyle":"$09c686"}},
+  "edf0c5":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$aff853","paragraphStyle":"$09c686"}},
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":"$c84773",
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f3fd8b":{"startIndex":0,"endIndex":20,"paragraph":{"elements":"$c1720e","paragraphStyle":"$09c686"}},
+  "f40b71":[
+   "$b406ba",
+   "$63ce86",
+   "$a8ca2b",
+   "$adc55c",
+   {"startIndex":21,"endIndex":28,"textRun":{"content":" eight ","textStyle":{}}},
+   "$6fa5b3",
+   "$c845be",
+   "$8d033b",
+   "$43c6a6"
+  ],
+  "fcb9f6":{"startIndex":0,"endIndex":20,"paragraph":{"elements":"$c1720e","paragraphStyle":"$872b6c"}},
+  "fd0f7c":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}]
+ }
+}

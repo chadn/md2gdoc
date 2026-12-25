@@ -1,0 +1,464 @@
+{
+ "format":1,
+ "item":"M7",
+ "stage":2,
+ "title":"the config file",
+ "asked":"The config file: written by the first real command, read back, read lacking a key, a value changed (tick: replace) and a tick synced.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "M7 (a) written, read back, a key lacking":{
+   "case":"PA-001",
+   "input":"$b5760b",
+   "input_from":"cases.py, PA-001",
+   "planned":[
+    {"step":"write","what":"$f3ac28","kind":"sync"},
+    {"step":"a key lacking","what":"$970637","kind":"config"},
+    {"step":"read back","what":"$336fb6","kind":"sync"},
+    "$52f8b8",
+    "$1dbb33"
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T15:05:08Z","route":"files.create","before":"$e762d7","_id_shape":{"underscore_beside_dash":false,"underscores":1,"dashes":2},"file_before":"$b5760b","state_before":"$0fd51e","steps":"$85de85"},
+    {"run":"B","_at":"2026-12-09T15:05:53Z","route":"files.create","before":"$e762d7","_id_shape":{"underscore_beside_dash":false,"underscores":1,"dashes":1},"file_before":"$b5760b","state_before":"$0fd51e","steps":"$85de85"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"`config.yaml` written with every option and its default; the key lacking appended, no other line touched; the edit by requests",
+   "offline":{"way":"requests","exit":0,"export_after":"$8345d0","file_after":"$270a9c"}
+  },
+  "M7 (b) tick: replace, and a tick synced":{
+   "case":"TL-001",
+   "input":"$369fa2",
+   "input_from":"cases.py, TL-001",
+   "planned":[
+    {"step":"tick: replace","what":"$7c96c3","kind":"config"},
+    {"step":"tick","what":"$b2eb52","kind":"sync"},
+    {"step":"second sync","what":"$de2609","kind":"sync"},
+    "$52f8b8",
+    "$1dbb33"
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T15:06:37Z","route":"files.create","before":"$281ba4","_id_shape":{"underscore_beside_dash":false,"underscores":1,"dashes":0},"file_before":"$369fa2","state_before":"$41e839","steps":"$f56710"},
+    {"run":"B","_at":"2026-12-09T15:07:24Z","route":"files.create","before":"$281ba4","_id_shape":{"underscore_beside_dash":false,"underscores":2,"dashes":1},"file_before":"$369fa2","state_before":"$41e839","steps":"$f56710"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":"the announced whole replace, WHOLE[\"tick\"]",
+   "offline":null
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "0211a0":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "0fd51e":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$bd0126",
+   "local":"$b5760b",
+   "rules":2,
+   "footer":false
+  },
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "16c851":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spacingMode":"COLLAPSE_LISTS",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "171a58":{
+   "text":"Para before the first block.\n\nAlpha line one\nbeta line two\n\nPara after the Edited.\n",
+   "odd":[]
+  },
+  "1dbb33":{"step":"carry","what":"$459062","kind":"sync"},
+  "245b66":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$4b3326",
+   "local":"$7513bd",
+   "rules":2,
+   "footer":false
+  },
+  "270a9c":{
+   "text":"Para before the first block.\n\nAlpha line one\nbeta line two\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "273349":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Alpha task one\n","textStyle":{}}}],
+  "281919":"00000000000000000000000000000000000000000000",
+  "281ba4":{
+   "export":"$367c6b",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":15,"paragraph":{"elements":"$273349","paragraphStyle":"$16c851","bullet":"$e55afa"}},{"startIndex":0,"endIndex":14,"paragraph":{"elements":"$dd3109","paragraphStyle":"$16c851","bullet":"$e55afa"}},{"startIndex":0,"endIndex":17,"paragraph":{"elements":"$ce6118","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$f01395","$0211a0"]},
+    "lists":{"LIST_1":"$70b33d"}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "2d4d91":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para after the Edited.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "331260":"the requiredRevisionId of the documents.get before",
+  "336fb6":"`md2gdoc sync` with nothing changed: the config file read with a key lacking, which the command appends",
+  "367c6b":{
+   "text":"Para before the block.\n\n- [ ] Alpha task one  \n- [x] Beta task two  \n- [ ] Gamma task three\n\nPara after the block.",
+   "odd":"$8bc3e2"
+  },
+  "369fa2":{
+   "text":"Para before the block.\n\n- [ ] Alpha task one\n- [x] Beta task two\n- [ ] Gamma task three\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "3b3a94":{
+   "startIndex":0,
+   "endIndex":29,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":29,"textRun":{"content":"Para before the first block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "3c8e79":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$273349","paragraphStyle":"$16c851","bullet":"$a3737f"}
+  },
+  "41e839":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$367c6b",
+   "local":"$369fa2",
+   "rules":2,
+   "footer":false
+  },
+  "437569":{
+   "text":"Para before the first block.\n\nAlpha line one beta line two\n\nPara after the Edited.",
+   "odd":["no newline at the end"]
+  },
+  "456a27":{
+   "bold":false,
+   "italic":false,
+   "underline":false,
+   "strikethrough":false,
+   "smallCaps":false,
+   "backgroundColor":{},
+   "foregroundColor":{"color":{"rgbColor":{}}},
+   "fontSize":{"magnitude":11,"unit":"PT"},
+   "weightedFontFamily":{"fontFamily":"Arial","weight":400},
+   "baselineOffset":"NONE"
+  },
+  "459062":"`md2gdoc sync`: it must carry the Doc's edit, `Edited`, into the file",
+  "49fbbc":{"reads":3,"differing":0,"tried_again":0,"check":"three equal reads"},
+  "4b3326":{
+   "text":"Para before the block.\n\n- [x] Alpha task one  \n- [x] Beta task two  \n- [ ] Gamma task three\n\nPara after the block.",
+   "odd":"$8bc3e2"
+  },
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "52f8b8":{"step":"Doc edit","what":"$737506","kind":"doc edit"},
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5b468c":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{"elements":"$dd3109","paragraphStyle":"$16c851","bullet":"$a3737f"}
+  },
+  "5dfd1a":{
+   "$meta":"$51ab57",
+   "body":{"$content":"[$11661e $73a9d8 $f01395 $3c8e79 $5b468c $678797 $f01395 $2d4d91]"},
+   "lists":"$62467d"
+  },
+  "615e35":["export","get_doc","export","version"],
+  "62467d":{"LIST_2":"$70b33d"},
+  "678797":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$ce6118","paragraphStyle":"$16c851","bullet":"$a3737f"}
+  },
+  "6eb429":{
+   "startIndex":0,
+   "endIndex":29,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":29,"textRun":{"content":"Alpha line one beta line two\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "6f01d0":"https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk",
+  "70b33d":{
+   "listProperties":{
+    "nestingLevels":[{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%0","indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%1","indentFirstLine":{"magnitude":54,"unit":"PT"},"indentStart":{"magnitude":72,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%2","indentFirstLine":{"magnitude":90,"unit":"PT"},"indentStart":{"magnitude":108,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%3","indentFirstLine":{"magnitude":126,"unit":"PT"},"indentStart":{"magnitude":144,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%4","indentFirstLine":{"magnitude":162,"unit":"PT"},"indentStart":{"magnitude":180,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%5","indentFirstLine":{"magnitude":198,"unit":"PT"},"indentStart":{"magnitude":216,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%6","indentFirstLine":{"magnitude":234,"unit":"PT"},"indentStart":{"magnitude":252,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%7","indentFirstLine":{"magnitude":270,"unit":"PT"},"indentStart":{"magnitude":288,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%8","indentFirstLine":{"magnitude":306,"unit":"PT"},"indentStart":{"magnitude":324,"unit":"PT"},"textStyle":"$456a27","startNumber":1}]
+   }
+  },
+  "737506":"a word changed in the Doc by the API, `block` of `Para after the block.` made `Edited`, one batch (deleteContentRange, insertText)",
+  "73a9d8":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "7513bd":{
+   "text":"Para before the block.\n\n- [x] Alpha task one\n- [x] Beta task two\n- [ ] Gamma task three\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "7c96c3":"`config.yaml` written as md2gdoc writes it, `tick: literal` made `tick: replace`",
+  "8345d0":{
+   "text":"Para before the first block.\n\nAlpha line one beta line two\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "85de85":[
+   {
+    "step":"write",
+    "what":"$f3ac28",
+    "kind":"sync",
+    "file_before":"$270a9c",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 1 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":[{"insertText":{"location":{"index":17},"text":"first "}}],"requiredRevisionId":"REVISION_ID"},"reply":{"replies":[{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{}],"commentUpdateState":"NO_UPDATES_REQUESTED"}}],"_reads":["export","get_doc","export","version","export","get_doc","export","version"]},
+    "way":"requests",
+    "closing_check":"passed",
+    "after":"$d2bba8",
+    "file_after":"$270a9c",
+    "state_after":"$ee5179",
+    "config_after":{"text":"# md2gdoc's settings for every synced file (PD-005). A file's own setting is a key of its FILE.gdoc.json;\n# a flag of a run comes first, then the environment, then the state file, then this file.\n\n# the profile a run logs in with (--account, $MD2GDOC_ACCOUNT)\naccount: default\n# the Drive scope a new profile asks for (--scope)\nscope: drive.file\n# scope: drive\n# the footer at the Doc's end (--no-footer at init)\nfooter: true\n# footer: false\n# refuse a whole replace (--edits-only at init)\nedits_only: false\n# edits_only: true\n# a box ticked in the file: `[x] ` before the text, or a whole replace\ntick: literal\n# tick: replace\n# seconds between the two exports of a read, 2 to 60\nread_gap: 2\n","odd":[]},
+    "config_is_md2gdoc_s_own_text":true,
+    "reads_as_file":true
+   },
+   {
+    "step":"a key lacking",
+    "what":"$970637",
+    "kind":"config",
+    "config":{"text":"# md2gdoc's settings for every synced file (PD-005). A file's own setting is a key of its FILE.gdoc.json;\n# a flag of a run comes first, then the environment, then the state file, then this file.\n\n# the profile a run logs in with (--account, $MD2GDOC_ACCOUNT)\naccount: default\n# the Drive scope a new profile asks for (--scope)\nscope: drive.file\n# scope: drive\n# the footer at the Doc's end (--no-footer at init)\nfooter: true\n# footer: false\n# refuse a whole replace (--edits-only at init)\nedits_only: false\n# edits_only: true\n# a box ticked in the file: `[x] ` before the text, or a whole replace\ntick: literal\n# tick: replace\n# seconds between the two exports of a read, 2 to 60\n","odd":[]}
+   },
+   {
+    "step":"read back",
+    "what":"$336fb6",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$d2bba8",
+    "file_after":"$270a9c",
+    "state_after":"$ee5179",
+    "config_after":"$8c5665",
+    "config_is_md2gdoc_s_own_text":false,
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$737506",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":76,"endIndex":81}}},{"insertText":{"location":{"index":76},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$437569","documents.get":"$af651e","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$437569","documents.get":"$af651e","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$171a58",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$437569","local":"$171a58","rules":2,"footer":false},
+    "config_after":"$8c5665",
+    "config_is_md2gdoc_s_own_text":false,
+    "reads_as_file":true,
+    "carried":true
+   }
+  ],
+  "8bc3e2":["trailing spaces on lines (count): 3 (2), 4 (2)","no newline at the end"],
+  "8c5665":{
+   "text":"# md2gdoc's settings for every synced file (PD-005). A file's own setting is a key of its FILE.gdoc.json;\n# a flag of a run comes first, then the environment, then the state file, then this file.\n\n# the profile a run logs in with (--account, $MD2GDOC_ACCOUNT)\naccount: default\n# the Drive scope a new profile asks for (--scope)\nscope: drive.file\n# scope: drive\n# the footer at the Doc's end (--no-footer at init)\nfooter: true\n# footer: false\n# refuse a whole replace (--edits-only at init)\nedits_only: false\n# edits_only: true\n# a box ticked in the file: `[x] ` before the text, or a whole replace\ntick: literal\n# tick: replace\n# seconds between the two exports of a read, 2 to 60\n# seconds between the two exports of a read, 2 to 60\nread_gap: 2\n",
+   "odd":[]
+  },
+  "970637":"the `read_gap` line taken out of the `config.yaml` the sync wrote",
+  "a3737f":{"listId":"LIST_2","textStyle":{}},
+  "a8b56d":{
+   "text":"Para before the block.\n\n- [x] Alpha task one\n- [x] Beta task two\n- [ ] Gamma task three\n\nPara after the Edited.\n",
+   "odd":[]
+  },
+  "af651e":{"$meta":"$51ab57","body":{"$content":"[$11661e $3b3a94 $f01395 $6eb429 $f01395 $2d4d91]"}},
+  "b1187f":{
+   "export":"$4b3326",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $73a9d8 $f01395 $3c8e79 $5b468c $678797 $f01395 $0211a0]"},
+    "lists":"$62467d"
+   },
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "b2eb52":"`- [ ] Alpha task one` ticked in the file, `- [x]`, then `md2gdoc sync`",
+  "b5760b":{
+   "text":"Para before the block.\n\nAlpha line one\nbeta line two\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "b8bf10":{
+   "text":"# md2gdoc's settings for every synced file (PD-005). A file's own setting is a key of its FILE.gdoc.json;\n# a flag of a run comes first, then the environment, then the state file, then this file.\n\n# the profile a run logs in with (--account, $MD2GDOC_ACCOUNT)\naccount: default\n# the Drive scope a new profile asks for (--scope)\nscope: drive.file\n# scope: drive\n# the footer at the Doc's end (--no-footer at init)\nfooter: true\n# footer: false\n# refuse a whole replace (--edits-only at init)\nedits_only: false\n# edits_only: true\n# a box ticked in the file: `[x] ` before the text, or a whole replace\ntick: replace\n# tick: replace\n# seconds between the two exports of a read, 2 to 60\nread_gap: 2\n",
+   "odd":[]
+  },
+  "bb9695":{
+   "argv":["sync","case.md"],
+   "exit":0,
+   "stdout":{"text":"in sync: neither case.md nor the Doc changed since the last sync\n","odd":[]},
+   "stderr":{"text":"","odd":[]},
+   "sent":[],
+   "_reads":"$615e35"
+  },
+  "bd0126":{
+   "text":"Para before the block.\n\nAlpha line one beta line two\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "ce6118":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Gamma task three\n","textStyle":{}}}],
+  "d07580":{
+   "argv":["sync","case.md"],
+   "exit":0,
+   "stdout":{
+    "text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk: pulled, nothing to push\n",
+    "odd":[]
+   },
+   "stderr":{"text":"","odd":[]},
+   "sent":[],
+   "_reads":"$615e35"
+  },
+  "d0869d":{
+   "replies":[{},{}],
+   "writeControl":"$4dc1b2",
+   "documentId":"$281919",
+   "suggestionResponses":[{},{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "d2bba8":{
+   "export":"$8345d0",
+   "documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $3b3a94 $f01395 $6eb429 $f01395 $0211a0]"}},
+   "_settle":"$49fbbc",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "dd3109":[{"startIndex":0,"endIndex":14,"textRun":{"content":"Beta task two\n","textStyle":{}}}],
+  "de2609":"`md2gdoc sync` again at once: it must say in sync and send nothing",
+  "e55afa":{"listId":"LIST_1","textStyle":{}},
+  "e762d7":{
+   "export":"$bd0126",
+   "documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $6eb429 $f01395 $0211a0]"}},
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "ee5179":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$8345d0",
+   "local":"$270a9c",
+   "rules":2,
+   "footer":false
+  },
+  "ee953e":{
+   "text":"Para before the block.\n\n- [x] Alpha task one  \n- [x] Beta task two  \n- [ ] Gamma task three\n\nPara after the Edited.",
+   "odd":"$8bc3e2"
+  },
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f3ac28":"a word put in the file, `Para before the block.` made `Para before the first block.`, then `md2gdoc sync`, the first real command in a config directory that holds no `config.yaml`",
+  "f56710":[
+   {"step":"tick: replace","what":"$7c96c3","kind":"config","config":"$b8bf10"},
+   {
+    "step":"tick",
+    "what":"$b2eb52",
+    "kind":"sync",
+    "file_before":"$7513bd",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by a whole replace (`tick: replace` writes a box's state by the whole replace)\n","odd":[]},"stderr":{"text":"a whole replace of the Doc: `tick: replace` writes a box's state by the whole replace\n","odd":[]},"sent":[{"call":"update","args":{"markdown":"$7513bd"},"reply":"VERSION"}],"_reads":["export","get_doc","export","version","export","get_doc (comments)","export","get_doc","export","version"]},
+    "way":"whole replace",
+    "why":"`tick: replace` writes a box's state by the whole replace",
+    "closing_check":"not run: no requests sent",
+    "after":"$b1187f",
+    "file_after":"$7513bd",
+    "state_after":"$245b66",
+    "config_after":"$b8bf10",
+    "config_is_md2gdoc_s_own_text":false,
+    "reads_as_file":true
+   },
+   {
+    "step":"second sync",
+    "what":"$de2609",
+    "kind":"sync",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$b1187f",
+    "file_after":"$7513bd",
+    "state_after":"$245b66",
+    "config_after":"$b8bf10",
+    "config_is_md2gdoc_s_own_text":false,
+    "reads_as_file":true,
+    "quiet":true
+   },
+   {
+    "step":"Doc edit",
+    "what":"$737506",
+    "kind":"doc edit",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":87,"endIndex":92}}},{"insertText":{"location":{"index":87},"text":"Edited"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$ee953e","documents.get":"$5dfd1a","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1}
+   },
+   {
+    "step":"carry",
+    "what":"$459062",
+    "kind":"sync",
+    "command":"$d07580",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":{"export":"$ee953e","documents.get":"$5dfd1a","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "file_after":"$a8b56d",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$ee953e","local":"$a8b56d","rules":2,"footer":false},
+    "config_after":"$b8bf10",
+    "config_is_md2gdoc_s_own_text":false,
+    "reads_as_file":true,
+    "carried":true
+   }
+  ]
+ }
+}

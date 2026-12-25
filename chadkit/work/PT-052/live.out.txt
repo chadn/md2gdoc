@@ -1,0 +1,133 @@
+init: exit 0, headings ['Alpha', 'Beta', 'Boxes', 'Title']
+
+== 1 a nested item's text, and a new item after a nested item (--edits-only from here on)
+   exit 0, edits, 4 requests; heading ids kept 4 of 4, now 4; no converter_diff
+
+== 2 a heading's text and level
+   exit 0, edits, 3 requests; heading ids kept 4 of 4, now 4; no converter_diff
+
+== 3 a numbered, nested list where none is, with bold; a paragraph with bold after a heading
+   exit 0, edits, 9 requests; heading ids kept 4 of 4, now 4; no converter_diff
+
+== 3b
+   exit 0, edits, 7 requests; heading ids kept 4 of 4, now 4; no converter_diff
+
+== 4 a child under a numbered item that has none: the list written again
+   exit 0, edits, 10 requests; heading ids kept 4 of 4, now 4; no converter_diff
+
+== 5 a level changed in that list
+   exit 0, edits, 10 requests; heading ids kept 4 of 4, now 4; no converter_diff
+
+== 5b two changes in one list, a text edit and a child under an item that has none: one rewrite
+   exit 0, edits, 11 requests; heading ids kept 4 of 4, now 4; no converter_diff
+
+== 6 a paragraph after a nested dash item
+   exit 0, edits, 10 requests; heading ids kept 4 of 4, now 4; no converter_diff
+
+== 7 a plain edit after it: the Doc still maps
+   exit 0, edits, 2 requests; heading ids kept 4 of 4, now 4; no converter_diff
+
+== 8 a child under a dash item that has none: refused
+   exit 3, refused_replace (nesting); heading ids kept 4 of 4, now 4; no converter_diff
+
+== 9 undone, and a box ticked: refused
+   exit 0, nothing_to_push; heading ids kept 4 of 4, now 4; no converter_diff
+
+== 9b
+   exit 3, refused_replace (tick); heading ids kept 4 of 4, now 4; no converter_diff
+
+== 9c the push again, the option not given: refused, since it is remembered
+   exit 3, refused_replace (tick); heading ids kept 4 of 4, now 4; no converter_diff
+
+== 10 the same push with --replace
+   exit 0, replace (tick); heading ids kept 0 of 4, now 4; converter_diff:
+--- /var/folders/_r/mmd3l8vx69g7yss5sl082pmr0000gn/T/tmpz6_1fvoe/live.md (sent)
++++ /var/folders/_r/mmd3l8vx69g7yss5sl082pmr0000gn/T/tmpz6_1fvoe/live.md (Doc)
+@@ -11,7 +11,7 @@
+     2. sub b edited
+ 2. sub c
+     1. child of c
+-3. two
++2. two
+     1. child of two
+ 
+ ### Beta renamed
+
+
+-- the file at the end
+# Title
+
+## Alpha
+
+An intro with **bold** and `code`.
+
+Para one, edited.
+
+1. one changed
+    1. sub a
+    2. sub b edited
+2. sub c
+    1. child of c
+3. two
+    1. child of two
+
+### Beta renamed
+
+- dash one
+    - dash sub
+
+Prose after the dash sub.
+
+- dash two
+
+## Boxes
+
+- [x] box one
+- [ ] box two
+
+Last.
+
+1. new one
+    1. new **sub**
+        1. new deep
+2. new two
+
+-- the Doc's export, normalized
+# Title
+
+## Alpha
+
+An intro with **bold** and `code`.
+
+Para one, edited.
+
+1. one changed
+    1. sub a
+    2. sub b edited
+2. sub c
+    1. child of c
+2. two
+    1. child of two
+
+### Beta renamed
+
+- dash one
+    - dash sub
+
+Prose after the dash sub.
+
+- dash two
+
+## Boxes
+
+- [x] box one
+- [ ] box two
+
+Last.
+
+1. new one
+    1. new **sub**
+        1. new deep
+2. new two
+
+Doc trashed

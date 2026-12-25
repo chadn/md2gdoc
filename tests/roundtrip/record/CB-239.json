@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-239",
+ "feature":"code block",
+ "title":"code holding U+0026 `&` alone on a line and in three places of a line",
+ "tier":"IMPORT",
+ "covers":"~cee2af",
+ "input":{
+  "text":"Para before the block.\n\n```python\nalpha = 1\n&\n& lead\nmid&dle\ntrail &\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"e78ce0e29e6db63c08767534b81e0f522ce683dca8d5c2b71084eab73a335759",
+  "runs":[
+   {"started":"2026-12-06T05:48:53Z","finished":"2026-12-06T05:49:04Z"},
+   {"started":"2026-12-06T05:49:04Z","finished":"2026-12-06T05:49:15Z"}
+  ],
+  "digest":"5b3f9de8d452bcec6049f6a1eda40c65ce2632dafdf4ec8cd2f055b1d08f9cf5",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\n```py\nalpha = 1\n&\n& lead\nmid&dle\ntrail &\ngamma = 3\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~7db0b9 ~7cc4f4 ~62c068 ~bd1581 ~988739 ~b1a04a ~080409 ~0211a0]"}},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

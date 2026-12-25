@@ -1,0 +1,365 @@
+{
+ "format":2,
+ "id":"FN-002",
+ "feature":"footnote",
+ "title":"$2d48c6",
+ "tier":"CORE",
+ "covers":"$2d48c6",
+ "input":"$1841ef",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"b52688c055427f030da5901973f695fbeb020f2e708e7e44ee8a0ca18a39db92",
+  "runs":[
+   {"started":"2026-12-06T11:15:00Z","finished":"2026-12-06T11:15:42Z"},
+   {"started":"2026-12-06T11:15:42Z","finished":"2026-12-06T11:16:22Z"}
+  ],
+  "digest":"143f0ea3464d994e2bd19377d8277d5e9ad266488e8a509b9dee2d0e4fc6395b",
+  "agreement":"~6c186c",
+  "observed":{
+   "route":"files.update",
+   "edits":{
+    "D01":{"edit":"~41481a","before_equals_import":true,"used":"~54166c","requests":"~a51a98","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":"$9bf488","documents.get":"$665915"},"landed":"$ee26eb"},
+    "D03":{"edit":"~e55949","before_equals_import":true,"used":"$f1a06d","requests":"$2487b5","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":"$eb93a5","documents.get":"$0acbde"},"landed":"$b2322d"},
+    "D05":{"edit":"~337e4f","before_equals_import":true,"used":"$d48607","requests":"$04ef94","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":"~2bdb3e","landed":"$1897be"},
+    "D10":{"edit":"~fa9242","before_equals_import":true,"used":"~54166c","requests":"~04975f","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":"$19c990","documents.get":"$cc73fb"},"landed":"$715b99"}
+   },
+   "import":{
+    "route":["files.update"],
+    "export":"$4b73c8",
+    "documents.get":"$bcc535",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"8c8c18c64be36e37047d3a52e32e897469a37955fe59d00b59b623b7905d46c6",
+  "runs":[
+   {"started":"2026-12-06T11:16:41Z","finished":"2026-12-06T11:18:23Z"},
+   {"started":"2026-12-06T11:18:23Z","finished":"2026-12-06T11:20:06Z"}
+  ],
+  "digest":"23651520d941b0c885ad90f8f444b745819702dd993cd980d7948ef5df06efb3",
+  "agreement":"~49d209",
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,8 +1,9 @@\n Para before the block.\n \n-A line with an alpha note[^1] and another[^named] in it.\n+A line with an alpha note[^1] and another[^2] in it.\n+\n+Para after the block.\n \n [^1]: The first footnote.\n-[^named]: The named footnote.\n \n-Para after the block.\n+[^2]: The named footnote.\n\n","odd":"~e1b2af"},"route":["files.create"],"$calls":[["create","$a18159","result","~b65518",1,""],"$606610","~b564fb"]},
+    "file_after":"$1841ef",
+    "state":"$cc199a",
+    "export_after":"$4b73c8",
+    "documents.get":"$bcc535",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~029d84",
+    "before_equals_init":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":["$8b46b8","$606610","~b564fb"]},
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$1841ef",
+    "state_after":"$cc199a",
+    "export_after":"$4b73c8",
+    "documents.get":"$bcc535",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{
+    "D01":{"_start":"~029d84","before_equals_init":true,"edit":"~41481a","used":"~54166c","requests":"~a51a98","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$9bf488","documents.get_after_edit":"$e8f502","landed":"$ee26eb","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$2d9a07"},"file_after":"$572b24","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$872177","local":"$572b24","rules":1},"export_after":"$9bf488","documents.get":"$665915","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$2d9a07"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D03":{"_start":"~029d84","before_equals_init":true,"edit":"~e55949","used":"$f1a06d","requests":"$2487b5","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$eb93a5","documents.get_after_edit":"$e98759","landed":"$b2322d","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$c8bc11"},"file_after":"$a2c1ed","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\nA line with an alpha note[^1] and another[^2] in it.\nADDEDLINE\n\nPara after the block.\n\n[^1]: The first footnote.\n\n[^2]: The named footnote.\n","odd":[]},"local":"$a2c1ed","rules":1},"export_after":"$eb93a5","documents.get":"$0acbde","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$c8bc11"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D05":{"_start":"~029d84","before_equals_init":true,"edit":"~337e4f","used":"$d48607","requests":"$04ef94","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"~9cdaab","documents.get_after_edit":"~942f6f","landed":"$1897be","sync":"~1646ee","file_after":"~f47503","state_after":"~7ad32d","export_after":"~9cdaab","documents.get":"~4c8f70","route":"~7b58c7","sync_second":"~fb1b01","tool_reads_equal_settled":true},
+    "D10":{"_start":"~029d84","before_equals_init":true,"edit":"~fa9242","used":"~54166c","requests":"~04975f","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$19c990","documents.get_after_edit":"$2dc4e8","landed":"$715b99","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$32e035"},"file_after":"$73c916","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\nA line with an **alpha** note[^1] and another[^2] in it.\n\nPara after the block.\n\n[^1]: The first footnote.\n\n[^2]: The named footnote.\n","odd":[]},"local":"$73c916","rules":1},"export_after":"$19c990","documents.get":"$cc73fb","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$32e035"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true}
+   },
+   "file_edits":{
+    "F01":{"_start":"~07a6e4","before_equals_init":true,"edit":"~175df3","file_before_sync":"$e36c0f","landed":{"at":2,"before":["A line with an alpha note[^1] and another[^named] in it.\n"],"after":["A line with an CHANGED note[^1] and another[^named] in it.\n"]},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,8 +1,9 @@\n Para before the block.\n \n-A line with an CHANGED note[^1] and another[^named] in it.\n+A line with an CHANGED note[^1] and another[^2] in it.\n+\n+Para after the block.\n \n [^1]: The first footnote.\n-[^named]: The named footnote.\n \n-Para after the block.\n+[^2]: The named footnote.\n\n","odd":"~e1b2af"},"route":["files.update"],"$calls":["$8b46b8","$606610","~b564fb","$606610","$8b46b8","$263791",["update",{"doc_id":"DOC","markdown":"$e36c0f"},"result","VERSION",1,""],"$389e88","~b564fb"],"wrote":"~84b4e7"},"file_after":"$e36c0f","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$872177","local":"$e36c0f","rules":1},"export_after":"$9bf488","documents.get":"$db4f57","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$db4f57"},1,""],"$389e88","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F03":{"_start":"~029d84","before_equals_init":true,"edit":"~581549","file_before_sync":"$6b6598","landed":"~1f429e","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,9 +1,10 @@\n Para before the block.\n \n-A line with an alpha note[^1] and another[^named] in it.\n+A line with an alpha note[^1] and another[^2] in it.\n ADDEDLINE here\n \n+Para after the block.\n+\n [^1]: The first footnote.\n-[^named]: The named footnote.\n \n-Para after the block.\n+[^2]: The named footnote.\n\n","odd":["trailing spaces on lines (count): 6 (1), 10 (1), 15 (1)"]},"route":["files.update"],"$calls":["$8b46b8","$606610","~b564fb","$606610","$8b46b8","$263791",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nA line with an alpha note[^1] and another[^named] in it.  \nADDEDLINE here\n\n[^1]: The first footnote.\n[^named]: The named footnote.\n\nPara after the block.\n","odd":"~ed0b83"}},"result","VERSION",1,""],"$af87d6","~b564fb"],"wrote":"~84b4e7"},"file_after":"$6b6598","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\nA line with an alpha note[^1] and another[^2] in it.\nADDEDLINE here\n\nPara after the block.\n\n[^1]: The first footnote.\n\n[^2]: The named footnote.\n","odd":[]},"local":"$6b6598","rules":1},"export_after":"$d4fc37","documents.get":"$eaf8d4","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$eaf8d4"},1,""],"$af87d6","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true}
+   }
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"0fa46b1982abed63dc6fc90c7590bcffc0c0c77a3dcf3d766ab1fa6a93f5d539",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"~281919",
+    "started":"2026-12-06T11:20:06Z",
+    "finished":"2026-12-06T11:20:21Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":"~b5ee65","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,8 +1,10 @@\n Para before the block.\n \n-A line with an alpha note[^1] and another[^named] in it.\n+A line with an alpha note[^1] and another[^2] in it.\n+\n+Para after the block.\n+\n \n [^1]: The first footnote.\n-[^named]: The named footnote.\n \n-Para after the block.\n+[^2]: The named footnote.\n\n","odd":["trailing spaces on lines (count): 6 (1), 12 (1), 15 (1)"]},"route":"~45ccde","$calls":[["create","$a18159","result","~b65518",1,"~e9eb3e"],"$606610","$8b46b8","$263791",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nA line with an alpha note[^1] and another[^2] in it.\n\nPara after the block.\n\n[^1]: The first footnote.\n\n[^2]: The named footnote.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk\n","odd":[]}},"result","VERSION",1,""],"$bf98d4","~b564fb"]},"file_after":"$edd249","state":"$bf34b5","export_after":"$d0fdf0","documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":47,"paragraph":{"elements":["~3944da","$49bec0","$cb6f9e","$d60563","~1e085e"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0","~f01395","~8f8c34","~f01395","~9c6771","~ac2e95","~0717c6"]},"footnotes":"$b33168","lists":"~8d584a"},"_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$368855"},1,""],"$bf98d4","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$edd249","state_after":"$bf34b5","export_after":"$d0fdf0","documents.get":"$368855","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~45ccde"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"$dee7e1",
+    "started":"2026-12-06T11:20:21Z",
+    "finished":"2026-12-06T11:20:35Z",
+    "observed":{"route":"~5f85db","init":{"command":{"argv":"~5f85db","exit":0,"stdout":{"text":"created https://docs.google.com/document/d/00000000000000000000000000__000000_000000000/edit?usp=drivesdk\n","odd":[]},"stderr":"~5f85db","route":"~5f85db","traffic":[{"call":"create","args":"~5f85db","result":{"doc_id":"$dee7e1","link":"$d20e5e","version":"VERSION"},"_tries":1,"_answered_by":"~5f85db"},"~5f85db",{"call":"get_doc","args":"~5f85db","result":{"documents.get":{"$meta":{"body":"~5f85db","footnotes":"~5f85db","revisionId":"REVISION_ID","suggestionsViewMode":"SUGGESTIONS_INLINE","documentId":"$dee7e1","commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED","dropped_styles_sha256":"~5f85db"}}},"_tries":1},{"call":"get_doc","args":"~5f85db","result":{"documents.get":{"$meta":{"revisionId":"REVISION_ID","suggestionsViewMode":"SUGGESTIONS_INLINE","documentId":"$dee7e1","tabs":"~5f85db","commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","dropped_styles_sha256":"~5f85db"}}},"_tries":1},{"call":"update","args":{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nA line with an alpha note[^1] and another[^2] in it.\n\nPara after the block.\n\n[^1]: The first footnote.\n\n[^2]: The named footnote.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000__000000_000000000/edit?usp=drivesdk\n","odd":[]}},"result":"VERSION","_tries":1},"$696e59","~5f85db"]},"file_after":"$f374e9","state":"$1192a1","export_after":"$86e9fd","documents.get":"$414f6d","_settle":"~5f85db","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~5f85db","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~5f85db","stderr":{"text":"","odd":[]},"route":[],"traffic":[{"call":"get_doc","args":"~5f85db","result":{"documents.get":"$414f6d"},"_tries":1},"$696e59","~5f85db"]},"reports_in_sync":true,"file_changed":false,"file_after":"$f374e9","state_after":"$1192a1","export_after":"$86e9fd","documents.get":"$414f6d","_settle":"~5f85db","tool_reads_equal_settled":true,"route":"~5f85db"},"doc_edits":{},"file_edits":{}}
+   }
+  ],
+  "differ":false,
+  "differences":[],
+  "runs_again":{},
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "045ff3":[
+   {
+    "endIndex":20,
+    "paragraph":{"elements":[{"endIndex":20,"textRun":{"content":"The first footnote.\n","textStyle":"~add041"}}],"paragraphStyle":"~53d39c"}
+   }
+  ],
+  "04ef94":[{"deleteContentRange":{"range":{"startIndex":25,"endIndex":72}}}],
+  "0acbde":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~73a9d8 ~f01395 $e1f1b8 ~39e50d ~f01395 ~0211a0]"},
+   "footnotes":"$ddab09"
+  },
+  "1192a1":{
+   "doc_id":"$dee7e1",
+   "link":"$d20e5e",
+   "version":"VERSION",
+   "snapshot":"~5f85db",
+   "local":"~5f85db",
+   "rules":1
+  },
+  "1841ef":{
+   "text":"Para before the block.\n\nA line with an alpha note[^1] and another[^named] in it.\n\n[^1]: The first footnote.\n[^named]: The named footnote.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "1897be":{"at":2,"before":"$35d51a","after":[],"text_is_the_request_applied":true,"rest_equals_before":true},
+  "19c990":{
+   "text":"Para before the block.\n\nA line with an **alpha** note[^1] and another[^2] in it.\n\nPara after the block.\n\n[^1]: The first footnote.\n\n[^2]: The named footnote.",
+   "odd":["no newline at the end"]
+  },
+  "2487b5":[{"insertText":{"location":{"index":71},"text":"\nADDEDLINE"}}],
+  "263791":[
+   "get_doc",
+   "~2c2141",
+   "result",
+   {
+    "documents.get":{"$meta":"~9658de","tabs":[{"tabProperties":"~4ebe8e","documentTab":{"body":"$d04538","footnotes":"$ddab09"}}]}
+   },
+   1,
+   ""
+  ],
+  "2d48c6":"two footnotes, one with a name for a label",
+  "2d9a07":[["get_doc","~06e8ff","result","$e8f502",1,""],"$389e88","~b564fb"],
+  "2dc4e8":{"documents.get":"$cc73fb"},
+  "32e035":[
+   ["get_doc","~06e8ff","result","$2dc4e8",1,""],
+   ["export",{"doc_id":"DOC"},"result","$19c990",1,""],
+   "~b564fb"
+  ],
+  "35d51a":["$965be1"],
+  "368855":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":"[~11661e ~73a9d8 ~f01395 $e1f1b8 ~f01395 ~0211a0 ~f01395 ~8f8c34 ~f01395 ~9c6771 ~ac2e95 ~0717c6]"
+   },
+   "footnotes":"$ddab09",
+   "lists":"~8d584a"
+  },
+  "389e88":["export",{"doc_id":"DOC"},"result","$9bf488",1,""],
+  "3c1ef6":{"content":" and another","textStyle":{}},
+  "414f6d":{
+   "$meta":{
+    "footnotes":"~5f85db",
+    "lists":"~5f85db",
+    "revisionId":"REVISION_ID",
+    "suggestionsViewMode":"SUGGESTIONS_INLINE",
+    "documentId":"$dee7e1",
+    "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+    "dropped_styles_sha256":"~5f85db"
+   },
+   "body":{
+    "content":["~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db",{"startIndex":180,"endIndex":278,"paragraph":{"elements":[{"startIndex":180,"endIndex":277,"textRun":{"content":"$d20e5e","textStyle":{"underline":true,"foregroundColor":"~5f85db","link":{"url":"$d20e5e"}}}},"~5f85db"],"paragraphStyle":"~5f85db","bullet":"~5f85db"}}]
+   }
+  },
+  "49bec0":{"startIndex":25,"endIndex":26,"footnoteReference":"~163557"},
+  "4b73c8":{
+   "text":"Para before the block.\n\nA line with an alpha note[^1] and another[^2] in it.\n\nPara after the block.\n\n[^1]: The first footnote.\n\n[^2]: The named footnote.",
+   "odd":["no newline at the end"]
+  },
+  "572b24":{
+   "text":"Para before the block.\n\nA line with an CHANGED note[^1] and another[^2] in it.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "606610":["export",{"doc_id":"DOC"},"result","$4b73c8",1,""],
+  "665915":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":49,"paragraph":{"elements":["~075a45","~fca1c5","$a0d3d0",{"startIndex":40,"endIndex":41,"footnoteReference":"~679451"},"~4caac8"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   },
+   "footnotes":"$ddab09"
+  },
+  "696e59":{"call":"export","args":{"doc_id":"DOC"},"result":"$86e9fd","_tries":1},
+  "6b6598":{
+   "text":"Para before the block.\n\nA line with an alpha note[^1] and another[^named] in it.\nADDEDLINE here\n\n[^1]: The first footnote.\n[^named]: The named footnote.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "715b99":{
+   "at":2,
+   "before":"$35d51a",
+   "after":"$35d51a",
+   "text_is_the_request_applied":true,
+   "rest_equals_before":true
+  },
+  "73c916":{
+   "text":"Para before the block.\n\nA line with an **alpha** note[^1] and another[^2] in it.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "86e9fd":{
+   "text":"Para before the block.\n\nA line with an alpha note[^1] and another[^2] in it.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* [https\\://docs.google.com/document/d/00000000000000000000000000\\_\\_000000\\_000000000/edit?usp=drivesdk](https://docs.google.com/document/d/00000000000000000000000000__000000_000000000/edit?usp=drivesdk)\n\n[^1]: The first footnote.\n\n[^2]: The named footnote.",
+   "odd":"~5f85db"
+  },
+  "872177":{
+   "text":"Para before the block.\n\nA line with an CHANGED note[^1] and another[^2] in it.\n\nPara after the block.\n\n[^1]: The first footnote.\n\n[^2]: The named footnote.\n",
+   "odd":[]
+  },
+  "8b46b8":["get_doc","~06e8ff","result",{"documents.get":"$bcc535"},1,""],
+  "965be1":"A line with an alpha note\ufffc and another\ufffc in it.\n",
+  "9bf488":{
+   "text":"Para before the block.\n\nA line with an CHANGED note[^1] and another[^2] in it.\n\nPara after the block.\n\n[^1]: The first footnote.\n\n[^2]: The named footnote.",
+   "odd":["no newline at the end"]
+  },
+  "a0d3d0":{"startIndex":28,"endIndex":40,"textRun":"$3c1ef6"},
+  "a18159":{"name":"md2gdoc roundtrip tool","markdown":"$1841ef","folder":null},
+  "a2c1ed":{
+   "text":"Para before the block.\n\nA line with an alpha note[^1] and another[^2] in it.\nADDEDLINE\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "af87d6":["export",{"doc_id":"DOC"},"result","$d4fc37",1,""],
+  "b2322d":{
+   "at":2,
+   "before":"$35d51a",
+   "after":["$965be1","ADDEDLINE\n"],
+   "text_is_the_request_applied":true,
+   "rest_equals_before":true
+  },
+  "b33168":{
+   "OBJECT_3":{"footnoteId":"OBJECT_3","content":"$045ff3"},
+   "OBJECT_4":{"footnoteId":"OBJECT_4","content":"$da4d59"}
+  },
+  "bcc535":{"$meta":"~51ab57","body":"$d04538","footnotes":"$ddab09"},
+  "bf34b5":{
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para before the block.\n\nA line with an alpha note[^1] and another[^2] in it.\n\nPara after the block.\n\n\n[^1]: The first footnote.\n\n[^2]: The named footnote.\n",
+    "odd":[]
+   },
+   "local":"$1841ef",
+   "rules":1
+  },
+  "bf98d4":["export",{"doc_id":"DOC"},"result","$d0fdf0",1,""],
+  "c8bc11":[
+   ["get_doc","~06e8ff","result","$e98759",1,""],
+   ["export",{"doc_id":"DOC"},"result","$eb93a5",1,""],
+   "~b564fb"
+  ],
+  "cb6f9e":{"startIndex":26,"endIndex":38,"textRun":"$3c1ef6"},
+  "cc199a":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para before the block.\n\nA line with an alpha note[^1] and another[^2] in it.\n\nPara after the block.\n\n[^1]: The first footnote.\n\n[^2]: The named footnote.\n",
+    "odd":[]
+   },
+   "local":"$1841ef",
+   "rules":1
+  },
+  "cc73fb":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":47,"paragraph":{"elements":["~160638","~eea10a","~1ae780","~ab1d56","$cb6f9e","$fa892d","~1e085e"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   },
+   "footnotes":"$ddab09"
+  },
+  "d04538":{"$content":"[~11661e ~73a9d8 ~f01395 $e1f1b8 ~f01395 ~0211a0]"},
+  "d0fdf0":{
+   "text":"Para before the block.\n\nA line with an alpha note[^1] and another[^2] in it.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* [https\\://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk](https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk)\n\n[^1]: The first footnote.\n\n[^2]: The named footnote.",
+   "odd":"~a933d0"
+  },
+  "d20e5e":"https://docs.google.com/document/d/00000000000000000000000000__000000_000000000/edit?usp=drivesdk",
+  "d48607":{"place":0,"needle":"alpha","start":25,"end":72,"scope":"line"},
+  "d4fc37":{
+   "text":"Para before the block.\n\nA line with an alpha note[^1] and another[^2] in it.  \nADDEDLINE here\n\nPara after the block.\n\n[^1]: The first footnote.\n\n[^2]: The named footnote.",
+   "odd":"~d897e8"
+  },
+  "d60563":{"startIndex":38,"endIndex":39,"footnoteReference":"~606190"},
+  "da4d59":[
+   {
+    "endIndex":20,
+    "paragraph":{"elements":[{"endIndex":20,"textRun":{"content":"The named footnote.\n","textStyle":"~add041"}}],"paragraphStyle":"~53d39c"}
+   }
+  ],
+  "db4f57":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":49,"paragraph":{"elements":["~075a45",{"startIndex":27,"endIndex":28,"footnoteReference":"~163557"},"$a0d3d0",{"startIndex":40,"endIndex":41,"footnoteReference":"~606190"},"~4caac8"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   },
+   "footnotes":"$b33168"
+  },
+  "ddab09":{
+   "OBJECT_1":{"footnoteId":"OBJECT_1","content":"$045ff3"},
+   "OBJECT_2":{"footnoteId":"OBJECT_2","content":"$da4d59"}
+  },
+  "dee7e1":"00000000000000000000000000__000000_000000000",
+  "e1f1b8":{
+   "startIndex":0,
+   "endIndex":47,
+   "paragraph":{"elements":["~3944da","~ab1d56","$cb6f9e","$fa892d","~1e085e"],"paragraphStyle":"~09c686"}
+  },
+  "e36c0f":{
+   "text":"Para before the block.\n\nA line with an CHANGED note[^1] and another[^named] in it.\n\n[^1]: The first footnote.\n[^named]: The named footnote.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "e8f502":{"documents.get":"$665915"},
+  "e98759":{"documents.get":"$0acbde"},
+  "eaf8d4":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":62,"paragraph":{"elements":["~3944da","$49bec0","$cb6f9e","$d60563",{"startIndex":39,"endIndex":62,"textRun":"~aac3a5"}],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   },
+   "footnotes":"$b33168"
+  },
+  "eb93a5":{
+   "text":"Para before the block.\n\nA line with an alpha note[^1] and another[^2] in it.  \nADDEDLINE\n\nPara after the block.\n\n[^1]: The first footnote.\n\n[^2]: The named footnote.",
+   "odd":"~d897e8"
+  },
+  "edd249":{
+   "text":"Para before the block.\n\nA line with an alpha note[^1] and another[^named] in it.\n\n[^1]: The first footnote.\n[^named]: The named footnote.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk\n",
+   "odd":[]
+  },
+  "ee26eb":{
+   "at":2,
+   "before":"$35d51a",
+   "after":["A line with an CHANGED note\ufffc and another\ufffc in it.\n"],
+   "text_is_the_request_applied":true,
+   "rest_equals_before":true
+  },
+  "f1a06d":{"place":0,"needle":"alpha","start":71,"end":71,"scope":"line_end","index":71},
+  "f374e9":{
+   "text":"Para before the block.\n\nA line with an alpha note[^1] and another[^named] in it.\n\n[^1]: The first footnote.\n[^named]: The named footnote.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000__000000_000000000/edit?usp=drivesdk\n",
+   "odd":[]
+  },
+  "fa892d":{"startIndex":38,"endIndex":39,"footnoteReference":"~679451"}
+ }
+}

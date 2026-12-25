@@ -1,0 +1,253 @@
+{
+ "format":2,
+ "id":"FN-003",
+ "feature":"footnote",
+ "title":"a footnote of two paragraphs",
+ "tier":"CORE",
+ "covers":"a footnote of two paragraphs",
+ "input":"$529965",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"13bee914a9a18f6e4d16fa2061a7a32b5a04d82bb6cd8d99bea1d292f24ff1a0",
+  "runs":[
+   {"started":"2026-12-06T11:16:35Z","finished":"2026-12-06T11:17:19Z"},
+   {"started":"2026-12-06T11:17:19Z","finished":"2026-12-06T11:17:58Z"}
+  ],
+  "digest":"56c23e162cb9238becb52adaba1c82099f63a227b8423b6dbb9b1e4d7dd83c86",
+  "agreement":"~6c186c",
+  "observed":{
+   "route":"files.update",
+   "edits":{
+    "D01":{"edit":"~41481a","before_equals_import":true,"used":"~54166c","requests":"~a51a98","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":"$28e099","documents.get":"$cc01ce"},"landed":"~67bacd"},
+    "D03":{"edit":"~e55949","before_equals_import":true,"used":"~3d34f7","requests":"~1678d9","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":"$6afc1c","documents.get":"$0ed217"},"landed":"~c0393f"},
+    "D05":"~f18d19",
+    "D10":{"edit":"~fa9242","before_equals_import":true,"used":"~54166c","requests":"~04975f","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":"$02b26d","documents.get":"$160435"},"landed":"~57bb56"}
+   },
+   "import":{
+    "route":["files.update"],
+    "export":"$8b4524",
+    "documents.get":"$8e3024",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"122cff14cb974546d57c00ad9cb91bf2656b438054c29333d3e0d82dacff66cc",
+  "runs":[
+   {"started":"2026-12-06T11:18:16Z","finished":"2026-12-06T11:19:55Z"},
+   {"started":"2026-12-06T11:19:55Z","finished":"2026-12-06T11:21:36Z"}
+  ],
+  "digest":"cfd9830c013381a8ecf5b3eb0b730e4a1227a4ac0e45ac28b67dbe7e459a183b",
+  "agreement":"~0a5e36",
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -2,8 +2,8 @@\n \n A line with an alpha note[^1] in it.\n \n+Para after the block.\n+\n [^1]: The first paragraph.\n \n     The second paragraph of the note.\n-\n-Para after the block.\n\n","odd":"~b5a241"},"route":["files.create"],"$calls":[["create","$ca1323","result","~b65518",1,""],"$4147c1","~b564fb"]},
+    "file_after":"$529965",
+    "state":"$8e3ef2",
+    "export_after":"$8b4524",
+    "documents.get":"$8e3024",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~029d84",
+    "before_equals_init":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":["$ba08ff","$4147c1","~b564fb"]},
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$529965",
+    "state_after":"$8e3ef2",
+    "export_after":"$8b4524",
+    "documents.get":"$8e3024",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{
+    "D01":{"_start":"~029d84","before_equals_init":true,"edit":"~41481a","used":"~54166c","requests":"~a51a98","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$28e099","documents.get_after_edit":"$2b9a30","landed":"~67bacd","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$5f59c7"},"file_after":"$907148","state_after":"$8a608d","export_after":"$28e099","documents.get":"$cc01ce","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$5f59c7"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D03":{"_start":"~029d84","before_equals_init":true,"edit":"~e55949","used":"~3d34f7","requests":"~1678d9","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$6afc1c","documents.get_after_edit":"$4ed1c1","landed":"~c0393f","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$d3dad9"},"file_after":"$d31ee8","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\nA line with an alpha note[^1] in it.\nADDEDLINE\n\nPara after the block.\n\n[^1]: The first paragraph.\n\n    The second paragraph of the note.\n","odd":[]},"local":"$d31ee8","rules":1},"export_after":"$6afc1c","documents.get":"$0ed217","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$d3dad9"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D05":{"_start":"~029d84","before_equals_init":true,"edit":"~337e4f","used":"~ad7ae5","requests":"~5a47ad","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"~9cdaab","documents.get_after_edit":"~942f6f","landed":"~a6a048","sync":"~1646ee","file_after":"~f47503","state_after":"~7ad32d","export_after":"~9cdaab","documents.get":"~4c8f70","route":"~7b58c7","sync_second":"~fb1b01","tool_reads_equal_settled":true},
+    "D10":{"_start":"~029d84","before_equals_init":true,"edit":"~fa9242","used":"~54166c","requests":"~04975f","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$02b26d","documents.get_after_edit":"$8fb8c4","landed":"~57bb56","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$303991"},"file_after":"$c107ce","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\nA line with an **alpha** note[^1] in it.\n\nPara after the block.\n\n[^1]: The first paragraph.\n\n    The second paragraph of the note.\n","odd":[]},"local":"$c107ce","rules":1},"export_after":"$02b26d","documents.get":"$160435","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$303991"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true}
+   },
+   "file_edits":{
+    "F01":{"_start":"~029d84","before_equals_init":true,"edit":"~175df3","file_before_sync":"$907148","landed":"~828bfb","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -2,8 +2,8 @@\n \n A line with an CHANGED note[^1] in it.\n \n+Para after the block.\n+\n [^1]: The first paragraph.\n \n     The second paragraph of the note.\n-\n-Para after the block.\n\n","odd":"~b5a241"},"route":["files.update"],"$calls":["$ba08ff","$4147c1","~b564fb","$4147c1","$ba08ff","$a4c4be",["update",{"doc_id":"DOC","markdown":"$907148"},"result","VERSION",1,""],"$dcf181","~b564fb"],"wrote":"~84b4e7"},"file_after":"$907148","state_after":"$8a608d","export_after":"$28e099","documents.get":"$f133d3","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$f133d3"},1,""],"$dcf181","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "F03":{"_start":"~07a6e4","before_equals_init":true,"edit":"~581549","file_before_sync":"$82b5c9","landed":"~1f429e","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -3,8 +3,8 @@\n A line with an alpha note[^1] in it.\n ADDEDLINE here\n \n+Para after the block.\n+\n [^1]: The first paragraph.\n \n     The second paragraph of the note.\n-\n-Para after the block.\n\n","odd":"~57f86e"},"route":["files.update"],"$calls":["$ba08ff","$4147c1","~b564fb","$4147c1","$ba08ff","$a4c4be",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nA line with an alpha note[^1] in it.  \nADDEDLINE here\n\n[^1]: The first paragraph.\n\n    The second paragraph of the note.\n\nPara after the block.\n","odd":"~ed0b83"}},"result","VERSION",1,""],"$d25baf","~b564fb"],"wrote":"~84b4e7"},"file_after":"$82b5c9","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":{"text":"Para before the block.\n\nA line with an alpha note[^1] in it.\nADDEDLINE here\n\nPara after the block.\n\n[^1]: The first paragraph.\n\n    The second paragraph of the note.\n","odd":[]},"local":"$82b5c9","rules":1},"export_after":"$b29b63","documents.get":"$4f7571","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$4f7571"},1,""],"$d25baf","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true}
+   }
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"aa78c0af835c99f72fb0574e27bd7ebc5c4f6c7918d2661316d8ab311435014a",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"~673e32",
+    "started":"2026-12-06T11:21:36Z",
+    "finished":"2026-12-06T11:21:50Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":"~e15369","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -2,8 +2,9 @@\n \n A line with an alpha note[^1] in it.\n \n+Para after the block.\n+\n+\n [^1]: The first paragraph.\n \n     The second paragraph of the note.\n-\n-Para after the block.\n\n","odd":"~11aad9"},"route":"~45ccde","$calls":[["create","$ca1323","result","~c5503a",1,"~e9eb3e"],"$4147c1",["get_doc","~06e8ff","result",{"documents.get":{"$meta":"~cbd5e6","body":"~76f4b6","footnotes":"$0f23a1"}},1,""],["get_doc","~2c2141","result",{"documents.get":{"$meta":"~23a0cc","tabs":"$693b78"}},1,""],["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\nA line with an alpha note[^1] in it.\n\nPara after the block.\n\n[^1]: The first paragraph.\n\n    The second paragraph of the note.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/0000000000_000000000000000000000000000000000/edit?usp=drivesdk\n","odd":[]}},"result","VERSION",1,""],"$0fed78","~b564fb"]},"file_after":"$ff4ff3","state":"$84a116","export_after":"$6aa71b","documents.get":{"$meta":"~cbd5e6","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~9a4215 ~f01395 ~0211a0 ~f01395 ~8f8c34 ~f01395 ~9c6771 ~ac2e95 ~f5d07c]"},"footnotes":"$062461","lists":"~8d584a"},"_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$b1804d"},1,""],"$0fed78","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$ff4ff3","state_after":"$84a116","export_after":"$6aa71b","documents.get":"$b1804d","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~45ccde"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"~321b84",
+    "started":"2026-12-06T11:21:50Z",
+    "finished":"2026-12-06T11:22:04Z",
+    "observed":"~5f85db"
+   }
+  ],
+  "differ":false,
+  "differences":[],
+  "runs_again":{},
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "02b26d":{
+   "text":"Para before the block.\n\nA line with an **alpha** note[^1] in it.\n\nPara after the block.\n\n[^1]: The first paragraph.\n\n    The second paragraph of the note.",
+   "odd":["no newline at the end"]
+  },
+  "062461":{"OBJECT_2":{"footnoteId":"OBJECT_2","content":"$c4dc85"}},
+  "0ed217":{"$meta":"~51ab57","body":"~0f0eb8","footnotes":"$0f23a1"},
+  "0f23a1":{"OBJECT_1":{"footnoteId":"OBJECT_1","content":"$c4dc85"}},
+  "0fed78":["export",{"doc_id":"DOC"},"result","$6aa71b",1,""],
+  "160435":{"$meta":"~51ab57","body":"~64bb2f","footnotes":"$0f23a1"},
+  "28e099":{
+   "text":"Para before the block.\n\nA line with an CHANGED note[^1] in it.\n\nPara after the block.\n\n[^1]: The first paragraph.\n\n    The second paragraph of the note.",
+   "odd":["no newline at the end"]
+  },
+  "2b9a30":{"documents.get":"$cc01ce"},
+  "303991":[
+   ["get_doc","~06e8ff","result","$8fb8c4",1,""],
+   ["export",{"doc_id":"DOC"},"result","$02b26d",1,""],
+   "~b564fb"
+  ],
+  "4147c1":["export",{"doc_id":"DOC"},"result","$8b4524",1,""],
+  "4ed1c1":{"documents.get":"$0ed217"},
+  "4f7571":{"$meta":"~51ab57","body":"~49ca08","footnotes":"$062461"},
+  "529965":{
+   "text":"Para before the block.\n\nA line with an alpha note[^1] in it.\n\n[^1]: The first paragraph.\n\n    The second paragraph of the note.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "5f59c7":[["get_doc","~06e8ff","result","$2b9a30",1,""],"$dcf181","~b564fb"],
+  "693b78":[{"tabProperties":"~4ebe8e","documentTab":{"body":"~76f4b6","footnotes":"$0f23a1"}}],
+  "6aa71b":{
+   "text":"Para before the block.\n\nA line with an alpha note[^1] in it.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* [https\\://docs.google.com/document/d/0000000000\\_000000000000000000000000000000000/edit?usp=drivesdk](https://docs.google.com/document/d/0000000000_000000000000000000000000000000000/edit?usp=drivesdk)\n\n[^1]: The first paragraph.\n\n    The second paragraph of the note.",
+   "odd":"~a933d0"
+  },
+  "6afc1c":{
+   "text":"Para before the block.\n\nA line with an alpha note[^1] in it.  \nADDEDLINE\n\nPara after the block.\n\n[^1]: The first paragraph.\n\n    The second paragraph of the note.",
+   "odd":"~d897e8"
+  },
+  "82b5c9":{
+   "text":"Para before the block.\n\nA line with an alpha note[^1] in it.\nADDEDLINE here\n\n[^1]: The first paragraph.\n\n    The second paragraph of the note.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "84a116":{
+   "doc_id":"~673e32",
+   "link":"~58e609",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para before the block.\n\nA line with an alpha note[^1] in it.\n\nPara after the block.\n\n\n[^1]: The first paragraph.\n\n    The second paragraph of the note.\n",
+    "odd":[]
+   },
+   "local":"$529965",
+   "rules":1
+  },
+  "8a608d":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para before the block.\n\nA line with an CHANGED note[^1] in it.\n\nPara after the block.\n\n[^1]: The first paragraph.\n\n    The second paragraph of the note.\n",
+    "odd":[]
+   },
+   "local":"$907148",
+   "rules":1
+  },
+  "8b4524":{
+   "text":"Para before the block.\n\nA line with an alpha note[^1] in it.\n\nPara after the block.\n\n[^1]: The first paragraph.\n\n    The second paragraph of the note.",
+   "odd":["no newline at the end"]
+  },
+  "8e3024":{"$meta":"~51ab57","body":"~76f4b6","footnotes":"$0f23a1"},
+  "8e3ef2":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para before the block.\n\nA line with an alpha note[^1] in it.\n\nPara after the block.\n\n[^1]: The first paragraph.\n\n    The second paragraph of the note.\n",
+    "odd":[]
+   },
+   "local":"$529965",
+   "rules":1
+  },
+  "8fb8c4":{"documents.get":"$160435"},
+  "907148":{
+   "text":"Para before the block.\n\nA line with an CHANGED note[^1] in it.\n\n[^1]: The first paragraph.\n\n    The second paragraph of the note.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "a4c4be":["get_doc","~2c2141","result",{"documents.get":{"$meta":"~9658de","tabs":"$693b78"}},1,""],
+  "b1804d":{
+   "$meta":"~cbd5e6",
+   "body":{
+    "$content":"[~11661e ~73a9d8 ~f01395 ~97e398 ~f01395 ~0211a0 ~f01395 ~8f8c34 ~f01395 ~9c6771 ~ac2e95 ~f5d07c]"
+   },
+   "footnotes":"$0f23a1",
+   "lists":"~8d584a"
+  },
+  "b29b63":{
+   "text":"Para before the block.\n\nA line with an alpha note[^1] in it.  \nADDEDLINE here\n\nPara after the block.\n\n[^1]: The first paragraph.\n\n    The second paragraph of the note.",
+   "odd":"~d897e8"
+  },
+  "ba08ff":["get_doc","~06e8ff","result",{"documents.get":"$8e3024"},1,""],
+  "c107ce":{
+   "text":"Para before the block.\n\nA line with an **alpha** note[^1] in it.\n\n[^1]: The first paragraph.\n\n    The second paragraph of the note.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "c4dc85":[
+   {
+    "endIndex":21,
+    "paragraph":{"elements":[{"endIndex":21,"textRun":{"content":"The first paragraph.\n","textStyle":"~add041"}}],"paragraphStyle":"~53d39c"}
+   },
+   {"startIndex":21,"endIndex":22,"paragraph":{"elements":["~622e6a"],"paragraphStyle":"~a3615c"}},
+   {
+    "startIndex":22,
+    "endIndex":56,
+    "paragraph":{"elements":[{"startIndex":22,"endIndex":56,"textRun":{"content":"The second paragraph of the note.\n","textStyle":{}}}],"paragraphStyle":"~53d39c"}
+   }
+  ],
+  "ca1323":{"name":"md2gdoc roundtrip tool","markdown":"$529965","folder":null},
+  "cc01ce":{"$meta":"~51ab57","body":"~24f739","footnotes":"$0f23a1"},
+  "d25baf":["export",{"doc_id":"DOC"},"result","$b29b63",1,""],
+  "d31ee8":{
+   "text":"Para before the block.\n\nA line with an alpha note[^1] in it.\nADDEDLINE\n\nPara after the block.\n\n[^1]: The first paragraph.\n\n    The second paragraph of the note.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "d3dad9":[
+   ["get_doc","~06e8ff","result","$4ed1c1",1,""],
+   ["export",{"doc_id":"DOC"},"result","$6afc1c",1,""],
+   "~b564fb"
+  ],
+  "dcf181":["export",{"doc_id":"DOC"},"result","$28e099",1,""],
+  "f133d3":{"$meta":"~51ab57","body":"~b32224","footnotes":"$062461"},
+  "ff4ff3":{
+   "text":"Para before the block.\n\nA line with an alpha note[^1] in it.\n\n[^1]: The first paragraph.\n\n    The second paragraph of the note.\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/0000000000_000000000000000000000000000000000/edit?usp=drivesdk\n",
+   "odd":[]
+  }
+ }
+}

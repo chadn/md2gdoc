@@ -1,0 +1,408 @@
+{
+ "format":1,
+ "item":"W11",
+ "stage":3,
+ "title":"styles taken off",
+ "asked":"updateTextStyle with bold, italic and strikethrough false, the font cleared, the link cleared; each on words not just inserted and on words inserted in the run (EM-001 raw D01's shape).",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "W11 bold taken off words not just inserted, EM-001":{
+   "case":"EM-001",
+   "input":"$99f8fd",
+   "input_from":"cases.py, EM-001",
+   "planned":[{"step":"off","what":"$0bc272","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:30:04Z","route":"files.create","before":"$7e93c0","steps":"$32f5c6"},
+    {"run":"B","_at":"2026-12-09T17:30:17Z","route":"files.create","before":"$7e93c0","steps":"$32f5c6"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W11 bold taken off words inserted in the run, EM-001":{
+   "case":"EM-001",
+   "input":"$99f8fd",
+   "input_from":"cases.py, EM-001",
+   "planned":[{"step":"off","what":"$bd7bd1","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:30:49Z","route":"files.create","before":"$7e93c0","steps":"$50cb0a"},
+    {"run":"B","_at":"2026-12-09T17:31:03Z","route":"files.create","before":"$7e93c0","steps":"$50cb0a"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W11 italic taken off words not just inserted, EM-001":{
+   "case":"EM-001",
+   "input":"$99f8fd",
+   "input_from":"cases.py, EM-001",
+   "planned":[{"step":"off","what":"$eb9ca3","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:31:14Z","route":"files.create","before":"$7e93c0","steps":"$efe053"},
+    {"run":"B","_at":"2026-12-09T17:31:28Z","route":"files.create","before":"$7e93c0","steps":"$efe053"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W11 italic taken off words inserted in the run, EM-001":{
+   "case":"EM-001",
+   "input":"$99f8fd",
+   "input_from":"cases.py, EM-001",
+   "planned":[{"step":"off","what":"$6e5518","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:31:42Z","route":"files.create","before":"$7e93c0","steps":"$cf6387"},
+    {"run":"B","_at":"2026-12-09T17:31:54Z","route":"files.create","before":"$7e93c0","steps":"$cf6387"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W11 strikethrough taken off words not just inserted, ST-001":{
+   "case":"ST-001",
+   "input":"$fc395a",
+   "input_from":"cases.py, ST-001",
+   "planned":[{"step":"off","what":"$d1f65c","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:32:06Z","route":"files.create","before":"$527908","steps":"$0d5954"},
+    {"run":"B","_at":"2026-12-09T17:32:20Z","route":"files.create","before":"$527908","steps":"$0d5954"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W11 strikethrough taken off words inserted in the run, ST-001":{
+   "case":"ST-001",
+   "input":"$fc395a",
+   "input_from":"cases.py, ST-001",
+   "planned":[{"step":"off","what":"$9fe157","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:32:35Z","route":"files.create","before":"$527908","steps":"$8ef685"},
+    {"run":"B","_at":"2026-12-09T17:32:47Z","route":"files.create","before":"$527908","steps":"$8ef685"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W11 weightedFontFamily taken off words not just inserted, CS-001":{
+   "case":"CS-001",
+   "input":"$490d72",
+   "input_from":"cases.py, CS-001",
+   "planned":[{"step":"off","what":"$32a540","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:32:58Z","route":"files.create","before":"$a68e91","steps":"$67b32a"},
+    {"run":"B","_at":"2026-12-09T17:33:11Z","route":"files.create","before":"$a68e91","steps":"$67b32a"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W11 weightedFontFamily taken off words inserted in the run, CS-001":{
+   "case":"CS-001",
+   "input":"$490d72",
+   "input_from":"cases.py, CS-001",
+   "planned":[{"step":"off","what":"$a92eb4","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:33:26Z","route":"files.create","before":"$a68e91","steps":"$23f486"},
+    {"run":"B","_at":"2026-12-09T17:33:37Z","route":"files.create","before":"$a68e91","steps":"$23f486"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W11 link taken off words not just inserted, LK-001":{
+   "case":"LK-001",
+   "input":"$25137f",
+   "input_from":"cases.py, LK-001",
+   "planned":[{"step":"off","what":"$f00a8e","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:33:49Z","route":"files.create","before":"$c2a6ae","steps":"$c342a2"},
+    {"run":"B","_at":"2026-12-09T17:34:02Z","route":"files.create","before":"$c2a6ae","steps":"$c342a2"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "W11 link taken off words inserted in the run, LK-001":{
+   "case":"LK-001",
+   "input":"$25137f",
+   "input_from":"cases.py, LK-001",
+   "planned":[{"step":"off","what":"$0dc9a5","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-09T17:34:16Z","route":"files.create","before":"$c2a6ae","steps":"$521075"},
+    {"run":"B","_at":"2026-12-09T17:34:28Z","route":"files.create","before":"$c2a6ae","steps":"$521075"}
+   ],
+   "agree":true,
+   "differences":[]
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "0211a0":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "0a76b2":{"startIndex":0,"endIndex":12,"textRun":{"content":"A line with ","textStyle":{}}},
+  "0bc272":"`updateTextStyle` `bold` false over `alpha bold`",
+  "0d5954":[
+   {
+    "step":"off",
+    "what":"$d1f65c",
+    "kind":"batch",
+    "requests":[{"updateTextStyle":{"range":{"startIndex":37,"endIndex":49},"textStyle":{"strikethrough":false},"fields":"strikethrough"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\nA line with alpha struck words.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":32,"paragraph":{"elements":["$0a76b2",{"startIndex":12,"endIndex":24,"textRun":{"content":"alpha struck","textStyle":{}}},"$aa393e"],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}},"_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "0dc9a5":"one batch: `alpha` of `alpha link` deleted, `delta` put in at its index, then `updateTextStyle` `fields` `link` with an empty text style over `delta` (EM-001 raw D01's shape)",
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "23f486":[
+   {
+    "step":"off",
+    "what":"$a92eb4",
+    "kind":"batch",
+    "requests":["$d315d2","$3eb028",{"updateTextStyle":{"range":{"startIndex":37,"endIndex":42},"textStyle":{},"fields":"weightedFontFamily"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$41eaed",
+    "after":{"export":{"text":"Para before the block.\n\nA line with delta `code` in it.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":30,"paragraph":{"elements":["$0a76b2",{"startIndex":12,"endIndex":17,"textRun":{"content":"delta","textStyle":"$33268f"}},{"startIndex":17,"endIndex":22,"textRun":{"content":" code","textStyle":"$45f38d"}},"$f423f8"],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "25137f":{
+   "text":"Para before the block.\n\nA line with [alpha link](https://example.com/page-one) in it.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "254a2d":{"startIndex":27,"endIndex":38,"textRun":{"content":"beta italic","textStyle":{"italic":true}}},
+  "281919":"00000000000000000000000000000000000000000000",
+  "32a540":"`updateTextStyle` `fields` `weightedFontFamily` with an empty text style over `alpha code`",
+  "32f5c6":[
+   {
+    "step":"off",
+    "what":"$0bc272",
+    "kind":"batch",
+    "requests":[{"updateTextStyle":{"range":{"startIndex":37,"endIndex":47},"textStyle":{"bold":false},"fields":"bold"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\nA line with alpha bold and *beta italic* words.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":46,"paragraph":{"elements":["$0a76b2",{"startIndex":12,"endIndex":22,"textRun":{"content":"alpha bold","textStyle":{}}},"$c94e1b","$254a2d","$96e6ad"],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}},"_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "331260":"the requiredRevisionId of the documents.get before",
+  "33268f":{"foregroundColor":"$7186f8"},
+  "3eb028":{"insertText":{"location":{"index":37},"text":"delta"}},
+  "41eaed":{
+   "replies":[{},{},{}],
+   "writeControl":"$4dc1b2",
+   "documentId":"$281919",
+   "suggestionResponses":[{},{},{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "45f38d":{"foregroundColor":"$7186f8","weightedFontFamily":{"fontFamily":"Roboto Mono","weight":400}},
+  "46db29":{"content":" words.\n","textStyle":{}},
+  "481744":{"startIndex":12,"endIndex":22,"textRun":{"content":"alpha bold","textStyle":{"bold":true}}},
+  "490d72":{
+   "text":"Para before the block.\n\nA line with `alpha code` in it.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "49fbbc":{"reads":3,"differing":0,"tried_again":0,"check":"three equal reads"},
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "50cb0a":[
+   {
+    "step":"off",
+    "what":"$bd7bd1",
+    "kind":"batch",
+    "requests":["$d315d2","$3eb028",{"updateTextStyle":{"range":{"startIndex":37,"endIndex":42},"textStyle":{"bold":false},"fields":"bold"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$41eaed",
+    "after":{"export":{"text":"Para before the block.\n\nA line with delta **bold** and *beta italic* words.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":46,"paragraph":{"elements":["$0a76b2","$d32f37",{"startIndex":17,"endIndex":22,"textRun":{"content":" bold","textStyle":{"bold":true}}},"$c94e1b","$254a2d","$96e6ad"],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "521075":[
+   {
+    "step":"off",
+    "what":"$0dc9a5",
+    "kind":"batch",
+    "requests":["$d315d2","$3eb028",{"updateTextStyle":{"range":{"startIndex":37,"endIndex":42},"textStyle":{},"fields":"link"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$41eaed",
+    "after":{"export":{"text":"Para before the block.\n\nA line with delta [link](https://example.com/page-one) in it.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":30,"paragraph":{"elements":[{"startIndex":0,"endIndex":17,"textRun":{"content":"A line with delta","textStyle":{}}},{"startIndex":17,"endIndex":22,"textRun":{"content":" link","textStyle":"$5a4b72"}},"$f423f8"],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "527908":{
+   "export":{
+    "text":"Para before the block.\n\nA line with ~~alpha struck~~ words.\n\nPara after the block.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":32,"paragraph":{"elements":["$0a76b2",{"startIndex":12,"endIndex":24,"textRun":{"content":"alpha struck","textStyle":{"strikethrough":true}}},"$aa393e"],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5a4b72":{
+   "underline":true,
+   "foregroundColor":{"color":{"rgbColor":{"red":0.06666667,"green":0.33333334,"blue":0.8}}},
+   "link":{"url":"https://example.com/page-one"}
+  },
+  "5b9e6a":{"is_the_one_read_before_the_step":false,"is_the_one_in_the_reply":true},
+  "67b32a":[
+   {
+    "step":"off",
+    "what":"$32a540",
+    "kind":"batch",
+    "requests":[{"updateTextStyle":{"range":{"startIndex":37,"endIndex":47},"textStyle":{},"fields":"weightedFontFamily"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\nA line with alpha code in it.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":30,"paragraph":{"elements":["$0a76b2",{"startIndex":12,"endIndex":22,"textRun":{"content":"alpha code","textStyle":"$33268f"}},"$f423f8"],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}},"_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "6e5518":"one batch: `beta` of `beta italic` deleted, `zeta` put in at its index, then `updateTextStyle` `italic` false over `zeta` (EM-001 raw D01's shape)",
+  "7186f8":{"color":{"rgbColor":{"red":0.09411765,"green":0.5019608,"blue":0.21960784}}},
+  "73a9d8":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "7e93c0":{
+   "export":{
+    "text":"Para before the block.\n\nA line with **alpha bold** and *beta italic* words.\n\nPara after the block.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":46,"paragraph":{"elements":["$0a76b2","$481744","$c94e1b","$254a2d","$96e6ad"],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "8ef685":[
+   {
+    "step":"off",
+    "what":"$9fe157",
+    "kind":"batch",
+    "requests":["$d315d2","$3eb028",{"updateTextStyle":{"range":{"startIndex":37,"endIndex":42},"textStyle":{"strikethrough":false},"fields":"strikethrough"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$41eaed",
+    "after":{"export":{"text":"Para before the block.\n\nA line with delta ~~struck~~ words.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":32,"paragraph":{"elements":["$0a76b2","$d32f37",{"startIndex":17,"endIndex":24,"textRun":{"content":" struck","textStyle":{"strikethrough":true}}},"$aa393e"],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "96e6ad":{"startIndex":38,"endIndex":46,"textRun":"$46db29"},
+  "99f8fd":{
+   "text":"Para before the block.\n\nA line with **alpha bold** and *beta italic* words.\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "9fe157":"one batch: `alpha` of `alpha struck` deleted, `delta` put in at its index, then `updateTextStyle` `strikethrough` false over `delta` (EM-001 raw D01's shape)",
+  "a68e91":{
+   "export":{
+    "text":"Para before the block.\n\nA line with `alpha code` in it.\n\nPara after the block.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":30,"paragraph":{"elements":["$0a76b2",{"startIndex":12,"endIndex":22,"textRun":{"content":"alpha code","textStyle":"$45f38d"}},"$f423f8"],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "a92eb4":"one batch: `alpha` of `alpha code` deleted, `delta` put in at its index, then `updateTextStyle` `fields` `weightedFontFamily` with an empty text style over `delta` (EM-001 raw D01's shape)",
+  "aa393e":{"startIndex":24,"endIndex":32,"textRun":"$46db29"},
+  "bd7bd1":"one batch: `alpha` of `alpha bold` deleted, `delta` put in at its index, then `updateTextStyle` `bold` false over `delta` (EM-001 raw D01's shape)",
+  "c2a6ae":{
+   "export":{
+    "text":"Para before the block.\n\nA line with [alpha link](https://example.com/page-one) in it.\n\nPara after the block.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":30,"paragraph":{"elements":["$0a76b2",{"startIndex":12,"endIndex":22,"textRun":{"content":"alpha link","textStyle":"$5a4b72"}},"$f423f8"],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "c342a2":[
+   {
+    "step":"off",
+    "what":"$f00a8e",
+    "kind":"batch",
+    "requests":[{"updateTextStyle":{"range":{"startIndex":37,"endIndex":47},"textStyle":{},"fields":"link"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\nA line with alpha link in it.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":30,"paragraph":{"elements":["$0a76b2",{"startIndex":12,"endIndex":22,"textRun":{"content":"alpha link","textStyle":{}}},"$f423f8"],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}},"_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "c94e1b":{"startIndex":22,"endIndex":27,"textRun":{"content":" and ","textStyle":{}}},
+  "cf6387":[
+   {
+    "step":"off",
+    "what":"$6e5518",
+    "kind":"batch",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":52,"endIndex":56}}},{"insertText":{"location":{"index":52},"text":"zeta"}},{"updateTextStyle":{"range":{"startIndex":52,"endIndex":56},"textStyle":{"italic":false},"fields":"italic"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$41eaed",
+    "after":{"export":{"text":"Para before the block.\n\nA line with **alpha bold** and zeta *italic* words.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":46,"paragraph":{"elements":["$0a76b2","$481744","$c94e1b",{"startIndex":27,"endIndex":31,"textRun":{"content":"zeta","textStyle":{}}},{"startIndex":31,"endIndex":38,"textRun":{"content":" italic","textStyle":{"italic":true}}},"$96e6ad"],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "d1f65c":"`updateTextStyle` `strikethrough` false over `alpha struck`",
+  "d315d2":{"deleteContentRange":{"range":{"startIndex":37,"endIndex":42}}},
+  "d32f37":{"startIndex":12,"endIndex":17,"textRun":{"content":"delta","textStyle":{}}},
+  "df36cd":{
+   "replies":[{}],
+   "writeControl":"$4dc1b2",
+   "documentId":"$281919",
+   "suggestionResponses":[{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "eb9ca3":"`updateTextStyle` `italic` false over `beta italic`",
+  "efe053":[
+   {
+    "step":"off",
+    "what":"$eb9ca3",
+    "kind":"batch",
+    "requests":[{"updateTextStyle":{"range":{"startIndex":52,"endIndex":63},"textStyle":{"italic":false},"fields":"italic"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\nA line with **alpha bold** and beta italic words.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":46,"paragraph":{"elements":["$0a76b2","$481744","$c94e1b",{"startIndex":27,"endIndex":38,"textRun":{"content":"beta italic","textStyle":{}}},"$96e6ad"],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}},"_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   }
+  ],
+  "f00a8e":"`updateTextStyle` `fields` `link` with an empty text style over `alpha link`",
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f423f8":{"startIndex":22,"endIndex":30,"textRun":{"content":" in it.\n","textStyle":{}}},
+  "fc395a":{
+   "text":"Para before the block.\n\nA line with ~~alpha struck~~ words.\n\nPara after the block.\n",
+   "odd":[]
+  }
+ }
+}

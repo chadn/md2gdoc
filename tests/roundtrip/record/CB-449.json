@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-449",
+ "feature":"code block",
+ "title":"mixed 39: a 4-backtick fence, indented 3, the language python, one line, in an ordered item, after nothing, a blank line after it",
+ "tier":"IMPORT",
+ "covers":"~c02e6d",
+ "input":{
+  "text":"1. Item:\n\n      ````python\n      alpha = 1\n      ````\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"a70209661bba83fc44bd68fc27ceebb9ccb9e77432bda88779434662d937fe77",
+  "runs":[
+   {"started":"2026-12-06T07:25:23Z","finished":"2026-12-06T07:25:33Z"},
+   {"started":"2026-12-06T07:25:33Z","finished":"2026-12-06T07:25:43Z"}
+  ],
+  "digest":"c94305bc3ec0858bdae64e3f2d802c770d64b58819e04a2c1a991c60a71823ef",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"1. Item:\n\n```py\nalpha = 1\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~09ba5c ~f01395 ~7db0b9 ~080409 ~0211a0]"},"lists":"~2d6c20"},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

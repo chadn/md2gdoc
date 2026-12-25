@@ -1,0 +1,24 @@
+A paragraph, then a heading, before a list: 7 requests, export equals the text sent: False
+    HEADING_2           'Para 1. edited\n'
+    HEADING_2           'Head renamed\n'
+    NORMAL_TEXT  bullet 'item b\n'
+    NORMAL_TEXT         '\n'
+    NORMAL_TEXT         'Para 1.\n'
+    export: '## Para 1. edited\n\n## Head renamed\n\n- item b\n\nPara 1.\n'
+B paragraph, then a heading, before a paragraph: 5 requests, export equals the text sent: False
+    HEADING_2           'Intro.\n'
+    HEADING_2           'New head\n'
+    NORMAL_TEXT         'Para 1.\n'
+    export: '## Intro.\n\n## New head\n\nPara 1.\n'
+C heading, then a paragraph, before a heading: 5 requests, export equals the text sent: False
+    NORMAL_TEXT         'First\n'
+    NORMAL_TEXT         'Intro.\n'
+    HEADING_2           'Head\n'
+    NORMAL_TEXT         'Para 1.\n'
+    export: 'First\nIntro.\n\n## Head\n\nPara 1.\n'
+D paragraph, then a list item, before a paragraph: whole replace (list), nothing sent
+E one paragraph before a heading, the case the planner already resets: 3 requests, export equals the text sent: True
+    NORMAL_TEXT         'Intro.\n'
+    HEADING_2           'Head\n'
+    NORMAL_TEXT         'Para 1.\n'
+every Doc trashed

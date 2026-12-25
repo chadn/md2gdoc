@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-455",
+ "feature":"code block",
+ "title":"mixed 45: a 4-tilde fence, indented 3, the language c++, one line, after a table, no blank line after it",
+ "tier":"IMPORT",
+ "covers":"~c02e6d",
+ "input":{
+  "text":"| Name | Value |\n| --- | --- |\n| one | two |\n   ~~~~c++\n   alpha = 1\n   ~~~~\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"3ff3a93339e16764f93acec013ce22b320eb647495bfc2d71ff19aa7c8be2978",
+  "runs":[
+   {"started":"2026-12-06T07:25:48Z","finished":"2026-12-06T07:25:58Z"},
+   {"started":"2026-12-06T07:25:58Z","finished":"2026-12-06T07:26:08Z"}
+  ],
+  "digest":"14e531e8fdfa9f32efd1081b06ff042dcfb3468e06a349184e086e818694d265",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"\n\n| Name | Value |\n| :---- | :---- |\n| one | two |\n\n```c\nalpha = 1\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~0b5ac0 ~40b56a ~0b5ac0 ~7db0b9 ~080409 ~0211a0]"}},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

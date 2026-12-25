@@ -1,0 +1,222 @@
+{
+ "format":2,
+ "id":"HD-579",
+ "feature":"heading",
+ "title":"$5a0da1",
+ "tier":"IMPORT",
+ "covers":"$5a0da1",
+ "input":"$bda445",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"f1ff66a32a8b8562b26e13564408861649ebfd21ee5dd44a5afe6df3fd1f0b9a",
+  "runs":[
+   {"started":"2026-12-06T14:30:35Z","finished":"2026-12-06T14:30:46Z"},
+   {"started":"2026-12-06T14:30:46Z","finished":"2026-12-06T14:30:55Z"}
+  ],
+  "digest":"e6e171fd4dae0c94c5bef1697a58aec9b5e9413526addfba5fb7ead59fa7bacb",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":"$3bcff7",
+    "documents.get":"$d9fee2",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"b6d1ed6140b4fcaa616e72df0c3240ab3256ac87617c7d86a4d16b7268dabb31",
+  "runs":[
+   {"started":"2026-12-06T14:31:14Z","finished":"2026-12-06T14:31:20Z"},
+   {"started":"2026-12-06T14:31:20Z","finished":"2026-12-06T14:31:26Z"}
+  ],
+  "digest":"156f5039ec98fbd59fefc661e5830643265f09e38de17eb647d4bea5c38fcb5a",
+  "agreement":"~58ea04",
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":"$7ca666","route":["files.create"],"$calls":[["create","$183fcf","result","~b65518",1,""],"$43239c","~b564fb"]},
+    "file_after":"$bda445",
+    "state":"$51c7b8",
+    "export_after":"$3bcff7",
+    "documents.get":"$d9fee2",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~07a6e4",
+    "before_equals_init":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$d9fee2"},1,""],"$43239c","~b564fb"]},
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$bda445",
+    "state_after":"$51c7b8",
+    "export_after":"$3bcff7",
+    "documents.get":"$d9fee2",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{},
+   "file_edits":{}
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"908dbd31495ae8e6e3fd9110e6595abd6e0fad6c3ef4716f1d00676b7337f8c0",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"$9d077f",
+    "started":"2026-12-06T14:31:26Z",
+    "finished":"2026-12-06T14:31:39Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":{"text":"created https://docs.google.com/document/d/000-0000000000000-0000000000000_000000000000/edit?usp=drivesdk\n","odd":[]},"stderr":"$7ca666","route":"~bb03a2","$calls":[["create","$183fcf","result",{"doc_id":"$9d077f","link":"$65549f","version":"VERSION"},1,"~e9eb3e"],"$43239c",["get_doc","~06e8ff","result",{"documents.get":{"$meta":"$6eb78a","body":"$dcc86a"}},1,""],["batch_update",{"doc_id":"DOC","requests":[{"insertText":{"location":{"index":121},"text":"\nhttps://docs.google.com/document/d/000-0000000000000-0000000000000_000000000000/edit?usp=drivesdk"}},"~e31ed5","~d1e755","~177484","~7fd7d1","~bec6fa","~d1e0a1","~bc6060","~cca594","~bcb905","~8de550","~2a46c7","~2ea372","~8de550"],"revision_id":"REVISION_ID"},"result",{"replies":"~732b7f","writeControl":"~4dc1b2","documentId":"$9d077f","suggestionResponses":"~732b7f","commentUpdateState":"NO_UPDATES_REQUESTED"},1,""],"$51f39c","~b564fb"]},"file_after":"$e21f04","state":"$4ed458","export_after":"$cd4a19","documents.get":"$44b037","_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$44b037"},1,""],"$51f39c","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$e21f04","state_after":"$4ed458","export_after":"$cd4a19","documents.get":"$44b037","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~bb03a2"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"~281919",
+    "started":"2026-12-06T14:31:39Z",
+    "finished":"2026-12-06T14:31:51Z",
+    "observed":"~5f85db"
+   }
+  ],
+  "differ":false,
+  "differences":[],
+  "runs_again":{},
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "183fcf":{
+   "name":"md2gdoc roundtrip tool",
+   "markdown":{
+    "text":"Para before the block.\n\n## ***Alpha both***\n\n## **Beta** mid **gamma**\n\n## __Delta under__\n\n## **Epsilon closed** ##\n\nZeta setext  \n-\n\nEta setext  \n--\n\nPara after the block.\n",
+    "odd":["trailing spaces on lines (count): 11 (2), 14 (2)"]
+   },
+   "folder":null
+  },
+  "2504bc":{
+   "text":"Para before the block.\n\n## ***Alpha both***\n\n## Beta mid gamma\n\n## Delta under\n\n## Epsilon closed\n\n## Zeta setext\n\n## Eta setext\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "3bcff7":{
+   "text":"Para before the block.\n\n## ***Alpha both***\n\n## **Beta mid gamma**\n\n## **Delta under**\n\n## **Epsilon closed**\n\n## **Zeta setext**\n\n## **Eta setext**\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "43239c":["export",{"doc_id":"DOC"},"result","$3bcff7",1,""],
+  "44b037":{
+   "$meta":"$6eb78a",
+   "body":{
+    "$content":["~11661e","~73a9d8","$9e6a6e","$8c255f","$52faea","$63c99d","$c2a6ee","$84f8d1","~0211a0","~0b5ac0","~8f8c34","~0b5ac0","~460fe6","~9a6ecb",{"startIndex":0,"endIndex":98,"paragraph":{"elements":[{"startIndex":0,"endIndex":98,"textRun":{"content":"https://docs.google.com/document/d/000-0000000000000-0000000000000_000000000000/edit?usp=drivesdk\n","textStyle":{}}}],"paragraphStyle":"~16c851","bullet":"~916774"}}]
+   },
+   "lists":"~87e439"
+  },
+  "4ed458":{
+   "doc_id":"$9d077f",
+   "link":"$65549f",
+   "version":"VERSION",
+   "snapshot":"$2504bc",
+   "local":"$bda445",
+   "rules":1
+  },
+  "51c7b8":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$2504bc",
+   "local":"$bda445",
+   "rules":1
+  },
+  "51f39c":["export",{"doc_id":"DOC"},"result","$cd4a19",1,""],
+  "52faea":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":11,"textRun":{"content":"Delta under","textStyle":{"bold":true}}},"~481b8a"],
+    "paragraphStyle":"~9fafb3"
+   }
+  },
+  "5a0da1":"bold headings: bold-italic, two bold parts, underscores, closing hashes; setext under one and two hyphens",
+  "63c99d":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":14,"textRun":{"content":"Epsilon closed","textStyle":{"bold":true}}},"~07093f"],
+    "paragraphStyle":"~44ae2a"
+   }
+  },
+  "65549f":"https://docs.google.com/document/d/000-0000000000000-0000000000000_000000000000/edit?usp=drivesdk",
+  "6eb78a":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$9d077f",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"~3ad509"
+  },
+  "7ca666":{
+   "text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -2,16 +2,14 @@\n \n ## ***Alpha both***\n \n-## **Beta** mid **gamma**\n+## Beta mid gamma\n \n-## __Delta under__\n+## Delta under\n \n-## **Epsilon closed** ##\n+## Epsilon closed\n \n-Zeta setext\n--\n+## Zeta setext\n \n-Eta setext\n---\n+## Eta setext\n \n Para after the block.\n\n",
+   "odd":["trailing spaces on lines (count): 5 (1), 7 (1), 10 (1), 13 (1), 16 (1), 20 (1), 24 (1)"]
+  },
+  "84f8d1":{
+   "startIndex":0,
+   "endIndex":11,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":11,"textRun":{"content":"Eta setext\n","textStyle":{}}}],
+    "paragraphStyle":"~c4803b"
+   }
+  },
+  "8c255f":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":4,"textRun":{"content":"Beta","textStyle":{"bold":true}}},{"startIndex":4,"endIndex":9,"textRun":{"content":" mid ","textStyle":{}}},{"startIndex":9,"endIndex":14,"textRun":{"content":"gamma","textStyle":{"bold":true}}},"~07093f"],
+    "paragraphStyle":"~d9d5fd"
+   }
+  },
+  "9d077f":"000-0000000000000-0000000000000_000000000000",
+  "9e6a6e":{
+   "startIndex":0,
+   "endIndex":11,
+   "paragraph":{"elements":["~50f515","~63c367"],"paragraphStyle":"~dd1504"}
+  },
+  "bda445":{
+   "text":"Para before the block.\n\n## ***Alpha both***\n\n## **Beta** mid **gamma**\n\n## __Delta under__\n\n## **Epsilon closed** ##\n\nZeta setext\n-\n\nEta setext\n--\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "c2a6ee":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":12,"textRun":{"content":"Zeta setext\n","textStyle":{}}}],
+    "paragraphStyle":"~77a825"
+   }
+  },
+  "cd4a19":{
+   "text":"Para before the block.\n\n## ***Alpha both***\n\n## **Beta mid gamma**\n\n## **Delta under**\n\n## **Epsilon closed**\n\n## **Zeta setext**\n\n## **Eta setext**\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* https\\://docs.google.com/document/d/000-0000000000000-0000000000000\\_000000000000/edit?usp=drivesdk",
+   "odd":"~6f83f9"
+  },
+  "d9fee2":{"$meta":"~51ab57","body":"$dcc86a"},
+  "dcc86a":{"$content":"[~11661e ~73a9d8 $9e6a6e $8c255f $52faea $63c99d $c2a6ee $84f8d1 ~0211a0]"},
+  "e21f04":{
+   "text":"Para before the block.\n\n## ***Alpha both***\n\n## **Beta** mid **gamma**\n\n## __Delta under__\n\n## **Epsilon closed** ##\n\nZeta setext\n-\n\nEta setext\n--\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/000-0000000000000-0000000000000_000000000000/edit?usp=drivesdk\n",
+   "odd":[]
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-312",
+ "feature":"code block",
+ "title":"a vertical tab inside a code line, on the raw layer",
+ "tier":"IMPORT",
+ "covers":"~cee2af",
+ "input":{
+  "text":"Para before the block.\n\n```python\nalpha = 1\nleft\u000bright = 1\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":"~9a6d53"
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"f41eb6db00083005df36a51a0786936d372098bc3e903b1739f53f8b5d511e41",
+  "runs":[
+   {"started":"2026-12-06T06:23:57Z","finished":"2026-12-06T06:24:07Z"},
+   {"started":"2026-12-06T06:24:07Z","finished":"2026-12-06T06:24:17Z"}
+  ],
+  "digest":"8b69f714bec94a801951e577402f61993832d6863644346cf65ff87940b8c928",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\n```py\nalpha = 1\nleft\u000bright = 1\ngamma = 3\n```\n\nPara after the block.","odd":"~0866e8"},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395","~7db0b9",{"startIndex":0,"endIndex":15,"paragraph":{"elements":["~0ce6b2","~cb6f6c"],"paragraphStyle":"~4dad61"}},"~b1a04a","~080409","~0211a0"]}},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

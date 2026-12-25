@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-171",
+ "feature":"code block",
+ "title":"the language `csharp`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```csharp\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"85ee92d8dde9b5b7e82496083d1c05703b62378369df0a2a4dd3349bc0bb8f22",
+  "runs":[
+   {"started":"2026-12-06T05:41:06Z","finished":"2026-12-06T05:41:15Z"},
+   {"started":"2026-12-06T05:41:15Z","finished":"2026-12-06T05:41:25Z"}
+  ],
+  "digest":"~30977d",
+  "agreement":"~11c501",
+  "observed":"~5be30c"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

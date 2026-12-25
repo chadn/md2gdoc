@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-172",
+ "feature":"code block",
+ "title":"the language `cs`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```cs\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"bb713f1bc66634226e6a14e61703a1490d0271f42408ea7fbe539310d5d6f631",
+  "runs":[
+   {"started":"2026-12-06T05:41:07Z","finished":"2026-12-06T05:41:17Z"},
+   {"started":"2026-12-06T05:41:17Z","finished":"2026-12-06T05:41:27Z"}
+  ],
+  "digest":"~b1e954",
+  "agreement":"~11c501",
+  "observed":"~d8a81c"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

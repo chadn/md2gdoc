@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-170",
+ "feature":"code block",
+ "title":"the language `c++`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```c++\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"c3362f5dcf0fd617f7f280ae26e710451c20c76b0ae603bb22828022e103b1ea",
+  "runs":[
+   {"started":"2026-12-06T05:41:02Z","finished":"2026-12-06T05:41:12Z"},
+   {"started":"2026-12-06T05:41:12Z","finished":"2026-12-06T05:41:21Z"}
+  ],
+  "digest":"~a90cd2",
+  "agreement":"~11c501",
+  "observed":"~8081a1"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

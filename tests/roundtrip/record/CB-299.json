@@ -1,0 +1,332 @@
+{
+ "format":2,
+ "id":"CB-299",
+ "feature":"code block",
+ "title":"a code line of 1,000 characters",
+ "tier":"CORE",
+ "covers":"~cee2af",
+ "input":"$1d563a",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"6d014d93944f1c24f7a3c13c17c5c4727f434c4b2ad4f5d1391fa5cf955dc8d4",
+  "runs":[
+   {"started":"2026-12-06T06:15:36Z","finished":"2026-12-06T06:16:23Z"},
+   {"started":"2026-12-06T06:16:23Z","finished":"2026-12-06T06:17:10Z"}
+  ],
+  "digest":"291f990b8a1bd268e9b8f407e050afd940783a1358e52d034dafb1a38fd25853",
+  "agreement":"~6c186c",
+  "observed":{
+   "route":"files.update",
+   "edits":{
+    "D01":{"edit":"~3f694e","before_equals_import":true,"used":"~e41a63","requests":"~14af18","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n```py\nCHANGED = 1\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\ngamma = 3\n```\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~b689d9 $7f66a9 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~1afaea"},
+    "D03":{"edit":"~c2b903","before_equals_import":true,"used":"~b8a237","requests":"~0b255e","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n```py\nalpha = 1\nADDEDLINE\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\ngamma = 3\n```\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~7db0b9 ~4d2319 $7f66a9 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~8bfee5"},
+    "D05":{"edit":"~7af6f0","before_equals_import":true,"used":"~99fbfb","requests":"~2d171c","error":"~8b2d18","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~d2c613","after":{"export":"$48f562","documents.get":"$86b731"},"landed":"~e21206"},
+    "D10":{"edit":"~ca3635","before_equals_import":true,"used":"~e41a63","requests":"~3cce97","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":"$48f562","documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 ~778ed6 $7f66a9 ~b1a04a ~080409 ~0211a0]"}}},"landed":"~682ace"}
+   },
+   "import":{
+    "route":["files.update"],
+    "export":"$48f562",
+    "documents.get":"$86b731",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"5a6cd1cdf9caa8afc54439ac3bd6a070d80d126c8dca809651dad047589c449e",
+  "runs":[
+   {"started":"2026-12-06T06:17:29Z","finished":"2026-12-06T06:19:09Z"},
+   {"started":"2026-12-06T06:19:09Z","finished":"2026-12-06T06:20:54Z"}
+  ],
+  "digest":"6e78fd1d9b52646b5e7e7ad2a153bb81e55db8801cb613e07bed2ef5c6416027",
+  "agreement":"~c79284",
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":{"text":"","odd":[]},"route":["files.create"],"$calls":[["create","$064807","result","~b65518",1,""],"$c10fb4","~b564fb"]},
+    "file_after":"$1d563a",
+    "state":"$eae752",
+    "export_after":"$9144e6",
+    "documents.get":"$45ea6a",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~029d84",
+    "before_equals_init":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":["$5bf821","$c10fb4","~b564fb"]},
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$1d563a",
+    "state_after":"$eae752",
+    "export_after":"$9144e6",
+    "documents.get":"$45ea6a",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{
+    "D01":{"_start":"~029d84","before_equals_init":true,"edit":"~3f694e","used":"~a5cb87","requests":"~d462b9","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$62b0b7","documents.get_after_edit":"$96ed32","landed":{"at":2,"before":"$c53de4","after":["CHANGED = 1\u000bword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\u000bgamma = 3\n"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$17bbb5"},"file_after":"$379e19","state_after":"$51e86d","export_after":"$62b0b7","documents.get":"$7d880d","route":"~7b58c7","sync_second":"$dd9f55","tool_reads_equal_settled":true},
+    "D03":{"_start":"~029d84","before_equals_init":true,"edit":"~c2b903","used":"~596085","requests":"~8333dd","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$2a05d9","documents.get_after_edit":"$d8386d","landed":{"at":2,"before":"$c53de4","after":["alpha = 1\n","ADDEDLINE\u000bword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\u000bgamma = 3\n"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$83766c"},"file_after":"$ec8bd3","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$ec8bd3","local":"$ec8bd3","rules":1},"export_after":"$2a05d9","documents.get":"$4f5519","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$83766c"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D05":{"_start":"~07a6e4","before_equals_init":true,"edit":"~7af6f0","used":"~3a69a9","requests":"~3c3278","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$9018a9","documents.get_after_edit":"$13406b","landed":{"at":2,"before":"$c53de4","after":["word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\u000bgamma = 3\n"],"text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$480d11"},"file_after":"$d73be5","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$d73be5","local":"$d73be5","rules":1},"export_after":"$9018a9","documents.get":"$722406","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$480d11"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true},
+    "D10":{"_start":"~029d84","before_equals_init":true,"edit":"~ca3635","used":"~a5cb87","requests":"~c60ff5","_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","export_after_edit":"$36a820","documents.get_after_edit":"$d2e30d","landed":{"at":2,"before":"$c53de4","after":"$c53de4","text_is_the_request_applied":true,"rest_equals_before":true},"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~ff2c51","stderr":{"text":"","odd":[]},"route":[],"$calls":"$9bd50e"},"file_after":"$1a60db","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$1a60db","local":"$1a60db","rules":1},"export_after":"$36a820","documents.get":"$265978","route":"~7b58c7","sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":"$9bd50e"},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true}
+   },
+   "file_edits":{
+    "F01":{"_start":"~029d84","before_equals_init":true,"edit":"~2bd9f6","file_before_sync":"$379e19","landed":"~11db3d","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"","odd":[]},"route":["files.update"],"$calls":["$5bf821","$c10fb4","~b564fb","$c10fb4","$5bf821","$1a8db2",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n`CHANGED = 1`  \n`word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word`  \n`gamma = 3`\n\nPara after the block.\n","odd":"~a465bd"}},"result","VERSION",1,""],"$dba073","~b564fb"],"wrote":"~84b4e7"},"file_after":"$379e19","state_after":"$51e86d","export_after":"$62b0b7","documents.get":"$7d880d","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":"$dd9f55","tool_reads_equal_settled":true},
+    "F03":{"_start":"~029d84","before_equals_init":true,"edit":"~d9a982","file_before_sync":"$4af31d","landed":"~0b0016","sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~23e63e","stderr":{"text":"","odd":[]},"route":["files.update"],"$calls":["$5bf821","$c10fb4","~b564fb","$c10fb4","$5bf821","$1a8db2",["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n`alpha = 1`  \n`ADDEDLINE = 9`  \n`word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word`  \n`gamma = 3`\n\nPara after the block.\n","odd":"~9dd4a0"}},"result","VERSION",1,""],"$e9bbcc","~b564fb"],"wrote":"~84b4e7"},"file_after":"$4af31d","state_after":{"footer":false,"doc_id":"~281919","link":"~6f01d0","version":"VERSION","snapshot":"$4af31d","local":"$4af31d","rules":1},"export_after":"$fef023","documents.get":"$c7980c","_settle":"~49fbbc","route":["files.create","files.update"],"sync_second":{"sync":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$c7980c"},1,""],"$e9bbcc","~b564fb"]},"reports_in_sync":true,"after_equals_before":"~612ec4"},"tool_reads_equal_settled":true}
+   }
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"232324eaaa450a4ae2bce47be04bf15150b1d02f7260bfba5e0bfa7d4039f7b3",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"~281919",
+    "started":"2026-12-06T06:20:54Z",
+    "finished":"2026-12-06T06:21:06Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":"~b5ee65","stderr":{"text":"","odd":[]},"route":"~bb03a2","$calls":[["create","$064807","result","~b65518",1,"~e9eb3e"],"$c10fb4","$5bf821",["batch_update",{"doc_id":"DOC","requests":[{"insertText":{"location":{"index":1067},"text":"~03e6e5"}},{"updateTextStyle":{"range":{"startIndex":1068,"endIndex":1165},"textStyle":{},"fields":"~86bdf5"}},{"createParagraphBullets":{"range":{"startIndex":1068,"endIndex":1166},"bulletPreset":"BULLET_DISC_CIRCLE_SQUARE"}},{"insertText":{"location":{"index":1067},"text":"\ncase.md"}},{"updateTextStyle":{"range":"$65cb06","textStyle":{},"fields":"~86bdf5"}},{"updateTextStyle":{"range":"$65cb06","textStyle":"~eb57c0","fields":"weightedFontFamily"}},{"createParagraphBullets":{"range":{"startIndex":1068,"endIndex":1076},"bulletPreset":"BULLET_DISC_CIRCLE_SQUARE"}},{"insertText":{"location":{"index":1067},"text":"~74a591"}},{"updateTextStyle":{"range":{"startIndex":1068,"endIndex":1116},"textStyle":{},"fields":"~86bdf5"}},{"createParagraphBullets":{"range":{"startIndex":1068,"endIndex":1117},"bulletPreset":"BULLET_DISC_CIRCLE_SQUARE"}},"$027703",{"insertText":{"location":{"index":1067},"text":"\nRead-only Footer For Sync"}},{"updateTextStyle":{"range":{"startIndex":1068,"endIndex":1093},"textStyle":{},"fields":"~86bdf5"}},"$027703"],"revision_id":"REVISION_ID"},"result","~e6c2ac",1,""],"$a1e24c","~b564fb"]},"file_after":"$6c3775","state":"$0be721","export_after":"$524a73","documents.get":"$49294e","_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$49294e"},1,""],"$a1e24c","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$6c3775","state_after":"$0be721","export_after":"$524a73","documents.get":"$49294e","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~bb03a2"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"~4976c5",
+    "started":"2026-12-06T06:21:06Z",
+    "finished":"2026-12-06T06:21:19Z",
+    "observed":"~5f85db"
+   }
+  ],
+  "differ":false,
+  "differences":[],
+  "runs_again":{},
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "027703":{"insertText":{"location":{"index":1067},"text":"\n"}},
+  "064807":{
+   "name":"md2gdoc roundtrip tool",
+   "markdown":{
+    "text":"Para before the block.\n\n`alpha = 1`  \n`word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word`  \n`gamma = 3`\n\nPara after the block.\n",
+    "odd":"~a465bd"
+   },
+   "folder":null
+  },
+  "0be721":{
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$1d563a",
+   "local":"$1d563a",
+   "rules":1
+  },
+  "13406b":{"documents.get":"$722406"},
+  "17bbb5":[["get_doc","~06e8ff","result","$96ed32",1,""],"$dba073","~b564fb"],
+  "1a60db":{
+   "text":"Para before the block.\n\n**`alpha`** `= 1`\n```python\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "1a8db2":[
+   "get_doc",
+   "~2c2141",
+   "result",
+   {
+    "documents.get":{"$meta":"~9658de","tabs":[{"tabProperties":"~4ebe8e","documentTab":{"body":"$27da2d"}}]}
+   },
+   1,
+   ""
+  ],
+  "1d563a":{
+   "text":"Para before the block.\n\n```python\nalpha = 1\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "210090":{"startIndex":1019,"endIndex":1020,"textRun":{"content":"\n","textStyle":{}}},
+  "265978":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":1020,"paragraph":{"elements":["~3e36f0","~b3b68b","~c285c0","$a07653","~52a1a5","$8ba72f","$210090"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "27da2d":{"$content":"[~11661e ~73a9d8 ~f01395 $66ed6a ~f01395 ~0211a0]"},
+  "2a05d9":{
+   "text":"Para before the block.\n\n`alpha = 1`  \n`ADDEDLINE`  \n`word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"~da6aa2"
+  },
+  "36a820":{
+   "text":"Para before the block.\n\n**`alpha`** `= 1`  \n`word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"~8bc3e2"
+  },
+  "379e19":{
+   "text":"Para before the block.\n\n```python\nCHANGED = 1\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "45ea6a":{"$meta":"~51ab57","body":"$27da2d"},
+  "480d11":[
+   ["get_doc","~06e8ff","result","$13406b",1,""],
+   ["export",{"doc_id":"DOC"},"result","$9018a9",1,""],
+   "~b564fb"
+  ],
+  "48f562":{
+   "text":"Para before the block.\n\n```py\nalpha = 1\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\ngamma = 3\n```\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "49294e":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":"[~11661e ~73a9d8 ~f01395 $66ed6a ~f01395 ~0211a0 ~0b5ac0 ~8f8c34 ~0b5ac0 ~460fe6 ~9a6ecb ~10167d]"
+   },
+   "lists":"~87e439"
+  },
+  "4af31d":{
+   "text":"Para before the block.\n\n```python\nalpha = 1\nADDEDLINE = 9\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "4f5519":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395","~b3c596",{"startIndex":0,"endIndex":1020,"paragraph":{"elements":["~c7349e","~c285c0","$a07653","~52a1a5","$8ba72f","$210090"],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "51e86d":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$379e19",
+   "local":"$379e19",
+   "rules":1
+  },
+  "524a73":{
+   "text":"Para before the block.\n\n`alpha = 1`  \n`word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word`  \n`gamma = 3`\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* https\\://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk",
+   "odd":"~beaf03"
+  },
+  "5bf821":["get_doc","~06e8ff","result",{"documents.get":"$45ea6a"},1,""],
+  "62b0b7":{
+   "text":"Para before the block.\n\n`CHANGED = 1`  \n`word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"~8bc3e2"
+  },
+  "65cb06":{"startIndex":1068,"endIndex":1075},
+  "66ed6a":{
+   "startIndex":0,
+   "endIndex":1020,
+   "paragraph":{
+    "elements":["~1c9c00","~c285c0","$a07653","~52a1a5","$8ba72f","$210090"],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "6c3775":{
+   "text":"Para before the block.\n\n```python\nalpha = 1\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\ngamma = 3\n```\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk\n",
+   "odd":[]
+  },
+  "722406":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":1010,"paragraph":{"elements":[{"startIndex":0,"endIndex":999,"textRun":"$c09b1d"},"~e8f456",{"startIndex":1000,"endIndex":1009,"textRun":"~36057b"},{"startIndex":1009,"endIndex":1010,"textRun":{"content":"\n","textStyle":{}}}],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "7d880d":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":1022,"paragraph":{"elements":["~b2eac9","~92bded",{"startIndex":12,"endIndex":1011,"textRun":"$c09b1d"},"~bbfac4",{"startIndex":1012,"endIndex":1021,"textRun":"~36057b"},{"startIndex":1021,"endIndex":1022,"textRun":{"content":"\n","textStyle":{}}}],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "7f66a9":{
+   "startIndex":0,
+   "endIndex":1000,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":1000,"textRun":{"content":"word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\n","textStyle":"~78e7b1"}}],
+    "paragraphStyle":"~4dad61"
+   }
+  },
+  "83766c":[
+   ["get_doc","~06e8ff","result","$d8386d",1,""],
+   ["export",{"doc_id":"DOC"},"result","$2a05d9",1,""],
+   "~b564fb"
+  ],
+  "86b731":{
+   "$meta":"~51ab57",
+   "body":{"$content":"[~11661e ~73a9d8 ~f01395 ~7db0b9 $7f66a9 ~b1a04a ~080409 ~0211a0]"}
+  },
+  "8ba72f":{"startIndex":1010,"endIndex":1019,"textRun":"~36057b"},
+  "9018a9":{
+   "text":"Para before the block.\n\n`word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"~d897e8"
+  },
+  "9144e6":{
+   "text":"Para before the block.\n\n`alpha = 1`  \n`word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"~8bc3e2"
+  },
+  "96ed32":{"documents.get":"$7d880d"},
+  "9bd50e":[
+   ["get_doc","~06e8ff","result","$d2e30d",1,""],
+   ["export",{"doc_id":"DOC"},"result","$36a820",1,""],
+   "~b564fb"
+  ],
+  "a07653":{"startIndex":10,"endIndex":1009,"textRun":"$c09b1d"},
+  "a1e24c":["export",{"doc_id":"DOC"},"result","$524a73",1,""],
+  "c09b1d":{
+   "content":"word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word",
+   "textStyle":"~45f38d"
+  },
+  "c10fb4":["export",{"doc_id":"DOC"},"result","$9144e6",1,""],
+  "c53de4":[
+   "alpha = 1\u000bword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\u000bgamma = 3\n"
+  ],
+  "c7980c":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":1034,"paragraph":{"elements":["~1c9c00","~c285c0","~507dc8","~116f94",{"startIndex":24,"endIndex":1023,"textRun":"$c09b1d"},"~2dfc6d",{"startIndex":1024,"endIndex":1033,"textRun":"~36057b"},{"startIndex":1033,"endIndex":1034,"textRun":{"content":"\n","textStyle":{}}}],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]
+   }
+  },
+  "d2e30d":{"documents.get":"$265978"},
+  "d73be5":{
+   "text":"Para before the block.\n\n```python\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "d8386d":{"documents.get":"$4f5519"},
+  "dba073":["export",{"doc_id":"DOC"},"result","$62b0b7",1,""],
+  "dd9f55":{
+   "sync":{
+    "argv":["sync","case.md"],
+    "exit":0,
+    "stdout":"~13f269",
+    "stderr":{"text":"","odd":[]},
+    "route":[],
+    "$calls":"$17bbb5"
+   },
+   "reports_in_sync":true,
+   "after_equals_before":"~612ec4"
+  },
+  "e9bbcc":["export",{"doc_id":"DOC"},"result","$fef023",1,""],
+  "eae752":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$1d563a",
+   "local":"$1d563a",
+   "rules":1
+  },
+  "ec8bd3":{
+   "text":"Para before the block.\n\n```python\nalpha = 1\nADDEDLINE\nword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word\ngamma = 3\n```\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "fef023":{
+   "text":"Para before the block.\n\n`alpha = 1`  \n`ADDEDLINE = 9`  \n`word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word`  \n`gamma = 3`\n\nPara after the block.",
+   "odd":"~da6aa2"
+  }
+ }
+}

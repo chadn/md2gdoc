@@ -20,8 +20,12 @@ record.
 
 ## PG-04 - Markdown fidelity is proven and documented
 
-The markdown features people use most survive the round trip. Which ones do is proven by fixtures, not assumed,
-and which ones do not is written where a user looks before syncing a file.
+The markdown features people use most survive the round trip. Which ones do is proven by tests, not assumed,
+and which ones do not is written where a user looks before syncing a file. md2gdoc changes only what was edited:
+it never changes text on its own on either side, the footer and markers it writes itself aside, however many times
+an md goes there and back, and it changes formatting only in and around an edit. The one exception is replacing the
+whole gdoc: ideally md2gdoc never does it unless the user asks for that, and where it cannot write an edit without
+doing so, the user chooses whether it refuses or replaces (PLR-20261224-04).
 
 ## PG-05 - Correct, current and unambiguous
 

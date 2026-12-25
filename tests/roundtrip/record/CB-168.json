@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-168",
+ "feature":"code block",
+ "title":"the language `c`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```c\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"0baebea8e7b8e27ed4e63dee88c41df1e3f37668037340415275f9337c6aebfb",
+  "runs":[
+   {"started":"2026-12-06T05:40:43Z","finished":"2026-12-06T05:40:52Z"},
+   {"started":"2026-12-06T05:40:52Z","finished":"2026-12-06T05:41:02Z"}
+  ],
+  "digest":"~a90cd2",
+  "agreement":"~11c501",
+  "observed":"~8081a1"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

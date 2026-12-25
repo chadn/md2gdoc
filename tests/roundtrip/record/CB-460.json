@@ -1,0 +1,37 @@
+{
+ "format":2,
+ "id":"CB-460",
+ "feature":"code block",
+ "title":"mixed 50: a 3-backtick fence, the language js, a fence line of the other kind, in a quote, after a bullet list, a blank line after it",
+ "tier":"IMPORT",
+ "covers":"~c02e6d",
+ "input":{
+  "text":"- Item one.\n- Item two.\n> ```js\n> alpha = 1\n> ~~~\n> inner = 2\n> ~~~\n> gamma = 3\n> ```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"ebc34c5c9bb1b6bbc9a053ca84e3c21d11b7a9cc0924f1f416f9bd295eaaa25f",
+  "runs":["~7dca76",{"started":"2026-12-06T07:26:19Z","finished":"2026-12-06T07:26:28Z"}],
+  "digest":"54280ec63d24e031f0805bb491f222d9a8157f042f1a75bd8c3cf9c8fcb66e88",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"- Item one.  \n- Item two.\n\n```js\nalpha = 1\n~~~\ninner = 2\n~~~\ngamma = 3\n```\n\nPara after the block.","odd":"~fc6965"},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~1be837 ~ca1903 ~f01395 ~7db0b9 ~f64cee ~10ff09 ~f64cee ~b1a04a ~080409 ~0211a0]"},"lists":"~b02cdd"},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

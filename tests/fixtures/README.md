@@ -1,7 +1,8 @@
 # Fixtures
 
 Made by PT-002 and PT-013 (2026-10-21), PT-004 (2026-10-22), PT-023 (2026-10-25), PT-024 (2026-10-27), PT-034 and
-PT-035 (2026-10-30), PT-045 (2026-11-10). Each `.in.*` file was uploaded to Google Drive with conversion to a
+PT-035 (2026-10-30), PT-045 (2026-11-10), PT-054 and PT-055 (2026-11-25). Each `.in.*` file was uploaded to Google
+Drive with conversion to a
 native Google Doc; each
 `.out.md` is the `text/markdown` export of the resulting Doc, byte for byte. Use them as normalizer test cases:
 normalize(out) must equal normalize(in) for pair 04 and, with the losses
@@ -62,6 +63,20 @@ fixture is what backs a cell; the gate checks that every number cited in either 
   ending with a paragraph, a checklist item, a nested item, nothing (an empty file, so two marks in a row), a
   heading, a table and a quote, one path with a folder, an underscore and a space (PT-045). A pair: normalize(out)
   == in, every mark with its span; split at the marks, the export's eight parts join back to `in`.
+- 18-ampersand: an `&` before a letter in a heading, prose, a link's text, a list item, a checkbox and a table, a
+  bare URL and a link with `&` in their targets, an `&` before a space, a digit, punctuation and another `&`, text
+  that reads as a character reference (`\&copy;`, `\&#169;`, `\&#xA9;`, `\&amp;`, `&amp;lt;`), names that are none,
+  two code spans and the file's own `R\&D` (PT-054). A pair: normalize(out) == normalize(in) with its `&amp;lt;`
+  written `\&lt;`; normalize(in) is `in` with `R\&D` unescaped and the table's delimiter row `| --- |`. The export
+  escapes an `&` before a letter and
+  nowhere else, and writes the `#` of a numeric reference escaped, `&\#169;`. `.round2.out.md` is the export after
+  the push form of normalize(out) was fed back in, byte for byte the same as `.out.md`.
+- 19-sealed-blocks: two tables, a fenced block with a blank line inside, a two-line quote, a rule and an image on
+  its own line, among paragraphs, a bullet list, a numbered list and a checkbox (PT-055); `.src.md`, `.in.md` and
+  `.out.md` as 05, and `.doc.json` the `documents.get` of the same Doc, its two ids masked and the document styles,
+  named styles, title and inline objects dropped: the test bed for edits beside a sealed block. Equalities:
+  push_form(src) == in, and normalize(out, src)
+  == src with the image as `![alt][image1]` and its data in a definition after the last line.
 
 Trailing double spaces on list lines are part of Google's export; keep them when copying. PT-013's probes went
 through the same converter and are kept as evidence, not test cases (recovered from the session transcript), under
@@ -71,4 +86,6 @@ PT-023's fixtures went through the script's own `Drive.create` and `Drive.export
 [chadkit/work/PT-024/probe.py](../../chadkit/work/PT-024/probe.py); PT-034's by
 [chadkit/work/PT-034/probe.py](../../chadkit/work/PT-034/probe.py); PT-035's by
 [chadkit/work/PT-035/probe.py](../../chadkit/work/PT-035/probe.py); PT-045's by
-[chadkit/work/PT-045/probe.py](../../chadkit/work/PT-045/probe.py).
+[chadkit/work/PT-045/probe.py](../../chadkit/work/PT-045/probe.py); PT-054's by
+[chadkit/work/PT-054/probe.py](../../chadkit/work/PT-054/probe.py); PT-055's by
+[chadkit/work/PT-055/probe-2-fixture.py](../../chadkit/work/PT-055/probe-2-fixture.py).

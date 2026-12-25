@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-185",
+ "feature":"code block",
+ "title":"the language `powershell`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```powershell\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"9e7e4f7b5a80900622b50294b7bb60caea28ed7d05cb7ca41b0f365e31a95669",
+  "runs":[
+   {"started":"2026-12-06T05:42:40Z","finished":"2026-12-06T05:42:50Z"},
+   {"started":"2026-12-06T05:42:50Z","finished":"2026-12-06T05:42:59Z"}
+  ],
+  "digest":"~b1e954",
+  "agreement":"~11c501",
+  "observed":"~d8a81c"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-447",
+ "feature":"code block",
+ "title":"mixed 37: a 3-tilde fence, indented 3, the language js, a backslash and a bar, in an ordered item, after nothing, a blank line after it",
+ "tier":"IMPORT",
+ "covers":"~c02e6d",
+ "input":{
+  "text":"1. Item:\n\n      ~~~js\n      alpha = 1\n      a \\ b | c\n      gamma = 3\n      ~~~\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"659ec1db61646de2f03f9d682aa6963af126128787a0498478bdbbf90e92785f",
+  "runs":[
+   {"started":"2026-12-06T07:25:20Z","finished":"2026-12-06T07:25:29Z"},
+   {"started":"2026-12-06T07:25:29Z","finished":"2026-12-06T07:25:39Z"}
+  ],
+  "digest":"b8e9cbef93f0a3581e90c6a1304b3cfeb0552394922ed268383e5f422a7d2e34",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"1. Item:\n\n```js\nalpha = 1\na \\ b | c\ngamma = 3\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":"~f51e84","lists":"~2d6c20"},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

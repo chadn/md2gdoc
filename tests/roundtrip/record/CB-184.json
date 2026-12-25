@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-184",
+ "feature":"code block",
+ "title":"the language `zsh`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```zsh\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"068c6918319884f685a3b8c55541dd46cb37701ff8bd852210cea6e038f3c482",
+  "runs":[
+   {"started":"2026-12-06T05:42:27Z","finished":"2026-12-06T05:42:37Z"},
+   {"started":"2026-12-06T05:42:37Z","finished":"2026-12-06T05:42:46Z"}
+  ],
+  "digest":"~2ebf7a",
+  "agreement":"~11c501",
+  "observed":"~a68af5"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

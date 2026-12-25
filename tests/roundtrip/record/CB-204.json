@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-204",
+ "feature":"code block",
+ "title":"an info string with all capitals",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```PYTHON\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"0828bbe3660ca731c170e6431d44502d67d17ea111b9d31a67bb5fa8e28b4788",
+  "runs":[
+   {"started":"2026-12-06T05:44:07Z","finished":"2026-12-06T05:44:17Z"},
+   {"started":"2026-12-06T05:44:17Z","finished":"2026-12-06T05:44:27Z"}
+  ],
+  "digest":"~e41410",
+  "agreement":"~11c501",
+  "observed":"~28743c"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

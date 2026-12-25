@@ -1,0 +1,511 @@
+{
+ "format":1,
+ "item":"E4",
+ "stage":5,
+ "title":"the literal form: beside it, in it, other marks, before the footer",
+ "asked":"By requests (hole W6): a word changed in a literal's line and in the paragraph before it, a unit put in or deleted beside it; a person's edits inside it, imitated by requests; the marks, rules, two-line quote and fence word not measured so far; a literal between a paragraph and the footer.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "E4 beside a literal":{
+   "case":null,
+   "input":{"text":"Para before the block.\n\nPara two here.\n\nPara after the block.\n","odd":[]},
+   "input_from":"live.py: three paragraphs",
+   "planned":[
+    {"step":"literal","what":"$75dd30","kind":"batch"},
+    "$b0f9b6",
+    {"step":"word in its paragraph","what":"$ca339b","kind":"batch"},
+    {"step":"units beside it","what":"$29b098","kind":"batch"},
+    {"step":"units beside it deleted","what":"$108e63","kind":"batch"},
+    {"step":"$e986f0","what":"$65799d","kind":"batch"},
+    {"step":"$402ed6","what":"$4f8fc9","kind":"batch"}
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-15T06:45:01Z","route":"files.create","before":"$cbbe3c","steps":"$d6b524"},
+    {"run":"B","_at":"2026-12-15T06:45:35Z","route":"files.create","before":"$cbbe3c","steps":"$d6b524"}
+   ],
+   "agree":true,
+   "differences":[],
+   "file_after":"$dc0596",
+   "shapes_not_proven_when_sent":[
+    ["literal",[]],
+    ["word in its line",[]],
+    ["word in its paragraph",[]],
+    ["units beside it",[]],
+    ["units beside it deleted",[]],
+    ["$e986f0",[]],
+    ["$402ed6",[]]
+   ]
+  },
+  "E4 other marks, rules and a quote of two lines":{
+   "case":null,
+   "input":{
+    "text":"Para one here.\n\nPara two here.\n\nPara three here.\n\nPara four here.\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "input_from":"live.py: five paragraphs",
+   "planned":[
+    {"step":"literals","what":"$f7f1b2","kind":"batch"},
+    {"step":"words","what":"$b80e1d","kind":"batch"}
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-15T06:46:14Z","route":"files.create","before":"$30abf2","steps":"$f14637"},
+    {"run":"B","_at":"2026-12-15T06:46:29Z","route":"files.create","before":"$30abf2","steps":"$f14637"}
+   ],
+   "agree":true,
+   "differences":[],
+   "file_after":"$ffa461",
+   "shapes_not_proven_when_sent":[["literals",[]],["words",[]]]
+  },
+  "E4 a literal before the footer":{
+   "case":null,
+   "input":{
+    "text":"Para before the block.\n\nPara two here.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `notes/file.md`\n* https://docs.google.com/document/d/0000/edit\n",
+    "odd":[]
+   },
+   "input_from":"live.py: two paragraphs and the footer as md2gdoc's `with_footer` writes it, its link FT-562's",
+   "planned":[{"step":"literal","what":"$7b89c0","kind":"batch"},"$b0f9b6"],
+   "runs":[
+    {"run":"A","_at":"2026-12-15T06:46:44Z","route":"files.create","before":"$0f560e","steps":"$d554a0"},
+    {"run":"B","_at":"2026-12-15T06:47:00Z","route":"files.create","before":"$0f560e","steps":"$d554a0"}
+   ],
+   "agree":true,
+   "differences":[],
+   "file_after":"$ee20de",
+   "shapes_not_proven_when_sent":[["literal",[]],["word in its line",[]]]
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "0211a0":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "0b5ac0":{"startIndex":0,"endIndex":1,"paragraph":{"elements":"$c84773","paragraphStyle":"$09c686"}},
+  "0e8601":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Para one here.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "0f560e":{
+   "export":{
+    "text":"Para before the block.\n\nPara two here.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `notes/file.md`  \n* [https\\://docs.google.com/document/d/0000/edit](https://docs.google.com/document/d/0000/edit)",
+    "odd":["trailing spaces on lines (count): 7 (2), 8 (2)","no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $73a9d8 $f01395 $a04acc $f01395 $8f8c34 $f01395 $9c6771 $1f765a $c0d673]"},
+    "lists":"$8d584a"
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "108e63":"one batch: both deleted again, each with its break and the empty paragraph after it",
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "16c851":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spacingMode":"COLLAPSE_LISTS",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "1f765a":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":13,"textRun":{"content":"notes/file.md","textStyle":{"foregroundColor":{"color":{"rgbColor":{"red":0.09411765,"green":0.5019608,"blue":0.21960784}}},"weightedFontFamily":{"fontFamily":"Roboto Mono","weight":400}}}},{"startIndex":13,"endIndex":14,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":"$16c851",
+    "bullet":"$e55afa"
+   }
+  },
+  "20bdb5":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":16,"textRun":{"content":"Para two there.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "281919":"00000000000000000000000000000000000000000000",
+  "29b098":"one batch: a paragraph and an empty one put in at the start of the paragraph after the literal, and at the start of the paragraph it is joined to",
+  "30abf2":{
+   "export":{
+    "text":"Para one here.\n\nPara two here.\n\nPara three here.\n\nPara four here.\n\nPara after the block.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $0e8601 $f01395 $a04acc $f01395 $6e01b5 $f01395 $45d7dd $f01395 $0211a0]"}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "331260":"the requiredRevisionId of the documents.get before",
+  "3681e6":{
+   "startIndex":0,
+   "endIndex":7,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":7,"textRun":{"content":"qq = 2\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "402ed6":"blank line, closing fence deleted",
+  "456a27":{
+   "bold":false,
+   "italic":false,
+   "underline":false,
+   "strikethrough":false,
+   "smallCaps":false,
+   "backgroundColor":{},
+   "foregroundColor":{"color":{"rgbColor":{}}},
+   "fontSize":{"magnitude":11,"unit":"PT"},
+   "weightedFontFamily":{"fontFamily":"Arial","weight":400},
+   "baselineOffset":"NONE"
+  },
+  "45d7dd":{
+   "startIndex":0,
+   "endIndex":16,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":16,"textRun":{"content":"Para four here.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "4f8fc9":"standing for a person's edit, by a Docs API request: one batch: the closing fence's paragraph deleted with the newline before it, and `insertText` of a newline at the end of the first code line",
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "5590b1":{
+   "startIndex":0,
+   "endIndex":4,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":4,"textRun":{"content":"___\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5b9e6a":{"is_the_one_read_before_the_step":false,"is_the_one_in_the_reply":true},
+  "65799d":"standing for a person's edit, by a Docs API request: one batch: `insertText` of `\\nrr = 3` at the end of the literal's line, and `python` made `js` on the opening fence, `deleteContentRange` and `insertText`",
+  "6e01b5":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Para three here.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "73a9d8":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "75b6fc":{
+   "startIndex":0,
+   "endIndex":6,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":6,"textRun":{"content":"```js\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "75dd30":"`insertText` of `\\n```python\\nqq = 1\\n```` at the end of `Para two here.`, as md2gdoc's writer puts a new code block in",
+  "7b89c0":"a code block added at the end of the file's text: the batch md2gdoc's plan_b plans for it",
+  "7bad1e":{
+   "startIndex":0,
+   "endIndex":10,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":10,"textRun":{"content":"```python\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "80f004":[
+   {"deleteContentRange":{"range":{"startIndex":55,"endIndex":56}}},
+   {"insertText":{"location":{"index":55},"text":"2"}}
+  ],
+  "885244":{
+   "startIndex":0,
+   "endIndex":4,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":4,"textRun":{"content":"```\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "8bf309":"`1` made `2` in the literal's line, `deleteContentRange` and `insertText`",
+  "8d584a":{
+   "LIST_1":{
+    "listProperties":{"nestingLevels":[{"bulletAlignment":"START","glyphSymbol":"\u25cf","glyphFormat":"%0","indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25cb","glyphFormat":"%1","indentFirstLine":{"magnitude":54,"unit":"PT"},"indentStart":{"magnitude":72,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25a0","glyphFormat":"%2","indentFirstLine":{"magnitude":90,"unit":"PT"},"indentStart":{"magnitude":108,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25cf","glyphFormat":"%3","indentFirstLine":{"magnitude":126,"unit":"PT"},"indentStart":{"magnitude":144,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25cb","glyphFormat":"%4","indentFirstLine":{"magnitude":162,"unit":"PT"},"indentStart":{"magnitude":180,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25a0","glyphFormat":"%5","indentFirstLine":{"magnitude":198,"unit":"PT"},"indentStart":{"magnitude":216,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25cf","glyphFormat":"%6","indentFirstLine":{"magnitude":234,"unit":"PT"},"indentStart":{"magnitude":252,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25cb","glyphFormat":"%7","indentFirstLine":{"magnitude":270,"unit":"PT"},"indentStart":{"magnitude":288,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25a0","glyphFormat":"%8","indentFirstLine":{"magnitude":306,"unit":"PT"},"indentStart":{"magnitude":324,"unit":"PT"},"textStyle":"$456a27","startNumber":1}]}
+   }
+  },
+  "8f8c34":{
+   "startIndex":0,
+   "endIndex":26,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":26,"textRun":{"content":"Read-only Footer For Sync\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "9c45e0":{
+   "startIndex":0,
+   "endIndex":7,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":7,"textRun":{"content":"qq = 1\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "9c6771":{
+   "startIndex":0,
+   "endIndex":49,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":49,"textRun":{"content":"md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n","textStyle":{}}}],
+    "paragraphStyle":"$16c851",
+    "bullet":"$e55afa"
+   }
+  },
+  "9fa728":{
+   "export":{
+    "text":"Para before the block.\n\nPara two there.  \n\\`\\`\\`python  \nqq \\= 2  \n\\`\\`\\`\n\nPara after the block.",
+    "odd":"$da6aa2"
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $73a9d8 $f01395 $20bdb5 $7bad1e $3681e6 $885244 $f01395 $0211a0]"}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1,
+   "revision_id":"$5b9e6a"
+  },
+  "a04acc":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Para two here.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "a9d560":{
+   "startIndex":0,
+   "endIndex":7,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":7,"textRun":{"content":"rr = 3\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "ae68d1":{
+   "text":"Para before the block.\n\nPara two there.\n\n```python\nqq = 2\n```\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "b0f9b6":{"step":"word in its line","what":"$8bf309","kind":"batch"},
+  "b80e1d":"one batch, `deleteContentRange` and `insertText` each: a word of the code line, of the paragraph before the second rule, and of each line of the quote; the first rule's line deleted with the newline that joins it to its paragraph",
+  "b8a3ca":["trailing spaces on lines (count): 3 (2), 4 (2), 5 (2), 10 (2), 11 (2)","no newline at the end"],
+  "c0d673":{
+   "startIndex":0,
+   "endIndex":45,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":44,"textRun":{"content":"$d666f4","textStyle":{"underline":true,"foregroundColor":{"color":{"rgbColor":{"red":0.06666667,"green":0.33333334,"blue":0.8}}},"link":{"url":"$d666f4"}}}},{"startIndex":44,"endIndex":45,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":"$16c851",
+    "bullet":"$e55afa"
+   }
+  },
+  "c84773":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+  "ca339b":"`here.` made `there.` in the paragraph the literal is joined to, the same two",
+  "cbbe3c":{
+   "export":{
+    "text":"Para before the block.\n\nPara two here.\n\nPara after the block.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $a04acc $f01395 $0211a0]"}},
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "d0869d":{
+   "replies":[{},{}],
+   "writeControl":"$4dc1b2",
+   "documentId":"$281919",
+   "suggestionResponses":[{},{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "d2d78a":[{"insertText":{"location":{"index":39},"text":"\n```python\nqq = 1\n```"}}],
+  "d554a0":[
+   {
+    "step":"literal",
+    "what":"$7b89c0",
+    "kind":"batch",
+    "requests":"$d2d78a",
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\nPara two here.  \n\\`\\`\\`python  \nqq \\= 1  \n\\`\\`\\`\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `notes/file.md`  \n* [https\\://docs.google.com/document/d/0000/edit](https://docs.google.com/document/d/0000/edit)","odd":"$b8a3ca"},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $a04acc $7bad1e $9c45e0 $885244 $f01395 $8f8c34 $f01395 $9c6771 $1f765a $c0d673]"},"lists":"$8d584a"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"},
+    "file_after":{"text":"Para before the block.\n\nPara two here.\n\n```python\nqq = 1\n```\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `notes/file.md`\n* https://docs.google.com/document/d/0000/edit\n","odd":[]},
+    "closing_check":"passed"
+   },
+   {
+    "step":"word in its line",
+    "what":"$8bf309",
+    "kind":"batch",
+    "requests":"$80f004",
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":{"text":"Para before the block.\n\nPara two here.  \n\\`\\`\\`python  \nqq \\= 2  \n\\`\\`\\`\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `notes/file.md`  \n* [https\\://docs.google.com/document/d/0000/edit](https://docs.google.com/document/d/0000/edit)","odd":"$b8a3ca"},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $a04acc $7bad1e $3681e6 $885244 $f01395 $8f8c34 $f01395 $9c6771 $1f765a $c0d673]"},"lists":"$8d584a"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"},
+    "file_after":"$ee20de"
+   }
+  ],
+  "d666f4":"https://docs.google.com/document/d/0000/edit",
+  "d6b524":[
+   {
+    "step":"literal",
+    "what":"$75dd30",
+    "kind":"batch",
+    "requests":"$d2d78a",
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\nPara two here.  \n\\`\\`\\`python  \nqq \\= 1  \n\\`\\`\\`\n\nPara after the block.","odd":"$da6aa2"},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $a04acc $7bad1e $9c45e0 $885244 $f01395 $0211a0]"}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"},
+    "file_after":{"text":"Para before the block.\n\nPara two here.\n\n```python\nqq = 1\n```\n\nPara after the block.\n","odd":[]}
+   },
+   {
+    "step":"word in its line",
+    "what":"$8bf309",
+    "kind":"batch",
+    "requests":"$80f004",
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":{"text":"Para before the block.\n\nPara two here.  \n\\`\\`\\`python  \nqq \\= 2  \n\\`\\`\\`\n\nPara after the block.","odd":"$da6aa2"},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $a04acc $7bad1e $3681e6 $885244 $f01395 $0211a0]"}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"},
+    "file_after":{"text":"Para before the block.\n\nPara two here.\n\n```python\nqq = 2\n```\n\nPara after the block.\n","odd":[]}
+   },
+   {
+    "step":"word in its paragraph",
+    "what":"$ca339b",
+    "kind":"batch",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":34,"endIndex":39}}},{"insertText":{"location":{"index":34},"text":"there."}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":"$9fa728",
+    "file_after":"$ae68d1"
+   },
+   {
+    "step":"units beside it",
+    "what":"$29b098",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":63},"text":"Zeta new words.\n\n"}},{"insertText":{"location":{"index":25},"text":"Delta new words.\n\n"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":{"text":"Para before the block.\n\nDelta new words.\n\nPara two there.  \n\\`\\`\\`python  \nqq \\= 2  \n\\`\\`\\`\n\nZeta new words.\n\nPara after the block.","odd":["trailing spaces on lines (count): 5 (2), 6 (2), 7 (2)","no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":17,"paragraph":{"elements":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Delta new words.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$0b5ac0","$20bdb5","$7bad1e","$3681e6","$885244","$f01395",{"startIndex":0,"endIndex":16,"paragraph":{"elements":[{"startIndex":0,"endIndex":16,"textRun":{"content":"Zeta new words.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$0b5ac0","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"},
+    "file_after":{"text":"Para before the block.\n\nDelta new words.\n\nPara two there.\n\n```python\nqq = 2\n```\n\nZeta new words.\n\nPara after the block.\n","odd":[]}
+   },
+   {
+    "step":"units beside it deleted",
+    "what":"$108e63",
+    "kind":"batch",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":81,"endIndex":98}}},{"deleteContentRange":{"range":{"startIndex":25,"endIndex":43}}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":"$9fa728",
+    "file_after":"$ae68d1"
+   },
+   {
+    "step":"$e986f0",
+    "what":"$65799d",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":57},"text":"\nrr = 3"}},{"deleteContentRange":{"range":{"startIndex":44,"endIndex":50}}},{"insertText":{"location":{"index":44},"text":"js"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":{"replies":[{},{},{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{},{},{}],"commentUpdateState":"NO_UPDATES_REQUESTED"},
+    "after":{"export":{"text":"Para before the block.\n\nPara two there.  \n\\`\\`\\`js  \nqq \\= 2  \nrr \\= 3  \n\\`\\`\\`\n\nPara after the block.","odd":["trailing spaces on lines (count): 3 (2), 4 (2), 5 (2), 6 (2)","no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $20bdb5 $75b6fc $3681e6 $a9d560 $885244 $f01395 $0211a0]"}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"},
+    "file_after":{"text":"Para before the block.\n\nPara two there.\n\n```js\nqq = 2\nrr = 3\n```\n\nPara after the block.\n","odd":[]}
+   },
+   {
+    "step":"$402ed6",
+    "what":"$4f8fc9",
+    "kind":"batch",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":60,"endIndex":64}}},{"insertText":{"location":{"index":53},"text":"\n"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":{"text":"Para before the block.\n\nPara two there.  \n\\`\\`\\`js  \nqq \\= 2\n\nrr \\= 3\n\nPara after the block.","odd":["trailing spaces on lines (count): 3 (2), 4 (2)","no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $20bdb5 $75b6fc $3681e6 $0b5ac0 $a9d560 $f01395 $0211a0]"}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"},
+    "file_after":"$dc0596"
+   }
+  ],
+  "da6aa2":["trailing spaces on lines (count): 3 (2), 4 (2), 5 (2)","no newline at the end"],
+  "dc0596":{
+   "text":"Para before the block.\n\nPara two there.\n\n```js\nqq = 2\n\nrr = 3\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "df36cd":{
+   "replies":[{}],
+   "writeControl":"$4dc1b2",
+   "documentId":"$281919",
+   "suggestionResponses":[{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "e55afa":{"listId":"LIST_1","textStyle":{}},
+  "e986f0":"line added, fence word changed",
+  "ee20de":{
+   "text":"Para before the block.\n\nPara two here.\n\n```python\nqq = 2\n```\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `notes/file.md`\n* https://docs.google.com/document/d/0000/edit\n",
+   "odd":[]
+  },
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":"$c84773",
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f14637":[
+   {
+    "step":"literals",
+    "what":"$f7f1b2",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":66},"text":"\n> Delta quote one\n> epsilon quote two"}},{"insertText":{"location":{"index":49},"text":"\n___"}},{"insertText":{"location":{"index":31},"text":"\n***"}},{"insertText":{"location":{"index":15},"text":"\n```js\nf(a, b); x: y! z? ~ / \"q\" 'r'\n```"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":{"replies":[{},{},{},{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{},{},{},{}],"commentUpdateState":"NO_UPDATES_REQUESTED"},
+    "after":{"export":{"text":"Para one here.  \n\\`\\`\\`js  \nf(a, b); x: y\\! z? \\~ / \"q\" 'r'  \n\\`\\`\\`\n\nPara two here.  \n\\*\\*\\*\n\nPara three here.  \n\\_\\_\\_\n\nPara four here.  \n\\> Delta quote one  \n\\> epsilon quote two\n\nPara after the block.","odd":["trailing spaces on lines (count): 1 (2), 2 (2), 3 (2), 6 (2), 9 (2), 12 (2), 13 (2)","no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$0e8601","$75b6fc",{"startIndex":0,"endIndex":30,"paragraph":{"elements":[{"startIndex":0,"endIndex":30,"textRun":{"content":"f(a, b); x: y! z? ~ / \"q\" 'r'\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$885244","$f01395","$a04acc",{"startIndex":0,"endIndex":4,"paragraph":{"elements":[{"startIndex":0,"endIndex":4,"textRun":{"content":"***\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$f01395","$6e01b5","$5590b1","$f01395","$45d7dd",{"startIndex":0,"endIndex":18,"paragraph":{"elements":[{"startIndex":0,"endIndex":18,"textRun":{"content":"> Delta quote one\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},{"startIndex":0,"endIndex":20,"paragraph":{"elements":[{"startIndex":0,"endIndex":20,"textRun":{"content":"> epsilon quote two\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"},
+    "file_after":{"text":"Para one here.\n\n```js\nf(a, b); x: y! z? ~ / \"q\" 'r'\n```\n\nPara two here.\n\n***\n\nPara three here.\n\n___\n\nPara four here.\n\n> Delta quote one\n> epsilon quote two\n\nPara after the block.\n","odd":[]}
+   },
+   {
+    "step":"words",
+    "what":"$b80e1d",
+    "kind":"batch",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":149,"endIndex":152}}},{"insertText":{"location":{"index":149},"text":"due"}},{"deleteContentRange":{"range":{"startIndex":129,"endIndex":132}}},{"insertText":{"location":{"index":129},"text":"uno"}},{"deleteContentRange":{"range":{"startIndex":88,"endIndex":93}}},{"insertText":{"location":{"index":88},"text":"there."}},{"deleteContentRange":{"range":{"startIndex":71,"endIndex":75}}},{"deleteContentRange":{"range":{"startIndex":37,"endIndex":39}}},{"insertText":{"location":{"index":37},"text":"w?"}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":{"replies":[{},{},{},{},{},{},{},{},{}],"writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":[{},{},{},{},{},{},{},{},{}],"commentUpdateState":"NO_UPDATES_REQUESTED"},
+    "after":{"export":{"text":"Para one here.  \n\\`\\`\\`js  \nf(a, b); x: y\\! w? \\~ / \"q\" 'r'  \n\\`\\`\\`\n\nPara two here.\n\nPara three there.  \n\\_\\_\\_\n\nPara four here.  \n\\> Delta quote uno  \n\\> epsilon quote due\n\nPara after the block.","odd":["trailing spaces on lines (count): 1 (2), 2 (2), 3 (2), 8 (2), 11 (2), 12 (2)","no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$0e8601","$75b6fc",{"startIndex":0,"endIndex":30,"paragraph":{"elements":[{"startIndex":0,"endIndex":30,"textRun":{"content":"f(a, b); x: y! w? ~ / \"q\" 'r'\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$885244","$f01395","$a04acc","$f01395",{"startIndex":0,"endIndex":18,"paragraph":{"elements":[{"startIndex":0,"endIndex":18,"textRun":{"content":"Para three there.\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$5590b1","$f01395","$45d7dd",{"startIndex":0,"endIndex":18,"paragraph":{"elements":[{"startIndex":0,"endIndex":18,"textRun":{"content":"> Delta quote uno\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},{"startIndex":0,"endIndex":20,"paragraph":{"elements":[{"startIndex":0,"endIndex":20,"textRun":{"content":"> epsilon quote due\n","textStyle":{}}}],"paragraphStyle":"$09c686"}},"$f01395","$0211a0"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"},
+    "file_after":"$ffa461"
+   }
+  ],
+  "f7f1b2":"one batch, the last first: at the ends of the first four paragraphs, after one newline, a code block with the fence word `js` and the marks `( ) , : ; ! ? ~ / \" '` in its line, `***`, `___`, and a quote of two lines",
+  "ffa461":{
+   "text":"Para one here.\n\n```js\nf(a, b); x: y! w? ~ / \"q\" 'r'\n```\n\nPara two here.\n\nPara three there.\n\n___\n\nPara four here.\n\n> Delta quote uno\n> epsilon quote due\n\nPara after the block.\n",
+   "odd":[]
+  }
+ }
+}

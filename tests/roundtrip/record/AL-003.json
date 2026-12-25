@@ -1,0 +1,58 @@
+{
+ "format":2,
+ "id":"AL-003",
+ "feature":"alert",
+ "title":"an important alert",
+ "tier":"CORE",
+ "covers":"an important alert",
+ "input":{
+  "text":"Para before the block.\n\n> [!IMPORTANT]\n> Alpha matter here.\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"f2261e5dde455699a610e6f78b6e2dfba97165d7f9026c0334e874be02644731",
+  "runs":[
+   {"started":"2026-12-06T11:28:46Z","finished":"2026-12-06T11:29:29Z"},
+   {"started":"2026-12-06T11:29:29Z","finished":"2026-12-06T11:30:10Z"}
+  ],
+  "digest":"4d3b3041ba2bdbcf5df0f69f3d94b7dbe55cceb12a9a819de21a2f39f63a68b4",
+  "agreement":"~6c186c",
+  "observed":{
+   "route":"files.update",
+   "edits":{
+    "D01":{"edit":"~7df3a7","before_equals_import":true,"used":"$ea2aa4","requests":[{"deleteContentRange":{"range":{"startIndex":38,"endIndex":43}}},"~eb4508"],"_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n> \\[\\!IMPORTANT\\] CHANGED matter here.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":34,"paragraph":{"elements":[{"startIndex":0,"endIndex":34,"textRun":{"content":"$b3ea61","textStyle":{}}}],"paragraphStyle":"~7ba581"}},"~f01395","~0211a0"]}}},"landed":{"at":2,"before":"$833bf0","after":["$b3ea61"],"text_is_the_request_applied":true,"rest_equals_before":true}},
+    "D03":{"edit":"~44e05e","before_equals_import":true,"used":{"place":0,"needle":"Alpha","start":56,"end":56,"scope":"line_end","index":56},"requests":"~59efd2","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n> \\[\\!IMPORTANT\\] Alpha matter here.  \n> ADDEDLINE\n\nPara after the block.","odd":"~d897e8"},"documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 $b654a8 ~277e3c ~f01395 ~0211a0]"}}},"landed":{"at":2,"before":"$833bf0","after":["$b333c9","ADDEDLINE\n"],"text_is_the_request_applied":true,"rest_equals_before":true}},
+    "D05":{"edit":"~7a5872","before_equals_import":true,"used":{"place":0,"needle":"Alpha","start":25,"end":57,"scope":"line"},"requests":"~7bbf07","_tries":{"n":1,"failed":[]},"_settle":"~59f175","route":"~1f2df1","after":"~2bdb3e","landed":{"at":2,"before":"$833bf0","after":[],"text_is_the_request_applied":true,"rest_equals_before":true}},
+    "D10":{"edit":"~ab988d","before_equals_import":true,"used":"$ea2aa4","requests":[{"updateTextStyle":{"range":{"startIndex":38,"endIndex":43},"textStyle":{"bold":true},"fields":"bold"}}],"_tries":{"n":1,"failed":[]},"_settle":"~49fbbc","route":"~1f2df1","after":{"export":{"text":"Para before the block.\n\n> \\[\\!IMPORTANT\\] **Alpha** matter here.\n\nPara after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":32,"paragraph":{"elements":[{"startIndex":0,"endIndex":13,"textRun":{"content":"[!IMPORTANT] ","textStyle":{}}},{"startIndex":13,"endIndex":18,"textRun":"~dde85f"},{"startIndex":18,"endIndex":32,"textRun":{"content":" matter here.\n","textStyle":{}}}],"paragraphStyle":"~7ba581"}},"~f01395","~0211a0"]}}},"landed":{"at":2,"before":"$833bf0","after":"$833bf0","text_is_the_request_applied":true,"rest_equals_before":true}}
+   },
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\n> \\[\\!IMPORTANT\\] Alpha matter here.\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~73a9d8 ~f01395 $b654a8 ~f01395 ~0211a0]"}},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "833bf0":["$b333c9"],
+  "b333c9":"[!IMPORTANT] Alpha matter here.\n",
+  "b3ea61":"[!IMPORTANT] CHANGED matter here.\n",
+  "b654a8":{
+   "startIndex":0,
+   "endIndex":32,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":32,"textRun":{"content":"$b333c9","textStyle":{}}}],
+    "paragraphStyle":"~7ba581"
+   }
+  },
+  "ea2aa4":{"place":0,"needle":"Alpha","start":38,"end":43}
+ }
+}

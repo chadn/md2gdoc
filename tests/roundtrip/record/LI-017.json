@@ -1,0 +1,320 @@
+{
+ "format":2,
+ "id":"LI-017",
+ "feature":"list",
+ "title":"$73ced1",
+ "tier":"IMPORT",
+ "covers":"$73ced1",
+ "input":"$fc09a6",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"d03eb7ec4768abba30a42a06a52925a3cf4a711541d5fe54fce3686953edb2bf",
+  "runs":[
+   {"started":"2026-12-06T09:43:28Z","finished":"2026-12-06T09:43:38Z"},
+   {"started":"2026-12-06T09:43:38Z","finished":"2026-12-06T09:43:47Z"}
+  ],
+  "digest":"a13a09e0423a3cd6c3da669ee0a993441253ea4262a4d431a463c4f6c2e71aef",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":"$36ce9d",
+    "documents.get":"$5ca4c7",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"fec19750af3c66df777adfbdd1928bc2f41db76f7935b7ca4b9c8ed0205f3d78",
+  "runs":[
+   {"started":"2026-12-06T09:44:06Z","finished":"2026-12-06T09:44:12Z"},
+   {"started":"2026-12-06T09:44:12Z","finished":"2026-12-06T09:44:18Z"}
+  ],
+  "digest":"a63fd01163d24da35e0ecf20aa54892cfbbad296f087a0c15c271991bae533bf",
+  "agreement":"~58ea04",
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":"$3110e6","route":["files.create"],"$calls":[["create","$8b43da","result","~b65518",1,""],"$a7474e","~b564fb"]},
+    "file_after":"$fc09a6",
+    "state":"$8f2488",
+    "export_after":"$36ce9d",
+    "documents.get":"$5ca4c7",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~07a6e4",
+    "before_equals_init":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$5ca4c7"},1,""],"$a7474e","~b564fb"]},
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$fc09a6",
+    "state_after":"$8f2488",
+    "export_after":"$36ce9d",
+    "documents.get":"$5ca4c7",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{},
+   "file_edits":{}
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"29fc4d788d164aa960ef7cba1baf639fe3aaa33989fe24163468a40803073dab",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"$e32fe1",
+    "started":"2026-12-06T09:44:19Z",
+    "finished":"2026-12-06T09:45:09Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":{"text":"created https://docs.google.com/document/d/000-_000000000000000000000000000000000000000/edit?usp=drivesdk\n","odd":[]},"stderr":"$3110e6","route":"~45ccde","$calls":[["create","$8b43da","result",{"doc_id":"$e32fe1","link":"$fa7c53","version":"VERSION"},1,"~e9eb3e"],"$a7474e",["get_doc","~06e8ff","result",{"documents.get":{"$meta":"$6d1c4b","body":"$7bdb0d","lists":"~b02cdd"}},1,""],["get_doc","~2c2141","result",{"documents.get":{"$meta":{"revisionId":"REVISION_ID","suggestionsViewMode":"SUGGESTIONS_INLINE","documentId":"$e32fe1","commentsViewMode":"COMMENTS_VIEW_MODE_INCLUDED","dropped_styles_sha256":"~3ad509"},"tabs":[{"tabProperties":"~4ebe8e","documentTab":{"body":"$7bdb0d","lists":"~b02cdd"}}]}},1,""],["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n- After an empty item\n\nBetween.\n\n- Tab after the marker\n\nBetween.\n\n- Parent\n    - Child at four\n        - Grandchild at eight\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/000-_000000000000000000000000000000000000000/edit?usp=drivesdk\n","odd":[]}},"result","VERSION",1,""],"$5399c4","~b564fb"]},"file_after":"$ae45b2","state":"$3de8e0","export_after":"$69aea6","documents.get":{"$meta":"$6d1c4b","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":20,"paragraph":{"elements":"$eddd2a","paragraphStyle":"~16c851","bullet":"~a3737f"}},"~f01395","~615059","~f01395",{"startIndex":0,"endIndex":21,"paragraph":{"elements":"$a1afae","paragraphStyle":"~16c851","bullet":"~a3737f"}},"~f01395","~615059","~f01395",{"startIndex":0,"endIndex":7,"paragraph":{"elements":"$b03df7","paragraphStyle":"~16c851","bullet":"~a3737f"}},{"startIndex":0,"endIndex":14,"paragraph":{"elements":"$9e9c5e","paragraphStyle":"~503e13","bullet":"~e6cc70"}},{"startIndex":0,"endIndex":20,"paragraph":{"elements":"$75c506","paragraphStyle":"~741e8d","bullet":"~5ffed0"}},"~f01395","~0211a0","~f01395","~8f8c34","~f01395","~f241f8","~439629",{"startIndex":0,"endIndex":98,"paragraph":{"elements":"$d0a7be","paragraphStyle":"~16c851","bullet":"~2bbcda"}}]},"lists":"~ae5430"},"_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$0b8216"},1,""],"$5399c4","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$ae45b2","state_after":"$3de8e0","export_after":"$69aea6","documents.get":"$0b8216","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~45ccde"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"~940c80",
+    "started":"2026-12-06T09:44:32Z",
+    "finished":"2026-12-06T09:45:09Z",
+    "observed":{"route":"~5f85db","init":{"command":{"argv":"~5f85db","exit":0,"stdout":"~5f85db","stderr":"~5f85db","route":"~4f83de","$calls":[["create","$8b43da","result","~0cc25d",1,"~e9eb3e"],"$a7474e",["get_doc","~06e8ff","result",{"documents.get":{"$meta":"~c84dc2","body":"$7bdb0d","lists":"~b02cdd"}},1,""],["batch_update",{"doc_id":"DOC","requests":[{"insertText":{"location":{"index":151},"text":"~836d17"}},{"updateTextStyle":{"range":{"startIndex":152,"endIndex":249},"textStyle":{},"fields":"~86bdf5"}},{"createParagraphBullets":{"range":{"startIndex":152,"endIndex":250},"bulletPreset":"BULLET_DISC_CIRCLE_SQUARE"}},{"insertText":{"location":{"index":151},"text":"\ncase.md"}},{"updateTextStyle":{"range":"$0cf854","textStyle":{},"fields":"~86bdf5"}},{"updateTextStyle":{"range":"$0cf854","textStyle":"~eb57c0","fields":"weightedFontFamily"}},{"createParagraphBullets":{"range":{"startIndex":152,"endIndex":160},"bulletPreset":"BULLET_DISC_CIRCLE_SQUARE"}},{"insertText":{"location":{"index":151},"text":"~74a591"}},{"updateTextStyle":{"range":{"startIndex":152,"endIndex":200},"textStyle":{},"fields":"~86bdf5"}},{"createParagraphBullets":{"range":{"startIndex":152,"endIndex":201},"bulletPreset":"BULLET_DISC_CIRCLE_SQUARE"}},"$b91032",{"insertText":{"location":{"index":151},"text":"\nRead-only Footer For Sync"}},{"updateTextStyle":{"range":{"startIndex":152,"endIndex":177},"textStyle":{},"fields":"~86bdf5"}},"$b91032"],"revision_id":"REVISION_ID"},"result",{"replies":"~732b7f","writeControl":"~4dc1b2","documentId":"~940c80","suggestionResponses":"~732b7f","commentUpdateState":"NO_UPDATES_REQUESTED"},1,""],["export",{"doc_id":"DOC"},"result",{"text":"$e65d34","odd":"$182cc9"},1,""],"~b564fb"]},"file_after":"~5f85db","state":"~5f85db","export_after":"$0de25b","documents.get":{"$meta":"~5b6eb5","body":{"content":["~5f85db","~5f85db","~5f85db",{"startIndex":25,"endIndex":45,"paragraph":"~bdae57"},"~5f85db","~5f85db","~5f85db",{"startIndex":56,"endIndex":77,"paragraph":"~bdae57"},"~5f85db","~5f85db","~5f85db",{"startIndex":88,"endIndex":95,"paragraph":"~bdae57"},{"startIndex":95,"endIndex":109,"paragraph":{"elements":"~5f85db","paragraphStyle":"~5f85db","bullet":"~3bbc18"}},{"startIndex":109,"endIndex":129,"paragraph":{"elements":"~5f85db","paragraphStyle":"~5f85db","bullet":"~3b5230"}},"~5f85db","~5f85db","$24d951","~5f85db","$fa8a88","$e25790","$5b1932","$0a73ab"]},"lists":"~14c4f5"},"_settle":"~5f85db","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~5f85db","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~5f85db","stderr":{"text":"","odd":[]},"route":[],"traffic":[{"call":"get_doc","args":"~5f85db","result":{"documents.get":"$206112"},"_tries":1},{"call":"export","args":{"doc_id":"DOC"},"result":"$0de25b","_tries":1},"~5f85db"]},"reports_in_sync":true,"file_changed":false,"file_after":"~5f85db","state_after":"~5f85db","export_after":"$0de25b","documents.get":"$206112","_settle":"~5f85db","tool_reads_equal_settled":true,"route":"~4f83de"},"doc_edits":{},"file_edits":{}}
+   }
+  ],
+  "differ":true,
+  "differences":[
+   "~7fee9f",
+   "~9ee36e",
+   "~21db84",
+   "~3c457d",
+   "~4e515c",
+   "~d392c5",
+   "~62521c",
+   "~0cfe34",
+   "~f8b90f",
+   "~7147fa",
+   "~d3c1bc",
+   "~138c28",
+   "~607f37",
+   "~ca0b56",
+   "/init/command/traffic[4]/result: 'VERSION' then {'text': 'Para before the block.\\n\\n- After an empty item\\n\\nBetween.\\n\\n- Tab after the marker\\n\\nBetween.\\n\\n- Parent  \\n  - Child at four  \\n    - Grandchild at eight\\n\\nPara after the block.\\n\\nRead-only Footer For Sync\\n\\n* md2gdoc sync last chang",
+   "~7255d3",
+   "/init/command/traffic[5]/result: {'text': 'Para before the block.\\n\\n- After an empty item\\n\\nBetween.\\n\\n- Tab after the marker\\n\\nBetween.\\n\\n- Parent  \\n  - Child at four  \\n    - Grandchild at eight\\n\\nPara after the block.\\n\\nRead-only Footer For Sync\\n\\n* md2gdoc sync last change: 0000-00-00 0",
+   "/init/export_after/text: differs from character 268 (lengths 385 and 325): '[https\\\\://docs.google.com/document/d/DOC' then 'https\\\\://docs.google.com/document/d/DOC/'",
+   "/init/documents.get/body/content[3]/paragraph/bullet/listId: differs from character 5 (lengths 6 and 6): '2' then '1'",
+   "/init/documents.get/body/content[7]/paragraph/bullet/listId: differs from character 5 (lengths 6 and 6): '2' then '1'",
+   "/init/documents.get/body/content[11]/paragraph/bullet/listId: differs from character 5 (lengths 6 and 6): '2' then '1'",
+   "~6750bf",
+   "/init/documents.get/body/content[13]/paragraph/bullet/listId: differs from character 5 (lengths 6 and 6): '2' then '1'",
+   "/init/documents.get/body/content[16]/paragraph/paragraphStyle/spaceAbove: only in the first",
+   "/init/documents.get/body/content[16]/paragraph/paragraphStyle/spaceBelow: only in the first",
+   "/init/documents.get/body/content[16]/paragraph/paragraphStyle/indentFirstLine: only in the first",
+   "/init/documents.get/body/content[16]/paragraph/paragraphStyle/indentStart: only in the first",
+   "/init/documents.get/body/content[18]/paragraph/paragraphStyle/spaceAbove: only in the first",
+   "/init/documents.get/body/content[18]/paragraph/paragraphStyle/spaceBelow: only in the first",
+   "/init/documents.get/body/content[18]/paragraph/paragraphStyle/indentFirstLine: only in the first",
+   "/init/documents.get/body/content[18]/paragraph/paragraphStyle/indentStart: only in the first",
+   "/init/documents.get/body/content[19]/paragraph/bullet/listId: differs from character 5 (lengths 6 and 6): '3' then '2'",
+   "/init/documents.get/body/content[19]/paragraph/bullet/textStyle/underline: only in the second",
+   "/init/documents.get/body/content[20]/paragraph/elements: 2 items, then 1",
+   "/init/documents.get/body/content[20]/paragraph/elements[0]/endIndex: 236 then 237",
+   "/init/documents.get/body/content[20]/paragraph/elements[0]/textRun/content: differs from character 7 (lengths 7 and 8): '' then '\\n'",
+   "/init/documents.get/body/content[20]/paragraph/elements[0]/textRun/textStyle/foregroundColor: only in the first",
+   "/init/documents.get/body/content[20]/paragraph/bullet/textStyle/underline: only in the second",
+   "/init/documents.get/body/content[20]/paragraph/bullet/textStyle/weightedFontFamily: only in the second",
+   "/init/documents.get/body/content[21]/paragraph/elements: 2 items, then 1",
+   "/init/documents.get/body/content[21]/paragraph/elements[0]/endIndex: 334 then 335",
+   "/init/documents.get/body/content[21]/paragraph/elements[0]/textRun/content: differs from character 56 (lengths 56 and 57): '' then '\\n'",
+   "/init/documents.get/body/content[21]/paragraph/elements[0]/textRun/textStyle/underline: only in the first",
+   "/init/documents.get/body/content[21]/paragraph/elements[0]/textRun/textStyle/foregroundColor: only in the first",
+   "/init/documents.get/body/content[21]/paragraph/elements[0]/textRun/textStyle/link: only in the first",
+   "/init/documents.get/body/content[21]/paragraph/bullet/listId: differs from character 5 (lengths 6 and 6): '3' then '4'",
+   "/init/documents.get/body/content[21]/paragraph/bullet/textStyle/underline: only in the second",
+   "/init/documents.get/lists/LIST_2/listProperties/nestingLevels[0]/glyphSymbol: differs from character 0 (lengths 1 and 1): '-' then '\\u25cf'",
+   "/init/documents.get/lists/LIST_2/listProperties/nestingLevels[0]/textStyle/bold: only in the first",
+   "/init/documents.get/lists/LIST_2/listProperties/nestingLevels[0]/textStyle/italic: only in the first",
+   "/init/documents.get/lists/LIST_2/listProperties/nestingLevels[0]/textStyle/strikethrough: only in the first",
+   "/init/documents.get/lists/LIST_2/listProperties/nestingLevels[0]/textStyle/smallCaps: only in the first",
+   "/init/documents.get/lists/LIST_2/listProperties/nestingLevels[0]/textStyle/backgroundColor: only in the first",
+   "/init/documents.get/lists/LIST_2/listProperties/nestingLevels[0]/textStyle/foregroundColor: only in the first",
+   "/init/documents.get/lists/LIST_2/listProperties/nestingLevels[0]/textStyle/fontSize: only in the first",
+   "/init/documents.get/lists/LIST_2/listProperties/nestingLevels[0]/textStyle/weightedFontFamily: only in the first",
+   "/init/documents.get/lists/LIST_2/listProperties/nestingLevels[0]/textStyle/baselineOffset: only in the first",
+   "/init/documents.get/lists/LIST_2/listProperties/nestingLevels[1]/glyphSymbol: differs from character 0 (lengths 1 and 1): '-' then '\\u25cb'",
+   "/init/documents.get/lists/LIST_2/listProperties/nestingLevels[1]/textStyle/bold: only in the first",
+   "/init/documents.get/lists/LIST_2/listProperties/nestingLevels[1]/textStyle/italic: only in the first"
+  ],
+  "runs_again":"~3c0714",
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "0a73ab":{
+   "startIndex":237,
+   "endIndex":335,
+   "paragraph":{
+    "elements":[{"startIndex":237,"endIndex":335,"textRun":"~0dd5b3"}],
+    "paragraphStyle":"~5f85db",
+    "bullet":"~cfb814"
+   }
+  },
+  "0b8216":{
+   "$meta":"$6d1c4b",
+   "body":{
+    "$content":["~11661e","~73a9d8","~f01395","$f0e565","~f01395","~615059","~f01395","$217d76","~f01395","~615059","~f01395","$94bd19","$fec9b8","$e9bd19","~f01395","~0211a0","~f01395","~8f8c34","~f01395","~ac057c","~0ac961",{"startIndex":0,"endIndex":98,"paragraph":{"elements":"$d0a7be","paragraphStyle":"~16c851","bullet":"~a3737f"}}]
+   },
+   "lists":"~59d65e"
+  },
+  "0cf854":{"startIndex":152,"endIndex":159},
+  "0de25b":{"text":"$e65d34","odd":"~5f85db"},
+  "182cc9":["trailing spaces on lines (count): 11 (2), 12 (2), 19 (2), 20 (2)","no newline at the end"],
+  "1bd270":{
+   "text":"Para before the block.\n\n- After an empty item\n\nBetween.\n\n- Tab after the marker\n\nBetween.\n\n- Parent\n    - Child at four\n        - Grandchild at eight\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "206112":{
+   "$meta":"~5b6eb5",
+   "body":{
+    "content":["~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","~5f85db","$24d951","~5f85db","$fa8a88","$e25790","$5b1932","$0a73ab"]
+   },
+   "lists":{"LIST_2":"~dc17c2","LIST_3":"~dc17c2","LIST_1":"~5f85db","LIST_4":"~dc17c2"}
+  },
+  "217d76":{
+   "startIndex":0,
+   "endIndex":21,
+   "paragraph":{"elements":"$a1afae","paragraphStyle":"~16c851","bullet":"~e55afa"}
+  },
+  "24d951":{"startIndex":152,"endIndex":153,"paragraph":"~493a40"},
+  "3110e6":{
+   "text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,12 +1,10 @@\n Para before the block.\n \n--\n - After an empty item\n--\n \n Between.\n \n--\tTab after the marker\n+- Tab after the marker\n \n Between.\n \n\n",
+   "odd":["tab: 1 on line 13","trailing spaces on lines (count): 6 (1), 10 (1), 12 (1), 15 (1), 17 (1)"]
+  },
+  "36ce9d":{
+   "text":"Para before the block.\n\n- After an empty item\n\nBetween.\n\n- Tab after the marker\n\nBetween.\n\n- Parent  \n  - Child at four  \n    - Grandchild at eight\n\nPara after the block.",
+   "odd":"~f5a6e2"
+  },
+  "3de8e0":{
+   "doc_id":"$e32fe1",
+   "link":"$fa7c53",
+   "version":"VERSION",
+   "snapshot":"$1bd270",
+   "local":"$40b187",
+   "rules":1
+  },
+  "40b187":{
+   "text":"Para before the block.\n\n-\n- After an empty item\n-\n\nBetween.\n\n-\tTab after the marker\n\nBetween.\n\n- Parent\n    - Child at four\n        - Grandchild at eight\n\nPara after the block.\n",
+   "odd":["tab: 1 on line 9"]
+  },
+  "5399c4":["export",{"doc_id":"DOC"},"result","$69aea6",1,""],
+  "5b1932":{
+   "startIndex":229,
+   "endIndex":237,
+   "paragraph":{
+    "elements":[{"startIndex":229,"endIndex":237,"textRun":"~887ac6"}],
+    "paragraphStyle":"~5f85db",
+    "bullet":"~246d58"
+   }
+  },
+  "5ca4c7":{"$meta":"~51ab57","body":"$7bdb0d","lists":"~b02cdd"},
+  "69aea6":{
+   "text":"Para before the block.\n\n- After an empty item\n\nBetween.\n\n- Tab after the marker\n\nBetween.\n\n- Parent  \n  - Child at four  \n    - Grandchild at eight\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* [https\\://docs.google.com/document/d/000-\\_000000000000000000000000000000000000000/edit?usp=drivesdk](https://docs.google.com/document/d/000-_000000000000000000000000000000000000000/edit?usp=drivesdk)",
+   "odd":"$182cc9"
+  },
+  "6d1c4b":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$e32fe1",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"~3ad509"
+  },
+  "73ced1":"empty items, a tab after the marker, children indented four spaces",
+  "75c506":[{"startIndex":0,"endIndex":20,"textRun":{"content":"Grandchild at eight\n","textStyle":{}}}],
+  "7bdb0d":{
+   "$content":"[~11661e ~73a9d8 ~f01395 $f0e565 ~f01395 ~615059 ~f01395 $217d76 ~f01395 ~615059 ~f01395 $94bd19 $fec9b8 $e9bd19 ~f01395 ~0211a0]"
+  },
+  "8b43da":{
+   "name":"md2gdoc roundtrip tool",
+   "markdown":{
+    "text":"Para before the block.\n\n-\n- After an empty item  \n-\n\nBetween.\n\n-\tTab after the marker\n\nBetween.\n\n- Parent\n    - Child at four\n        - Grandchild at eight\n\nPara after the block.\n",
+    "odd":["tab: 1 on line 9","~928856"]
+   },
+   "folder":null
+  },
+  "8f2488":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":"$1bd270",
+   "local":"$40b187",
+   "rules":1
+  },
+  "94bd19":{
+   "startIndex":0,
+   "endIndex":7,
+   "paragraph":{"elements":"$b03df7","paragraphStyle":"~16c851","bullet":"~e55afa"}
+  },
+  "9e9c5e":[{"startIndex":0,"endIndex":14,"textRun":{"content":"Child at four\n","textStyle":{}}}],
+  "a1afae":[{"startIndex":0,"endIndex":21,"textRun":{"content":"Tab after the marker\n","textStyle":{}}}],
+  "a7474e":["export",{"doc_id":"DOC"},"result","$36ce9d",1,""],
+  "ae45b2":{
+   "text":"Para before the block.\n\n- \n- After an empty item\n-\n\nBetween.\n\n-\tTab after the marker\n\nBetween.\n\n- Parent\n    - Child at four\n        - Grandchild at eight\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/000-_000000000000000000000000000000000000000/edit?usp=drivesdk\n",
+   "odd":"$ca1c3d"
+  },
+  "b03df7":[{"startIndex":0,"endIndex":7,"textRun":{"content":"Parent\n","textStyle":{}}}],
+  "b91032":{"insertText":{"location":{"index":151},"text":"\n"}},
+  "ca1c3d":["tab: 1 on line 9","~dd5600"],
+  "d0a7be":[
+   {
+    "startIndex":0,
+    "endIndex":97,
+    "textRun":{"content":"$fa7c53","textStyle":{"underline":true,"foregroundColor":"~9bba45","link":{"url":"$fa7c53"}}}
+   },
+   "~a9b353"
+  ],
+  "e25790":{
+   "startIndex":180,
+   "endIndex":229,
+   "paragraph":{"elements":"~5f85db","paragraphStyle":"~5f85db","bullet":"~fbe518"}
+  },
+  "e32fe1":"000-_000000000000000000000000000000000000000",
+  "e65d34":"Para before the block.\n\n- After an empty item\n\nBetween.\n\n- Tab after the marker\n\nBetween.\n\n- Parent  \n  - Child at four  \n    - Grandchild at eight\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* https\\://docs.google.com/document/d/000000000000000000000000\\_0000000000000000000/edit?usp=drivesdk",
+  "e9bd19":{
+   "startIndex":0,
+   "endIndex":20,
+   "paragraph":{"elements":"$75c506","paragraphStyle":"~741e8d","bullet":"~3b5230"}
+  },
+  "eddd2a":[{"startIndex":0,"endIndex":20,"textRun":{"content":"After an empty item\n","textStyle":{}}}],
+  "f0e565":{
+   "startIndex":0,
+   "endIndex":20,
+   "paragraph":{"elements":"$eddd2a","paragraphStyle":"~16c851","bullet":"~e55afa"}
+  },
+  "fa7c53":"https://docs.google.com/document/d/000-_000000000000000000000000000000000000000/edit?usp=drivesdk",
+  "fa8a88":{"startIndex":179,"endIndex":180,"paragraph":"~493a40"},
+  "fc09a6":{
+   "text":"Para before the block.\n\n- \n- After an empty item\n-\n\nBetween.\n\n-\tTab after the marker\n\nBetween.\n\n- Parent\n    - Child at four\n        - Grandchild at eight\n\nPara after the block.\n",
+   "odd":"$ca1c3d"
+  },
+  "fec9b8":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{"elements":"$9e9c5e","paragraphStyle":"~503e13","bullet":"~3bbc18"}
+  }
+ }
+}

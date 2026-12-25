@@ -1,0 +1,104 @@
+{
+ "format":1,
+ "item":"B4",
+ "stage":4,
+ "title":"ranges ending at the body's last index",
+ "asked":"Style and bullet ranges ending at the body's last index: a block last in a gdoc with no footer.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "B4 the last paragraph made a `*` item by the block rewrite, PA-001":{
+   "case":"PA-001",
+   "input":{
+    "text":"Para before the block.\n\nAlpha line one\nbeta line two\n\nPara after the block.\n",
+    "odd":[]
+   },
+   "input_from":"cases.py, PA-001",
+   "planned":[{"step":"rewrite","what":"$e45ecf","kind":"batch"}],
+   "runs":[
+    {"run":"A","_at":"2026-12-13T01:18:11Z","route":"files.create","before":"$e762d7","steps":"$62bb54"},
+    {"run":"B","_at":"2026-12-13T01:18:22Z","route":"files.create","before":"$e762d7","steps":"$62bb54"}
+   ],
+   "agree":true,
+   "differences":[],
+   "file_after":{
+    "text":"Para before the block.\n\nAlpha line one\nbeta line two\n\n* Para after the block.\n",
+    "odd":[]
+   },
+   "shapes_not_proven_when_sent":[
+    ["rewrite",[["updateParagraphStyle","normal","para","text","empty","edge",""],["deleteParagraphBullets","","para","text","empty","edge",""],["updateParagraphStyle","fields alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode","para","text","empty","edge",""],["updateTextStyle","bold off","bullet","text","edge","edge","plain"],["updateTextStyle","italic off","bullet","text","edge","edge","plain"],["updateTextStyle","strikethrough off","bullet","text","edge","edge","plain"],["updateTextStyle","weightedFontFamily off","bullet","text","edge","edge","plain"],["updateTextStyle","link off","bullet","text","edge","edge","plain"],["updateTextStyle","backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline off","bullet","text","edge","edge","plain"]]]
+   ]
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "281919":"00000000000000000000000000000000000000000000",
+  "4a1e93":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "62bb54":[
+   {
+    "step":"rewrite",
+    "what":"$e45ecf",
+    "kind":"batch",
+    "requests":[{"deleteContentRange":{"range":{"startIndex":55,"endIndex":76}}},{"insertText":{"location":{"index":55},"text":"Para after the block."}},{"updateParagraphStyle":{"range":{"startIndex":55,"endIndex":77},"paragraphStyle":{"namedStyleType":"NORMAL_TEXT"},"fields":"namedStyleType"}},{"deleteParagraphBullets":{"range":{"startIndex":55,"endIndex":77}}},{"updateParagraphStyle":{"range":{"startIndex":55,"endIndex":77},"paragraphStyle":{},"fields":"alignment,direction,indentEnd,indentFirstLine,indentStart,lineSpacing,spaceAbove,spaceBelow,spacingMode"}},{"createParagraphBullets":{"range":{"startIndex":55,"endIndex":77},"bulletPreset":"BULLET_DISC_CIRCLE_SQUARE"}},{"updateTextStyle":{"range":{"startIndex":55,"endIndex":76},"textStyle":{"bold":false},"fields":"bold"}},{"updateTextStyle":{"range":{"startIndex":55,"endIndex":76},"textStyle":{"italic":false},"fields":"italic"}},{"updateTextStyle":{"range":{"startIndex":55,"endIndex":76},"textStyle":{"strikethrough":false},"fields":"strikethrough"}},{"updateTextStyle":{"range":{"startIndex":55,"endIndex":76},"textStyle":{},"fields":"weightedFontFamily"}},{"updateTextStyle":{"range":{"startIndex":55,"endIndex":76},"textStyle":{},"fields":"link"}},{"updateTextStyle":{"range":{"startIndex":55,"endIndex":76},"textStyle":{},"fields":"backgroundColor,baselineOffset,fontSize,foregroundColor,smallCaps,underline"}}],
+    "write_control":"the requiredRevisionId of the documents.get before",
+    "_tries":{"n":1,"failed":[]},
+    "reply":{"replies":"$b45d47","writeControl":{"requiredRevisionId":"REVISION_ID"},"documentId":"$281919","suggestionResponses":"$b45d47","commentUpdateState":"NO_UPDATES_REQUESTED"},
+    "after":{"export":{"text":"Para before the block.\n\nAlpha line one beta line two\n\n* Para after the block.","odd":["no newline at the end"]},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395","$6eb429","$f01395",{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$4a1e93","paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spacingMode":"COLLAPSE_LISTS","indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"}},"bullet":{"listId":"LIST_1","textStyle":{"underline":false}}}}]},"lists":{"LIST_1":{"listProperties":{"nestingLevels":[{"bulletAlignment":"START","glyphSymbol":"\u25cf","glyphFormat":"%0","indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"},"textStyle":{"underline":false},"startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25cb","glyphFormat":"%1","indentFirstLine":{"magnitude":54,"unit":"PT"},"indentStart":{"magnitude":72,"unit":"PT"},"textStyle":{"underline":false},"startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25a0","glyphFormat":"%2","indentFirstLine":{"magnitude":90,"unit":"PT"},"indentStart":{"magnitude":108,"unit":"PT"},"textStyle":{"underline":false},"startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25cf","glyphFormat":"%3","indentFirstLine":{"magnitude":126,"unit":"PT"},"indentStart":{"magnitude":144,"unit":"PT"},"textStyle":{"underline":false},"startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25cb","glyphFormat":"%4","indentFirstLine":{"magnitude":162,"unit":"PT"},"indentStart":{"magnitude":180,"unit":"PT"},"textStyle":{"underline":false},"startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25a0","glyphFormat":"%5","indentFirstLine":{"magnitude":198,"unit":"PT"},"indentStart":{"magnitude":216,"unit":"PT"},"textStyle":{"underline":false},"startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25cf","glyphFormat":"%6","indentFirstLine":{"magnitude":234,"unit":"PT"},"indentStart":{"magnitude":252,"unit":"PT"},"textStyle":{"underline":false},"startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25cb","glyphFormat":"%7","indentFirstLine":{"magnitude":270,"unit":"PT"},"indentStart":{"magnitude":288,"unit":"PT"},"textStyle":{"underline":false},"startNumber":1},{"bulletAlignment":"START","glyphSymbol":"\u25a0","glyphFormat":"%8","indentFirstLine":{"magnitude":306,"unit":"PT"},"indentStart":{"magnitude":324,"unit":"PT"},"textStyle":{"underline":false},"startNumber":1}]}}}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":{"is_the_one_read_before_the_step":false,"is_the_one_in_the_reply":true}},
+    "closing_check":"passed"
+   }
+  ],
+  "6eb429":{
+   "startIndex":0,
+   "endIndex":29,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":29,"textRun":{"content":"Alpha line one beta line two\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "73a9d8":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "b45d47":[{},{},{},{},{},{},{},{},{},{},{},{}],
+  "e45ecf":"`Para after the block.`, last in the gdoc, which has no footer, made `* Para after the block.` in the file: the batch md2gdoc's block rewrite plans, made to rewrite the block, its ranges ending at the body's last index",
+  "e762d7":{
+   "export":{
+    "text":"Para before the block.\n\nAlpha line one beta line two\n\nPara after the block.",
+    "odd":["no newline at the end"]
+   },
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395","$6eb429","$f01395",{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$4a1e93","paragraphStyle":"$09c686"}}]}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  }
+ }
+}

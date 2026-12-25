@@ -1,5 +1,6 @@
 """The text layer against tests/fixtures/: see that folder's README for what each equality means."""
 
+import hashlib
 import sys
 import unittest
 from pathlib import Path
@@ -7,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from md2gdoc import doc_view, marks, normalize, push_form, read_group, split_group  # noqa: E402
+from md2gdoc import RULES, doc_view, marks, normalize, push_form, read_group, split_group  # noqa: E402
 
 FIXTURES = ROOT / "tests" / "fixtures"
 
@@ -71,6 +72,20 @@ class HtmlComment(unittest.TestCase):
         self.assertEqual(normalize(fixture("15-html-comment.out.md"), src), expected)
 
 
+class SealedBlocks(unittest.TestCase):
+    """Fixture 19 (PT-055): a table, a code block, a quote, a rule and an image among paragraphs and lists; the pair
+    behind `19-sealed-blocks.doc.json`, the edit path's test bed for a Doc that holds them."""
+
+    def test_the_pair_round_trips_but_for_the_image(self):
+        src = fixture("19-sealed-blocks.src.md")
+        self.assertEqual(push_form(src), fixture("19-sealed-blocks.in.md"))
+        kept = normalize(fixture("19-sealed-blocks.out.md"), src)
+        image = next(line for line in src.split("\n") if line.startswith("![alt]("))
+        body, _, definition = kept.partition("\n[image1]: <data:image/png;base64,")
+        self.assertEqual(body, src.replace(image, "![alt][image1]"))  # the image's data moves to a definition
+        self.assertTrue(definition.endswith(">\n"))
+
+
 class ExportEscapes(unittest.TestCase):
     """Fixture 16 (PT-035): the export escapes a literal `+` or `~` in prose, each tilde of a literal `~~~` and a `)`
     after digits before a space, and consumes the file's own `\(`, `\)`, `\+`, `\~`; the normalizer drops them all,
@@ -93,6 +108,40 @@ class ExportEscapes(unittest.TestCase):
         for line in ("\n+15550100 is", "\n\\+ not a bullet", "\n\\--- not a rule", "\n\\~~~ not a fence",
                      "\n~85 at the start"):
             self.assertIn(line, kept)
+
+    def test_an_ampersand_is_unescaped_unless_it_would_make_a_character_reference(self):
+        """Fixture 18 (PT-054): the export escapes an `&` before a letter and nowhere else."""
+        src = fixture("18-ampersand.in.md")
+        out = fixture("18-ampersand.out.md")
+        for escaped in ("## **Q\\&A**", "R\\&D Works", "AT\\&T", "a&\\&b",
+                        "a=1\\&b=2\\&c=3](https://example.com/page.php?a=1&b=2&c=3)",
+                        "[search for x\\&y](https://example.com/?q=x&y=1)",
+                        "\\&copy; &\\#169; &\\#xA9; \\&amp; and \\&lt;", "\\&copy without", "\\&nosuchname;",
+                        "fish\\&chips", "| a\\&b |"):
+            self.assertIn(escaped, out)
+        for plain in ("salt & pepper", "a line &\n", "a&1", "a&; a&. a&)", "&\\#; alone", "`a&b` and `&copy;`"):
+            self.assertIn(plain, out)
+        kept = normalize(out)
+        self.assertEqual(kept, normalize(src).replace("&amp;lt;", "\\&lt;"))
+        self.assertEqual(normalize(src), src.replace("R\\&D.", "R&D.").replace("| ----- |", "| --- |"))
+        for line in ("## Q&A", "A bare address: https://example.com/page.php?a=1&b=2&c=3\n",
+                     "[a&b](https://example.com/)",
+                     "text: \\&copy; \\&#169; \\&#xA9; \\&amp; and \\&lt; the", "&copy without",
+                     "&nosuchname; and &#; alone"):
+            self.assertIn(line, kept)
+        self.assertEqual((normalize(kept), push_form(kept)), (kept, kept))
+        self.assertEqual(fixture("18-ampersand.round2.out.md"), out)  # the cleaned text, pushed, exports the same
+
+    def test_the_ampersand_escape_stays_only_before_what_commonmark_reads_as_a_reference(self):
+        for kept in ("\\&copy;", "\\&COPY;", "\\&#1234567;", "\\&#x10FFFF;", "\\&#X41;", "[x](u) \\&lt;"):
+            self.assertEqual(normalize(kept), kept + "\n")
+        for text, plain in (("\\&Copy;", "&Copy;"), ("\\&#12345678;", "&#12345678;"), ("&\\#12345678;", "&#12345678;"),
+                            ("\\&#x1234567;", "&#x1234567;"), ("\\&#xZ;", "&#xZ;"), ("\\&copy", "&copy"),
+                            ("&\\#169;", "\\&#169;"), ("a \\& b", "a & b"), ("`\\&copy;` \\&c", "`\\&copy;` &c")):
+            self.assertEqual(normalize(text), plain + "\n")
+        # a URL whose query reads as a reference stays a link to itself: bare, a push would decode it
+        link = "[https://e.com/?a=1\\&lt;](https://e.com/?a=1&lt;)"
+        self.assertEqual(normalize("[https\\://e.com/?a=1\\&lt;](https://e.com/?a=1&lt;)"), link + "\n")
 
     def test_a_line_start_escape_stays_where_the_character_would_make_a_block(self):
         for kept in ("\\- a", "\\+ a", "\\* a", "\\#", "\\# h", "\\## h", "\\>q", "1\\. a", "1\\) a", "\\---", "\\***",
@@ -294,6 +343,24 @@ class GithubPlatform(unittest.TestCase):
         for raw in ("> \\[\\!NOTE\\]  \n> Useful", "\\$\\\\sqrt{3x-1}+(1+x)^2\\$", "\\$\\$  \n\\\\left(",
                     "`\\frac{a}{b} = c`", "issue \\#1"):
             self.assertIn(raw, out)
+
+
+class RulesNumber(unittest.TestCase):
+    """PT-057: a state file holds both texts as `normalize` left them, under the number `RULES`. This pins what
+    `normalize` gives for every fixture's export to that number."""
+
+    PIN = (1, "d3d41861a20f550f")
+
+    def test_the_rules_number_moves_with_what_normalize_gives(self):
+        digest = hashlib.sha256()
+        for path in sorted(FIXTURES.glob("*.out.md")):
+            src = path.with_name(path.name.split(".")[0] + ".src.md")
+            text = normalize(fixture(path.name), fixture(src.name) if src.exists() else None)
+            digest.update(path.name.encode() + b"\0" + text.encode("utf-8") + b"\0")
+        self.assertEqual((RULES, digest.hexdigest()[:16]), self.PIN, (
+            "normalize gives another text for a fixture's export, or a fixture was added. Where a text it took "
+            "before comes out different, raise RULES in md2gdoc.py by one, so every state file is cleaned again; "
+            "either way set PIN to the pair shown first"))
 
 
 class Rules(unittest.TestCase):

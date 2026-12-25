@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-207",
+ "feature":"code block",
+ "title":"an info string with a space before it",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n``` python\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"62089c9be591cfdf737a359ec30c7901739e6ff9ef538d2f17ce0916f83e82f9",
+  "runs":[
+   {"started":"2026-12-06T05:44:33Z","finished":"2026-12-06T05:44:43Z"},
+   {"started":"2026-12-06T05:44:43Z","finished":"2026-12-06T05:44:52Z"}
+  ],
+  "digest":"~e41410",
+  "agreement":"~11c501",
+  "observed":"~28743c"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

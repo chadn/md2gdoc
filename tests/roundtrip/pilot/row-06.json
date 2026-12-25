@@ -1,0 +1,591 @@
+{
+ "format":1,
+ "row":6,
+ "title":"ticks by the literal form and by a whole replace",
+ "pd005":{
+  "sent":"By the literal form: a tick (`[x] ` put in), an untick of a literal tick (it is taken out), `[ ]` made `[-]` (`[-] ` put in), a ticked line moved (deleted and written again). By a whole replace: the same four, and an untick of a real tick, which has no literal form",
+  "on":"TL-001, TL-003",
+  "read":"Export, then a second sync's reads",
+  "decides":"Whether the second sync is quiet and whether R2 can account for the read"
+ },
+ "added":null,
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "TL-001 literal form":{
+   "case":"TL-001",
+   "input":"$369fa2",
+   "input_from":"cases.py, TL-001",
+   "planned":[
+    {"step":"resolve","what":"$b62799","kind":"batch"},
+    "$93f3de",
+    {"step":"move a ticked line","what":"$5aef20","kind":"batch"},
+    "$bc4388"
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-07T21:35:47Z","route":"files.create","before":"$281ba4","steps":"$573aa6"},
+    {"run":"B","_at":"2026-12-07T21:36:45Z","route":"files.create","before":"$281ba4","steps":"$573aa6"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "TL-001 whole replace":{
+   "case":"TL-001",
+   "input":"$369fa2",
+   "input_from":"cases.py, TL-001",
+   "planned":[
+    {"step":"a literal tick first","what":"$f4aa49","kind":"batch"},
+    "$032a23",
+    {"step":"tick","what":"$06f491","kind":"update"},
+    {"step":"resolve","what":"$209450","kind":"update"},
+    {"step":"move","what":"$9e6a09","kind":"update"},
+    "$ae3e54",
+    "$93f3de"
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-07T21:37:41Z","route":"files.create","before":"$281ba4","steps":"$c1bd0e"},
+    {"run":"B","_at":"2026-12-07T21:38:43Z","route":"files.create","before":"$281ba4","steps":"$c1bd0e"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "TL-003 literal form":{
+   "case":"TL-003",
+   "input":"$9c53ab",
+   "input_from":"cases.py, TL-003",
+   "planned":[
+    {"step":"resolve","what":"$24b0e4","kind":"batch"},
+    "$93f3de",
+    {"step":"move a ticked line","what":"$c65ca0","kind":"batch"},
+    "$bc4388"
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-07T21:39:44Z","route":"files.create","before":"$50a73f","steps":"$bd6901"},
+    {"run":"B","_at":"2026-12-07T21:40:42Z","route":"files.create","before":"$50a73f","steps":"$bd6901"}
+   ],
+   "agree":true,
+   "differences":[]
+  },
+  "TL-003 whole replace":{
+   "case":"TL-003",
+   "input":"$9c53ab",
+   "input_from":"cases.py, TL-003",
+   "planned":[
+    {"step":"a literal tick first","what":"$6876e5","kind":"batch"},
+    "$032a23",
+    {"step":"tick","what":"$d40e9e","kind":"update"},
+    {"step":"resolve","what":"$ea7678","kind":"update"},
+    {"step":"move","what":"$db96ee","kind":"update"},
+    "$ae3e54",
+    "$93f3de"
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-07T21:41:40Z","route":"files.create","before":"$50a73f","steps":"$301ecb"},
+    {"run":"B","_at":"2026-12-07T21:43:39Z","route":"files.create","before":"$50a73f","steps":"$301ecb"}
+   ],
+   "agree":true,
+   "differences":[]
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "0211a0":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "032a23":{"step":"untick the literal","what":"$891cd3","kind":"update"},
+  "06f491":"`files.update` with the file changed: `- [ ] Alpha task one` made `- [x] Alpha task one`",
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "0efc56":{"listId":"LIST_6","textStyle":{}},
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "132020":{
+   "text":"Para before the block.\n\n- [x] Alpha task one  \n- [ ] \\[-\\] Beta task two\n\nPara after the block.",
+   "odd":"$d897e8"
+  },
+  "15db8c":{"LIST_6":"$70b33d"},
+  "16c851":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spacingMode":"COLLAPSE_LISTS",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "209450":"`files.update` with the file changed: `- [ ] Gamma task three` made `- [-] Gamma task three`",
+  "20d027":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$273349","paragraphStyle":"$16c851","bullet":"$684c13"}
+  },
+  "24b0e4":"`[-] ` put in as text at the start of the item `Beta task two`, whose box the Doc shows open",
+  "273349":[{"startIndex":0,"endIndex":15,"textRun":{"content":"Alpha task one\n","textStyle":{}}}],
+  "27a694":{
+   "text":"Para before the block.\n\n- [x] Alpha task one  \n- [ ] Gamma task three  \n- [ ] Beta task two\n\nPara after the block.",
+   "odd":"$8bc3e2"
+  },
+  "27c31c":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{"elements":"$dd3109","paragraphStyle":"$16c851","bullet":"$684c13"}
+  },
+  "281919":"00000000000000000000000000000000000000000000",
+  "281ba4":{
+   "export":"$367c6b",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $73a9d8 $f01395 $b1f9d5 $9d1f3c $460292 $f01395 $0211a0]"},
+    "lists":"$c666e4"
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "287c9b":{
+   "$meta":"$51ab57",
+   "body":{
+    "$content":["$11661e","$73a9d8","$f01395","$c2aae2",{"startIndex":0,"endIndex":17,"paragraph":{"elements":"$ce6118","paragraphStyle":"$16c851","bullet":"$0efc56"}},"$44e344","$f01395","$0211a0"]
+   },
+   "lists":"$15db8c"
+  },
+  "2bbcda":{"listId":"LIST_3","textStyle":{}},
+  "301ecb":[
+   {
+    "step":"a literal tick first",
+    "what":"$6876e5",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":40},"text":"[x] "}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\n- [x] Alpha task one  \n- [ ] \\[x\\] Beta task two\n\nPara after the block.","odd":"$d897e8"},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $b1f9d5 $87e008 $f01395 $0211a0]"},"lists":"$c666e4"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {
+    "step":"untick the literal",
+    "what":"$891cd3",
+    "kind":"update",
+    "sent":{"files.update":"$9c53ab"},
+    "after":{"export":"$e7f987","documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $3c8e79 $5b468c $f01395 $0211a0]"},"lists":"$62467d"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$32f375"}
+   },
+   {
+    "step":"tick",
+    "what":"$d40e9e",
+    "kind":"update",
+    "sent":{"files.update":{"text":"Para before the block.\n\n- [X] Alpha task one\n- [x] Beta task two\n\nPara after the block.\n","odd":[]}},
+    "after":{"export":{"text":"Para before the block.\n\n- [x] Alpha task one  \n- [x] Beta task two\n\nPara after the block.","odd":"$d897e8"},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $d73563 $7ecba4 $f01395 $0211a0]"},"lists":"$4aa441"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$32f375"}
+   },
+   {
+    "step":"resolve",
+    "what":"$ea7678",
+    "kind":"update",
+    "sent":{"files.update":{"text":"Para before the block.\n\n- [-] Alpha task one\n- [x] Beta task two\n\nPara after the block.\n","odd":[]}},
+    "after":{"export":{"text":"Para before the block.\n\n- [ ] Alpha task one  \n- [x] Beta task two\n\nPara after the block.","odd":"$d897e8"},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $ea2b91 $34fa01 $f01395 $0211a0]"},"lists":"$636ab3"},"_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$32f375"}
+   },
+   {
+    "step":"move",
+    "what":"$db96ee",
+    "kind":"update",
+    "sent":{"files.update":{"text":"Para before the block.\n\n- [x] Beta task two\n- [-] Alpha task one\n\nPara after the block.\n","odd":[]}},
+    "after":{"export":{"text":"Para before the block.\n\n- [x] Beta task two  \n- [ ] Alpha task one\n\nPara after the block.","odd":"$d897e8"},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $27c31c $20d027 $f01395 $0211a0]"},"lists":"$52ccea"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$32f375"}
+   },
+   {
+    "step":"untick",
+    "what":"$4041ec",
+    "kind":"update",
+    "sent":{"files.update":{"text":"Para before the block.\n\n- [ ] Beta task two\n- [-] Alpha task one\n\nPara after the block.\n","odd":[]}},
+    "after":{"export":"$a199e7","documents.get":"$d581c9","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$32f375"}
+   },
+   {
+    "step":"later",
+    "what":"$ec9f83",
+    "kind":"later",
+    "waited_seconds":15,
+    "after":{"export":"$a199e7","documents.get":"$d581c9","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$ec92da"}
+   }
+  ],
+  "308e8c":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":18,"textRun":{"content":"[-] Beta task two\n","textStyle":{}}}],
+    "paragraphStyle":"$16c851",
+    "bullet":"$e55afa"
+   }
+  },
+  "32f375":{"is_the_one_read_before_the_step":false,"is_the_one_in_the_reply":null},
+  "331260":"the requiredRevisionId of the documents.get before",
+  "34fa01":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{"elements":"$dd3109","paragraphStyle":"$16c851","bullet":"$9d0194"}
+  },
+  "367c6b":{
+   "text":"Para before the block.\n\n- [ ] Alpha task one  \n- [x] Beta task two  \n- [ ] Gamma task three\n\nPara after the block.",
+   "odd":"$8bc3e2"
+  },
+  "369fa2":{
+   "text":"Para before the block.\n\n- [ ] Alpha task one\n- [x] Beta task two\n- [ ] Gamma task three\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "3c8e79":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$273349","paragraphStyle":"$16c851","bullet":"$a3737f"}
+  },
+  "4041ec":"`files.update` with the file changed: the really ticked `- [x] Beta task two` made `- [ ] Beta task two`",
+  "44e344":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{"elements":"$dd3109","paragraphStyle":"$16c851","bullet":"$0efc56"}
+  },
+  "456a27":{
+   "bold":false,
+   "italic":false,
+   "underline":false,
+   "strikethrough":false,
+   "smallCaps":false,
+   "backgroundColor":{},
+   "foregroundColor":{"color":{"rgbColor":{}}},
+   "fontSize":{"magnitude":11,"unit":"PT"},
+   "weightedFontFamily":{"fontFamily":"Arial","weight":400},
+   "baselineOffset":"NONE"
+  },
+  "460292":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$ce6118","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "491bc5":{
+   "startIndex":0,
+   "endIndex":19,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":19,"textRun":{"content":"[x] Alpha task one\n","textStyle":{}}}],
+    "paragraphStyle":"$16c851",
+    "bullet":"$e55afa"
+   }
+  },
+  "49fbbc":{"reads":3,"differing":0,"tried_again":0,"check":"three equal reads"},
+  "4aa441":{"LIST_3":"$70b33d"},
+  "4b3326":{
+   "text":"Para before the block.\n\n- [x] Alpha task one  \n- [x] Beta task two  \n- [ ] Gamma task three\n\nPara after the block.",
+   "odd":"$8bc3e2"
+  },
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "50a73f":{
+   "export":"$e7f987",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $73a9d8 $f01395 $b1f9d5 $9d1f3c $f01395 $0211a0]"},
+    "lists":"$c666e4"
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "52ccea":{"LIST_5":"$70b33d"},
+  "573aa6":[
+   {
+    "step":"resolve",
+    "what":"$b62799",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":54},"text":"[-] "}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":"$e5b695","documents.get":"$86d7ba","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {
+    "step":"later",
+    "what":"$ec9f83",
+    "kind":"later",
+    "waited_seconds":15,
+    "after":{"export":"$e5b695","documents.get":"$86d7ba","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$ec92da"}
+   },
+   {
+    "step":"move a ticked line",
+    "what":"$5aef20",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":74},"text":"\n[x] Beta task two"}},{"deleteContentRange":{"range":{"startIndex":40,"endIndex":54}}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$fffe9a","documents.get":"$c39bf4","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {
+    "step":"later again",
+    "what":"$ec9f83",
+    "kind":"later",
+    "waited_seconds":15,
+    "after":{"export":"$fffe9a","documents.get":"$c39bf4","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$ec92da"}
+   }
+  ],
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5aef20":"the ticked item `Beta task two` deleted and written again after the list's last item, with `[x] ` as text before it, in one batch",
+  "5b468c":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{"elements":"$dd3109","paragraphStyle":"$16c851","bullet":"$a3737f"}
+  },
+  "5b9e6a":{"is_the_one_read_before_the_step":false,"is_the_one_in_the_reply":true},
+  "62467d":{"LIST_2":"$70b33d"},
+  "636ab3":{"LIST_4":"$70b33d"},
+  "68134e":{
+   "startIndex":0,
+   "endIndex":21,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":21,"textRun":{"content":"[-] Gamma task three\n","textStyle":{}}}],
+    "paragraphStyle":"$16c851",
+    "bullet":"$e55afa"
+   }
+  },
+  "684c13":{"listId":"LIST_5","textStyle":{}},
+  "6876e5":"`[x] ` put in as text at the start of the open box's item `Beta task two`, so that the Doc holds a literal tick",
+  "70b33d":{
+   "listProperties":{
+    "nestingLevels":[{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%0","indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%1","indentFirstLine":{"magnitude":54,"unit":"PT"},"indentStart":{"magnitude":72,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%2","indentFirstLine":{"magnitude":90,"unit":"PT"},"indentStart":{"magnitude":108,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%3","indentFirstLine":{"magnitude":126,"unit":"PT"},"indentStart":{"magnitude":144,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%4","indentFirstLine":{"magnitude":162,"unit":"PT"},"indentStart":{"magnitude":180,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%5","indentFirstLine":{"magnitude":198,"unit":"PT"},"indentStart":{"magnitude":216,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%6","indentFirstLine":{"magnitude":234,"unit":"PT"},"indentStart":{"magnitude":252,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%7","indentFirstLine":{"magnitude":270,"unit":"PT"},"indentStart":{"magnitude":288,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphType":"GLYPH_TYPE_UNSPECIFIED","glyphFormat":"%8","indentFirstLine":{"magnitude":306,"unit":"PT"},"indentStart":{"magnitude":324,"unit":"PT"},"textStyle":"$456a27","startNumber":1}]
+   }
+  },
+  "73a9d8":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "7510c2":{
+   "$meta":"$51ab57",
+   "body":{"$content":"[$11661e $73a9d8 $f01395 $308e8c $491bc5 $f01395 $0211a0]"},
+   "lists":"$c666e4"
+  },
+  "7ecba4":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{"elements":"$dd3109","paragraphStyle":"$16c851","bullet":"$2bbcda"}
+  },
+  "85a947":{
+   "$meta":"$51ab57",
+   "body":{"$content":"[$11661e $73a9d8 $f01395 $b1f9d5 $308e8c $f01395 $0211a0]"},
+   "lists":"$c666e4"
+  },
+  "86d7ba":{
+   "$meta":"$51ab57",
+   "body":{"$content":"[$11661e $73a9d8 $f01395 $b1f9d5 $9d1f3c $68134e $f01395 $0211a0]"},
+   "lists":"$c666e4"
+  },
+  "87e008":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":18,"textRun":{"content":"[x] Beta task two\n","textStyle":{}}}],
+    "paragraphStyle":"$16c851",
+    "bullet":"$e55afa"
+   }
+  },
+  "891cd3":"`files.update` with the case's markdown as it is, in which that box is open: the untick of a literal tick by a whole replace",
+  "8bc3e2":["trailing spaces on lines (count): 3 (2), 4 (2)","no newline at the end"],
+  "93f3de":{"step":"later","what":"$ec9f83","kind":"later"},
+  "9c53ab":{
+   "text":"Para before the block.\n\n- [X] Alpha task one\n- [-] Beta task two\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "9d0194":{"listId":"LIST_4","textStyle":{}},
+  "9d1f3c":{
+   "startIndex":0,
+   "endIndex":14,
+   "paragraph":{"elements":"$dd3109","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "9e6a09":"`files.update` with the file changed: the ticked line `- [x] Beta task two` moved to the end of the list",
+  "a199e7":{
+   "text":"Para before the block.\n\n- [ ] Beta task two  \n- [ ] Alpha task one\n\nPara after the block.",
+   "odd":"$d897e8"
+  },
+  "a3737f":{"listId":"LIST_2","textStyle":{}},
+  "ae3e54":{"step":"untick","what":"$4041ec","kind":"update"},
+  "b1f9d5":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$273349","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "b62799":"`[-] ` put in as text at the start of the item `Gamma task three`, whose box the Doc shows open",
+  "bc4388":{"step":"later again","what":"$ec9f83","kind":"later"},
+  "bd6901":[
+   {
+    "step":"resolve",
+    "what":"$24b0e4",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":40},"text":"[-] "}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":"$132020","documents.get":"$85a947","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {
+    "step":"later",
+    "what":"$ec9f83",
+    "kind":"later",
+    "waited_seconds":15,
+    "after":{"export":"$132020","documents.get":"$85a947","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$ec92da"}
+   },
+   {
+    "step":"move a ticked line",
+    "what":"$c65ca0",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":57},"text":"\n[x] Alpha task one"}},{"deleteContentRange":{"range":{"startIndex":25,"endIndex":40}}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$d0869d",
+    "after":{"export":"$bf1bb5","documents.get":"$7510c2","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {
+    "step":"later again",
+    "what":"$ec9f83",
+    "kind":"later",
+    "waited_seconds":15,
+    "after":{"export":"$bf1bb5","documents.get":"$7510c2","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$ec92da"}
+   }
+  ],
+  "bf1bb5":{
+   "text":"Para before the block.\n\n- [ ] \\[-\\] Beta task two  \n- [ ] \\[x\\] Alpha task one\n\nPara after the block.",
+   "odd":"$d897e8"
+  },
+  "c1bd0e":[
+   {
+    "step":"a literal tick first",
+    "what":"$f4aa49",
+    "kind":"batch",
+    "requests":[{"insertText":{"location":{"index":25},"text":"[x] "}}],
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":{"export":{"text":"Para before the block.\n\n- [ ] \\[x\\] Alpha task one  \n- [x] Beta task two  \n- [ ] Gamma task three\n\nPara after the block.","odd":"$8bc3e2"},"documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $491bc5 $9d1f3c $460292 $f01395 $0211a0]"},"lists":"$c666e4"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$5b9e6a"}
+   },
+   {
+    "step":"untick the literal",
+    "what":"$891cd3",
+    "kind":"update",
+    "sent":{"files.update":"$369fa2"},
+    "after":{"export":"$367c6b","documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395","$3c8e79","$5b468c",{"startIndex":0,"endIndex":17,"paragraph":{"elements":"$ce6118","paragraphStyle":"$16c851","bullet":"$a3737f"}},"$f01395","$0211a0"]},"lists":"$62467d"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$32f375"}
+   },
+   {
+    "step":"tick",
+    "what":"$06f491",
+    "kind":"update",
+    "sent":{"files.update":{"text":"Para before the block.\n\n- [x] Alpha task one\n- [x] Beta task two\n- [ ] Gamma task three\n\nPara after the block.\n","odd":[]}},
+    "after":{"export":"$4b3326","documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395","$d73563","$7ecba4",{"startIndex":0,"endIndex":17,"paragraph":{"elements":"$ce6118","paragraphStyle":"$16c851","bullet":"$2bbcda"}},"$f01395","$0211a0"]},"lists":"$4aa441"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$32f375"}
+   },
+   {
+    "step":"resolve",
+    "what":"$209450",
+    "kind":"update",
+    "sent":{"files.update":{"text":"Para before the block.\n\n- [x] Alpha task one\n- [x] Beta task two\n- [-] Gamma task three\n\nPara after the block.\n","odd":[]}},
+    "after":{"export":"$4b3326","documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395","$ea2b91","$34fa01",{"startIndex":0,"endIndex":17,"paragraph":{"elements":"$ce6118","paragraphStyle":"$16c851","bullet":"$9d0194"}},"$f01395","$0211a0"]},"lists":"$636ab3"},"_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$32f375"}
+   },
+   {
+    "step":"move",
+    "what":"$9e6a09",
+    "kind":"update",
+    "sent":{"files.update":{"text":"Para before the block.\n\n- [x] Alpha task one\n- [-] Gamma task three\n- [x] Beta task two\n\nPara after the block.\n","odd":[]}},
+    "after":{"export":{"text":"Para before the block.\n\n- [x] Alpha task one  \n- [ ] Gamma task three  \n- [x] Beta task two\n\nPara after the block.","odd":"$8bc3e2"},"documents.get":{"$meta":"$51ab57","body":{"$content":["$11661e","$73a9d8","$f01395","$20d027",{"startIndex":0,"endIndex":17,"paragraph":{"elements":"$ce6118","paragraphStyle":"$16c851","bullet":"$684c13"}},"$27c31c","$f01395","$0211a0"]},"lists":"$52ccea"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$32f375"}
+   },
+   {
+    "step":"untick",
+    "what":"$4041ec",
+    "kind":"update",
+    "sent":{"files.update":{"text":"Para before the block.\n\n- [x] Alpha task one\n- [-] Gamma task three\n- [ ] Beta task two\n\nPara after the block.\n","odd":[]}},
+    "after":{"export":"$27a694","documents.get":"$287c9b","_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$32f375"}
+   },
+   {
+    "step":"later",
+    "what":"$ec9f83",
+    "kind":"later",
+    "waited_seconds":15,
+    "after":{"export":"$27a694","documents.get":"$287c9b","_settle":"$49fbbc","_reads_that_were_not_the_settled_one":0,"_rounds":1,"revision_id":"$ec92da"}
+   }
+  ],
+  "c2aae2":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$273349","paragraphStyle":"$16c851","bullet":"$0efc56"}
+  },
+  "c39bf4":{
+   "$meta":"$51ab57",
+   "body":{"$content":"[$11661e $73a9d8 $f01395 $b1f9d5 $68134e $87e008 $f01395 $0211a0]"},
+   "lists":"$c666e4"
+  },
+  "c65ca0":"the ticked item `Alpha task one` deleted and written again after the list's last item, with `[x] ` as text before it, in one batch",
+  "c666e4":{"LIST_1":"$70b33d"},
+  "ce6118":[{"startIndex":0,"endIndex":17,"textRun":{"content":"Gamma task three\n","textStyle":{}}}],
+  "d0869d":{
+   "replies":[{},{}],
+   "writeControl":"$4dc1b2",
+   "documentId":"$281919",
+   "suggestionResponses":[{},{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "d40e9e":"`files.update` with the file changed: `- [-] Beta task two` made `- [x] Beta task two`",
+  "d581c9":{
+   "$meta":"$51ab57",
+   "body":{"$content":"[$11661e $73a9d8 $f01395 $44e344 $c2aae2 $f01395 $0211a0]"},
+   "lists":"$15db8c"
+  },
+  "d73563":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$273349","paragraphStyle":"$16c851","bullet":"$2bbcda"}
+  },
+  "d897e8":["trailing spaces on lines (count): 3 (2)","no newline at the end"],
+  "db96ee":"`files.update` with the file changed: the ticked line `- [x] Beta task two` moved to the start of the list",
+  "dd3109":[{"startIndex":0,"endIndex":14,"textRun":{"content":"Beta task two\n","textStyle":{}}}],
+  "df36cd":{
+   "replies":[{}],
+   "writeControl":"$4dc1b2",
+   "documentId":"$281919",
+   "suggestionResponses":[{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "e55afa":{"listId":"LIST_1","textStyle":{}},
+  "e5b695":{
+   "text":"Para before the block.\n\n- [ ] Alpha task one  \n- [x] Beta task two  \n- [ ] \\[-\\] Gamma task three\n\nPara after the block.",
+   "odd":"$8bc3e2"
+  },
+  "e7f987":{
+   "text":"Para before the block.\n\n- [x] Alpha task one  \n- [ ] Beta task two\n\nPara after the block.",
+   "odd":"$d897e8"
+  },
+  "ea2b91":{
+   "startIndex":0,
+   "endIndex":15,
+   "paragraph":{"elements":"$273349","paragraphStyle":"$16c851","bullet":"$9d0194"}
+  },
+  "ea7678":"`files.update` with the file changed: the ticked `- [X] Alpha task one` made `- [-] Alpha task one`",
+  "ec92da":{"is_the_one_read_before_the_step":true,"is_the_one_in_the_reply":null},
+  "ec9f83":"nothing written: a wait of 15 seconds, then the reads again, as a second sync would read",
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f4aa49":"`[x] ` put in as text at the start of the open box's item `Alpha task one`, so that the Doc holds a literal tick",
+  "fffe9a":{
+   "text":"Para before the block.\n\n- [ ] Alpha task one  \n- [ ] \\[-\\] Gamma task three  \n- [ ] \\[x\\] Beta task two\n\nPara after the block.",
+   "odd":"$8bc3e2"
+  }
+ }
+}

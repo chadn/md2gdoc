@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-191",
+ "feature":"code block",
+ "title":"the language `yaml`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```yaml\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"721fa1fa88c61541e9fee97d0da79f06268e54fb47684ba4f852e96d4c5d7673",
+  "runs":[
+   {"started":"2026-12-06T05:43:08Z","finished":"2026-12-06T05:43:19Z"},
+   {"started":"2026-12-06T05:43:19Z","finished":"2026-12-06T05:43:28Z"}
+  ],
+  "digest":"~b1e954",
+  "agreement":"~11c501",
+  "observed":"~d8a81c"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

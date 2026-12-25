@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-200",
+ "feature":"code block",
+ "title":"the language `makefile`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```makefile\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"de6be5e9c0917b69065bb5579af61012377eb747d8bf19f71429ad57fe3c6af9",
+  "runs":[
+   {"started":"2026-12-06T05:43:51Z","finished":"2026-12-06T05:44:03Z"},
+   {"started":"2026-12-06T05:44:03Z","finished":"2026-12-06T05:44:13Z"}
+  ],
+  "digest":"~b1e954",
+  "agreement":"~11c501",
+  "observed":"~d8a81c"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

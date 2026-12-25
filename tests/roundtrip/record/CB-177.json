@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-177",
+ "feature":"code block",
+ "title":"the language `php`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```php\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"8f6f8d6989bf6089a4edf20b2419a0c2637a1b58aecb89a022cf7722b6462080",
+  "runs":[
+   {"started":"2026-12-06T05:41:44Z","finished":"2026-12-06T05:41:54Z"},
+   {"started":"2026-12-06T05:41:54Z","finished":"2026-12-06T05:42:04Z"}
+  ],
+  "digest":"10f5b3a5d4133ccbf2c7297cfae556291bdf09706aac1d80f92ee014c5c65084",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\n```php\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":"~813299",
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

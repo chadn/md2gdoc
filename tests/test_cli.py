@@ -1,8 +1,10 @@
 """The commands against a fake Drive: the state file, the dry runs, the push guard, the exit codes."""
 
+import collections
 import io
 import json
 import os
+import random
 import re
 import sys
 import tempfile
@@ -14,13 +16,33 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from md2gdoc import (  # noqa: E402
-    EXIT_CONFLICT, EXIT_MOVED, EXIT_OK, FILE_MARK, FOOTER_LABEL, FOOTER_MARK, SCOPE_URL, Fallback, Marks,
-    anchored_comments, carry_comments, config_dir, doc_view, error_object, inline, main, marks, merge3, normalize,
+    EXIT_CONFLICT, EXIT_MOVED, EXIT_OK, FILE_MARK, FOOTER_LABEL, FOOTER_MARK, RULES, SCOPE_URL, Fallback, Marks,
+    _base_id, _steps, anchored_comments, carry_comments, config_dir, doc_view, error_object, inline, main, marks,
+    merge3,
+    normalize, pending, put_back,
     pending_suggestions,
-    plan_edits, profile_dir, push_form, replay, split_footer, split_group, state_path, token_scope, with_footer,
+    _paragraphs, plan_edits, profile_dir, push_form, replay, split_footer, split_group, state_path, token_scope,
+    with_footer,
     write_doc, __version__, version_string,
 )
 
+import md2gdoc  # noqa: E402
+
+md2gdoc.READ_GAP = 0  # no wait between the two exports of a settled read (PD-005, R1)
+
+
+# Release A's paths, which every state of rules 1 takes until its take-over (PD-005, R9). This module holds them with
+# md2gdoc.TAKE_OVER off for its run, so `init` makes a state of rules 1, as every md2gdoc before release B made one,
+# and no command takes it over; tests/test_release_b.py `SwitchedOn` holds every command with the switch on.
+RELEASE_A = patch.object(md2gdoc, "TAKE_OVER", False)
+
+
+def setUpModule():
+    RELEASE_A.start()
+
+
+def tearDownModule():
+    RELEASE_A.stop()
 FIXTURES = ROOT / "tests" / "fixtures"
 
 
@@ -40,12 +62,37 @@ class FakeHttpError(Exception):
 class FakeDoc:
     """A Doc as paragraphs of (prefix, markdown text): the prefix is what the export writes before the text, `# `,
     `- [ ] `, `    - `, or nothing. Indexes count as the Docs API does: the body starts at 1, a paragraph is its
-    plain text plus a newline. `updateTextStyle` is ignored, so a paragraph keeps the inline markup it had."""
+    plain text plus a newline. `updateTextStyle` is ignored, so a paragraph keeps the inline markup it had. A table,
+    a fenced block, a quote and a rule are each one paragraph of prefix `BLOCK` holding the lines as written, which
+    `documents.get` shows with line breaks inside, so the mapping refuses to read it (PT-055; a real table is its
+    own element, fixture 19's); a request that touches one fails the test."""
+
+    BLOCK = "\0"
 
     def __init__(self, markdown: str):
-        lines = markdown.rstrip("\n").split("\n")
-        self.paras = [list(_PREFIX.match(line).groups("")) for i, line in enumerate(lines) if line.strip() or not (
+        lines: list[str] = []
+        fence = False
+        for line in markdown.rstrip("\n").split("\n"):
+            sealed = fence or line.startswith(("|", ">", "```", "---"))
+            if line.startswith("```"):
+                fence = not fence
+            if sealed and lines and lines[-1].startswith(self.BLOCK):
+                lines[-1] += "\n" + line
+            else:
+                lines.append(self.BLOCK + line if sealed else line)
+        self.paras = [[self.BLOCK, line[1:]] if line.startswith(self.BLOCK) else list(_PREFIX.match(line).groups(""))
+                      for i, line in enumerate(lines) if line.strip() or not (
             (i and lines[i - 1].startswith("#")) or (i + 1 < len(lines) and lines[i + 1].startswith("#")))]
+
+    def text(self, n: int) -> str:
+        """Paragraph `n` as `documents.get` holds it, without its newline."""
+        prefix, md = self.paras[n]
+        return "\u000b" + md.replace("\n", "\u000b") if prefix == self.BLOCK else self.plain(md)
+
+    def untouched(self, ns) -> None:
+        for n in ns:
+            if self.paras[n][0] == self.BLOCK:
+                raise AssertionError(f"a request touches the sealed block {self.paras[n][1]!r}")
 
     @staticmethod
     def plain(md: str) -> str:
@@ -66,12 +113,16 @@ class FakeDoc:
     def locate(self, index: int) -> tuple[int, int]:
         """(paragraph number, plain offset) of a Docs index; the offset equal to the text's length is its newline."""
         at = 1
-        for n, (_, md) in enumerate(self.paras):
-            size = len(self.plain(md)) + 1
+        for n in range(len(self.paras)):
+            size = len(self.text(n)) + 1
             if index < at + size:
                 return n, index - at
             at += size
         raise IndexError(index)
+
+    def spanned(self, rng: dict) -> range:
+        """The paragraphs a range touches, its end exclusive."""
+        return range(self.locate(rng["startIndex"])[0], self.locate(rng["endIndex"] - 1)[0] + 1)
 
     def markdown(self) -> str:
         """The export's layout: a blank line on each side of a heading, else only an empty paragraph is one."""
@@ -79,19 +130,19 @@ class FakeDoc:
         for prefix, md in self.paras:
             if out and (prefix.startswith("#") or out[-1].startswith("#")) and out[-1] != "":
                 out.append("")
-            out.append(prefix + md)
+            out.append(md if prefix == self.BLOCK else prefix + md)
         return "\n".join(out) + "\n"
 
     def json(self) -> dict:
         content = [{"startIndex": 0, "endIndex": 1, "sectionBreak": {}}]
         at = 1
-        for prefix, md in self.paras:
-            plain = self.plain(md) + "\n"
+        for n, (prefix, md) in enumerate(self.paras):
+            plain = self.text(n) + "\n"
             p: dict = {"elements": [{"startIndex": at, "endIndex": at + len(plain),
                                      "textRun": {"content": plain, "textStyle": {}}}],
                        "paragraphStyle": {"namedStyleType": f"HEADING_{len(prefix) - 1}" if prefix.startswith("#")
                                           else "NORMAL_TEXT"}}
-            if prefix and not prefix.startswith("#"):
+            if prefix and not prefix.startswith(("#", self.BLOCK)):
                 kind = "box" if "[" in prefix else "ordered" if prefix.lstrip()[0].isdigit() else "bullet"
                 p["bullet"] = {"listId": f"kix.{kind}", "nestingLevel": (len(prefix) - len(prefix.lstrip())) // 4}
                 if not p["bullet"]["nestingLevel"]:
@@ -107,6 +158,7 @@ class FakeDoc:
         kind, body = next(iter(req.items()))
         if kind == "insertText":
             n, o = self.locate(body["location"]["index"])
+            self.untouched([n])
             prefix, md = self.paras[n]
             i = self.md_offset(md, o)
             parts = body["text"].split("\n")
@@ -120,21 +172,30 @@ class FakeDoc:
             n1, o1 = self.locate(body["range"]["startIndex"])
             n2, o2 = self.locate(body["range"]["endIndex"])
             md1, md2 = self.paras[n1][1], self.paras[n2][1]
+            self.untouched(range(n1, n2 + (o2 > 0)))
+            if o1 == o2 == 0:  # whole paragraphs: the one after them keeps its own style (PT-052's live run, 4)
+                del self.paras[n1:n2]
+                return
             self.paras[n1][1] = md1[:self.md_offset(md1, o1)] + md2[self.md_offset(md2, o2):]
             del self.paras[n1 + 1:n2 + 1]
         elif kind == "updateParagraphStyle":
-            n, _ = self.locate(body["range"]["startIndex"])
-            named = body["paragraphStyle"]["namedStyleType"]
-            prefix = self.paras[n][0]
-            self.paras[n][0] = "#" * int(named[-1]) + " " if named.startswith("HEADING_") else (
-                "" if prefix.startswith("#") else prefix)
+            self.untouched(self.spanned(body["range"]))
+            named = body["paragraphStyle"].get("namedStyleType")
+            for n in self.spanned(body["range"]) if named else ():  # an indent reset changes nothing here
+                prefix = self.paras[n][0]
+                self.paras[n][0] = "#" * int(named[-1]) + " " if named.startswith("HEADING_") else (
+                    "" if prefix.startswith("#") else prefix)
         elif kind == "deleteParagraphBullets":
             n, _ = self.locate(body["range"]["startIndex"])
+            self.untouched([n])
             if not self.paras[n][0].startswith("#"):
                 self.paras[n][0] = ""
-        elif kind == "createParagraphBullets":
-            n, _ = self.locate(body["range"]["startIndex"])
-            self.paras[n][0] = _PRESETS[body["bulletPreset"]]
+        elif kind == "createParagraphBullets":  # over every paragraph of the range, a leading tab a level
+            self.untouched(self.spanned(body["range"]))
+            for n in self.spanned(body["range"]):
+                md = self.paras[n][1]
+                text = md.lstrip("\t")
+                self.paras[n] = ["    " * (len(md) - len(text)) + _PRESETS[body["bulletPreset"]], text]
         elif kind != "updateTextStyle":
             raise ValueError(kind)
 
@@ -309,7 +370,7 @@ class Commands(_WithDoc):
         self.assertEqual(state["doc_id"], "doc-1")
         self.assertEqual(state["snapshot"], normalize(self.md.read_text(encoding="utf-8")))
         self.assertEqual(self.drive.docs["doc-1"], push_form(self.md.read_text(encoding="utf-8")))
-        self.assertEqual(self.drive.calls, ["create", "export"])
+        self.assertEqual(self.drive.calls, ["create", "export", "get_doc", "export"])  # a settled read (R1)
 
     def test_init_dry_run_touches_nothing(self):
         code, out, _ = self.run_cmd("init", str(self.md), "--dry-run")
@@ -331,7 +392,8 @@ class Commands(_WithDoc):
         self.assertEqual(code, EXIT_OK)
         self.assertIn(f"attached {new} to https://docs.google.com/document/d/{doc_id}/edit", out)
         self.assertEqual(err, "")
-        self.assertEqual(self.drive.calls, ["export", "get_doc", "lookup"])
+        # the export first, for its error on a Doc the app may not open; then the settled read (R1)
+        self.assertEqual(self.drive.calls, ["export", "export", "get_doc", "export", "lookup"])
         state = json.loads(state_path(new).read_text(encoding="utf-8"))
         self.assertEqual((state["doc_id"], state["version"]), (doc_id, 2))
         self.assertEqual(new.read_text(encoding="utf-8"), state["snapshot"])
@@ -384,8 +446,9 @@ class Commands(_WithDoc):
 
     def test_push_is_skipped_when_nothing_changed(self):
         self.run_cmd("init", str(self.md))
+        self.drive.calls.clear()
         code, out, _ = self.run_cmd("push", str(self.md))
-        self.assertEqual((code, self.drive.calls[2:]), (EXIT_OK, []))
+        self.assertEqual((code, self.drive.calls), (EXIT_OK, []))
         self.assertIn("nothing to push", out)
 
     def test_push_is_skipped_again_after_the_converter_changed_the_text(self):
@@ -467,7 +530,7 @@ class Commands(_WithDoc):
         self.drive.suggest_in_ui(doc_id, "Call the vendor", "Call the vendor SUGGESTED")
         new = Path(self.tmp.name) / "hand.md"
         code, out, err = self.run_cmd("init", str(new), "--doc", doc_id)
-        self.assertEqual((code, out, self.drive.calls), (EXIT_MOVED, "", ["export", "get_doc"]))
+        self.assertEqual((code, out, self.drive.calls), (EXIT_MOVED, "", ["export", "export", "get_doc"]))
         self.assertIn("init refused: the Doc holds 1 pending suggestion", err)
         self.assertFalse(new.exists())
         self.assertFalse(state_path(new).exists())
@@ -479,7 +542,7 @@ class Commands(_WithDoc):
         for argv in (("pull",), ("pull", "--dry-run"), ("pull", "--force"), ("sync",), ("sync", "--dry-run")):
             self.drive.calls.clear()
             code, out, err = self.run_cmd(*argv, str(self.md))
-            self.assertEqual((code, out, self.drive.calls), (EXIT_MOVED, "", ["get_doc"]), argv)
+            self.assertEqual((code, out, self.drive.calls), (EXIT_MOVED, "", ["export", "get_doc"]), argv)
             self.assertEqual(err, f"{argv[0]} refused: the Doc holds 1 pending suggestion, which its export cannot "
                                   "tell from its text; accept or reject it in the Doc, then run again\n", argv)
         self.assertEqual(self.md.read_text(encoding="utf-8"), before)
@@ -528,7 +591,7 @@ class Commands(_WithDoc):
         state = json.loads(state_path(self.md).read_text(encoding="utf-8"))
         text = self.md.read_text(encoding="utf-8")
         self.assertEqual((state["version"], state["snapshot"], state["local"]), (6, text, text))
-        self.assertEqual(sorted(state), ["doc_id", "footer", "link", "local", "snapshot", "version"])
+        self.assertEqual(sorted(state), ["doc_id", "footer", "link", "local", "rules", "snapshot", "version"])
 
     def test_help_covers_setup_files_and_exit_codes(self):
         out = io.StringIO()
@@ -589,7 +652,7 @@ class Sync(_WithDoc):
 
     def test_in_sync_touches_nothing(self):
         code, out, _ = self.run_cmd("sync", str(self.md))
-        self.assertEqual((code, self.drive.calls), (EXIT_OK, ["get_doc", "export"]))
+        self.assertEqual((code, self.drive.calls), (EXIT_OK, ["export", "get_doc", "export"]))  # a settled read
         self.assertIn("in sync", out)
 
     def test_both_sides_edits_are_merged_written_and_pushed(self):
@@ -598,7 +661,7 @@ class Sync(_WithDoc):
         self.drive.edit_in_ui("doc-1", "- [ ] T-002", "- [x] T-002")
         self.drive.edit_in_ui("doc-1", "## Notes", "- [ ] T-004 typed in the Doc\n\n## Notes")
         code, out, err = self.run_cmd("sync", str(self.md), "--dry-run")
-        self.assertEqual((code, self.drive.calls), (EXIT_OK, ["get_doc", "export"]))
+        self.assertEqual((code, self.drive.calls), (EXIT_OK, ["export", "get_doc", "export"]))  # reads, no write
         self.assertIn("+- [x] T-002", out)
         self.assertIn("+- [x] T-001", out)
         code, out, err = self.run_cmd("sync", str(self.md))
@@ -607,10 +670,11 @@ class Sync(_WithDoc):
         for line in ("- [x] T-001", "- [x] T-002", "- [x] T-003 Reworded locally", "- [ ] T-004 typed in the Doc"):
             self.assertIn(line, text)
         self.assertEqual(self.drive.docs["doc-1"], push_form(text))
-        # each run reads the Doc for suggestions first; then the guard export, the edit path's read, the tick that
-        # sends it to the whole replace, the comments read, the replace and the re-pull
-        self.assertEqual(self.drive.calls, ["get_doc", "export", "get_doc", "export", "export", "get_doc", "get_doc",
-                                            "update", "export"])
+        # each run takes a settled read first (R1), which the edits are planned against; then the tick that sends it
+        # to the whole replace, the guard export before one, the comments read, the replace and the settled read
+        # after it
+        self.assertEqual(self.drive.calls, ["export", "get_doc", "export", "export", "get_doc", "export", "export",
+                                            "get_doc", "update", "export", "get_doc", "export"])  # the dry run first
         state = json.loads(state_path(self.md).read_text(encoding="utf-8"))
         self.assertEqual((state["version"], state["local"], state["snapshot"]), (8, text, text))
         code, out, _ = self.run_cmd("sync", str(self.md))
@@ -619,7 +683,7 @@ class Sync(_WithDoc):
     def test_a_doc_only_change_is_pulled_and_nothing_pushed(self):
         self.drive.edit_in_ui("doc-1", "- [ ] T-002", "- [x] T-002")
         code, out, _ = self.run_cmd("sync", str(self.md))
-        self.assertEqual((code, self.drive.calls), (EXIT_OK, ["get_doc", "export"]))
+        self.assertEqual((code, self.drive.calls), (EXIT_OK, ["export", "get_doc", "export"]))
         self.assertIn("pulled, nothing to push", out)
         self.assertIn("- [x] T-002", self.md.read_text(encoding="utf-8"))
         self.assertEqual(json.loads(state_path(self.md).read_text(encoding="utf-8"))["version"], 6)
@@ -642,7 +706,307 @@ class Sync(_WithDoc):
         code, _, err = self.run_cmd("sync", str(self.md))
         self.assertEqual(code, EXIT_CONFLICT)
         self.assertIn("holds conflict markers", err)
-        self.assertEqual(self.drive.calls, ["get_doc", "export", "get_doc", "export"])
+        self.assertEqual(self.drive.calls, ["export", "get_doc", "export", "export", "get_doc", "export"])
+
+    # A resolved conflict stays resolved (PT-070, PD-004): the sync that writes the markers keeps the Doc's text of
+    # that moment in the state file, `pending`, and the next sync reads the file against it.
+    T2 = "- [ ] T-002 Call the vendor{} (due 2026-10-24)"
+    T3 = "- [x] T-003 Done item{} with `inline code` and **bold**"
+    T4 = "- [x] T-004 Added in the {}"  # ticked as the line above it, which a line added there comes back as
+    BLOCK = re.compile(r"<<<<<<< api-edited\n.*?\n>>>>>>> hand-edited\n", re.S)
+    ANSWERS = (", ours", ", theirs", ", ours and theirs")
+
+    def state(self):
+        return json.loads(state_path(self.md).read_text(encoding="utf-8"))
+
+    def text(self):
+        return self.md.read_text(encoding="utf-8")
+
+    def conflict(self, places=1):
+        """Both sides change T-002's line; the sync marks it, pushes nothing and keeps the base it had."""
+        before = self.state()
+        doc = self.drive.docs["doc-1"]
+        self.edit_local("Call the vendor", "Call the vendor, ours")
+        self.drive.edit_in_ui("doc-1", "Call the vendor", "Call the vendor, theirs")
+        code, _, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_CONFLICT)
+        self.assertIn(f"conflict: {places} place", err)
+        self.assertIn("nothing pushed. Remove the markers, keeping the lines you want, and sync again", err)
+        self.assertEqual(self.text().count("<<<<<<< api-edited\n"), places)
+        state = self.state()
+        waits = state.pop("pending")
+        self.assertEqual(state, before)
+        self.assertEqual(sorted(waits), ["base", "local", "snapshot", "steps"])
+        self.assertIn(self.T2.format(", theirs"), waits["local"])
+        self.assertIn(self.T2.format(", theirs"), waits["snapshot"])
+        self.assertEqual(self.drive.docs["doc-1"].replace(", theirs", ""), doc.replace(", theirs", ""))  # not written
+
+    def resolve(self, *lines):
+        """Each marked place in the file, in order, replaced by one line, or by none."""
+        text = self.text()
+        for line in lines:
+            text = self.BLOCK.sub(lambda m: line + "\n" if line else "", text, count=1)
+        self.assertNotIn("<<<<<<<", text)
+        self.md.write_text(text, encoding="utf-8")
+
+    def synced(self, *held, gone=()):
+        """The sync after the markers are gone: exit 0, both sides hold each line of `held` once and none of
+        `gone`, nothing is left to resolve, and one more sync finds nothing to do."""
+        code, out, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual((code, err), (EXIT_OK, ""))
+        text = self.text()
+        self.assertNotIn("<<<<<<<", text)
+        for line in held:
+            self.assertEqual((text.count(line + "\n"), self.drive.docs["doc-1"].count(line + "\n")), (1, 1), line)
+        for line in gone:
+            self.assertNotIn(line, text + self.drive.docs["doc-1"])
+        self.assertEqual(self.drive.docs["doc-1"], push_form(text))
+        state = self.state()
+        self.assertNotIn("pending", state)
+        self.assertEqual(state["local"], text)
+        self.assertIn("in sync", self.run_cmd("sync", str(self.md))[1])
+        return out
+
+    def test_a_conflict_resolved_to_the_files_version_is_pushed_at_the_next_sync(self):
+        self.conflict()
+        self.resolve(self.T2.format(", ours"))
+        out = self.synced(self.T2.format(", ours"), gone=["theirs"])
+        self.assertIn("synced https://docs.google.com/document/d/doc-1/edit by ", out)
+
+    def test_a_conflict_resolved_to_a_mix_of_both_is_pushed_at_the_next_sync(self):
+        self.conflict()
+        self.resolve(self.T2.format(", ours and theirs"))
+        self.synced(self.T2.format(", ours and theirs"))
+
+    def test_a_conflict_resolved_to_the_docs_version_is_in_sync_and_ends(self):
+        self.conflict()
+        self.resolve(self.T2.format(", theirs"))
+        self.drive.calls.clear()
+        code, out, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual((code, err), (EXIT_OK, ""))
+        self.assertIn("in sync", out)
+        self.assertEqual(self.drive.calls, ["export", "get_doc", "export"])  # nothing written on either side
+        state = self.state()
+        self.assertNotIn("pending", state)  # the in-sync return ends it too
+        self.assertEqual((state["local"], state["version"]), (self.text(), self.drive.versions["doc-1"]))
+        self.synced(self.T2.format(", theirs"))
+
+    def test_a_marked_place_put_back_as_it_was_before_both_changes_is_the_files_too(self):
+        # every answer at a marked place is the file's, the old line among them, alone or with a change beside it
+        for beside in ("", ", edited beside the answer,"):
+            with self.subTest(beside=beside):
+                self.conflict()
+                self.resolve(self.T2.format(""))
+                self.edit_local("T-003 Done item", "T-003 Done item" + beside)
+                self.synced(self.T2.format(""), self.T3.format(beside), gone=["ours", "theirs"])
+                self.tearDown()
+                self.setUp()
+
+    def test_a_place_the_doc_changed_again_is_marked_again_with_its_new_version(self):
+        base = self.state()
+        self.conflict()
+        self.resolve(self.T2.format(", ours"))
+        self.drive.edit_in_ui("doc-1", "vendor, theirs", "vendor, theirs again")
+        code, _, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_CONFLICT)
+        self.assertIn("<<<<<<< api-edited\n" + self.T2.format(", ours") + "\n=======\n"
+                      + self.T2.format(", theirs again") + "\n>>>>>>> hand-edited\n", self.text())
+        state = self.state()
+        self.assertIn(self.T2.format(", theirs again"), state.pop("pending")["local"])
+        self.assertEqual(state, base)  # the base of the last sync that completed, still
+        self.assertIn("vendor, theirs again", self.drive.docs["doc-1"])  # nothing pushed
+        self.resolve(self.T2.format(", ours"))
+        self.synced(self.T2.format(", ours"), gone=["theirs"])
+
+    def test_a_file_restored_to_before_the_markers_keeps_the_docs_other_changes(self):
+        self.drive.edit_in_ui("doc-1", "Last synced: 2026-10-21", "Last synced: 2026-12-04")
+        self.drive.edit_in_ui("doc-1", "and **bold**\n", "and **bold**\n" + self.T4.format("Doc") + "\n")
+        self.edit_local("Call the vendor", "Call the vendor, ours")
+        self.edit_local("a_snake_case word.", "a_snake_case word, in the file.")
+        restored = self.text()
+        self.edit_local("Call the vendor, ours", "Call the vendor")
+        self.conflict()
+        self.assertIn("Last synced: 2026-12-04", self.text())  # merged beside the markers
+        self.md.write_text(restored, encoding="utf-8")  # as from git, or written again from its source
+        self.synced("Last synced: 2026-12-04", self.T4.format("Doc"), self.T2.format(", ours"),
+                    "Plain paragraph with a - dash, an & ampersand, 50% and a_snake_case word, in the file.",
+                    gone=["theirs", "2026-10-21"])
+
+    def test_a_file_restored_after_two_conflicts_keeps_what_the_doc_changed_before_each(self):
+        self.drive.edit_in_ui("doc-1", "Last synced: 2026-10-21", "Last synced: 2026-12-04")
+        self.edit_local("Call the vendor", "Call the vendor, ours")
+        restored = self.text()
+        self.edit_local("Call the vendor, ours", "Call the vendor")
+        self.conflict()
+        self.resolve(self.T2.format(", ours"))
+        self.drive.edit_in_ui("doc-1", "vendor, theirs", "vendor, theirs again")
+        self.drive.edit_in_ui("doc-1", "Last synced: 2026-12-04", "Last synced: 2026-12-05")
+        self.drive.edit_in_ui("doc-1", "and **bold**\n", "and **bold**\n" + self.T4.format("Doc") + "\n")
+        code, _, _ = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_CONFLICT)
+        self.assertEqual(len(self.state()["pending"]["steps"]), 2)
+        self.md.write_text(restored, encoding="utf-8")
+        self.synced("Last synced: 2026-12-05", self.T4.format("Doc"), self.T2.format(", ours"),
+                    gone=["theirs", "2026-10-21", "2026-12-04"])
+
+    def test_a_line_the_doc_added_beside_a_conflict_is_there_once_whatever_is_kept(self):
+        # the file edits T-003 and the Doc adds a line under it: no conflict there, and the sync that marks T-002
+        # writes the Doc's line into the file. Merged again from the old base, it was written twice (PLR-20261204-02).
+        for answer in self.ANSWERS:
+            with self.subTest(answer=answer):
+                self.edit_local("T-003 Done item", "T-003 Done item, edited in the file,")
+                self.drive.edit_in_ui("doc-1", "and **bold**\n", "and **bold**\n" + self.T4.format("Doc") + "\n")
+                self.conflict()
+                self.assertEqual(self.text().count(self.T4.format("Doc")), 1)
+                self.resolve(self.T2.format(answer))
+                self.synced(self.T2.format(answer), self.T4.format("Doc"), self.T3.format(", edited in the file,"))
+                self.tearDown()
+                self.setUp()  # a new file and Doc for the next answer
+
+    def test_a_line_the_file_added_beside_a_doc_edit_beside_a_conflict_is_no_new_conflict(self):
+        # the mirror: the Doc edits T-003 and the file adds a line under it. Merged again from the old base, the
+        # place the first sync had merged was marked at the next (PLR-20261204-02).
+        for answer in self.ANSWERS:
+            with self.subTest(answer=answer):
+                self.drive.edit_in_ui("doc-1", "T-003 Done item", "T-003 Done item, edited in the Doc,")
+                self.edit_local("and **bold**\n", "and **bold**\n" + self.T4.format("file") + "\n")
+                self.conflict()
+                self.resolve(self.T2.format(answer))
+                self.synced(self.T2.format(answer), self.T4.format("file"), self.T3.format(", edited in the Doc,"))
+                self.tearDown()
+                self.setUp()
+
+    def test_a_line_the_doc_added_and_the_answer_deleted_comes_back_once(self):
+        self.drive.edit_in_ui("doc-1", "and **bold**\n", "and **bold**\n" + self.T4.format("Doc") + "\n")
+        self.conflict()
+        self.resolve(self.T2.format(", ours"))
+        self.edit_local(self.T4.format("Doc") + "\n", "")  # reads as a file restored to before the Doc's line
+        self.synced(self.T2.format(", ours"), self.T4.format("Doc"))
+        self.edit_local(self.T4.format("Doc") + "\n", "")  # after that sync, a change of the file's like any other
+        self.synced(self.T2.format(", ours"), gone=["T-004"])
+
+    def test_two_conflicts_resolved_in_one_file_are_both_taken(self):
+        self.edit_local("a_snake_case word.", "a_snake_case word, ours.")
+        self.drive.edit_in_ui("doc-1", "a_snake_case word.", "a_snake_case word, theirs.")
+        self.conflict(places=2)
+        self.resolve(self.T2.format(", ours"), "Plain paragraph, rewritten after reading both.")
+        self.synced(self.T2.format(", ours"), "Plain paragraph, rewritten after reading both.", gone=["theirs"])
+
+    def test_a_place_already_answered_stays_so_when_another_is_marked_again(self):
+        self.edit_local("a_snake_case word.", "a_snake_case word, ours.")
+        self.drive.edit_in_ui("doc-1", "a_snake_case word.", "a_snake_case word, theirs.")
+        self.conflict(places=2)
+        self.resolve(self.T2.format(", ours"), "Plain paragraph, rewritten after reading both.")
+        self.drive.edit_in_ui("doc-1", "vendor, theirs", "vendor, theirs again")
+        code, _, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_CONFLICT)
+        self.assertIn("conflict: 1 place", err)
+        text = self.text()
+        self.assertEqual((text.count("<<<<<<<"), "Plain paragraph, rewritten after reading both.\n" in text), (1, True))
+        self.resolve(self.T2.format(", theirs again"))
+        self.synced(self.T2.format(", theirs again"), "Plain paragraph, rewritten after reading both.")
+
+    def test_a_dry_run_conflict_keeps_nothing_and_a_dry_run_after_one_ends_nothing(self):
+        self.edit_local("Call the vendor", "Call the vendor, ours")
+        self.drive.edit_in_ui("doc-1", "Call the vendor", "Call the vendor, theirs")
+        kept = state_path(self.md).read_bytes()
+        code, _, _ = self.run_cmd("sync", str(self.md), "--dry-run")
+        self.assertEqual((code, state_path(self.md).read_bytes()), (EXIT_CONFLICT, kept))
+        self.assertNotIn("pending", self.state())
+        self.edit_local("Call the vendor, ours", "Call the vendor")
+        self.drive.edit_in_ui("doc-1", "Call the vendor, theirs", "Call the vendor")
+        self.conflict()
+        for answer in (", theirs", ", ours"):  # the first is in sync, the second has a line to push
+            self.md.write_text(self.BLOCK.sub(self.T2.format(answer) + "\n", self.text()), encoding="utf-8")
+            kept = (state_path(self.md).read_bytes(), self.md.read_bytes(), self.drive.docs["doc-1"])
+            code, out, _ = self.run_cmd("sync", str(self.md), "--dry-run")
+            self.assertEqual((code, (state_path(self.md).read_bytes(), self.md.read_bytes(),
+                                     self.drive.docs["doc-1"])), (EXIT_OK, kept))
+            self.md.write_text(self.text().replace(self.T2.format(answer),
+                                                   "<<<<<<< api-edited\nx\n=======\ny\n>>>>>>> hand-edited"),
+                               encoding="utf-8")
+        self.assertIn("+" + self.T2.format(", ours"), out)
+        self.resolve(self.T2.format(", ours"))
+        self.synced(self.T2.format(", ours"))
+
+    def test_a_divider_left_from_the_markers_is_refused_and_a_heading_underline_is_not(self):
+        self.conflict()
+        text = self.text()
+        self.md.write_text(text.replace("<<<<<<< api-edited\n", "").replace(">>>>>>> hand-edited\n", ""),
+                           encoding="utf-8")
+        code, _, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_CONFLICT)
+        self.assertIn("holds a `=======` line the last sync's markers left; remove it first", err)
+        self.assertNotIn("update", self.drive.calls)
+        with redirect_stdout(io.StringIO()) as printed:
+            main(["status", str(self.md), "--json", "--dry-run"], drive=lambda account, scope: self.drive)
+        obj = json.loads(printed.getvalue())
+        self.assertEqual((obj["markers"], obj["resolved"]), (0, False))
+        self.assertIn("holds a `=======` line", obj["message"])
+        self.md.write_text(self.text().replace("=======\n", "", 1), encoding="utf-8")  # both versions kept
+        code, _, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual((code, err), (EXIT_OK, ""))
+
+    def test_a_pending_beside_another_base_counts_for_nothing(self):
+        # a script that does not know the key completes a sync and keeps it: the base moved, the key is stale
+        self.conflict()
+        state = self.state()
+        state["local"] += "\nA line an older script synced\n"
+        state_path(self.md).write_text(json.dumps(state), encoding="utf-8")
+        self.assertIsNone(pending(state))
+
+    def test_status_says_a_conflict_waits_and_a_pull_or_a_push_ends_it(self):
+        def status(*more):
+            with redirect_stdout(io.StringIO()) as printed:
+                main(["status", str(self.md), "--json", *more], drive=lambda account, scope: self.drive)
+            return json.loads(printed.getvalue())
+
+        self.assertNotIn("markers", status())
+        self.edit_local("a_snake_case word.", "a_snake_case word, ours.")
+        self.drive.edit_in_ui("doc-1", "a_snake_case word.", "a_snake_case word, theirs.")
+        self.conflict(places=2)
+        for more in ((), ("--dry-run",)):
+            obj = status(*more)
+            self.assertEqual((obj["exit"], obj["markers"], obj["resolved"]), (EXIT_OK, 2, False))
+            self.assertIn(f"2 conflicts marked in {self.md}: remove the markers, keeping the lines you want, and "
+                          f"sync", obj["message"])
+        self.md.write_text(self.BLOCK.sub(self.T2.format(", ours") + "\n", self.text(), count=1), encoding="utf-8")
+        self.assertEqual((status()["markers"], status()["resolved"]), (1, False))  # the blocks in the file, counted
+        self.resolve("Plain paragraph, rewritten after reading both.")
+        obj = status()
+        self.assertEqual((obj["markers"], obj["resolved"]), (0, True))
+        self.assertIn(f"the conflict the last sync marked has no markers left: the next sync sends what {self.md} "
+                      f"holds there to the Doc", obj["message"])
+        code, _, _ = self.run_cmd("pull", str(self.md), "--force")
+        self.assertEqual(code, EXIT_OK)
+        self.assertNotIn("pending", self.state())
+        self.assertNotIn("markers", status())
+        self.assertIn(self.T2.format(", theirs") + "\n", self.text())
+        # a push ends it as well, allowed once the Doc is back to what the state holds
+        self.edit_local("Last synced: 2026-10-21", "Last synced: ours")
+        self.drive.edit_in_ui("doc-1", "Last synced: 2026-10-21", "Last synced: theirs")
+        code, _, _ = self.run_cmd("sync", str(self.md))
+        self.assertEqual((code, "pending" in self.state()), (EXIT_CONFLICT, True))
+        self.resolve("Last synced: ours")
+        self.drive.edit_in_ui("doc-1", "Last synced: theirs", "Last synced: 2026-10-21")
+        code, _, err = self.run_cmd("push", str(self.md))
+        self.assertEqual((code, err), (EXIT_OK, ""))
+        self.assertNotIn("pending", self.state())
+        self.assertIn("Last synced: ours", self.drive.docs["doc-1"])
+        self.assertIn("in sync", self.run_cmd("sync", str(self.md))[1])
+
+    def test_a_pending_of_another_shape_counts_for_nothing(self):
+        self.conflict()
+        self.resolve(self.T2.format(", ours"))
+        waits = self.state()["pending"]
+        for other in ("yes", {**waits, "steps": "x"}, {**waits, "steps": [["one"]]}, {"local": waits["local"]}):
+            with self.subTest(other=other):
+                state_path(self.md).write_text(json.dumps({**self.state(), "pending": other}), encoding="utf-8")
+                code, _, _ = self.run_cmd("sync", str(self.md), "--dry-run")
+                self.assertEqual(code, EXIT_CONFLICT)  # as before PT-070: the old base, the same conflict
+        code, _, _ = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_CONFLICT)
+        self.assertEqual(self.state()["pending"], waits)  # written again by the sync that marked it again
 
     def test_the_converters_own_blank_line_is_never_a_conflict(self):
         self.md.write_text(self.md.read_text(encoding="utf-8").replace("- [ ] T-001", "- [x] T-001")
@@ -684,6 +1048,130 @@ class Sync(_WithDoc):
         self.assertIn("- [x] T-001", self.md.read_text(encoding="utf-8"))  # written; the next sync pushes it
 
 
+class OldState(_WithDoc):
+    """A state file older rules wrote (PT-057): its two texts are normalized again when it is read, so a line the
+    rules changed since, and nobody else, is on neither side a change."""
+
+    TEXT = "# Plan\n\nBudget for R&D rises.\n\n- one\n- two\n"
+
+    def setUp(self):
+        super().setUp()
+        self.md.write_text(self.TEXT, encoding="utf-8")
+        self.run_cmd("init", str(self.md))
+        self.drive.calls.clear()
+
+    def state(self):
+        return json.loads(state_path(self.md).read_text(encoding="utf-8"))
+
+    def age(self, old="R&D", new="R\\&D", **more):
+        """The state file as a script before PT-054 left it: no rules number, the export's `\\&` kept."""
+        state = {k: v.replace(old, new) if k in ("local", "snapshot") else v for k, v in self.state().items()}
+        del state["rules"]
+        state_path(self.md).write_text(json.dumps({**state, **more}), encoding="utf-8")
+
+    def test_init_writes_the_rules_number(self):
+        self.assertEqual(self.state()["rules"], RULES)
+
+    def test_a_line_only_the_rules_changed_is_no_conflict(self):
+        self.age()
+        self.md.write_text(self.TEXT.replace("rises", "rises fast"), encoding="utf-8")
+        code, out, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_OK, err)  # without the refresh: both sides changed that line, a conflict
+        self.assertIn("held both sides as an older md2gdoc normalized them, evening out the noise in Google's export "
+                      "its own way (`rules` 0, now %d); normalized" % RULES,
+                      err)
+        self.assertIn("1 line other than stored", err)
+        self.assertNotIn("<<<<<<<", self.md.read_text(encoding="utf-8"))
+        self.assertIn("Budget for R&D rises fast.", self.drive.docs["doc-1"])
+        self.assertEqual(self.drive.calls.count("update"), 0)  # by edits: the Doc's side read as unchanged
+        state = self.state()
+        self.assertEqual((state["rules"], state["local"]), (RULES, self.TEXT.replace("rises", "rises fast")))
+        self.assertNotIn("refreshed", state)
+        _, _, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual(err, "")
+
+    def test_in_sync_and_status_keep_the_refreshed_state_and_say_so_once(self):
+        self.age()
+        code, out, err = self.run_cmd("status", str(self.md))
+        self.assertEqual(code, EXIT_OK)
+        self.assertIn("tasks.md: unchanged", out)
+        self.assertIn("unchanged (version", out)
+        self.assertIn("`rules` 0, now", err)
+        self.assertEqual((self.state()["rules"], self.state()["local"]), (RULES, self.TEXT))
+        self.assertEqual(self.run_cmd("status", str(self.md))[2], "")
+        self.age()
+        code, out, err = self.run_cmd("sync", str(self.md))
+        self.assertIn("in sync", out)
+        self.assertIn("`rules` 0, now", err)
+        self.assertEqual(self.state()["snapshot"], self.TEXT)
+
+    def test_a_dry_run_says_it_and_leaves_the_state_file(self):
+        self.age()
+        before = state_path(self.md).read_bytes()
+        for command in ("status", "sync", "push", "pull"):
+            code, out, err = self.run_cmd(command, str(self.md), "--dry-run")
+            self.assertEqual(code, EXIT_OK, command)
+            self.assertIn("would normalize them again, 1 line ", err, command)
+            self.assertEqual(state_path(self.md).read_bytes(), before, command)
+        code, out, _ = self.run_cmd("status", str(self.md), "--dry-run", "--json")
+        self.assertEqual(json.loads(out)["state_refreshed"], {"from": 0, "to": RULES, "lines": 1})
+
+    def test_an_old_state_the_rules_leave_as_it_is_takes_the_number_unsaid(self):
+        self.age("R&D", "R&D")
+        code, out, err = self.run_cmd("status", str(self.md), "--json")
+        self.assertNotIn("state_refreshed", json.loads(out))
+        self.assertEqual(self.state()["rules"], RULES)
+
+    def test_a_line_today_s_rules_wrote_is_not_normalized_twice(self):
+        text = self.TEXT + "\nUse a \\\\* b here.\n"  # normalized once `a \* b`, twice `a * b`
+        self.md.write_text(text, encoding="utf-8")
+        self.run_cmd("push", str(self.md))
+        self.age("R&D", "R&D")
+        for command, said in (("status", "tasks.md: unchanged"), ("push", "nothing to push"), ("sync", "in sync")):
+            code, out, err = self.run_cmd(command, str(self.md))
+            self.assertEqual((code, err), (EXIT_OK, ""), command)
+            self.assertIn(said, out)
+        self.assertIn("a \\* b", self.state()["local"])
+
+    def test_a_state_file_that_cannot_be_written_is_no_error(self):
+        self.age()
+        with patch("md2gdoc.save_state", side_effect=PermissionError("read-only")):
+            code, out, err = self.run_cmd("status", str(self.md))
+        self.assertEqual(code, EXIT_OK)
+        self.assertIn("`rules` 0, now", err)
+
+    def test_the_warning_stands_beside_the_one_for_suggestions(self):
+        self.age()
+        self.drive.docs_api_enabled = False
+        _, _, err = self.run_cmd("sync", str(self.md))
+        self.assertIn("`rules` 0, now", err)
+        self.assertIn("was not checked for pending suggestions", err)
+
+    def test_a_state_file_of_newer_rules_is_refused(self):
+        newer = md2gdoc.RULES_B + 1  # rules 2 is release B's own (PD-005, R2), so the next number is newer
+        state_path(self.md).write_text(json.dumps({**self.state(), "rules": newer}), encoding="utf-8")
+        for command in ("status", "sync", "push", "pull"):
+            with self.assertRaises(SystemExit) as e:
+                self.run_cmd(command, str(self.md))
+            self.assertIn("written by a newer md2gdoc (rules %d; this one has %d)" % (newer, md2gdoc.RULES_B),
+                          str(e.exception))
+        self.assertEqual(self.drive.calls, [])
+
+    def test_a_state_file_that_is_not_one_is_refused(self):
+        whole = self.state()
+        for text, said in (("{\"doc_id\": \"doc-1\", ", "is not JSON"), ("[]", "no doc_id, link"),
+                           (json.dumps({k: v for k, v in whole.items() if k != "snapshot"}), "(no snapshot of"),
+                           (json.dumps({**whole, "local": None}), "(no local of"),
+                           (json.dumps({**whole, "rules": "1"}), "(no rules of"),
+                           (json.dumps({**whole, "rules": -3}), "(no rules of")):
+            state_path(self.md).write_text(text, encoding="utf-8")
+            with self.assertRaises(SystemExit) as e:
+                self.run_cmd("sync", str(self.md))
+            self.assertIn(said, str(e.exception))
+            self.assertIn("restore it from git", str(e.exception))
+        self.assertEqual(self.drive.calls, [])
+
+
 class FileSide(_WithDoc):
     """PT-034: a Doc-only change leaves the file's form and its HTML comment; a file-only change pushes its hunks
     alone; a resolved `[-]` line survives the Doc's `[ ]`."""
@@ -711,7 +1199,7 @@ class FileSide(_WithDoc):
         self.assertEqual((code, err), (EXIT_OK, ""))
         self.assertIn("pulled, nothing to push", out)
         self.assertEqual(self.md.read_text(encoding="utf-8"), self.text.replace("[ ] T-003", "[x] T-003"))
-        self.assertEqual(self.drive.calls, ["get_doc", "export"])
+        self.assertEqual(self.drive.calls, ["export", "get_doc", "export"])
         code, out, _ = self.run_cmd("sync", str(self.md))
         self.assertIn("in sync", out)
 
@@ -808,7 +1296,7 @@ class Footer(_WithDoc):
         self.drive.edit_in_ui("doc-1", "- [ ] T-002", "- [x] T-002")
         self.drive.calls.clear()
         code, out, _ = self.run_cmd("sync", str(self.md))
-        self.assertEqual((code, self.drive.calls), (EXIT_OK, ["get_doc", "export"]))  # the Doc is not written
+        self.assertEqual((code, self.drive.calls), (EXIT_OK, ["export", "get_doc", "export"]))  # the Doc is not written
         after = self.lines(self.md.read_text(encoding="utf-8"))
         self.assertEqual((after[1], after[2]), (before[1], before[2]))
         self.assertEqual(self.lines(self.drive.docs["doc-1"]), before)
@@ -876,30 +1364,31 @@ class Footer(_WithDoc):
         bold = text.replace(FOOTER_LABEL, "**" + FOOTER_LABEL + "**")  # the label bolded in the Doc
         self.assertEqual(split_footer(bold), (body, footer))
 
-    def test_a_footer_of_three_paragraphs_from_before_pt_047_is_read_and_rewritten_as_the_list(self):
+    def test_three_bare_footer_lines_as_before_pt_047_are_the_files_own_text(self):
+        # PD-005, R8: the footer is the label and three bullet items; three bare lines are body since release A,
+        # where 0.1.0 read them as a footer of before PT-047 and wrote them again as the list
         self.run_cmd("init", str(self.md))
         body, footer = split_footer(self.md.read_text(encoding="utf-8"))
-        self.md.write_text(body + "\n" + "\n\n".join(footer) + "\n", encoding="utf-8")
-        self.assertEqual(split_footer(self.md.read_text(encoding="utf-8")), (body, footer))
-        self.drive.edit_in_ui("doc-1", "- [ ] T-002", "- [x] T-002")
+        bare = body + "\n" + "\n\n".join(footer) + "\n"
+        self.md.write_text(bare, encoding="utf-8")
+        self.assertEqual(split_footer(bare), (bare, None))
+        self.assertEqual(split_footer(bare, "doc-1"), (bare, None))  # with the Doc's own link too
         code, out, err = self.run_cmd("sync", str(self.md))
-        self.assertEqual((code, err), (EXIT_OK, ""))
+        self.assertEqual(code, EXIT_OK)
         text = self.md.read_text(encoding="utf-8")
+        self.assertEqual(split_footer(text)[0], bare)  # the three lines stay, as text; the footer is under them
         self.assertEqual(text, with_footer(split_footer(text)[0], split_footer(text)[1]))
-        self.assertEqual(text.count(FOOTER_MARK), 1)
+        self.assertEqual(text.count(FOOTER_MARK), 2)
 
-    def test_a_doc_with_the_footer_of_three_paragraphs_takes_one_whole_replace_then_edits(self):
+    def test_a_doc_that_holds_three_bare_footer_lines_has_changed(self):
+        # as a Doc synced before PT-047: its three bare lines are body (R8), so the Doc reads as changed
         self.run_cmd("init", str(self.md))
         body, footer = split_footer(self.drive.docs["doc-1"])
-        self.drive.docs["doc-1"] = body + "\n" + "\n\n".join(footer) + "\n"  # as a Doc synced before PT-047
+        self.drive.docs["doc-1"] = body + "\n" + "\n\n".join(footer) + "\n"
         self.md.write_text(self.md.read_text(encoding="utf-8").replace("Call the", "Phone the"), encoding="utf-8")
         code, out, err = self.run_cmd("push", str(self.md))
-        self.assertEqual((code, err), (EXIT_OK, ""))
-        self.assertIn("whole replace", out)  # `list` on Google (PT-047/live.out.txt, C); the fake says `inline`
-        self.assertIn(FOOTER_LABEL + "\n\n* " + FOOTER_MARK, self.drive.docs["doc-1"])
-        self.md.write_text(self.md.read_text(encoding="utf-8").replace("Phone the", "Ring the"), encoding="utf-8")
-        code, out, err = self.run_cmd("push", str(self.md))
-        self.assertIn("edits", out)
+        self.assertEqual((code, out), (EXIT_MOVED, ""))
+        self.assertIn("push refused: the Doc changed since the last sync", err)
 
     def test_a_line_appended_after_the_footer_is_body_and_the_footer_moves_back_to_the_end(self):
         self.run_cmd("init", str(self.md))
@@ -950,7 +1439,7 @@ class Footer(_WithDoc):
         self.assertIsNone(self.lines(self.drive.docs[doc_id]))
         self.drive.calls.clear()
         code, out, _ = self.run_cmd("sync", str(new))
-        self.assertEqual((code, self.drive.calls), (EXIT_OK, ["get_doc", "export"]))
+        self.assertEqual((code, self.drive.calls), (EXIT_OK, ["export", "get_doc", "export"]))  # a settled read
         self.assertIn("in sync", out)
         new.write_text(new.read_text(encoding="utf-8").replace("- [ ] T-001", "- [x] T-001"), encoding="utf-8")
         self.run_cmd("sync", str(new))
@@ -1063,6 +1552,26 @@ class Group(_Group):
         code, _, err = self.run_cmd("push", str(self.md))
         self.assertEqual(code, EXIT_CONFLICT)
         self.assertIn(f"{self.md}'s file group holds conflict markers", err)
+
+    def test_a_conflict_resolved_in_a_file_of_the_group_is_pushed_at_the_next_sync(self):
+        self.init()
+        self.edit(self.notes, "Review it", "Review it, ours")
+        self.drive.edit_in_ui("doc-1", "Review it", "Review it, theirs")
+        self.drive.edit_in_ui("doc-1", "Last synced: 2026-10-21", "Last synced: 2026-12-04")
+        code, _, _ = self.run_cmd("sync", str(self.md))
+        self.assertEqual(code, EXIT_CONFLICT)
+        self.assertIn("- [ ] N-002 Review it, theirs", self.state()["pending"]["local"])
+        self.assertIn("Last synced: 2026-12-04", self.md.read_text(encoding="utf-8"))
+        # the lead file restored, the other file answered: the Doc's change is put back in the one it was taken from
+        self.md.write_text(self.tasks, encoding="utf-8")
+        self.notes.write_text(self.NOTES.replace("Review it", "Review it, ours and theirs"), encoding="utf-8")
+        code, _, err = self.run_cmd("sync", str(self.md))
+        self.assertEqual((code, err), (EXIT_OK, ""))
+        self.assertIn("- [ ] N-002 Review it, ours and theirs\n", self.drive.docs["doc-1"])
+        self.assertIn("Last synced: 2026-12-04", self.md.read_text(encoding="utf-8"))
+        self.assertIn("Last synced: 2026-12-04", self.drive.docs["doc-1"])
+        self.assertNotIn("pending", self.state())
+        self.assertIn("in sync", self.run_cmd("sync", str(self.md))[1])
 
     def test_a_mark_changed_in_the_doc_refuses_pull_and_sync_and_writes_nothing(self):
         self.init()
@@ -1372,6 +1881,41 @@ class Json(_WithDoc):
 class Merge(unittest.TestCase):
     base = "# T\n\n- [ ] a\n- [ ] b\n- [ ] c\n"
 
+    def test_the_same_change_with_two_blank_lines_for_one_is_no_conflict(self):
+        # PT-068: the file's form held two blank lines under a heading; both sides replaced the lines under it the
+        # same way, the file with one blank line. Marked as a conflict, it came back at every sync.
+        base = "### Done\n\n\nConfirmed\nRenamed:\n\n1. one\n2. two\n\n## Footer\n"
+        ours = "### Done\n\n1. Confirmed\n2. Renamed:\n    1. one\n    2. two\n\n## Footer\n"
+        theirs = "### Done\n\n\n1. Confirmed\n2. Renamed:\n    1. one\n    2. two\n\n## Footer\n"
+        self.assertEqual(merge3(base, ours, theirs), (ours, 0))
+        self.assertEqual(merge3(base, theirs, ours), (theirs, 0))  # the file's blank lines are the ones kept
+        differs = theirs.replace("2. two", "2. two, edited")
+        self.assertEqual(merge3(base, ours, differs)[1], 1)  # a word of difference is still a conflict
+        # inside the chunk and at its end too
+        self.assertEqual(merge3("# T\n\na\n\nz\n", "# T\n\nb\n\nc\n\nz\n", "# T\n\nb\n\n\nc\n\n\nz\n"),
+                         ("# T\n\nb\n\nc\n\nz\n", 0))
+        # a change of the blank lines alone, on one side, is that side's change as before
+        self.assertEqual(merge3(base, base, base.replace("\n\n\n", "\n\n")), (base.replace("\n\n\n", "\n\n"), 0))
+
+    def test_a_blank_line_against_none_is_still_a_conflict(self):
+        # A blank line ends a paragraph, loosens a list, parts a heading from a rule: structure, not formatting.
+        for ours, theirs in (("# T\n\nA\nB\n", "# T\n\nA\n\nB\n"), ("# T\n\n- a\n- b\n", "# T\n\n- a\n\n- b\n"),
+                             ("# T\n\nTitle\n---\n", "# T\n\nTitle\n\n---\n")):
+            with self.subTest(ours=ours):
+                self.assertEqual(merge3("# T\n\nold\n", ours, theirs)[1], 1)
+                self.assertEqual(merge3("# T\n\nold\n", theirs, ours)[1], 1)
+
+    def test_a_blank_line_inside_a_fenced_block_is_code(self):
+        base = "# T\n\n```\na\n```\n"
+        ours, theirs = "# T\n\n```\nb\n\nc\n```\n", "# T\n\n```\nb\n\n\nc\n```\n"
+        self.assertEqual(merge3(base, ours, theirs)[1], 1)
+        indent = lambda t: t.replace("\n", "\n    ").replace("    \n", "\n")  # the fence under a list item
+        self.assertEqual(merge3("- i\n\n    " + indent(base[5:]), "- i\n\n    " + indent(ours[5:]),
+                                "- i\n\n    " + indent(theirs[5:]))[1], 1)
+        # a fence line with an info string does not close the block it is in
+        inner = "# T\n\n```md\n```py\nb\n\n{}c\n```\n"
+        self.assertEqual(merge3("# T\n\n```md\n```py\na\n```\n", inner.format(""), inner.format("\n"))[1], 1)
+
     def test_one_sided_changes_and_ticks_are_taken(self):
         ours = self.base.replace("[ ] a", "[x] a")
         theirs = self.base.replace("[ ] c", "[x] c").replace("- [ ] b", "- [ ] b, edited")
@@ -1389,6 +1933,16 @@ class Merge(unittest.TestCase):
         self.assertEqual(merge3(self.base, self.base + "d\ne\n", self.base + "f\ne\n"),
                          (self.base + "d\ne\nf\n", 0))
         self.assertEqual(merge3("", "Title\n=======\n", "Title\n=======\n"), ("Title\n=======\n", 0))
+
+    def test_an_answer_takes_one_sides_lines_at_a_conflict_and_marks_nothing(self):
+        base, ours, theirs = "# T\n\nline a\nb\nc\n", "# T\n\nline file\nb\nc, file\n", "# T\n\nline doc\nb, doc\nc\n"
+        self.assertEqual(merge3(base, ours, theirs)[1], 1)
+        self.assertEqual(merge3(base, ours, theirs, "api-edited"), ("# T\n\nline file\nb, doc\nc, file\n", 1))
+        self.assertEqual(merge3(base, ours, theirs, "hand-edited"), ("# T\n\nline doc\nb, doc\nc, file\n", 1))
+        # a chunk that is not merged line by line: the whole side
+        self.assertEqual(merge3("a\nz\n", "a f\nmore\nz\n", "z\n", "api-edited"), ("a f\nmore\nz\n", 1))
+        self.assertEqual(merge3("a\nz\n", "a f\nmore\nz\n", "z\n", "hand-edited"), ("z\n", 1))
+        self.assertEqual(merge3(base, ours, base, "api-edited"), (ours, 0))
 
     def test_neighbouring_lines_changed_on_each_side_are_no_conflict(self):
         ours = self.base.replace("[ ] a", "[x] a").replace("[ ] c", "[x] c")
@@ -1416,6 +1970,200 @@ class Merge(unittest.TestCase):
         self.assertEqual(merge3(self.base, gone, gone), (gone, 0))
 
 
+class PutBack(unittest.TestCase):
+    """After a conflict (PT-070, PD-004): `put_back`, which gives a file the Doc's changes it was merged with where
+    it holds what it held before them, and the property the design rests on, on random texts."""
+
+    WAS = "# T\n\na\nb\nc\nd\n"
+    KEPT = "# T\n\na\nb, doc\nnew, doc\nc\n"  # the Doc changed b, added a line under it and deleted d
+
+    def test_a_file_as_it_was_gets_every_change_and_one_that_took_them_stays_as_it_is(self):
+        self.assertEqual(put_back(self.WAS, self.KEPT, self.WAS), self.KEPT)
+        self.assertEqual(put_back(self.WAS, self.KEPT, self.KEPT), self.KEPT)
+        for answered in (self.KEPT.replace("a\n", "a, kept at a marker\n"), self.KEPT.replace("a\n", "one\ntwo\n"),
+                         self.KEPT.replace("a\n", ""), self.KEPT + "added below\n"):
+            with self.subTest(answered=answered):
+                self.assertEqual(put_back(self.WAS, self.KEPT, answered), answered)
+
+    def test_each_place_the_file_holds_as_it_was_gets_its_change_and_no_other(self):
+        # restored but for its last line: the other places are as they were
+        self.assertEqual(put_back(self.WAS, self.KEPT, "# T\n\na\nb\nc\nd, file\n"),
+                         "# T\n\na\nb, doc\nnew, doc\nc\nd, file\n")
+        # a change of the file's right beside one that adds or drops a line makes the place the file's
+        self.assertEqual(put_back(self.WAS, self.KEPT, "# T\n\na, file\nb\nc\nd\n"), "# T\n\na, file\nb\nc\n")
+        # the line the Doc changed, changed in the file since: the file's, and the places beside it by themselves
+        self.assertEqual(put_back("a\nb\nc\n", "a\nb, doc\nc, doc\n", "a\nb, file\nc\n"), "a\nb, file\nc, doc\n")
+        # a place whose line count the file changed is the file's as a whole
+        self.assertEqual(put_back("a\nb\nc\n", "a\nb, doc\nc, doc\n", "a\nb, file\nmore\nc\n"),
+                         "a\nb, file\nmore\nc\n")
+        # a line the Doc added and the file lacks comes back; one the Doc deleted and the file holds goes again
+        self.assertEqual(put_back("a\nm\nz\n", "a\nm\nnew\nz\n", "a, file\nm\nz\n"), "a, file\nm\nnew\nz\n")
+        self.assertEqual(put_back("a\nb\nz\n", "a\nz\n", "a\nb\nz\nmore\n"), "a\nz\nmore\n")
+
+    def test_nothing_is_put_back_where_a_line_would_be_written_twice(self):
+        # the file moved the line the Doc's change wrote: the texts do not line up, and the file stands
+        was, kept, target = "a\nb\nc\n", "a\nnew\nb\nc\n", "b\nnew\na\nc\n"
+        self.assertEqual(put_back(was, kept, target), target)
+        self.assertEqual(put_back("a\n\nb\n", "a\n\n\nb\n", "a\n\nb\n\nc\n"), "a\n\n\nb\n\nc\n")  # blank lines may
+
+    def test_after_a_conflict_any_answer_syncs_at_once_and_writes_no_line_twice(self):
+        # Random texts through the functions `cmd_sync` calls, both forms the same text: a base of unique lines,
+        # each side editing, adding and deleting lines by itself. Where the merge marks a conflict, each marked
+        # place is answered with the file's lines, the Doc's, both or a new line, or the file is restored; the Doc
+        # is as it was, or changes again first. PLR-20261204-02: one conflict in twenty failed this.
+        conflicts, again, restored = self.answered_at_random(70, 400)
+        self.assertGreater(conflicts, 150)
+        self.assertGreater(again, 30)
+        self.assertGreater(restored, 20)
+
+    def answered_at_random(self, seed, cases):
+        """`cases` random pairs of edits, each conflict answered, synced and checked; how many conflicted, how many
+        met a Doc changed again, how many were answered by a restored file."""
+        rnd = random.Random(seed)
+        count = [0]
+
+        def edited(lines, side, rate=1.0):
+            out = []
+            for line in lines:
+                r, count[0] = rnd.random() / rate, count[0] + 1
+                out += ([f"{line} {side}{count[0]}"] if r < 0.2 else [] if r < 0.27
+                        else [line, f"new{count[0]} {side}"] if r < 0.35 else [line])
+            return out
+
+        def answered(text):
+            out, part, sides = [], None, ([], [])
+            for line in text.split("\n"):
+                if line == "<<<<<<< api-edited":
+                    part, sides = 0, ([], [])
+                elif line == "=======" and part == 0:
+                    part = 1
+                elif line == ">>>>>>> hand-edited" and part == 1:
+                    part, count[0] = None, count[0] + 1
+                    out += rnd.choice((sides[0], sides[1], sides[0] + sides[1], sides[1] + sides[0],
+                                       [f"answer {count[0]}"]))
+                elif part is None:
+                    out.append(line)
+                else:
+                    sides[part].append(line)
+            return "\n".join(out)
+
+        def sync(state, file, doc):
+            """`cmd_sync` on plain texts: the exit code, the state, the file and the Doc after it."""
+            base, steps = state["local"], []
+            if waits := pending(state):
+                for was, kept in waits["steps"]:
+                    file = put_back(was, kept, file)
+                base, steps = waits["local"], waits["steps"]
+            if file == base or doc == base:
+                merged, conflicts = (doc if file == base else file), 0
+            else:
+                merged, conflicts = merge3(base, file, doc)
+            if conflicts:
+                return 2, {**state, "pending": {"local": doc, "snapshot": doc, "base": _base_id(state),
+                                                "steps": _steps(steps, base, file, doc)}}, merged, doc
+            return 0, {"local": merged, "snapshot": merged}, merged, merged
+
+        def most(*texts):
+            held = collections.Counter()
+            for text in texts:
+                held |= collections.Counter(text.split("\n"))
+            return held
+
+        conflicts = again = restored = 0
+        for case in range(cases):
+            base = [f"line{n}" for n in range(rnd.randrange(3, 9))]
+            first = "\n".join(edited(base, "F"))
+            file, doc = first, "\n".join(edited(base, "D"))
+            state = {"local": "\n".join(base), "snapshot": "\n".join(base)}
+            texts = [file, doc]  # every text a side or an answer held
+            for attempt in range(8):
+                code, state, merged, doc = sync(state, file, doc)
+                if not code:
+                    break
+                conflicts += attempt == 0
+                self.assertEqual(state["local"], "\n".join(base))  # the base stays until a sync completes
+                was_restored = rnd.random() < 0.15
+                file = rnd.choice((first, file)) if was_restored else answered(merged)
+                restored += was_restored
+                changed = rnd.random() < 0.25  # the Doc changes again before the answer is synced
+                if changed:
+                    doc, again = "\n".join(edited(doc.split("\n"), "E", 0.4)), again + 1
+                texts += [file, doc]
+                if not changed:
+                    code, state, merged, doc = sync(state, file, doc)  # the Doc as it was: this sync ends it
+                    self.assertEqual(code, 0, (case, texts))
+                    if not was_restored:
+                        self.assertEqual(merged, file, (case, texts))  # an answered file is sent as it is
+                    break
+            self.assertEqual(code, 0, case)
+            self.assertNotIn("pending", state)
+            self.assertEqual(sync(state, merged, doc), (0, state, merged, doc), case)  # in sync
+            twice = collections.Counter(merged.split("\n")) - most(*texts)
+            self.assertFalse(twice, (case, texts, merged))  # no line more often than a side or an answer held it
+        return conflicts, again, restored
+
+
+class Resolved(_WithDoc):
+    """The same property through `sync` itself, on the fake Drive, for fewer texts (PT-070, PD-004)."""
+
+    def test_random_conflicts_answered_at_random_sync_at_once_through_the_command(self):
+        self.assertGreater(self.answered_at_random(704, 60), 20)
+
+    def answered_at_random(self, seed, cases):
+        """How many of `cases` random pairs of edits conflicted; each one answered, synced and checked."""
+        rnd = random.Random(seed)
+        count = [0]
+
+        def edited(text, side):
+            out = []
+            for line in text.split("\n"):
+                r, count[0] = rnd.random(), count[0] + 1
+                if not line.startswith("- "):
+                    out.append(line)
+                else:
+                    out += ([f"{line} {side}{count[0]}"] if r < 0.2 else [] if r < 0.27
+                            else [line, f"- new{count[0]} {side}"] if r < 0.35 else [line])
+            return "\n".join(out)
+
+        def answer(m):
+            ours, theirs = m.group(1), m.group(2)
+            count[0] += 1
+            return rnd.choice((ours, theirs, ours + theirs, f"- answer {count[0]}\n"))
+
+        # the last marker ends the file with no newline where the Doc's side dropped the file's last lines
+        block = re.compile(r"<<<<<<< api-edited\n(.*?)=======\n(.*?)>>>>>>> hand-edited(?:\n|$)", re.S)
+        conflicts = 0
+        for case in range(cases):
+            self.tearDown()
+            self.setUp()
+            self.md.write_text("# T\n\n" + "".join(f"- line{n}\n" for n in range(rnd.randrange(3, 9))),
+                               encoding="utf-8")
+            self.run_cmd("init", str(self.md))
+            self.md.write_text(edited(self.md.read_text(encoding="utf-8"), "F"), encoding="utf-8")
+            self.drive.docs["doc-1"] = edited(self.drive.docs["doc-1"], "D")
+            self.drive.versions["doc-1"] += 1
+            held = [self.md.read_text(encoding="utf-8"), self.drive.docs["doc-1"]]
+            code, _, _ = self.run_cmd("sync", str(self.md))
+            if code == EXIT_CONFLICT:
+                conflicts += 1
+                restored = rnd.random() < 0.15
+                text = held[0] if restored else block.sub(answer, self.md.read_text(encoding="utf-8"))
+                self.md.write_text(text, encoding="utf-8")
+                held.append(text)
+                code, _, _ = self.run_cmd("sync", str(self.md))
+                if not restored:
+                    self.assertEqual(self.md.read_text(encoding="utf-8"), text, case)  # sent as it was answered
+            text = self.md.read_text(encoding="utf-8")
+            self.assertEqual((code, self.drive.docs["doc-1"]), (EXIT_OK, push_form(text)), (case, held))
+            self.assertNotIn("pending", json.loads(state_path(self.md).read_text(encoding="utf-8")))
+            most = collections.Counter()
+            for one in held:
+                most |= collections.Counter(one.split("\n"))
+            self.assertFalse(collections.Counter(text.split("\n")) - most, (case, held, text))
+            self.assertIn("in sync", self.run_cmd("sync", str(self.md))[1], case)
+        return conflicts
+
+
 class Forms(unittest.TestCase):
     """The two forms (PT-034): `replay` carries one side's hunks onto the other side's form, `doc_view` is the file
     without what the Doc cannot hold, and the footer is split off before either is compared."""
@@ -1439,6 +2187,16 @@ class Forms(unittest.TestCase):
         edited = self.file.replace("- a", "- a, edited").replace("for people", "for everyone")
         self.assertEqual(replay(doc_view(self.file), doc_view(edited), self.doc),
                          self.doc.replace("- a", "- a, edited"))
+
+    def test_replay_of_a_first_line_only_the_base_writes_differently_replaces_it(self):
+        """PT-054's gate: a state file whose snapshot holds an escape the normalizer now drops, on the first line;
+        the hunk has no block before it and used to land at the target's end, a second copy of the line."""
+        for first in ("# Q&A", "- R&D", "AT&T and more"):
+            base, now = first.replace("&", "\\&") + "\n\nbody\n\nend", first + "\n\nbody\n\nend"
+            self.assertEqual(replay(base, now, now), now)
+        now = "AT&T\n\nmid\n\nQ&A"
+        self.assertEqual(replay("AT\\&T\n\nmid\n\nQ\\&A", now, now), now)
+        self.assertEqual(replay("a\\&b", "a&b", "a&b"), "a&b")
 
     def test_replay_on_the_same_form_is_the_new_text(self):
         new = self.doc.replace("Also:", "Also, now:").replace("- b\n", "")
@@ -1465,10 +2223,11 @@ class Forms(unittest.TestCase):
         self.assertEqual(replay(doc, doc.replace("lazy one", "lazy one, edited"), file),
                          "- item\n  lazy one, edited\nlazy two\n\nP\n")
 
-    def test_split_footer_takes_the_last_three_paragraphs_when_marked(self):
+    def test_split_footer_takes_the_label_and_its_three_items_and_no_three_bare_paragraphs(self):
         footer = [FOOTER_MARK + "2026-10-30 09:00am PDT", "`notes/a.md`", "https://docs.google.com/document/d/x/edit"]
         text = "# T\n\nbody\n\n" + "\n\n".join(footer) + "\n"
-        self.assertEqual(split_footer(text), ("# T\n\nbody\n", footer))
+        self.assertEqual(split_footer(text), (text, None))  # bare, as before PT-047: body (PD-005, R8)
+        self.assertEqual(split_footer(with_footer("# T\n\nbody\n", footer)), ("# T\n\nbody\n", footer))
         self.assertEqual(split_footer("# T\n\nbody\n"), ("# T\n\nbody\n", None))
         self.assertEqual(split_footer(FOOTER_MARK + "x\n\na\n"), (FOOTER_MARK + "x\n\na\n", None))
         self.assertEqual(split_footer("a\nb\nc\n"), ("a\nb\nc\n", None))
@@ -1590,7 +2349,9 @@ class Plan(unittest.TestCase):
         reqs = self.plan(None, ("## Notes", "## Remarks"))
         self.assertEqual(self.kinds(reqs), ["deleteContentRange", "insertText", "updateTextStyle"])
         reqs = self.plan(None, ("## Notes", "### Notes"))
-        self.assertEqual(reqs[-1]["updateParagraphStyle"]["paragraphStyle"], {"namedStyleType": "HEADING_3"})
+        self.assertEqual(reqs[0]["updateParagraphStyle"]["paragraphStyle"], {"namedStyleType": "HEADING_3"})
+        # the named style goes before the spans, which it would clear (PT-052, probe 4)
+        self.assertEqual(self.kinds(reqs), ["updateParagraphStyle", "updateTextStyle"])
 
     def test_new_lines_go_in_after_the_paragraph_before_them(self):
         reqs = self.plan(None, ("and **bold**\n", "and **bold**\n- [ ] T-004 new box\n"))
@@ -1600,19 +2361,21 @@ class Plan(unittest.TestCase):
 
     def test_a_paragraph_after_a_list_drops_the_bullet_and_after_a_heading_the_style(self):
         reqs = self.plan(None, ("and **bold**\n", "and **bold**\n\nA closing line.\n"))
-        self.assertEqual(self.kinds(reqs), ["insertText", "updateTextStyle", "deleteParagraphBullets", "insertText",
+        self.assertEqual(self.kinds(reqs), ["insertText", "deleteParagraphBullets", "updateTextStyle", "insertText",
                                             "deleteParagraphBullets"])  # the line, then its blank, both inherit
         # the blank after a heading is no paragraph; the one before the list is, and both inherit the heading style
         reqs = self.plan(None, ("## Open\n", "## Open\n\nAn intro.\n"))
-        self.assertEqual(self.kinds(reqs), ["insertText", "updateParagraphStyle", "insertText", "updateTextStyle",
-                                            "updateParagraphStyle"])
+        self.assertEqual(self.kinds(reqs), ["insertText", "updateParagraphStyle", "insertText",
+                                            "updateParagraphStyle", "updateTextStyle"])  # the style, then the spans
         self.assertEqual(reqs[0], {"insertText": {"location": {"index": 42}, "text": "\n"}})
-        self.assertEqual(reqs[-1]["updateParagraphStyle"]["paragraphStyle"], {"namedStyleType": "NORMAL_TEXT"})
+        self.assertEqual(reqs[-2]["updateParagraphStyle"]["paragraphStyle"], {"namedStyleType": "NORMAL_TEXT"})
 
-    def test_lines_after_a_nested_item_drop_its_bullet_and_a_new_item_there_falls_back(self):
+    def test_lines_after_a_nested_item_drop_its_bullet_and_indent_and_a_new_item_there_falls_back(self):
         reqs = self.plan(None, ("4-space indent\n", "4-space indent\n\nSome prose here.\n\n"))
-        self.assertEqual(self.kinds(reqs), ["insertText", "deleteParagraphBullets", "insertText", "updateTextStyle",
-                                            "deleteParagraphBullets", "insertText", "deleteParagraphBullets"])
+        drop = ["deleteParagraphBullets", "updateParagraphStyle"]  # the indent a nested bullet leaves (PT-052, probe 3)
+        self.assertEqual(self.kinds(reqs), ["insertText", *drop, "insertText", *drop, "updateTextStyle",
+                                            "insertText", *drop])
+        self.assertEqual(reqs[2]["updateParagraphStyle"]["fields"], "indentStart,indentFirstLine")
         with self.assertRaises(Fallback) as e:
             self.plan(None, ("4-space indent\n", "4-space indent\n- [ ] a box after the child\n"))
         self.assertEqual(e.exception.args, ("nesting",))
@@ -1642,7 +2405,7 @@ class Plan(unittest.TestCase):
         for why, a, b in (("list", "- Dash one\n", "- Dash zero\n- Dash one\n"),
                           ("layout", "- Dash two\n", "- Dash two\n- [ ] a box after the bullets\n"),
                           ("layout", "- Dash two", "1. Dash two"),
-                          ("list", "+ Plus one\n+ Plus two", "1. Plus one\n2. Plus two")):
+                          ("list", "+ Plus one\n+ Plus two", "- Plus one\n- Plus two")):
             with self.assertRaises(Fallback, msg=(a, b)) as e:
                 plan_edits(doc, old, old.replace(a, b))
             self.assertEqual(e.exception.args, (why,), (a, b))
@@ -1650,7 +2413,8 @@ class Plan(unittest.TestCase):
     def test_a_first_line_goes_in_before_the_first_paragraph(self):
         reqs = self.plan(None, "Top line\n\n" + self.old)
         self.assertEqual(reqs[0], {"insertText": {"location": {"index": 1}, "text": "Top line\n"}})
-        self.assertEqual(reqs[-1]["updateParagraphStyle"]["range"], {"startIndex": 1, "endIndex": 10})
+        named = next(r["updateParagraphStyle"] for r in reqs if "updateParagraphStyle" in r)
+        self.assertEqual(named["range"], {"startIndex": 1, "endIndex": 10})
 
     def test_a_fresh_checkbox_or_star_bullet_is_created_and_a_fresh_dash_bullet_falls_back(self):
         reqs = self.plan(None, ("word.\n", "word.\n\n- [ ] a box under the notes\n"))
@@ -1667,7 +2431,7 @@ class Plan(unittest.TestCase):
         self.assertEqual([r["createParagraphBullets"]["bulletPreset"] for r in reqs if "createParagraphBullets" in r],
                          ["BULLET_DISC_CIRCLE_SQUARE"])
         at = self.kinds(reqs).index("createParagraphBullets")
-        self.assertEqual(self.kinds(reqs)[at - 1], "deleteParagraphBullets")  # the inherited box removed first
+        self.assertEqual(self.kinds(reqs)[at - 2:at], ["deleteParagraphBullets", "updateTextStyle"])  # the box first
         with self.assertRaises(Fallback):  # after an item of another list, no paragraph between
             self.plan(None, ("and **bold**\n", "and **bold**\n\n* a star bullet after the checklist\n"))
 
@@ -1682,7 +2446,6 @@ class Plan(unittest.TestCase):
         for why, old, new in (
             ("tick", "- [ ] T-002", "- [x] T-002"),
             ("tick", "and **bold**\n", "and **bold**\n- [x] T-004 born ticked\n"),
-            ("nesting", "sub-task with", "subtask with"),
             ("nesting", "and **bold**\n", "and **bold**\n    - [ ] a new child\n"),
             ("list", "- [ ] T-002", "* [ ] T-002"),
             ("layout", "- [ ] T-002", "1. T-002"),
@@ -1698,6 +2461,84 @@ class Plan(unittest.TestCase):
             with self.assertRaises(Fallback, msg=(old, new)) as e:
                 self.plan(None, (old, new))
             self.assertEqual(e.exception.args, (why,), (old, new))
+
+    def test_a_nested_item_is_edited_in_place_and_a_new_one_after_it_takes_its_level(self):
+        reqs = self.plan(None, ("sub-task with", "subtask with"))  # PT-052, probe 1, F
+        self.assertEqual(self.kinds(reqs), ["deleteContentRange", "updateTextStyle"])
+        child = "    - [ ] sub-task with 4-space indent\n"
+        reqs = self.plan(None, (child, child + "    - [ ] a second child\n"))  # probe 1, G: the level is inherited
+        self.assertEqual(self.kinds(reqs), ["insertText", "updateTextStyle"])
+        self.assertEqual(reqs[0]["insertText"]["text"], "\na second child")
+        for new in (child + "- [ ] a box at the margin after the child\n",  # it would take the child's level
+                    child + "        - [ ] a grandchild\n"):
+            with self.assertRaises(Fallback, msg=new) as e:
+                self.plan(None, (child, new))
+            self.assertEqual(e.exception.args, ("nesting",), new)
+        with self.assertRaises(Fallback) as e:  # the child made prose: its bullet removed would leave the indent
+            self.plan(None, ("    - [ ] sub-task with 4-space indent", "sub-task with 4-space indent"))
+        self.assertEqual(e.exception.args, ("layout",))
+
+    def test_a_numbered_or_nested_list_where_none_is_goes_in_as_one_fresh_list(self):
+        new = "word.\n\n1. one\n    1. sub **bold**\n        1. deep\n2. two\n"  # PT-052, probe 2, A
+        reqs = self.plan(None, ("word.\n", new))
+        self.assertEqual(self.kinds(reqs), ["insertText", "updateParagraphStyle", "updateTextStyle", "updateTextStyle",
+                                            "updateTextStyle", "updateTextStyle", "updateTextStyle",
+                                            "createParagraphBullets", "insertText"])  # the named style, then spans
+        self.assertEqual(reqs[0], {"insertText": {"location": {"index": 329},
+                                                  "text": "\none\n\tsub bold\n\t\tdeep\ntwo"}})
+        bold = next(r["updateTextStyle"] for r in reqs
+                    if r.get("updateTextStyle", {}).get("textStyle") == {"bold": True})
+        self.assertEqual(bold["range"], {"startIndex": 339, "endIndex": 343})  # past the line's tab
+        bullets = reqs[-2]["createParagraphBullets"]
+        self.assertEqual((bullets["range"], bullets["bulletPreset"]),
+                         ({"startIndex": 330, "endIndex": 355}, "NUMBERED_DECIMAL_ALPHA_ROMAN"))
+        for marker, preset in (("1)", "NUMBERED_DECIMAL_ALPHA_ROMAN_PARENS"), ("*", "BULLET_DISC_CIRCLE_SQUARE"),
+                               ("- [ ]", "BULLET_CHECKBOX")):
+            reqs = self.plan(None, ("word.\n", f"word.\n\n{marker} one\n    {marker} sub\n"))
+            self.assertEqual(reqs[-2]["createParagraphBullets"]["bulletPreset"], preset, marker)
+        for why, lines in (("list", "- one\n    - sub\n"), ("list", "3. three\n4. four\n"),
+                           ("list", "1. one\n    * sub\n"), ("list", "1. one\n        1. skipped a level\n"),
+                           ("tick", "- [ ] one\n    - [x] sub\n")):
+            with self.assertRaises(Fallback, msg=lines) as e:
+                self.plan(None, ("word.\n", "word.\n\n" + lines))
+            self.assertEqual(e.exception.args, (why,), lines)
+
+    def test_a_list_the_edits_cannot_change_is_written_again_whole(self):
+        doc = json.loads((FIXTURES / "13-list-kinds.doc.json").read_text(encoding="utf-8"))
+        old = normalize((FIXTURES / "13-list-kinds.out.md").read_text(encoding="utf-8"))
+        paras = _paragraphs(doc)
+        first = next(p for p in paras if p.plain == "Paren one")
+        last = next(p for p in paras if p.plain == "Paren two")
+        # a child under an item that has none: no request nests an item of a list that exists (PT-009, probe 9)
+        reqs = plan_edits(doc, old, old.replace("2) Paren two\n", "2) Paren two changed\n    1) a child\n"))
+        self.assertEqual(reqs[0], {"deleteContentRange": {"range": {"startIndex": first.start, "endIndex": last.end}}})
+        self.assertEqual(reqs[1], {"insertText": {"location": {"index": first.start},
+                                                  "text": "Paren one\nParen two changed\n\ta child\n"}})
+        self.assertEqual(self.kinds(reqs)[2], "updateParagraphStyle")
+        self.assertEqual(reqs[-1]["createParagraphBullets"]["bulletPreset"], "NUMBERED_DECIMAL_ALPHA_ROMAN_PARENS")
+        # with a second change elsewhere: the heading's edit is planned as before, after the list's (index order)
+        for new in (old.replace("* Star one", "* Star 1").replace("* Star two\n", "* Star two\n    * a child\n"),
+                    old.replace("* Star one\n", "").replace("* Star two\n", "* Star two\n    * a child\n"),
+                    old.replace("* Star one\n", "* Star one\n    * kid\n").replace("* Star two\n",
+                                                                                 "* Star two\n    * a child\n")):
+            reqs = plan_edits(doc, old, new)  # every stretch inside the list is in its one rewrite (the gate, PT-052)
+            self.assertEqual((self.kinds(reqs)[0], self.kinds(reqs)[-1], self.kinds(reqs).count("insertText")),
+                             ("deleteContentRange", "createParagraphBullets", 1), new)
+        both = old.replace("2) Paren two\n", "2) Paren two\n    1) a child\n").replace("## Boxes", "## Checkboxes")
+        reqs = plan_edits(doc, old, both)
+        self.assertEqual(self.kinds(reqs).count("createParagraphBullets"), 1)
+        gone = {"deleteContentRange": {"range": {"startIndex": first.start, "endIndex": last.end}}}
+        self.assertGreater(reqs.index(gone), 0)  # the heading is further down, so its requests come first
+        self.assertGreater(reqs[0]["deleteContentRange"]["range"]["startIndex"], last.end)
+        # a paragraph made a numbered list, and stars turned into numbers
+        self.assertTrue(plan_edits(doc, old, old.replace("Stars:\n\n* Star one\n* Star two",
+                                                           "Stars:\n\n1. Star one\n2. Star two")))
+        for why, a, b in (("nesting", "- Dash two\n", "- Dash two\n    - a child\n"),  # no preset makes a dash
+                          ("nesting", "3. Three\n4. Four\n", "3. Three\n    1. a child\n4. Four\n"),  # from 3
+                          ("nesting", "- [ ] open box\n", "- [ ] open box\n    - [ ] a child\n")):  # a ticked box
+            with self.assertRaises(Fallback, msg=(a, b)) as e:
+                plan_edits(doc, old, old.replace(a, b))
+            self.assertEqual(e.exception.args, (why,), (a, b))
 
     def test_a_new_resolved_line_beside_boxes_is_inserted_as_an_open_box(self):
         line = "- [ ] T-002 Call the vendor (due 2026-10-24)\n"
@@ -1730,6 +2571,103 @@ class Plan(unittest.TestCase):
         with self.assertRaises(Fallback) as e:
             plan_edits(doc, old, old.replace("4. Four", "4) Four"))
         self.assertEqual(e.exception.args, ("list",))
+
+
+class Blocks(unittest.TestCase):
+    """`plan_edits` against the `documents.get` of fixture 19's Doc, which holds two tables, a code block, a quote,
+    a rule and an image (PT-055): edits beside a sealed block, and what stays a whole replace."""
+
+    def setUp(self):
+        self.doc = json.loads((FIXTURES / "19-sealed-blocks.doc.json").read_text(encoding="utf-8"))
+        self.old = normalize((FIXTURES / "19-sealed-blocks.out.md").read_text(encoding="utf-8"),
+                             (FIXTURES / "19-sealed-blocks.src.md").read_text(encoding="utf-8"))
+        self.blocks = [(p.start, p.end) for p in _paragraphs(self.doc) if p.kind == "block"]
+
+    def plan(self, old, new):
+        self.assertIn(old, self.old)
+        return plan_edits(self.doc, self.old, self.old.replace(old, new))
+
+    def ranges(self, reqs):
+        """What each stretch deletes and where it inserts; the style requests after them count the new text."""
+        for req in reqs:
+            kind, body = next(iter(req.items()))
+            if kind == "deleteContentRange":
+                yield body["range"]["startIndex"], body["range"]["endIndex"]
+            elif kind == "insertText":  # one past, so that an insertion at a block's start index counts as in it
+                yield body["location"]["index"], body["location"]["index"] + 1
+
+    def test_the_doc_maps_with_six_sealed_blocks(self):
+        self.assertEqual(len(self.blocks), 6)  # two tables, the code, the quote, the rule, the image
+        self.assertEqual(sum("table" in el for el in self.doc["body"]["content"]), 2)
+        self.assertEqual(plan_edits(self.doc, self.old, self.old), [])
+
+    def test_edits_beside_a_block_stay_outside_it(self):
+        for old, new in (("Para before the table.", "Para before the table, edited."),
+                         ("Para after the table.", "Para after it."),
+                         ("- item two\n", "- item two\n- item three\n"),
+                         ("Para before the table.\n", "Para before the table.\n\nA new paragraph.\n"),
+                         ("## Beta", "### Beta renamed"),
+                         ("box after a table", "box after the table"),
+                         ("2. two", "    1. two"),  # the list rewrite, a blank paragraph between it and the table
+                         ("Last.", "Last one.\n\nThe very last."),
+                         ("- item one\n- item two\n", "- item one\n"),  # an item removed, a blank line then the code
+                         # at a block's edge the diff may place the change either way; it is placed off the block
+                         ("| 1 | 2 |\n\n", "| 1 | 2 |\n\nRight after the table.\n\n"),
+                         ("item two\n\n", "item two\n\nRight before the code.\n\n"),
+                         ("\nPara after the table.\n", "")):
+            reqs = self.plan(old, new)
+            self.assertTrue(reqs, old)
+            for start, end in self.ranges(reqs):
+                for a, b in self.blocks:  # no request reaches into a block or deletes across one
+                    self.assertTrue(end <= a or start >= b, (old, start, end, a, b))
+
+    def test_a_block_changed_added_or_removed_and_a_paragraph_removed_at_its_edge_fall_back(self):
+        for why, old, new in (("structure", "| 1 | 2 |", "| 1 | 3 |"),
+                              ("structure", "x = 1", "x = 2"),
+                              ("structure", "> a quote line", "> another quote line"),
+                              ("structure", "Last.", "Last.\n\n| z |\n| --- |\n| 9 |"),
+                              ("structure", "iVBOR", "iVBOX"),               # the image's data, in its definition
+                              ("structure", "\n---\n", "\n"),                # the rule removed
+                              ("structure", "Para after the quote.\n\n", ""),   # all there is between two blocks
+                              ("structure", "Para before the table.\n\n", ""),  # a heading left against the table
+                              ("blank", "| c |\n| --- |\n| 3 |\n\n", "")):   # a table removed from between two lists
+            with self.assertRaises(Fallback, msg=old) as e:
+                self.plan(old, new)
+            self.assertEqual(e.exception.args, (why,), old)
+
+    def test_a_line_glued_under_a_block_and_a_last_line_that_reads_as_a_definition(self):
+        with self.assertRaises(Fallback) as e:  # with no blank between, a reader takes the line into the quote
+            self.plan("> its second line\n\nPara after the quote.", "> its second line\nPara after the quote.")
+        self.assertEqual(e.exception.args, ("layout",))
+        # only the export's own image definition is set aside; a person's `[word]: text` is a line like any other
+        reqs = self.plan("Last.", "Last.\n\n[word]: text")
+        self.assertEqual([r["insertText"]["text"] for r in reqs if "insertText" in r], ["\n[word]: text", "\n"])
+
+    def test_a_doc_that_ends_with_a_table_maps_past_the_empty_paragraph_after_it(self):
+        doc = json.loads(json.dumps(self.doc))
+        content = doc["body"]["content"]
+        table = json.loads(json.dumps(next(el for el in content if "table" in el)))
+        size, at = table["endIndex"] - table["startIndex"], content[-1]["endIndex"]
+        table["startIndex"], table["endIndex"] = at + 1, at + 1 + size
+        for start in (at, at + 1 + size):  # an empty paragraph before the table, as after any paragraph, and after
+            content.append({"startIndex": start, "endIndex": start + 1, "paragraph": {
+                "elements": [{"textRun": {"content": "\n"}}], "paragraphStyle": {"namedStyleType": "NORMAL_TEXT"}}})
+        content.insert(-1, table)
+        old, defs = self.old.split("\n[image1]: ")
+        old = old + "\n| a | b |\n| --- | --- |\n| 1 | 2 |\n\n[image1]: " + defs
+        reqs = plan_edits(doc, old, old.replace("Para after the table.", "Para after it."))
+        self.assertEqual([next(iter(r)) for r in reqs], ["deleteContentRange", "insertText", "updateTextStyle"])
+        with self.assertRaises(Fallback):  # nothing is added after the table that ends the Doc
+            plan_edits(doc, old, old.replace("| 1 | 2 |\n\n[image1]", "| 1 | 2 |\n\nThe end.\n\n[image1]"))
+
+    def test_a_block_only_the_doc_shows_is_structure_as_before(self):
+        doc = json.loads(json.dumps(self.doc))  # a line break typed inside a paragraph: plain lines to the export
+        runs = (el["paragraph"]["elements"][0].get("textRun", {}) for el in doc["body"]["content"] if "paragraph" in el)
+        run = next(r for r in runs if r.get("content") == "Last.\n")
+        run["content"] = "La\u000bst.\n"
+        with self.assertRaises(Fallback) as e:
+            plan_edits(doc, self.old, self.old.replace("Para after the table.", "Para after it."))
+        self.assertEqual(e.exception.args, ("structure",))
 
 
 class Suggestions(unittest.TestCase):
@@ -1840,6 +2778,147 @@ class Writes(_WithDoc):
         self.assertEqual(err, "")
         return code, json.loads(out)
 
+    def test_lines_put_before_the_first_paragraph_each_take_their_own_style(self):
+        """PT-056: before the first paragraph each new line inherits from the one put in just before it, not from
+        the Doc's first paragraph; a heading put in second made the paragraph put in first a heading."""
+        for old, new in (
+                ("- item b\n\nPara 1.\n", "Para 1. edited\n\n## Head renamed\n\n- item b\n\nPara 1.\n"),
+                ("Para 1.\n", "Intro.\n\n## New head\n\nPara 1.\n"),
+                ("## Head\n\nPara 1.\n", "## First\n\nIntro.\n\n## Head\n\nPara 1.\n"),
+                ("## Head\n\nPara 1.\n", "### Sub\n\n## First\n\nIntro.\n\n## Head\n\nPara 1.\n"),
+                ("- item a\n\nPara 1.\n", "Intro.\n\n- item x\n- item a\n\nPara 1.\n"),  # right before too
+                ("First.\n", "New0.\n\n1. New1\n\nFirst.\n"),  # after a fresh list, which `_fresh_run` writes
+                ("* First\n", "- [ ] New0\n\nNew1.\n\n* First\n")):  # the whole replace before PT-056
+            with self.subTest(new=new):
+                state_path(self.md).unlink()
+                self.md.write_text(old, encoding="utf-8")
+                self.drive = FakeDrive()
+                self.run_cmd("init", str(self.md))
+                self.md.write_text(new, encoding="utf-8")
+                code, obj = self.pushed()
+                self.assertEqual((code, obj["write"], obj["converter_diff"]), (EXIT_OK, "edits", ""), obj)
+                self.assertEqual(normalize(self.drive.docs["doc-1"]), new)
+
+    def test_an_edits_only_file_refuses_the_whole_replace_and_one_run_may_allow_it(self):
+        self.edit_local("- [ ] T-002", "- [x] T-002")  # a tick: no request sets one, so the whole replace
+        before = self.drive.docs["doc-1"]
+        code, out, err = self.run_cmd("push", str(self.md), "--edits-only", "--json")
+        obj = json.loads(out)
+        self.assertEqual((code, obj["reason"], obj["why"], obj["pushed"]), (EXIT_MOVED, "refused_replace", "tick",
+                                                                           False), obj)
+        self.assertIn("--replace", obj["message"])
+        self.assertEqual(self.drive.docs["doc-1"], before)
+        self.assertNotIn("update", self.drive.calls)
+        state = json.loads(state_path(self.md).read_text(encoding="utf-8"))
+        self.assertTrue(state["edits_only"])  # remembered, and the last sync's texts untouched
+        self.assertIn("- [ ] T-002", state["local"])
+        code, obj = self.pushed("sync")  # the option not given again
+        self.assertEqual((code, obj["reason"]), (EXIT_MOVED, "refused_replace"), obj)
+        self.drive.calls.clear()
+        code, out, err = self.run_cmd("push", str(self.md), "--dry-run", "--json")  # a dry run says the same
+        obj = json.loads(out)
+        self.assertEqual((code, obj["reason"], obj["why"]), (EXIT_MOVED, "refused_replace", "tick"), obj)
+        self.assertNotIn("batch_update", self.drive.calls)
+        code, out, err = self.run_cmd("push", str(self.md), "--dry-run", "--replace", "--json")
+        obj = json.loads(out)
+        self.assertEqual((code, obj["reason"], obj["write"], obj["pushed"]), (EXIT_OK, "pushed", "replace", False))
+        self.drive.edit_in_ui("doc-1", "Last synced: 2026-10-21", "Last synced: today")  # a sync merges the file
+        code, obj = self.pushed("sync")                                                 # before its push is refused
+        self.assertEqual((code, obj["reason"], obj["written"]), (EXIT_MOVED, "refused_replace", True), obj)
+        self.assertIn("Last synced: today", self.md.read_text(encoding="utf-8"))
+        code, obj = self.pushed("sync")  # and the next one tries again from the same state
+        self.assertEqual((code, obj["reason"]), (EXIT_MOVED, "refused_replace"), obj)
+        self.drive.edit_in_ui("doc-1", "Last synced: today", "Last synced: 2026-10-21")
+        self.edit_local("Last synced: today", "Last synced: 2026-10-21")
+        self.edit_local("Call the vendor", "Phone the vendor")  # a change edits can write, beside one they cannot
+        self.assertEqual(self.pushed()[1]["reason"], "refused_replace")
+        code, out, err = self.run_cmd("push", str(self.md), "--replace", "--json")
+        obj = json.loads(out)
+        self.assertEqual((code, obj["write"], obj["why"]), (EXIT_OK, "replace", "tick"), obj)
+        self.assertIn("- [x] T-002 Phone the vendor", self.drive.docs["doc-1"])
+        self.edit_local("Phone the vendor", "Ring the vendor")
+        code, obj = self.pushed()
+        self.assertEqual((code, obj["write"]), (EXIT_OK, "edits"), obj)  # still edits-only, and edits suffice
+
+    def test_edits_only_is_remembered_by_a_command_that_writes_nothing(self):
+        code, obj = self.pushed()
+        self.assertEqual(obj["reason"], "nothing_to_push")
+        self.run_cmd("push", str(self.md), "--edits-only", "--dry-run", "--json")  # a dry run keeps nothing
+        self.assertNotIn("edits_only", json.loads(state_path(self.md).read_text(encoding="utf-8")))
+        self.run_cmd("push", str(self.md), "--edits-only", "--json")  # nothing to push, the option still kept
+        self.assertTrue(json.loads(state_path(self.md).read_text(encoding="utf-8"))["edits_only"])
+        self.edit_local("- [ ] T-002", "- [x] T-002")
+        self.assertEqual(self.pushed()[1]["reason"], "refused_replace")
+        state_path(self.md).write_text(json.dumps({k: v for k, v in json.loads(state_path(self.md).read_text(
+            encoding="utf-8")).items() if k != "edits_only"}), encoding="utf-8")
+        self.edit_local("- [x] T-002", "- [ ] T-002")
+        code, out, err = self.run_cmd("sync", str(self.md), "--edits-only", "--json")  # in sync, and kept
+        self.assertEqual(json.loads(out)["reason"], "in_sync")
+        self.assertTrue(json.loads(state_path(self.md).read_text(encoding="utf-8"))["edits_only"])
+
+    def test_a_fresh_nested_list_and_a_list_rewrite_reach_the_doc_as_the_file_has_them(self):
+        self.edit_local("word.\n", "word.\n\n* one\n    * sub item\n* two\n\nAn end.\n")
+        code, obj = self.pushed()
+        self.assertEqual((code, obj["write"], obj["converter_diff"]), (EXIT_OK, "edits", ""), obj)
+        self.assertIn("* one\n    * sub item\n* two\n", self.drive.docs["doc-1"])
+        # two changes in the one list, neither a line-by-line edit can make alone and one it can: one rewrite
+        self.edit_local("* one\n    * sub item\n* two\n", "* one changed\n* sub\n* two\n    * child\n")
+        code, obj = self.pushed()
+        self.assertEqual((code, obj["write"], obj["converter_diff"]), (EXIT_OK, "edits", ""), obj)
+        self.assertIn("word.\n\n* one changed\n* sub\n* two\n    * child\n\nAn end.\n", self.drive.docs["doc-1"])
+        self.edit_local("* one changed\n* sub\n", "* one changed\n    * kid one\n* sub\n    * kid two\n")
+        code, obj = self.pushed()  # a child under each of two items: two stretches the edits cannot make
+        self.assertEqual((code, obj["write"], obj["converter_diff"]), (EXIT_OK, "edits", ""), obj)
+        self.assertIn("* one changed\n    * kid one\n* sub\n    * kid two\n* two\n    * child\n",
+                      self.drive.docs["doc-1"])
+
+    def test_edits_beside_a_table_and_a_rule_leave_them_alone_and_a_changed_table_is_a_replace(self):
+        table = "| a | b |\n| --- | --- |\n| 1 | 2 |\n"
+        self.edit_local("word.\n", "word.\n\n" + table + "\nAfter the table.\n\n---\n\nThe end.\n")
+        code, obj = self.pushed()  # the table and the rule arrive by a whole replace
+        self.assertEqual((code, obj["write"], obj["why"]), (EXIT_OK, "replace", "structure"), obj)
+        self.run_cmd("push", str(self.md), "--edits-only", "--json")
+        # FakeDoc fails the test on any request that touches a sealed block
+        for old, new in (("word.\n", "word, edited.\n"),                      # the paragraph before the table
+                         ("After the table.", "After it."),                 # between the table and the rule
+                         ("- [ ] T-001", "- [ ] T-001 reworded"),               # far from both
+                         ("edited.\n", "edited.\n\nOne more paragraph.\n"),     # added before the table's blank line
+                         ("The end.\n", "The end.\n\nAnd after it.\n"),         # added at the end, past the rule
+                         ("\nOne more paragraph.\n", "")):                      # and removed again
+            self.edit_local(old, new)
+            code, obj = self.pushed()
+            self.assertEqual((code, obj.get("write"), obj.get("converter_diff")), (EXIT_OK, "edits", ""), (old, obj))
+            self.assertIn(table + "\nAfter", self.drive.docs["doc-1"])
+            self.assertIn("\n---\n", self.drive.docs["doc-1"])
+        self.assertEqual(normalize(self.drive.docs["doc-1"]), self.md.read_text(encoding="utf-8"))
+        for old, new in (("| 1 | 2 |", "| 1 | 3 |"),                 # a cell changed
+                         (table + "\n", ""),                          # the table removed
+                         ("\n---\n", "\n---\n\n> a quote\n"),          # a block added
+                         ("After it.\n\n", "")):                 # the one paragraph between two blocks removed
+            text = self.md.read_text(encoding="utf-8")
+            self.edit_local(old, new)
+            code, obj = self.pushed()
+            self.assertEqual((code, obj["reason"]), (EXIT_MOVED, "refused_replace"), (old, obj))
+            self.assertIn(obj["why"], ("structure", "blank", "layout"), (old, obj))
+            self.md.write_text(text, encoding="utf-8")
+        self.edit_local("| 1 | 2 |", "| 1 | 3 |")
+        code, out, _ = self.run_cmd("push", str(self.md), "--replace", "--json")
+        self.assertEqual((code, json.loads(out)["write"]), (EXIT_OK, "replace"))
+        self.assertIn("| 1 | 3 |", self.drive.docs["doc-1"])
+
+    def test_a_paragraph_added_after_a_table_with_a_list_rewrite_below_it_is_not_dropped(self):
+        """PT-055's gate: the added paragraph was placed off the block, then lost to the list rewrite beside it, the
+        push reporting edits. Either both reach the Doc or the push is a whole replace."""
+        table = "| a |\n| --- |\n| 1 |\n"
+        self.md.write_text(table + "\n* one\n* two\n* three\n\nZ.\n", encoding="utf-8")
+        self.run_cmd("push", str(self.md), "--json")
+        for new in (table + "\nNew para.\n\n* one\n* two\n    * three\n\nZ.\n",
+                    table + "\n1. two\n\nPara.\n\n* one\n* two\n    * three\n\nZ.\n"):
+            self.md.write_text(new, encoding="utf-8")
+            code, obj = self.pushed()
+            self.assertEqual((code, obj["converter_diff"]), (EXIT_OK, ""), obj)
+            self.assertEqual(normalize(self.drive.docs["doc-1"]), new)
+
     def test_a_resolved_line_is_an_open_box_to_the_edit_path(self):
         # the push that resolves a task: the Doc keeps its open box, the file its [-] (PT-036)
         self.edit_local("- [ ] T-002", "- [-] T-002")
@@ -1867,7 +2946,9 @@ class Writes(_WithDoc):
         code, out, err = self.run_cmd("push", str(self.md))
         self.assertEqual((code, err), (EXIT_OK, ""))
         self.assertIn("pushed https://docs.google.com/document/d/doc-1/edit by 8 edits", out)
-        self.assertEqual(self.drive.calls, ["get_doc", "export", "get_doc", "batch_update", "export"])  # count first
+        # the settled read, whose `documents.get` counts the suggestions and takes the plan; the settled read after
+        self.assertEqual(self.drive.calls, ["export", "get_doc", "export", "batch_update", "export", "get_doc",
+                                            "export"])
         self.assertIn("- [ ] T-002 Phone the vendor (due 2026-10-24)\n", self.drive.docs["doc-1"])
         self.assertIn("## Notes\n\nA new paragraph.\n\nPlain paragraph", self.drive.docs["doc-1"])
         self.assertEqual(self.drive.comments["doc-1"][0]["anchored"], "vendor")  # untouched: still anchored
@@ -1904,10 +2985,10 @@ class Writes(_WithDoc):
         result = json.loads(out)
         self.assertEqual((code, result["write"], result["why"], result["carried"], result["unplaced"],
                           result["undeleted"]), (EXIT_OK, "replace", "tick", 1, ["Done item"], 1))  # Ann's orphan
-        self.assertIn("by a whole replace (tick), 1 comments carried, 1 not placed", result["message"])
-        self.assertIn("could not be carried", result["message"])
-        self.assertEqual(self.drive.calls, ["get_doc", "export", "export", "get_doc", "get_doc", "update", "get_doc",
-                                            "insert_comment", "delete_comment", "export"])
+        self.assertIn("by a whole replace (tick), 1 comments put back, 1 not placed", result["message"])
+        self.assertIn("could not be put back", result["message"])
+        self.assertEqual(self.drive.calls, ["export", "get_doc", "export", "export", "get_doc", "update", "get_doc",
+                                            "insert_comment", "delete_comment", "export", "get_doc", "export"])
         self.assertEqual([(c["anchored"], c["author"]) for c in self.drive.comments["doc-1"]],
                          [(None, "Ann"), (None, "token user"), ("vendor", "token user")])
 
@@ -1931,7 +3012,10 @@ class Writes(_WithDoc):
         code, out, err = self.run_cmd("push", str(self.md), "--json")
         result = json.loads(out)
         self.assertEqual((code, result["write"], result["why"]), (EXIT_OK, "replace", "docs_api"))
-        self.assertEqual(self.drive.calls, ["get_doc", "export", "get_doc", "update", "export"])
+        # each `documents.get` is refused; two exports that agree are then the settled read, the guard export
+        # stands before the replace
+        self.assertEqual(self.drive.calls, ["export", "get_doc", "export", "get_doc", "export", "update", "export",
+                                            "get_doc", "export"])
         self.assertEqual(result["suggestions"], None)  # unchecked, and the warning says what that costs a push
         self.assertTrue(result["warnings"][0].endswith("; a whole replace drops any"), result["warnings"])
 

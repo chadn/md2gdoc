@@ -1,0 +1,5 @@
+28 commits changed md2gdoc.py; a line per commit whose normalizer gave other texts than the one before
+9686977 2026-10-21 stale on 4 fixtures, refreshed to today's on 2, still other on 2: 18-ampersand.out.md, 18-ampersand.round2.out.md  | PT-005 Normalizer and push form in md2gdoc.py, tes
+b22462d 2026-10-27 stale on 3 fixtures, refreshed to today's on 1, still other on 2: 18-ampersand.out.md, 18-ampersand.round2.out.md  | PT-024 completed: GitHub's platform layer through 
+03aba7b 2026-10-30 stale on 2 fixtures, refreshed to today's on 0, still other on 2: 18-ampersand.out.md, 18-ampersand.round2.out.md  | PT-035 completed: the escapes the export adds are 
+0511f00 2026-11-25 stale on 0 fixtures, refreshed to today's on 0, still other on 0  | PT-054 Unescape the ampersand: the export's `\&` i

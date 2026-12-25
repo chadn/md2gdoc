@@ -1,0 +1,34 @@
+{
+ "format":2,
+ "id":"CB-457",
+ "feature":"code block",
+ "title":"mixed 47: a 4-tilde fence, no language, one line, in a quote, after a heading, a blank line after it",
+ "tier":"IMPORT",
+ "covers":"~c02e6d",
+ "input":{"text":"## A heading\n> ~~~~\n> alpha = 1\n> ~~~~\n\nPara after the block.\n","odd":[]},
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"566992e57881720f234dcdcf155603326ff58f47fb5a9eaa9993878271431df6",
+  "runs":[{"started":"2026-12-06T07:26:00Z","finished":"2026-12-06T07:26:09Z"},"~7dca76"],
+  "digest":"9ca7ee5ac38c73a05286570205f7c0e42bf2b6d02f0b61fbfc9dfd423d18c075",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"## **A heading**\n\n```\nalpha = 1\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~a8327f ~296ef7 ~6379e2 ~0211a0]"}},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-176",
+ "feature":"code block",
+ "title":"the language `rb`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```rb\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"393a6bb7d22b2484b30c717d17c82bda7f021c00b4c71757f119565d8d275292",
+  "runs":[
+   {"started":"2026-12-06T05:41:41Z","finished":"2026-12-06T05:41:51Z"},
+   {"started":"2026-12-06T05:41:51Z","finished":"2026-12-06T05:42:00Z"}
+  ],
+  "digest":"~b1e954",
+  "agreement":"~11c501",
+  "observed":"~d8a81c"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

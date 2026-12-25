@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-210",
+ "feature":"code block",
+ "title":"an info string with a colon and a file name",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```python:app.py\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"062982a18cb52965488283c3c0baead92eeedd53ad796f6dfaed41369ea5192b",
+  "runs":[
+   {"started":"2026-12-06T05:44:53Z","finished":"2026-12-06T05:45:02Z"},
+   {"started":"2026-12-06T05:45:02Z","finished":"2026-12-06T05:45:11Z"}
+  ],
+  "digest":"~b1e954",
+  "agreement":"~11c501",
+  "observed":"~d8a81c"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

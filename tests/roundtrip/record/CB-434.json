@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-434",
+ "feature":"code block",
+ "title":"mixed 24: a 4-backtick fence, the language text, a fence line of the other kind, in a nested bullet item, after nothing, no blank line after it",
+ "tier":"IMPORT",
+ "covers":"~c02e6d",
+ "input":{
+  "text":"- Outer:\n  - Inner:\n\n    ````text\n    alpha = 1\n    ~~~\n    inner = 2\n    ~~~\n    gamma = 3\n    ````\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"43170a6c583597db4da05409cedf80ea0ea76ce311676f0246130c7892d96173",
+  "runs":[
+   {"started":"2026-12-06T07:24:23Z","finished":"2026-12-06T07:24:32Z"},
+   {"started":"2026-12-06T07:24:32Z","finished":"2026-12-06T07:24:42Z"}
+  ],
+  "digest":"08327b5e7dddd94f895dacfe83c9275037509455687b448c4209788c46af4b82",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"- Outer:  \n    \n  - Inner:\n\n```\nalpha = 1\n~~~\ninner = 2\n~~~\ngamma = 3\n```\n\nPara after the block.","odd":["trailing spaces on lines (count): 1 (2), 2 (4)","no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":"[~11661e ~52991f ~eb167c ~977513 ~f01395 ~296ef7 ~99b9b5 ~6e722f ~99b9b5 ~7f7914 ~6379e2 ~0211a0]"},"lists":"~b02cdd"},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

@@ -1,0 +1,1479 @@
+{
+ "format":1,
+ "item":"G3",
+ "stage":7,
+ "title":"proven shapes in places never tried",
+ "asked":"Whether a proven shape sent in a place no case or live run tried comes out as the model says, for the request kinds most used (delete, insert, code font, green, link, bold), at a paragraph's start, inside, at its end, beside a link, a code span and a styled word, in a paragraph, an item and a cell: the looser rule is rejected by one clear case of otherwise by position.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "G3 places never tried":{
+   "case":null,
+   "input":"$586a2c",
+   "input_from":"live.py: words made up, a paragraph, an item or a cell each",
+   "planned":[
+    {"step":"delete and insert","what":"$7c1796","kind":"sync"},
+    {"step":"code and green","what":"$16f6ec","kind":"sync"},
+    {"step":"link and bold","what":"$24bef3","kind":"sync"},
+    {"step":"quiet","what":"$de2609","kind":"sync"}
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-17T01:56:24Z","route":"files.create","before":"$51a6d7","_id_shape":{"underscore_beside_dash":false,"underscores":0,"dashes":1},"file_before":"$586a2c","state_before":"$c46cab","steps":"$c09674"},
+    {"run":"B","_at":"2026-12-17T01:56:58Z","route":"files.create","before":"$51a6d7","_id_shape":"$49aa84","file_before":"$586a2c","state_before":"$c46cab","steps":"$c09674"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":null,
+   "offline":null,
+   "shapes_not_proven_when_sent":[
+    ["delete and insert",["$365d49","$471372","$62911f","$5147c9","$9c0e08","$c22be4","$37a506","$56f065","$711d0d","$c07add","$0c1c78","$6c96a5","$0bf487","$a0afa7","$d84f9b","$3f978f","$ae04ad","$371639","$719160","$0a7af8","$8eb4a6","$869cc7","$5e2c6b","$39805b"]],
+    ["code and green",["$9f9acb","$1a163e","$9ecbb7","$2d1e23","$a1bbb2","$78470b","$808601","$204060","$9f0e18","$f396b2","$a38d4a","$4c451f","$bc2b92","$37d54d","$17d67b","$40d488","$398af4","$0b2d77","$6290e4","$17640d"]],
+    ["link and bold",["$eab1d2","$bb180f","$a3cab2","$6b9b37","$73a3ba","$b09736","$0c62ba","$e6f481","$d05f16","$df1dbb","$7088f4","$8172e4","$c789d4","$dab83e","$f77875","$d8fa2b"]]
+   ],
+   "allowed":[
+    "$6c96a5",
+    "$371639",
+    "$39805b",
+    "$d84f9b",
+    "$8eb4a6",
+    "$0c1c78",
+    "$ae04ad",
+    "$5e2c6b",
+    "$a0afa7",
+    "$0a7af8",
+    "$c07add",
+    "$3f978f",
+    "$869cc7",
+    "$0bf487",
+    "$719160",
+    "$9c0e08",
+    "$711d0d",
+    "$37a506",
+    "$471372",
+    "$5147c9",
+    "$56f065",
+    "$c22be4",
+    "$365d49",
+    "$62911f",
+    "$d8fa2b",
+    "$df1dbb",
+    "$c789d4",
+    "$f77875",
+    "$d05f16",
+    "$e6f481",
+    "$8172e4",
+    "$dab83e",
+    "$7088f4",
+    "$6290e4",
+    "$808601",
+    "$9ecbb7",
+    "$bc2b92",
+    "$398af4",
+    "$a1bbb2",
+    "$9f9acb",
+    "$a38d4a",
+    "$17d67b",
+    "$9f0e18",
+    "$6b9b37",
+    "$bb180f",
+    "$0c62ba",
+    "$a3cab2",
+    "$eab1d2",
+    "$b09736",
+    "$73a3ba",
+    "$17640d",
+    "$204060",
+    "$2d1e23",
+    "$37d54d",
+    "$0b2d77",
+    "$78470b",
+    "$1a163e",
+    "$4c451f",
+    "$40d488",
+    "$f396b2"
+   ],
+   "model":{
+    "run":"model",
+    "_at":"2026-12-17T01:56:23Z",
+    "route":"files.create",
+    "before":{"export":"$e624fd","documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-1","dropped_styles_sha256":"$db4700"},"body":{"$content":["$6f79bd","$baf190","$8edca0","$92aef6","$8edca0","$4d0f93","$8edca0","$3c76a6","$8edca0","$7265c7","$8edca0","$51ee30","$8edca0","$9562c2","$8edca0","$a74317","$8edca0","$77d8df","$8edca0","$d4d3a9","$8edca0","$435d19","$8edca0","$d4c232","$8edca0","$7473e4","$8edca0","$699dfa","$8edca0","$941583","$8edca0","$d79f1a","$8edca0","$bfa303","$8edca0","$d79f1a","$8edca0","$d4a191","$8edca0","$92aef6","$8edca0","$b0a779","$8edca0","$3c76a6","$8edca0","$b51117","$8edca0","$51ee30","$8edca0","$4b9cf6","$8edca0","$141c73","$8edca0","$a2faad","$8edca0","$b76ece","$8edca0","$736be5","$8edca0","$5461c3","$8edca0","$a32ef1","$8edca0","$699dfa","$8edca0","$08abe5","$8edca0","$d79f1a","$8edca0","$5a4529","$8edca0","$699dfa","$8edca0","$7317d3","$8edca0","$d79f1a","$8edca0","$ce069d","$8edca0","$ccf840","$8edca0","$250957","$8edca0","$e8064d","$8edca0","$005710","$8edca0","$5fae4b","$8edca0","$75f177","$8edca0",{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$161ad7","paragraphStyle":"$0331e6","bullet":"$e55afa"}},"$8edca0","$ff2b23","$8edca0",{"startIndex":0,"endIndex":46,"table":{"rows":2,"columns":2,"tableRows":["$10e00f",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":"$8874a9","paragraphStyle":"$872b6c"}}]},"$cb10b8"]}]}},"$8edca0","$e4ba56","$8edca0","$15920b","$8edca0","$538dd3","$8edca0","$ccf840","$8edca0","$19b411","$8edca0","$d79f1a","$8edca0","$82082b","$8edca0","$15920b","$8edca0","$1b9eb7","$8edca0","$9963f2","$8edca0","$2789df","$8edca0","$d79f1a","$8edca0","$83bac2","$8edca0","$68c984","$8edca0","$785ad8","$8edca0","$9963f2","$8edca0","$e2a629","$8edca0","$6d9b53","$8edca0","$619bf7","$8edca0","$68c984","$8edca0","$373ead","$8edca0","$9963f2","$8edca0","$c8c306","$8edca0","$6d9b53","$8edca0","$35a631","$8edca0","$2dda99","$8edca0","$4d4ee6","$8edca0","$7bfbc4","$8edca0","$98a238","$8edca0","$ccf840","$8edca0","$a19807","$8edca0","$e8064d","$8edca0","$87d7fe","$8edca0","$5fae4b","$8edca0","$2d1cf8","$8edca0",{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$64f43f","paragraphStyle":"$0331e6","bullet":"$e55afa"}},"$8edca0","$e6dff3","$8edca0",{"startIndex":0,"endIndex":46,"table":{"rows":2,"columns":2,"tableRows":["$10e00f",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":"$1c1a76","paragraphStyle":"$872b6c"}}]},"$cb10b8"]}]}},"$8edca0","$3a8a53","$8edca0","$a74317","$8edca0","$e4cf7c","$8edca0","$d4d3a9","$8edca0","$306afa","$8edca0","$d4c232","$8edca0","$1908bf","$8edca0","$699dfa","$8edca0","$52ff8e","$8edca0","$d79f1a","$8edca0","$b38add","$8edca0","$699dfa","$8edca0","$780024","$8edca0","$d79f1a","$8edca0","$10e43b"]},"lists":"$910dc7"},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "_id_shape":"$49aa84",
+    "file_before":"$586a2c",
+    "state_before":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$e624fd","local":"$586a2c","rules":2,"footer":false},
+    "steps":[{"step":"delete and insert","what":"$7c1796","kind":"sync","file_before":"$ed2169","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit by 24 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$e5c422","requiredRevisionId":"rev-1"},"reply":{"writeControl":{"requiredRevisionId":"rev-2"}}}],"_reads":"$043089"},"way":"requests","closing_check":"passed","after":{"export":"$3f4074","documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-2","dropped_styles_sha256":"$db4700"},"body":{"$content":"[$6f79bd $baf190 $8edca0 $92aef6 $8edca0 $4d0f93 $8edca0 $3c76a6 $8edca0 $7265c7 $8edca0 $51ee30 $8edca0 $9562c2 $8edca0 $a74317 $8edca0 $77d8df $8edca0 $d4d3a9 $8edca0 $435d19 $8edca0 $d4c232 $8edca0 $7473e4 $8edca0 $699dfa $8edca0 $941583 $8edca0 $d79f1a $8edca0 $bfa303 $8edca0 $d79f1a $8edca0 $d4a191 $8edca0 $92aef6 $8edca0 $b0a779 $8edca0 $3c76a6 $8edca0 $b51117 $8edca0 $51ee30 $8edca0 $4b9cf6 $8edca0 $141c73 $8edca0 $a2faad $8edca0 $b76ece $8edca0 $736be5 $8edca0 $5461c3 $8edca0 $a32ef1 $8edca0 $699dfa $8edca0 $08abe5 $8edca0 $d79f1a $8edca0 $5a4529 $8edca0 $699dfa $8edca0 $7317d3 $8edca0 $d79f1a $8edca0 $ce069d $8edca0 $a77641 $8edca0 $250957 $8edca0 $771eac $8edca0 $005710 $8edca0 $019a33 $8edca0 $75f177 $8edca0 $f23de1 $8edca0 $ff2b23 $8edca0 $5a02bb $8edca0 $e4ba56 $8edca0 $855bb6 $8edca0 $538dd3 $8edca0 $91600a $8edca0 $19b411 $8edca0 $bce9e5 $8edca0 $82082b $8edca0 $2a7511 $8edca0 $1b9eb7 $8edca0 $513158 $8edca0 $2789df $8edca0 $d1691c $8edca0 $83bac2 $8edca0 $1db60f $8edca0 $785ad8 $8edca0 $fab13e $8edca0 $e2a629 $8edca0 $7138b6 $8edca0 $619bf7 $8edca0 $ac6d22 $8edca0 $373ead $8edca0 $c83bdf $8edca0 $c8c306 $8edca0 $bd5e3e $8edca0 $35a631 $8edca0 $143c0e $8edca0 $4d4ee6 $8edca0 $af0aa5 $8edca0 $98a238 $8edca0 $076cad $8edca0 $a19807 $8edca0 $de3093 $8edca0 $87d7fe $8edca0 $25dab2 $8edca0 $2d1cf8 $8edca0 $66c81e $8edca0 $e6dff3 $8edca0 $47f33e $8edca0 $3a8a53 $8edca0 $a74317 $8edca0 $e4cf7c $8edca0 $d4d3a9 $8edca0 $306afa $8edca0 $d4c232 $8edca0 $1908bf $8edca0 $699dfa $8edca0 $52ff8e $8edca0 $d79f1a $8edca0 $b38add $8edca0 $699dfa $8edca0 $780024 $8edca0 $d79f1a $8edca0 $10e43b]"},"lists":"$910dc7"},"_settle":"md2gdoc's own settled read"},"file_after":"$ed2169","state_after":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$3f4074","local":"$ed2169","rules":2,"footer":false},"reads_as_file":true},{"step":"code and green","what":"$16f6ec","kind":"sync","file_before":"$7792d9","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit by 20 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$762c1c","requiredRevisionId":"rev-2"},"reply":{"writeControl":{"requiredRevisionId":"rev-3"}}}],"_reads":"$043089"},"way":"requests","closing_check":"passed","after":{"export":"$8b408d","documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-3","dropped_styles_sha256":"$db4700"},"body":{"$content":"[$6f79bd $baf190 $8edca0 $92aef6 $8edca0 $4d0f93 $8edca0 $3c76a6 $8edca0 $7265c7 $8edca0 $51ee30 $8edca0 $9562c2 $8edca0 $a74317 $8edca0 $77d8df $8edca0 $d4d3a9 $8edca0 $435d19 $8edca0 $d4c232 $8edca0 $7473e4 $8edca0 $699dfa $8edca0 $941583 $8edca0 $d79f1a $8edca0 $bfa303 $8edca0 $d79f1a $8edca0 $d4a191 $8edca0 $b72978 $8edca0 $b0a779 $8edca0 $d310e2 $8edca0 $b51117 $8edca0 $774d76 $8edca0 $4b9cf6 $8edca0 $d2c5e5 $8edca0 $a2faad $8edca0 $2a056b $8edca0 $736be5 $8edca0 $faa55d $8edca0 $a32ef1 $8edca0 $3ddd7e $8edca0 $08abe5 $8edca0 $0770ea $8edca0 $5a4529 $8edca0 $2dda99 $8edca0 $7317d3 $8edca0 $7bfbc4 $8edca0 $ce069d $8edca0 $a77641 $8edca0 $250957 $8edca0 $771eac $8edca0 $005710 $8edca0 $019a33 $8edca0 $75f177 $8edca0 $f23de1 $8edca0 $ff2b23 $8edca0 $5a02bb $8edca0 $e4ba56 $8edca0 $855bb6 $8edca0 $538dd3 $8edca0 $91600a $8edca0 $19b411 $8edca0 $bce9e5 $8edca0 $82082b $8edca0 $2a7511 $8edca0 $1b9eb7 $8edca0 $513158 $8edca0 $2789df $8edca0 $d1691c $8edca0 $83bac2 $8edca0 $1db60f $8edca0 $785ad8 $8edca0 $fab13e $8edca0 $e2a629 $8edca0 $7138b6 $8edca0 $619bf7 $8edca0 $ac6d22 $8edca0 $373ead $8edca0 $c83bdf $8edca0 $c8c306 $8edca0 $bd5e3e $8edca0 $35a631 $8edca0 $143c0e $8edca0 $4d4ee6 $8edca0 $af0aa5 $8edca0 $98a238 $8edca0 $076cad $8edca0 $a19807 $8edca0 $de3093 $8edca0 $87d7fe $8edca0 $25dab2 $8edca0 $2d1cf8 $8edca0 $66c81e $8edca0 $e6dff3 $8edca0 $47f33e $8edca0 $3a8a53 $8edca0 $a74317 $8edca0 $e4cf7c $8edca0 $d4d3a9 $8edca0 $306afa $8edca0 $d4c232 $8edca0 $1908bf $8edca0 $699dfa $8edca0 $52ff8e $8edca0 $d79f1a $8edca0 $b38add $8edca0 $699dfa $8edca0 $780024 $8edca0 $d79f1a $8edca0 $10e43b]"},"lists":"$910dc7"},"_settle":"md2gdoc's own settled read"},"file_after":"$7792d9","state_after":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$8b408d","local":"$7792d9","rules":2,"footer":false},"reads_as_file":true},{"step":"link and bold","what":"$24bef3","kind":"sync","file_before":"$8a8d6e","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit by 16 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$3dec1a","requiredRevisionId":"rev-3"},"reply":{"writeControl":{"requiredRevisionId":"rev-4"}}}],"_reads":"$043089"},"way":"requests","closing_check":"passed","after":"$b3f6a7","file_after":"$8a8d6e","state_after":"$d6fab5","reads_as_file":true},{"step":"quiet","what":"$de2609","kind":"sync","file_before":"$8a8d6e","gdoc_as_last_read":true,"command":"$bb9695","way":"nothing written","closing_check":"not run: no requests sent","after":"$b3f6a7","file_after":"$8a8d6e","state_after":"$d6fab5","reads_as_file":true,"quiet":true}]
+   }
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "005710":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$f88ef8","paragraphStyle":"$872b6c"}},
+  "005f86":["$1266b9","$b2e597","$aa5c46"],
+  "019a33":{"startIndex":0,"endIndex":17,"paragraph":{"elements":"$1213aa","paragraphStyle":"$872b6c"}},
+  "0211a0":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$4a1e93","paragraphStyle":"$09c686"}},
+  "024671":{"startIndex":10,"endIndex":15,"textRun":"$80af63"},
+  "0311ca":{"startIndex":27,"endIndex":32,"textRun":"$2f3679"},
+  "0331e6":{
+   "namedStyleType":"NORMAL_TEXT",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "0383e6":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$5233fd","paragraphStyle":"$09c686"}},
+  "043089":["export","get_doc","export","version","export","get_doc","export","version"],
+  "0513a0":{
+   "startIndex":1,
+   "endIndex":15,
+   "tableCells":[
+    {"startIndex":2,"endIndex":8,"content":[{"startIndex":3,"endIndex":8,"paragraph":{"elements":"$61745c","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},
+    {"startIndex":8,"endIndex":15,"content":[{"startIndex":9,"endIndex":15,"paragraph":{"elements":"$569fa5","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}
+   ],
+   "tableRowStyle":{"minRowHeight":{"unit":"PT"},"tableHeader":true}
+  },
+  "063f71":[
+   {"startIndex":17,"endIndex":21,"textRun":"$5db486"},
+   {"startIndex":21,"endIndex":34,"textRun":"$6220f4"}
+  ],
+  "06a81d":{"startIndex":32,"endIndex":39,"textRun":"$0ac0d7"},
+  "073a00":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 36 para words.\n","textStyle":{}}}],
+  "076cad":{
+   "startIndex":0,
+   "endIndex":27,
+   "paragraph":{"elements":"$e028ca","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "0770ea":{
+   "startIndex":0,
+   "endIndex":46,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$10e00f",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":"$59ee51","paragraphStyle":"$872b6c"}}]},"$cb10b8"]}]
+   }
+  },
+  "089db1":{"namedStyleType":"NORMAL_TEXT","alignment":"START","direction":"LEFT_TO_RIGHT"},
+  "08abe5":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$27961f","paragraphStyle":"$872b6c"}},
+  "08de2c":[{"startIndex":45,"endIndex":49,"textRun":"$cc7592"}],
+  "09758d":{"startIndex":14,"endIndex":27,"textRun":"$6220f4"},
+  "097e0c":{
+   "startIndex":0,
+   "endIndex":45,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$0513a0",{"startIndex":15,"endIndex":44,"tableCells":[{"startIndex":16,"endIndex":39,"content":[{"startIndex":17,"endIndex":39,"paragraph":{"elements":"$52500d","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$1ffc59"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "0a3a0a":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$9573d4","paragraphStyle":"$09c686"}},
+  "0a7af8":["deleteContentRange","","cell","part","plain","styled","plain"],
+  "0ac0d7":{"content":" delta\n","textStyle":{}},
+  "0b2d77":["updateTextStyle","weightedFontFamily on","cell","part","link","plain","plain"],
+  "0ba24d":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$5a8fcf","paragraphStyle":"$09c686"}},
+  "0bb24b":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 22 para words.\n","textStyle":{}}}],
+  "0bf487":["deleteContentRange","","para","part","plain","plain","link"],
+  "0c1c78":["deleteContentRange","","cell","part","edge","link","plain"],
+  "0c62ba":["updateTextStyle","link on","bullet","part","styled","plain","plain"],
+  "0ce270":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$670fd5","paragraphStyle":"$09c686"}},
+  "0d59fd":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$f88ef8","paragraphStyle":"$09c686"}},
+  "0d7515":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 20 para words.\n","textStyle":{}}}],
+  "0d813d":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$f9097e","paragraphStyle":"$09c686"}},
+  "0d889b":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$67a9e6",
+   "local":"$8a8d6e",
+   "rules":2,
+   "footer":false
+  },
+  "0d9086":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 15 para words.\n","textStyle":{}}}],
+  "0dc523":{"startIndex":0,"endIndex":11,"textRun":"$d97d42"},
+  "0dc9bd":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$995abb","paragraphStyle":"$09c686"}},
+  "0ec6cb":{"startIndex":626,"endIndex":631},
+  "0f83c8":{
+   "startIndex":44,
+   "endIndex":49,
+   "content":[{"startIndex":45,"endIndex":49,"paragraph":{"elements":"$08de2c","paragraphStyle":"$089db1"}}],
+   "tableCellStyle":"$82ca2e"
+  },
+  "0fd47a":{"startIndex":889,"endIndex":894},
+  "103586":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 23 para words.\n","textStyle":{}}}],
+  "10e00f":{
+   "startIndex":1,
+   "endIndex":15,
+   "tableCells":[
+    {"startIndex":2,"endIndex":8,"content":[{"startIndex":3,"endIndex":8,"paragraph":{"elements":"$61745c","paragraphStyle":"$872b6c"}}]},
+    {"startIndex":8,"endIndex":15,"content":[{"startIndex":9,"endIndex":15,"paragraph":{"elements":"$569fa5","paragraphStyle":"$872b6c"}}]}
+   ]
+  },
+  "10e43b":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$4a1e93","paragraphStyle":"$872b6c"}},
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "1207a9":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 04 para words.\n","textStyle":{}}}],
+  "1213aa":["$0dc523",{"startIndex":11,"endIndex":16,"textRun":"$e5f5ba"},"$f89d73"],
+  "122c31":{"startIndex":23,"endIndex":27,"textRun":"$d46cd4"},
+  "1266b9":{"startIndex":17,"endIndex":23,"textRun":"$8ad831"},
+  "126dcf":["$bceac2",{"startIndex":27,"endIndex":31,"textRun":"$5db486"},"$9f20de"],
+  "12e06b":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$180805","paragraphStyle":"$09c686"}},
+  "13e26c":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$b32271","paragraphStyle":"$09c686"}},
+  "141c73":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{"elements":"$1b5be2","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "143c0e":{
+   "startIndex":0,
+   "endIndex":27,
+   "paragraph":{"elements":"$bc3010","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "147146":{"startIndex":577,"endIndex":582},
+  "14e821":{"content":"delta\n","textStyle":"$45f38d"},
+  "15920b":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$161ad7","paragraphStyle":"$872b6c"}},
+  "161ad7":["$921413",{"startIndex":17,"endIndex":22,"textRun":"$8d0f3f"},"$873ec0"],
+  "16c851":{
+   "namedStyleType":"NORMAL_TEXT",
+   "direction":"LEFT_TO_RIGHT",
+   "spacingMode":"COLLAPSE_LISTS",
+   "indentFirstLine":{"magnitude":18,"unit":"PT"},
+   "indentStart":{"magnitude":36,"unit":"PT"}
+  },
+  "16f6ec":"10 edits, each in a paragraph of its own: code beside a link in a bullet; code beside a link in a cell; code beside a link in a para; code beside a styled word in a bullet; code beside a styled word in a cell; code beside a styled word in a para; code end in a bullet; code end in a cell; code inside in a bullet; code inside in a cell; then `md2gdoc sync`",
+  "172163":{
+   "startIndex":0,
+   "endIndex":45,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$0513a0",{"startIndex":15,"endIndex":44,"tableCells":[{"startIndex":16,"endIndex":39,"content":[{"startIndex":17,"endIndex":39,"paragraph":{"elements":"$3fcfad","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$1ffc59"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "17640d":["updateTextStyle","weightedFontFamily on","bullet","part","link","plain","plain"],
+  "17d67b":["updateTextStyle","foregroundColor on","para","part","link","plain","plain"],
+  "180805":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 17 para words.\n","textStyle":{}}}],
+  "1852ce":[{"startIndex":17,"endIndex":40,"textRun":"$30a223"}],
+  "18e30f":{
+   "startIndex":0,
+   "endIndex":40,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$0513a0",{"startIndex":15,"endIndex":39,"tableCells":[{"startIndex":16,"endIndex":34,"content":[{"startIndex":17,"endIndex":34,"paragraph":{"elements":"$063f71","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$32a428"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "18fee7":{
+   "startIndex":0,
+   "endIndex":45,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$0513a0",{"startIndex":15,"endIndex":44,"tableCells":[{"startIndex":16,"endIndex":39,"content":[{"startIndex":17,"endIndex":39,"paragraph":{"elements":"$8c1132","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$1ffc59"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "1908bf":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$c8d436","paragraphStyle":"$872b6c"}},
+  "1960e2":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$9eba3a","paragraphStyle":"$09c686"}},
+  "197c0b":{
+   "startIndex":0,
+   "endIndex":40,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$0513a0",{"startIndex":15,"endIndex":39,"tableCells":[{"startIndex":16,"endIndex":34,"content":[{"startIndex":17,"endIndex":34,"paragraph":{"elements":"$bcfb44","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$32a428"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "19b411":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$f9097e","paragraphStyle":"$872b6c"}},
+  "1a163e":["updateTextStyle","weightedFontFamily on","cell","part","plain","plain","plain"],
+  "1a92f7":{
+   "startIndex":0,
+   "endIndex":40,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$0513a0",{"startIndex":15,"endIndex":39,"tableCells":[{"startIndex":16,"endIndex":34,"content":[{"startIndex":17,"endIndex":34,"paragraph":{"elements":"$84f50e","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$32a428"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "1b5be2":["$fbd3f9","$eaa367","$ccb0a6"],
+  "1b833d":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{"elements":"$995abb","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "1b9eb7":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$b349d2","paragraphStyle":"$872b6c"}},
+  "1bee2d":{"content":"new ","textStyle":{}},
+  "1c1a76":[
+   {"startIndex":17,"endIndex":22,"textRun":"$d9614c"},
+   {"startIndex":22,"endIndex":40,"textRun":"$bd6321"}
+  ],
+  "1ccb67":["$921413",{"startIndex":17,"endIndex":23,"textRun":"$d4d707"}],
+  "1d12fb":{"widthType":"EVENLY_DISTRIBUTED"},
+  "1db60f":{"startIndex":0,"endIndex":18,"paragraph":{"elements":"$86942f","paragraphStyle":"$872b6c"}},
+  "1fa23f":{
+   "export":"$67a9e6",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395",{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$8efdf7","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$f01395","$7ec7d8","$f01395",{"startIndex":0,"endIndex":45,"table":{"rows":2,"columns":2,"tableRows":["$0513a0",{"startIndex":15,"endIndex":44,"tableCells":[{"startIndex":16,"endIndex":39,"content":[{"startIndex":17,"endIndex":39,"paragraph":{"elements":"$927604","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$1ffc59"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"$b00f76"}},"$f01395","$0ce270","$f01395",{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$8efdf7","paragraphStyle":"$09c686"}},"$f01395","$a997f0","$f01395",{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$e9ec03","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$f01395","$4a7c3a","$f01395",{"startIndex":0,"endIndex":45,"table":{"rows":2,"columns":2,"tableRows":["$0513a0",{"startIndex":15,"endIndex":44,"tableCells":[{"startIndex":16,"endIndex":39,"content":[{"startIndex":17,"endIndex":39,"paragraph":{"elements":"$3ec475","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$1ffc59"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"$b00f76"}},"$f01395","$4cce8b","$f01395",{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$e9ec03","paragraphStyle":"$09c686"}},"$f01395","$0ba24d","$f01395",{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$1ccb67","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$f01395","$13e26c","$f01395",{"startIndex":0,"endIndex":46,"table":{"rows":2,"columns":2,"tableRows":["$0513a0",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":"$269a9f","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$88da2d"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"$b00f76"}},"$f01395","$adaa6d","$f01395",{"startIndex":0,"endIndex":46,"table":{"rows":2,"columns":2,"tableRows":["$0513a0",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":"$53fbc3","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$88da2d"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"$b00f76"}},"$f01395","$c2a7c0","$f01395","$c3599c","$f01395","$d6a20f","$f01395","$18fee7","$f01395","$51c51d","$f01395","$8ecdb1","$f01395","$e91c7b","$f01395","$63f13d","$f01395","$b69cc7","$f01395","$172163","$f01395","$d21a00","$f01395","$1960e2","$f01395","$95a975","$f01395","$88b313","$f01395","$b2f5c2","$f01395","$351ca0","$f01395","$12e06b","$f01395","$384b04","$f01395","$65043f","$f01395","$c25be1","$f01395","$3bbfcf","$f01395","$a77948","$f01395","$1ff81a","$f01395","$197c0b","$f01395","$0d59fd","$f01395","$9cb975","$f01395","$948d2f","$f01395","$e5ab03","$f01395","$3102d7","$f01395","$adfa2d","$f01395","$5c5c82","$f01395","$fa5ff1","$f01395","$9d6902","$f01395","$f60c24","$f01395","$0d813d","$f01395","$1a92f7","$f01395","$36f0bd","$f01395","$2615b2","$f01395","$755060","$f01395","$483b06","$f01395","$b92203","$f01395","$b93248","$f01395","$80d63f","$f01395","$b93653","$f01395","$833997","$f01395","$a23fdc","$f01395","$e23668","$f01395","$18e30f","$f01395","$80ddeb","$f01395","$bec662","$f01395","$0383e6","$f01395","$f776ee","$f01395","$ef8976","$f01395","$e9caf4","$f01395","$84516b","$f01395","$8e4cf7","$f01395","$3cad6b","$f01395","$d01e98","$f01395","$b2401c","$f01395","$72f101","$f01395","$9a6703","$f01395","$b4138e","$f01395","$2f1cd0","$f01395","$f33a44","$f01395","$87073e","$f01395","$9e97e7","$f01395","$cb8dce","$f01395","$e3e76e","$f01395","$b847d4","$f01395",{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$300a67","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$f01395","$7ffc72","$f01395",{"startIndex":0,"endIndex":45,"table":{"rows":2,"columns":2,"tableRows":["$0513a0",{"startIndex":15,"endIndex":44,"tableCells":[{"startIndex":16,"endIndex":39,"content":[{"startIndex":17,"endIndex":39,"paragraph":{"elements":"$607ece","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$1ffc59"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"$b00f76"}},"$f01395","$e00120","$f01395",{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$300a67","paragraphStyle":"$09c686"}},"$f01395","$adc117","$f01395",{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$ce89a8","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$f01395","$0a3a0a","$f01395",{"startIndex":0,"endIndex":46,"table":{"rows":2,"columns":2,"tableRows":["$0513a0",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":"$ff5845","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$88da2d"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"$b00f76"}},"$f01395","$f0b964","$f01395",{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$c8ffb8","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$f01395","$67275e","$f01395",{"startIndex":0,"endIndex":46,"table":{"rows":2,"columns":2,"tableRows":["$0513a0",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":"$6a0c41","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$88da2d"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"$b00f76"}},"$f01395","$0211a0"]},
+    "lists":"$b02cdd"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "1ff81a":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$0d7515","paragraphStyle":"$09c686"}},
+  "1ffc59":{
+   "startIndex":39,
+   "endIndex":44,
+   "content":[{"startIndex":40,"endIndex":44,"paragraph":{"elements":"$f9ff40","paragraphStyle":"$089db1"}}],
+   "tableCellStyle":"$82ca2e"
+  },
+  "204060":["updateTextStyle","weightedFontFamily on","bullet","part","plain","edge","plain"],
+  "2218ac":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{"elements":"$ebb6d9","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "226135":[
+   {"startIndex":0,"endIndex":4,"textRun":"$5db486"},
+   {"startIndex":4,"endIndex":17,"textRun":"$6220f4"}
+  ],
+  "24bef3":"16 edits, each in a paragraph of its own: bold beside a link in a bullet; bold beside a link in a cell; bold beside a link in a para; bold beside a styled word in a bullet; bold beside a styled word in a cell; bold beside a styled word in a para; bold end in a bullet; bold end in a cell; bold inside in a cell; link beside a styled word in a bullet; link beside a styled word in a cell; link beside a styled word in a para; link end in a bullet; link end in a cell; link inside in a bullet; link inside in a cell; then `md2gdoc sync`",
+  "250957":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$0d7515","paragraphStyle":"$872b6c"}},
+  "25635f":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 30 para words.\n","textStyle":{}}}],
+  "25dab2":{"startIndex":0,"endIndex":27,"paragraph":{"elements":"$e028ca","paragraphStyle":"$872b6c"}},
+  "2615b2":{"startIndex":0,"endIndex":17,"paragraph":{"elements":"$4c077e","paragraphStyle":"$09c686"}},
+  "262ef4":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$ebb6d9","paragraphStyle":"$09c686"}},
+  "269a9f":["$d8175b",{"startIndex":34,"endIndex":40,"textRun":"$d4d707"}],
+  "2789df":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$b556c8","paragraphStyle":"$872b6c"}},
+  "27961f":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 16 para words.\n","textStyle":{}}}],
+  "281919":"00000000000000000000000000000000000000000000",
+  "2a056b":{
+   "startIndex":0,
+   "endIndex":45,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$10e00f",{"startIndex":15,"endIndex":44,"tableCells":[{"startIndex":16,"endIndex":39,"content":[{"startIndex":17,"endIndex":39,"paragraph":{"elements":"$3fcfad","paragraphStyle":"$872b6c"}}]},"$90fc39"]}]
+   }
+  },
+  "2a7511":{"startIndex":0,"endIndex":17,"paragraph":{"elements":"$4c077e","paragraphStyle":"$872b6c"}},
+  "2af859":{"startIndex":39,"endIndex":40,"textRun":{"content":"\n","textStyle":{}}},
+  "2d1cf8":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$f3e06b","paragraphStyle":"$872b6c"}},
+  "2d1e23":["updateTextStyle","weightedFontFamily on","bullet","part","plain","plain","plain"],
+  "2dda99":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{"elements":"$caf36e","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "2e9da4":{"startIndex":17,"endIndex":28,"textRun":"$d97d42"},
+  "2f1cd0":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$aa94e5","paragraphStyle":"$09c686"}},
+  "2f2b2c":{
+   "startIndex":0,
+   "endIndex":46,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$0513a0",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":"$348869","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$88da2d"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "2f3679":{"content":"gamma","textStyle":"$45f38d"},
+  "2f7703":{"startIndex":27,"endIndex":32,"textRun":"$80af63"},
+  "300a67":["$fbd3f9","$d9bfc7",{"startIndex":10,"endIndex":15,"textRun":"$965268"},"$ff8e8d"],
+  "306afa":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$aceced","paragraphStyle":"$872b6c"}},
+  "30a223":{"content":"Alpha beta gamma delta\n","textStyle":{}},
+  "3102d7":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$103586","paragraphStyle":"$09c686"}},
+  "31b230":{"content":"beta","textStyle":"$45f38d"},
+  "31c5c5":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 27 para words.\n","textStyle":{}}}],
+  "32a428":{
+   "startIndex":34,
+   "endIndex":39,
+   "content":[{"startIndex":35,"endIndex":39,"paragraph":{"elements":"$35af24","paragraphStyle":"$089db1"}}],
+   "tableCellStyle":"$82ca2e"
+  },
+  "33268f":{"foregroundColor":"$7186f8"},
+  "348869":["$1266b9","$8385be","$aa5c46"],
+  "351ca0":{
+   "startIndex":0,
+   "endIndex":46,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$0513a0",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":"$59ee51","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$88da2d"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "35a631":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$073a00","paragraphStyle":"$872b6c"}},
+  "35af24":[{"startIndex":35,"endIndex":39,"textRun":"$cc7592"}],
+  "365d49":["insertText","w","cell","start","edge","link",""],
+  "369656":["$921413",{"startIndex":17,"endIndex":23,"textRun":"$14e821"}],
+  "36f0bd":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$31c5c5","paragraphStyle":"$09c686"}},
+  "36f43a":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 32 para words.\n","textStyle":{}}}],
+  "3703e0":{
+   "startIndex":34,
+   "endIndex":39,
+   "content":[{"startIndex":35,"endIndex":39,"paragraph":{"elements":"$35af24","paragraphStyle":"$872b6c"}}]
+  },
+  "371639":["deleteContentRange","","bullet","part","plain","edge","link"],
+  "373ead":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$5233fd","paragraphStyle":"$872b6c"}},
+  "37a506":["insertText","w","bullet","inside","plain","styled",""],
+  "37bfa2":[{"startIndex":36,"endIndex":40,"textRun":"$cc7592"}],
+  "37d4b1":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 31 para words.\n","textStyle":{}}}],
+  "37d54d":["updateTextStyle","weightedFontFamily on","bullet","part","styled","plain","plain"],
+  "383a41":{"link":{"url":"https://example.com/n"}},
+  "384b04":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{"elements":"$caf36e","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "3969cd":["$d8175b","$59f455","$2af859"],
+  "39805b":["deleteContentRange","","bullet","part","plain","link","plain"],
+  "398af4":["updateTextStyle","foregroundColor on","cell","part","link","plain","plain"],
+  "3a8a53":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$ef5948","paragraphStyle":"$872b6c"}},
+  "3b4114":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 05 para words.\n","textStyle":{}}}],
+  "3b62c5":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 39 para words.\n","textStyle":{}}}],
+  "3b90bc":[
+   {"startIndex":0,"endIndex":4,"textRun":"$1bee2d"},
+   {"startIndex":4,"endIndex":9,"textRun":"$d9614c"},
+   {"startIndex":9,"endIndex":27,"textRun":"$bd6321"}
+  ],
+  "3bbfcf":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$3c95aa","paragraphStyle":"$09c686"}},
+  "3c76a6":{
+   "startIndex":0,
+   "endIndex":45,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$10e00f",{"startIndex":15,"endIndex":44,"tableCells":[{"startIndex":16,"endIndex":39,"content":[{"startIndex":17,"endIndex":39,"paragraph":{"elements":"$b2911c","paragraphStyle":"$872b6c"}}]},"$90fc39"]}]
+   }
+  },
+  "3c95aa":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 19 para words.\n","textStyle":{}}}],
+  "3cad6b":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$a641c0","paragraphStyle":"$09c686"}},
+  "3ddd7e":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{"elements":"$369656","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "3dec1a":[
+   {
+    "updateTextStyle":{"range":{"startIndex":2575,"endIndex":2579},"textStyle":"$383a41","fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":2514,"endIndex":2518},"textStyle":"$383a41","fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":2475,"endIndex":2480},"textStyle":"$383a41","fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":2414,"endIndex":2419},"textStyle":"$383a41","fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":2364,"endIndex":2369},"textStyle":"$383a41","fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":2315,"endIndex":2320},"textStyle":"$383a41","fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":2255,"endIndex":2260},"textStyle":"$383a41","fields":"link"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":463,"endIndex":467},"textStyle":{"bold":true},"fields":"bold"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":407,"endIndex":412},"textStyle":{"bold":true},"fields":"bold"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":346,"endIndex":351},"textStyle":{"bold":true},"fields":"bold"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":296,"endIndex":301},"textStyle":{"bold":true},"fields":"bold"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":247,"endIndex":252},"textStyle":{"bold":true},"fields":"bold"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":187,"endIndex":192},"textStyle":{"bold":true},"fields":"bold"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":144,"endIndex":149},"textStyle":{"bold":true},"fields":"bold"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":95,"endIndex":100},"textStyle":{"bold":true},"fields":"bold"}
+   },
+   {
+    "updateTextStyle":{"range":{"startIndex":35,"endIndex":40},"textStyle":{"bold":true},"fields":"bold"}
+   }
+  ],
+  "3ec475":["$1266b9","$b2e597","$2f7703","$06a81d"],
+  "3f4074":{
+   "text":"Para before the block.\n\n- Alpha [beta](https://example.com/b)gamma delta\n\nSep 01 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha [beta](https://example.com/b)gamma delta | two |\n\nSep 02 para words.\n\nAlpha [beta](https://example.com/b)gamma delta\n\nSep 03 para words.\n\n- Alpha `beta`gamma delta\n\nSep 04 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha `beta`gamma delta | two |\n\nSep 05 para words.\n\nAlpha `beta`gamma delta\n\nSep 06 para words.\n\n- Alpha beta gamma delta\n\nSep 07 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma delta | two |\n\nSep 08 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma delta | two |\n\nSep 09 para words.\n\n- Alpha [beta](https://example.com/b)gamma delta\n\nSep 10 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha [beta](https://example.com/b)gamma delta | two |\n\nSep 11 para words.\n\nAlpha [beta](https://example.com/b)gamma delta\n\nSep 12 para words.\n\n- Alpha **beta**gamma delta\n\nSep 13 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha **beta**gamma delta | two |\n\nSep 14 para words.\n\nAlpha **beta**gamma delta\n\nSep 15 para words.\n\n- Alpha beta gamma delta\n\nSep 16 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma delta | two |\n\nSep 17 para words.\n\n- Alpha beta gamma delta\n\nSep 18 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma delta | two |\n\nSep 19 para words.\n\n- Alpha beta [delta](https://example.com/d)\n\nSep 20 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta [delta](https://example.com/d) | two |\n\nSep 21 para words.\n\nAlpha beta [delta](https://example.com/d)\n\nSep 22 para words.\n\n- Alpha beta `delta`\n\nSep 23 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta `delta` | two |\n\nSep 24 para words.\n\nAlpha beta `delta`\n\nSep 25 para words.\n\n- Alpha beta gamma\n\nSep 26 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma | two |\n\nSep 27 para words.\n\nAlpha beta gamma\n\nSep 28 para words.\n\n- Alpha gamma delta\n\nSep 29 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha gamma delta | two |\n\nSep 30 para words.\n\nAlpha gamma delta\n\nSep 31 para words.\n\n- [beta](https://example.com/b) gamma delta\n\nSep 32 para words.\n\n| Name | Value |\n| :---- | :---- |\n| [beta](https://example.com/b) gamma delta | two |\n\nSep 33 para words.\n\n[beta](https://example.com/b) gamma delta\n\nSep 34 para words.\n\n- Alpha new [beta](https://example.com/b) gamma delta\n\nSep 35 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha new [beta](https://example.com/b) gamma delta | two |\n\nSep 36 para words.\n\n- Alpha new `beta` gamma delta\n\nSep 37 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha new `beta` gamma delta | two |\n\nSep 38 para words.\n\n- Alpha beta gamma [delta](https://example.com/d) new\n\nSep 39 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma [delta](https://example.com/d) new | two |\n\nSep 40 para words.\n\nAlpha beta gamma [delta](https://example.com/d) new\n\nSep 41 para words.\n\n- new [Alpha](https://example.com/a) beta gamma delta\n\nSep 42 para words.\n\n| Name | Value |\n| :---- | :---- |\n| new [Alpha](https://example.com/a) beta gamma delta | two |\n\nSep 43 para words.\n\n- Alpha `beta`gamma delta\n\nSep 44 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha `beta`gamma delta | two |\n\nSep 45 para words.\n\nAlpha `beta`gamma delta\n\nSep 46 para words.\n\n- Alpha beta gamma delta\n\nSep 47 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma delta | two |\n\nSep 48 para words.\n\n- Alpha beta gamma delta\n\nSep 49 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma delta | two |\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "3f978f":["deleteContentRange","","para","part","plain","edge","styled"],
+  "3fcfad":["$1266b9","$122c31","$0311ca","$06a81d"],
+  "40d488":["updateTextStyle","weightedFontFamily on","para","part","link","plain","plain"],
+  "416b7b":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 09 para words.\n","textStyle":{}}}],
+  "41ea49":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 11 para words.\n","textStyle":{}}}],
+  "435d19":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$3b4114","paragraphStyle":"$872b6c"}},
+  "43c434":"https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit",
+  "456a27":{
+   "bold":false,
+   "italic":false,
+   "underline":false,
+   "strikethrough":false,
+   "smallCaps":false,
+   "backgroundColor":{},
+   "foregroundColor":{"color":{"rgbColor":{}}},
+   "fontSize":{"magnitude":11,"unit":"PT"},
+   "weightedFontFamily":{"fontFamily":"Arial","weight":400},
+   "baselineOffset":"NONE"
+  },
+  "45f38d":{"foregroundColor":"$7186f8","weightedFontFamily":{"fontFamily":"Roboto Mono","weight":400}},
+  "46fd32":{"startIndex":10,"endIndex":23,"textRun":"$6220f4"},
+  "471372":["insertText","w","bullet","start","edge","link",""],
+  "47f33e":{
+   "startIndex":0,
+   "endIndex":50,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$10e00f",{"startIndex":15,"endIndex":49,"tableCells":[{"startIndex":16,"endIndex":44,"content":[{"startIndex":17,"endIndex":44,"paragraph":{"elements":"$663fef","paragraphStyle":"$872b6c"}}]},"$a5957f"]}]
+   }
+  },
+  "483b06":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{"elements":"$86942f","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "49aa84":{"underscore_beside_dash":false,"underscores":0,"dashes":0},
+  "4a1e93":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+  "4a6f7b":["$bceac2",{"startIndex":27,"endIndex":31,"textRun":"$31b230"},"$9f20de"],
+  "4a7c3a":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$1207a9","paragraphStyle":"$09c686"}},
+  "4b9cf6":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$9d50e2","paragraphStyle":"$872b6c"}},
+  "4c077e":[{"startIndex":0,"endIndex":17,"textRun":"$883bf2"}],
+  "4c451f":["updateTextStyle","weightedFontFamily on","cell","part","styled","plain","plain"],
+  "4cce8b":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$3b4114","paragraphStyle":"$09c686"}},
+  "4d0f93":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$b39957","paragraphStyle":"$872b6c"}},
+  "4d4ee6":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$a641c0","paragraphStyle":"$872b6c"}},
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "4fee5b":{"startIndex":778,"endIndex":783},
+  "513158":{
+   "startIndex":0,
+   "endIndex":18,
+   "paragraph":{"elements":"$86942f","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "5147c9":["insertText","w","cell","end","link","edge",""],
+  "51a6d7":{
+   "export":"$e624fd",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$f01395","$2218ac","$f01395","$7ec7d8","$f01395","$904686","$f01395","$0ce270","$f01395","$262ef4","$f01395","$a997f0","$f01395","$b0e3c4","$f01395","$4a7c3a","$f01395","$097e0c","$f01395","$4cce8b","$f01395","$e05565","$f01395","$0ba24d","$f01395","$667f80","$f01395","$13e26c","$f01395","$df4466","$f01395","$adaa6d","$f01395","$df4466","$f01395","$c2a7c0","$f01395","$2218ac","$f01395","$d6a20f","$f01395","$904686","$f01395","$51c51d","$f01395","$262ef4","$f01395","$e91c7b","$f01395","$ef0716","$f01395","$b69cc7","$f01395","$94c712","$f01395","$d21a00","$f01395","$6d7495","$f01395","$95a975","$f01395","$667f80","$f01395","$b2f5c2","$f01395","$df4466","$f01395","$12e06b","$f01395","$667f80","$f01395","$65043f","$f01395","$df4466","$f01395","$3bbfcf","$f01395","$1b833d","$f01395","$1ff81a","$f01395","$a4d003","$f01395","$0d59fd","$f01395","$0dc9bd","$f01395","$948d2f","$f01395",{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$161ad7","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$f01395","$3102d7","$f01395",{"startIndex":0,"endIndex":46,"table":{"rows":2,"columns":2,"tableRows":["$0513a0",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":"$8874a9","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$88da2d"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"$b00f76"}},"$f01395","$5c5c82","$f01395","$bf2506","$f01395","$9d6902","$f01395","$1b833d","$f01395","$0d813d","$f01395","$df4466","$f01395","$36f0bd","$f01395","$bf2506","$f01395","$755060","$f01395","$7d5095","$f01395","$b92203","$f01395","$df4466","$f01395","$80d63f","$f01395","$9ab6c4","$f01395","$833997","$f01395","$7d5095","$f01395","$e23668","$f01395","$2f2b2c","$f01395","$80ddeb","$f01395","$9ab6c4","$f01395","$0383e6","$f01395","$7d5095","$f01395","$ef8976","$f01395","$2f2b2c","$f01395","$84516b","$f01395","$384b04","$f01395","$3cad6b","$f01395","$c25be1","$f01395","$b2401c","$f01395","$1b833d","$f01395","$9a6703","$f01395","$a4d003","$f01395","$2f1cd0","$f01395","$0dc9bd","$f01395","$87073e","$f01395",{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$64f43f","paragraphStyle":"$16c851","bullet":"$e55afa"}},"$f01395","$cb8dce","$f01395",{"startIndex":0,"endIndex":46,"table":{"rows":2,"columns":2,"tableRows":["$0513a0",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":"$1c1a76","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$88da2d"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],"tableStyle":"$b00f76"}},"$f01395","$b847d4","$f01395","$b0e3c4","$f01395","$7ffc72","$f01395","$097e0c","$f01395","$e00120","$f01395","$e05565","$f01395","$adc117","$f01395","$667f80","$f01395","$0a3a0a","$f01395","$df4466","$f01395","$f0b964","$f01395","$667f80","$f01395","$67275e","$f01395","$df4466","$f01395","$0211a0"]},
+    "lists":"$b02cdd"
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "51c51d":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$41ea49","paragraphStyle":"$09c686"}},
+  "51ee30":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$ebb6d9","paragraphStyle":"$872b6c"}},
+  "5233fd":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 34 para words.\n","textStyle":{}}}],
+  "5243cf":{"content":"delta","textStyle":"$e281f2"},
+  "52500d":["$1266b9","$b2e597","$657363"],
+  "526d03":{"startIndex":928,"endIndex":932},
+  "52ff8e":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$9573d4","paragraphStyle":"$872b6c"}},
+  "538dd3":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$ef8339","paragraphStyle":"$872b6c"}},
+  "53fbc3":["$1266b9","$122c31","$aa5c46"],
+  "5461c3":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$1b5be2","paragraphStyle":"$872b6c"}},
+  "569c6d":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 33 para words.\n","textStyle":{}}}],
+  "569fa5":[{"startIndex":9,"endIndex":15,"textRun":{"content":"Value\n","textStyle":{"bold":true}}}],
+  "56f065":["insertText","w","cell","inside","plain","link",""],
+  "586a2c":{
+   "text":"Para before the block.\n\n- Alpha [beta](https://example.com/b)gamma delta\n\nSep 01 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha [beta](https://example.com/b)gamma delta | two |\n\nSep 02 para words.\n\nAlpha [beta](https://example.com/b)gamma delta\n\nSep 03 para words.\n\n- Alpha `beta`gamma delta\n\nSep 04 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha `beta`gamma delta | two |\n\nSep 05 para words.\n\nAlpha `beta`gamma delta\n\nSep 06 para words.\n\n- Alpha beta gamma delta\n\nSep 07 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma delta | two |\n\nSep 08 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma delta | two |\n\nSep 09 para words.\n\n- Alpha [beta](https://example.com/b)gamma delta\n\nSep 10 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha [beta](https://example.com/b)gamma delta | two |\n\nSep 11 para words.\n\nAlpha [beta](https://example.com/b)gamma delta\n\nSep 12 para words.\n\n- Alpha **beta**gamma delta\n\nSep 13 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha **beta**gamma delta | two |\n\nSep 14 para words.\n\nAlpha **beta**gamma delta\n\nSep 15 para words.\n\n- Alpha beta gamma delta\n\nSep 16 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma delta | two |\n\nSep 17 para words.\n\n- Alpha beta gamma delta\n\nSep 18 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma delta | two |\n\nSep 19 para words.\n\n- Alpha beta gamma [delta](https://example.com/d)\n\nSep 20 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma [delta](https://example.com/d) | two |\n\nSep 21 para words.\n\nAlpha beta gamma [delta](https://example.com/d)\n\nSep 22 para words.\n\n- Alpha beta gamma `delta`\n\nSep 23 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma `delta` | two |\n\nSep 24 para words.\n\nAlpha beta gamma `delta`\n\nSep 25 para words.\n\n- Alpha beta gamma [delta](https://example.com/d)\n\nSep 26 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma delta | two |\n\nSep 27 para words.\n\nAlpha beta gamma `delta`\n\nSep 28 para words.\n\n- Alpha [beta](https://example.com/b) gamma delta\n\nSep 29 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma delta | two |\n\nSep 30 para words.\n\nAlpha [beta](https://example.com/b) gamma delta\n\nSep 31 para words.\n\n- Alpha [beta](https://example.com/b) gamma delta\n\nSep 32 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha [beta](https://example.com/b) gamma delta | two |\n\nSep 33 para words.\n\nAlpha [beta](https://example.com/b) gamma delta\n\nSep 34 para words.\n\n- Alpha [beta](https://example.com/b) gamma delta\n\nSep 35 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha [beta](https://example.com/b) gamma delta | two |\n\nSep 36 para words.\n\n- Alpha `beta` gamma delta\n\nSep 37 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha `beta` gamma delta | two |\n\nSep 38 para words.\n\n- Alpha beta gamma [delta](https://example.com/d)\n\nSep 39 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma [delta](https://example.com/d) | two |\n\nSep 40 para words.\n\nAlpha beta gamma [delta](https://example.com/d)\n\nSep 41 para words.\n\n- [Alpha](https://example.com/a) beta gamma delta\n\nSep 42 para words.\n\n| Name | Value |\n| --- | --- |\n| [Alpha](https://example.com/a) beta gamma delta | two |\n\nSep 43 para words.\n\n- Alpha `beta`gamma delta\n\nSep 44 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha `beta`gamma delta | two |\n\nSep 45 para words.\n\nAlpha `beta`gamma delta\n\nSep 46 para words.\n\n- Alpha beta gamma delta\n\nSep 47 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma delta | two |\n\nSep 48 para words.\n\n- Alpha beta gamma delta\n\nSep 49 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma delta | two |\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "59ee51":["$d8175b",{"startIndex":34,"endIndex":40,"textRun":"$14e821"}],
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "59f455":{"startIndex":34,"endIndex":39,"textRun":"$e5f5ba"},
+  "5a02bb":{
+   "startIndex":0,
+   "endIndex":40,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$10e00f",{"startIndex":15,"endIndex":39,"tableCells":[{"startIndex":16,"endIndex":34,"content":[{"startIndex":17,"endIndex":34,"paragraph":{"elements":"$c8f5c3","paragraphStyle":"$872b6c"}}]},"$3703e0"]}]
+   }
+  },
+  "5a4529":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$180805","paragraphStyle":"$872b6c"}},
+  "5a8fcf":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 06 para words.\n","textStyle":{}}}],
+  "5c5c82":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$b67e96","paragraphStyle":"$09c686"}},
+  "5db486":{
+   "content":"beta",
+   "textStyle":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"https://example.com/b"}}
+  },
+  "5e2c6b":["deleteContentRange","","cell","part","plain","link","plain"],
+  "5fae4b":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$995abb","paragraphStyle":"$872b6c"}},
+  "607ece":["$1266b9","$b2e597",{"startIndex":27,"endIndex":32,"textRun":"$965268"},"$06a81d"],
+  "60f9d1":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 44 para words.\n","textStyle":{}}}],
+  "61745c":[{"startIndex":3,"endIndex":8,"textRun":{"content":"Name\n","textStyle":{"bold":true}}}],
+  "619bf7":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$569c6d","paragraphStyle":"$872b6c"}},
+  "6220f4":{"content":" gamma delta\n","textStyle":{}},
+  "6290e4":["updateTextStyle","foregroundColor on","bullet","part","link","plain","plain"],
+  "62911f":["insertText","w","para","end","link","edge",""],
+  "63f13d":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{"elements":"$9eba3a","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "64a2eb":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 42 para words.\n","textStyle":{}}}],
+  "64f43f":[
+   {"startIndex":0,"endIndex":5,"textRun":"$d9614c"},
+   {"startIndex":5,"endIndex":23,"textRun":"$bd6321"}
+  ],
+  "65043f":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$6d217d","paragraphStyle":"$09c686"}},
+  "657363":{"startIndex":27,"endIndex":39,"textRun":"$9f3491"},
+  "663fef":[
+   {"startIndex":17,"endIndex":21,"textRun":"$1bee2d"},
+   {"startIndex":21,"endIndex":26,"textRun":"$d9614c"},
+   {"startIndex":26,"endIndex":44,"textRun":"$bd6321"}
+  ],
+  "667f80":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{"elements":"$7661ce","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "66c81e":{
+   "startIndex":0,
+   "endIndex":27,
+   "paragraph":{"elements":"$3b90bc","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "670fd5":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 02 para words.\n","textStyle":{}}}],
+  "67275e":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$d38c8b","paragraphStyle":"$09c686"}},
+  "67a9e6":{
+   "text":"Para before the block.\n\n- Alpha [beta](https://example.com/b)**gamma** delta\n\nSep 01 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha [beta](https://example.com/b)**gamma** delta | two |\n\nSep 02 para words.\n\nAlpha [beta](https://example.com/b)**gamma** delta\n\nSep 03 para words.\n\n- Alpha `beta`**gamma** delta\n\nSep 04 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha `beta`**gamma** delta | two |\n\nSep 05 para words.\n\nAlpha `beta`**gamma** delta\n\nSep 06 para words.\n\n- Alpha beta gamma **delta**\n\nSep 07 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma **delta** | two |\n\nSep 08 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha **beta** gamma delta | two |\n\nSep 09 para words.\n\n- Alpha [beta](https://example.com/b)`gamma` delta\n\nSep 10 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha [beta](https://example.com/b)`gamma` delta | two |\n\nSep 11 para words.\n\nAlpha [beta](https://example.com/b)`gamma` delta\n\nSep 12 para words.\n\n- Alpha **beta**`gamma` delta\n\nSep 13 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha **beta**`gamma` delta | two |\n\nSep 14 para words.\n\nAlpha **beta**`gamma` delta\n\nSep 15 para words.\n\n- Alpha beta gamma `delta`\n\nSep 16 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma `delta` | two |\n\nSep 17 para words.\n\n- Alpha `beta` gamma delta\n\nSep 18 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha `beta` gamma delta | two |\n\nSep 19 para words.\n\n- Alpha beta [delta](https://example.com/d)\n\nSep 20 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta [delta](https://example.com/d) | two |\n\nSep 21 para words.\n\nAlpha beta [delta](https://example.com/d)\n\nSep 22 para words.\n\n- Alpha beta `delta`\n\nSep 23 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta `delta` | two |\n\nSep 24 para words.\n\nAlpha beta `delta`\n\nSep 25 para words.\n\n- Alpha beta gamma\n\nSep 26 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma | two |\n\nSep 27 para words.\n\nAlpha beta gamma\n\nSep 28 para words.\n\n- Alpha gamma delta\n\nSep 29 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha gamma delta | two |\n\nSep 30 para words.\n\nAlpha gamma delta\n\nSep 31 para words.\n\n- [beta](https://example.com/b) gamma delta\n\nSep 32 para words.\n\n| Name | Value |\n| :---- | :---- |\n| [beta](https://example.com/b) gamma delta | two |\n\nSep 33 para words.\n\n[beta](https://example.com/b) gamma delta\n\nSep 34 para words.\n\n- Alpha new [beta](https://example.com/b) gamma delta\n\nSep 35 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha new [beta](https://example.com/b) gamma delta | two |\n\nSep 36 para words.\n\n- Alpha new `beta` gamma delta\n\nSep 37 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha new `beta` gamma delta | two |\n\nSep 38 para words.\n\n- Alpha beta gamma [delta](https://example.com/d) new\n\nSep 39 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma [delta](https://example.com/d) new | two |\n\nSep 40 para words.\n\nAlpha beta gamma [delta](https://example.com/d) new\n\nSep 41 para words.\n\n- new [Alpha](https://example.com/a) beta gamma delta\n\nSep 42 para words.\n\n| Name | Value |\n| :---- | :---- |\n| new [Alpha](https://example.com/a) beta gamma delta | two |\n\nSep 43 para words.\n\n- Alpha `beta`[gamma](https://example.com/n) delta\n\nSep 44 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha `beta`[gamma](https://example.com/n) delta | two |\n\nSep 45 para words.\n\nAlpha `beta`[gamma](https://example.com/n) delta\n\nSep 46 para words.\n\n- Alpha beta gamma [delta](https://example.com/n)\n\nSep 47 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma [delta](https://example.com/n) | two |\n\nSep 48 para words.\n\n- Alpha [beta](https://example.com/n) gamma delta\n\nSep 49 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha [beta](https://example.com/n) gamma delta | two |\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "67db24":{"startIndex":6,"endIndex":10,"textRun":"$5db486"},
+  "682f71":{"content":"beta","textStyle":"$e281f2"},
+  "68b3f1":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 13 para words.\n","textStyle":{}}}],
+  "68c984":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$f40518","paragraphStyle":"$872b6c"}},
+  "695a1f":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 38 para words.\n","textStyle":{}}}],
+  "699dfa":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{"elements":"$7661ce","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "6a0c41":["$1266b9",{"startIndex":23,"endIndex":27,"textRun":"$682f71"},"$aa5c46"],
+  "6b9b37":["updateTextStyle","link on","bullet","part","plain","edge","plain"],
+  "6c96a5":["deleteContentRange","","bullet","part","edge","link","plain"],
+  "6cfca2":{"startIndex":669,"endIndex":674},
+  "6d217d":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 18 para words.\n","textStyle":{}}}],
+  "6d7495":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$1b5be2","paragraphStyle":"$09c686"}},
+  "6d9b53":{
+   "startIndex":0,
+   "endIndex":46,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$10e00f",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":"$348869","paragraphStyle":"$872b6c"}}]},"$cb10b8"]}]
+   }
+  },
+  "6f01d0":"https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk",
+  "6f5b1a":{"content":" new\n","textStyle":{}},
+  "6f79bd":{"endIndex":1,"sectionBreak":{}},
+  "7088f4":["updateTextStyle","bold on","para","part","styled","plain","plain"],
+  "711d0d":["insertText","w","bullet","inside","plain","link",""],
+  "7138b6":{
+   "startIndex":0,
+   "endIndex":40,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$10e00f",{"startIndex":15,"endIndex":39,"tableCells":[{"startIndex":16,"endIndex":34,"content":[{"startIndex":17,"endIndex":34,"paragraph":{"elements":"$063f71","paragraphStyle":"$872b6c"}}]},"$3703e0"]}]
+   }
+  },
+  "7186f8":{"color":{"rgbColor":{"red":0.09411765,"green":0.5019608,"blue":0.21960784}}},
+  "719160":["deleteContentRange","","para","part","plain","styled","plain"],
+  "7265c7":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$670fd5","paragraphStyle":"$872b6c"}},
+  "72f101":{
+   "startIndex":0,
+   "endIndex":27,
+   "paragraph":{"elements":"$b61a68","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "7317d3":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$6d217d","paragraphStyle":"$872b6c"}},
+  "736be5":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$e44631","paragraphStyle":"$872b6c"}},
+  "73a3ba":["updateTextStyle","link on","para","part","styled","plain","plain"],
+  "73a9d8":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$fd0f7c","paragraphStyle":"$09c686"}},
+  "745653":{"startIndex":0,"endIndex":10,"textRun":"$8c9532"},
+  "7473e4":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$5a8fcf","paragraphStyle":"$872b6c"}},
+  "748b27":{"startIndex":729,"endIndex":734},
+  "755060":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$b349d2","paragraphStyle":"$09c686"}},
+  "75f177":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$0bb24b","paragraphStyle":"$872b6c"}},
+  "762c1c":[
+   {"updateTextStyle":{"range":"$897fbe","textStyle":"$33268f","fields":"foregroundColor"}},
+   {"updateTextStyle":{"range":"$897fbe","textStyle":"$f1a12d","fields":"weightedFontFamily"}},
+   {"updateTextStyle":{"range":"$526d03","textStyle":"$33268f","fields":"foregroundColor"}},
+   {"updateTextStyle":{"range":"$526d03","textStyle":"$f1a12d","fields":"weightedFontFamily"}},
+   {"updateTextStyle":{"range":"$0fd47a","textStyle":"$33268f","fields":"foregroundColor"}},
+   {"updateTextStyle":{"range":"$0fd47a","textStyle":"$f1a12d","fields":"weightedFontFamily"}},
+   {"updateTextStyle":{"range":"$fbf877","textStyle":"$33268f","fields":"foregroundColor"}},
+   {"updateTextStyle":{"range":"$fbf877","textStyle":"$f1a12d","fields":"weightedFontFamily"}},
+   {"updateTextStyle":{"range":"$4fee5b","textStyle":"$33268f","fields":"foregroundColor"}},
+   {"updateTextStyle":{"range":"$4fee5b","textStyle":"$f1a12d","fields":"weightedFontFamily"}},
+   {"updateTextStyle":{"range":"$748b27","textStyle":"$33268f","fields":"foregroundColor"}},
+   {"updateTextStyle":{"range":"$748b27","textStyle":"$f1a12d","fields":"weightedFontFamily"}},
+   {"updateTextStyle":{"range":"$6cfca2","textStyle":"$33268f","fields":"foregroundColor"}},
+   {"updateTextStyle":{"range":"$6cfca2","textStyle":"$f1a12d","fields":"weightedFontFamily"}},
+   {"updateTextStyle":{"range":"$0ec6cb","textStyle":"$33268f","fields":"foregroundColor"}},
+   {"updateTextStyle":{"range":"$0ec6cb","textStyle":"$f1a12d","fields":"weightedFontFamily"}},
+   {"updateTextStyle":{"range":"$147146","textStyle":"$33268f","fields":"foregroundColor"}},
+   {"updateTextStyle":{"range":"$147146","textStyle":"$f1a12d","fields":"weightedFontFamily"}},
+   {"updateTextStyle":{"range":"$b6d8c1","textStyle":"$33268f","fields":"foregroundColor"}},
+   {"updateTextStyle":{"range":"$b6d8c1","textStyle":"$f1a12d","fields":"weightedFontFamily"}}
+  ],
+  "7661ce":[{"startIndex":0,"endIndex":23,"textRun":"$30a223"}],
+  "770d42":[{"startIndex":41,"endIndex":45,"textRun":"$cc7592"}],
+  "771eac":{
+   "startIndex":0,
+   "endIndex":40,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$10e00f",{"startIndex":15,"endIndex":39,"tableCells":[{"startIndex":16,"endIndex":34,"content":[{"startIndex":17,"endIndex":34,"paragraph":{"elements":"$bcfb44","paragraphStyle":"$872b6c"}}]},"$3703e0"]}]
+   }
+  },
+  "774d76":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$db0011","paragraphStyle":"$872b6c"}},
+  "7792d9":{
+   "text":"Para before the block.\n\n- Alpha [beta](https://example.com/b)gamma delta\n\nSep 01 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha [beta](https://example.com/b)gamma delta | two |\n\nSep 02 para words.\n\nAlpha [beta](https://example.com/b)gamma delta\n\nSep 03 para words.\n\n- Alpha `beta`gamma delta\n\nSep 04 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha `beta`gamma delta | two |\n\nSep 05 para words.\n\nAlpha `beta`gamma delta\n\nSep 06 para words.\n\n- Alpha beta gamma delta\n\nSep 07 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma delta | two |\n\nSep 08 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma delta | two |\n\nSep 09 para words.\n\n- Alpha [beta](https://example.com/b)`gamma` delta\n\nSep 10 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha [beta](https://example.com/b)`gamma` delta | two |\n\nSep 11 para words.\n\nAlpha [beta](https://example.com/b)`gamma` delta\n\nSep 12 para words.\n\n- Alpha **beta**`gamma` delta\n\nSep 13 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha **beta**`gamma` delta | two |\n\nSep 14 para words.\n\nAlpha **beta**`gamma` delta\n\nSep 15 para words.\n\n- Alpha beta gamma `delta`\n\nSep 16 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma `delta` | two |\n\nSep 17 para words.\n\n- Alpha `beta` gamma delta\n\nSep 18 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha `beta` gamma delta | two |\n\nSep 19 para words.\n\n- Alpha beta [delta](https://example.com/d)\n\nSep 20 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta [delta](https://example.com/d) | two |\n\nSep 21 para words.\n\nAlpha beta [delta](https://example.com/d)\n\nSep 22 para words.\n\n- Alpha beta `delta`\n\nSep 23 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta `delta` | two |\n\nSep 24 para words.\n\nAlpha beta `delta`\n\nSep 25 para words.\n\n- Alpha beta gamma\n\nSep 26 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma | two |\n\nSep 27 para words.\n\nAlpha beta gamma\n\nSep 28 para words.\n\n- Alpha gamma delta\n\nSep 29 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha gamma delta | two |\n\nSep 30 para words.\n\nAlpha gamma delta\n\nSep 31 para words.\n\n- [beta](https://example.com/b) gamma delta\n\nSep 32 para words.\n\n| Name | Value |\n| --- | --- |\n| [beta](https://example.com/b) gamma delta | two |\n\nSep 33 para words.\n\n[beta](https://example.com/b) gamma delta\n\nSep 34 para words.\n\n- Alpha new [beta](https://example.com/b) gamma delta\n\nSep 35 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha new [beta](https://example.com/b) gamma delta | two |\n\nSep 36 para words.\n\n- Alpha new `beta` gamma delta\n\nSep 37 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha new `beta` gamma delta | two |\n\nSep 38 para words.\n\n- Alpha beta gamma [delta](https://example.com/d) new\n\nSep 39 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma [delta](https://example.com/d) new | two |\n\nSep 40 para words.\n\nAlpha beta gamma [delta](https://example.com/d) new\n\nSep 41 para words.\n\n- new [Alpha](https://example.com/a) beta gamma delta\n\nSep 42 para words.\n\n| Name | Value |\n| --- | --- |\n| new [Alpha](https://example.com/a) beta gamma delta | two |\n\nSep 43 para words.\n\n- Alpha `beta`gamma delta\n\nSep 44 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha `beta`gamma delta | two |\n\nSep 45 para words.\n\nAlpha `beta`gamma delta\n\nSep 46 para words.\n\n- Alpha beta gamma delta\n\nSep 47 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma delta | two |\n\nSep 48 para words.\n\n- Alpha beta gamma delta\n\nSep 49 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma delta | two |\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "77d8df":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$1207a9","paragraphStyle":"$872b6c"}},
+  "780024":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$d38c8b","paragraphStyle":"$872b6c"}},
+  "78470b":["updateTextStyle","weightedFontFamily on","cell","part","plain","edge","plain"],
+  "785ad8":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$37d4b1","paragraphStyle":"$872b6c"}},
+  "7bfbc4":{
+   "startIndex":0,
+   "endIndex":46,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$10e00f",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":"$005f86","paragraphStyle":"$872b6c"}}]},"$cb10b8"]}]
+   }
+  },
+  "7c1796":"24 edits, each in a paragraph of its own: delete beside a link in a bullet; delete beside a link in a cell; delete beside a link in a para; delete beside a styled word in a bullet; delete beside a styled word in a cell; delete beside a styled word in a para; delete end in a bullet; delete end in a cell; delete end in a para; delete inside in a bullet; delete inside in a cell; delete inside in a para; delete start in a bullet; delete start in a cell; delete start in a para; insert beside a link in a bullet; insert beside a link in a cell; insert beside a styled word in a bullet; insert beside a styled word in a cell; insert end in a bullet; insert end in a cell; insert end in a para; insert start in a bullet; insert start in a cell; then `md2gdoc sync`",
+  "7c9759":{"startIndex":33,"endIndex":34,"textRun":{"content":"\n","textStyle":{}}},
+  "7d5095":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{"elements":"$f40518","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "7eb688":[{"startIndex":17,"endIndex":35,"textRun":"$a94ca0"}],
+  "7ec7d8":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$b39957","paragraphStyle":"$09c686"}},
+  "7ffc72":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$60f9d1","paragraphStyle":"$09c686"}},
+  "808601":["updateTextStyle","foregroundColor on","bullet","part","plain","edge","plain"],
+  "80af63":{"content":"gamma","textStyle":{"bold":true}},
+  "80d63f":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$25635f","paragraphStyle":"$09c686"}},
+  "80ddeb":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$569c6d","paragraphStyle":"$09c686"}},
+  "8172e4":["updateTextStyle","bold on","cell","part","styled","plain","plain"],
+  "82082b":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$31c5c5","paragraphStyle":"$872b6c"}},
+  "82ca2e":{
+   "rowSpan":1,
+   "columnSpan":1,
+   "backgroundColor":{},
+   "paddingLeft":{"magnitude":5,"unit":"PT"},
+   "paddingRight":{"magnitude":5,"unit":"PT"},
+   "paddingTop":{"magnitude":5,"unit":"PT"},
+   "paddingBottom":{"magnitude":5,"unit":"PT"},
+   "contentAlignment":"TOP"
+  },
+  "833997":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$37d4b1","paragraphStyle":"$09c686"}},
+  "8385be":{"startIndex":23,"endIndex":27,"textRun":"$5db486"},
+  "83bac2":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$25635f","paragraphStyle":"$872b6c"}},
+  "84516b":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$073a00","paragraphStyle":"$09c686"}},
+  "84f50e":[{"startIndex":17,"endIndex":34,"textRun":"$883bf2"}],
+  "855bb6":{"startIndex":0,"endIndex":17,"paragraph":{"elements":"$8bca0e","paragraphStyle":"$872b6c"}},
+  "8615fc":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 35 para words.\n","textStyle":{}}}],
+  "86942f":[{"startIndex":0,"endIndex":18,"textRun":"$a94ca0"}],
+  "869cc7":["deleteContentRange","","para","part","plain","link","plain"],
+  "87073e":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$f3e06b","paragraphStyle":"$09c686"}},
+  "872b6c":{"namedStyleType":"NORMAL_TEXT"},
+  "873ec0":{"startIndex":22,"endIndex":23,"textRun":{"content":"\n","textStyle":{}}},
+  "87d7fe":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$aa94e5","paragraphStyle":"$872b6c"}},
+  "883bf2":{"content":"Alpha beta gamma\n","textStyle":{}},
+  "8874a9":["$d8175b",{"startIndex":34,"endIndex":39,"textRun":"$8d0f3f"},"$2af859"],
+  "88b313":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{"elements":"$369656","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "88da2d":{
+   "startIndex":40,
+   "endIndex":45,
+   "content":[{"startIndex":41,"endIndex":45,"paragraph":{"elements":"$770d42","paragraphStyle":"$089db1"}}],
+   "tableCellStyle":"$82ca2e"
+  },
+  "897fbe":{"startIndex":989,"endIndex":993},
+  "8a8d6e":{
+   "text":"Para before the block.\n\n- Alpha [beta](https://example.com/b)**gamma** delta\n\nSep 01 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha [beta](https://example.com/b)**gamma** delta | two |\n\nSep 02 para words.\n\nAlpha [beta](https://example.com/b)**gamma** delta\n\nSep 03 para words.\n\n- Alpha `beta`**gamma** delta\n\nSep 04 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha `beta`**gamma** delta | two |\n\nSep 05 para words.\n\nAlpha `beta`**gamma** delta\n\nSep 06 para words.\n\n- Alpha beta gamma **delta**\n\nSep 07 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma **delta** | two |\n\nSep 08 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha **beta** gamma delta | two |\n\nSep 09 para words.\n\n- Alpha [beta](https://example.com/b)`gamma` delta\n\nSep 10 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha [beta](https://example.com/b)`gamma` delta | two |\n\nSep 11 para words.\n\nAlpha [beta](https://example.com/b)`gamma` delta\n\nSep 12 para words.\n\n- Alpha **beta**`gamma` delta\n\nSep 13 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha **beta**`gamma` delta | two |\n\nSep 14 para words.\n\nAlpha **beta**`gamma` delta\n\nSep 15 para words.\n\n- Alpha beta gamma `delta`\n\nSep 16 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma `delta` | two |\n\nSep 17 para words.\n\n- Alpha `beta` gamma delta\n\nSep 18 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha `beta` gamma delta | two |\n\nSep 19 para words.\n\n- Alpha beta [delta](https://example.com/d)\n\nSep 20 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta [delta](https://example.com/d) | two |\n\nSep 21 para words.\n\nAlpha beta [delta](https://example.com/d)\n\nSep 22 para words.\n\n- Alpha beta `delta`\n\nSep 23 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta `delta` | two |\n\nSep 24 para words.\n\nAlpha beta `delta`\n\nSep 25 para words.\n\n- Alpha beta gamma\n\nSep 26 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma | two |\n\nSep 27 para words.\n\nAlpha beta gamma\n\nSep 28 para words.\n\n- Alpha gamma delta\n\nSep 29 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha gamma delta | two |\n\nSep 30 para words.\n\nAlpha gamma delta\n\nSep 31 para words.\n\n- [beta](https://example.com/b) gamma delta\n\nSep 32 para words.\n\n| Name | Value |\n| --- | --- |\n| [beta](https://example.com/b) gamma delta | two |\n\nSep 33 para words.\n\n[beta](https://example.com/b) gamma delta\n\nSep 34 para words.\n\n- Alpha new [beta](https://example.com/b) gamma delta\n\nSep 35 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha new [beta](https://example.com/b) gamma delta | two |\n\nSep 36 para words.\n\n- Alpha new `beta` gamma delta\n\nSep 37 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha new `beta` gamma delta | two |\n\nSep 38 para words.\n\n- Alpha beta gamma [delta](https://example.com/d) new\n\nSep 39 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma [delta](https://example.com/d) new | two |\n\nSep 40 para words.\n\nAlpha beta gamma [delta](https://example.com/d) new\n\nSep 41 para words.\n\n- new [Alpha](https://example.com/a) beta gamma delta\n\nSep 42 para words.\n\n| Name | Value |\n| --- | --- |\n| new [Alpha](https://example.com/a) beta gamma delta | two |\n\nSep 43 para words.\n\n- Alpha `beta`[gamma](https://example.com/n) delta\n\nSep 44 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha `beta`[gamma](https://example.com/n) delta | two |\n\nSep 45 para words.\n\nAlpha `beta`[gamma](https://example.com/n) delta\n\nSep 46 para words.\n\n- Alpha beta gamma [delta](https://example.com/n)\n\nSep 47 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma [delta](https://example.com/n) | two |\n\nSep 48 para words.\n\n- Alpha [beta](https://example.com/n) gamma delta\n\nSep 49 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha [beta](https://example.com/n) gamma delta | two |\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "8ad831":{"content":"Alpha ","textStyle":{}},
+  "8b408d":{
+   "text":"Para before the block.\n\n- Alpha [beta](https://example.com/b)gamma delta\n\nSep 01 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha [beta](https://example.com/b)gamma delta | two |\n\nSep 02 para words.\n\nAlpha [beta](https://example.com/b)gamma delta\n\nSep 03 para words.\n\n- Alpha `beta`gamma delta\n\nSep 04 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha `beta`gamma delta | two |\n\nSep 05 para words.\n\nAlpha `beta`gamma delta\n\nSep 06 para words.\n\n- Alpha beta gamma delta\n\nSep 07 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma delta | two |\n\nSep 08 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma delta | two |\n\nSep 09 para words.\n\n- Alpha [beta](https://example.com/b)`gamma` delta\n\nSep 10 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha [beta](https://example.com/b)`gamma` delta | two |\n\nSep 11 para words.\n\nAlpha [beta](https://example.com/b)`gamma` delta\n\nSep 12 para words.\n\n- Alpha **beta**`gamma` delta\n\nSep 13 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha **beta**`gamma` delta | two |\n\nSep 14 para words.\n\nAlpha **beta**`gamma` delta\n\nSep 15 para words.\n\n- Alpha beta gamma `delta`\n\nSep 16 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma `delta` | two |\n\nSep 17 para words.\n\n- Alpha `beta` gamma delta\n\nSep 18 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha `beta` gamma delta | two |\n\nSep 19 para words.\n\n- Alpha beta [delta](https://example.com/d)\n\nSep 20 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta [delta](https://example.com/d) | two |\n\nSep 21 para words.\n\nAlpha beta [delta](https://example.com/d)\n\nSep 22 para words.\n\n- Alpha beta `delta`\n\nSep 23 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta `delta` | two |\n\nSep 24 para words.\n\nAlpha beta `delta`\n\nSep 25 para words.\n\n- Alpha beta gamma\n\nSep 26 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma | two |\n\nSep 27 para words.\n\nAlpha beta gamma\n\nSep 28 para words.\n\n- Alpha gamma delta\n\nSep 29 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha gamma delta | two |\n\nSep 30 para words.\n\nAlpha gamma delta\n\nSep 31 para words.\n\n- [beta](https://example.com/b) gamma delta\n\nSep 32 para words.\n\n| Name | Value |\n| :---- | :---- |\n| [beta](https://example.com/b) gamma delta | two |\n\nSep 33 para words.\n\n[beta](https://example.com/b) gamma delta\n\nSep 34 para words.\n\n- Alpha new [beta](https://example.com/b) gamma delta\n\nSep 35 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha new [beta](https://example.com/b) gamma delta | two |\n\nSep 36 para words.\n\n- Alpha new `beta` gamma delta\n\nSep 37 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha new `beta` gamma delta | two |\n\nSep 38 para words.\n\n- Alpha beta gamma [delta](https://example.com/d) new\n\nSep 39 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma [delta](https://example.com/d) new | two |\n\nSep 40 para words.\n\nAlpha beta gamma [delta](https://example.com/d) new\n\nSep 41 para words.\n\n- new [Alpha](https://example.com/a) beta gamma delta\n\nSep 42 para words.\n\n| Name | Value |\n| :---- | :---- |\n| new [Alpha](https://example.com/a) beta gamma delta | two |\n\nSep 43 para words.\n\n- Alpha `beta`gamma delta\n\nSep 44 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha `beta`gamma delta | two |\n\nSep 45 para words.\n\nAlpha `beta`gamma delta\n\nSep 46 para words.\n\n- Alpha beta gamma delta\n\nSep 47 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma delta | two |\n\nSep 48 para words.\n\n- Alpha beta gamma delta\n\nSep 49 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma delta | two |\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "8bca0e":["$0dc523",{"startIndex":11,"endIndex":16,"textRun":"$8d0f3f"},"$f89d73"],
+  "8c1132":["$1266b9","$8385be","$0311ca","$06a81d"],
+  "8c3512":{"content":" new","textStyle":{}},
+  "8c9532":{"content":"Alpha new ","textStyle":{}},
+  "8d0f3f":{"content":"delta","textStyle":"$45f38d"},
+  "8e4cf7":{
+   "startIndex":0,
+   "endIndex":27,
+   "paragraph":{"elements":"$bc3010","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "8eb4a6":["deleteContentRange","","bullet","part","plain","styled","plain"],
+  "8ecdb1":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$db0011","paragraphStyle":"$09c686"}},
+  "8edca0":{"startIndex":0,"endIndex":1,"paragraph":{"elements":"$c84773","paragraphStyle":"$872b6c"}},
+  "8efdf7":["$fbd3f9","$67db24","$024671","$ff8e8d"],
+  "8f4bd0":["$1266b9","$122c31","$657363"],
+  "904686":{
+   "startIndex":0,
+   "endIndex":45,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$0513a0",{"startIndex":15,"endIndex":44,"tableCells":[{"startIndex":16,"endIndex":39,"content":[{"startIndex":17,"endIndex":39,"paragraph":{"elements":"$b2911c","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$1ffc59"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "90fc39":{
+   "startIndex":39,
+   "endIndex":44,
+   "content":[{"startIndex":40,"endIndex":44,"paragraph":{"elements":"$f9ff40","paragraphStyle":"$872b6c"}}]
+  },
+  "910dc7":{
+   "LIST_1":{
+    "listProperties":{"nestingLevels":[{"glyphSymbol":"-"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"},{"glyphSymbol":"\u25cf"}]}
+   }
+  },
+  "91600a":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$4c077e","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "921413":{"startIndex":0,"endIndex":17,"textRun":"$cab5b1"},
+  "927604":["$1266b9","$8385be","$2f7703","$06a81d"],
+  "92aef6":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{"elements":"$ebb6d9","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "941583":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$b32271","paragraphStyle":"$872b6c"}},
+  "948d2f":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$0bb24b","paragraphStyle":"$09c686"}},
+  "94c712":{
+   "startIndex":0,
+   "endIndex":45,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$0513a0",{"startIndex":15,"endIndex":44,"tableCells":[{"startIndex":16,"endIndex":39,"content":[{"startIndex":17,"endIndex":39,"paragraph":{"elements":"$8f4bd0","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$1ffc59"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "9562c2":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$f9c0d2","paragraphStyle":"$872b6c"}},
+  "9573d4":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 47 para words.\n","textStyle":{}}}],
+  "95a975":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$0d9086","paragraphStyle":"$09c686"}},
+  "965268":{"content":"gamma","textStyle":"$e281f2"},
+  "98a238":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$695a1f","paragraphStyle":"$872b6c"}},
+  "995abb":["$921413","$becc88","$873ec0"],
+  "9963f2":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{"elements":"$f40518","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "9a6703":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$3b62c5","paragraphStyle":"$09c686"}},
+  "9ab6c4":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$f40518","paragraphStyle":"$09c686"}},
+  "9bba45":{"color":{"rgbColor":{"red":0.06666667,"green":0.33333334,"blue":0.8}}},
+  "9c0e08":["insertText","w","bullet","end","link","edge",""],
+  "9cb975":{"startIndex":0,"endIndex":17,"paragraph":{"elements":"$1213aa","paragraphStyle":"$09c686"}},
+  "9d50e2":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 12 para words.\n","textStyle":{}}}],
+  "9d6902":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$ef8339","paragraphStyle":"$09c686"}},
+  "9e97e7":{
+   "startIndex":0,
+   "endIndex":27,
+   "paragraph":{"elements":"$3b90bc","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "9eba3a":["$fbd3f9","$eaa367","$f85dea","$ff8e8d"],
+  "9ecbb7":["updateTextStyle","foregroundColor on","bullet","part","plain","plain","plain"],
+  "9f0e18":["updateTextStyle","foregroundColor on","para","part","styled","plain","plain"],
+  "9f20de":{"startIndex":31,"endIndex":44,"textRun":"$6220f4"},
+  "9f3491":{"content":"gamma delta\n","textStyle":{}},
+  "9f9acb":["updateTextStyle","foregroundColor on","cell","part","plain","plain","plain"],
+  "a0afa7":["deleteContentRange","","cell","part","plain","plain","plain"],
+  "a19807":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$3b62c5","paragraphStyle":"$872b6c"}},
+  "a1bbb2":["updateTextStyle","foregroundColor on","cell","part","plain","edge","plain"],
+  "a23e8b":[{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}],
+  "a23fdc":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$226135","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "a2faad":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$68b3f1","paragraphStyle":"$872b6c"}},
+  "a32ef1":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$0d9086","paragraphStyle":"$872b6c"}},
+  "a38d4a":["updateTextStyle","foregroundColor on","cell","part","styled","plain","plain"],
+  "a3cab2":["updateTextStyle","link on","cell","part","plain","edge","plain"],
+  "a4d003":{
+   "startIndex":0,
+   "endIndex":46,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$0513a0",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":"$3969cd","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$88da2d"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "a5957f":{
+   "startIndex":44,
+   "endIndex":49,
+   "content":[{"startIndex":45,"endIndex":49,"paragraph":{"elements":"$08de2c","paragraphStyle":"$872b6c"}}]
+  },
+  "a641c0":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 37 para words.\n","textStyle":{}}}],
+  "a74317":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{"elements":"$ae830e","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "a77641":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$1213aa","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "a77948":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$1213aa","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "a94ca0":{"content":"Alpha gamma delta\n","textStyle":{}},
+  "a997f0":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$f9c0d2","paragraphStyle":"$09c686"}},
+  "aa5c46":{"startIndex":27,"endIndex":40,"textRun":"$6220f4"},
+  "aa94e5":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 40 para words.\n","textStyle":{}}}],
+  "ac6d22":{"startIndex":0,"endIndex":17,"paragraph":{"elements":"$226135","paragraphStyle":"$872b6c"}},
+  "aceced":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 45 para words.\n","textStyle":{}}}],
+  "adaa6d":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$baa9e1","paragraphStyle":"$09c686"}},
+  "adc117":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$c8d436","paragraphStyle":"$09c686"}},
+  "adfa2d":{
+   "startIndex":0,
+   "endIndex":40,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$0513a0",{"startIndex":15,"endIndex":39,"tableCells":[{"startIndex":16,"endIndex":34,"content":[{"startIndex":17,"endIndex":34,"paragraph":{"elements":"$c8f5c3","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$32a428"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "ae04ad":["deleteContentRange","","cell","part","plain","edge","plain"],
+  "ae830e":["$fbd3f9","$d9bfc7","$ccb0a6"],
+  "af0aa5":{
+   "startIndex":0,
+   "endIndex":50,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$10e00f",{"startIndex":15,"endIndex":49,"tableCells":[{"startIndex":16,"endIndex":44,"content":[{"startIndex":17,"endIndex":44,"paragraph":{"elements":"$4a6f7b","paragraphStyle":"$872b6c"}}]},"$a5957f"]}]
+   }
+  },
+  "b00f76":{"tableColumnProperties":["$1d12fb","$1d12fb"]},
+  "b02cdd":{
+   "LIST_1":{
+    "listProperties":{"nestingLevels":[{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%0","indentFirstLine":{"magnitude":18,"unit":"PT"},"indentStart":{"magnitude":36,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%1","indentFirstLine":{"magnitude":54,"unit":"PT"},"indentStart":{"magnitude":72,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%2","indentFirstLine":{"magnitude":90,"unit":"PT"},"indentStart":{"magnitude":108,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%3","indentFirstLine":{"magnitude":126,"unit":"PT"},"indentStart":{"magnitude":144,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%4","indentFirstLine":{"magnitude":162,"unit":"PT"},"indentStart":{"magnitude":180,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%5","indentFirstLine":{"magnitude":198,"unit":"PT"},"indentStart":{"magnitude":216,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%6","indentFirstLine":{"magnitude":234,"unit":"PT"},"indentStart":{"magnitude":252,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%7","indentFirstLine":{"magnitude":270,"unit":"PT"},"indentStart":{"magnitude":288,"unit":"PT"},"textStyle":"$456a27","startNumber":1},{"bulletAlignment":"START","glyphSymbol":"-","glyphFormat":"%8","indentFirstLine":{"magnitude":306,"unit":"PT"},"indentStart":{"magnitude":324,"unit":"PT"},"textStyle":"$456a27","startNumber":1}]}
+   }
+  },
+  "b09736":["updateTextStyle","link on","cell","part","styled","plain","plain"],
+  "b0a779":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$e71333","paragraphStyle":"$872b6c"}},
+  "b0e3c4":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{"elements":"$ae830e","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "b2401c":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$695a1f","paragraphStyle":"$09c686"}},
+  "b2911c":["$1266b9","$8385be","$657363"],
+  "b2e597":{"startIndex":23,"endIndex":27,"textRun":"$31b230"},
+  "b2f5c2":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$27961f","paragraphStyle":"$09c686"}},
+  "b32271":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 07 para words.\n","textStyle":{}}}],
+  "b349d2":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 28 para words.\n","textStyle":{}}}],
+  "b38add":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$f5b9f2","paragraphStyle":"$872b6c"}},
+  "b39957":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 01 para words.\n","textStyle":{}}}],
+  "b3f6a7":{
+   "export":"$67a9e6",
+   "documents.get":{
+    "$meta":{"documentId":"doc-1","revisionId":"rev-4","dropped_styles_sha256":"$db4700"},
+    "body":{"$content":["$6f79bd","$baf190","$8edca0",{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$8efdf7","paragraphStyle":"$0331e6","bullet":"$e55afa"}},"$8edca0","$4d0f93","$8edca0",{"startIndex":0,"endIndex":45,"table":{"rows":2,"columns":2,"tableRows":["$10e00f",{"startIndex":15,"endIndex":44,"tableCells":[{"startIndex":16,"endIndex":39,"content":[{"startIndex":17,"endIndex":39,"paragraph":{"elements":"$927604","paragraphStyle":"$872b6c"}}]},"$90fc39"]}]}},"$8edca0","$7265c7","$8edca0",{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$8efdf7","paragraphStyle":"$872b6c"}},"$8edca0","$9562c2","$8edca0",{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$e9ec03","paragraphStyle":"$0331e6","bullet":"$e55afa"}},"$8edca0","$77d8df","$8edca0",{"startIndex":0,"endIndex":45,"table":{"rows":2,"columns":2,"tableRows":["$10e00f",{"startIndex":15,"endIndex":44,"tableCells":[{"startIndex":16,"endIndex":39,"content":[{"startIndex":17,"endIndex":39,"paragraph":{"elements":"$3ec475","paragraphStyle":"$872b6c"}}]},"$90fc39"]}]}},"$8edca0","$435d19","$8edca0",{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$e9ec03","paragraphStyle":"$872b6c"}},"$8edca0","$7473e4","$8edca0",{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$1ccb67","paragraphStyle":"$0331e6","bullet":"$e55afa"}},"$8edca0","$941583","$8edca0",{"startIndex":0,"endIndex":46,"table":{"rows":2,"columns":2,"tableRows":["$10e00f",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":"$269a9f","paragraphStyle":"$872b6c"}}]},"$cb10b8"]}]}},"$8edca0","$bfa303","$8edca0",{"startIndex":0,"endIndex":46,"table":{"rows":2,"columns":2,"tableRows":["$10e00f",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":"$53fbc3","paragraphStyle":"$872b6c"}}]},"$cb10b8"]}]}},"$8edca0","$d4a191","$8edca0","$b72978","$8edca0","$b0a779","$8edca0","$d310e2","$8edca0","$b51117","$8edca0","$774d76","$8edca0","$4b9cf6","$8edca0","$d2c5e5","$8edca0","$a2faad","$8edca0","$2a056b","$8edca0","$736be5","$8edca0","$faa55d","$8edca0","$a32ef1","$8edca0","$3ddd7e","$8edca0","$08abe5","$8edca0","$0770ea","$8edca0","$5a4529","$8edca0","$2dda99","$8edca0","$7317d3","$8edca0","$7bfbc4","$8edca0","$ce069d","$8edca0","$a77641","$8edca0","$250957","$8edca0","$771eac","$8edca0","$005710","$8edca0","$019a33","$8edca0","$75f177","$8edca0","$f23de1","$8edca0","$ff2b23","$8edca0","$5a02bb","$8edca0","$e4ba56","$8edca0","$855bb6","$8edca0","$538dd3","$8edca0","$91600a","$8edca0","$19b411","$8edca0","$bce9e5","$8edca0","$82082b","$8edca0","$2a7511","$8edca0","$1b9eb7","$8edca0","$513158","$8edca0","$2789df","$8edca0","$d1691c","$8edca0","$83bac2","$8edca0","$1db60f","$8edca0","$785ad8","$8edca0","$fab13e","$8edca0","$e2a629","$8edca0","$7138b6","$8edca0","$619bf7","$8edca0","$ac6d22","$8edca0","$373ead","$8edca0","$c83bdf","$8edca0","$c8c306","$8edca0","$bd5e3e","$8edca0","$35a631","$8edca0","$143c0e","$8edca0","$4d4ee6","$8edca0","$af0aa5","$8edca0","$98a238","$8edca0","$076cad","$8edca0","$a19807","$8edca0","$de3093","$8edca0","$87d7fe","$8edca0","$25dab2","$8edca0","$2d1cf8","$8edca0","$66c81e","$8edca0","$e6dff3","$8edca0","$47f33e","$8edca0","$3a8a53","$8edca0",{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$300a67","paragraphStyle":"$0331e6","bullet":"$e55afa"}},"$8edca0","$e4cf7c","$8edca0",{"startIndex":0,"endIndex":45,"table":{"rows":2,"columns":2,"tableRows":["$10e00f",{"startIndex":15,"endIndex":44,"tableCells":[{"startIndex":16,"endIndex":39,"content":[{"startIndex":17,"endIndex":39,"paragraph":{"elements":"$607ece","paragraphStyle":"$872b6c"}}]},"$90fc39"]}]}},"$8edca0","$306afa","$8edca0",{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$300a67","paragraphStyle":"$872b6c"}},"$8edca0","$1908bf","$8edca0",{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$ce89a8","paragraphStyle":"$0331e6","bullet":"$e55afa"}},"$8edca0","$52ff8e","$8edca0",{"startIndex":0,"endIndex":46,"table":{"rows":2,"columns":2,"tableRows":["$10e00f",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":"$ff5845","paragraphStyle":"$872b6c"}}]},"$cb10b8"]}]}},"$8edca0","$b38add","$8edca0",{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$c8ffb8","paragraphStyle":"$0331e6","bullet":"$e55afa"}},"$8edca0","$780024","$8edca0",{"startIndex":0,"endIndex":46,"table":{"rows":2,"columns":2,"tableRows":["$10e00f",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":"$6a0c41","paragraphStyle":"$872b6c"}}]},"$cb10b8"]}]}},"$8edca0","$10e43b"]},
+    "lists":"$910dc7"
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "b4138e":{
+   "startIndex":0,
+   "endIndex":50,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$0513a0",{"startIndex":15,"endIndex":49,"tableCells":[{"startIndex":16,"endIndex":44,"content":[{"startIndex":17,"endIndex":44,"paragraph":{"elements":["$d8175b","$59f455",{"startIndex":39,"endIndex":43,"textRun":"$8c3512"},{"startIndex":43,"endIndex":44,"textRun":{"content":"\n","textStyle":{}}}],"paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$0f83c8"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "b51117":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$41ea49","paragraphStyle":"$872b6c"}},
+  "b556c8":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 29 para words.\n","textStyle":{}}}],
+  "b61a68":[
+   "$921413",
+   "$becc88",
+   {"startIndex":22,"endIndex":26,"textRun":"$8c3512"},
+   {"startIndex":26,"endIndex":27,"textRun":{"content":"\n","textStyle":{}}}
+  ],
+  "b67e96":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 24 para words.\n","textStyle":{}}}],
+  "b69cc7":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$68b3f1","paragraphStyle":"$09c686"}},
+  "b6d8c1":{"startIndex":517,"endIndex":522},
+  "b72978":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{"elements":"$db0011","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "b76ece":{
+   "startIndex":0,
+   "endIndex":45,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$10e00f",{"startIndex":15,"endIndex":44,"tableCells":[{"startIndex":16,"endIndex":39,"content":[{"startIndex":17,"endIndex":39,"paragraph":{"elements":"$8f4bd0","paragraphStyle":"$872b6c"}}]},"$90fc39"]}]
+   }
+  },
+  "b847d4":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$ef5948","paragraphStyle":"$09c686"}},
+  "b92203":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$b556c8","paragraphStyle":"$09c686"}},
+  "b93248":{
+   "startIndex":0,
+   "endIndex":41,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$0513a0",{"startIndex":15,"endIndex":40,"tableCells":[{"startIndex":16,"endIndex":35,"content":[{"startIndex":17,"endIndex":35,"paragraph":{"elements":"$7eb688","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},{"startIndex":35,"endIndex":40,"content":[{"startIndex":36,"endIndex":40,"paragraph":{"elements":"$37bfa2","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "b93653":{"startIndex":0,"endIndex":18,"paragraph":{"elements":"$86942f","paragraphStyle":"$09c686"}},
+  "baa9e1":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 08 para words.\n","textStyle":{}}}],
+  "baf190":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$fd0f7c","paragraphStyle":"$872b6c"}},
+  "bb180f":["updateTextStyle","link on","bullet","part","plain","plain","plain"],
+  "bb9695":{
+   "argv":["sync","case.md"],
+   "exit":0,
+   "stdout":{"text":"in sync: neither case.md nor the Doc changed since the last sync\n","odd":[]},
+   "stderr":{"text":"","odd":[]},
+   "sent":[],
+   "_reads":["export","get_doc","export","version"]
+  },
+  "bc2b92":["updateTextStyle","foregroundColor on","bullet","part","styled","plain","plain"],
+  "bc3010":["$745653",{"startIndex":10,"endIndex":14,"textRun":"$31b230"},"$09758d"],
+  "bce9e5":{
+   "startIndex":0,
+   "endIndex":40,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$10e00f",{"startIndex":15,"endIndex":39,"tableCells":[{"startIndex":16,"endIndex":34,"content":[{"startIndex":17,"endIndex":34,"paragraph":{"elements":"$84f50e","paragraphStyle":"$872b6c"}}]},"$3703e0"]}]
+   }
+  },
+  "bceac2":{"startIndex":17,"endIndex":27,"textRun":"$8c9532"},
+  "bcfb44":["$2e9da4",{"startIndex":28,"endIndex":33,"textRun":"$e5f5ba"},"$7c9759"],
+  "bd5e3e":{
+   "startIndex":0,
+   "endIndex":50,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$10e00f",{"startIndex":15,"endIndex":49,"tableCells":[{"startIndex":16,"endIndex":44,"content":[{"startIndex":17,"endIndex":44,"paragraph":{"elements":"$126dcf","paragraphStyle":"$872b6c"}}]},"$a5957f"]}]
+   }
+  },
+  "bd6321":{"content":" beta gamma delta\n","textStyle":{}},
+  "bec662":{"startIndex":0,"endIndex":17,"paragraph":{"elements":"$226135","paragraphStyle":"$09c686"}},
+  "becc88":{"startIndex":17,"endIndex":22,"textRun":"$e5f5ba"},
+  "bf2506":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$161ad7","paragraphStyle":"$09c686"}},
+  "bfa303":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$baa9e1","paragraphStyle":"$872b6c"}},
+  "c07add":["deleteContentRange","","para","part","edge","link","plain"],
+  "c09674":[
+   {
+    "step":"delete and insert",
+    "what":"$7c1796",
+    "kind":"sync",
+    "file_before":"$ed2169",
+    "gdoc_as_last_read":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 24 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$e5c422","requiredRevisionId":"REVISION_ID"},"reply":{"replies":"$f3ec65","writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":"$f3ec65","commentUpdateState":"NO_UPDATES_REQUESTED"}}],"_reads":"$043089"},
+    "way":"requests",
+    "closing_check":"passed",
+    "after":{"export":"$3f4074","documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $2218ac $f01395 $7ec7d8 $f01395 $904686 $f01395 $0ce270 $f01395 $262ef4 $f01395 $a997f0 $f01395 $b0e3c4 $f01395 $4a7c3a $f01395 $097e0c $f01395 $4cce8b $f01395 $e05565 $f01395 $0ba24d $f01395 $667f80 $f01395 $13e26c $f01395 $df4466 $f01395 $adaa6d $f01395 $df4466 $f01395 $c2a7c0 $f01395 $2218ac $f01395 $d6a20f $f01395 $904686 $f01395 $51c51d $f01395 $262ef4 $f01395 $e91c7b $f01395 $ef0716 $f01395 $b69cc7 $f01395 $94c712 $f01395 $d21a00 $f01395 $6d7495 $f01395 $95a975 $f01395 $667f80 $f01395 $b2f5c2 $f01395 $df4466 $f01395 $12e06b $f01395 $667f80 $f01395 $65043f $f01395 $df4466 $f01395 $3bbfcf $f01395 $a77948 $f01395 $1ff81a $f01395 $197c0b $f01395 $0d59fd $f01395 $9cb975 $f01395 $948d2f $f01395 $e5ab03 $f01395 $3102d7 $f01395 $adfa2d $f01395 $5c5c82 $f01395 $fa5ff1 $f01395 $9d6902 $f01395 $f60c24 $f01395 $0d813d $f01395 $1a92f7 $f01395 $36f0bd $f01395 $2615b2 $f01395 $755060 $f01395 $483b06 $f01395 $b92203 $f01395 $b93248 $f01395 $80d63f $f01395 $b93653 $f01395 $833997 $f01395 $a23fdc $f01395 $e23668 $f01395 $18e30f $f01395 $80ddeb $f01395 $bec662 $f01395 $0383e6 $f01395 $f776ee $f01395 $ef8976 $f01395 $e9caf4 $f01395 $84516b $f01395 $8e4cf7 $f01395 $3cad6b $f01395 $d01e98 $f01395 $b2401c $f01395 $72f101 $f01395 $9a6703 $f01395 $b4138e $f01395 $2f1cd0 $f01395 $f33a44 $f01395 $87073e $f01395 $9e97e7 $f01395 $cb8dce $f01395 $e3e76e $f01395 $b847d4 $f01395 $b0e3c4 $f01395 $7ffc72 $f01395 $097e0c $f01395 $e00120 $f01395 $e05565 $f01395 $adc117 $f01395 $667f80 $f01395 $0a3a0a $f01395 $df4466 $f01395 $f0b964 $f01395 $667f80 $f01395 $67275e $f01395 $df4466 $f01395 $0211a0]"},"lists":"$b02cdd"},"_settle":"md2gdoc's own settled read"},
+    "file_after":"$ed2169",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$3f4074","local":"$ed2169","rules":2,"footer":false},
+    "reads_as_file":true
+   },
+   {
+    "step":"code and green",
+    "what":"$16f6ec",
+    "kind":"sync",
+    "file_before":"$7792d9",
+    "gdoc_as_last_read":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 20 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$762c1c","requiredRevisionId":"REVISION_ID"},"reply":{"replies":"$a23e8b","writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":"$a23e8b","commentUpdateState":"NO_UPDATES_REQUESTED"}}],"_reads":"$043089"},
+    "way":"requests",
+    "closing_check":"passed",
+    "after":{"export":"$8b408d","documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $f01395 $2218ac $f01395 $7ec7d8 $f01395 $904686 $f01395 $0ce270 $f01395 $262ef4 $f01395 $a997f0 $f01395 $b0e3c4 $f01395 $4a7c3a $f01395 $097e0c $f01395 $4cce8b $f01395 $e05565 $f01395 $0ba24d $f01395 $667f80 $f01395 $13e26c $f01395 $df4466 $f01395 $adaa6d $f01395 $df4466 $f01395 $c2a7c0 $f01395 $c3599c $f01395 $d6a20f $f01395 $18fee7 $f01395 $51c51d $f01395 $8ecdb1 $f01395 $e91c7b $f01395 $63f13d $f01395 $b69cc7 $f01395 $172163 $f01395 $d21a00 $f01395 $1960e2 $f01395 $95a975 $f01395 $88b313 $f01395 $b2f5c2 $f01395 $351ca0 $f01395 $12e06b $f01395 $384b04 $f01395 $65043f $f01395 $c25be1 $f01395 $3bbfcf $f01395 $a77948 $f01395 $1ff81a $f01395 $197c0b $f01395 $0d59fd $f01395 $9cb975 $f01395 $948d2f $f01395 $e5ab03 $f01395 $3102d7 $f01395 $adfa2d $f01395 $5c5c82 $f01395 $fa5ff1 $f01395 $9d6902 $f01395 $f60c24 $f01395 $0d813d $f01395 $1a92f7 $f01395 $36f0bd $f01395 $2615b2 $f01395 $755060 $f01395 $483b06 $f01395 $b92203 $f01395 $b93248 $f01395 $80d63f $f01395 $b93653 $f01395 $833997 $f01395 $a23fdc $f01395 $e23668 $f01395 $18e30f $f01395 $80ddeb $f01395 $bec662 $f01395 $0383e6 $f01395 $f776ee $f01395 $ef8976 $f01395 $e9caf4 $f01395 $84516b $f01395 $8e4cf7 $f01395 $3cad6b $f01395 $d01e98 $f01395 $b2401c $f01395 $72f101 $f01395 $9a6703 $f01395 $b4138e $f01395 $2f1cd0 $f01395 $f33a44 $f01395 $87073e $f01395 $9e97e7 $f01395 $cb8dce $f01395 $e3e76e $f01395 $b847d4 $f01395 $b0e3c4 $f01395 $7ffc72 $f01395 $097e0c $f01395 $e00120 $f01395 $e05565 $f01395 $adc117 $f01395 $667f80 $f01395 $0a3a0a $f01395 $df4466 $f01395 $f0b964 $f01395 $667f80 $f01395 $67275e $f01395 $df4466 $f01395 $0211a0]"},"lists":"$b02cdd"},"_settle":"md2gdoc's own settled read"},
+    "file_after":"$7792d9",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$8b408d","local":"$7792d9","rules":2,"footer":false},
+    "reads_as_file":true
+   },
+   {
+    "step":"link and bold",
+    "what":"$24bef3",
+    "kind":"sync",
+    "file_before":"$8a8d6e",
+    "gdoc_as_last_read":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 16 requests\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$3dec1a","requiredRevisionId":"REVISION_ID"},"reply":{"replies":"$d8c2e7","writeControl":"$4dc1b2","documentId":"$281919","suggestionResponses":"$d8c2e7","commentUpdateState":"NO_UPDATES_REQUESTED"}}],"_reads":"$043089"},
+    "way":"requests",
+    "closing_check":"passed",
+    "after":"$1fa23f",
+    "file_after":"$8a8d6e",
+    "state_after":"$0d889b",
+    "reads_as_file":true
+   },
+   {
+    "step":"quiet",
+    "what":"$de2609",
+    "kind":"sync",
+    "file_before":"$8a8d6e",
+    "gdoc_as_last_read":true,
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$1fa23f",
+    "file_after":"$8a8d6e",
+    "state_after":"$0d889b",
+    "reads_as_file":true,
+    "quiet":true
+   }
+  ],
+  "c22be4":["insertText","w","cell","inside","plain","styled",""],
+  "c25be1":{
+   "startIndex":0,
+   "endIndex":46,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$0513a0",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":"$005f86","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$88da2d"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "c2a7c0":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$416b7b","paragraphStyle":"$09c686"}},
+  "c3599c":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{"elements":"$db0011","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "c46cab":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$e624fd",
+   "local":"$586a2c",
+   "rules":2,
+   "footer":false
+  },
+  "c4d8bf":["$745653",{"startIndex":10,"endIndex":14,"textRun":"$5db486"},"$09758d"],
+  "c789d4":["updateTextStyle","bold on","bullet","part","styled","plain","plain"],
+  "c83bdf":{
+   "startIndex":0,
+   "endIndex":27,
+   "paragraph":{"elements":"$c4d8bf","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "c84773":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+  "c8c306":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$8615fc","paragraphStyle":"$872b6c"}},
+  "c8d436":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 46 para words.\n","textStyle":{}}}],
+  "c8f5c3":["$2e9da4",{"startIndex":28,"endIndex":33,"textRun":"$8d0f3f"},"$7c9759"],
+  "c8ffb8":["$fbd3f9",{"startIndex":6,"endIndex":10,"textRun":"$682f71"},"$46fd32"],
+  "cab5b1":{"content":"Alpha beta gamma ","textStyle":{}},
+  "caf36e":["$fbd3f9","$d9bfc7","$46fd32"],
+  "cb10b8":{
+   "startIndex":40,
+   "endIndex":45,
+   "content":[{"startIndex":41,"endIndex":45,"paragraph":{"elements":"$770d42","paragraphStyle":"$872b6c"}}]
+  },
+  "cb8dce":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$64a2eb","paragraphStyle":"$09c686"}},
+  "cc7592":{"content":"two\n","textStyle":{}},
+  "ccb0a6":{"startIndex":10,"endIndex":22,"textRun":"$9f3491"},
+  "ccf840":{
+   "startIndex":0,
+   "endIndex":23,
+   "paragraph":{"elements":"$995abb","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "ce069d":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$3c95aa","paragraphStyle":"$872b6c"}},
+  "ce89a8":["$921413",{"startIndex":17,"endIndex":22,"textRun":"$5243cf"},"$873ec0"],
+  "d01e98":{
+   "startIndex":0,
+   "endIndex":50,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$0513a0",{"startIndex":15,"endIndex":49,"tableCells":[{"startIndex":16,"endIndex":44,"content":[{"startIndex":17,"endIndex":44,"paragraph":{"elements":"$4a6f7b","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$0f83c8"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "d05f16":["updateTextStyle","bold on","cell","part","plain","edge","plain"],
+  "d1691c":{
+   "startIndex":0,
+   "endIndex":41,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$10e00f",{"startIndex":15,"endIndex":40,"tableCells":[{"startIndex":16,"endIndex":35,"content":[{"startIndex":17,"endIndex":35,"paragraph":{"elements":"$7eb688","paragraphStyle":"$872b6c"}}]},{"startIndex":35,"endIndex":40,"content":[{"startIndex":36,"endIndex":40,"paragraph":{"elements":"$37bfa2","paragraphStyle":"$872b6c"}}]}]}]
+   }
+  },
+  "d21a00":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$e44631","paragraphStyle":"$09c686"}},
+  "d2c5e5":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{"elements":"$9eba3a","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "d310e2":{
+   "startIndex":0,
+   "endIndex":45,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$10e00f",{"startIndex":15,"endIndex":44,"tableCells":[{"startIndex":16,"endIndex":39,"content":[{"startIndex":17,"endIndex":39,"paragraph":{"elements":"$8c1132","paragraphStyle":"$872b6c"}}]},"$90fc39"]}]
+   }
+  },
+  "d38c8b":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 49 para words.\n","textStyle":{}}}],
+  "d46cd4":{"content":"beta","textStyle":{"bold":true}},
+  "d4a191":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$416b7b","paragraphStyle":"$872b6c"}},
+  "d4c232":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$ae830e","paragraphStyle":"$872b6c"}},
+  "d4d3a9":{
+   "startIndex":0,
+   "endIndex":45,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$10e00f",{"startIndex":15,"endIndex":44,"tableCells":[{"startIndex":16,"endIndex":39,"content":[{"startIndex":17,"endIndex":39,"paragraph":{"elements":"$52500d","paragraphStyle":"$872b6c"}}]},"$90fc39"]}]
+   }
+  },
+  "d4d707":{"content":"delta\n","textStyle":{"bold":true}},
+  "d6a20f":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$e71333","paragraphStyle":"$09c686"}},
+  "d6fab5":{
+   "doc_id":"$281919",
+   "link":"$43c434",
+   "version":"VERSION",
+   "snapshot":"$67a9e6",
+   "local":"$8a8d6e",
+   "rules":2,
+   "footer":false
+  },
+  "d79f1a":{
+   "startIndex":0,
+   "endIndex":46,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$10e00f",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":"$1852ce","paragraphStyle":"$872b6c"}}]},"$cb10b8"]}]
+   }
+  },
+  "d8175b":{"startIndex":17,"endIndex":34,"textRun":"$cab5b1"},
+  "d84f9b":["deleteContentRange","","bullet","part","plain","plain","link"],
+  "d8c2e7":[{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}],
+  "d8fa2b":["updateTextStyle","bold on","bullet","part","link","plain","plain"],
+  "d9614c":{
+   "content":"Alpha",
+   "textStyle":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"https://example.com/a"}}
+  },
+  "d97d42":{"content":"Alpha beta ","textStyle":{}},
+  "d9bfc7":{"startIndex":6,"endIndex":10,"textRun":"$31b230"},
+  "dab83e":["updateTextStyle","bold on","para","part","link","plain","plain"],
+  "db0011":["$fbd3f9","$67db24","$f85dea","$ff8e8d"],
+  "db4700":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "de2609":"`md2gdoc sync` again at once: it must say in sync and send nothing",
+  "de3093":{
+   "startIndex":0,
+   "endIndex":50,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$10e00f",{"startIndex":15,"endIndex":49,"tableCells":[{"startIndex":16,"endIndex":44,"content":[{"startIndex":17,"endIndex":44,"paragraph":{"elements":["$d8175b","$59f455",{"startIndex":39,"endIndex":44,"textRun":"$6f5b1a"}],"paragraphStyle":"$872b6c"}}]},"$a5957f"]}]
+   }
+  },
+  "df1dbb":["updateTextStyle","bold on","bullet","part","plain","edge","plain"],
+  "df4466":{
+   "startIndex":0,
+   "endIndex":46,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$0513a0",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":"$1852ce","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$88da2d"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "e00120":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$aceced","paragraphStyle":"$09c686"}},
+  "e028ca":["$921413","$becc88",{"startIndex":22,"endIndex":27,"textRun":"$6f5b1a"}],
+  "e05565":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$ae830e","paragraphStyle":"$09c686"}},
+  "e23668":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$36f43a","paragraphStyle":"$09c686"}},
+  "e281f2":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"https://example.com/n"}},
+  "e2a629":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$36f43a","paragraphStyle":"$872b6c"}},
+  "e3e76e":{
+   "startIndex":0,
+   "endIndex":50,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$0513a0",{"startIndex":15,"endIndex":49,"tableCells":[{"startIndex":16,"endIndex":44,"content":[{"startIndex":17,"endIndex":44,"paragraph":{"elements":"$663fef","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$0f83c8"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "e44631":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 14 para words.\n","textStyle":{}}}],
+  "e4ba56":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$b67e96","paragraphStyle":"$872b6c"}},
+  "e4cf7c":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$60f9d1","paragraphStyle":"$872b6c"}},
+  "e55afa":{"listId":"LIST_1","textStyle":{}},
+  "e5ab03":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$8bca0e","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "e5c422":[
+   {"insertText":{"location":{"index":2246},"text":"new "}},
+   {"insertText":{"location":{"index":2185},"text":"new "}},
+   {"insertText":{"location":{"index":2163},"text":" new"}},
+   {"insertText":{"location":{"index":2113},"text":" new"}},
+   {"insertText":{"location":{"index":2052},"text":" new"}},
+   {"insertText":{"location":{"index":1986},"text":"new "}},
+   {"insertText":{"location":{"index":1925},"text":"new "}},
+   {"insertText":{"location":{"index":1875},"text":"new "}},
+   {"insertText":{"location":{"index":1814},"text":"new "}},
+   {"deleteContentRange":{"range":{"startIndex":1764,"endIndex":1770}}},
+   {"deleteContentRange":{"range":{"startIndex":1714,"endIndex":1720}}},
+   {"deleteContentRange":{"range":{"startIndex":1653,"endIndex":1659}}},
+   {"deleteContentRange":{"range":{"startIndex":1615,"endIndex":1620}}},
+   {"deleteContentRange":{"range":{"startIndex":1565,"endIndex":1570}}},
+   {"deleteContentRange":{"range":{"startIndex":1504,"endIndex":1509}}},
+   {"deleteContentRange":{"range":{"startIndex":1470,"endIndex":1476}}},
+   {"deleteContentRange":{"range":{"startIndex":1420,"endIndex":1426}}},
+   {"deleteContentRange":{"range":{"startIndex":1359,"endIndex":1365}}},
+   {"deleteContentRange":{"range":{"startIndex":1310,"endIndex":1316}}},
+   {"deleteContentRange":{"range":{"startIndex":1260,"endIndex":1266}}},
+   {"deleteContentRange":{"range":{"startIndex":1199,"endIndex":1205}}},
+   {"deleteContentRange":{"range":{"startIndex":1155,"endIndex":1161}}},
+   {"deleteContentRange":{"range":{"startIndex":1105,"endIndex":1111}}},
+   {"deleteContentRange":{"range":{"startIndex":1044,"endIndex":1050}}}
+  ],
+  "e5f5ba":{
+   "content":"delta",
+   "textStyle":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"https://example.com/d"}}
+  },
+  "e624fd":{
+   "text":"Para before the block.\n\n- Alpha [beta](https://example.com/b)gamma delta\n\nSep 01 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha [beta](https://example.com/b)gamma delta | two |\n\nSep 02 para words.\n\nAlpha [beta](https://example.com/b)gamma delta\n\nSep 03 para words.\n\n- Alpha `beta`gamma delta\n\nSep 04 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha `beta`gamma delta | two |\n\nSep 05 para words.\n\nAlpha `beta`gamma delta\n\nSep 06 para words.\n\n- Alpha beta gamma delta\n\nSep 07 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma delta | two |\n\nSep 08 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma delta | two |\n\nSep 09 para words.\n\n- Alpha [beta](https://example.com/b)gamma delta\n\nSep 10 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha [beta](https://example.com/b)gamma delta | two |\n\nSep 11 para words.\n\nAlpha [beta](https://example.com/b)gamma delta\n\nSep 12 para words.\n\n- Alpha **beta**gamma delta\n\nSep 13 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha **beta**gamma delta | two |\n\nSep 14 para words.\n\nAlpha **beta**gamma delta\n\nSep 15 para words.\n\n- Alpha beta gamma delta\n\nSep 16 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma delta | two |\n\nSep 17 para words.\n\n- Alpha beta gamma delta\n\nSep 18 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma delta | two |\n\nSep 19 para words.\n\n- Alpha beta gamma [delta](https://example.com/d)\n\nSep 20 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma [delta](https://example.com/d) | two |\n\nSep 21 para words.\n\nAlpha beta gamma [delta](https://example.com/d)\n\nSep 22 para words.\n\n- Alpha beta gamma `delta`\n\nSep 23 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma `delta` | two |\n\nSep 24 para words.\n\nAlpha beta gamma `delta`\n\nSep 25 para words.\n\n- Alpha beta gamma [delta](https://example.com/d)\n\nSep 26 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma delta | two |\n\nSep 27 para words.\n\nAlpha beta gamma `delta`\n\nSep 28 para words.\n\n- Alpha [beta](https://example.com/b) gamma delta\n\nSep 29 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma delta | two |\n\nSep 30 para words.\n\nAlpha [beta](https://example.com/b) gamma delta\n\nSep 31 para words.\n\n- Alpha [beta](https://example.com/b) gamma delta\n\nSep 32 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha [beta](https://example.com/b) gamma delta | two |\n\nSep 33 para words.\n\nAlpha [beta](https://example.com/b) gamma delta\n\nSep 34 para words.\n\n- Alpha [beta](https://example.com/b) gamma delta\n\nSep 35 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha [beta](https://example.com/b) gamma delta | two |\n\nSep 36 para words.\n\n- Alpha `beta` gamma delta\n\nSep 37 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha `beta` gamma delta | two |\n\nSep 38 para words.\n\n- Alpha beta gamma [delta](https://example.com/d)\n\nSep 39 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma [delta](https://example.com/d) | two |\n\nSep 40 para words.\n\nAlpha beta gamma [delta](https://example.com/d)\n\nSep 41 para words.\n\n- [Alpha](https://example.com/a) beta gamma delta\n\nSep 42 para words.\n\n| Name | Value |\n| :---- | :---- |\n| [Alpha](https://example.com/a) beta gamma delta | two |\n\nSep 43 para words.\n\n- Alpha `beta`gamma delta\n\nSep 44 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha `beta`gamma delta | two |\n\nSep 45 para words.\n\nAlpha `beta`gamma delta\n\nSep 46 para words.\n\n- Alpha beta gamma delta\n\nSep 47 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma delta | two |\n\nSep 48 para words.\n\n- Alpha beta gamma delta\n\nSep 49 para words.\n\n| Name | Value |\n| :---- | :---- |\n| Alpha beta gamma delta | two |\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "e6dff3":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$64a2eb","paragraphStyle":"$872b6c"}},
+  "e6f481":["updateTextStyle","bold on","cell","part","plain","plain","plain"],
+  "e71333":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 10 para words.\n","textStyle":{}}}],
+  "e8064d":{
+   "startIndex":0,
+   "endIndex":46,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$10e00f",{"startIndex":15,"endIndex":45,"tableCells":[{"startIndex":16,"endIndex":40,"content":[{"startIndex":17,"endIndex":40,"paragraph":{"elements":"$3969cd","paragraphStyle":"$872b6c"}}]},"$cb10b8"]}]
+   }
+  },
+  "e91c7b":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$9d50e2","paragraphStyle":"$09c686"}},
+  "e9caf4":{
+   "startIndex":0,
+   "endIndex":50,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":["$0513a0",{"startIndex":15,"endIndex":49,"tableCells":[{"startIndex":16,"endIndex":44,"content":[{"startIndex":17,"endIndex":44,"paragraph":{"elements":"$126dcf","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$0f83c8"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "e9ec03":["$fbd3f9","$d9bfc7","$024671","$ff8e8d"],
+  "eaa367":{"startIndex":6,"endIndex":10,"textRun":"$d46cd4"},
+  "eab1d2":["updateTextStyle","link on","cell","part","plain","plain","plain"],
+  "ebb6d9":["$fbd3f9","$67db24","$ccb0a6"],
+  "ed2169":{
+   "text":"Para before the block.\n\n- Alpha [beta](https://example.com/b)gamma delta\n\nSep 01 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha [beta](https://example.com/b)gamma delta | two |\n\nSep 02 para words.\n\nAlpha [beta](https://example.com/b)gamma delta\n\nSep 03 para words.\n\n- Alpha `beta`gamma delta\n\nSep 04 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha `beta`gamma delta | two |\n\nSep 05 para words.\n\nAlpha `beta`gamma delta\n\nSep 06 para words.\n\n- Alpha beta gamma delta\n\nSep 07 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma delta | two |\n\nSep 08 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma delta | two |\n\nSep 09 para words.\n\n- Alpha [beta](https://example.com/b)gamma delta\n\nSep 10 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha [beta](https://example.com/b)gamma delta | two |\n\nSep 11 para words.\n\nAlpha [beta](https://example.com/b)gamma delta\n\nSep 12 para words.\n\n- Alpha **beta**gamma delta\n\nSep 13 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha **beta**gamma delta | two |\n\nSep 14 para words.\n\nAlpha **beta**gamma delta\n\nSep 15 para words.\n\n- Alpha beta gamma delta\n\nSep 16 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma delta | two |\n\nSep 17 para words.\n\n- Alpha beta gamma delta\n\nSep 18 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma delta | two |\n\nSep 19 para words.\n\n- Alpha beta [delta](https://example.com/d)\n\nSep 20 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta [delta](https://example.com/d) | two |\n\nSep 21 para words.\n\nAlpha beta [delta](https://example.com/d)\n\nSep 22 para words.\n\n- Alpha beta `delta`\n\nSep 23 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta `delta` | two |\n\nSep 24 para words.\n\nAlpha beta `delta`\n\nSep 25 para words.\n\n- Alpha beta gamma\n\nSep 26 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma | two |\n\nSep 27 para words.\n\nAlpha beta gamma\n\nSep 28 para words.\n\n- Alpha gamma delta\n\nSep 29 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha gamma delta | two |\n\nSep 30 para words.\n\nAlpha gamma delta\n\nSep 31 para words.\n\n- [beta](https://example.com/b) gamma delta\n\nSep 32 para words.\n\n| Name | Value |\n| --- | --- |\n| [beta](https://example.com/b) gamma delta | two |\n\nSep 33 para words.\n\n[beta](https://example.com/b) gamma delta\n\nSep 34 para words.\n\n- Alpha new [beta](https://example.com/b) gamma delta\n\nSep 35 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha new [beta](https://example.com/b) gamma delta | two |\n\nSep 36 para words.\n\n- Alpha new `beta` gamma delta\n\nSep 37 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha new `beta` gamma delta | two |\n\nSep 38 para words.\n\n- Alpha beta gamma [delta](https://example.com/d) new\n\nSep 39 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma [delta](https://example.com/d) new | two |\n\nSep 40 para words.\n\nAlpha beta gamma [delta](https://example.com/d) new\n\nSep 41 para words.\n\n- new [Alpha](https://example.com/a) beta gamma delta\n\nSep 42 para words.\n\n| Name | Value |\n| --- | --- |\n| new [Alpha](https://example.com/a) beta gamma delta | two |\n\nSep 43 para words.\n\n- Alpha `beta`gamma delta\n\nSep 44 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha `beta`gamma delta | two |\n\nSep 45 para words.\n\nAlpha `beta`gamma delta\n\nSep 46 para words.\n\n- Alpha beta gamma delta\n\nSep 47 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma delta | two |\n\nSep 48 para words.\n\n- Alpha beta gamma delta\n\nSep 49 para words.\n\n| Name | Value |\n| --- | --- |\n| Alpha beta gamma delta | two |\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "ef0716":{
+   "startIndex":0,
+   "endIndex":22,
+   "paragraph":{"elements":"$1b5be2","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "ef5948":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 43 para words.\n","textStyle":{}}}],
+  "ef8339":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 25 para words.\n","textStyle":{}}}],
+  "ef8976":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$8615fc","paragraphStyle":"$09c686"}},
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":"$c84773",
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f0b964":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$f5b9f2","paragraphStyle":"$09c686"}},
+  "f1a12d":{"weightedFontFamily":{"fontFamily":"Roboto Mono"}},
+  "f23de1":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$8bca0e","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "f33a44":{"startIndex":0,"endIndex":27,"paragraph":{"elements":"$b61a68","paragraphStyle":"$09c686"}},
+  "f396b2":["updateTextStyle","weightedFontFamily on","para","part","styled","plain","plain"],
+  "f3e06b":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 41 para words.\n","textStyle":{}}}],
+  "f3ec65":[{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}],
+  "f40518":["$fbd3f9","$67db24","$46fd32"],
+  "f5b9f2":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 48 para words.\n","textStyle":{}}}],
+  "f60c24":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$4c077e","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "f776ee":{
+   "startIndex":0,
+   "endIndex":27,
+   "paragraph":{"elements":"$c4d8bf","paragraphStyle":"$16c851","bullet":"$e55afa"}
+  },
+  "f77875":["updateTextStyle","bold on","cell","part","link","plain","plain"],
+  "f85dea":{"startIndex":10,"endIndex":15,"textRun":"$2f3679"},
+  "f88ef8":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 21 para words.\n","textStyle":{}}}],
+  "f89d73":{"startIndex":16,"endIndex":17,"textRun":{"content":"\n","textStyle":{}}},
+  "f9097e":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 26 para words.\n","textStyle":{}}}],
+  "f9c0d2":[{"startIndex":0,"endIndex":19,"textRun":{"content":"Sep 03 para words.\n","textStyle":{}}}],
+  "f9ff40":[{"startIndex":40,"endIndex":44,"textRun":"$cc7592"}],
+  "fa5ff1":{"startIndex":0,"endIndex":17,"paragraph":{"elements":"$8bca0e","paragraphStyle":"$09c686"}},
+  "faa55d":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$9eba3a","paragraphStyle":"$872b6c"}},
+  "fab13e":{
+   "startIndex":0,
+   "endIndex":17,
+   "paragraph":{"elements":"$226135","paragraphStyle":"$0331e6","bullet":"$e55afa"}
+  },
+  "fbd3f9":{"startIndex":0,"endIndex":6,"textRun":"$8ad831"},
+  "fbf877":{"startIndex":828,"endIndex":833},
+  "fd0f7c":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+  "ff2b23":{"startIndex":0,"endIndex":19,"paragraph":{"elements":"$103586","paragraphStyle":"$872b6c"}},
+  "ff5845":["$d8175b",{"startIndex":34,"endIndex":39,"textRun":"$5243cf"},"$2af859"],
+  "ff8e8d":{"startIndex":15,"endIndex":22,"textRun":"$0ac0d7"}
+ }
+}

@@ -1,0 +1,773 @@
+{
+ "format":1,
+ "item":"J4",
+ "stage":7,
+ "title":"small cases the chains do not reach",
+ "asked":"On Google, with the guard on: relative and anchor links written and pulled, the md's spelling kept; a link by a heading's id, its `{#slug}` read off; the refusals of `_inner_link_lost`, `_edge_backtick` and `_cell_aside`, each writing nothing.",
+ "account":"a personal Google account (not Workspace)",
+ "measurements":{
+  "J4 links, spans, a heading's id, a backtick, a spaced cell":{
+   "case":null,
+   "input":"$81ae4a",
+   "input_from":"live.py: a heading, relative and anchor links, plain lines and a table of two rows",
+   "planned":[
+    {"step":"links written","what":"$f6dafb","kind":"sync"},
+    {"step":"spans made plain","what":"$ba2006","kind":"sync"},
+    {"step":"a word beside a relative link","what":"$3fa843","kind":"doc edit"},
+    {"step":"pull","what":"$77660e","kind":"sync"},
+    {"step":"$61ca4d","what":"$9965e9","kind":"doc edit"},
+    {"step":"the heading's id carried","what":"$f90334","kind":"sync"},
+    {"step":"quiet, the heading's id","what":"$de2609","kind":"sync"},
+    {"step":"the id's paragraph edited","what":"$afb577","kind":"sync"},
+    {"step":"a backtick-edged span","what":"$58a77b","kind":"sync"},
+    {"step":"a cell spaced by hand","what":"$ce50cd","kind":"doc edit"},
+    {"step":"quiet, the spaced cell","what":"$de2609","kind":"sync"},
+    {"step":"the spaced cell's words moved","what":"$1b1963","kind":"sync"},
+    {"step":"quiet","what":"$de2609","kind":"sync"}
+   ],
+   "runs":[
+    {"run":"A","_at":"2026-12-17T08:34:03Z","route":"files.create","before":"$ad0790","_id_shape":"$49aa84","file_before":"$81ae4a","state_before":"$d5df92","steps":"$13636a"},
+    {"run":"B","_at":"2026-12-17T08:34:54Z","route":"files.create","before":"$ad0790","_id_shape":{"underscore_beside_dash":false,"underscores":1,"dashes":0},"file_before":"$81ae4a","state_before":"$d5df92","steps":"$13636a"}
+   ],
+   "agree":true,
+   "differences":[],
+   "kind":"product",
+   "setup":"put",
+   "expect":null,
+   "offline":null,
+   "shapes_not_proven_when_sent":[
+    ["links written",[]],
+    ["spans made plain",[]],
+    ["a word beside a relative link",[]],
+    ["$61ca4d",[]],
+    ["a cell spaced by hand",[["updateParagraphStyle","fields spaceAbove","cell","text","cell","cell",""]]]
+   ],
+   "allowed":[],
+   "model":{
+    "run":"model",
+    "_at":"2026-12-17T08:34:03Z",
+    "route":"files.create",
+    "before":{"export":"$495521","documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-1","dropped_styles_sha256":"$db4700"},"body":{"$content":["$6f79bd","$baf190","$bbe46e",{"startIndex":0,"endIndex":30,"paragraph":{"elements":"$51f19d","paragraphStyle":"$872b6c"}},"$8edca0",{"startIndex":0,"endIndex":34,"paragraph":{"elements":"$d37eba","paragraphStyle":"$872b6c"}},"$8edca0","$7e4886","$8edca0",{"startIndex":0,"endIndex":26,"paragraph":{"elements":"$511d7a","paragraphStyle":"$872b6c"}},"$8edca0","$72d3dc","$8edca0","$426263","$8edca0","$e78950","$8edca0","$10e43b"]}},"_settle":"$59f175","_reads_that_were_not_the_settled_one":0,"_rounds":1},
+    "_id_shape":"$49aa84",
+    "file_before":"$81ae4a",
+    "state_before":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$495521","local":"$81ae4a","rules":2,"footer":false},
+    "steps":[{"step":"links written","what":"$f6dafb","kind":"sync","file_before":"$c38577","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"$3d9d0f","stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$079c42","requiredRevisionId":"rev-1"},"reply":{"writeControl":{"requiredRevisionId":"rev-2"}}}],"_reads":"$043089"},"way":"requests","closing_check":"passed","after":{"export":"$86b57b","documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-2","dropped_styles_sha256":"$db4700"},"body":{"$content":"[$6f79bd $baf190 $bbe46e $ba3f3d $8edca0 $ff161b $8edca0 $7e4886 $8edca0 $4ed17e $8edca0 $72d3dc $8edca0 $426263 $8edca0 $e78950 $8edca0 $10e43b]"}},"_settle":"md2gdoc's own settled read"},"file_after":"$c38577","state_after":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$86b57b","local":"$c38577","rules":2,"footer":false},"reads_as_file":true},{"step":"spans made plain","what":"$ba2006","kind":"sync","file_before":"$d202cd","gdoc_as_last_read":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"$3d9d0f","stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$1dc348","requiredRevisionId":"rev-2"},"reply":{"writeControl":{"requiredRevisionId":"rev-3"}}}],"_reads":"$043089"},"way":"requests","closing_check":"passed","after":{"export":"$3cb92b","documents.get":{"$meta":{"documentId":"doc-1","revisionId":"rev-3","dropped_styles_sha256":"$db4700"},"body":{"$content":"[$6f79bd $baf190 $bbe46e $ba3f3d $8edca0 $ff161b $8edca0 $7e4886 $8edca0 $4ed17e $8edca0 $72d3dc $8edca0 $be12c1 $8edca0 $e78950 $8edca0 $10e43b]"}},"_settle":"md2gdoc's own settled read"},"file_after":"$d202cd","state_after":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$3cb92b","local":"$d202cd","rules":2,"footer":false},"reads_as_file":true},{"step":"a word beside a relative link","what":"$3fa843","kind":"doc edit","requests":"$1aa88e","write_control":"$331260","_tries":{"n":1,"failed":[]},"reply":{"writeControl":{"requiredRevisionId":"rev-4"}},"after":"$ca7b7c"},{"step":"pull","what":"$77660e","kind":"sync","file_before":"$d202cd","command":"$65d843","way":"nothing written","closing_check":"not run: no requests sent","after":"$ca7b7c","file_after":"$f8a741","state_after":{"doc_id":"$281919","link":"$43c434","version":"VERSION","snapshot":"$2aec00","local":"$f8a741","rules":2,"footer":false},"reads_as_file":true,"carried":true},{"step":"$61ca4d","what":"$9965e9","kind":"doc edit","requests":"$1e056c","write_control":"$331260","_tries":{"n":1,"failed":[]},"reply":{"writeControl":{"requiredRevisionId":"rev-5"}},"after":"$366608"},{"step":"the heading's id carried","what":"$f90334","kind":"sync","file_before":"$f8a741","command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit: pulled, nothing to push\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[],"_reads":"$615e35"},"way":"nothing written","closing_check":"not run: no requests sent","after":"$366608","file_after":"$bda08f","state_after":"$4e425a","reads_as_file":false,"carried":true},{"step":"quiet, the heading's id","what":"$de2609","kind":"sync","file_before":"$bda08f","gdoc_as_last_read":true,"command":"$bb9695","way":"nothing written","closing_check":"not run: no requests sent","after":"$366608","file_after":"$bda08f","state_after":"$4e425a","reads_as_file":false,"quiet":true},{"step":"the id's paragraph edited","what":"$afb577","kind":"sync","file_before":"$01c4f0","gdoc_as_last_read":true,"command":"$fd423e","way":"exit 3","why":"$5b3ab6","closing_check":"not run: no requests sent","after":"$366608","file_after":"$01c4f0","state_after":"$4e425a","reads_as_file":false,"nothing_changed":true},{"step":"a backtick-edged span","what":"$58a77b","kind":"sync","file_before":"$1b780b","gdoc_as_last_read":true,"command":"$2aa983","way":"exit 3","why":"$f7fc64","closing_check":"not run: no requests sent","after":"$366608","file_after":"$1b780b","state_after":"$4e425a","reads_as_file":false,"nothing_changed":true},{"step":"a cell spaced by hand","what":"$ce50cd","kind":"doc edit","requests":"$b6a9d7","write_control":"$331260","_tries":{"n":1,"failed":[]},"reply":{"writeControl":{"requiredRevisionId":"rev-6"}},"after":"$3314a1"},{"step":"quiet, the spaced cell","what":"$de2609","kind":"sync","file_before":"$bda08f","command":"$bb9695","way":"nothing written","closing_check":"not run: no requests sent","after":"$3314a1","file_after":"$bda08f","state_after":"$4e425a","reads_as_file":false,"quiet":true},{"step":"the spaced cell's words moved","what":"$1b1963","kind":"sync","file_before":"$9f1cfa","gdoc_as_last_read":true,"command":"$a2b887","way":"exit 3","why":"$81a07b","closing_check":"not run: no requests sent","after":"$3314a1","file_after":"$9f1cfa","state_after":"$4e425a","reads_as_file":false,"nothing_changed":true},{"step":"quiet","what":"$de2609","kind":"sync","file_before":"$bda08f","gdoc_as_last_read":true,"command":"$bb9695","way":"nothing written","closing_check":"not run: no requests sent","after":"$3314a1","file_after":"$bda08f","state_after":"$4e425a","reads_as_file":false,"quiet":true}]
+   }
+  }
+ },
+ "unfinished":{},
+ "store":{
+  "00b1bc":[{"startIndex":48,"endIndex":52,"textRun":{"content":"two\n","textStyle":{}}}],
+  "01c4f0":{
+   "text":"Para before the block.\n\n## Alpha heading words\n\nSee [the setup](docs/setup.md) for Edited more new words.\n\nUp [the parent](../x.md) and [new](./x.md) and [the part](x.md#part) words.\n\nJump to [the heading](#alpha-heading-words) from here.\n\n[Plain](folder/) line of words here.\n\n[Last](#alpha-heading-words) line of more words here.\n\nMixed [the setup](docs/setup.md)span one plain words and **bold**span two here.\n\n| Name | Value |\n| --- | --- |\n| spaced word | one |\n| plain cell | two |\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "0211a0":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$4a1e93","paragraphStyle":"$09c686"}},
+  "043089":["export","get_doc","export","version","export","get_doc","export","version"],
+  "0513a0":{
+   "startIndex":1,
+   "endIndex":15,
+   "tableCells":[
+    {"startIndex":2,"endIndex":8,"content":[{"startIndex":3,"endIndex":8,"paragraph":{"elements":"$61745c","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},
+    {"startIndex":8,"endIndex":15,"content":[{"startIndex":9,"endIndex":15,"paragraph":{"elements":"$569fa5","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}
+   ],
+   "tableRowStyle":{"minRowHeight":{"unit":"PT"},"tableHeader":true}
+  },
+  "079c42":[
+   {
+    "updateTextStyle":{"range":{"startIndex":142,"endIndex":147},"textStyle":{"link":{"url":"http://folder/"}},"fields":"link"}
+   },
+   {"insertText":{"location":{"index":93},"text":"new and "}},
+   {
+    "updateTextStyle":{"range":{"startIndex":93,"endIndex":96},"textStyle":{"link":{"url":"http://./x.md"}},"fields":"link"}
+   },
+   {"insertText":{"location":{"index":67},"text":"new "}}
+  ],
+  "089db1":{"namedStyleType":"NORMAL_TEXT","alignment":"START","direction":"LEFT_TO_RIGHT"},
+  "09c686":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT"},
+  "0a156e":{
+   "content":"the part",
+   "textStyle":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"http://x.md#part"}}
+  },
+  "0dcd87":{"content":" and ","textStyle":{}},
+  "10e43b":{"startIndex":0,"endIndex":22,"paragraph":{"elements":"$4a1e93","paragraphStyle":"$872b6c"}},
+  "11661e":{
+   "endIndex":1,
+   "sectionBreak":{
+    "sectionStyle":{"columnSeparatorStyle":"NONE","contentDirection":"LEFT_TO_RIGHT","sectionType":"CONTINUOUS"}
+   }
+  },
+  "13636a":[
+   {
+    "step":"links written",
+    "what":"$f6dafb",
+    "kind":"sync",
+    "file_before":"$c38577",
+    "gdoc_as_last_read":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"$224015","stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$079c42","requiredRevisionId":"REVISION_ID"},"reply":"$62cfdc"}],"_reads":"$043089"},
+    "way":"requests",
+    "closing_check":"passed",
+    "after":{"export":"$86b57b","documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $8d5bc2 $c73367 $f01395 $547c98 $f01395 $f86782 $f01395 $14d669 $f01395 $f605c7 $f01395 $e842e6 $f01395 $a80651 $f01395 $0211a0]"}},"_settle":"md2gdoc's own settled read"},
+    "file_after":"$c38577",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$86b57b","local":"$c38577","rules":2,"footer":false},
+    "reads_as_file":true
+   },
+   {
+    "step":"spans made plain",
+    "what":"$ba2006",
+    "kind":"sync",
+    "file_before":"$d202cd",
+    "gdoc_as_last_read":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"$224015","stderr":{"text":"","odd":[]},"sent":[{"call":"batch_update","args":{"requests":"$1dc348","requiredRevisionId":"REVISION_ID"},"reply":"$62cfdc"}],"_reads":"$043089"},
+    "way":"requests",
+    "closing_check":"passed",
+    "after":{"export":"$3cb92b","documents.get":{"$meta":"$51ab57","body":{"$content":"[$11661e $73a9d8 $8d5bc2 $c73367 $f01395 $547c98 $f01395 $f86782 $f01395 $14d669 $f01395 $f605c7 $f01395 $f467eb $f01395 $a80651 $f01395 $0211a0]"}},"_settle":"md2gdoc's own settled read"},
+    "file_after":"$d202cd",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$3cb92b","local":"$d202cd","rules":2,"footer":false},
+    "reads_as_file":true
+   },
+   {
+    "step":"a word beside a relative link",
+    "what":"$3fa843",
+    "kind":"doc edit",
+    "requests":"$1aa88e",
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":"$d5b032"
+   },
+   {
+    "step":"pull",
+    "what":"$77660e",
+    "kind":"sync",
+    "file_before":"$d202cd",
+    "command":"$65d843",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$d5b032",
+    "file_after":"$f8a741",
+    "state_after":{"doc_id":"$281919","link":"$6f01d0","version":"VERSION","snapshot":"$2aec00","local":"$f8a741","rules":2,"footer":false},
+    "reads_as_file":true,
+    "carried":true
+   },
+   {
+    "step":"$61ca4d",
+    "what":"$9965e9",
+    "kind":"doc edit",
+    "requests":"$1e056c",
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":"$83fb03"
+   },
+   {
+    "step":"the heading's id carried",
+    "what":"$f90334",
+    "kind":"sync",
+    "file_before":"$f8a741",
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":{"text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk: pulled, nothing to push\n","odd":[]},"stderr":{"text":"","odd":[]},"sent":[],"_reads":"$615e35"},
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$83fb03",
+    "file_after":"$bda08f",
+    "state_after":"$a77ed7",
+    "reads_as_file":false,
+    "carried":true
+   },
+   {
+    "step":"quiet, the heading's id",
+    "what":"$de2609",
+    "kind":"sync",
+    "file_before":"$bda08f",
+    "gdoc_as_last_read":true,
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$83fb03",
+    "file_after":"$bda08f",
+    "state_after":"$a77ed7",
+    "reads_as_file":false,
+    "quiet":true
+   },
+   {
+    "step":"the id's paragraph edited",
+    "what":"$afb577",
+    "kind":"sync",
+    "file_before":"$01c4f0",
+    "gdoc_as_last_read":true,
+    "command":"$fd423e",
+    "way":"exit 3",
+    "why":"$5b3ab6",
+    "closing_check":"not run: no requests sent",
+    "after":"$83fb03",
+    "file_after":"$01c4f0",
+    "state_after":"$a77ed7",
+    "reads_as_file":false,
+    "nothing_changed":true
+   },
+   {
+    "step":"a backtick-edged span",
+    "what":"$58a77b",
+    "kind":"sync",
+    "file_before":"$1b780b",
+    "gdoc_as_last_read":true,
+    "command":"$2aa983",
+    "way":"exit 3",
+    "why":"$f7fc64",
+    "closing_check":"not run: no requests sent",
+    "after":"$83fb03",
+    "file_after":"$1b780b",
+    "state_after":"$a77ed7",
+    "reads_as_file":false,
+    "nothing_changed":true
+   },
+   {
+    "step":"a cell spaced by hand",
+    "what":"$ce50cd",
+    "kind":"doc edit",
+    "requests":"$b6a9d7",
+    "write_control":"$331260",
+    "_tries":{"n":1,"failed":[]},
+    "reply":"$df36cd",
+    "after":"$d81e80"
+   },
+   {
+    "step":"quiet, the spaced cell",
+    "what":"$de2609",
+    "kind":"sync",
+    "file_before":"$bda08f",
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$d81e80",
+    "file_after":"$bda08f",
+    "state_after":"$a77ed7",
+    "reads_as_file":false,
+    "quiet":true
+   },
+   {
+    "step":"the spaced cell's words moved",
+    "what":"$1b1963",
+    "kind":"sync",
+    "file_before":"$9f1cfa",
+    "gdoc_as_last_read":true,
+    "command":"$a2b887",
+    "way":"exit 3",
+    "why":"$81a07b",
+    "closing_check":"not run: no requests sent",
+    "after":"$d81e80",
+    "file_after":"$9f1cfa",
+    "state_after":"$a77ed7",
+    "reads_as_file":false,
+    "nothing_changed":true
+   },
+   {
+    "step":"quiet",
+    "what":"$de2609",
+    "kind":"sync",
+    "file_before":"$bda08f",
+    "gdoc_as_last_read":true,
+    "command":"$bb9695",
+    "way":"nothing written",
+    "closing_check":"not run: no requests sent",
+    "after":"$d81e80",
+    "file_after":"$bda08f",
+    "state_after":"$a77ed7",
+    "reads_as_file":false,
+    "quiet":true
+   }
+  ],
+  "14d669":{"startIndex":0,"endIndex":26,"paragraph":{"elements":"$4227ae","paragraphStyle":"$09c686"}},
+  "168c0a":{
+   "text":"Para before the block.\n\n## **Alpha heading words** {#alpha-heading-words}\n\nSee [the setup](http://docs/setup.md) for Edited more new words.\n\nUp [the parent](../x.md) and [new](./x.md) and [the part](http://x.md#part) words.\n\nJump to [the heading](#alpha-heading-words) from here.\n\n[Plain](http://folder/) line of words here.\n\n[Last](#alpha-heading-words) line of words here.\n\nMixed [the setup](http://docs/setup.md)span one plain words and **bold**span two here.\n\n| Name | Value |\n| :---- | :---- |\n| spaced word | one |\n| plain cell | two |\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "181efe":{
+   "content":"the setup",
+   "textStyle":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"http://docs/setup.md"}}
+  },
+  "1aa88e":[{"insertText":{"location":{"index":62},"text":"Edited "}}],
+  "1b1963":"the two body rows' first cells exchanged: refused, the spacing a person set kept",
+  "1b780b":{
+   "text":"Para before the block.\n\n## Alpha heading words\n\nSee [the setup](docs/setup.md) for Edited more new words.\n\nUp [the parent](../x.md) and [new](./x.md) and [the part](x.md#part) words.\n\nJump to [the heading](#alpha-heading-words) from here.\n\n[Plain](folder/) line `` ` = _ `` of words here.\n\n[Last](#alpha-heading-words) line of words here.\n\nMixed [the setup](docs/setup.md)span one plain words and **bold**span two here.\n\n| Name | Value |\n| --- | --- |\n| spaced word | one |\n| plain cell | two |\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "1bc47f":{
+   "startIndex":29,
+   "endIndex":34,
+   "content":[{"startIndex":30,"endIndex":34,"paragraph":{"elements":"$47f8b9","paragraphStyle":"$089db1"}}],
+   "tableCellStyle":"$82ca2e"
+  },
+  "1d12fb":{"widthType":"EVENLY_DISTRIBUTED"},
+  "1dc348":[
+   {"updateTextStyle":{"range":"$ea95ec","textStyle":{},"fields":"weightedFontFamily"}},
+   {"updateTextStyle":{"range":"$8b4a1d","textStyle":{},"fields":"weightedFontFamily"}},
+   {"updateTextStyle":{"range":"$ea95ec","textStyle":{},"fields":"foregroundColor"}},
+   {"updateTextStyle":{"range":"$8b4a1d","textStyle":{},"fields":"foregroundColor"}}
+  ],
+  "1e056c":[
+   {
+    "updateTextStyle":{"range":{"startIndex":188,"endIndex":192},"textStyle":{"link":{"headingId":"HEADING_1"}},"fields":"link"}
+   }
+  ],
+  "1f9fdf":{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$740570","paragraphStyle":"$872b6c"}},
+  "1fde03":[{"startIndex":36,"endIndex":47,"textRun":{"content":"plain cell\n","textStyle":{}}}],
+  "2173a1":{"startIndex":40,"endIndex":44,"textRun":{"content":"bold","textStyle":{"bold":true}}},
+  "224015":{
+   "text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 4 requests\n",
+   "odd":[]
+  },
+  "22af7f":{"startIndex":0,"endIndex":41,"paragraph":{"elements":"$aea5c2","paragraphStyle":"$872b6c"}},
+  "281919":"00000000000000000000000000000000000000000000",
+  "295a3e":{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$740570","paragraphStyle":"$09c686"}},
+  "2aa983":{
+   "argv":["sync","case.md"],
+   "exit":3,
+   "stdout":{"text":"","odd":[]},
+   "stderr":{
+    "text":"sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The block it is in, the gdoc, could not be rewritten either: md2gdoc cannot rewrite a block that holds a code span that opens or ends with a backtick, which Google's export writes with no space inside its fence (CS-002 raw), so that the gdoc after any write would not read as the md. Nothing was written and case.md.gdoc.json is as it was; `md2gdoc sync --replace case.md` writes the whole md to the gdoc instead, its comments carried. Not in place: a change the writer is not proven for (a code span that opens or ends with a backtick, which Google's export writes with no space inside its fence (CS-002 raw), so that the gdoc after any write would not read as the md)\n",
+    "odd":[]
+   },
+   "sent":[],
+   "_reads":"$615e35"
+  },
+  "2aec00":{
+   "text":"Para before the block.\n\n## **Alpha heading words**\n\nSee [the setup](http://docs/setup.md) for Edited more new words.\n\nUp [the parent](../x.md) and [new](./x.md) and [the part](http://x.md#part) words.\n\nJump to [the heading](#alpha-heading-words) from here.\n\n[Plain](http://folder/) line of words here.\n\nLast line of words here.\n\nMixed [the setup](http://docs/setup.md)span one plain words and **bold**span two here.\n\n| Name | Value |\n| :---- | :---- |\n| spaced word | one |\n| plain cell | two |\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "314d28":[
+   "$511f2d",
+   "$f11834",
+   {"startIndex":15,"endIndex":23,"textRun":{"content":"span one","textStyle":"$45f38d"}},
+   "$9ab481",
+   "$2173a1",
+   {"startIndex":44,"endIndex":52,"textRun":{"content":"span two","textStyle":"$45f38d"}},
+   "$8c92fc"
+  ],
+  "331260":"the requiredRevisionId of the documents.get before",
+  "3314a1":{
+   "export":"$168c0a",
+   "documents.get":{
+    "$meta":{"documentId":"doc-1","revisionId":"rev-6","dropped_styles_sha256":"$db4700"},
+    "body":{"$content":["$6f79bd","$baf190","$bbe46e","$22af7f","$8edca0","$ff161b","$8edca0","$7e4886","$8edca0","$4ed17e","$8edca0","$1f9fdf","$8edca0","$be12c1","$8edca0",{"startIndex":0,"endIndex":53,"table":{"rows":3,"columns":2,"tableRows":["$af03e8",{"startIndex":15,"endIndex":34,"tableCells":[{"startIndex":16,"endIndex":29,"content":[{"startIndex":17,"endIndex":29,"paragraph":{"elements":"$787185","paragraphStyle":{"namedStyleType":"NORMAL_TEXT","spaceAbove":{"magnitude":12,"unit":"PT"}}}}]},"$c78be3"]},"$42a699"]}},"$8edca0","$10e43b"]}
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "366608":{
+   "export":"$168c0a",
+   "documents.get":{
+    "$meta":{"documentId":"doc-1","revisionId":"rev-5","dropped_styles_sha256":"$db4700"},
+    "body":{"$content":"[$6f79bd $baf190 $bbe46e $22af7f $8edca0 $ff161b $8edca0 $7e4886 $8edca0 $4ed17e $8edca0 $1f9fdf $8edca0 $be12c1 $8edca0 $e78950 $8edca0 $10e43b]"}
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "3cb92b":{
+   "text":"Para before the block.\n\n## **Alpha heading words**\n\nSee [the setup](http://docs/setup.md) for more new words.\n\nUp [the parent](../x.md) and [new](./x.md) and [the part](http://x.md#part) words.\n\nJump to [the heading](#alpha-heading-words) from here.\n\n[Plain](http://folder/) line of words here.\n\nLast line of words here.\n\nMixed [the setup](http://docs/setup.md)span one plain words and **bold**span two here.\n\n| Name | Value |\n| :---- | :---- |\n| spaced word | one |\n| plain cell | two |\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "3d9d0f":{
+   "text":"synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit by 4 requests\n",
+   "odd":[]
+  },
+  "3e45d1":{"startIndex":0,"endIndex":41,"paragraph":{"elements":"$aea5c2","paragraphStyle":"$09c686"}},
+  "3fa843":"the recorder's own `insertText` of `Edited ` before `more new words`",
+  "4227ae":[
+   {
+    "startIndex":0,
+    "endIndex":5,
+    "textRun":{"content":"Plain","textStyle":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"http://folder/"}}}
+   },
+   {"startIndex":5,"endIndex":26,"textRun":"$8b4267"}
+  ],
+  "426263":{"startIndex":0,"endIndex":59,"paragraph":{"elements":"$314d28","paragraphStyle":"$872b6c"}},
+  "42a699":{
+   "startIndex":34,
+   "endIndex":52,
+   "tableCells":[
+    {"startIndex":35,"endIndex":47,"content":[{"startIndex":36,"endIndex":47,"paragraph":{"elements":"$1fde03","paragraphStyle":"$872b6c"}}]},
+    {"startIndex":47,"endIndex":52,"content":[{"startIndex":48,"endIndex":52,"paragraph":{"elements":"$00b1bc","paragraphStyle":"$872b6c"}}]}
+   ]
+  },
+  "43c434":"https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit",
+  "45f38d":{
+   "foregroundColor":{"color":{"rgbColor":{"red":0.09411765,"green":0.5019608,"blue":0.21960784}}},
+   "weightedFontFamily":{"fontFamily":"Roboto Mono","weight":400}
+  },
+  "46db29":{"content":" words.\n","textStyle":{}},
+  "47f8b9":[{"startIndex":30,"endIndex":34,"textRun":{"content":"one\n","textStyle":{}}}],
+  "495521":{
+   "text":"Para before the block.\n\n## **Alpha heading words**\n\nSee [the setup](http://docs/setup.md) for more words.\n\nUp [the parent](../x.md) and [the part](http://x.md#part) words.\n\nJump to [the heading](#alpha-heading-words) from here.\n\nPlain line of words here.\n\nLast line of words here.\n\nMixed [the setup](http://docs/setup.md)`span one` plain words and **bold**`span two` here.\n\n| Name | Value |\n| :---- | :---- |\n| spaced word | one |\n| plain cell | two |\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "49aa84":{"underscore_beside_dash":false,"underscores":0,"dashes":0},
+  "4a1e93":[{"startIndex":0,"endIndex":22,"textRun":{"content":"Para after the block.\n","textStyle":{}}}],
+  "4c3725":[{"startIndex":0,"endIndex":25,"textRun":{"content":"Last line of words here.\n","textStyle":{}}}],
+  "4dc1b2":{"requiredRevisionId":"REVISION_ID"},
+  "4e425a":{
+   "doc_id":"$281919",
+   "link":"$43c434",
+   "version":"VERSION",
+   "snapshot":"$b31c16",
+   "local":"$bda08f",
+   "rules":2,
+   "footer":false
+  },
+  "4ed17e":{"startIndex":0,"endIndex":26,"paragraph":{"elements":"$4227ae","paragraphStyle":"$872b6c"}},
+  "511d7a":[{"startIndex":0,"endIndex":26,"textRun":{"content":"Plain line of words here.\n","textStyle":{}}}],
+  "511f2d":{"startIndex":0,"endIndex":6,"textRun":{"content":"Mixed ","textStyle":{}}},
+  "51ab57":{
+   "revisionId":"REVISION_ID",
+   "suggestionsViewMode":"SUGGESTIONS_INLINE",
+   "documentId":"$281919",
+   "commentsViewMode":"COMMENTS_VIEW_MODE_OMITTED",
+   "dropped_styles_sha256":"2bf64b6631c0cc2b15d175d42b63ccafb39e40b500a60c1f50559b713de4cb44"
+  },
+  "51f19d":[
+   "$9c084a",
+   "$a20692",
+   {"startIndex":13,"endIndex":30,"textRun":{"content":" for more words.\n","textStyle":{}}}
+  ],
+  "543b04":[
+   "$9c084a",
+   "$a20692",
+   {"startIndex":13,"endIndex":34,"textRun":{"content":" for more new words.\n","textStyle":{}}}
+  ],
+  "547c98":{"startIndex":0,"endIndex":42,"paragraph":{"elements":"$f1642c","paragraphStyle":"$09c686"}},
+  "569fa5":[{"startIndex":9,"endIndex":15,"textRun":{"content":"Value\n","textStyle":{"bold":true}}}],
+  "58a77b":"`` `` ` = _ `` `` put in the plain line: refused, nothing written",
+  "59f175":{"reads":2,"differing":0,"tried_again":0,"check":"the write is seen"},
+  "5b3ab6":"sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The block it is in, the paragraph from 'Last line of words here.', could not be rewritten either: the write would lose formatting set in the gdoc, which no request is proven to put back there ('L",
+  "615e35":["export","get_doc","export","version"],
+  "61745c":[{"startIndex":3,"endIndex":8,"textRun":{"content":"Name\n","textStyle":{"bold":true}}}],
+  "61ca4d":"a link to the heading by its id",
+  "62cfdc":{
+   "replies":[{},{},{},{}],
+   "writeControl":"$4dc1b2",
+   "documentId":"$281919",
+   "suggestionResponses":[{},{},{},{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "65d843":{
+   "argv":["pull","case.md"],
+   "exit":0,
+   "stdout":{"text":"pulled case.md: changed\n","odd":[]},
+   "stderr":{"text":"","odd":[]},
+   "sent":[],
+   "_reads":"$615e35"
+  },
+  "6f01d0":"https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk",
+  "6f79bd":{"endIndex":1,"sectionBreak":{}},
+  "72d3dc":{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$4c3725","paragraphStyle":"$872b6c"}},
+  "73a9d8":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$fd0f7c","paragraphStyle":"$09c686"}},
+  "740570":[
+   {
+    "startIndex":0,
+    "endIndex":4,
+    "textRun":{"content":"Last","textStyle":{"underline":true,"foregroundColor":"$9bba45","link":{"headingId":"HEADING_1"}}}
+   },
+   {"startIndex":4,"endIndex":25,"textRun":"$8b4267"}
+  ],
+  "77660e":"`md2gdoc pull`: the gdoc's word carried, every link as the md spells it",
+  "787185":[{"startIndex":17,"endIndex":29,"textRun":{"content":"spaced word\n","textStyle":{}}}],
+  "7e4886":{"startIndex":0,"endIndex":31,"paragraph":{"elements":"$81a59a","paragraphStyle":"$872b6c"}},
+  "81a07b":"sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The block it is in, the table of 3 rows from 'Name|Value|', could not be rewritten either: the write would lose formatting set in the gdoc, which no request is proven to put back there ('plain ce",
+  "81a59a":[
+   {"startIndex":0,"endIndex":8,"textRun":{"content":"Jump to ","textStyle":{}}},
+   {
+    "startIndex":8,
+    "endIndex":19,
+    "textRun":{"content":"the heading","textStyle":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"#alpha-heading-words"}}}
+   },
+   {"startIndex":19,"endIndex":31,"textRun":{"content":" from here.\n","textStyle":{}}}
+  ],
+  "81ae4a":{
+   "text":"Para before the block.\n\n## Alpha heading words\n\nSee [the setup](docs/setup.md) for more words.\n\nUp [the parent](../x.md) and [the part](x.md#part) words.\n\nJump to [the heading](#alpha-heading-words) from here.\n\nPlain line of words here.\n\nLast line of words here.\n\nMixed [the setup](docs/setup.md)`span one` plain words and **bold**`span two` here.\n\n| Name | Value |\n| --- | --- |\n| spaced word | one |\n| plain cell | two |\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "82ca2e":{
+   "rowSpan":1,
+   "columnSpan":1,
+   "backgroundColor":{},
+   "paddingLeft":{"magnitude":5,"unit":"PT"},
+   "paddingRight":{"magnitude":5,"unit":"PT"},
+   "paddingTop":{"magnitude":5,"unit":"PT"},
+   "paddingBottom":{"magnitude":5,"unit":"PT"},
+   "contentAlignment":"TOP"
+  },
+  "83fb03":{
+   "export":"$168c0a",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $73a9d8 $8d5bc2 $3e45d1 $f01395 $547c98 $f01395 $f86782 $f01395 $14d669 $f01395 $295a3e $f01395 $f467eb $f01395 $a80651 $f01395 $0211a0]"}
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "86b57b":{
+   "text":"Para before the block.\n\n## **Alpha heading words**\n\nSee [the setup](http://docs/setup.md) for more new words.\n\nUp [the parent](../x.md) and [new](./x.md) and [the part](http://x.md#part) words.\n\nJump to [the heading](#alpha-heading-words) from here.\n\n[Plain](http://folder/) line of words here.\n\nLast line of words here.\n\nMixed [the setup](http://docs/setup.md)`span one` plain words and **bold**`span two` here.\n\n| Name | Value |\n| :---- | :---- |\n| spaced word | one |\n| plain cell | two |\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "872b6c":{"namedStyleType":"NORMAL_TEXT"},
+  "8b4267":{"content":" line of words here.\n","textStyle":{}},
+  "8b4a1d":{"startIndex":251,"endIndex":259},
+  "8c92fc":{"startIndex":52,"endIndex":59,"textRun":{"content":" here.\n","textStyle":{}}},
+  "8d5bc2":{
+   "startIndex":0,
+   "endIndex":20,
+   "paragraph":{
+    "elements":"$ba1097",
+    "paragraphStyle":{"headingId":"HEADING_1","namedStyleType":"HEADING_2","direction":"LEFT_TO_RIGHT"}
+   }
+  },
+  "8edca0":{"startIndex":0,"endIndex":1,"paragraph":{"elements":"$c84773","paragraphStyle":"$872b6c"}},
+  "9965e9":"`updateTextStyle` link with the heading's `headingId` over `Last`",
+  "9ab481":{"startIndex":23,"endIndex":40,"textRun":{"content":" plain words and ","textStyle":{}}},
+  "9bba45":{"color":{"rgbColor":{"red":0.06666667,"green":0.33333334,"blue":0.8}}},
+  "9c084a":{"startIndex":0,"endIndex":4,"textRun":{"content":"See ","textStyle":{}}},
+  "9f1cfa":{
+   "text":"Para before the block.\n\n## Alpha heading words\n\nSee [the setup](docs/setup.md) for Edited more new words.\n\nUp [the parent](../x.md) and [new](./x.md) and [the part](x.md#part) words.\n\nJump to [the heading](#alpha-heading-words) from here.\n\n[Plain](folder/) line of words here.\n\n[Last](#alpha-heading-words) line of words here.\n\nMixed [the setup](docs/setup.md)span one plain words and **bold**span two here.\n\n| Name | Value |\n| --- | --- |\n| plain cell | one |\n| spaced word | two |\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "a20692":{"startIndex":4,"endIndex":13,"textRun":"$181efe"},
+  "a2b887":{
+   "argv":["sync","case.md"],
+   "exit":3,
+   "stdout":{"text":"","odd":[]},
+   "stderr":{
+    "text":"sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The block it is in, the table of 3 rows from 'Name|Value|', could not be rewritten either: the write would lose formatting set in the gdoc, which no request is proven to put back there ('plain cell one': spaceAbove set on its table row, which would hold another row's words). Nothing was written and case.md.gdoc.json is as it was; `md2gdoc sync --replace case.md` writes the whole md to the gdoc instead, its comments carried. Not in place: formatting set in the gdoc that the write would lose ('plain cell one': spaceAbove set on its table row, which would hold another row's words)\n",
+    "odd":[]
+   },
+   "sent":[],
+   "_reads":"$615e35"
+  },
+  "a77ed7":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$b31c16",
+   "local":"$bda08f",
+   "rules":2,
+   "footer":false
+  },
+  "a80651":{
+   "startIndex":0,
+   "endIndex":53,
+   "table":{
+    "rows":3,
+    "columns":2,
+    "tableRows":["$0513a0",{"startIndex":15,"endIndex":34,"tableCells":[{"startIndex":16,"endIndex":29,"content":[{"startIndex":17,"endIndex":29,"paragraph":{"elements":"$787185","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},"$1bc47f"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}},"$d469da"],
+    "tableStyle":"$b00f76"
+   }
+  },
+  "ad0790":{
+   "export":"$495521",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$8d5bc2",{"startIndex":0,"endIndex":30,"paragraph":{"elements":"$51f19d","paragraphStyle":"$09c686"}},"$f01395",{"startIndex":0,"endIndex":34,"paragraph":{"elements":"$d37eba","paragraphStyle":"$09c686"}},"$f01395","$f86782","$f01395",{"startIndex":0,"endIndex":26,"paragraph":{"elements":"$511d7a","paragraphStyle":"$09c686"}},"$f01395","$f605c7","$f01395","$e842e6","$f01395","$a80651","$f01395","$0211a0"]}
+   },
+   "_settle":"$59f175",
+   "_reads_that_were_not_the_settled_one":0,
+   "_rounds":1
+  },
+  "aea5c2":[
+   "$9c084a",
+   "$a20692",
+   {"startIndex":13,"endIndex":41,"textRun":{"content":" for Edited more new words.\n","textStyle":{}}}
+  ],
+  "af03e8":{
+   "startIndex":1,
+   "endIndex":15,
+   "tableCells":[
+    {"startIndex":2,"endIndex":8,"content":[{"startIndex":3,"endIndex":8,"paragraph":{"elements":"$61745c","paragraphStyle":"$872b6c"}}]},
+    {"startIndex":8,"endIndex":15,"content":[{"startIndex":9,"endIndex":15,"paragraph":{"elements":"$569fa5","paragraphStyle":"$872b6c"}}]}
+   ],
+   "tableRowStyle":{"tableHeader":true}
+  },
+  "afb577":"`of words here` made `of more words here` in that paragraph: refused, the link by id kept",
+  "b00f76":{"tableColumnProperties":["$1d12fb","$1d12fb"]},
+  "b31c16":{
+   "text":"Para before the block.\n\n## **Alpha heading words**\n\nSee [the setup](http://docs/setup.md) for Edited more new words.\n\nUp [the parent](../x.md) and [new](./x.md) and [the part](http://x.md#part) words.\n\nJump to [the heading](#alpha-heading-words) from here.\n\n[Plain](http://folder/) line of words here.\n\n[Last](#alpha-heading-words) line of words here.\n\nMixed [the setup](http://docs/setup.md)span one plain words and **bold**span two here.\n\n| Name | Value |\n| :---- | :---- |\n| spaced word | one |\n| plain cell | two |\n\nPara after the block.",
+   "odd":["no newline at the end"]
+  },
+  "b6a9d7":[
+   {
+    "updateParagraphStyle":{"range":{"startIndex":291,"endIndex":302},"paragraphStyle":{"spaceAbove":{"magnitude":12,"unit":"PT"}},"fields":"spaceAbove"}
+   }
+  ],
+  "ba1097":[{"startIndex":0,"endIndex":20,"textRun":{"content":"Alpha heading words\n","textStyle":{}}}],
+  "ba2006":"`span one`, right after a link, and `span two`, right after bold words, made plain; then `md2gdoc sync`",
+  "ba3f3d":{"startIndex":0,"endIndex":34,"paragraph":{"elements":"$543b04","paragraphStyle":"$872b6c"}},
+  "baf190":{"startIndex":0,"endIndex":23,"paragraph":{"elements":"$fd0f7c","paragraphStyle":"$872b6c"}},
+  "bb9695":{
+   "argv":["sync","case.md"],
+   "exit":0,
+   "stdout":{"text":"in sync: neither case.md nor the Doc changed since the last sync\n","odd":[]},
+   "stderr":{"text":"","odd":[]},
+   "sent":[],
+   "_reads":"$615e35"
+  },
+  "bbe46e":{
+   "startIndex":0,
+   "endIndex":20,
+   "paragraph":{"elements":"$ba1097","paragraphStyle":{"namedStyleType":"HEADING_2","headingId":"HEADING_1"}}
+  },
+  "bda08f":{
+   "text":"Para before the block.\n\n## Alpha heading words\n\nSee [the setup](docs/setup.md) for Edited more new words.\n\nUp [the parent](../x.md) and [new](./x.md) and [the part](x.md#part) words.\n\nJump to [the heading](#alpha-heading-words) from here.\n\n[Plain](folder/) line of words here.\n\n[Last](#alpha-heading-words) line of words here.\n\nMixed [the setup](docs/setup.md)span one plain words and **bold**span two here.\n\n| Name | Value |\n| --- | --- |\n| spaced word | one |\n| plain cell | two |\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "be12c1":{
+   "startIndex":0,
+   "endIndex":59,
+   "paragraph":{
+    "elements":["$511f2d","$f11834",{"startIndex":15,"endIndex":40,"textRun":{"content":"span one plain words and ","textStyle":{}}},"$2173a1",{"startIndex":44,"endIndex":59,"textRun":{"content":"span two here.\n","textStyle":{}}}],
+    "paragraphStyle":"$872b6c"
+   }
+  },
+  "c38577":{
+   "text":"Para before the block.\n\n## Alpha heading words\n\nSee [the setup](docs/setup.md) for more new words.\n\nUp [the parent](../x.md) and [new](./x.md) and [the part](x.md#part) words.\n\nJump to [the heading](#alpha-heading-words) from here.\n\n[Plain](folder/) line of words here.\n\nLast line of words here.\n\nMixed [the setup](docs/setup.md)`span one` plain words and **bold**`span two` here.\n\n| Name | Value |\n| --- | --- |\n| spaced word | one |\n| plain cell | two |\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "c73367":{"startIndex":0,"endIndex":34,"paragraph":{"elements":"$543b04","paragraphStyle":"$09c686"}},
+  "c78be3":{
+   "startIndex":29,
+   "endIndex":34,
+   "content":[{"startIndex":30,"endIndex":34,"paragraph":{"elements":"$47f8b9","paragraphStyle":"$872b6c"}}]
+  },
+  "c84773":[{"startIndex":0,"endIndex":1,"textRun":{"content":"\n","textStyle":{}}}],
+  "ca7b7c":{
+   "export":"$2aec00",
+   "documents.get":{
+    "$meta":{"documentId":"doc-1","revisionId":"rev-4","dropped_styles_sha256":"$db4700"},
+    "body":{"$content":"[$6f79bd $baf190 $bbe46e $22af7f $8edca0 $ff161b $8edca0 $7e4886 $8edca0 $4ed17e $8edca0 $72d3dc $8edca0 $be12c1 $8edca0 $e78950 $8edca0 $10e43b]"}
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "ce50cd":"`updateParagraphStyle` `spaceAbove` 12 PT on the cell `spaced word`",
+  "d202cd":{
+   "text":"Para before the block.\n\n## Alpha heading words\n\nSee [the setup](docs/setup.md) for more new words.\n\nUp [the parent](../x.md) and [new](./x.md) and [the part](x.md#part) words.\n\nJump to [the heading](#alpha-heading-words) from here.\n\n[Plain](folder/) line of words here.\n\nLast line of words here.\n\nMixed [the setup](docs/setup.md)span one plain words and **bold**span two here.\n\n| Name | Value |\n| --- | --- |\n| spaced word | one |\n| plain cell | two |\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "d37eba":[
+   "$d9858b",
+   "$dab811",
+   "$e11a44",
+   {"startIndex":18,"endIndex":26,"textRun":"$0a156e"},
+   {"startIndex":26,"endIndex":34,"textRun":"$46db29"}
+  ],
+  "d469da":{
+   "startIndex":34,
+   "endIndex":52,
+   "tableCells":[
+    {"startIndex":35,"endIndex":47,"content":[{"startIndex":36,"endIndex":47,"paragraph":{"elements":"$1fde03","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"},
+    {"startIndex":47,"endIndex":52,"content":[{"startIndex":48,"endIndex":52,"paragraph":{"elements":"$00b1bc","paragraphStyle":"$089db1"}}],"tableCellStyle":"$82ca2e"}
+   ],
+   "tableRowStyle":{"minRowHeight":{"unit":"PT"}}
+  },
+  "d5b032":{
+   "export":"$2aec00",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":"[$11661e $73a9d8 $8d5bc2 $3e45d1 $f01395 $547c98 $f01395 $f86782 $f01395 $14d669 $f01395 $f605c7 $f01395 $f467eb $f01395 $a80651 $f01395 $0211a0]"}
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "d5df92":{
+   "doc_id":"$281919",
+   "link":"$6f01d0",
+   "version":"VERSION",
+   "snapshot":"$495521",
+   "local":"$81ae4a",
+   "rules":2,
+   "footer":false
+  },
+  "d81e80":{
+   "export":"$168c0a",
+   "documents.get":{
+    "$meta":"$51ab57",
+    "body":{"$content":["$11661e","$73a9d8","$8d5bc2","$3e45d1","$f01395","$547c98","$f01395","$f86782","$f01395","$14d669","$f01395","$295a3e","$f01395","$f467eb","$f01395",{"startIndex":0,"endIndex":53,"table":{"rows":3,"columns":2,"tableRows":["$0513a0",{"startIndex":15,"endIndex":34,"tableCells":[{"startIndex":16,"endIndex":29,"content":[{"startIndex":17,"endIndex":29,"paragraph":{"elements":"$787185","paragraphStyle":{"namedStyleType":"NORMAL_TEXT","alignment":"START","direction":"LEFT_TO_RIGHT","spaceAbove":{"magnitude":12,"unit":"PT"}}}}],"tableCellStyle":"$82ca2e"},"$1bc47f"],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}},"$d469da"],"tableStyle":"$b00f76"}},"$f01395","$0211a0"]}
+   },
+   "_settle":"md2gdoc's own settled read"
+  },
+  "d9858b":{"startIndex":0,"endIndex":3,"textRun":{"content":"Up ","textStyle":{}}},
+  "dab811":{
+   "startIndex":3,
+   "endIndex":13,
+   "textRun":{
+    "content":"the parent",
+    "textStyle":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"http://../x.md"}}
+   }
+  },
+  "db4700":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "de2609":"`md2gdoc sync` again at once: it must say in sync and send nothing",
+  "df36cd":{
+   "replies":[{}],
+   "writeControl":"$4dc1b2",
+   "documentId":"$281919",
+   "suggestionResponses":[{}],
+   "commentUpdateState":"NO_UPDATES_REQUESTED"
+  },
+  "e11a44":{"startIndex":13,"endIndex":18,"textRun":"$0dcd87"},
+  "e78950":{
+   "startIndex":0,
+   "endIndex":53,
+   "table":{
+    "rows":3,
+    "columns":2,
+    "tableRows":["$af03e8",{"startIndex":15,"endIndex":34,"tableCells":[{"startIndex":16,"endIndex":29,"content":[{"startIndex":17,"endIndex":29,"paragraph":{"elements":"$787185","paragraphStyle":"$872b6c"}}]},"$c78be3"]},"$42a699"]
+   }
+  },
+  "e842e6":{"startIndex":0,"endIndex":59,"paragraph":{"elements":"$314d28","paragraphStyle":"$09c686"}},
+  "ea95ec":{"startIndex":222,"endIndex":230},
+  "f01395":{
+   "startIndex":0,
+   "endIndex":1,
+   "paragraph":{
+    "elements":"$c84773",
+    "paragraphStyle":{"namedStyleType":"NORMAL_TEXT","direction":"LEFT_TO_RIGHT","spaceAbove":{"unit":"PT"},"spaceBelow":{"unit":"PT"},"indentFirstLine":{"unit":"PT"},"indentStart":{"unit":"PT"}}
+   }
+  },
+  "f11834":{"startIndex":6,"endIndex":15,"textRun":"$181efe"},
+  "f1642c":[
+   "$d9858b",
+   "$dab811",
+   "$e11a44",
+   {
+    "startIndex":18,
+    "endIndex":21,
+    "textRun":{"content":"new","textStyle":{"underline":true,"foregroundColor":"$9bba45","link":{"url":"http://./x.md"}}}
+   },
+   {"startIndex":21,"endIndex":26,"textRun":"$0dcd87"},
+   {"startIndex":26,"endIndex":34,"textRun":"$0a156e"},
+   {"startIndex":34,"endIndex":42,"textRun":"$46db29"}
+  ],
+  "f467eb":{
+   "startIndex":0,
+   "endIndex":59,
+   "paragraph":{
+    "elements":["$511f2d","$f11834",{"startIndex":15,"endIndex":23,"textRun":{"content":"span one","textStyle":{}}},"$9ab481","$2173a1",{"startIndex":44,"endIndex":52,"textRun":{"content":"span two","textStyle":{}}},"$8c92fc"],
+    "paragraphStyle":"$09c686"
+   }
+  },
+  "f605c7":{"startIndex":0,"endIndex":25,"paragraph":{"elements":"$4c3725","paragraphStyle":"$09c686"}},
+  "f6dafb":"words put in beside `docs/setup.md`, `[Plain](folder/)` made and `[new](./x.md)` put in; then `md2gdoc sync`",
+  "f7fc64":"sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The block it is in, the gdoc, could not be rewritten either: md2gdoc cannot rewrite a block that holds a code span that opens or ends with a backtick, which Google's export writes with no space i",
+  "f86782":{"startIndex":0,"endIndex":31,"paragraph":{"elements":"$81a59a","paragraphStyle":"$09c686"}},
+  "f8a741":{
+   "text":"Para before the block.\n\n## Alpha heading words\n\nSee [the setup](docs/setup.md) for Edited more new words.\n\nUp [the parent](../x.md) and [new](./x.md) and [the part](x.md#part) words.\n\nJump to [the heading](#alpha-heading-words) from here.\n\n[Plain](folder/) line of words here.\n\nLast line of words here.\n\nMixed [the setup](docs/setup.md)span one plain words and **bold**span two here.\n\n| Name | Value |\n| --- | --- |\n| spaced word | one |\n| plain cell | two |\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "f90334":"`md2gdoc sync`: the link carried as `#alpha-heading-words`, the heading as the md has it, without the `{#slug}` the export adds",
+  "fd0f7c":[{"startIndex":0,"endIndex":23,"textRun":{"content":"Para before the block.\n","textStyle":{}}}],
+  "fd423e":{
+   "argv":["sync","case.md"],
+   "exit":3,
+   "stdout":{"text":"","odd":[]},
+   "stderr":{
+    "text":"sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The block it is in, the paragraph from 'Last line of words here.', could not be rewritten either: the write would lose formatting set in the gdoc, which no request is proven to put back there ('Last': a link to a heading or a bookmark of the gdoc, which the md writes as an address). Nothing was written and case.md.gdoc.json is as it was; `md2gdoc sync --replace case.md` writes the whole md to the gdoc instead, its comments carried. Not in place: formatting set in the gdoc that the write would lose ('Last': a link to a heading or a bookmark of the gdoc, which the md writes as an address)\n",
+    "odd":[]
+   },
+   "sent":[],
+   "_reads":"$615e35"
+  },
+  "ff161b":{"startIndex":0,"endIndex":42,"paragraph":{"elements":"$f1642c","paragraphStyle":"$872b6c"}}
+ }
+}

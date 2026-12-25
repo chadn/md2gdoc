@@ -1,0 +1,282 @@
+# Where a sync misses the 0.2.0 goal
+
+This page is for Chad, deciding what release 0.2.0 fixes. It holds every edit of the round-trip record, made in the gdoc
+or in the md and synced with the commands a user runs, checked against the goal of release 0.2.0, in
+[chadkit/work/PT-062.md](../chadkit/work/PT-062.md):
+
+> A sync, push, or pull ideally never replaces the whole gdoc when `avoid_whole_replace` is true (Chad,
+> 2026-12-22, PLR-20261222-01: "sync ideally never rewrites the whole doc when avoid_whole_replace is true"; before:
+> "never replaces the whole gdoc").
+> It carries every content edit across, md to gdoc or gdoc to md,
+> however many round trips. It never changes text on its own, except the md2gdoc footer and markers, and changes
+> formatting only in and around an edit. Where the other side cannot show an edit as is, such as a code block in the
+> gdoc, a workaround carries it: a different form, same text.
+>
+> A content edit is just the change that happens on either the md or gdoc side before the sync, push, or pull.
+
+A gdoc edit meets the goal when the edit reaches the md: the md after the sync reads as the gdoc after the edit, except
+where the two already differed before it, and no md line outside the edited block changed.
+
+An md edit meets the goal when the gdoc after the sync reads as the md after the edit, except where the two already
+differed before it, and the sync wrote no whole replace, left the md as the edit left it and changed nothing in the gdoc
+outside the edited block.
+
+What this rests on:
+
+- md2gdoc runs on a model of the gdoc, not on Google: each edit once with no footer and once with the footer `init`
+  adds, the `With a footer` columns, judged on the text above it.
+- The footer was right after every sync: there once, last, in both, with nothing but its time changed.
+- The rule does not see empty paragraphs: 1 md edits counted as meeting the goal leave 1 above the footer that Google's
+  import of the md does not hold, 0 of them everything in the md deleted (CB-029-F12).
+- The rule uses md2gdoc's own reading of markdown, so the tool partly judges itself.
+- A code block, rule or quote md2gdoc writes in its literal form, its lines as plain text, is read as that block where
+  the md holds it, as md2gdoc itself reads it back.
+- On the md edit side it cannot see colour, font, indent or comments in the gdoc.
+- 355 edits were not run: the model of the gdoc does not export what Google exported (174); an image in the gdoc, which
+  the model does not hold (82); the edit changed nothing in the gdoc (60); a footer in the case's md (39).
+- The Edits column counts how many cases the record holds, not how often a person makes that edit.
+- The gate runs every edit ([test_content.py](test_content.py)) and fails on a loss: a miss that is not a refusal, a
+  conflict or a stopped sync and is not listed under its Detail line in [missed.json](roundtrip/missed.json), an edit
+  not run for a reason it is not listed under, `footer wrong`, or an edit that could not be judged. It fails too when
+  this page or that list is out of date; if a loss is reported too, fix that first: writing the page again makes each
+  loss a counted miss, seen only as a count that rose in the page's diff.
+
+| Edits | Run | Meet the goal | Miss the goal | of which `not seen` | Not run |
+| --- | --- | --- | --- | --- | --- |
+| gdoc edits | 2672 | 2095 | 577 | 395 | 265 |
+| md edits | 1812 | 1646 | 166 | 0 | 90 |
+| gdoc edits, with a footer | 2672 | 2095 | 577 | 437 | 265 |
+| md edits, with a footer | 1812 | 1648 | 164 | 0 | 90 |
+
+Each row below is one kind of miss. Answer it in its Answer column: `fix`, `accept` or `low`. Answers are Chad's, given
+in session 2026-12-11 (log records PLR-20261211-05 and -07 in [chadkit/log.md](../chadkit/log.md)), but M7's, the
+session's, carried from M5, which held its edits until 2026-12-12; an empty cell is not answered yet. Rows are in the
+order the session guesses Chad meets them, most often first, not by count. The detail at the end lists every kind of
+missed edit under its row.
+
+Since 2026-12-15 these edits wait for [chadkit/work/PT-076.md](../chadkit/work/PT-076.md), after 0.2.0
+(PLR-20261215-03), and each row keeps its answer: M5, answered `fix`: 13 of its 19 edits, of HTML and front matter cases
+(FM-001, HT-003, HT-005, HT-006, HT-527, HT-557); its other 6 (CB-505, CB-567, TB-004) stay 0.2.0 work; M7, answered
+`fix`: all 9 of its edits, of footnote cases (FN-001, FN-002), so nothing of it is 0.2.0 work.
+
+What happened:
+
+- `not seen`: Google's export of the gdoc did not change with the edit, though the gdoc did, so md2gdoc had nothing to
+  read
+- `md not changed`: the md did not change, though Google's export of the gdoc did
+- `md unexpected`: the md changed otherwise than the edit, or the sync after it was not quiet
+- `conflict`: the sync stopped for a person to choose; the md holds both versions
+- `refused`: the sync refused the edit and wrote nothing: md2gdoc wrote it neither in place nor by rewriting the block
+  that holds it (PD-006), most often because the rewrite needs a request no recorded or live case proves yet
+- `stopped`: the sync refused, or stopped with an error
+
+## md edits: each row is why an edit is not written in place
+
+| Row | What causes it | What happened | Edits | With a footer | Typical edit | Example | Answer |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| M1 | md2gdoc will not send a request no recorded case has proven, and refuses the edit | `refused` | 19 | 20 | a line added after a line; a word changed; a paragraph made a list item | TH-001-F12 | fix |
+| M2 | a hole the design names (PD-005, holes W2, W3, W5, W8): the first block of the gdoc, a block deleted between two it kept apart, a hard line break, a table added or deleted, a table's header row deleted or a row of a table of merged cells, a nested or moved list item | `refused` | 49 | 65 | a line joined to whatever follows it; a paragraph added at the start of the md; the last item indented one level | EF-516-F08 | fix |
+| M3 | the md edit takes away the last paragraph of the gdoc; most often a line joined to the last line after it, then everything in the md deleted | `refused` | 16 | 0 | a line joined to whatever follows it; everything in the md deleted | CB-017-F15 | fix |
+| M4a | a list change md2gdoc has no measured request for: a bullet made a number, a marker changed, a blank line between two items | `refused` | 15 | 15 | a line joined to whatever follows it; a paragraph made a list item; a bullet item made a numbered item | FT-001-F31 | fix |
+| M4b | a change md2gdoc has no request for: a code block's language, white space, front matter | `refused` | 37 | 37 | a code block's language changed; a line joined to the next; a line added after a line | CB-027-F27 | low |
+| M5 | the gdoc's paragraphs do not pair with its export | `refused` | 19 | 16 | a line added after a line; a word changed; everything in the md deleted | HT-003-F05 | fix |
+| M6 | a new or moved code block, rule or quote where no literal form of it is measured | `refused` | 2 | 2 | a new code block added at the end; a paragraph added after a paragraph | CB-024-F21 | fix |
+| M7 | a footnote's mark or text changed, deleted or written beside: no request writes a footnote | `refused` | 9 | 9 | a line added after a line; a word changed; a line added after the last line | FN-001-F01 | fix |
+
+## gdoc edits
+
+| Row | Edit, and where | What happened | Edits | With a footer | Example | Answer |
+| --- | --- | --- | --- | --- | --- | --- |
+| G1 | a style applied inside a code block: bold, italic, strikethrough, link, font, colour | `not seen` | 293 | 293 | CB-362-D10 | low |
+| G2 | everything in the gdoc deleted | `stopped` | 73 | 73 | TH-001-D44 | accept |
+| G3 | a red text colour outside a code block, or a paragraph indented | `not seen` | 57 | 57 | TH-001-D29 | accept |
+| G4 | the break between a paragraph and the block after it deleted | `not seen` | 45 | 45 | CB-016-D20 | low |
+| G6 | a footnote made in the gdoc | `conflict` | 21 | 21 | TH-001-D41 | low |
+| G7 | an edit in or beside HTML (an HTML block, a comment, or a paragraph that holds inline HTML), or inside front matter | `conflict` | 33 | 33 | HT-003-D20 | low |
+| G9 | a conflict because md2gdoc could not place the gdoc's change in the md: any edit in lines the md writes with `&nbsp;`, which Google's export writes as spaces (CB-505); a line added in a table cell beside `\|` in a code span, which the export writes bare (TB-004); a line deleted that holds a footnote the md names, `[^named]` (FN-002) | `conflict` | 6 | 6 | TB-004-D03 | fix |
+| G12 | a page break or section break inserted | `md not changed`, `not seen` | 42 | 42 | TH-001-D42 | accept |
+| G13 | a paragraph joined to the alert or quote after it, or a table cell split in two | `md not changed` | 6 | 6 | AL-001-D20 | low |
+| G11 | a line added after a line of escaped characters: Google's export bolds the added line, the md does not | `md unexpected` | 1 | 1 | EN-004-D03 | low |
+
+## Detail
+
+Each missed edit by its kind and where it happens, with the row above it falls in.
+
+### md edits
+
+| Row | Detail id | Edit, and where | What happened | Edits | With a footer | Example |
+| --- | --- | --- | --- | --- | --- | --- |
+| M1 | m-6bf8c8 | a line added after a line inside a code block (code block cases) | `refused` | 2 | 2 | CB-302-F03 |
+| M1 | m-353f3a | a line added after a line in a backslash escape (entities and escapes cases) | `refused` | 1 | 1 | EN-004-F03 |
+| M1 | m-e84c30 | a line added after a line in a paragraph of mixed characters (text cases) | `refused` | 1 | 1 | TX-566-F03 |
+| M1 | m-c295b1 | a line deleted in a plain paragraph (thematic break cases) | `refused` | 1 | 1 | TH-001-F12 |
+| M1 | m-03e801 | a line swapped with the next in a block quote (block quote cases) | `refused` | 1 | 1 | BQ-001-F37 |
+| M1 | m-c58ba0 | a paragraph added at the end of the md (footer cases) | `refused` | 1 | 0 | FT-563-F09 |
+| M1 | m-518bc5 | a paragraph moved to the end (thematic break cases) | `refused` | 1 | 1 | TH-001-F38 |
+| M1 | m-e0f8ab | a word changed in a backslash escape (entities and escapes cases) | `refused` | 1 | 1 | EN-004-F01 |
+| M1 | m-081f0e | a word changed in a link (link cases) | `refused` | 1 | 1 | LK-573-F01 |
+| M1 | m-7bd116 | a word changed in a paragraph of mixed characters (text cases) | `refused` | 1 | 1 | TX-566-F01 |
+| M1 | m-5e84a0 | a word changed in italic or bold text (emphasis cases) | `refused` | 1 | 1 | EM-003-F01 |
+| M1 | m-d45e8f | everything in the md deleted (code block cases) | `refused` | 0 | 2 | CB-029-F41 |
+| M1 | m-068a49 | a line joined to the next inside a code block (code block cases) | `refused` | 1 | 1 | CB-012-F07 |
+| M1 | m-e296eb | a paragraph made a list item (front matter, heading cases) | `refused` | 2 | 2 | HD-001-F31 |
+| M1 | m-0aaa7d | a resolved box ticked (task list cases) | `refused` | 1 | 1 | TL-517-F26 |
+| M1 | m-46a53d | a ticked box unticked (task list cases) | `refused` | 1 | 1 | TL-543-F24 |
+| M1 | m-a04da1 | an open box made resolved (task list cases) | `refused` | 1 | 1 | TL-517-F25 |
+| M1 | m-719880 | an open box ticked (task list cases) | `refused` | 1 | 1 | TL-517-F23 |
+| M2 | m-12798b | a paragraph added at the start of the md (code block, empty md, heading, HTML cases) | `refused` | 6 | 5 | EF-516-F08 |
+| M2 | m-ae2730 | a paragraph added at the end of the md (code block, empty md, table cases) | `refused` | 3 | 0 | EF-516-F09 |
+| M2 | m-97298a | a line added after a line in a task item (task list cases) | `refused` | 2 | 2 | TL-004-F03 |
+| M2 | m-27ddac | a line swapped with the next in a list item (list cases) | `refused` | 2 | 2 | LI-003-F37 |
+| M2 | m-0e3ee6 | a line added after a line in HTML (HTML cases) | `refused` | 1 | 1 | HT-527-F03 |
+| M2 | m-d8cfcb | a line added after a line in a list item (list cases) | `refused` | 1 | 1 | LI-003-F03 |
+| M2 | m-f58cad | a line added after a line in an HTML comment (HTML cases) | `refused` | 1 | 1 | HT-003-F03 |
+| M2 | m-fbb638 | a line deleted in a list item (list cases) | `refused` | 1 | 1 | LI-003-F05 |
+| M2 | m-bbd100 | a line deleted in a plain paragraph (code block cases) | `refused` | 1 | 1 | CB-022-F12 |
+| M2 | m-aa4127 | a line deleted in an HTML block (HTML cases) | `refused` | 1 | 1 | HT-001-F05 |
+| M2 | m-fb1166 | a line deleted inside a code block (code block cases) | `refused` | 1 | 1 | CB-017-F05 |
+| M2 | m-29ac3b | a line swapped with the next in a task item (task list cases) | `refused` | 1 | 1 | TL-513-F37 |
+| M2 | m-c9bbb7 | a paragraph moved to the end (front matter cases) | `refused` | 1 | 1 | FM-001-F38 |
+| M2 | m-94c821 | everything in the md deleted (code block cases) | `refused` | 0 | 1 | CB-024-F41 |
+| M2 | m-363eb5 | a line joined to whatever follows it in a plain paragraph (code block, heading, HTML, list, table, task list cases) | `refused` | 17 | 36 | HD-001-F15 |
+| M2 | m-399cf0 | a line joined to the next in a list item (list cases) | `refused` | 1 | 1 | LI-003-F07 |
+| M2 | m-5d9230 | a line joined to the next in a task item (task list cases) | `refused` | 1 | 1 | TL-513-F07 |
+| M2 | m-63c837 | a line split in two in a heading (heading cases) | `refused` | 1 | 1 | HD-515-F06 |
+| M2 | m-93207c | the last item indented one level (any case) | `refused` | 4 | 4 | FT-001-F35 |
+| M2 | m-b78b80 | the last item indented one level (task list cases) | `refused` | 2 | 2 | TL-001-F35 |
+| M2 | m-cb142c | a ticked box unticked (task list cases) | `refused` | 1 | 1 | TL-002-F24 |
+| M3 | m-c74c79 | everything in the md deleted (code block cases) | `refused` | 1 | 0 | CB-022-F41 |
+| M3 | m-490330 | a line joined to whatever follows it in a plain paragraph (code block, front matter, HTML cases) | `refused` | 15 | 0 | CB-017-F15 |
+| M4a | m-8b7603 | a line added after a line in a list item (list cases) | `refused` | 2 | 2 | LI-014-F03 |
+| M4a | m-4bc9f6 | a line deleted in a list item (list cases) | `refused` | 2 | 2 | LI-002-F05 |
+| M4a | m-94b237 | a line swapped with the next in a list item (list cases) | `refused` | 1 | 1 | LI-002-F37 |
+| M4a | m-13f4af | a line joined to whatever follows it in a plain paragraph (code block, list cases) | `refused` | 3 | 3 | CB-019-F15 |
+| M4a | m-030767 | a paragraph made a list item (footer, list, task list cases) | `refused` | 3 | 3 | FT-001-F31 |
+| M4a | m-cbfe99 | a bullet item made a numbered item (list cases) | `refused` | 2 | 2 | LI-003-F33 |
+| M4a | m-8a35e0 | a bullet's marker changed from - to * in a list item (list cases) | `refused` | 2 | 2 | LI-003-F34 |
+| M4b | m-53bef4 | a line added after a line in a paragraph of mixed characters (text cases) | `refused` | 1 | 1 | TX-002-F03 |
+| M4b | m-4bc607 | a line added after a line in front matter (front matter cases) | `refused` | 1 | 1 | FM-001-F03 |
+| M4b | m-176605 | a line added after the last line in front matter (front matter cases) | `refused` | 1 | 1 | FM-001-F11 |
+| M4b | m-b50618 | a line deleted in front matter (front matter cases) | `refused` | 1 | 1 | FM-001-F05 |
+| M4b | m-6e29a0 | a line swapped with the next in front matter (front matter cases) | `refused` | 1 | 1 | FM-001-F37 |
+| M4b | m-a5d9a0 | a word changed in front matter (front matter cases) | `refused` | 1 | 1 | FM-001-F01 |
+| M4b | m-92b842 | a line joined to the next in a list item (list cases) | `refused` | 1 | 1 | LI-512-F07 |
+| M4b | m-b30956 | a line joined to the next in front matter (front matter cases) | `refused` | 1 | 1 | FM-001-F07 |
+| M4b | m-61fe80 | a line joined to the next in inline code (code span cases) | `refused` | 1 | 1 | CS-503-F07 |
+| M4b | m-83d9ad | a line joined to whatever follows it in a plain paragraph (code block cases) | `refused` | 1 | 1 | CB-030-F15 |
+| M4b | m-9dc96a | a code block's language changed (code block cases) | `refused` | 27 | 27 | CB-027-F27 |
+| M5 | m-9b8019 | everything in the md deleted (front matter, HTML cases) | `refused` | 3 | 0 | HT-003-F41 |
+| M5 | m-91a237 | a line added after a line inside a code block (code block cases) | `refused` | 2 | 2 | CB-567-F03 |
+| M5 | m-19054e | a word changed inside a code block (code block cases) | `refused` | 2 | 2 | CB-567-F01 |
+| M5 | m-9bad81 | a line added after a line in HTML (HTML cases) | `refused` | 1 | 1 | HT-557-F03 |
+| M5 | m-e1a09c | a line added after a line in a table cell (table cases) | `refused` | 1 | 1 | TB-004-F03 |
+| M5 | m-ef7b29 | a line added after a line in an HTML block (HTML cases) | `refused` | 1 | 1 | HT-006-F03 |
+| M5 | m-2f9e18 | a line added after a line in inline HTML (HTML cases) | `refused` | 1 | 1 | HT-005-F03 |
+| M5 | m-5b844c | a line deleted in HTML (HTML cases) | `refused` | 1 | 1 | HT-527-F05 |
+| M5 | m-8d5d44 | a line deleted in an HTML comment (HTML cases) | `refused` | 1 | 1 | HT-003-F05 |
+| M5 | m-a0ea56 | a paragraph added at the start of the md (front matter cases) | `refused` | 1 | 1 | FM-001-F08 |
+| M5 | m-a6af85 | a word changed in HTML (HTML cases) | `refused` | 1 | 1 | HT-557-F01 |
+| M5 | m-44b58e | a word changed in a table cell (table cases) | `refused` | 1 | 1 | TB-004-F01 |
+| M5 | m-fe7cc6 | a word changed in an HTML block (HTML cases) | `refused` | 1 | 1 | HT-006-F01 |
+| M5 | m-687e78 | a word changed in inline HTML (HTML cases) | `refused` | 1 | 1 | HT-005-F01 |
+| M5 | m-98fa41 | a line joined to whatever follows it in a plain paragraph (HTML cases) | `refused` | 1 | 1 | HT-003-F15 |
+| M6 | m-d4ab0c | a new code block added at the end (code block cases) | `refused` | 1 | 1 | CB-024-F21 |
+| M6 | m-2becbd | a paragraph added after a paragraph (code block cases) | `refused` | 1 | 1 | CB-022-F04 |
+| M7 | m-b8af15 | a line added after a line in a footnote (footnote cases) | `refused` | 2 | 2 | FN-001-F03 |
+| M7 | m-33c865 | a word changed in a footnote (footnote cases) | `refused` | 2 | 2 | FN-001-F01 |
+| M7 | m-faa20d | a line added after the last line in a footnote (footnote cases) | `refused` | 1 | 1 | FN-001-F11 |
+| M7 | m-87c315 | a line deleted in a footnote (footnote cases) | `refused` | 1 | 1 | FN-001-F05 |
+| M7 | m-7721c6 | a word of the footnote's text changed (footnote cases) | `refused` | 1 | 1 | FN-001-F93 |
+| M7 | m-e70fbb | everything in the md deleted (footnote cases) | `refused` | 1 | 1 | FN-001-F41 |
+| M7 | m-699b1d | a line joined to whatever follows it in a plain paragraph (footnote cases) | `refused` | 1 | 1 | FN-001-F15 |
+
+### md edits that miss the goal only with a footer
+
+| Row | Edit | Why | Edits | Which |
+| --- | --- | --- | --- | --- |
+| M1 | everything in the md deleted | deleting it whole would leave an empty paragraph Google's import of the md does not hold | 1 | CB-029-F41 |
+| M2 | a line joined to whatever follows it | deleting it whole would leave an empty paragraph Google's import of the md does not hold | 4 | CB-002-F15, CB-016-F15, CB-025-F15, CB-026-F15 |
+| M2 | everything in the md deleted | deleting it whole would leave an empty paragraph Google's import of the md does not hold | 1 | CB-024-F41 |
+
+### gdoc edits
+
+| Row | Detail id | Edit, and where | What happened | Edits | With a footer | Example |
+| --- | --- | --- | --- | --- | --- | --- |
+| G1 | g-9c3183 | bold applied inside a code block (any case) | `not seen` | 152 | 152 | CB-362-D10 |
+| G1 | g-f17fb5 | a link put on a word inside a code block (code block cases) | `not seen` | 35 | 35 | CB-027-D27 |
+| G1 | g-d62933 | italic applied inside a code block (code block cases) | `not seen` | 35 | 35 | CB-027-D25 |
+| G1 | g-5d4c8b | red text colour applied inside a code block (code block cases) | `not seen` | 35 | 35 | CB-027-D29 |
+| G1 | g-77548b | strikethrough applied inside a code block (code block cases) | `not seen` | 35 | 35 | CB-027-D26 |
+| G1 | g-625f2d | bold applied in math (math cases) | `not seen` | 1 | 1 | MA-003-D10 |
+| G2 | g-115c0b | everything in the gdoc deleted (any case) | `stopped` | 73 | 73 | TH-001-D44 |
+| G3 | g-c8e155 | a paragraph indented (any case) | `not seen` | 21 | 21 | TH-001-D33 |
+| G3 | g-885905 | red text colour applied in a list item (any case) | `not seen` | 6 | 6 | FT-001-D29 |
+| G3 | g-aa9adf | red text colour applied in a heading (heading cases) | `not seen` | 3 | 3 | HD-001-D29 |
+| G3 | g-fbff93 | red text colour applied in a paragraph (any case) | `not seen` | 3 | 3 | PA-001-D29 |
+| G3 | g-9d7623 | red text colour applied in a plain paragraph (any case) | `not seen` | 3 | 3 | TH-001-D29 |
+| G3 | g-0f7248 | red text colour applied (emphasis cases) | `not seen` | 2 | 2 | EM-001-D29 |
+| G3 | g-87a9a0 | red text colour applied in a link (link cases) | `not seen` | 2 | 2 | LK-001-D29 |
+| G3 | g-6b225a | red text colour applied in a table cell (table cases) | `not seen` | 2 | 2 | TB-558-D29 |
+| G3 | g-eab20e | red text colour applied in a task item (task list cases) | `not seen` | 2 | 2 | TL-001-D29 |
+| G3 | g-68bac7 | red text colour applied in inline code (code span cases) | `not seen` | 2 | 2 | CS-001-D29 |
+| G3 | g-d69953 | red text colour applied (strikethrough cases) | `not seen` | 1 | 1 | ST-001-D29 |
+| G3 | g-c5f029 | red text colour applied in a backslash escape (entities and escapes cases) | `not seen` | 1 | 1 | EN-002-D29 |
+| G3 | g-b47feb | red text colour applied in a block quote (block quote cases) | `not seen` | 1 | 1 | BQ-001-D29 |
+| G3 | g-b7595f | red text colour applied in a footnote (footnote cases) | `not seen` | 1 | 1 | FN-001-D29 |
+| G3 | g-850a1f | red text colour applied in a paragraph of mixed characters (text cases) | `not seen` | 1 | 1 | TX-001-D29 |
+| G3 | g-6de3e0 | red text colour applied in an HTML block (HTML cases) | `not seen` | 1 | 1 | HT-001-D29 |
+| G3 | g-3cfa96 | red text colour applied in an alert (alert cases) | `not seen` | 1 | 1 | AL-001-D29 |
+| G3 | g-765c06 | red text colour applied in an entity (entities and escapes cases) | `not seen` | 1 | 1 | EN-001-D29 |
+| G3 | g-a41221 | red text colour applied in front matter (front matter cases) | `not seen` | 1 | 1 | FM-001-D29 |
+| G3 | g-295cde | red text colour applied in inline HTML (HTML cases) | `not seen` | 1 | 1 | HT-002-D29 |
+| G3 | g-5c1d0d | red text colour applied in math (math cases) | `not seen` | 1 | 1 | MA-001-D29 |
+| G4 | g-21d086 | a paragraph joined to the next (code block, footer, list, table, task list cases) | `not seen` | 43 | 43 | CB-016-D20 |
+| G4 | g-bef139 | a line joined to the next in a list item (list cases) | `not seen` | 1 | 1 | LI-514-D07 |
+| G4 | g-f618ff | a line joined to the next in a paragraph (footer cases) | `not seen` | 1 | 1 | FT-563-D07 |
+| G6 | g-2629cc | a footnote made at the end of a paragraph (any case) | `conflict` | 21 | 21 | TH-001-D41 |
+| G7 | g-dbdce2 | a line deleted in an HTML block (HTML cases) | `conflict` | 2 | 2 | HT-001-D05 |
+| G7 | g-92e326 | a line added by Enter after a line in a paragraph (HTML cases) | `conflict` | 1 | 1 | HT-530-D03 |
+| G7 | g-53888d | a line added by Enter after a line in an HTML block (HTML cases) | `conflict` | 1 | 1 | HT-001-D03 |
+| G7 | g-dc89f7 | a line added by Enter after a line in front matter (front matter cases) | `conflict` | 1 | 1 | FM-001-D03 |
+| G7 | g-605216 | a line added by Enter after a line in inline HTML (HTML cases) | `conflict` | 1 | 1 | HT-005-D03 |
+| G7 | g-7081c6 | a line added by Enter after the last line in an HTML block (HTML cases) | `conflict` | 1 | 1 | HT-001-D16 |
+| G7 | g-7b3200 | a line added by Enter after the last line in front matter (front matter cases) | `conflict` | 1 | 1 | FM-001-D16 |
+| G7 | g-62ccba | a line deleted in HTML (HTML cases) | `conflict` | 1 | 1 | HT-557-D05 |
+| G7 | g-dd558c | a line deleted in a paragraph (HTML cases) | `conflict` | 1 | 1 | HT-530-D05 |
+| G7 | g-dd5ea9 | a line deleted in front matter (front matter cases) | `conflict` | 1 | 1 | FM-001-D05 |
+| G7 | g-034ab2 | a line deleted in inline HTML (HTML cases) | `conflict` | 1 | 1 | HT-005-D05 |
+| G7 | g-36d551 | a word changed in an HTML block (HTML cases) | `conflict` | 1 | 1 | HT-006-D01 |
+| G7 | g-c901dd | a word changed in front matter (front matter cases) | `conflict` | 1 | 1 | FM-001-D01 |
+| G7 | g-0f8275 | text typed in the middle of a line in front matter (front matter cases) | `conflict` | 1 | 1 | FM-001-D17 |
+| G7 | g-7ba2c5 | a paragraph joined to the next (HTML cases) | `conflict` | 2 | 2 | HT-003-D20 |
+| G7 | g-6759ab | a line joined to the next in an HTML block (HTML cases) | `conflict` | 1 | 1 | HT-001-D07 |
+| G7 | g-e928e9 | a line joined to the next in front matter (front matter cases) | `conflict` | 1 | 1 | FM-001-D07 |
+| G7 | g-75f63d | a line split in two by Enter in an HTML block (HTML cases) | `conflict` | 1 | 1 | HT-001-D06 |
+| G7 | g-7ff261 | a line split in two by Enter in front matter (front matter cases) | `conflict` | 1 | 1 | FM-001-D06 |
+| G7 | g-8d99e3 | a line split in two by Shift+Enter in an HTML block (HTML cases) | `conflict` | 1 | 1 | HT-001-D12 |
+| G7 | g-0e3def | bold applied in an HTML block (HTML cases) | `conflict` | 2 | 2 | HT-001-D10 |
+| G7 | g-2025b8 | a link put on a word in an HTML block (HTML cases) | `conflict` | 1 | 1 | HT-001-D27 |
+| G7 | g-d6a8c7 | a link put on a word in front matter (front matter cases) | `conflict` | 1 | 1 | FM-001-D27 |
+| G7 | g-04efc2 | bold applied in a paragraph (HTML cases) | `conflict` | 1 | 1 | HT-530-D10 |
+| G7 | g-0ada3e | italic applied in an HTML block (HTML cases) | `conflict` | 1 | 1 | HT-001-D25 |
+| G7 | g-92f4e7 | italic applied in front matter (front matter cases) | `conflict` | 1 | 1 | FM-001-D25 |
+| G7 | g-e99ffc | strikethrough applied in an HTML block (HTML cases) | `conflict` | 1 | 1 | HT-001-D26 |
+| G7 | g-af7983 | strikethrough applied in front matter (front matter cases) | `conflict` | 1 | 1 | FM-001-D26 |
+| G7 | g-9ab37e | the font Roboto Mono put on a word in an HTML block (HTML cases) | `conflict` | 1 | 1 | HT-001-D28 |
+| G7 | g-cfab45 | the font Roboto Mono put on a word in inline HTML (HTML cases) | `conflict` | 1 | 1 | HT-002-D28 |
+| G9 | g-7ae1de | a line added by Enter after a line in a table cell (table cases) | `conflict` | 1 | 1 | TB-004-D03 |
+| G9 | g-b1295a | a line added by Enter after a line inside a code block (code block cases) | `conflict` | 1 | 1 | CB-505-D03 |
+| G9 | g-64c09a | a line deleted in a footnote (footnote cases) | `conflict` | 1 | 1 | FN-002-D05 |
+| G9 | g-eadb5d | a line deleted inside a code block (code block cases) | `conflict` | 1 | 1 | CB-505-D05 |
+| G9 | g-046d85 | a word changed inside a code block (code block cases) | `conflict` | 1 | 1 | CB-505-D01 |
+| G9 | g-2b90eb | bold applied inside a code block (code block cases) | `conflict` | 1 | 1 | CB-505-D10 |
+| G12 | g-0e094c | a page break inserted at the end (any case) | `md not changed` | 21 | 0 | TH-001-D42 |
+| G12 | g-2aef1c | a section break inserted at the end (any case) | `md not changed` | 21 | 0 | TH-001-D43 |
+| G12 | g-8d66fa | a page break inserted at the end (any case) | `not seen` | 0 | 21 | TH-001-D42 |
+| G12 | g-de5736 | a section break inserted at the end (any case) | `not seen` | 0 | 21 | TH-001-D43 |
+| G13 | g-a1f01e | a line split in two by Enter in a table cell (table cases) | `md not changed` | 2 | 2 | TB-558-D06 |
+| G13 | g-bb10ac | a line split in two by Shift+Enter in a table cell (table cases) | `md not changed` | 2 | 2 | TB-558-D12 |
+| G13 | g-6977a5 | a paragraph joined to the next (alert, block quote cases) | `md not changed` | 2 | 2 | AL-001-D20 |
+| G11 | g-daac80 | a line added by Enter after a line in a backslash escape (entities and escapes cases) | `md unexpected` | 1 | 1 | EN-004-D03 |
+
+This page was generated by [tests/roundtrip/misses.py](roundtrip/misses.py), see that for more.

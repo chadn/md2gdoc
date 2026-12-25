@@ -1,8 +1,12 @@
 <!-- Local copy of shared workflows (user-ck/PD-004): chadkit/workflows/qa-gate.md
-at user-ck@ddfe1b2db4b5a2e1f67d676d2929a5f85facbe24, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
+at user-ck@448556b6f160816bf3ea7dde6bd58dada38514fc, written by user-ck's user-claude/scripts/copy-shared-workflows.sh;
 edit the source, never this copy. -->
 
 # QA gate
+
+- Role: the main session, as requester and manager; it dispatches the reviewer and the judge (Roles).
+- When: before a commit that reaches the light floor, touches a gate path, or that a human asks to have gated (Tiers).
+- Produces: a `t_qa` record with a verdict, and the commit's `QA-Gate:` trailer.
 
 The independent adversarial examination a change takes before it lands, and the record it leaves. The shape is the
 ChadKit model's worked example; this file is the one procedure Chad's projects share (PG-001). It answers two
@@ -22,7 +26,8 @@ workflows:
     since: main
     local:                       # opt-in, a local copy of shared workflows (PD-004): the folder the copy
       path: chadkit/workflows/user-ck/   # script writes the shared files to; `agents:` for the agent definitions,
-                                         # default .claude/agents/
+                                         # default .claude/agents/; `roles: true`, default off, to copy the
+                                         # roles folder and the builder's and the documenter's definitions too
 ```
 
 and its own `chadkit/workflows/qa-gate.md` holds only the parts listed under Local, opening with a line that names
@@ -35,7 +40,17 @@ project holds a local copy of shared workflows: `local` above, written by user-c
 [copy-shared-workflows.sh](../../user-claude/scripts/copy-shared-workflows.sh) (moved there by PT-022 on 2026-11-09: a
 follower's checks script naming the path changes it, and the copies' note changes, so they read as differing until
 refreshed) from the commit `from` resolves to, checked back against it by the project's checks script at every gate
-run where the checkout is present, and read before the checkout by the agents (PD-004; PT-019, PT-020). What is local
+run where the checkout is present, and read before the checkout by the agents (user-ck/PD-004; user-ck/PT-019,
+user-ck/PT-020).
+The copy holds the files under [roles/](roles/) and the builder's and the documenter's agent definitions only
+where `local` says `roles: true`, off by default: Claude Code loads a project's agent definitions for anyone who
+opens a clone, and these two omit the user's own rules and carry Chad's, so a public project leaves the key out;
+copies written before are then named as orphans by the check and removed by the next refresh (user-ck/PT-053,
+asked in user-ck/PLR-20261202-15).
+A copy the checks find behind is refreshed by that script unasked, overwriting, since the copy is never edited by
+hand, and rides the blocked commit (user-ck/PD-004, Decision 2); a refresh within the declared `from` is not the
+adoption the ask rule of the main session's role file wants agreed, and a workflow's new config key and the copy's
+refresh are one commit, so no gate runs between them (user-ck/PT-042). What is local
 never moves here; what is here never gets a second copy, the tool-written one aside. A project tracking `main` takes
 each change when it merges there; one naming a hash moves by changing it and reading the diff between the two
 revisions, and may stay behind, deliberately, its record saying where it stands.
@@ -87,7 +102,11 @@ A named departure from the procedure below, declared in the local file by name. 
   experiment, adopted here when it reports. On the light tier there is no judge: the reviewer answers one
   validation line, "does the change do what the task line says, and nothing the task did not ask?"
 
-A role runs on the language model named at dispatch, else the agent definition's `model`, else the session's.
+A role runs on the language model named at dispatch, else the agent definition's `model`, else the environment's
+`CLAUDE_CODE_SUBAGENT_MODEL`, else the session's; `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`, where set, has the first
+two ignored. Where the definition pins the judge's model, the reviewer dispatched alone on the light tier has
+its cheap language model named at dispatch, or it runs on the judge's (user-ck/PT-057, asked in
+user-ck/PLR-20261207-01).
 Record the model in the `t_qa` summary so reviewer cost can be compared later.
 
 Both roles are the agent `qa-gate-reviewer`, or the one a focus's file names; the brief names the role.
@@ -103,7 +122,8 @@ high` may run in addition for code. Edits to an agent
 file are picked up live, minutes rather than seconds later through the file link (PT-020: a dispatch two minutes
 after an edit ran the old text, one twenty minutes after ran the new; confirm with a cheap dispatch that quotes
 its prompt before a run that must use the edit), but a session started
-before the file existed dispatches a general-purpose subagent given the file's prompt; say which in the record.
+before the file existed dispatches a general-purpose subagent given the file's prompt and naming the
+definition's model; say which in the record.
 
 ## Tiers
 
@@ -129,6 +149,7 @@ fired). The numbers are defaults; a
 project that sets others says so under Thresholds in its local file, and they move into the config when a tool
 reads them. The handoff file `next.md`, rewritten whole at every task commit, is excepted from the count too
 (user-ck/PT-007's same-diff run).
+So are the folders of a local copy of shared workflows, gated text a tool writes (user-ck/PT-042).
 
 The trailer records the tier: `QA-Gate: PLR-YYYYMMDD-NN full`, `QA-Gate: clean light`.
 
@@ -146,7 +167,7 @@ confirmation. The brief holds:
    `language.md` rows for terms the diff uses; the local file says where each lives and how it is cited.
 3. The scope and the focus, the tier with the rule that chose it, the role, and on the full tier the
    instruction to answer the double-loop question before any finding. Every focus includes the diff's shape:
-   moved blocks, churn in generated or script-written files, and hunks outside the task's scope, which a
+   moved blocks, churn in generated or script-written files, and hunks outside what step 5 allows, which a
    content-only read misses (smb-reports/PLR-20260917-03).
 
 ## Standing questions
@@ -162,20 +183,24 @@ double-loop review.
    dispatching.
 2. **Brief and dispatch.** Dispatch only once the manager's own edits to the scope are done: an edit made while
    preparing the brief has added claims of the kind it fixed (smb-reports/PLR-20260916-07), and an edit after
-   dispatch is outside what the reviewer saw. The one edit after dispatch is applying findings (step 4), and the
+   dispatch is outside what the reviewer saw. The one edit after dispatch is applying findings (step 4; once
+   stamped, step 9), and the
    manager reads each applied fix for a new claim of the kind it fixes before stamping. Assemble the brief as
    above. On the full tier, dispatch one agent holding both roles, judge first. On the light tier, one reviewer
    with the brief and the one validation line. Two reviewers with different focuses may run at once; they never
    see each other's findings.
 3. **Verify** every finding against the real tree: reproduce it or refute it with evidence. Nothing is applied on
    the reviewer's or the judge's word alone.
-4. **Apply** every confirmed finding, or decline it with a reason in the record. A finding that belongs to a
+4. **Apply** every confirmed finding, or decline it with a reason in the record; fixes of more than a few lines
+   may go back to the agent that built the change, the manager reading what returns (user-ck/PT-042).
+   A finding that belongs to a
    later task is a decline with the task named, or, where no task exists yet, with the proposed task quoted in the
    record as the report closing the work will put it to the decider; the record comes first, the report copies it
    (user-ck/PT-025; the order and the report named after chad-project-kit's gate, user-ck/PLR-20261110-15). A judge's
    finding that the task cites the wrong goals is applied
    to the task line before anything else.
-5. **Concision pass.** Every hunk traces to the task's stated scope; no drive-by edits.
+5. **Concision pass.** Every hunk traces to the task's stated scope, to a finding applied in step 4, or to a
+   finding inside the agent rules file's fix-in-place line (user-ck/PT-042); nothing else, no drive-by edits.
 6. **Checks.** Run the script declared under `workflows.qa-gate.checks`. Language findings are each fixed or left
    with a reason; zero is not required. A check that cannot run from this session says so and stops the commit
    for a human; it never passes silently.
@@ -189,6 +214,8 @@ double-loop review.
    trailer values the local file asks for, then on the full tier the judge's answer to the double-loop question,
    then each finding and what was done, then on the full tier the verdict. A clean light run appends nothing; the
    trailer is its record.
+   Where a record is amended into the commit it describes, the checks are rerun with the record pending before
+   the amend, and the trailer is written at the amend (user-ck/PT-042).
 8. **Verdict.** On the full tier, the verdict below closes the record's Summary, so it lands in the commit it judges
    and nowhere else (smb-reports/PT-065). No work file is created for a verdict; a task's existing work file may
    carry a line pointing at the record. A record's body is field lines only (the model's Log section), so the
@@ -197,6 +224,10 @@ double-loop review.
    (`QA-Gate: PLR-20260916-01 full`, `QA-Gate: clean light`), and any trailer the local file adds. A commit in the
    gate's scope with no trailer was not gated. When a branch is squashed into the branch it was cut from, or onto
    `main`, the squash message keeps every trailer, or the clean runs leave no trace (user-ck/PT-025).
+   An amend after the stamp keeps it where the amend adds only what the line count leaves out, or is a repair that
+   touches no gate path and leaves the commit in its stamped tier; anything else is a new commit with its own
+   tier, so no commit holds two runs and no stamp goes stale. This narrows, on purpose, what the agent rules
+   file's amend rule folds into a stamped commit (user-ck/PT-042).
 10. **Improve.** A finding class the gate confirms for the second time becomes a task tagged `#qa-gate` that makes
     it deterministic: a check in the checks script, a test, a `validate` rule. A light-gate finding class that
     recurs moves that kind of change to the full tier. A finding class confirmed in two projects is a change to

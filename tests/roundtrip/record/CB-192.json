@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-192",
+ "feature":"code block",
+ "title":"the language `yml`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```yml\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"8cfac4961aaa382968adc33e18c245231bdb9a472700af81b724234e687e4aa2",
+  "runs":[
+   {"started":"2026-12-06T05:43:20Z","finished":"2026-12-06T05:43:29Z"},
+   {"started":"2026-12-06T05:43:29Z","finished":"2026-12-06T05:43:39Z"}
+  ],
+  "digest":"~b1e954",
+  "agreement":"~11c501",
+  "observed":"~d8a81c"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

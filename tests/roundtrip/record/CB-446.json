@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-446",
+ "feature":"code block",
+ "title":"mixed 36: a 3-tilde fence, indented 1, the language text, markdown marks, in a quote, after a heading, no blank line after it",
+ "tier":"IMPORT",
+ "covers":"~c02e6d",
+ "input":{
+  "text":"## A heading\n>  ~~~text\n>  alpha = 1\n>  # h *s* _u_ `t` [l](u)\n>  gamma = 3\n>  ~~~\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"05c9f985416a0fede021f935ab6d2c7a8afe5d0e58fc29bd63f7e5d3c4949bda",
+  "runs":[
+   {"started":"2026-12-06T07:25:14Z","finished":"2026-12-06T07:25:24Z"},
+   {"started":"2026-12-06T07:25:24Z","finished":"2026-12-06T07:25:34Z"}
+  ],
+  "digest":"ad9842545ac89dc73dd9b465a7e7e90bacc949c9be14ba68ffaf640b67fd38a6",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"## **A heading**\n\n```\nalpha = 1\n# h *s* _u_ `t` [l](u)\ngamma = 3\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~a8327f","~296ef7",{"startIndex":0,"endIndex":23,"paragraph":{"elements":[{"startIndex":0,"endIndex":23,"textRun":{"content":"# h *s* _u_ `t` [l](u)\n","textStyle":"~a280c2"}}],"paragraphStyle":"~4dad61"}},"~7f7914","~6379e2","~0211a0"]}},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

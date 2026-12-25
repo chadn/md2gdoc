@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-165",
+ "feature":"code block",
+ "title":"the language `typescript`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```typescript\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"fb523026e07d3eea132c34310d0ee46461cc6ec365a3c67089dd4cb18ca5d8f4",
+  "runs":[
+   {"started":"2026-12-06T05:40:20Z","finished":"2026-12-06T05:40:32Z"},
+   {"started":"2026-12-06T05:40:32Z","finished":"2026-12-06T05:40:42Z"}
+  ],
+  "digest":"~688ae6",
+  "agreement":"~11c501",
+  "observed":"~2489bf"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

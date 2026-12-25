@@ -1,0 +1,43 @@
+{
+ "format":2,
+ "id":"EM-588",
+ "feature":"emphasis",
+ "title":"$d6d4a5",
+ "tier":"IMPORT",
+ "covers":"$d6d4a5",
+ "input":{
+  "text":"Para before the block.\n\n*foo**bar**baz* and **foo*bar*baz** and *foo**bar* and **foo*bar** and __foo_bar__ and *(*foo*)* and ***foo** bar* and foo***bar***baz.\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"1db37d97fac78790c9b9be5d93144ff16b1b496e72635c25066b8cd17280dc1b",
+  "runs":[
+   {"started":"2026-12-06T14:36:29Z","finished":"2026-12-06T14:36:39Z"},
+   {"started":"2026-12-06T14:36:39Z","finished":"2026-12-06T14:36:48Z"}
+  ],
+  "digest":"10a038c17df4e588f27c615ba2d08e3d4243ea58691b484ef3ff43490ac29222",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\n*foo**bar**baz* and **foo*bar*baz** and *foo\\*\\*bar* and **foo\\*bar** and **foo\\_bar** and *(foo)* and ***foo** bar* and foo***bar***baz.\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":98,"paragraph":{"elements":[{"startIndex":0,"endIndex":3,"textRun":{"content":"foo","textStyle":{"italic":true}}},{"startIndex":3,"endIndex":6,"textRun":"$a7c658"},{"startIndex":6,"endIndex":9,"textRun":{"content":"baz","textStyle":{"italic":true}}},{"startIndex":9,"endIndex":14,"textRun":"~0dcd87"},{"startIndex":14,"endIndex":17,"textRun":{"content":"foo","textStyle":{"bold":true}}},{"startIndex":17,"endIndex":20,"textRun":"$a7c658"},{"startIndex":20,"endIndex":23,"textRun":{"content":"baz","textStyle":{"bold":true}}},"~b2cd94",{"startIndex":28,"endIndex":36,"textRun":{"content":"foo**bar","textStyle":{"italic":true}}},{"startIndex":36,"endIndex":41,"textRun":"~0dcd87"},{"startIndex":41,"endIndex":48,"textRun":{"content":"foo*bar","textStyle":{"bold":true}}},"~eef118",{"startIndex":53,"endIndex":60,"textRun":{"content":"foo_bar","textStyle":{"bold":true}}},"~827ccf",{"startIndex":65,"endIndex":70,"textRun":{"content":"(foo)","textStyle":{"italic":true}}},{"startIndex":70,"endIndex":75,"textRun":"~0dcd87"},{"startIndex":75,"endIndex":78,"textRun":{"content":"foo","textStyle":{"bold":true,"italic":true}}},{"startIndex":78,"endIndex":82,"textRun":{"content":" bar","textStyle":{"italic":true}}},{"startIndex":82,"endIndex":90,"textRun":{"content":" and foo","textStyle":{}}},{"startIndex":90,"endIndex":93,"textRun":"$a7c658"},{"startIndex":93,"endIndex":98,"textRun":{"content":"baz.\n","textStyle":{}}}],"paragraphStyle":"~09c686"}},"~f01395","~0211a0"]}},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "a7c658":{"content":"bar","textStyle":{"bold":true,"italic":true}},
+  "d6d4a5":"the spec's hard emphasis cases"
+ }
+}

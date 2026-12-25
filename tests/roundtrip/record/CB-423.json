@@ -1,0 +1,40 @@
+{
+ "format":2,
+ "id":"CB-423",
+ "feature":"code block",
+ "title":"mixed 13: a 3-backtick fence, the language c++, a blank line inside, in a bullet item, after a heading, no blank line after it",
+ "tier":"IMPORT",
+ "covers":"~c02e6d",
+ "input":{
+  "text":"## A heading\n- Item:\n\n  ```c++\n  alpha = 1\n  \n  gamma = 3\n  ```\nPara after the block.\n",
+  "odd":"~bcf9be"
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"addb3460d2ac6aac264829868491889033b2cfd4eb2b33489330d3cf7a593ce3",
+  "runs":[
+   {"started":"2026-12-06T07:23:14Z","finished":"2026-12-06T07:23:24Z"},
+   {"started":"2026-12-06T07:23:24Z","finished":"2026-12-06T07:23:33Z"}
+  ],
+  "digest":"9c2912f982309345f3ad3529c6340b840a997c7f83b11535560885e92ad40a70",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"## **A heading**\n\n- Item:\n\n```c\nalpha = 1\n\ngamma = 3\n```\n\nPara after the block.","odd":["no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":"~45ce4a","lists":"~b02cdd"},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}

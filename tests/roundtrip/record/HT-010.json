@@ -1,0 +1,244 @@
+{
+ "format":2,
+ "id":"HT-010",
+ "feature":"html",
+ "title":"$169fac",
+ "tier":"IMPORT",
+ "covers":"$169fac",
+ "input":"$17a4d0",
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"a0038826d7425e16272e00e05eacaebbd194f44080730a3ba943abddc3654f63",
+  "runs":[
+   {"started":"2026-12-06T10:53:35Z","finished":"2026-12-06T10:53:45Z"},
+   {"started":"2026-12-06T10:53:45Z","finished":"2026-12-06T10:53:55Z"}
+  ],
+  "digest":"064ef549e8da727f5b609515c11236ba1a1ada266fd13c24ad83e63737565188",
+  "agreement":"~11c501",
+  "observed":{
+   "route":"files.update",
+   "edits":{},
+   "import":{
+    "route":["files.update"],
+    "export":{"text":"Para before the block.\n\n![html image][image1] [html link](https://example.com/page)\n\n| Name | Value |\n| ----- | ----- |\n| one | two |\n\npre line one\n\n  pre line two\n\nPara after the block.\n\n[image1]: <data:image/png;base64,masked.868.bytes.71f38a2e3713ea2a>","odd":["no newline at the end"]},
+    "documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395","$e96175","~0b5ac0","$0a266d","~0b5ac0","$410d89","~f01395",{"startIndex":0,"endIndex":15,"paragraph":{"elements":[{"startIndex":0,"endIndex":15,"textRun":{"content":"  pre line two\n","textStyle":{}}}],"paragraphStyle":"~09c686"}},"~0b5ac0","~0211a0"]},"inlineObjects":"$c700fe"},
+    "_settle":"~59f175",
+    "_tries":{"n":1,"failed":[]}
+   }
+  }
+ },
+ "tool":{
+  "route":"~ffa110",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"dc0be6fc1fa6bdc25d340137a431424fd41415a28848ff0e40ee1940db553802",
+  "runs":[
+   {"started":"2026-12-06T10:54:16Z","finished":"2026-12-06T10:54:22Z"},
+   {"started":"2026-12-06T10:54:22Z","finished":"2026-12-06T10:54:29Z"}
+  ],
+  "digest":"cc7af6e47376c488a87e45d2b71f5a7a7e0fb99455053dfc1188fda0b4dc6d84",
+  "agreement":"~58ea04",
+  "observed":{
+   "route":"~ffa110",
+   "init":{
+    "command":{"argv":"~c96122","exit":0,"stdout":"~b5ee65","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,17 +1,17 @@\n Para before the block.\n \n-<img src=\"https://github.githubassets.com/favicons/favicon.png\" alt=\"html image\" width=\"32\">\n+![html image][image1] [html link](https://example.com/page)\n \n-<a href=\"https://example.com/page\">html link</a>\n+| Name | Value |\n+| --- | --- |\n+| one | two |\n \n-<table>\n-<tr><th>Name</th><th>Value</th></tr>\n-<tr><td>one</td><td>two</td></tr>\n-</table>\n \n-<pre>\n+\n pre line one\n+\n   pre line two\n-</pre>\n \n Para after the block.\n+\n+[image1]: <data:image/png;base64,masked.868.bytes.71f38a2e3713ea2a>\n\n","odd":["trailing spaces on lines (count): 6 (1), 9 (1), 14 (1), 19 (1), 26 (1)"]},"route":["files.create"],"$calls":[["create","$98cb14","result","~b65518",1,""],"$ac76b8","~b564fb"]},
+    "file_after":"$17a4d0",
+    "state":"$60e8e9",
+    "export_after":"$55def3",
+    "documents.get":"$24d57f",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true
+   },
+   "init_failed":false,
+   "sync_again":{
+    "_start":"~07a6e4",
+    "before_equals_init":true,
+    "command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":["$6d7005","$ac76b8","~b564fb"]},
+    "reports_in_sync":true,
+    "file_changed":false,
+    "file_after":"$17a4d0",
+    "state_after":"$60e8e9",
+    "export_after":"$55def3",
+    "documents.get":"$24d57f",
+    "_settle":"~49fbbc",
+    "tool_reads_equal_settled":true,
+    "route":["files.create"]
+   },
+   "doc_edits":{},
+   "file_edits":{}
+  }
+ },
+ "tool_footer":{
+  "route":"~216a6e",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"f194f1382a777bcf621f435f1632b009ad94fbd8fe19edf9a45d8bb6cd515e89",
+  "sample":false,
+  "clock":"~cfbbe6",
+  "runs":[
+   {
+    "run":"A",
+    "id_shape":"~281919",
+    "started":"2026-12-06T10:54:29Z",
+    "finished":"2026-12-06T10:54:44Z",
+    "observed":{"route":"~216a6e","init":{"command":{"argv":"~9b9979","exit":0,"stdout":"~b5ee65","stderr":{"text":"the Doc holds a different text; `pull --force` would write it back (docs/features.md lists what the converter loses):\n--- case.md (sent)\n+++ case.md (Doc)\n@@ -1,17 +1,16 @@\n Para before the block.\n \n-<img src=\"https://github.githubassets.com/favicons/favicon.png\" alt=\"html image\" width=\"32\">\n+![html image][image1] [html link](https://example.com/page)\n \n-<a href=\"https://example.com/page\">html link</a>\n+| Name | Value |\n+| --- | --- |\n+| one | two |\n \n-<table>\n-<tr><th>Name</th><th>Value</th></tr>\n-<tr><td>one</td><td>two</td></tr>\n-</table>\n+pre line one\n \n-<pre>\n-pre line one\n-  pre line two\n-</pre>\n+pre line two\n \n Para after the block.\n+\n+\n+[image1]: <data:image/png;base64,masked.868.bytes.71f38a2e3713ea2a>\n\n","odd":["trailing spaces on lines (count): 6 (1), 9 (1), 14 (1), 20 (1), 26 (1)"]},"route":"~45ccde","$calls":[["create","$98cb14","result","~b65518",1,"~e9eb3e"],"$ac76b8","$6d7005",["get_doc","~2c2141","result",{"documents.get":{"$meta":"~9658de","tabs":[{"tabProperties":"~4ebe8e","documentTab":{"body":"$268788","inlineObjects":"$c700fe"}}]}},1,""],["update",{"doc_id":"DOC","markdown":{"text":"Para before the block.\n\n![html image][image1] [html link](https://example.com/page)\n\n| Name | Value |\n| --- | --- |\n| one | two |\n\n\n\npre line one\n\n  pre line two\n\nPara after the block.\n\n[image1]: <data:image/png;base64,masked.868.bytes.71f38a2e3713ea2a>\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk\n","odd":[]}},"result","VERSION",1,""],"$18f5e4","~b564fb"]},"file_after":"$bb973d","state":"$37ef17","export_after":"$517fa1","documents.get":{"$meta":"~51ab57","body":{"$content":["~11661e","~73a9d8","~f01395",{"startIndex":0,"endIndex":12,"paragraph":{"elements":["~c64b24","~18ae38","$aa0440","~481b8a"],"paragraphStyle":"~09c686"}},"~f01395","~40b56a","~f01395","$410d89","~f01395","$2c776e","~f01395","~0211a0","~f01395","~8f8c34","~f01395","~9c6771","~ac2e95","~0717c6"]},"lists":"~8d584a","inlineObjects":{"OBJECT_2":{"objectId":"OBJECT_2","inlineObjectProperties":"$abe61a"}}},"_settle":"~59f175","tool_reads_equal_settled":true},"init_failed":false,"sync_again":{"_start":"~07a6e4","before_equals_init":true,"command":{"argv":["sync","case.md"],"exit":0,"stdout":"~13f269","stderr":{"text":"","odd":[]},"route":[],"$calls":[["get_doc","~06e8ff","result",{"documents.get":"$dcbee8"},1,""],"$18f5e4","~b564fb"]},"reports_in_sync":true,"file_changed":false,"file_after":"$bb973d","state_after":"$37ef17","export_after":"$517fa1","documents.get":"$dcbee8","_settle":"~49fbbc","tool_reads_equal_settled":true,"route":"~45ccde"},"doc_edits":{},"file_edits":{}}
+   },
+   {
+    "run":"B",
+    "id_shape":"~281919",
+    "started":"2026-12-06T10:54:44Z",
+    "finished":"2026-12-06T10:54:59Z",
+    "observed":"~5f85db"
+   }
+  ],
+  "differ":false,
+  "differences":[],
+  "runs_again":{},
+  "no_two_runs_agreed":[]
+ },
+ "hand":"~1f2a5a",
+ "store":{
+  "0a266d":{
+   "startIndex":0,
+   "endIndex":27,
+   "table":{
+    "rows":2,
+    "columns":2,
+    "tableRows":[{"startIndex":1,"endIndex":15,"tableCells":[{"startIndex":2,"endIndex":8,"content":[{"startIndex":3,"endIndex":8,"paragraph":{"elements":[{"startIndex":3,"endIndex":7,"textRun":{"content":"Name","textStyle":{"bold":true}}},"~4ce883"],"paragraphStyle":"~91f488"}}],"tableCellStyle":"$a79a5f"},{"startIndex":8,"endIndex":15,"content":[{"startIndex":9,"endIndex":15,"paragraph":{"elements":[{"startIndex":9,"endIndex":14,"textRun":{"content":"Value","textStyle":{"bold":true}}},"~07093f"],"paragraphStyle":"~91f488"}}],"tableCellStyle":"$a79a5f"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}},{"startIndex":15,"endIndex":26,"tableCells":[{"startIndex":16,"endIndex":21,"content":[{"startIndex":17,"endIndex":21,"paragraph":{"elements":"~36b2fb","paragraphStyle":"~09c686"}}],"tableCellStyle":"$a79a5f"},{"startIndex":21,"endIndex":26,"content":[{"startIndex":22,"endIndex":26,"paragraph":{"elements":"~dcb271","paragraphStyle":"~09c686"}}],"tableCellStyle":"$a79a5f"}],"tableRowStyle":{"minRowHeight":{"unit":"PT"}}}],
+    "tableStyle":{}
+   }
+  },
+  "169fac":"an HTML image, an HTML link, an HTML table and a pre block",
+  "17a4d0":{
+   "text":"Para before the block.\n\n<img src=\"https://github.githubassets.com/favicons/favicon.png\" alt=\"html image\" width=\"32\">\n\n<a href=\"https://example.com/page\">html link</a>\n\n<table>\n<tr><th>Name</th><th>Value</th></tr>\n<tr><td>one</td><td>two</td></tr>\n</table>\n\n<pre>\npre line one\n  pre line two\n</pre>\n\nPara after the block.\n",
+   "odd":[]
+  },
+  "18f5e4":["export",{"doc_id":"DOC"},"result","$517fa1",1,""],
+  "24d57f":{"$meta":"~51ab57","body":"$268788","inlineObjects":"$c700fe"},
+  "268788":{
+   "$content":[
+    "~11661e",
+    "~73a9d8",
+    "~f01395",
+    "$e96175",
+    "~0b5ac0",
+    "$0a266d",
+    "~f01395",
+    "~e8e637",
+    "~f01395",
+    {"startIndex":0,"endIndex":15,"paragraph":{"elements":[{"startIndex":0,"endIndex":15,"textRun":{"content":"pre line one  \n","textStyle":{}}}],"paragraphStyle":"~09c686"}},
+    "~f01395",
+    {"startIndex":0,"endIndex":16,"paragraph":{"elements":[{"startIndex":0,"endIndex":16,"textRun":{"content":"  pre line two \n","textStyle":{}}}],"paragraphStyle":"~09c686"}},
+    "~0b5ac0",
+    "~0211a0"
+   ]
+  },
+  "2c776e":{
+   "startIndex":0,
+   "endIndex":13,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":13,"textRun":{"content":"pre line two\n","textStyle":{}}}],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "37ef17":{
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para before the block.\n\n![html image][image1] [html link](https://example.com/page)\n\n| Name | Value |\n| --- | --- |\n| one | two |\n\npre line one\n\npre line two\n\nPara after the block.\n\n\n[image1]: <data:image/png;base64,masked.868.bytes.71f38a2e3713ea2a>\n",
+    "odd":[]
+   },
+   "local":"$17a4d0",
+   "rules":1
+  },
+  "39f8d7":{"color":{"color":{"rgbColor":{}}},"width":{"unit":"PT"},"dashStyle":"SOLID"},
+  "410d89":{
+   "startIndex":0,
+   "endIndex":13,
+   "paragraph":{
+    "elements":[{"startIndex":0,"endIndex":13,"textRun":{"content":"pre line one\n","textStyle":{}}}],
+    "paragraphStyle":"~09c686"
+   }
+  },
+  "517fa1":{
+   "text":"Para before the block.\n\n![html image][image1] [html link](https://example.com/page)\n\n| Name | Value |\n| :---- | :---- |\n| one | two |\n\npre line one\n\npre line two\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ  \n* `case.md`  \n* [https\\://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk](https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk)\n\n[image1]: <data:image/png;base64,masked.868.bytes.71f38a2e3713ea2a>",
+   "odd":"~73bc02"
+  },
+  "55def3":{
+   "text":"Para before the block.\n\n![html image][image1] [html link](https://example.com/page)\n\n| Name | Value |\n| ----- | ----- |\n| one | two |\n\n \n\npre line one  \n\n  pre line two \n\nPara after the block.\n\n[image1]: <data:image/png;base64,masked.868.bytes.71f38a2e3713ea2a>",
+   "odd":["trailing spaces on lines (count): 9 (1), 11 (2), 13 (1)","no newline at the end"]
+  },
+  "60e8e9":{
+   "footer":false,
+   "doc_id":"~281919",
+   "link":"~6f01d0",
+   "version":"VERSION",
+   "snapshot":{
+    "text":"Para before the block.\n\n![html image][image1] [html link](https://example.com/page)\n\n| Name | Value |\n| --- | --- |\n| one | two |\n\n\n\npre line one\n\n  pre line two\n\nPara after the block.\n\n[image1]: <data:image/png;base64,masked.868.bytes.71f38a2e3713ea2a>\n",
+    "odd":[]
+   },
+   "local":"$17a4d0",
+   "rules":1
+  },
+  "6d7005":["get_doc","~06e8ff","result",{"documents.get":"$24d57f"},1,""],
+  "98cb14":{
+   "name":"md2gdoc roundtrip tool",
+   "markdown":{
+    "text":"Para before the block.\n\n<img src=\"https://github.githubassets.com/favicons/favicon.png\" alt=\"html image\" width=\"32\">\n\n<a href=\"https://example.com/page\">html link</a>\n\n<table>  \n<tr><th>Name</th><th>Value</th></tr>  \n<tr><td>one</td><td>two</td></tr>  \n</table>\n\n<pre>  \npre line one  \n  pre line two  \n</pre>\n\nPara after the block.\n",
+    "odd":["trailing spaces on lines (count): 7 (2), 8 (2), 9 (2), 12 (2), 13 (2), 14 (2)"]
+   },
+   "folder":null
+  },
+  "a79a5f":{
+   "rowSpan":1,
+   "columnSpan":1,
+   "borderLeft":"$39f8d7",
+   "borderRight":"$39f8d7",
+   "borderTop":"$39f8d7",
+   "borderBottom":"$39f8d7",
+   "paddingLeft":{"magnitude":1,"unit":"PT"},
+   "paddingRight":{"magnitude":1,"unit":"PT"},
+   "paddingTop":{"magnitude":1,"unit":"PT"},
+   "paddingBottom":{"magnitude":1,"unit":"PT"},
+   "contentAlignment":"MIDDLE"
+  },
+  "aa0440":{"startIndex":2,"endIndex":11,"textRun":{"content":"html link","textStyle":"~f28374"}},
+  "abe61a":{
+   "embeddedObject":{
+    "imageProperties":"~7ef6a2",
+    "description":"html image",
+    "embeddedObjectBorder":"~3f5340",
+    "size":"~197f05",
+    "marginTop":{"magnitude":9,"unit":"PT"},
+    "marginBottom":{"magnitude":9,"unit":"PT"},
+    "marginRight":{"magnitude":9,"unit":"PT"},
+    "marginLeft":{"magnitude":9,"unit":"PT"}
+   }
+  },
+  "ac76b8":["export",{"doc_id":"DOC"},"result","$55def3",1,""],
+  "bb973d":{
+   "text":"Para before the block.\n\n<img src=\"https://github.githubassets.com/favicons/favicon.png\" alt=\"html image\" width=\"32\">\n\n<a href=\"https://example.com/page\">html link</a>\n\n<table>\n<tr><th>Name</th><th>Value</th></tr>\n<tr><td>one</td><td>two</td></tr>\n</table>\n\n<pre>\npre line one\n  pre line two\n</pre>\n\nPara after the block.\n\nRead-only Footer For Sync\n\n* md2gdoc sync last change: 0000-00-00 00:00am ZZZ\n* `case.md`\n* https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk\n",
+   "odd":[]
+  },
+  "c700fe":{"OBJECT_1":{"objectId":"OBJECT_1","inlineObjectProperties":"$abe61a"}},
+  "dcbee8":{
+   "$meta":"~51ab57",
+   "body":{
+    "$content":"[~11661e ~73a9d8 ~f01395 $e96175 ~f01395 ~40b56a ~f01395 $410d89 ~f01395 $2c776e ~f01395 ~0211a0 ~f01395 ~8f8c34 ~f01395 ~9c6771 ~ac2e95 ~0717c6]"
+   },
+   "lists":"~8d584a",
+   "inlineObjects":"$c700fe"
+  },
+  "e96175":{
+   "startIndex":0,
+   "endIndex":12,
+   "paragraph":{"elements":["~debfad","~18ae38","$aa0440","~481b8a"],"paragraphStyle":"~09c686"}
+  }
+ }
+}

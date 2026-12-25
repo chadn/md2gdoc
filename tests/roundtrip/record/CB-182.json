@@ -1,0 +1,30 @@
+{
+ "format":2,
+ "id":"CB-182",
+ "feature":"code block",
+ "title":"the language `sh`",
+ "tier":"IMPORT",
+ "covers":"~d0bf12",
+ "input":{
+  "text":"Para before the block.\n\n```sh\nalpha = 1\nbeta = 2\ngamma = 3\n```\n\nPara after the block.\n",
+  "odd":[]
+ },
+ "account":"~3ab8cc",
+ "events":[],
+ "earlier_events":[],
+ "raw":{
+  "route":"files.update",
+  "md2gdoc":"~8946ba",
+  "recorder":"~eba8cb",
+  "input_sha256":"e05e2b5add599f02078d4cf305a16f36111e82ae7c0d5c2bb4eb8c4053e336be",
+  "runs":[
+   {"started":"2026-12-06T05:42:21Z","finished":"2026-12-06T05:42:30Z"},
+   {"started":"2026-12-06T05:42:30Z","finished":"2026-12-06T05:42:40Z"}
+  ],
+  "digest":"~2ebf7a",
+  "agreement":"~11c501",
+  "observed":"~a68af5"
+ },
+ "hand":"~1f2a5a",
+ "store":{}
+}
