@@ -1449,3 +1449,11 @@
 - Summary: A sync, push or pull now sends the md as written and never rewrites it; an edit on either side is written as that edit, the gdoc's version history showing it, where 0.1.0 replaced the whole gdoc. Where an edit cannot be written without replacing the whole gdoc, the run refuses, names the reason and writes nothing (the option avoid_whole_replace, true by default; --replace or the option set false replaces). docs/limits.md lists what is refused. A file last synced by 0.1.0 is upgraded once at its first sync. New: auto-sync (md2gdoc auto), a JSON result for agents (docs/agents.md), an examples page synced to a public gdoc (docs/examples.md), the API constraint written down (docs/design.md). The footer and state file changed. After 0.2.0: footer heading (PT-059), sub-bullets (PT-083), edge cases (PT-076), PT-088, PT-089.
 - Related: PT-062
 
+### PLR-20261225-02 t_feedback [PT-059,PLR-20261222-09] PT-059 resumed: the footer becomes a heading in the gdoc too; missing proof is not a reason to assume failure
+
+- Date: 2026-12-25
+- Source: Chad
+- Summary: Chad on 2026-12-25, after release 0.2.0: the problem is on the gdoc side, where the footer is not obviously a footer and looks to fold into the section above it, so it needs special treatment. The heading is still his first choice; if it does not work, other treatments are to be recommended (code block, font size or colour and the like). He added that having no proof something works is not a reason to assume it will not. Agreed: resume PT-059 with the heading as the footer's first line in the gdoc as in the md, prove the missing writes above a heading by one capped run on Google, and fall back to a border line with small grey text only if Google rejects them. A code block and a horizontal rule are out because no Docs API request creates one. His idea of making the three list items plain paragraphs was set aside: the items already sync, the heading is the hard part.
+- Related: PT-059,PLR-20261222-09
+- Action: Update the plan in chadkit/work/PT-059.md, review it, build.
+
