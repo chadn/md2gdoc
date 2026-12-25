@@ -1427,3 +1427,18 @@
 - Related: PD-005,PT-087
 - Action: File both tasks, needing PT-062.
 
+### PLR-20261224-04 t_feedback [PG-04,PLR-20261222-01,PLR-20261211-02] PG-04 reworded: no files, commands or options; allows both settings of whole replace
+
+- Date: 2026-12-24
+- Source: Chad
+- Summary: Chad on 2026-12-24: PG-04 should not contain details and is too prescriptive, no files or commands. He agreed to a shorter text and said the goal should allow both settings, a sync that refuses and a sync that rewrites the whole gdoc where an edit cannot be written otherwise, without going into how it is built. What the goal promises is unchanged; the option's name and default, docs/limits.md, the --replace flag, the cases of a file last synced by 0.1.0 and the workaround sentence leave the goal's text for README.md, docs/concepts.md and docs/limits.md; "fixtures" becomes "tests", the fixture bar staying in docs/features.md and the gate's question; the goal cites this record in place of PLR-20261211-02 and PLR-20261222-01.
+- Related: PG-04,PLR-20261222-01,PLR-20261211-02
+- Action: Replace PG-04 in chadkit/goals.md; full gate.
+
+### PLR-20261224-05 t_qa [PT-089,PG-04,PLR-20261224-04] PG-04 reworded: full gate, documentation focus, 72 then 90
+
+- Date: 2026-12-24
+- Summary: docs-gate-reviewer on opus as judge and reviewer, full tier. First pass 72: the markers exception of 2026-12-11 dropped, push and pull no longer covered, the formatting promise broken by a whole replace, rewrites for replaces, a file for an md, the record's own summary. All applied with the reviewer's text; finding 8 (two cases of a file last synced by 0.1.0 fall short of the ideal, PT-089 filed) left as recommended. Confirmation 90, its one finding a long line in chadkit/work/PT-064.md, fixed. scripts/gate-checks.sh: all 16 test files OK; FAILED only on lines that predate the change and on the maintainer's uncommitted chadkit/thoughts.md.
+- Related: PG-04,PLR-20261224-04
+- Action: none
+
