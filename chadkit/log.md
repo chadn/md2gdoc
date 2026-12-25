@@ -1465,3 +1465,10 @@
 - Related: PT-062
 - Action: File the task, build on a task branch, push that branch, land when GitHub's tests pass.
 
+### PLR-20261225-04 t_qa [PLR-20261225-02,PT-090,PT-059] PT-059 plan review: go with changes, 10 findings applied, estimate 16 to 20 hours
+
+- Date: 2026-12-25
+- Summary: qa-gate-reviewer on opus as judge of the plan of 2026-12-25 (branch pt-059-footer, ee111bb), its own plan sketched first, own estimate 20 to 24 hours. Two high: the live run's chain added a code block after a quote, a write 0.2.0 already refuses, so one addition was never measured; the probe of end-of-body additions left out an image, a box list, a numbered list and lines typed after the footer, the case of this repository's own chadkit/tasks.md. Medium: a list-item row to rerun, the call budget undercounted, no rule for an unfinished measurement, the two questions for the maintainer answerable from PLR-20261225-02 and made assumptions (the run does not try the border treatment; an old label becomes the heading at the next write for an edit). Low: a line typed under the heading gives two footers, the build waits for PT-090, estimate, stale text. All applied in 40c200d on the task branch; no code built.
+- Related: PT-059,PLR-20261225-02
+- Action: none; the build waits on the maintainer's word and on PT-090
+
