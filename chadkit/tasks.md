@@ -84,12 +84,14 @@
 - [-] PT-082 [PG-01,PG-04] [#roundtrip] Important before 0.2.0: what waited in PT-076 that Chad meets on the files he syncs and that can be built before the release, the task marks [?] and [/] and nested lists; asked in PLR-20261218-01. Resolved: 2026-12-19 no longer relevant Chad put its two candidates after 0.2.0, the waiting marks in PT-060 and PT-076, sub-bullets in PT-083, PLR-20261219-01
 - [ ] PT-083 [PG-01,PG-04] [#roundtrip] [needs:PT-062] Fix sub-bullets: a change to the shape of a list with sub-bullets, a bullet added, deleted or moved, is written to the gdoc without a whole replace; what works and is refused today in chadkit/work/PT-083.md; after 0.2.0; asked in PLR-20261218-03.
 - [x] PT-084 [PG-05,PG-02] Document the API Constraint: Cannot write markdown into part of a gdoc, must do whole replace, or build from low-level requests by position which is undocumented; in docs/design.md, README.md, AGENTS.md, planning.md; asked in PLR-20261222-10. Completed: 2026-12-22
-
-Read-only Footer For Sync
-
-* md2gdoc sync last change: 2026-12-22 04:03pm PST
-* `chadkit/tasks.md`
-* https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk
 - [x] PT-085 [PG-01,PG-04] Take-over keeps the md: where the gdoc is as the last sync left it, the first sync of a file last synced by 0.1.0 takes it over from the md as written, so escapes and table alignment stay; else the run prints what the old rules rewrote; met on docs/examples.md; before 0.2.0; asked in PLR-20261223-01. Completed: 2026-12-23
 - [x] PT-086 [PG-05,PG-04] Feature rows say which rules: the converter table rows in docs/features.md and docs/design.md:58 that describe rules 1 only say what rules 2 does; before 0.2.0; asked in PLR-20261223-01. Completed: 2026-12-23
 - [x] PT-087 [PG-05,PG-02] Rename take-over to upgrade: what a user reads says upgrade, the sync's messages, the help text, the docs and the JSON result; 'take-over' does not say it to a person or an agent; before 0.2.0; asked in PLR-20261224-01. Completed: 2026-12-24
+
+Read-only Footer For Sync
+
+* md2gdoc sync last change: 2026-12-24 04:17pm PST
+* `chadkit/tasks.md`
+* https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk
+- [ ] PT-088 [PG-04,PG-05] [needs:PT-062] Refuse control characters: a sync refuses an md holding control characters and names the line, as PD-005 R9 states and the code does not; the message and docs give an example command that cleans an md of them; after 0.2.0; asked in PLR-20261224-03.
+- [ ] PT-089 [PG-04] [needs:PT-062] Upgrade follows the option: with avoid_whole_replace true, the first sync of a file last synced by 0.1.0 does not replace the whole gdoc unasked; it says so and writes nothing until --replace; after 0.2.0; asked in PLR-20261224-03.

@@ -1419,3 +1419,11 @@
 - Related: PT-087
 - Tags: #qa-gate
 
+### PLR-20261224-03 t_feedback [PD-005,PT-087,PT-062] Two tasks for after 0.2.0 ok'd: refuse control characters, upgrade follows the option
+
+- Date: 2026-12-24
+- Source: Chad
+- Summary: Chad answered ok to two Approve items on 2026-12-24. One: a task so a sync refuses an md holding control characters, as PD-005 R9 states and the code does not; he added that the task also gives an example command to clean an md of control characters. Two: a task so the one-time upgrade of a file last synced by 0.1.0 obeys the option avoid_whole_replace. Both after 0.2.0. He also said to leave commit 521a963 (PT-087) as it is.
+- Related: PD-005,PT-087
+- Action: File both tasks, needing PT-062.
+
