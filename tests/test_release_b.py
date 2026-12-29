@@ -545,10 +545,11 @@ class FixedPoint(_Folder):
     `sync` and as `push`, the Doc first as the raw layer's import gave the case's file. One exception, the footer's
     and release A's: `push` never writes the file, so where a file edit took out the footer the state has on
     (FT-562 F41, everything deleted), the next sync writes the footer into the file and nothing else, and the sync
-    after it nothing."""
+    after it nothing. A case whose own file holds a control character, CB-567, is R9's refusal (PT-088): `sync` and
+    `push` refused, `pull` exit 0, and the sync after either refused, nothing written (`refused`)."""
 
     def check(self, rows, commands) -> dict:
-        ran = {}
+        ran, self.refused = {}, []
         for cid, eid, file_text, last, new in rows:
             for command in commands:
                 with self.subTest(case=cid, edit=eid, command=command):
@@ -557,6 +558,14 @@ class FixedPoint(_Folder):
                     drive = ExportDrive(new)
                     code, _, err = self.run_cmd(drive, command)
                     ran[code] = ran.get(code, 0) + 1
+                    if md2gdoc.CONTROL.search(file_text):  # of the case's own input: R9 refuses it (PT-088)
+                        self.assertEqual(code, 0 if command == "pull" else md2gdoc.EXIT_MOVED, err)
+                        before, calls = self.files(), len(drive.calls)
+                        code, _, err = self.run_cmd(drive, "sync")
+                        self.assertEqual((code, self.files(), drive.calls[calls:]), (md2gdoc.EXIT_MOVED, before, []))
+                        self.assertIn("holds a control character", err)
+                        self.refused.append((cid, eid, command))
+                        continue
                     if code == 0 and command == "push" and state["footer"] and \
                             md2gdoc.split_footer(self.md.read_text(encoding="utf-8"), "doc-1")[1] is None:
                         calls = len(drive.calls)
@@ -568,13 +577,25 @@ class FixedPoint(_Folder):
                         self.again_quiet(drive)
         return ran
 
+    def refusals(self, rows, commands, every) -> None:
+        """The rows R9 refused: those of a file that holds a control character, all of them CB-567's, as named."""
+        want = [(cid, eid, c) for cid, eid, f, _, _ in rows if md2gdoc.CONTROL.search(f) for c in commands]
+        self.assertEqual(self.refused, want)
+        self.assertEqual({cid for cid, _, _ in want}, {"CB-567"} if want else set())
+        if EVERYTHING:
+            self.assertEqual(want, [("CB-567", eid, c) for eid in every for c in commands])
+
     def test_after_a_doc_edit(self):
-        ran = self.check(chosen(list(doc_rows(T.RECORDS)), 120), ("sync", "pull"))
+        rows = chosen(list(doc_rows(T.RECORDS)), 120)
+        ran = self.check(rows, ("sync", "pull"))
         self.assertGreater(ran.get(0, 0), 0)
+        self.refusals(rows, ("sync", "pull"), ("D01", "D03"))
 
     def test_after_a_file_edit(self):
-        ran = self.check(chosen(list(file_rows(T.RECORDS)), 120), ("sync", "push"))
+        rows = chosen(list(file_rows(T.RECORDS)), 120)
+        ran = self.check(rows, ("sync", "push"))
         self.assertGreater(ran.get(0, 0), 0)
+        self.refusals(rows, ("sync", "push"), ("F01", "F03"))
 
 
 class PilotChains(_Folder):
@@ -1508,7 +1529,10 @@ class TakeOverTurnedAround(_Folder):
     D38, TB-558 D38 (in the sample LK-006 D01 and TB-558 D38). Over every edit with MD2GDOC_ROUNDTRIP_ALL, else a
     fixed sample of 300."""
 
-    ALL = {(0, 2, 0): 2447, (0, 2, 2): 86, (0, 2, 3): 75, (2, 2, 0): 4}
+    # R9 (PT-088): CB-567's file holds a U+000B of its own, so release A's `init` of it is refused before any call,
+    # D01, D03 and D10, each exit 0 with 0.1.0 (`REFUSED`)
+    ALL = {(0, 2, 0): 2444, (0, 2, 2): 86, (0, 2, 3): 75, (2, 2, 0): 4, (0, "refused", 3): 3}
+    REFUSED = [("CB-567", "D01"), ("CB-567", "D03"), ("CB-567", "D10")]
     SAMPLE = {(0, 2, 0): 282, (0, 2, 2): 9, (0, 2, 3): 9}
 
     def rows(self):
@@ -1522,10 +1546,18 @@ class TakeOverTurnedAround(_Folder):
     def test_the_tool_layer_through_init_sync_and_sync_with_the_take_over_on(self):
         rows = list(self.rows())
         pairs: dict = {}
+        refused = []
         for cid, eid, file_text, last, imported, edited, was in chosen(rows, 300):
             md2gdoc.state_path(self.md).unlink(missing_ok=True)
             self.md.write_bytes(file_text.encode("utf-8", "surrogatepass"))
             drive = TakeOverDrive(last, imported)
+            if md2gdoc.CONTROL.search(file_text):  # R9: refused before any call, no Doc made, no state file
+                code = release_a_init(str(self.md), "--no-footer", drive=drive)
+                self.assertEqual((code, drive.calls, md2gdoc.state_path(self.md).exists()),
+                                 (md2gdoc.EXIT_MOVED, [], False), cid)
+                pairs[(was, "refused", code)] = pairs.get((was, "refused", code), 0) + 1
+                refused.append((cid, eid))
+                continue
             try:
                 release_a_init(str(self.md), "--no-footer", drive=drive)
                 self.run_cmd(drive, "sync", "--replace")  # the upgrade asked for (PT-089)
@@ -1536,6 +1568,7 @@ class TakeOverTurnedAround(_Folder):
                 rules, code = None, type(e).__name__
             pairs[(was, rules, code)] = pairs.get((was, rules, code), 0) + 1
         self.assertEqual(pairs, self.ALL if EVERYTHING else self.SAMPLE)
+        self.assertEqual(refused, self.REFUSED if EVERYTHING else [])
 
 
 class TypingDrive:
@@ -2205,15 +2238,24 @@ class TakeOverCutShort(_Folder):
                 self.again_quiet(got[7])
         return steps, stops
 
-    STOPPED, STOPPED_ALL = {False: 43}, {False: 291, True: 32}  # rows with no stop (False) and with one (True)
+    # rows with no stop (False) and with one (True); CB-567's, refused at `init` by R9 (PT-088), out of them
+    STOPPED, STOPPED_ALL = {False: 43}, {False: 290, True: 32}
 
     def test_a_take_over_cut_at_each_step_is_finished_by_the_next_sync(self):
         rows = self.rows()
         self.assertGreaterEqual(len(rows), 43 if not EVERYTHING else 300)
         self.assertGreaterEqual(len({row[0].split("-")[0] for row in rows}), 23)
-        steps, stopped = collections.Counter(), collections.Counter()
+        steps, stopped, refused = collections.Counter(), collections.Counter(), []
         for cid, eid, file_text, last, imported, edited, was in rows:
             with self.subTest(case=cid):
+                if md2gdoc.CONTROL.search(file_text):  # R9 (PT-088): no Doc to take over, `init` refused
+                    drive = TakeOverDrive(last, imported)
+                    self.md.write_bytes(file_text.encode("utf-8", "surrogatepass"))
+                    md2gdoc.state_path(self.md).unlink(missing_ok=True)
+                    self.assertEqual((release_a_init(str(self.md), "--no-footer", drive=drive), drive.calls),
+                                     (md2gdoc.EXIT_MOVED, []))
+                    refused.append(cid)
+                    continue
                 n, stops = self.every_cut(file_text, lambda: TakeOverDrive(last, imported), (3, 4, 5, 6))
                 steps[n] += 1
                 # a stop only where the import reads otherwise than the file and is not the Doc read before
@@ -2224,6 +2266,7 @@ class TakeOverCutShort(_Folder):
         # state's write; the cuts after the write and before the phase `carry` stop on an import read otherwise
         self.assertEqual(set(steps), {8})
         self.assertEqual(stopped, self.STOPPED_ALL if EVERYTHING else self.STOPPED)
+        self.assertEqual(refused, ["CB-567"] if EVERYTHING else [])
 
     def test_with_comments_each_carried_once(self):
         """Two comments, one of the token's user, deleted when carried, and one of Ann's with a reply, which Google

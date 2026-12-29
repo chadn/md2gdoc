@@ -5437,6 +5437,9 @@ def record_outcome(module, row, folder: Folder) -> str:
     except Exception as e:  # noqa: BLE001 - counted, never hidden
         return f"crash {type(e).__name__}"
     how = block_way(way(drive, 0, code), out, err)
+    if md2gdoc.CONTROL.search(edited):  # the case's own control character: R9 refuses it before any call (PT-088)
+        refused = (code, drive.calls) == (md2gdoc.EXIT_MOVED, []) and "holds a control character" in err
+        return "refused, a control character" if refused else f"{how}, a control character not refused"
     if how in ("requests", "literal", "block rewrite") and code == 0:
         if left(export, file_text, folder.md.read_text(encoding="utf-8"), drive.doc.export()):
             return how + ", the Doc not as the file"
@@ -5645,7 +5648,8 @@ class Record(unittest.TestCase):
         ('0.1.0 exit 0 whole replace', 'not modelled: an image in the Doc'): 16,
         ('0.1.0 exit 0 whole replace', "not modelled: the model's export is not the recorded one"): 46,
         ('0.1.0 exit 0 whole replace', 'nothing written'): 109,
-        ('0.1.0 exit 0 whole replace', 'refused'): 114,
+        ('0.1.0 exit 0 whole replace', 'refused'): 112,  # 114 before R9's refusal took CB-567 F01 and F03 (PT-088)
+        ('0.1.0 exit 0 whole replace', 'refused, a control character'): 2,
         ('0.1.0 exit 0 whole replace', 'requests'): 877,
         ('0.1.0 exit 2 nothing written', 'block rewrite'): 23,
         ('0.1.0 exit 2 nothing written', 'exit 2'): 17,

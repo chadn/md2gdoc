@@ -1506,3 +1506,9 @@
 - Summary: Reviewer and judge on the full tier, three passes. First 70: md2gdoc itself wrote a gdoc's U+000B into an md (init --doc on rules 2, the old paths on rules 1), which the new refusal then rejected; the clean command joined words. Second 74: the fix had changed the export at the settled read, so an md edit in a table row removed a line break typed in a gdoc cell; moved so only text written into an md is converted and the writer reads Google's raw export. Third 83, nothing blocking; its three optional findings (a conflict's pending snapshot stored converted, a docs sentence on a cell's break lost at a whole replace) fixed after the pass with a test, not reviewed again. Not verified: the Windows clean command, PowerShell, anything on Google. Left for PT-076: a stray fence on indented code on rules 1.
 - Related: PT-088
 
+### PLR-20261229-01 t_qa [PT-088] PT-088 repair gate: light tier, 93
+
+- Date: 2026-12-29
+- Summary: PT-088 left four test classes failing that run only with MD2GDOC_ROUNDTRIP_ALL=1 (FixedPoint, TakeOverTurnedAround, TakeOverCutShort, Record): the recorded case CB-567 holds a U+000B in its own md and now meets the refusal. The repair accounts for those rows by name and asserts the refusal; no total loosened. Reviewer on the light tier, 93, no must-fix. One all-cases class, HandSteps, fails before and after PT-088 (its subprocess cannot import test_pilot); not fixed.
+- Related: PT-088
+
