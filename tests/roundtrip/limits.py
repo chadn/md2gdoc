@@ -839,7 +839,8 @@ OPENING = """\
 For each kind of md edit that md2gdoc refuses today, this page lists the edits refused and the similar edits it
 writes, so that what to fix can be chosen. It does not list every edit that works. It holds for an md synced
 md2gdoc 0.2.0's way, which `init` makes now; an md last synced by md2gdoc 0.1.0 and not yet upgraded to 0.2.0's way
-is written by the whole replace instead ([features.md](features.md), "Which push writes what"). It covers edits made
+is refused, while `avoid_whole_replace` is true, until `md2gdoc sync --replace FILE` upgrades it, and is otherwise
+written by the whole replace instead ([features.md](features.md), "Which push writes what"). It covers edits made
 in the md and written to the gdoc only; an edit made in the gdoc and pulled into the md is not on it.
 
 - _Works_: the sync writes the change to the gdoc without writing the whole gdoc again, whether it changes the one

@@ -20,7 +20,8 @@ A state file of rules 2 is synced by PD-005's reading side, ported from its simu
 it (`sync_b`, `pull_b`, `push_cmd_b`), the merge of both sides' changes (`merge_b`) and the writer (`plan_b`,
 `push_b`); one of rules 1, which every Doc made before release B has, is taken over to rules 2 by its first `sync`
 or `push` that finds the Doc as its last sync left it, at once from the file as written (`TAKE_OVER`, `_at_once`),
-else by release A's paths until one ends in sync on both sides (`_take_over`); `init` makes rules 2.
+else by release A's paths until one ends in sync on both sides (`_take_over`), where the run is given --replace or
+`avoid_whole_replace` is false, and else refused (`_unasked`, PT-089); `init` makes rules 2.
 What md2gdoc prints calls the take-over the upgrade, to md2gdoc 0.2.0's way of syncing (PT-087).
 The Google client libraries are imported only on the auth path, so the text layer and the tests run
 without them.
@@ -4943,7 +4944,10 @@ FILE's change is edited into the Doc by requests a measurement proves, else the 
 says why. A file last synced by md2gdoc 0.1.0 (`rules` 1), which rewrote FILE as Google's markdown export gives it
 after a sync, is upgraded to 0.2.0's way once, by its first `sync` or `push` that finds the Doc as the last sync left
 it (the upgrade): that run replaces the whole Doc once with FILE as it stands, its comments put back, FILE kept as it
-is but for its footer. Where the Doc changed, a `sync` first merges it by md2gdoc 0.1.0's way of syncing and writes
+is but for its footer. That is a whole replace, so it is made only where asked: while avoid_whole_replace is true,
+the default (config.yaml, below), a `sync`, `push` or `auto FILE --run` not given --replace is refused, exit 3,
+nothing written, but with the Docs API off, synced 0.1.0's way as below, or with conflict markers left in FILE,
+refused as such. Where the Doc changed, a `sync` first merges it by md2gdoc 0.1.0's way of syncing and writes
 FILE again as Google's markdown export gives it, and the run prints the diff of that write; the upgrade follows once
 both sides are in sync (a `push` is refused then, exit 3). With the Docs API off the file is not upgraded, and every
 `sync` that finds FILE changed writes it again 0.1.0's way, the diff printed. A run that does not upgrade it says
@@ -5079,7 +5083,8 @@ commands:
   --json         on any command: one JSON object on stdout and nothing else: command, file, exit, reason (a
                  fixed word: created, attached, pulled, pushed, synced, status, in_sync, nothing_to_push,
                  conflict, markers, refused_doc_changed, refused_file_changed, refused_suggestions,
-                 refused_marks, refused_replace, error; upgraded; 0.2.0's way: conflict_unmarkable,
+                 refused_marks, refused_replace, error; upgraded, refused_upgrade (not asked for, below);
+                 0.2.0's way: conflict_unmarkable,
                  refused_doc_emptied, refused_requests, check_failed, refused_block (a change written neither
                  in place nor by its block's rewrite, with block, why and cause; with avoid_whole_replace
                  false the whole replace instead, its refusal an object of those); an upgrade cut short:
@@ -5143,7 +5148,8 @@ files:
                        auto and any dry run only read it): each option with its default and its other
                        values commented out under it: account, scope, footer, edits_only, avoid_whole_replace
                        (true by default; false: where a file synced 0.2.0's way would refuse a change edits cannot
-                       write, refused_block, the whole Doc is replaced instead, as --replace does, and said), read_gap
+                       write, refused_block, the whole Doc is replaced instead, as --replace does, and said; and a
+                       file synced 0.1.0's way is upgraded unasked, which true refuses, refused_upgrade), read_gap
                        (the seconds between the two exports of a read, 2 to 60), and tick, which a file synced
                        0.1.0's way does not read. A flag of the run comes first, then $MD2GDOC_ACCOUNT, then the
                        state file's own key, then this file, then the default, each option at the places it has;
@@ -5175,7 +5181,10 @@ exit codes:
      of words since the last sync (`pull --force` writes the empty Doc into FILE, `sync --replace` FILE into the
      Doc), push and sync when Google refused the requests, and push and sync when the Doc does not read as FILE
      after the write (the state file as it was, so the next sync merges what the Doc then holds); pull, pull
-     --force and --edits-only while an upgrade cut short is not finished; sync, push and auto --run when the
+     --force and --edits-only while an upgrade cut short is not finished; sync, push and auto --run of a file
+     synced 0.1.0's way while avoid_whole_replace is true and the run is not given --replace, since the upgrade
+     replaces the whole Doc (the Docs API off aside), nothing written, reason refused_upgrade
+     (`sync --replace` upgrades it); sync, push and auto --run when the
      Doc may have changed since it was cut short, or its record cannot be read: `sync --replace` sends FILE to the Doc,
      overwriting whatever was changed in the Doc since the interrupted run, so copy that out of the Doc first
 """
@@ -5966,8 +5975,8 @@ def _init_b(args, out: dict, md: Path, d, state: dict, text: str, name: str) -> 
 
 
 NO_API_RULES = ("the Docs API is not enabled in the Cloud project (docs/setup.md): {} is synced as md2gdoc 0.1.0 "
-                "synced it, each push a whole replace of the Doc, until the first sync after it is enabled upgrades "
-                "it to md2gdoc 0.2.0's way of syncing")
+                "synced it, each push a whole replace of the Doc, until a sync after it is enabled upgrades it to "
+                "md2gdoc 0.2.0's way of syncing: one given --replace, or any where avoid_whole_replace is false")
 
 
 def _api_off(d, doc_id: str) -> bool:
@@ -5983,7 +5992,8 @@ def _api_off(d, doc_id: str) -> bool:
 def _init_a(args, out: dict, md: Path, d, state: dict, text: str, want: bool, left: str) -> int:
     """`init` where the Docs API is off, after `_init_b` created the Doc from the file as written: the state of rules
     1, as release A's `init` makes it, since rules 2 write the Doc by the Docs API; the Doc written once more, as
-    release A sends it, its footer with it. A later run that finds the API on takes it over (`_take_over`)."""
+    release A sends it, its footer with it. A later run that finds the API on takes it over (`_take_over`), where it
+    is given --replace or `avoid_whole_replace` is false, and else is refused (`_unasked`, PT-089)."""
     body, _ = split_footer(normalize(text))
     footer = footer_for(want, md=md, link=state["link"], fresh=True)
     sent = body
@@ -6630,7 +6640,8 @@ def marks_back(md: Path, state: dict, snapshot: str) -> list[str]:
 # Doc by `push_b`, R6's writer (below). A state of rules 1 is synced by release A's paths, frozen; the take-over makes
 # it one of rules 2, by R9's announced whole replace, where TAKE_OVER is on: at once, those paths not run, where a
 # `sync` or `push` finds the Doc as its snapshot (`_at_once`), else after a run of them that ends in sync on both sides
-# (`_take_over`); `init` makes rules 2 itself (`_init_b`, `_attach_b`).
+# (`_take_over`); `init` makes rules 2 itself (`_init_b`, `_attach_b`). Where `avoid_whole_replace` is true, a run
+# not given --replace is refused before either, since the take-over is a whole replace (`_unasked`, PT-089).
 #
 # A conflict, a stretch the carry stopped or a place both sides changed, is answered in the file as with release A
 # (PD-004): `pending` holds the Doc's text in the file's lines, each marked place with the Doc's side, as the base
@@ -6702,13 +6713,20 @@ def unfinished(md: Path, state: dict) -> str:
 
 def next_take_over(md: Path, state: dict, args) -> str:
     """The line `status`, and a dry run of `sync` or `push` by release A's paths, add on a state of rules 1
-    (`_taking_over`); a dry run of the take-over made at once says its own (`_at_once`)."""
+    (`_taking_over`); a dry run of the take-over made at once says its own (`_at_once`), and one refused, the refusal
+    (`_unasked`), which `status` says here as what the next sync does with the Docs API on, since it asks no Docs API
+    before this line; a dry run after `_unasked` found the API off says so instead."""
     if taking(md, state) is not None:
         return unfinished(md, state)
-    if state.get("edits_only") and not getattr(args, "replace", False):
+    if getattr(args, "api_off", False):  # `_unasked` found the Docs API off: release A's paths, no upgrade
+        return "not upgraded to md2gdoc 0.2.0's way of syncing: it needs the Docs API, which cannot read this Doc"
+    if avoids_whole(state) and not getattr(args, "replace", False):  # `_unasked`; `status` asks no Docs API
+        return (f"{'with the Docs API on, ' if args.command == 'status' else ''}the next sync is refused: "
+                f"{unasked_upgrade(md, state)}")
+    if edits_only(args, state, md):
         return (f"not upgraded to md2gdoc 0.2.0's way of syncing until `md2gdoc sync {md} --replace`, since "
-                f"{state_path(md).name} says `edits_only` and the upgrade replaces the whole gdoc once with {md} as "
-                f"it stands, comments put back")
+                f"{state_path(md).name} or {CONFIG_FILE} says `edits_only` and the upgrade replaces the whole gdoc "
+                f"once with {md} as it stands, comments put back")
     return (f"the next sync upgrades {who(md, state)} to md2gdoc 0.2.0's way of syncing: it replaces the whole gdoc "
             f"once with {who(md, state)} as it stands, comments put back; if the gdoc changed since the last sync, it "
             f"first merges that change as md2gdoc 0.1.0 did, which rewrites {who(md, state)} as Google exports it, and "
@@ -6728,7 +6746,11 @@ def _taking_over(args, drive, run) -> int:
     A state of rules 1 holding the mark of a take-over begun (`taking`) is never synced by release A's paths: the Doc
     may hold the file already, as Google's import gave it, which they would read as a Doc change and pull. The run
     finishes the take-over (`_finish_take_over`), the file of that moment winning, since it was the text in sync, and
-    the command then runs on the state of rules 2; a dry run says so and runs nothing."""
+    the command then runs on the state of rules 2; a dry run says so and runs nothing.
+
+    Where `avoid_whole_replace` is true, the default, a state of rules 1 holding no mark is refused before release A's
+    paths run, exit 3, nothing written, but in a run given --replace, since the take-over is a whole replace
+    (`_unasked`, PT-089)."""
     md = Path(args.file)
     try:
         state = load_state(md)
@@ -6749,6 +6771,8 @@ def _taking_over(args, drive, run) -> int:
         return _resumed(args, drive, run, md, state)
     if rules == RULES_B or state is None or not TAKE_OVER:
         return run(args, drive)
+    if (code := _unasked(args, drive, md, state)) is not None:
+        return code
     if (code := _at_once(args, drive, md, state)) is not None:
         return code
     try:
@@ -6783,6 +6807,46 @@ def _taking_over(args, drive, run) -> int:
         reason = "upgraded"
         fields = {**fields, "pushed": True}
     return _finish(args, out, code, reason, lines=[*lines, *more], errors=[*errors, *wrong], **{**fields, **taken})
+
+
+def unasked_upgrade(md: Path, state: dict) -> str:
+    """Why a state of rules 1 holding no mark is not upgraded unasked, and the two ways on (`_unasked`), as the
+    refusal and `status` say it (PT-089, PLR-20261224-03)."""
+    own = state_option(state, "avoid_whole_replace", (bool,)) is not None  # the state file's value comes first
+    where = (f'`"avoid_whole_replace": false` in {state_path(md).name}' if own
+             else f"`avoid_whole_replace: false` in {config_dir() / CONFIG_FILE}")
+    return (f"{who(md, state)} is synced md2gdoc 0.1.0's way, and its upgrade replaces the whole gdoc once, which "
+            f"md2gdoc does not do unasked while avoid_whole_replace is true. `md2gdoc sync --replace {md}` upgrades "
+            f"it, first merging any gdoc change 0.1.0's way, which rewrites the md as Google exports it; or set "
+            f"{where}, which also lets later syncs replace the whole gdoc in place of a refusal")
+
+
+def _unasked(args, drive, md: Path, state: dict) -> int | None:
+    """PT-089 (PLR-20261224-03, PG-04): on a state of rules 1 holding no mark, where `avoid_whole_replace` is true
+    (`avoids_whole`) and the run is not given --replace, the refusal of the take-over's whole replace, made before
+    release A's paths run: exit 3, reason `refused_upgrade`, a dry run too, nothing written, the md, the gdoc and the
+    state file as they were, even one that `load_state` normalized again (`REFRESHED`, kept out of `_out` here so it is
+    not saved). An `edits_only` file is refused too: release A's paths would write its md again in their form. None
+    where the run goes on as before: given --replace, `avoid_whole_replace` false, conflict markers left in the md,
+    which release A's paths refuse with their own words, as `_at_once` leaves them, and a Doc the Docs API cannot
+    read (`_api_off`), which no take-over writes, so release A's paths sync it as they did, `args.api_off` telling
+    `next_take_over` so; that one `documents.get` is the only call to Google before the refusal."""
+    if getattr(args, "replace", False) or not avoids_whole(state):
+        return None
+    try:
+        text = read_group(md, state)
+    except SystemExit:
+        text = None  # the refusal stands; a group that cannot be read is refused again once the run is asked for
+    if text is not None and markers_left(text, state):
+        return None
+    if _api_off(drive(args.account, args.scope), state["doc_id"]):
+        args.api_off = True
+        return None
+    out = {**_out(args, md, {k: v for k, v in state.items() if k != REFRESHED}), "doc_id": state["doc_id"],
+           "link": state["link"]}
+    verb = "sync" if args.command == "auto" else args.command
+    return _finish(args, out, EXIT_MOVED, "refused_upgrade", written=False, pushed=False, errors=[
+        f"{verb} refused, nothing written: {unasked_upgrade(md, state)}"])
 
 
 def _at_once(args, drive, md: Path, state: dict) -> int | None:

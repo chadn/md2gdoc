@@ -88,7 +88,7 @@
 - [x] PT-086 [PG-05,PG-04] Feature rows say which rules: the converter table rows in docs/features.md and docs/design.md:58 that describe rules 1 only say what rules 2 does; before 0.2.0; asked in PLR-20261223-01. Completed: 2026-12-23
 - [x] PT-087 [PG-05,PG-02] Rename take-over to upgrade: what a user reads says upgrade, the sync's messages, the help text, the docs and the JSON result; 'take-over' does not say it to a person or an agent; before 0.2.0; asked in PLR-20261224-01. Completed: 2026-12-24
 - [ ] PT-088 [PG-04,PG-05] [needs:PT-062] Refuse control characters: a sync refuses an md holding control characters and names the line, as PD-005 R9 states and the code does not; the message and docs give an example command that cleans an md of them; after 0.2.0; asked in PLR-20261224-03.
-- [ ] PT-089 [PG-04] [needs:PT-062] Upgrade follows the option: with avoid_whole_replace true, the first sync of a file last synced by 0.1.0 does not replace the whole gdoc unasked; it says so and writes nothing until --replace; after 0.2.0; asked in PLR-20261224-03.
+- [x] PT-089 [PG-04] [needs:PT-062] Upgrade follows the option: with avoid_whole_replace true, the first sync of a file last synced by 0.1.0 does not replace the whole gdoc unasked; it says so and writes nothing until --replace; after 0.2.0; asked in PLR-20261224-03. Completed: 2026-12-28
 - [x] PT-090 [PG-02,PG-01] Release 0.2.1: fix what GitHub's tests found in 0.2.0: md2gdoc needs Python 3.12 or later, the tests pass on Linux, macOS and Windows on GitHub, the gate parses every .py file on the oldest Python; asked in PLR-20261225-03. Work file chadkit/work/PT-090.md. Completed: 2026-12-25
 
 Read-only Footer For Sync

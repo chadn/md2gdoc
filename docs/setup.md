@@ -65,7 +65,7 @@ the markdown is the only file the script writes into one.
 
 | Choice | Why | Alternative |
 |---|---|---|
-| Drive API and Docs API | Drive reads and writes whole Docs (`files.export`, `files.update`), creates and finds them; Docs edits part of a Doc, see [Docs API](#docs-api) | Drive alone works: `init` then makes a file of rules 1, synced as release 0.1.0 did, every push a whole replace that orphans the Doc's comments; the first sync after the Docs API is enabled takes it over to rules 2 |
+| Drive API and Docs API | Drive reads and writes whole Docs (`files.export`, `files.update`), creates and finds them; Docs edits part of a Doc, see [Docs API](#docs-api) | Drive alone works: `init` then makes a file of rules 1, synced as release 0.1.0 did, every push a whole replace that orphans the Doc's comments; once the Docs API is enabled, a `sync --replace` upgrades it to rules 2, or the first sync where `avoid_whole_replace` is false |
 | `drive.file` | Narrowest scope that can write; non-sensitive, so no Google verification | `drive`, see [Other setups](#other-setups) |
 | OAuth Desktop app client | Script runs on your machine, one browser login, then unattended | Service-account setup |
 | External + In production | Testing status expires the token after 7 days; `drive.file` needs no verification to publish | Internal for Workspace accounts; [Testing status](#testing-status) |

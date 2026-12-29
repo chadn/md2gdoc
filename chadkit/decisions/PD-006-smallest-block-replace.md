@@ -164,6 +164,9 @@ whole replaces.
 - `init`'s footer write, on a gdoc seconds old, "no comment, no person on it yet" (`_init_b`).
 - The take-over of a gdoc release 0.1.0 wrote (PD-005 R9), once per gdoc, announced; under `edits_only` it still
   waits for `--replace`. Release 0.1.0 replaced the whole gdoc wherever its edit path could not write a change.
+  Amended 2026-12-28 (PT-089, PLR-20261224-03): where `avoid_whole_replace` is true, the default, it too is made
+  only by a run given `--replace`; any other such run is refused, exit 3, nothing written, before release A's frozen
+  paths run, but with the Docs API off (PD-005 R9's amendment of that date).
 - A state file of rules 1: release A's frozen paths, which `init` makes when the Docs API is off and which a gdoc of
   release 0.1.0 runs until its take-over. Without the Docs API no request can be sent, so nothing else is possible.
 

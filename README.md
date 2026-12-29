@@ -137,7 +137,9 @@ neither the file nor the Doc and exits 2: `auto FILE` shows that result, and `sy
 versions to the file. After a conflict, or a token that no longer refreshes, every later run changes nothing until
 you act, and nothing notifies you: check `md2gdoc auto FILE`. Google not reached is not that: the run tries once more
 after 5 seconds, then exits 1, the token kept, and the next run tries again. Like any sync, on a file of rules 1
-(below) the run takes the whole replace of the Doc when a change needs one, unless the file is an edits-only file,
+(below) the run is refused at every run while `avoid_whole_replace` is true, `refused_upgrade`, exit 3, nothing
+written, since `auto` takes no `--replace`: run `md2gdoc sync --replace FILE` by hand once; with the option false it
+takes the whole replace of the Doc when a change needs one, unless the file is an edits-only file,
 which refuses it with exit 3 (`push --edits-only`, below); on a file of rules 2 a change it cannot write in place is
 refused, exit 3, nothing written, unless `avoid_whole_replace` is false (below).
 `auto FILE --off` exits 1 and keeps the plist when launchd still holds the job 5 seconds after unloading it.
@@ -160,13 +162,14 @@ the Doc
 holds a pending suggestion, since the export cannot tell one from the text and a whole replace would drop it; accept or
 reject it in the Doc first. Without the Docs API the Doc goes unchecked, with a warning, and a push replaces it over any
 ([docs/setup.md](docs/setup.md), step 2). Rules 2, below, need the Docs API: with it off, `init` makes a file of rules
-1 and says so in one line, and the file syncs as release 0.1.0 synced it, every push a whole replace, until the first
-`sync` or `push` that finds the API on takes it over.
+1 and says so in one line, and the file syncs as release 0.1.0 synced it, every push a whole replace, until, with the
+API on, a `sync --replace` upgrades it (below).
 
 Exit codes: 0 done; 1 usage, setup, state file or Google error, or a read of the Doc that did not settle; 2
 conflict (also from `pull` on a file of rules 2); 3 refused, the other side changed since the last sync, a suggestion is
 pending in the Doc, a file group's file marks changed in the Doc, or, on a file of rules 1, an edits-only file's
-changes need the whole replace; on a file of rules 2 also: a change md2gdoc cannot write in place (below), the Doc
+changes need the whole replace or its upgrade was not asked for (below); on a file of rules 2 also: a change md2gdoc
+cannot write in place (below), the Doc
 emptied of words since the last sync (`pull --force` writes the empty Doc
 into the file, `sync --replace` the file into the Doc), Google refused the requests, or the Doc did not read as the file
 after a write (the next `sync` merges what the Doc then holds).
@@ -229,7 +232,8 @@ refusal's `block`, `why` and `cause`, and a dry run says it would replace. That 
 formatting set in the gdoc is lost, every heading gets a new link, the version history no longer shows what changed,
 each comment is written again as a new one, tabs and non-breaking spaces typed in the gdoc are dropped, and an edit
 made in the gdoc in the moment between md2gdoc's last read and its write can be overwritten; an unattended run does all
-this with nobody watching. An edits-only md still refuses, and says so; no other refusal is changed.
+this with nobody watching. An edits-only md still refuses, and says so; but for the upgrade of an md last synced by
+md2gdoc 0.1.0, which `false` lets the next sync make (below), no other refusal is changed.
 
 Words typed in the file beside or over formatted ones can take their formatting, as in the Docs editor, and so does a
 paragraph joined to a formatted one. A new paragraph or list item takes formatting that most of the body text beside it
@@ -256,8 +260,12 @@ How many of the recorded file edits are refused on the model of a Doc is counted
 `init` makes a file of rules 2, synced md2gdoc 0.2.0's way. A file last synced by md2gdoc 0.1.0, which rewrote the md as
 Google's markdown export gives it after a sync, is of rules 1; it is upgraded to 0.2.0's way once, by its first `sync`,
 `push` or `auto FILE --run` that finds the gdoc as the last sync left it (the upgrade): that run writes the gdoc again
-once from the md as written, whether the md changed or not, and leaves the md as it is but for its footer. Where the
-gdoc changed, a `sync` syncs the md 0.1.0's way first, with this version's fixes to it, which writes the md again as
+once from the md as written, whether the md changed or not, and leaves the md as it is but for its footer. Since that
+is a whole replace, it is made only where asked: while `avoid_whole_replace` is `true`, the default, such a run not
+given `--replace` is refused, exit 3, nothing written on either side, and says so, a dry run and `status` too;
+`md2gdoc sync --replace FILE` upgrades the md once, and `avoid_whole_replace: false` lets the next sync do it. With
+the Docs API off, below, the md is synced 0.1.0's way as before. Where the gdoc changed, a `sync` syncs the md
+0.1.0's way first, with this version's fixes to it, which writes the md again as
 Google's markdown export gives it: a backslash escape dropped, a table's alignment lost, a hard break's trailing spaces
 taken off, a nested list indented by 4 spaces; the run prints the diff of that write, so you can put back what you want,
 and upgrades the md once both sides are in sync (a `push` is refused then, exit 3). With the Docs API off the file is

@@ -1494,3 +1494,9 @@
 - Related: PT-090,PLR-20261225-03
 - Action: none
 
+### PLR-20261228-01 t_qa [PT-089] PT-089 gate: full tier, 72 then 88
+
+- Date: 2026-12-28
+- Summary: Reviewer and judge on the full tier. First pass 72: the refusal saved a state file 0.1.0 wrote while saying it was as it was; an edits-only file was exempt and had its md rewritten; with the Docs API off a dry run and status contradicted themselves; the README's unattended paragraph was stale. All fixed; confirmation pass 88 with one optional finding, the message naming config.yaml where the state file holds the option, fixed by the main session after the pass and covered by the test. Left open for the maintainer: with the Docs API off every push of such a file is still a whole replace made unasked, older than this change.
+- Related: PT-089
+

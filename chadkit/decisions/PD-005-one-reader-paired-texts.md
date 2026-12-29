@@ -698,6 +698,22 @@ Google" that the next paragraph states is not in the code as of 2026-12-23: a se
 Before any call to Google, exit 3 naming the line: U+0000 and a control character below U+0020 other than tab, LF
 and CR (TX-008, CB-309 raw). Warned at `init`: U+E907, a lone CR in code, a file of more than 10,000 paragraphs.
 
+**Amended 2026-12-28 ([PT-089](../work/PT-089.md), PLR-20261224-03):** the upgrade, this record's take-over, is a
+whole replace, so it follows `avoid_whole_replace` ([PD-006](PD-006-smallest-block-replace.md), PT-063). While that
+option is true, the default, a `sync`, `push` or `auto FILE --run` on a state of rules 1 holding no `taking_over` and
+not given `--replace` is refused before the upgrade made at once and before the frozen paths: exit 3, reason
+`refused_upgrade`, nothing written on either side, the state file as it was, a state file 0.1.0 wrote without
+`rules` too, whose refresh by `load_state` is not saved then, a dry run the same refusal, and `status` saying it with
+the Docs API on; the message names the two ways on, `md2gdoc sync --replace FILE` and `avoid_whole_replace: false`
+(`_unasked()`). An `edits_only` file is refused the same, since the frozen paths would write its md again in their
+form. Given `--replace`, or with the option false, the upgrade is made as the paragraphs here say, in the same run.
+Two cases go on as before: an md holding conflict markers, which the frozen paths refuse in their own words, and a
+Doc the Docs API cannot read, which no upgrade writes, synced by the frozen paths; one `documents.get` before the
+refusal tells it, its only call to Google. An upgrade begun and cut short (`taking_over`) is finished as before, a
+mark that a release before this one wrote unasked included. So the whole replace "that sync then makes" below,
+after a sync that ends in sync on both sides, is made only by a run that asked for it. Offline: `UpgradeAsked` in
+[tests/test_release_b.py](../../tests/test_release_b.py); nothing new is sent to Google.
+
 **Take-over.** Release B keeps every path of release A in the file, frozen, for a state file of rules 1: those
 are 0.1.0's paths with A's fixes. Such a file is synced by those paths until a `sync` ends in sync on both sides; that
 sync then makes one announced whole replace from the file as written and the state becomes rules 2. As built,

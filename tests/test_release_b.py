@@ -758,6 +758,14 @@ def release_a_init(*argv, drive) -> int:
         return md2gdoc.main(["init", *argv], drive=lambda account, scope: drive)
 
 
+def asked(md: Path, value: bool = False) -> None:
+    """A state of rules 1 whose upgrade is asked for by the option (PT-089): `avoid_whole_replace` set to `value` in
+    its state file, the md's own key, which comes before the config file; else it is refused but by --replace."""
+    path = md2gdoc.state_path(md)
+    path.write_text(json.dumps({**json.loads(path.read_text(encoding="utf-8")), "avoid_whole_replace": value}),
+                    encoding="utf-8")
+
+
 class TakeOver(unittest.TestCase):
     """PD-005, R9, with md2gdoc.TAKE_OVER on since stage 3c of PT-066: `init` makes a state of rules 2, and a state
     of rules 1, which every Doc made before release B has, is taken over by one announced whole replace of the Doc
@@ -827,7 +835,7 @@ class TakeOver(unittest.TestCase):
         self.release_a()
         before = self.md.read_bytes()
         self.drive.calls.clear()
-        code, out, err = self.run_cmd("sync", str(self.md))
+        code, out, err = self.run_cmd("sync", str(self.md), "--replace")  # asked for (PT-089)
         self.assertNotIn("in sync", out)
         self.assertRegex(out, UPGRADED)
         self.assertIn("a whole replace of the Doc: the one-time upgrade", err)
@@ -854,7 +862,7 @@ class TakeOver(unittest.TestCase):
                     self.drive.edit_in_ui("doc-1", "Beta task two", "Beta task CHANGED")
                 if side in ("file", "both"):
                     self.md.write_text(TL.replace("Alpha", "Omega"), encoding="utf-8")
-                code, out, err = self.run_cmd("sync", str(self.md))
+                code, out, err = self.run_cmd("sync", str(self.md), "--replace")  # asked for (PT-089)
                 self.assertEqual(code, 0, err)
                 self.assertRegex(out, UPGRADED)
                 self.assertEqual(self.state()["rules"], md2gdoc.RULES_B)
@@ -869,14 +877,14 @@ class TakeOver(unittest.TestCase):
         self.release_a()
         self.md.write_text(TL.replace("Beta task two", "Beta FILE"), encoding="utf-8")
         self.drive.edit_in_ui("doc-1", "Beta task two", "Beta DOC")
-        code, out, err = self.run_cmd("sync", str(self.md))
+        code, out, err = self.run_cmd("sync", str(self.md), "--replace")  # asked for (PT-089)
         self.assertEqual(code, md2gdoc.EXIT_CONFLICT)
         self.assertEqual(self.state()["rules"], md2gdoc.RULES)
         self.assertNotIn("update", self.drive.calls)
         marked = self.md.read_text(encoding="utf-8")
         self.md.write_text(re.sub(r"<<<<<<< .*?\n(.*?)=======\n.*?>>>>>>> [^\n]*\n", r"\1", marked, flags=re.S),
                            encoding="utf-8")
-        code, out, err = self.run_cmd("sync", str(self.md))
+        code, out, err = self.run_cmd("sync", str(self.md), "--replace")
         self.assertEqual(code, 0, err)
         self.assertRegex(out, UPGRADED)
         self.assertEqual(self.state()["rules"], md2gdoc.RULES_B)
@@ -887,6 +895,7 @@ class TakeOver(unittest.TestCase):
         code, out, err = self.run_cmd("sync", str(self.md), "--dry-run")
         self.assertEqual(self.state()["rules"], md2gdoc.RULES)
         self.assertNotRegex(out, UPGRADED)
+        asked(self.md)  # the option false: an edits-only file's upgrade still waits for --replace (PT-089)
         code, out, err = self.run_cmd("sync", str(self.md), "--edits-only")
         self.assertEqual(self.state()["rules"], md2gdoc.RULES)
         self.assertIn(f"`md2gdoc sync {self.md} --replace` allows it once", out)
@@ -903,7 +912,7 @@ class TakeOver(unittest.TestCase):
             self.assertEqual(self.state()["rules"], md2gdoc.RULES, argv)
         self.assertNotIn("update", self.drive.calls)
         self.drive.calls.clear()
-        code, out, err = self.run_cmd("push", str(self.md))
+        code, out, err = self.run_cmd("push", str(self.md), "--replace")  # asked for (PT-089)
         self.assertEqual(code, 0, err)
         self.assertNotIn("nothing to push", out)
         self.assertRegex(out, UPGRADED)
@@ -1030,9 +1039,11 @@ class SwitchedOn(unittest.TestCase):
                                 bad.append(f"{where}: --json gave not one object: {out[:200]!r}")
                         self.kind_held(md)
                         # the follow-up: a conflict is not made here, so two syncs settle; an edits-only file's
-                        # with --replace, as its refusal and its take-over's line say
-                        follow = ("sync", "--replace") if "--edits-only" in argv else ("sync",)
+                        # with --replace, as its refusal and its take-over's line say, and so a state still of rules
+                        # 1, whose upgrade is refused unasked (PT-089)
                         for _ in range(2):
+                            follow = ("sync", "--replace") if "--edits-only" in argv or \
+                                self.state(md)["rules"] == md2gdoc.RULES else ("sync",)
                             code, out, err = self.run_cmd(md, *follow)
                             if code != 0:
                                 bad.append(f"{where}: the sync after it: exit {code}: {err[:200]}")
@@ -1194,7 +1205,7 @@ class TakeOverTurnedAround(_Folder):
             drive = TakeOverDrive(last, imported)
             try:
                 release_a_init(str(self.md), "--no-footer", drive=drive)
-                self.run_cmd(drive, "sync")
+                self.run_cmd(drive, "sync", "--replace")  # the upgrade asked for (PT-089)
                 rules = json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8"))["rules"]
                 drive.text = edited
                 code = self.run_cmd(drive, "sync")[0]
@@ -1228,7 +1239,8 @@ class TakeOverKeepsTheMd(unittest.TestCase):
     changed too, release A's paths run first, write the md in their form, and the run prints the diff of that write,
     then takes it over. Every reason the take-over declines sends the run to release A's paths, as before: an
     `edits_only` file without --replace, the Docs API off, a pending suggestion, one more export other than the
-    settled read. On release A's fake Drive; no call to Google."""
+    settled read. The upgrade asked for by `avoid_whole_replace` false in the state file (PT-089; `UpgradeAsked`). On
+    release A's fake Drive; no call to Google."""
 
     TEXT = ("# Examples\n\nSome \\*not italic\\* words, a soft\nbreak, and a hard break  \nhere.\n\n"
             "Work of R\\&D.\n\n| Item | Cost |\n|---|--:|\n| tea | 2 |\n\n- one\n  - nested two\n- three\n\nEnd.\n")
@@ -1249,12 +1261,14 @@ class TakeOverKeepsTheMd(unittest.TestCase):
 
     def made(self, *argv, drive=None) -> None:
         """A state of rules 1, as release A's `init` made it, of TEXT, then the md edited to EDITED. Written LF on every
-        system, since the tests compare the md's bytes: Windows' `write_text` writes CRLF."""
+        system, since the tests compare the md's bytes: Windows' `write_text` writes CRLF. The upgrade asked for:
+        `avoid_whole_replace` false in the state file (PT-089)."""
         self.md.write_text(self.TEXT, encoding="utf-8", newline="\n")
         md2gdoc.state_path(self.md).unlink(missing_ok=True)
         self.drive = drive or self.C.FakeDrive()
         self.assertEqual(release_a_init(str(self.md), *argv, drive=self.drive), 0)
         self.assertEqual(self.state()["rules"], md2gdoc.RULES)
+        asked(self.md)
         footer = md2gdoc.split_footer(self.md.read_text(encoding="utf-8"), "doc-1")[1]
         self.md.write_text(md2gdoc.with_footer(self.EDITED, footer), encoding="utf-8", newline="\n")
         self.drive.calls.clear()
@@ -1469,7 +1483,7 @@ class TakeOverKeepsTheMd(unittest.TestCase):
         self.assertEqual(state["rules"], md2gdoc.RULES)
         self.drive = ExportDrive(state["snapshot"])
         before = self.md.read_text(encoding="utf-8")
-        code, out, err = self.run_cmd("sync")
+        code, out, err = self.run_cmd("sync", "--replace")  # the upgrade asked for (PT-089)
         self.assertEqual(code, 0, err)
         self.assertRegex(out, UPGRADED)
         self.assertNotIn("rewritten as md2gdoc 0.1.0 does", err)
@@ -1524,6 +1538,193 @@ class TakeOverKeepsTheMd(unittest.TestCase):
         self.assertIn("End, typed.", self.drive.sent)
         self.assertIn("- four, ", self.drive.sent)
         self.assertEqual(self.state()["rules"], md2gdoc.RULES_B)
+
+
+class UpgradeAsked(unittest.TestCase):
+    """PT-089 (PLR-20261224-03, PG-04): the upgrade of a state of rules 1 is a whole replace of the gdoc, which md2gdoc
+    makes only where asked. Where `avoid_whole_replace` is true, the default, a `sync`, `push` or `auto --run` that
+    would upgrade, or would run 0.1.0's way first, is refused before either runs: exit 3, reason `refused_upgrade`,
+    nothing written on either side, the state file byte for byte as it was, a dry run the same refusal and `status`
+    saying it. A run given --replace, or `avoid_whole_replace` false in the state file or the config file, the state
+    file's first, upgrades as before, in one run. An edits-only file is refused the same; a gdoc the Docs API cannot
+    read, which no upgrade writes, is synced 0.1.0's way as before, and an md holding conflict markers is refused by
+    their own words. On release A's fake Drive; no call to Google."""
+
+    TEXT = TakeOverKeepsTheMd.TEXT
+    EDITED = TakeOverKeepsTheMd.EDITED
+
+    def setUp(self):
+        import test_cli
+        self.C = test_cli
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = Path(self.tmp.name)
+        self.md = self.dir / "notes.md"
+        self.cfg = self.dir / "config"
+        self.cfg.mkdir()
+        self.addCleanup(md2gdoc.CONFIG.clear)
+        for patch in (mock.patch.dict(os.environ, {"MD2GDOC_CONFIG_DIR": str(self.cfg)}),
+                      mock.patch.object(md2gdoc, "uses_config", lambda drive: True),  # the config file read
+                      mock.patch.object(md2gdoc, "ensure_config", lambda path: None)):  # as written here, no more
+            patch.start()
+            self.addCleanup(patch.stop)
+        os.environ.pop("MD2GDOC_ACCOUNT", None)
+
+    def made(self, doc_edited: bool = False, config: str | None = None, **state) -> None:
+        """A state of rules 1, as md2gdoc 0.1.0's `init` made it, the md then edited, the gdoc too where `doc_edited`;
+        `state`, keys added to the state file; `config`, the config file's `avoid_whole_replace`, or no config file."""
+        self.md.write_text(self.TEXT, encoding="utf-8", newline="\n")
+        md2gdoc.state_path(self.md).unlink(missing_ok=True)
+        self.drive = self.C.FakeDrive()
+        self.assertEqual(release_a_init(str(self.md), "--no-footer", drive=self.drive), 0)
+        if state:
+            path = md2gdoc.state_path(self.md)
+            path.write_text(json.dumps({**json.loads(path.read_text(encoding="utf-8")), **state}), encoding="utf-8")
+        self.md.write_text(self.EDITED, encoding="utf-8", newline="\n")
+        if doc_edited:
+            self.drive.edit_in_ui("doc-1", "End.", "End, in the gdoc.")
+        (self.cfg / md2gdoc.CONFIG_FILE).unlink(missing_ok=True)
+        if config is not None:
+            (self.cfg / md2gdoc.CONFIG_FILE).write_text(f"# mine\navoid_whole_replace: {config}\n", encoding="utf-8")
+        self.drive.calls.clear()
+
+    def run_cmd(self, *argv) -> tuple[int, str, str]:
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = md2gdoc.main([argv[0], str(self.md), *argv[1:]],
+                                drive=lambda account, scope, login=True: self.drive)
+        return code, out.getvalue(), err.getvalue()
+
+    def state(self) -> dict:
+        return json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8"))
+
+    def everything(self) -> tuple:
+        return (self.md.read_bytes(), md2gdoc.state_path(self.md).read_bytes(), dict(self.drive.docs),
+                [c for c in self.drive.calls if c in WRITES])
+
+    def refusal(self, verb: str, own: bool = False) -> str:
+        """`own`: the state file holds the option itself, which comes first, so the message names that file."""
+        where = (f'`"avoid_whole_replace": false` in {md2gdoc.state_path(self.md).name}' if own
+                 else f"`avoid_whole_replace: false` in {self.cfg / 'config.yaml'}")
+        return (f"{verb} refused, nothing written: {self.md} is synced md2gdoc 0.1.0's way, and its upgrade replaces "
+                f"the whole gdoc once, which md2gdoc does not do unasked while avoid_whole_replace is true. `md2gdoc "
+                f"sync --replace {self.md}` upgrades it, first merging any gdoc change 0.1.0's way, which rewrites the "
+                f"md as Google exports it; or set {where}, which also lets later syncs replace the whole gdoc in "
+                f"place of a refusal")
+
+    def test_unasked_it_is_refused_and_nothing_is_written(self):
+        for doc_edited in (False, True):
+            for config, state in ((None, {}), ("true", {}), ("false", {"avoid_whole_replace": True}),
+                                  (None, {"edits_only": True})):
+                for argv in (("sync",), ("push",), ("auto", "--run"), ("sync", "--dry-run"), ("push", "--dry-run"),
+                             ("auto", "--run", "--dry-run"), ("sync", "--no-footer"), ("sync", "--edits-only")):
+                    with self.subTest(doc_edited=doc_edited, config=config, state=state, argv=argv):
+                        self.made(doc_edited, config, **state)
+                        before = self.everything()
+                        code, out, err = self.run_cmd(*argv)
+                        self.assertEqual((code, out), (md2gdoc.EXIT_MOVED, ""), err)
+                        self.assertEqual(err, self.refusal("sync" if argv[0] == "auto" else argv[0],
+                                                           "avoid_whole_replace" in state) + "\n")
+                        self.assertEqual(self.everything(), before)
+                        self.assertNotIn("export", self.drive.calls, "refused before the gdoc is read")
+                        code, out, err = self.run_cmd(*argv, "--json")
+                        obj = json.loads(out)
+                        self.assertEqual((code, obj["reason"], obj["written"], obj["pushed"]),
+                                         (md2gdoc.EXIT_MOVED, "refused_upgrade", False, False))
+                        self.assertEqual(self.everything(), before)
+                        self.assertEqual(self.state()["rules"], md2gdoc.RULES)
+        log = (self.cfg / "default" / md2gdoc.AUTO_LOG).read_text(encoding="utf-8").splitlines()
+        self.assertEqual({(json.loads(line)["exit"], json.loads(line)["reason"]) for line in log},
+                         {(md2gdoc.EXIT_MOVED, "refused_upgrade")})
+
+    def test_status_says_the_next_sync_is_refused(self):
+        self.made()
+        before = self.everything()
+        for argv in (("status",), ("status", "--dry-run")):
+            code, out, err = self.run_cmd(*argv)
+            self.assertEqual(code, 0, err)
+            self.assertIn(f"with the Docs API on, the next sync is refused: "
+                          f"{md2gdoc.unasked_upgrade(self.md, self.state())}", out.splitlines())
+        self.assertEqual(self.everything(), before)
+        self.made(avoid_whole_replace=False)
+        self.assertIn("the next sync upgrades", self.run_cmd("status")[1])
+
+    def test_replace_upgrades_in_one_run(self):
+        for doc_edited in (False, True):
+            for argv in (("sync", "--replace"), ("push", "--replace")):
+                with self.subTest(doc_edited=doc_edited, argv=argv):
+                    self.made(doc_edited)
+                    code, out, err = self.run_cmd(*argv)
+                    if doc_edited and argv[0] == "push":  # 0.1.0's push refuses a changed gdoc, as before
+                        self.assertEqual((code, self.state()["rules"]), (md2gdoc.EXIT_MOVED, md2gdoc.RULES), err)
+                        self.assertIn("push refused: the Doc changed since the last sync", err)
+                        continue
+                    self.assertEqual(code, 0, err)
+                    self.assertRegex(out, UPGRADED)
+                    self.assertEqual(self.state()["rules"], md2gdoc.RULES_B)
+                    self.assertIn("- four, ", self.drive.docs["doc-1"])
+                    if doc_edited:
+                        self.assertIn("End, in the gdoc.", self.md.read_text(encoding="utf-8"))
+                    self.drive.calls.clear()
+                    code, out, err = self.run_cmd("sync")
+                    self.assertEqual((code, [c for c in self.drive.calls if c in WRITES]), (0, []), err)
+                    self.assertIn("in sync", out)
+
+    def test_the_option_false_upgrades(self):
+        """`avoid_whole_replace` false, in the config file or the md's state file, which comes first: the next
+        `sync`, `push` or `auto --run` upgrades, as before PT-089; its dry run says the upgrade it would make."""
+        for config, state in (("false", {}), (None, {"avoid_whole_replace": False}),
+                              ("true", {"avoid_whole_replace": False})):
+            for argv in (("sync",), ("push",), ("auto", "--run")):
+                with self.subTest(config=config, state=state, argv=argv):
+                    self.made(False, config, **state)
+                    code, out, err = self.run_cmd(*argv, "--dry-run")
+                    self.assertEqual(code, 0, err)
+                    self.assertIn(f"would upgrade {self.md} to md2gdoc 0.2.0's way of syncing", out)
+                    code, out, err = self.run_cmd(*argv)
+                    self.assertEqual(code, 0, err)
+                    self.assertRegex(out, UPGRADED)
+                    self.assertEqual(self.state()["rules"], md2gdoc.RULES_B)
+                    self.assertEqual(self.md.read_text(encoding="utf-8"), self.EDITED)
+
+    def test_a_state_file_0_1_0_wrote_is_left_as_it_was(self):
+        """0.1.0 wrote no `rules`: `load_state` normalizes such a state again, and a run not refused saves that; the
+        refusal saves nothing, so the state file keeps its bytes, and a run given --replace then upgrades it."""
+        self.made()
+        path = md2gdoc.state_path(self.md)
+        path.write_text(json.dumps({k: v for k, v in self.state().items() if k != "rules"}), encoding="utf-8")
+        before = self.everything()
+        for argv in (("sync",), ("push",), ("auto", "--run"), ("sync", "--dry-run")):
+            code, out, err = self.run_cmd(*argv)
+            self.assertEqual(code, md2gdoc.EXIT_MOVED, (argv, err))
+            self.assertIn("refused, nothing written: ", err)
+            self.assertEqual(self.everything(), before, argv)
+        code, out, err = self.run_cmd("sync", "--replace")
+        self.assertEqual((code, self.state()["rules"]), (0, md2gdoc.RULES_B), err)
+
+    def test_the_docs_api_off_and_markers_go_on_as_before(self):
+        """No upgrade can be written with the Docs API off: synced 0.1.0's way, its dry run saying so, not the
+        refusal; markers left in the md are refused in their own words, since `sync --replace` would refuse them too."""
+        self.made()
+        self.drive.docs_api_enabled = False
+        code, out, err = self.run_cmd("sync", "--dry-run")
+        self.assertEqual(code, 0, err)
+        self.assertIn("not upgraded to md2gdoc 0.2.0's way of syncing: it needs the Docs API, which cannot read this "
+                      "Doc", out.splitlines())
+        self.assertNotIn("is refused", out + err)
+        code, out, err = self.run_cmd("sync")
+        self.assertEqual((code, self.state()["rules"]), (0, md2gdoc.RULES), err)
+        self.assertNotIn("does not do unasked", out + err)
+        self.assertIn("not upgraded to md2gdoc 0.2.0's way of syncing: it needs the Docs API", out)
+        self.made()
+        self.md.write_text(self.EDITED + f"\n<<<<<<< {md2gdoc.OURS}\nmine\n=======\ntheirs\n>>>>>>> "
+                           f"{md2gdoc.THEIRS}\n", encoding="utf-8", newline="\n")
+        before = self.everything()
+        code, out, err = self.run_cmd("sync")
+        self.assertEqual(code, md2gdoc.EXIT_CONFLICT, err)
+        self.assertIn("holds conflict markers from the last sync; resolve them first", err)
+        self.assertNotIn("does not do unasked", err)
+        self.assertEqual(self.everything(), before)
 
 
 class CutShort(BaseException):
@@ -1629,7 +1830,7 @@ class TakeOverCutShort(_Folder):
         cut = Cut(inner, at)
         try:
             with cut.saving():
-                first = self.run_cmd(cut, "sync")[0]
+                first = self.run_cmd(cut, "sync", "--replace")[0]  # the upgrade asked for (PT-089)
         except CutShort:
             first = "cut"
             state = json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8"))
@@ -1643,7 +1844,10 @@ class TakeOverCutShort(_Folder):
         the drive, its output)."""
         inner, steps, first = self.cut_at(file_text, make, at)
         stopped = False
-        code, out, err = self.run_cmd(inner, "sync") if first == "cut" else (first, "", "")
+        # cut before the mark's write, the upgrade is not begun: asked for again (PT-089)
+        again = ("sync",) if md2gdoc.TAKING in json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8")) \
+            else ("sync", "--replace")
+        code, out, err = self.run_cmd(inner, *again) if first == "cut" else (first, "", "")
         if code == md2gdoc.EXIT_MOVED and GAP in err:
             before = (self.files(), self.doc_of(inner))
             stopped = True
@@ -1845,7 +2049,7 @@ class TakeOverCutShort(_Folder):
         self.assertEqual(release_a_init(str(self.md), "--no-footer", drive=drive), 0)
         cut = Cut(drive, 7)  # the Doc written and read, the phase `carry` kept, the version lost
         with self.assertRaises(CutShort), cut.saving():
-            self.run_cmd(cut, "sync")
+            self.run_cmd(cut, "sync", "--replace")  # the upgrade asked for (PT-089)
         state = json.loads(md2gdoc.state_path(self.md).read_text(encoding="utf-8"))
         self.assertEqual((state["rules"], state[md2gdoc.TAKING]["phase"]), (md2gdoc.RULES, "carry"))
         self.md.write_text(TL.replace("Alpha", "Omega"), encoding="utf-8")
@@ -2011,8 +2215,10 @@ class SwitchReview(unittest.TestCase):
 
     def test_init_with_the_docs_api_off_makes_rules_1_and_the_first_run_with_it_on_takes_it_over(self):
         """Finding 3: `init` made a state of rules 2 with the Docs API off, and every later `sync` then exit 1. Now
-        rules 1, said in one line; the tool works as 0.1.0 did, each push the whole replace; the line that it is not
-        taken over is short and leaves the exit as it is; the first sync that finds the API on takes it over."""
+        rules 1, said in one line; the tool works as 0.1.0 did, each push the whole replace, not refused by
+        `avoid_whole_replace` (PT-089), since no upgrade can be made; the line that it is not taken over is short and
+        leaves the exit as it is; with the API on, the next sync is refused, and a sync given --replace takes it
+        over."""
         for footer in ((), ("--no-footer",)):
             with self.subTest(footer=footer):
                 md = self.dir / f"api{len(footer)}.md"
@@ -2042,6 +2248,9 @@ class SwitchReview(unittest.TestCase):
                 self.assertIn("in sync", out)
                 self.drive.docs_api_enabled = True
                 code, out, err = self.run_cmd("sync", *footer, md=md)
+                self.assertEqual((code, self.state(md)["rules"]), (md2gdoc.EXIT_MOVED, md2gdoc.RULES), err)
+                self.assertIn("does not do unasked while avoid_whole_replace is true", err)
+                code, out, err = self.run_cmd("sync", "--replace", *footer, md=md)
                 self.assertEqual((code, self.state(md)["rules"]), (0, md2gdoc.RULES_B), err)
                 self.assertRegex(out, UPGRADED)
                 code, out, err = self.run_cmd("sync", *footer, md=md)
@@ -2129,8 +2338,20 @@ class SwitchReview(unittest.TestCase):
         """Finding 5: `status` on a state of rules 1 says in one line that the next sync takes the Doc over by one
         whole replace, comments carried, or, for an edits-only file, that it waits for --replace; nothing written.
         `sync --dry-run` and `push --dry-run`, the Doc as its snapshot, say the take-over they would make at once
-        (PT-085); with the Doc changed, release A's dry run and the line of `status`. On rules 2 no such line."""
+        (PT-085); with the Doc changed, release A's dry run and the line of `status`. On rules 2 no such line. Where
+        `avoid_whole_replace` is true, the default, `status` says the next sync is refused and the dry runs are
+        that refusal (PT-089); the rest with it false in the state file."""
         self.assertEqual(release_a_init(str(self.md), "--no-footer", drive=self.drive), 0)
+        before = self.everything()
+        refused = f"with the Docs API on, the next sync is refused: {md2gdoc.unasked_upgrade(self.md, self.state())}"
+        for argv in (("status",), ("status", "--dry-run")):
+            code, out, err = self.run_cmd(*argv)
+            self.assertEqual((code, out.splitlines().count(refused)), (0, 1), (argv, out))
+        for argv in (("sync", "--dry-run"), ("push", "--dry-run")):
+            code, out, err = self.run_cmd(*argv, "--json")
+            self.assertEqual((code, json.loads(out)["reason"]), (md2gdoc.EXIT_MOVED, "refused_upgrade"), argv)
+        self.assertEqual(self.everything(), before)
+        asked(self.md)
         line = (f"the next sync upgrades {self.md} to md2gdoc 0.2.0's way of syncing: it replaces the whole gdoc once "
                 f"with {self.md} as it stands, comments put back; if the gdoc changed since the last sync, it first "
                 f"merges that change as md2gdoc 0.1.0 did, which rewrites {self.md} as Google exports it, and prints "
@@ -2249,6 +2470,11 @@ class UpgradeSaysUpgrade(unittest.TestCase):
             with self.subTest(argv=argv):
                 drive = self.C.FakeDrive()
                 self.made(drive)
+                self.said(drive, "status", want="the next sync is refused: ")  # unasked (PT-089)
+                self.said(drive, *argv, "--dry-run", want="does not do unasked")
+                code, out, _ = self.said(drive, *argv, "--json")
+                self.assertEqual((code, json.loads(out)["reason"]), (md2gdoc.EXIT_MOVED, "refused_upgrade"))
+                asked(self.md)
                 self.said(drive, "status", want="the next sync upgrades")
                 self.said(drive, "status", "--json")
                 self.said(drive, *argv, "--dry-run", want="would upgrade")
@@ -2261,6 +2487,7 @@ class UpgradeSaysUpgrade(unittest.TestCase):
     def test_the_doc_changed_first(self):
         drive = self.C.FakeDrive()
         self.made(drive)
+        asked(self.md)
         drive.edit_in_ui("doc-1", "End.", "End, in the Doc.")
         self.said(drive, "status", want="the next sync upgrades")
         self.said(drive, "sync", "--dry-run", want="the next sync upgrades")
@@ -2271,13 +2498,14 @@ class UpgradeSaysUpgrade(unittest.TestCase):
         drive = self.C.FakeDrive()  # a conflict: synced 0.1.0's way, its markers written, not upgraded
         self.made(drive, edited=self.EDITED.replace("End.", "End, in the md."))
         drive.edit_in_ui("doc-1", "End.", "End, in the gdoc.")
-        self.assertEqual(self.said(drive, "sync", want="the markers mark")[0], md2gdoc.EXIT_CONFLICT)
+        self.assertEqual(self.said(drive, "sync", "--replace", want="the markers mark")[0], md2gdoc.EXIT_CONFLICT)
         self.assertEqual(self.state()["rules"], md2gdoc.RULES)
 
     def test_each_reason_it_is_not_made(self):
-        drive = self.C.FakeDrive()  # edits-only: it waits for --replace
+        drive = self.C.FakeDrive()  # edits-only, the option false: it waits for --replace
         self.made(drive, self.PLAIN, self.PLAIN.replace("here", "there"))
-        md2gdoc.state_path(self.md).write_text(json.dumps({**self.state(), "edits_only": True}), encoding="utf-8")
+        md2gdoc.state_path(self.md).write_text(json.dumps({**self.state(), "edits_only": True,
+                                                           "avoid_whole_replace": False}), encoding="utf-8")
         self.said(drive, "status", want="not upgraded")
         self.said(drive, "sync", want="not upgraded")
         self.said(drive, "sync", "--replace", "--json", want="upgraded")
@@ -2291,11 +2519,12 @@ class UpgradeSaysUpgrade(unittest.TestCase):
         drive = self.C.FakeDrive()  # a pending suggestion: 0.1.0's refusal
         self.made(drive)
         drive.suggest_in_ui("doc-1", "End.", "End, suggested.")
-        self.assertEqual(self.said(drive, "sync", "--json")[0], md2gdoc.EXIT_MOVED)
+        self.assertEqual(self.said(drive, "sync", "--replace", "--json", want="pending suggestion")[0],
+                         md2gdoc.EXIT_MOVED)
         typing = type("Typing", (TypingDrive, self.C.FakeDrive), {})()  # a person typing: 0.1.0's way, then it
         self.made(typing)
         typing.at, typing.count = 3, 0
-        self.said(typing, "sync", want="upgraded ")
+        self.said(typing, "sync", "--replace", want="upgraded ")
 
     def hooked(self, act, wants: tuple[str, ...]) -> None:
         """A gdoc changed since the last sync, so the sync runs 0.1.0's way first and then tries the upgrade, with
@@ -2307,7 +2536,7 @@ class UpgradeSaysUpgrade(unittest.TestCase):
             self.made(drive)
             drive.edit_in_ui("doc-1", "End.", "End, in the Doc.")
             drive.at, drive.count, drive.act = at, 0, act
-            seen += "".join(self.said(drive, "sync")[1:])
+            seen += "".join(self.said(drive, "sync", "--replace")[1:])
             if all(w in seen for w in wants):
                 return
         self.fail(f"not printed: {[w for w in wants if w not in seen]}")
@@ -2336,7 +2565,7 @@ class UpgradeSaysUpgrade(unittest.TestCase):
         cut = Cut(drive, at)
         with self.assertRaises(CutShort), cut.saving(), contextlib.redirect_stdout(io.StringIO()), \
                 contextlib.redirect_stderr(io.StringIO()):
-            md2gdoc.main(["sync", str(self.md)], drive=lambda account, scope, login=True: cut)
+            md2gdoc.main(["sync", str(self.md), "--replace"], drive=lambda account, scope, login=True: cut)
         self.assertIn(md2gdoc.TAKING, self.state())
 
     def test_cut_short(self):

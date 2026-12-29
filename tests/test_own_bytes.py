@@ -473,7 +473,7 @@ class AnOpenBlockTakenOver(unittest.TestCase):
 
             drive.update = cut
             with self.assertRaises(ConnectionError):
-                self.f.run(drive, "sync")
+                self.f.run(drive, "sync", "--replace")  # the upgrade asked for (PT-089)
             drive.update, drive.export = update, export
         self.assertEqual(self.f.state()[md2gdoc.TAKING]["phase"], "write")
         self.assertTrue(md2gdoc._footer_inside(drive.doc.export(), "doc-1"))

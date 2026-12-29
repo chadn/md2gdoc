@@ -41,7 +41,8 @@ proven by the round-trip record ([tests/roundtrip/record/](../tests/roundtrip/re
 ([tests/roundtrip/live/](../tests/roundtrip/live/)). An md edit that needs a shape the rule does not send is written by
 its block rewrite where that is proven; else, on an md of rules 2, it is refused, exit 3, nothing written, or with
 `avoid_whole_replace` false written by the whole replace (Release B, under Script design); an md of rules 1 takes the
-whole replace, an edits-only file refusing it ([features.md](features.md), "Which push writes what").
+whole replace, an edits-only file refusing it ([features.md](features.md), "Which push writes what"), once its sync
+gets past the refusal of its upgrade, which `avoid_whole_replace` true makes but in a run given `--replace`.
 [limits.md](limits.md) lists, edit by edit, what is refused and, where that is the cause, the request not yet proven.
 
 A shape no recorded run holds is proven only by a live run: a stage of
@@ -470,7 +471,10 @@ how far the current state has got; where the two differ, the end state wins and 
   written in its footer alone (`_at_once()`; PT-085). Where the gdoc changed, or the upgrade would decline (an
   edits-only file, the Docs API off, a pending suggestion, one more export other than the read), the paths above run
   first, the run printing the diff of the md where they write it again in their form (`_rewritten()`), and the
-  upgrade follows a run of them that ends at exit 0 with both sides in sync (`_take_over()`).
+  upgrade follows a run of them that ends at exit 0 with both sides in sync (`_take_over()`). Where
+  `avoid_whole_replace` is true, the default, a run not given `--replace` is refused before either, exit 3, nothing
+  written, reason `refused_upgrade`, the state file as it was, but with the Docs API off, which the paths above
+  sync as before, or with conflict markers left, which they refuse (`_unasked()`; PT-089, `UpgradeAsked`).
   `pull`, `status`, a
   dry run, a conflict or a refusal leave rules 1. The upgrade marks the state with `taking_over` before it writes
   the Doc, so a run cut short is finished by the next `sync`, or stops with exit 3 where the Doc may have changed

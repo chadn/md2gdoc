@@ -58,6 +58,8 @@ release 0.1.0, or made by `init` with the Docs API off ([setup.md](setup.md), st
 make in place takes the whole replace, not a refusal, and with the Docs API off every push does. Its first `sync`,
 `push` or unattended run that finds the gdoc as the last sync left it, the Docs API on, makes one announced whole
 replace from the md as written and turns it into rules 2, the md kept as it is but for its footer: the upgrade, to
-md2gdoc 0.2.0's way of syncing. Where the gdoc changed, md2gdoc 0.1.0's way merges it first and writes the md again as
-Google's markdown export gives it, the run printing the diff of that write, and the upgrade follows once both sides
-are in sync. An edits-only md waits for a run given `--replace`.
+md2gdoc 0.2.0's way of syncing. Being a whole replace, it is made only where asked: while `avoid_whole_replace` is
+`true`, the default, such a run not given `--replace` is refused, exit 3, nothing written on either side, and names the
+two ways on, `md2gdoc sync --replace FILE` once, or `avoid_whole_replace: false`. Where the gdoc changed, md2gdoc
+0.1.0's way merges it first and writes the md again as Google's markdown export gives it, the run printing the diff
+of that write, and the upgrade follows once both sides are in sync. An edits-only md waits for a run given `--replace`.

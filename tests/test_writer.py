@@ -1492,7 +1492,7 @@ def rule_comments(m) -> list[str]:
                 with mock.patch.object(m, "TAKE_OVER", False):
                     code, out, err = f.run(drive, "init", "--no-footer")
                 _commented(drive)
-                code, out, err = f.run(drive, "sync")
+                code, out, err = f.run(drive, "sync", "--replace")  # the upgrade asked for (PT-089)
                 carried, unplaced = 3, ["on the whole Doc"]
             else:
                 _commented(drive)
@@ -5110,7 +5110,8 @@ class TakeOverGuard(unittest.TestCase):
     carry the edit, and the take-over follows them in the same run. A Doc edited since the last sync is merged by
     release A's sync first, its read the third and fourth export, and the take-over follows that sync, its read the
     fifth and sixth, its guard the seventh: a person typing then leaves the state of rules 1, the run says so, and
-    the next sync carries the edit by release A's paths and takes the state over."""
+    the next sync carries the edit by release A's paths and takes the state over. Each sync is given --replace, which
+    asks for the upgrade (PT-089): the guard holds all the same."""
 
     def test_a_person_typing_during_the_take_over(self):
         for at, why in ((3, None), (7, "the Doc changed while it was read"),
@@ -5129,7 +5130,7 @@ class TakeOverGuard(unittest.TestCase):
                         start = next(a for a, p, _, _ in located if p.text.startswith("Gamma"))
                         drive.doc.apply([{"insertText": {"location": {"index": start}, "text": "Doc "}}])
                     drive.at, drive.count = at, 0
-                    code, out, err = f.run(drive, "sync")
+                    code, out, err = f.run(drive, "sync", "--replace")  # the upgrade asked for (PT-089)
                     self.assertEqual(code, 0, err)
                     if why is None:  # the guard of the take-over made at once: release A's paths, then the take-over
                         self.assertRegex(out, r"(?m)^upgraded .* to md2gdoc 0\.2\.0's way of syncing: ")
@@ -5143,7 +5144,8 @@ class TakeOverGuard(unittest.TestCase):
                     self.assertEqual(f.state()["rules"], 1)
                     self.assertIn("Person", drive.doc.export())
                     drive.at = 0
-                    code, out, err = f.run(drive, "sync")  # release A's paths carry the person's edit, then take over
+                    code, out, err = f.run(drive, "sync", "--replace")  # release A's paths carry the edit, then
+                    # take over
                     self.assertEqual(code, 0, err)
                     self.assertIn("Person Beta", f.md.read_text(encoding="utf-8"))
                     self.assertEqual(f.state()["rules"], 2)
@@ -5373,7 +5375,7 @@ class FinalBreakerRepair(unittest.TestCase):
                     drive.doc.apply([{"insertText": {"location": {"index": at}, "text": " more"}}])
                 f.md.write_text(PARAS + "\n---\n\nOmega after a rule.\n", encoding="utf-8")
                 with mock.patch.object(md2gdoc, "TAKE_OVER", True):
-                    code, out, err = f.run(drive, "sync")
+                    code, out, err = f.run(drive, "sync", "--replace")  # the upgrade asked for (PT-089)
                 self.assertEqual((code, drive.calls.count("update"), f.state()["rules"]),
                                  (0, updates, md2gdoc.RULES_B), err)
                 carried = {c["anchored"]: (c["content"], c["replies"]) for c in drive.comments if c["anchored"]}
