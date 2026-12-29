@@ -4915,7 +4915,7 @@ def write_doc(d, doc_id: str, old_text: str, text: str, file_text: str | None = 
         return {"write": "edits", "requests": len(reqs)}
     if edits_only:
         raise Refused(why)
-    if export is not None and not same_export(d.export(doc_id), export):
+    if export is not None and not same_export(d.export(doc_id), export, True):  # release A's read (`taken`)
         raise Moved(why)
     comments = anchored_comments(d.get_doc(doc_id, comments=True)) if why != "docs_api" else []
     d.update(doc_id, push_form(doc_view(file_text) if file_text is not None else text))
@@ -5083,8 +5083,8 @@ commands:
   --json         on any command: one JSON object on stdout and nothing else: command, file, exit, reason (a
                  fixed word: created, attached, pulled, pushed, synced, status, in_sync, nothing_to_push,
                  conflict, markers, refused_doc_changed, refused_file_changed, refused_suggestions,
-                 refused_marks, refused_replace, error; upgraded, refused_upgrade (not asked for, below);
-                 0.2.0's way: conflict_unmarkable,
+                 refused_marks, refused_control_chars, refused_replace, error; upgraded, refused_upgrade (not asked
+                 for, below); 0.2.0's way: conflict_unmarkable,
                  refused_doc_emptied, refused_requests, check_failed, refused_block (a change written neither
                  in place nor by its block's rewrite, with block, why and cause; with avoid_whole_replace
                  false the whole replace instead, its refusal an object of those); an upgrade cut short:
@@ -5565,6 +5565,87 @@ def read_group(md: Path, state: dict, missing_ok: bool = False) -> str:
     return with_footer("\n\n".join(pieces) + "\n", footers[0] if all(footers) else None)
 
 
+# PD-005, R9: an md that holds one of these is refused before any call to Google, U+0000 and every character below
+# U+0020 but tab, LF and CR, since Google's import drops them or makes U+000B a line break (TX-008, CB-309 to CB-311,
+# LE-589 raw), so the gdoc would not read as the md. md2gdoc writes none itself (`controls_taken`), so only one a
+# person typed is refused. The refusal prints a command that makes a vertical tab or a form feed a space and removes
+# the others from each file it names, in place, every other byte as it was (`clean_command`; tests/test_release_b.py
+# `ControlCharacters` runs it).
+CONTROL = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f]")
+CLEAN_PERL = r"perl -pi -e 'tr/\x0b\x0c/  /; tr/\x00-\x08\x0e-\x1f//d'"
+CLEAN_PYTHON = ("import sys,pathlib;[(f:=pathlib.Path(a)).write_bytes(f.read_bytes().translate(bytes(32 if c in(11,12) "
+                "else c for c in range(256)),bytes([*range(9),*range(14,32)]))) for a in sys.argv[1:]]")
+CONTROL_LINES = 5  # the line numbers a message names of each file, the first ones
+
+
+def clean_command(paths: list[Path]) -> str:
+    """The one line that makes a vertical tab or a form feed a space and removes every other control character from
+    `paths`: perl's in-place edit, which macOS and most Linux systems have, short enough to read, its paths quoted
+    for a POSIX shell, one that starts with `-` given `./` so perl does not take it for an option; on Windows, which
+    may have no perl and whose cmd takes no single quotes, the Python that runs md2gdoc, in double quotes."""
+    if os.name == "nt":
+        def quoted(p) -> str:
+            return f'"{p}"' if re.search(r'[\s&()^|<>"]', str(p)) else str(p)
+        return " ".join([quoted(sys.executable), "-c", f'"{CLEAN_PYTHON}"', *(quoted(p) for p in paths)])
+    return " ".join([CLEAN_PERL, *(shlex.quote(("./" if str(p).startswith("-") else "") + str(p)) for p in paths)])
+
+
+def control_found(paths: list[Path]) -> list[dict]:
+    """Each file of `paths` that holds a control character (CONTROL): the character first found, the first
+    CONTROL_LINES lines holding one and how many do. A file that is missing is passed over: the command says so
+    itself."""
+    found = []
+    for path in paths:
+        if not path.is_file():
+            continue
+        lines = [(n, m.group()) for n, line in enumerate(read_md(path).split("\n"), 1) if (m := CONTROL.search(line))]
+        if lines:
+            found.append({"file": str(path), "character": f"U+{ord(lines[0][1]):04X}",
+                          "lines": [n for n, _ in lines[:CONTROL_LINES]], "count": len(lines)})
+    return found
+
+
+def control_said(found: list[dict]) -> tuple[str, str]:
+    """Where `control_found` found them, as a message says it, and the line that removes them."""
+    def at(x: dict) -> str:
+        ns = [str(n) for n in x["lines"]]
+        more = x["count"] - len(ns)
+        if len(ns) == 1:
+            return f"line {ns[0]}"
+        return f"lines {', '.join(ns)} and {more} more" if more else f"lines {', '.join(ns[:-1])} and {ns[-1]}"
+    said = "; ".join(f"{x['file']} holds a control character on {at(x)}, "
+                     f"{'the first ' if x['count'] > 1 else ''}{x['character']}" for x in found)
+    command = clean_command([Path(x["file"]) for x in found])
+    return said, (f"to remove them, a vertical tab or form feed becoming a space and tab, LF and CR kept, changing "
+                  f"{'the file' if len(found) == 1 else 'each'} in place, run: {command}")
+
+
+def control_refused(args, md: Path, state: dict | None = None) -> int | None:
+    """PD-005, R9, before `init`, `sync`, `push` or `auto FILE --run` makes any call to Google: a file of the group
+    that holds a control character refuses the command, exit 3, nothing written, the state file as it was; else None.
+    `init` passes the state it would write; the others pass none, and the state file is read here, a command that
+    cannot read it or its `files` left to say so itself. `pull` and `status` send no text of the md: not refused, and
+    `status` says the next sync would be."""
+    if state is None:
+        try:
+            state = load_state(md)
+        except SystemExit:
+            return None
+    names = state.get("files") or []
+    if not isinstance(names, list) or any(_bad_name(md, name, names[:n]) for n, name in enumerate(names)):
+        return None
+    found = control_found(group_paths(md, state))
+    if not found:
+        return None
+    verb = "sync" if args.command == "auto" else args.command
+    said, clean = control_said(found)
+    out = _out(args, md, {key: value for key, value in state.items() if key != REFRESHED})  # nothing saved
+    return _finish(args, out, EXIT_MOVED, "refused_control_chars", written=False, pushed=False, control=found,
+                   clean=clean_command([Path(x["file"]) for x in found]), errors=[
+        f"{verb} refused: {said}; Google's import drops such a character or makes it a line break, so nothing was "
+        f"sent and nothing written", clean])
+
+
 def split_group(text: str, names: list[str]) -> list[str]:
     """The joined text's parts, the lead file's first, each ending with a newline or empty; raises Marks when the
     file marks are not exactly `names`, in order."""
@@ -5877,6 +5958,8 @@ def cmd_init(args, drive) -> int:
         raise SystemExit(f"md2gdoc: {state_path(md)} exists; this file already has a Doc")
     names = group_names(md, args.more, attach=bool(args.doc))
     state: dict = {"files": names} if names else {}
+    if not args.doc and (code := control_refused(args, md, state)) is not None:  # --doc sends no text of the md
+        return code
     out = _out(args, md, state)
     if args.doc:
         return (_attach_b if TAKE_OVER else _attach)(args, out, md, drive, names)
@@ -5896,7 +5979,7 @@ def cmd_init(args, drive) -> int:
             f"again")
     footer = footer_for(want, md=md, link=state["link"], fresh=True)
     if footer is not None:  # the file gets its footer, and the Doc, which the create could not name, gets it by edits
-        _, export, doc = read_doc(args, out, d, state["doc_id"], None, left)
+        _, export, doc = read_doc(args, out, d, state["doc_id"], None, left, taken=True)
         raw, _ = split_footer(text)
         write_group(md, with_footer(raw if raw.endswith("\n") else raw + "\n", footer), state)
         doc_full = normalize(export, body)
@@ -5921,7 +6004,7 @@ def _attach(args, out: dict, md: Path, drive, names: list[str]) -> int:
             f"would write {', '.join(str(path) for path in paths)} from Doc {args.doc} and write {state_path(md)}"])
     d = drive(args.account, args.scope)
     d.export(args.doc)  # first, for its error on a Doc the app may not open (setup.md, PT-022)
-    code, export, _ = read_doc(args, out, d, args.doc, "init")
+    code, export, _ = read_doc(args, out, d, args.doc, "init", taken=True)
     if code is not None:
         return code
     new = normalize(export)
@@ -6037,7 +6120,7 @@ def _attach_b(args, out: dict, md: Path, drive, names: list[str]) -> int:
     if (code := marks_held(args, out, md, state, body, names, "init")) is not None:
         return code
     footer = footer_for(want, doc_footer, md=md, link=state["link"], fresh=doc_footer is None)
-    text = with_footer(body, footer)
+    text = with_footer(controls_taken(body), footer)  # the file without the export's control characters (PT-088)
     write_group(md, text, state)
     state.update(snapshot=body, local=_read_back(md, state, True, text), rules=RULES_B)
     save_state(md, state)
@@ -6106,14 +6189,16 @@ TAKEN = ("the Doc's export shows less code than `documents.get` holds, the same 
          "Doc's text")
 
 
-def read_doc(args, out: dict, d, doc_id: str, verb: str | None, then: str = "nothing was written; run it again"
-             ) -> tuple[int | None, str, dict | None]:
+def read_doc(args, out: dict, d, doc_id: str, verb: str | None, then: str = "nothing was written; run it again",
+             taken: bool = False) -> tuple[int | None, str, dict | None]:
     """The settled read every command takes of the Doc (PD-005, R1): the export, `documents.get`, and the export
     again, READ_GAP seconds after the first: so an edit that lands between them moves an export, and the read is
     taken again. The read is settled when the two exports agree byte for byte and pass `shows_code`
     against that `documents.get`; else all three are read again, READ_TRIES times at most. When no try settles and
     every export read agrees with every other, they are taken as the Doc's with a warning; otherwise the command
-    ends, exit 1, with `then` saying what it left. Returns (None, the export, the `documents.get`).
+    ends, exit 1, with `then` saying what it left. Returns (None, the export, the `documents.get`); with `taken`,
+    for release A's paths, the export with its control characters taken out (`controls_taken`), as every text of
+    a state of rules 1 is read, the snapshot too.
 
     With `verb`, the command `pull`, `sync`, `push` or `init`, each `documents.get` is first looked at for pending
     suggestions, since the export cannot tell one from the text and a whole replace would drop them: with any, the
@@ -6153,11 +6238,11 @@ def read_doc(args, out: dict, d, doc_id: str, verb: str | None, then: str = "not
         second = d.export(doc_id)
         exports += [first, second]
         if first == second and (doc is None or shows_code(first, doc)):
-            return None, anchors_dropped(first, doc), doc
+            return None, anchors_dropped(controls_taken(first) if taken else first, doc), doc
     if len(set(exports)) > 1:
         raise SystemExit(UNSETTLED.format(len(exports), READ_GAP, then))
     out["warnings"] = [*out.get("warnings", []), TAKEN.format(len(exports))]
-    return None, anchors_dropped(exports[0], doc), doc
+    return None, anchors_dropped(controls_taken(exports[0]) if taken else exports[0], doc), doc
 
 
 def _all_paragraphs(doc: dict):
@@ -6175,11 +6260,40 @@ def _all_paragraphs(doc: dict):
 ADDED_ANCHOR = re.compile(r"^(#{1,6}[ \t].*?) \{#([^\s{}]+)\}[ \t]*$")
 
 
-def same_export(fresh: str, export: str) -> bool:
+def same_export(fresh: str, export: str, taken: bool = False) -> bool:
     """Whether an export read again, as Google gives it, is the settled read's `export` (`read_doc`), which may have
-    had the anchors Google adds to its headings taken off (`anchors_dropped`)."""
+    had the anchors Google adds to its headings taken off (`anchors_dropped`), and with `taken` its control
+    characters (`controls_taken`)."""
+    fresh = controls_taken(fresh) if taken else fresh
     return fresh == export or "{#" in fresh and \
         anchors_dropped(fresh, None, True) == anchors_dropped(export, None, True)
+
+
+def controls_taken(export: str) -> str:
+    """An export with no control character (CONTROL), so that md2gdoc never writes one into an md: R9 refuses an md
+    that holds one, and only one a person typed should be refused (PT-088). Google's export gives a hard break in a
+    code block or a table cell as a raw U+000B (the live run's W8, TB-001; the record's tool layer after D12, D21 and
+    D22): in code it becomes a line break, the code block's indent and quote marks put before the line it starts, as
+    the reader reads U+000B in code (`units`); elsewhere a space, as the reader folds it, and so does a form feed;
+    every other one is taken out, as Google's import drops it from the md sent (CB-309 to CB-311 raw).
+
+    Only for text md2gdoc writes into an md: what a state of rules 1 reads of the Doc (`read_doc`'s `taken`), the
+    Doc's text the carry of `sync_b` and `pull_b` takes, the text `init --doc` writes. Google's export as the writer,
+    its guards and the snapshot of a state of rules 2 read it is never changed, so a hard break the gdoc holds in a
+    cell is kept by an edit beside it (`ControlsTaken` in tests/test_release_b.py)."""
+    if not CONTROL.search(export):
+        return export
+    out, fence = [], None
+    for line in export.split("\n"):
+        m = re.match(r"^([ \t>]*)(`{3,}|~{3,})(.*)$", line)
+        if m and (fence is None or m.group(2)[0] == fence[1][0] and len(m.group(2)) >= len(fence[1])
+                  and not m.group(3).strip()):  # a close holds no info string
+            fence = None if fence else (m.group(1), m.group(2))
+            out.append(CONTROL.sub("", line.replace("\x0b", " ").replace("\x0c", " ")))
+            continue
+        line = line.replace("\x0b", "\n" + fence[0]) if fence else line.replace("\x0b", " ")
+        out.append(CONTROL.sub("", line.replace("\x0c", " ")))
+    return "\n".join(out)
 
 
 def anchors_dropped(export: str, doc: dict | None, every: bool = False) -> str:
@@ -6261,7 +6375,7 @@ def cmd_pull(args, drive) -> int:
         return _finish(args, out, EXIT_MOVED, "refused_file_changed", errors=[
             f"pull refused: {who(md, state)} changed since the last sync; sync, or pull --force to overwrite it"])
     d = drive(args.account, args.scope)
-    code, export, _ = read_doc(args, out, d, state["doc_id"], "pull")
+    code, export, _ = read_doc(args, out, d, state["doc_id"], "pull", taken=True)
     if code is not None:
         return code
     # The Doc's text as the snapshot was read (`doc_form`): so only a change made in the Doc reads as one, and a fence
@@ -6291,6 +6405,8 @@ def cmd_pull(args, drive) -> int:
 
 
 def cmd_push(args, drive) -> int:
+    if (code := control_refused(args, Path(args.file))) is not None:
+        return code
     return _taking_over(args, drive, _push)
 
 
@@ -6312,7 +6428,7 @@ def _push(args, drive) -> int:
         return _finish(args, out, EXIT_OK, "nothing_to_push", pushed=False,
                        lines=[f"nothing to push: {who(md, state)} matches the last sync"])
     d = drive(args.account, args.scope)
-    code, export, doc = read_doc(args, out, d, state["doc_id"], "push")
+    code, export, doc = read_doc(args, out, d, state["doc_id"], "push", taken=True)
     if code is not None:
         return code  # a push with a change would replace the whole Doc and drop the suggestion (PT-029)
     # The guard exports and compares every time: a matching Drive version is not proof (design.md, item 2). The
@@ -6370,12 +6486,17 @@ def cmd_status(args, drive) -> int:
                      if left else
                      f"the conflict the last sync marked has no markers left: the next sync sends what "
                      f"{who(md, state)} holds there to the Doc")
+    if found := control_found(group_paths(md, state)):  # what the next sync, push or init refuses (PD-005, R9)
+        said, clean = control_said(found)
+        out.update(control=found)
+        lines += [f"the next sync or push is refused: {said}", clean]
     if not as_read and (TAKE_OVER or taking(md, state) is not None):  # what the next sync does beyond release A's
         lines.append(next_take_over(md, state, args))
     if args.dry_run:
         return _finish(args, out, EXIT_OK, "status", lines=lines)
     d = drive(args.account, args.scope)
-    _, export, _ = read_doc(args, out, d, state["doc_id"], None, "nothing is written by status; run it again")
+    _, export, _ = read_doc(args, out, d, state["doc_id"], None, "nothing is written by status; run it again",
+                            taken=not as_read)
     doc_text = split_footer(export if as_read else doc_form(export, state), state["doc_id"])[0]  # as sync reads it
     version = d.version(state["doc_id"])
     out.update(doc_changed=doc_text != state["snapshot"], version=version, version_at_sync=state["version"])
@@ -6385,6 +6506,8 @@ def cmd_status(args, drive) -> int:
 
 
 def cmd_sync(args, drive) -> int:
+    if (code := control_refused(args, Path(args.file))) is not None:
+        return code
     return _taking_over(args, drive, _sync)
 
 
@@ -6422,7 +6545,7 @@ def _sync(args, drive) -> int:
     want = footer_wanted(args, state, md)
     edits_only(args, state, md)  # remembered from this command on, whatever it goes on to write
     d = drive(args.account, args.scope)
-    code, export, doc = read_doc(args, out, d, state["doc_id"], "sync")
+    code, export, doc = read_doc(args, out, d, state["doc_id"], "sync", taken=True)
     if code is not None:
         return code
     # The Doc's form is read as the snapshot was (`doc_form`), never with the file as it is now: a fence deleted or
@@ -6603,7 +6726,7 @@ def _record(args, out: dict, md: Path, body: str, sent: str, state: dict, d: Dri
     that read does not settle: the state file is then not written."""
     _, export, _ = read_doc(args, out, d, state["doc_id"], None, left or (
         f"the Doc was written and {state_path(md).name} was not, so the next sync reads both sides as changed and "
-        f"merges them; run sync"))
+        f"merges them; run sync"), taken=True)
     snapshot, _ = split_footer(normalize(export, body), state["doc_id"])
     state.update(version=d.version(state["doc_id"]), snapshot=snapshot, local=body)
     state.pop(PENDING, None)  # a new base: what a conflict left to resolve was resolved against the old one
@@ -6879,10 +7002,10 @@ def _at_once(args, drive, md: Path, state: dict) -> int | None:
     read = {**_out(args, md, {k: v for k, v in state.items() if k != REFRESHED}), "doc_id": doc_id,
             "link": state["link"]}
     d = drive(args.account, args.scope)
-    _, export, doc = read_doc(args, read, d, doc_id, None)
+    _, export, doc = read_doc(args, read, d, doc_id, None, taken=True)  # as a state of rules 1 reads the Doc
     doc_body, doc_footer = split_footer(doc_form(export, state), doc_id)
     if doc is None or pending_suggestions(doc) or doc_body != state["snapshot"] or \
-            not same_export(d.export(doc_id), export):
+            not same_export(d.export(doc_id), export, True):
         return None
     out = {**_out(args, md, state), "doc_id": doc_id, "link": state["link"], "suggestions": 0}
     if warned := [*out.get("warnings", []), *read.get("warnings", [])]:
@@ -7008,7 +7131,8 @@ def _take_over(args, out: dict, md: Path, drive) -> tuple[list[str], list[str], 
             "upgraded": False}
     d = drive(args.account, args.scope)
     try:
-        _, export, doc = read_doc(args, out, d, doc_id, None, "nothing was upgraded; the next sync tries again")
+        _, export, doc = read_doc(args, out, d, doc_id, None, "nothing was upgraded; the next sync tries again",
+                                  taken=True)  # as a state of rules 1 reads the Doc
     except SystemExit as e:
         return [f"not upgraded to md2gdoc 0.2.0's way of syncing this time: {e.code}"], [], {"upgraded": False}
     if doc is None:  # short: the command's own warning above it says why the Docs API cannot read the Doc
@@ -7021,7 +7145,7 @@ def _take_over(args, out: dict, md: Path, drive) -> tuple[list[str], list[str], 
         why = f"{who(md, state)} changed since the last sync"
     elif split_footer(doc_form(export, state), doc_id)[0] != state["snapshot"]:
         why = "the Doc changed since the last sync"
-    elif not same_export(d.export(doc_id), export):
+    elif not same_export(d.export(doc_id), export, True):
         why = "the Doc changed while it was read"
     if why is not None:
         return [f"not upgraded to md2gdoc 0.2.0's way of syncing this time: {why}; the next sync tries again"], [], {
@@ -9500,12 +9624,14 @@ def _unmarkable_b(args, out: dict, md: Path, state: dict, verb: str, line: str |
 
 
 def _conflict_b(args, out: dict, md: Path, state: dict, text: str, local: str, merged: str, answered: str,
-                theirs: str, base: str, steps: list, footer, conflicts: int, causes: list[str], verb: str) -> int:
-    """A sync or pull of rules 2 that ends in a conflict: the file written with its markers, `pending` as PD-004 has
-    it, its `local` the Doc's text in the file's lines (`answered`), exit 2. An unattended run writes neither side.
-    Every text so written is held to S1 and S2 first (`_write_fault`, the nineteenth repair; a carry's stop, which
-    names its `causes`, by `_with_stops`, which wrote it), and one that fails is S3's last resort (`_last_resort`);
-    its places are the blocks it holds."""
+                theirs: str, base: str, steps: list, footer, conflicts: int, causes: list[str], verb: str,
+                raw: str | None = None) -> int:
+    """A sync or pull of rules 2 that ends in a conflict: the file written with its markers, `pending` as PD-004 has it,
+    its `local` the Doc's text in the file's lines (`answered`), its `snapshot` Google's export as read (`raw`; `theirs`
+    is the Doc's text without its control characters, which the markers take), exit 2. An unattended run writes neither
+    side. Every text so written is held to S1 and S2 first (`_write_fault`, the nineteenth repair; a carry's stop, which
+    names its `causes`, by `_with_stops`, which wrote it), and one that fails is S3's last resort (`_last_resort`); its
+    places are the blocks it holds."""
     want = file_answered(merged)  # S1's text: the merge's file's view, as `merge_b` made it, before it is laid out
     merged = _apart(_flat(merged))
     if (line := _badly_marked(merged)) is not None:
@@ -9527,7 +9653,7 @@ def _conflict_b(args, out: dict, md: Path, state: dict, text: str, local: str, m
         if (code := _moved_b(args, out, md, state, text, verb)) is not None:
             return code
         write_group(md, with_footer(merged, footer), state)
-        state[PENDING] = {"local": answered, "snapshot": theirs, "base": _base_id(state),
+        state[PENDING] = {"local": answered, "snapshot": theirs if raw is None else raw, "base": _base_id(state),
                           "steps": _steps_b(steps, base, local, merged)}
         if marker_lines(text):  # marker lines the file held before this command wrote its own: text (`markers_left`)
             state[PENDING]["markers"] = marker_lines(text)
@@ -9567,10 +9693,13 @@ def sync_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
         return code
     version = d.version(doc_id)
     file_changed, doc_changed = local != base, theirs != snapshot
+    # Google's export, which the state stores and the writer and its guards read; the carry and the merge take the
+    # Doc's text without its control characters, so none is written into the file (`controls_taken`, PT-088)
+    raw, theirs, snapshot = theirs, controls_taken(theirs), controls_taken(snapshot)
     footer_ok = (file_footer is None) == (not want)  # the Doc's footer moves with its next write for a change
     if not file_changed and not doc_changed and footer_ok and local == held:
         if waits and not args.dry_run:  # every marked place holds the Doc's version: resolved, nothing to write
-            state.update(version=version, snapshot=snapshot, local=base)
+            state.update(version=version, snapshot=waits["snapshot"], local=base)  # as read, not converted
             del state[PENDING]
             save_state(md, state)
         return _finish(args, out, EXIT_OK, "in_sync", written=False, pushed=False,
@@ -9608,7 +9737,7 @@ def sync_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
     if conflicts or stop is not None:
         causes = [x[4] for x in stop.stops] if stop is not None else []
         return _conflict_b(args, out, md, state, text, local, merged, answered, theirs, base, steps, footer,
-                           conflicts, causes, "sync")
+                           conflicts, causes, "sync", raw)
     if args.dry_run:
         diff_file = diff(with_footer(held, file_footer), with_footer(merged, footer), f"{md} (local)",
                          f"{md} (merged)")
@@ -9638,7 +9767,7 @@ def sync_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
     out["written"] = file_text != text and _write_tracked(args, md, file_text, state)
     merged = _read_back(md, state, out["written"], file_text)
     if not file_changed:
-        state.update(version=version, snapshot=theirs, local=merged)
+        state.update(version=version, snapshot=raw, local=merged)
         state.pop(PENDING, None)
         save_state(md, state)
         return _finish(args, out, EXIT_OK, "synced", pushed=False, version=version,
@@ -9726,7 +9855,9 @@ def pull_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
             is not None:
         return code
     carried, whole = base, False
-    if theirs != snapshot:
+    # Google's export, which the state stores; the carry takes it without its control characters (as `sync_b`)
+    raw, theirs, snapshot, changed_doc = theirs, controls_taken(theirs), controls_taken(snapshot), theirs != snapshot
+    if changed_doc:
         try:
             carried = _carry_b(base, snapshot, theirs, alone=not changed)
         except Conflict as c:
@@ -9744,7 +9875,7 @@ def pull_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
                     return _unmarkable_b(args, out, md, state, "pull", e.line)
                 footer = footer_for(want, file_footer, doc_footer, md=md, link=state["link"], fresh=True)
                 return _conflict_b(args, out, md, state, text, mine, marked, answered, theirs, base, steps, footer,
-                                   conflicts, [x[4] for x in c.stops], "pull")
+                                   conflicts, [x[4] for x in c.stops], "pull", raw)
     if not args.force and not changed and _atomic_changed(base, mine, carried):
         # the Doc changed a table the atomic rule holds (`_atomic`): the conflict sync gives (`merge_b`), never the
         # table merged inside, a cell lost in silence (the thirteenth repair, the eighteenth)
@@ -9754,7 +9885,7 @@ def pull_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
             return _unmarkable_b(args, out, md, state, "pull", e.line)
         footer = footer_for(want, file_footer, doc_footer, md=md, link=state["link"], fresh=True)
         return _conflict_b(args, out, md, state, text, mine, merged, carried, theirs, base, steps, footer,
-                           conflicts, [], "pull")
+                           conflicts, [], "pull", raw)
     # With --force, the file's own change merged with the Doc's, the Doc's side where both changed one place
     new = merge_b(base, mine, carried, THEIRS)[0] if args.force and changed and not whole else carried
     if (code := split_held(args, out, md, state, new, "pull")) is not None:
@@ -9768,7 +9899,7 @@ def pull_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
     if (code := _moved_b(args, out, md, state, text, "pull")) is not None:
         return code
     written = new_text != text and write_group(md, new_text, state)
-    state.update(version=d.version(doc_id), snapshot=theirs,
+    state.update(version=d.version(doc_id), snapshot=raw,
                  local=_read_back(md, state, written, new_text) if new == carried else carried)
     state.pop(PENDING, None)
     save_state(md, state)

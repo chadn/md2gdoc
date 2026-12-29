@@ -70,6 +70,8 @@ import json
 import os
 import random
 import re
+import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -747,6 +749,327 @@ class Commands(_Folder):
         state = state_b(TL, TL_DOC.replace("R&D", "R\\&D"))
         self.put(TL, state)
         self.assertEqual({k: v for k, v in md2gdoc.load_state(self.md).items()}, state)
+
+
+class ControlCharacters(_Folder):
+    """PD-005, R9 (PT-088): an md that holds U+0000 or any other character below U+0020 but tab, LF and CR is refused
+    by every command that sends its text to Google, before any call, exit 3, nothing written on either side; the
+    refusal names the file, the line and the character, and prints a command that removes them, which is run here."""
+
+    HELD = TL.replace("Some prose here.", "Some\x0bprose here.").replace("End.", "End\x1b.")  # lines 3 and 9
+
+    def setUp(self):
+        super().setUp()
+        self.made = []  # each Drive the command asked for: none, for a refusal
+        env = mock.patch.dict(os.environ, {"MD2GDOC_CONFIG_DIR": str(Path(self.tmp.name) / "cfg")})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def run_at(self, drive, *argv) -> tuple[int, str, str]:
+        out, err = io.StringIO(), io.StringIO()
+
+        def made(account, scope, login=True):
+            self.made.append(argv[0])
+            return drive
+
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = md2gdoc.main([*argv[:1], str(self.md), *argv[1:]], drive=made)
+        return code, out.getvalue(), err.getvalue()
+
+    def refused(self, *argv, held=None) -> dict:
+        """Run the command with --json: refused before any call, no file and no state file changed; its object."""
+        before = {p: p.read_bytes() for p in Path(self.tmp.name).iterdir() if p.is_file()}
+        drive = ExportDrive(TL_DOC)
+        code, out, err = self.run_at(drive, *argv, "--json")
+        obj = json.loads(out)
+        self.assertEqual((code, obj["reason"], obj["exit"], err), (md2gdoc.EXIT_MOVED, "refused_control_chars", 3, ""))
+        self.assertEqual((self.made, drive.calls), ([], []), argv)
+        self.assertEqual({p: p.read_bytes() for p in Path(self.tmp.name).iterdir() if p.is_file()}, before, argv)
+        return obj
+
+    def test_sync_push_and_auto_run_are_refused_before_any_call_with_the_line_named(self):
+        self.put(self.HELD, state_b(TL, TL_DOC))
+        for argv in (["sync"], ["push"], ["sync", "--dry-run"], ["sync", "--replace"], ["push", "--edits-only"],
+                     ["auto", "--run"]):
+            obj = self.refused(*argv)
+            self.assertEqual(obj["control"], [{"file": str(self.md), "character": "U+000B", "lines": [3, 9],
+                                               "count": 2}])
+            verb = "sync" if argv[0] == "auto" else argv[0]
+            self.assertEqual(obj["message"], (
+                f"{verb} refused: {self.md} holds a control character on lines 3 and 9, the first U+000B; Google's "
+                f"import drops such a character or makes it a line break, so nothing was sent and nothing written\n"
+                f"to remove them, a vertical tab or form feed becoming a space and tab, LF and CR kept, changing the "
+                f"file in place, run: {obj['clean']}"))
+        log = md2gdoc.profile_dir(None) / md2gdoc.AUTO_LOG
+        self.assertEqual(json.loads(log.read_text(encoding="utf-8").splitlines()[-1])["reason"],
+                         "refused_control_chars")  # the unattended run says it in the log, as every result
+
+    def test_prose_names_the_lines_on_stderr_the_first_few(self):
+        self.put(TL.replace("End.", "E\x00nd."), state_b(TL, TL_DOC))
+        code, out, err = self.run_at(ExportDrive(TL_DOC), "sync")
+        self.assertEqual((code, out, self.made), (md2gdoc.EXIT_MOVED, "", []))
+        self.assertIn(f"sync refused: {self.md} holds a control character on line 9, U+0000; Google's", err)
+        self.put("".join(f"Line\x01 {n}.\n\n" for n in range(1, 9)), state_b(TL, TL_DOC))
+        code, out, err = self.run_at(ExportDrive(TL_DOC), "push")
+        self.assertIn(f"{self.md} holds a control character on lines 1, 3, 5, 7, 9 and 3 more, the first U+0001;", err)
+
+    def test_status_says_the_next_sync_is_refused(self):
+        self.put(self.HELD, state_b(self.HELD, TL_DOC))
+        code, out, err = self.run_at(ExportDrive(TL_DOC), "status", "--json")
+        obj = json.loads(out)
+        self.assertEqual((code, obj["reason"], obj["control"][0]["lines"]), (0, "status", [3, 9]))
+        self.assertIn(f"the next sync or push is refused: {self.md} holds a control character on lines 3 and 9", out)
+
+    def test_init_is_refused_and_makes_no_doc_and_no_state_file(self):
+        self.md.write_text(TL.replace("Alpha", "Al\x0cpha"), encoding="utf-8")
+        obj = self.refused("init")
+        self.assertEqual(obj["control"][0]["character"], "U+000C")
+        self.assertFalse(md2gdoc.state_path(self.md).exists())
+
+    def test_a_group_names_each_file_that_holds_one(self):
+        other, third = Path(self.tmp.name) / "notes.md", Path(self.tmp.name) / "more.md"
+        self.md.write_text(TL, encoding="utf-8")
+        other.write_text("# Notes\n\nOne.\n\nTwo\x07 three.\n", encoding="utf-8")
+        third.write_text("# More\n\nFine.\n", encoding="utf-8")
+        obj = self.refused("init", str(other), str(third))
+        self.assertEqual(obj["control"], [{"file": str(other), "character": "U+0007", "lines": [5], "count": 1}])
+        self.assertIn(f"init refused: {other} holds a control character on line 5, U+0007; Google's", obj["message"])
+        self.assertEqual(obj["clean"], md2gdoc.clean_command([other]))
+        state = {**state_b(TL, TL_DOC), "files": ["notes.md", "more.md"]}
+        self.put(TL.replace("End.", "End\x1f."), state)
+        obj = self.refused("sync")
+        self.assertEqual([(x["file"], x["character"]) for x in obj["control"]],
+                         [(str(self.md), "U+001F"), (str(other), "U+0007")])
+        self.assertIn("changing each in place", obj["message"])
+
+    def test_a_tab_lf_and_cr_are_not_refused(self):
+        mine = TL.replace("Some prose", "Some\tprose").replace("\n", "\r\n").replace("End.\r\n", "End.\r")
+        self.put(mine, state_b(TL.replace("Some prose", "Some\tprose"), TL_DOC.replace("Some prose", "Some\tprose")))
+        code, out, err = self.run_at(ExportDrive(TL_DOC.replace("Some prose", "Some\tprose")), "sync")
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("in sync", out)
+
+    def test_pull_and_status_send_no_text_of_the_md_and_are_not_refused(self):
+        self.put(self.HELD, state_b(self.HELD, TL_DOC))
+        for argv in (["status"], ["pull"]):
+            code, out, err = self.run_at(ExportDrive(TL_DOC), *argv)
+            self.assertEqual((code, err), (0, ""), argv)
+
+    def runnable(self) -> None:
+        if not (os.name == "nt" or shutil.which("perl")):
+            self.skipTest("no perl on PATH to run the printed command")
+
+    def test_the_printed_command_removes_them_and_nothing_else_then_the_md_syncs(self):
+        self.runnable()
+        held = TL.replace("Some prose", "So\x00me\x0bprose\x0c").replace("End.", "\x1bEnd.\tok")
+        self.md.write_bytes(held.replace("\n", "\r\n").encode("utf-8"))
+        mine = TL.replace("Some prose", "Some prose ").replace("End.", "End.\tok")
+        state = state_b(mine, TL_DOC.replace("Some prose", "Some prose ").replace("End.", "End.\tok"))
+        md2gdoc.state_path(self.md).write_text(json.dumps(state), encoding="utf-8")
+        obj = self.refused("sync")
+        self.assertEqual(obj["control"][0], {"file": str(self.md), "character": "U+0000", "lines": [3, 9], "count": 2})
+        done = subprocess.run(obj["clean"], shell=True, capture_output=True, text=True, cwd=self.tmp.name)
+        self.assertEqual((done.returncode, done.stderr), (0, ""), obj["clean"])
+        self.assertEqual(self.md.read_bytes(), mine.replace("\n", "\r\n").encode("utf-8"))  # U+000B, U+000C a space
+        code, out, err = self.run_at(ExportDrive(state["snapshot"]), "sync")
+        self.assertEqual((code, err), (0, ""))
+        self.assertIn("in sync", out)
+
+    def test_the_printed_command_quotes_a_path_for_the_shell(self):
+        odd = Path(self.tmp.name) / "it's a file & more.md"
+        dash = Path("-dash.md")
+        command = md2gdoc.clean_command([odd, self.md, dash])
+        if os.name == "nt":
+            def quoted(p):
+                return f'"{p}"' if re.search(r'[\s&()^|<>"]', str(p)) else str(p)
+            self.assertEqual(command, f'{quoted(sys.executable)} -c "{md2gdoc.CLEAN_PYTHON}" "{odd}" '
+                                      f'{quoted(self.md)} -dash.md')
+        else:
+            self.assertEqual(shlex.split(command), ["perl", "-pi", "-e",
+                                                    "tr/\\x0b\\x0c/  /; tr/\\x00-\\x08\\x0e-\\x1f//d",
+                                                    str(odd), str(self.md), "./-dash.md"])
+        self.runnable()
+        odd.write_bytes(b"a\x01b\r\n")
+        self.md.write_bytes(b"a\x0bb c\x0cd\x00\x7f\n")  # U+007F is not below U+0020: kept
+        (Path(self.tmp.name) / dash).write_bytes(b"x\x1by\n")
+        done = subprocess.run(command, shell=True, capture_output=True, text=True, cwd=self.tmp.name)
+        self.assertEqual((done.returncode, done.stderr), (0, ""), command)
+        self.assertEqual((odd.read_bytes(), self.md.read_bytes(), (Path(self.tmp.name) / dash).read_bytes()),
+                         (b"ab\r\n", b"a b c d\x7f\n", b"xy\n"))
+
+
+def paragraphs(get: dict):
+    """Every paragraph of a `documents.get`, those of its tables' cells too."""
+    def walk(content):
+        for el in content:
+            if "paragraph" in el:
+                yield el["paragraph"]
+            for row in el.get("table", {}).get("tableRows", []):
+                for cell in row["tableCells"]:
+                    yield from walk(cell["content"])
+    return walk(get["body"]["content"])
+
+
+class AttachDrive(ExportDrive):
+    """An ExportDrive that `init --doc` can attach, which looks the Doc up; each payload sent kept in `sent`."""
+
+    def __init__(self, export: str):
+        super().__init__(export)
+        self.sent = []
+
+    def lookup(self, doc_id):
+        self.calls.append("lookup")
+        return {"doc_id": doc_id, "link": f"https://docs.google.com/document/d/{doc_id}/edit", "version": self.revision}
+
+    def create(self, name, markdown, folder):
+        self.calls.append("create")
+        self.sent.append(markdown)
+        return {"doc_id": "doc-1", "link": "https://docs.google.com/document/d/doc-1/edit", "version": 1}
+
+    def update(self, doc_id, markdown):
+        self.sent.append(markdown)
+        return super().update(doc_id, markdown)
+
+    def batch_update(self, doc_id, requests, revision_id=None):
+        self.kinds = [next(iter(r)) for r in requests]  # the kinds of the last batch
+        self.sent.extend(r["insertText"]["text"] for r in requests if "insertText" in r)
+        return super().batch_update(doc_id, requests, revision_id)
+
+
+class ControlsTaken(_Folder):
+    """md2gdoc writes no control character into an md itself (PT-088, `controls_taken`), so R9's refusal meets only
+    one a person typed: a gdoc's export holding a raw U+000B, as Google gives a hard break in a code block or a cell
+    (the live run's W8), or another control character, is carried into the md without it, by every command that
+    writes the md from the gdoc, on a state of rules 2 and of rules 1, the upgrade included, and the next sync is
+    quiet."""
+
+    BASE = ("# T\n\nleft right words.\n\n| a | b |\n| --- | --- |\n| alpha cell | one |\n\n```\ncode line = 1\n```\n\n"
+            "After.\n")
+    EDITS = (("a paragraph", "left right", "left\x0bright"), ("a cell", "alpha cell", "alpha\x0bcell"),
+             ("code", "code line", "code\x0bline"), ("code, a form feed and U+0001", "code line", "co\x01de\x0cline"))
+
+    def test_the_conversion(self):
+        export = ("A\x0bb c\x0cd e\x01f\x00g\n\n| x\x0by | z |\n\n```py\nleft\x0bright\x0cx\x1b\n```py\n"
+                  "in\x0bcode\n```\n\nAfter\x0bit.\n\n"
+                  "- i\n\n    ```\n    a\x0bb\n    ```\n\n> ```\n> c\x0bd\n> ```\n")
+        self.assertEqual(md2gdoc.controls_taken(export), (
+            "A b c d efg\n\n| x y | z |\n\n```py\nleft\nright x\n```py\nin\ncode\n```\n\nAfter it.\n\n"
+            "- i\n\n    ```\n    a\n    b\n    ```\n\n> ```\n> c\n> d\n> ```\n"))
+        self.assertIs(md2gdoc.controls_taken(self.BASE), self.BASE)
+
+    def quiet(self, drive, upgrade: bool = False) -> None:
+        """The md holds no control character; with `upgrade`, a sync makes the upgrade a `pull` never makes; then a
+        sync is quiet, and no payload sent held one."""
+        text = self.md.read_text(encoding="utf-8")
+        self.assertIsNone(md2gdoc.CONTROL.search(text), text)
+        if upgrade:
+            code, out, err = self.run_cmd(drive, "sync")
+            self.assertEqual((code, json.loads(md2gdoc.state_path(self.md).read_text())["rules"]), (0, 2), err)
+            self.assertRegex(out, UPGRADED)
+        code, out, err = self.run_cmd(drive, "sync")
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertIn("in sync", out)
+        self.assertFalse([x for x in getattr(drive, "sent", []) if md2gdoc.CONTROL.search(x)], drive.calls)
+
+    def test_rules_2_sync_pull_and_pull_force(self):
+        base = ExportDrive(self.BASE).text
+        for what, old, new in self.EDITS:
+            for argv in (["sync"], ["pull"], ["pull", "--force"]):
+                with self.subTest(what, argv=argv):
+                    self.put(self.BASE, state_b(self.BASE, base))
+                    drive = AttachDrive(base.replace(old, new))
+                    self.assertEqual(self.run_cmd(drive, *argv)[0], 0)
+                    self.quiet(drive)
+
+    def test_rules_2_a_hard_break_the_gdoc_holds_in_a_cell_stays(self):
+        """The writer reads Google's export as it is, so a cell that holds a hard break, U+000B, put in by
+        `insertText` on the model, is in sync with the md's `alpha cell`, and an md edit in that cell, in the row's
+        other cell or elsewhere is written by the requests the edit needs, the break kept (the confirmation pass's
+        cases, as before PT-088)."""
+        base = ExportDrive(self.BASE).text
+        for beside, edit, old, new, want in (
+                (False, "the same cell", "alpha", "ALPHA", ["deleteContentRange", "insertText"]),
+                (False, "the row's other cell", "| one |", "| two |", ["deleteContentRange", "insertText"]),
+                (False, "elsewhere", "After.", "After more.", ["insertText"]),
+                (True, "the same cell", "alpha", "ALPHA", ["deleteContentRange", "insertText"])):
+            with self.subTest(edit, beside=beside):
+                drive = AttachDrive(base)
+                doc = drive._doc()
+                at = next(e["startIndex"] + e["textRun"]["content"].index("cell") for p in paragraphs(doc.get())
+                          for e in p["elements"] if "cell" in e.get("textRun", {}).get("content", ""))
+                doc.apply([{"insertText": {"location": {"index": at}, "text": "\x0b"}}] if beside else [
+                    {"deleteContentRange": {"range": {"startIndex": at - 1, "endIndex": at}}},
+                    {"insertText": {"location": {"index": at - 1}, "text": "\x0b"}}])
+                drive.text = drive.modelled = doc.export() + "\n"
+                drive.revision += 1
+                doc.revision = drive.revision
+                self.assertIn("\x0bcell", drive.text)
+                self.put(self.BASE, state_b(self.BASE, base))
+                self.assertEqual(self.run_cmd(drive, "sync")[0], 0)
+                self.quiet(drive)
+                self.assertIn("| alpha cell | one |", self.md.read_text(encoding="utf-8"))
+                self.md.write_text(self.md.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
+                code, out, err = self.run_cmd(drive, "sync")
+                self.assertEqual((code, err), (0, ""), out)
+                self.assertIn("\x0bcell", drive.text)
+                self.assertEqual(drive.kinds, want)
+                self.quiet(drive)
+
+    def test_rules_2_a_conflict_beside_a_hard_break_in_a_cell(self):
+        """A conflict on a gdoc whose cell holds a hard break: `pending` keeps Google's export as read, so once the
+        markers are answered with the gdoc's side the sync after them is in sync, the gdoc not read as changed for
+        the break. (The md's side kept is a table rewrite holding the break, which the writer refuses, as before
+        PT-088.)"""
+        for keep in ("the gdoc's",):
+            with self.subTest(keep):
+                base = ExportDrive(self.BASE).text
+                drive = AttachDrive(base.replace("alpha cell | one", "alpha\x0bcell | THEIRS"))
+                self.put(self.BASE.replace("| one |", "| MINE |"), state_b(self.BASE, base))
+                code, out, err = self.run_cmd(drive, "sync")
+                self.assertEqual(code, md2gdoc.EXIT_CONFLICT, err)
+                marked = self.md.read_text(encoding="utf-8")
+                self.assertIsNone(md2gdoc.CONTROL.search(marked))
+                self.assertEqual(json.loads(md2gdoc.state_path(self.md).read_text())["pending"]["snapshot"],
+                                 md2gdoc.split_footer(drive.text, "doc-1")[0])
+                ours, theirs = re.search(r"<<<<<<< .*?\n(.*?)=======\n(.*?)>>>>>>> .*?\n", marked, re.S).groups()
+                self.md.write_text(re.sub(r"<<<<<<< .*?>>>>>>> .*?\n", lambda m: theirs if keep == "the gdoc's"
+                                          else ours, marked, flags=re.S), encoding="utf-8")
+                code, out, err = self.run_cmd(drive, "sync")
+                self.assertEqual(code, 0, err)
+                self.assertIn("\x0bcell", drive.text)
+                code, out, err = self.run_cmd(drive, "sync")
+                self.assertEqual((code, err), (0, ""), out)
+                self.assertIn("in sync", out)
+                self.assertNotIn("pulled", out)
+
+    def test_rules_2_init_doc(self):
+        for what, old, new in self.EDITS:
+            with self.subTest(what):
+                for p in (self.md, md2gdoc.state_path(self.md)):
+                    p.unlink(missing_ok=True)
+                drive = AttachDrive(ExportDrive(self.BASE).text.replace(old, new))
+                code, out, err = self.run_cmd(drive, "init", "--doc", "doc-1", "--no-footer")
+                self.assertEqual((code, json.loads(md2gdoc.state_path(self.md).read_text())["rules"]), (0, 2), err)
+                self.quiet(drive)
+
+    def test_rules_1_sync_pull_and_the_upgrade(self):
+        """A state of rules 1, as release A's `init` made it: its paths' `sync` and `pull` of the gdoc, the upgrade
+        after them (at once, or in the same run), sending none."""
+        for what, old, new in self.EDITS:
+            for argv in (["sync"], ["pull"], ["pull", "--force"]):
+                with self.subTest(what, argv=argv):
+                    for p in (self.md, md2gdoc.state_path(self.md)):
+                        p.unlink(missing_ok=True)
+                    self.md.write_text(self.BASE, encoding="utf-8")
+                    drive = AttachDrive(self.BASE)
+                    self.assertEqual(release_a_init(str(self.md), "--no-footer", drive=drive), 0)
+                    self.assertEqual(json.loads(md2gdoc.state_path(self.md).read_text())["rules"], 1)
+                    asked(self.md)  # the upgrade is made only where asked (PT-089)
+                    drive.text, drive.revision = drive.text.replace(old, new), drive.revision + 1
+                    code, out, err = self.run_cmd(drive, *argv)
+                    self.assertEqual(code, 0, err)
+                    self.quiet(drive, upgrade=argv[0] == "pull")
+                    self.assertEqual(json.loads(md2gdoc.state_path(self.md).read_text())["rules"], 2)
 
 
 def release_a_init(*argv, drive) -> int:

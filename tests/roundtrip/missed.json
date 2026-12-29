@@ -1038,7 +1038,6 @@
     "CB-548-D10",
     "CB-549-D10",
     "CB-553-D10",
-    "CB-567-D10",
     "CB-568-D10",
     "TX-534-D10"
    ],
@@ -1192,7 +1191,6 @@
     "CB-548-D10",
     "CB-549-D10",
     "CB-553-D10",
-    "CB-567-D10",
     "CB-568-D10",
     "TX-534-D10"
    ],
@@ -1782,12 +1780,10 @@
   },
   "m-19054e": {
    "edits": [
-    "CB-505-F01",
-    "CB-567-F01"
+    "CB-505-F01"
    ],
    "footer": [
-    "CB-505-F01",
-    "CB-567-F01"
+    "CB-505-F01"
    ],
    "verdict": "refused"
   },
@@ -2156,12 +2152,10 @@
   },
   "m-91a237": {
    "edits": [
-    "CB-505-F03",
-    "CB-567-F03"
+    "CB-505-F03"
    ],
    "footer": [
-    "CB-505-F03",
-    "CB-567-F03"
+    "CB-505-F03"
    ],
    "verdict": "refused"
   },
@@ -3110,6 +3104,22 @@
     "TL-004-D05",
     "TL-517-D10",
     "TX-523-D10"
+   ]
+  },
+  "not run: a control character in the file, which R9 refuses before any call (PT-088; `ControlCharacters`)": {
+   "edits": [
+    "CB-567-D01",
+    "CB-567-D03",
+    "CB-567-D10",
+    "CB-567-F01",
+    "CB-567-F03"
+   ],
+   "footer": [
+    "CB-567-D01",
+    "CB-567-D03",
+    "CB-567-D10",
+    "CB-567-F01",
+    "CB-567-F03"
    ]
   },
   "not run: a footer in the case's file, which init cuts off and the recorded import holds": {

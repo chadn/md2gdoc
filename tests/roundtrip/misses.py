@@ -1133,6 +1133,8 @@ NOT_RUN_WORDS = {
     "not modelled: an image in the Doc": "an image in the gdoc, which the model does not hold",
     "not run: a footer in the case's file, which init cuts off and the recorded import holds": "a footer in the "
                                                                                                 "case's md",
+    "not run: a control character in the file, which R9 refuses before any call (PT-088; `ControlCharacters`)":
+        "a control character in the case's md, which md2gdoc refuses before any call to Google",
 }
 
 LEGEND = {  # each verdict word the tables may show

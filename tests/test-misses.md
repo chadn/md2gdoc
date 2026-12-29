@@ -32,8 +32,9 @@ What this rests on:
 - A code block, rule or quote md2gdoc writes in its literal form, its lines as plain text, is read as that block where
   the md holds it, as md2gdoc itself reads it back.
 - On the md edit side it cannot see colour, font, indent or comments in the gdoc.
-- 355 edits were not run: the model of the gdoc does not export what Google exported (174); an image in the gdoc, which
-  the model does not hold (82); the edit changed nothing in the gdoc (60); a footer in the case's md (39).
+- 360 edits were not run: the model of the gdoc does not export what Google exported (174); an image in the gdoc, which
+  the model does not hold (82); the edit changed nothing in the gdoc (60); a footer in the case's md (39); a control
+  character in the case's md, which md2gdoc refuses before any call to Google (5).
 - The Edits column counts how many cases the record holds, not how often a person makes that edit.
 - The gate runs every edit ([test_content.py](test_content.py)) and fails on a loss: a miss that is not a refusal, a
   conflict or a stopped sync and is not listed under its Detail line in [missed.json](roundtrip/missed.json), an edit
@@ -43,10 +44,10 @@ What this rests on:
 
 | Edits | Run | Meet the goal | Miss the goal | of which `not seen` | Not run |
 | --- | --- | --- | --- | --- | --- |
-| gdoc edits | 2672 | 2095 | 577 | 395 | 265 |
-| md edits | 1812 | 1646 | 166 | 0 | 90 |
-| gdoc edits, with a footer | 2672 | 2095 | 577 | 437 | 265 |
-| md edits, with a footer | 1812 | 1648 | 164 | 0 | 90 |
+| gdoc edits | 2669 | 2093 | 576 | 394 | 268 |
+| md edits | 1810 | 1646 | 164 | 0 | 92 |
+| gdoc edits, with a footer | 2669 | 2093 | 576 | 436 | 268 |
+| md edits, with a footer | 1810 | 1648 | 162 | 0 | 92 |
 
 Each row below is one kind of miss. Answer it in its Answer column: `fix`, `accept` or `low`. Answers are Chad's, given
 in session 2026-12-11 (log records PLR-20261211-05 and -07 in [chadkit/log.md](../chadkit/log.md)), but M7's, the
@@ -55,9 +56,9 @@ order the session guesses Chad meets them, most often first, not by count. The d
 missed edit under its row.
 
 Since 2026-12-15 these edits wait for [chadkit/work/PT-076.md](../chadkit/work/PT-076.md), after 0.2.0
-(PLR-20261215-03), and each row keeps its answer: M5, answered `fix`: 13 of its 19 edits, of HTML and front matter cases
-(FM-001, HT-003, HT-005, HT-006, HT-527, HT-557); its other 6 (CB-505, CB-567, TB-004) stay 0.2.0 work; M7, answered
-`fix`: all 9 of its edits, of footnote cases (FN-001, FN-002), so nothing of it is 0.2.0 work.
+(PLR-20261215-03), and each row keeps its answer: M5, answered `fix`: 13 of its 17 edits, of HTML and front matter cases
+(FM-001, HT-003, HT-005, HT-006, HT-527, HT-557); its other 4 (CB-505, TB-004) stay 0.2.0 work; M7, answered `fix`: all
+9 of its edits, of footnote cases (FN-001, FN-002), so nothing of it is 0.2.0 work.
 
 What happened:
 
@@ -79,7 +80,7 @@ What happened:
 | M3 | the md edit takes away the last paragraph of the gdoc; most often a line joined to the last line after it, then everything in the md deleted | `refused` | 16 | 0 | a line joined to whatever follows it; everything in the md deleted | CB-017-F15 | fix |
 | M4a | a list change md2gdoc has no measured request for: a bullet made a number, a marker changed, a blank line between two items | `refused` | 15 | 15 | a line joined to whatever follows it; a paragraph made a list item; a bullet item made a numbered item | FT-001-F31 | fix |
 | M4b | a change md2gdoc has no request for: a code block's language, white space, front matter | `refused` | 37 | 37 | a code block's language changed; a line joined to the next; a line added after a line | CB-027-F27 | low |
-| M5 | the gdoc's paragraphs do not pair with its export | `refused` | 19 | 16 | a line added after a line; a word changed; everything in the md deleted | HT-003-F05 | fix |
+| M5 | the gdoc's paragraphs do not pair with its export | `refused` | 17 | 14 | a line added after a line; a word changed; everything in the md deleted | HT-003-F05 | fix |
 | M6 | a new or moved code block, rule or quote where no literal form of it is measured | `refused` | 2 | 2 | a new code block added at the end; a paragraph added after a paragraph | CB-024-F21 | fix |
 | M7 | a footnote's mark or text changed, deleted or written beside: no request writes a footnote | `refused` | 9 | 9 | a line added after a line; a word changed; a line added after the last line | FN-001-F01 | fix |
 
@@ -87,7 +88,7 @@ What happened:
 
 | Row | Edit, and where | What happened | Edits | With a footer | Example | Answer |
 | --- | --- | --- | --- | --- | --- | --- |
-| G1 | a style applied inside a code block: bold, italic, strikethrough, link, font, colour | `not seen` | 293 | 293 | CB-362-D10 | low |
+| G1 | a style applied inside a code block: bold, italic, strikethrough, link, font, colour | `not seen` | 292 | 292 | CB-362-D10 | low |
 | G2 | everything in the gdoc deleted | `stopped` | 73 | 73 | TH-001-D44 | accept |
 | G3 | a red text colour outside a code block, or a paragraph indented | `not seen` | 57 | 57 | TH-001-D29 | accept |
 | G4 | the break between a paragraph and the block after it deleted | `not seen` | 45 | 45 | CB-016-D20 | low |
@@ -166,12 +167,11 @@ Each missed edit by its kind and where it happens, with the row above it falls i
 | M4b | m-83d9ad | a line joined to whatever follows it in a plain paragraph (code block cases) | `refused` | 1 | 1 | CB-030-F15 |
 | M4b | m-9dc96a | a code block's language changed (code block cases) | `refused` | 27 | 27 | CB-027-F27 |
 | M5 | m-9b8019 | everything in the md deleted (front matter, HTML cases) | `refused` | 3 | 0 | HT-003-F41 |
-| M5 | m-91a237 | a line added after a line inside a code block (code block cases) | `refused` | 2 | 2 | CB-567-F03 |
-| M5 | m-19054e | a word changed inside a code block (code block cases) | `refused` | 2 | 2 | CB-567-F01 |
 | M5 | m-9bad81 | a line added after a line in HTML (HTML cases) | `refused` | 1 | 1 | HT-557-F03 |
 | M5 | m-e1a09c | a line added after a line in a table cell (table cases) | `refused` | 1 | 1 | TB-004-F03 |
 | M5 | m-ef7b29 | a line added after a line in an HTML block (HTML cases) | `refused` | 1 | 1 | HT-006-F03 |
 | M5 | m-2f9e18 | a line added after a line in inline HTML (HTML cases) | `refused` | 1 | 1 | HT-005-F03 |
+| M5 | m-91a237 | a line added after a line inside a code block (code block cases) | `refused` | 1 | 1 | CB-505-F03 |
 | M5 | m-5b844c | a line deleted in HTML (HTML cases) | `refused` | 1 | 1 | HT-527-F05 |
 | M5 | m-8d5d44 | a line deleted in an HTML comment (HTML cases) | `refused` | 1 | 1 | HT-003-F05 |
 | M5 | m-a0ea56 | a paragraph added at the start of the md (front matter cases) | `refused` | 1 | 1 | FM-001-F08 |
@@ -179,6 +179,7 @@ Each missed edit by its kind and where it happens, with the row above it falls i
 | M5 | m-44b58e | a word changed in a table cell (table cases) | `refused` | 1 | 1 | TB-004-F01 |
 | M5 | m-fe7cc6 | a word changed in an HTML block (HTML cases) | `refused` | 1 | 1 | HT-006-F01 |
 | M5 | m-687e78 | a word changed in inline HTML (HTML cases) | `refused` | 1 | 1 | HT-005-F01 |
+| M5 | m-19054e | a word changed inside a code block (code block cases) | `refused` | 1 | 1 | CB-505-F01 |
 | M5 | m-98fa41 | a line joined to whatever follows it in a plain paragraph (HTML cases) | `refused` | 1 | 1 | HT-003-F15 |
 | M6 | m-d4ab0c | a new code block added at the end (code block cases) | `refused` | 1 | 1 | CB-024-F21 |
 | M6 | m-2becbd | a paragraph added after a paragraph (code block cases) | `refused` | 1 | 1 | CB-022-F04 |
@@ -202,7 +203,7 @@ Each missed edit by its kind and where it happens, with the row above it falls i
 
 | Row | Detail id | Edit, and where | What happened | Edits | With a footer | Example |
 | --- | --- | --- | --- | --- | --- | --- |
-| G1 | g-9c3183 | bold applied inside a code block (any case) | `not seen` | 152 | 152 | CB-362-D10 |
+| G1 | g-9c3183 | bold applied inside a code block (any case) | `not seen` | 151 | 151 | CB-362-D10 |
 | G1 | g-f17fb5 | a link put on a word inside a code block (code block cases) | `not seen` | 35 | 35 | CB-027-D27 |
 | G1 | g-d62933 | italic applied inside a code block (code block cases) | `not seen` | 35 | 35 | CB-027-D25 |
 | G1 | g-5d4c8b | red text colour applied inside a code block (code block cases) | `not seen` | 35 | 35 | CB-027-D29 |

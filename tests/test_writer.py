@@ -810,6 +810,11 @@ def trial(module, r: random.Random, rows: tuple, folder: Folder, source: str = "
     except Exception as e:  # noqa: BLE001 - counted, never hidden
         return names, "crash", [f"{type(e).__name__}: {e}"]
     how = block_way(way(drive, 0, code), out, err)
+    if module.CONTROL.search(edited):  # a recorded file of a control character: R9 refuses it before any call (PT-088)
+        if (code, drive.calls, folder.files()) != (md2gdoc.EXIT_MOVED, [], files) or \
+                "holds a control character" not in err:
+            faults.append(f"a file of a control character not refused before any call: exit {code} {err[:80]}")
+        return names, "refused, a control character", faults
     if code == 0 and how != "whole replace":
         if folder.md.read_bytes().decode("utf-8", "surrogatepass") != edited:
             faults.append("the file was written")
@@ -924,7 +929,8 @@ class Fuzz(unittest.TestCase):
     # looser rule, rejected: generated 6, 608, 676; recorded 392, 90, 824, 1,695)
     WAYS_ALL = {"generated block rewrite": 42, "generated literal": 3, "generated nothing written": 25,
                 "generated refused": 622, "generated requests": 626, "recorded block rewrite": 383,
-                "recorded literal": 91, "recorded nothing written": 2, "recorded refused": 979,
+                "recorded literal": 91, "recorded nothing written": 2, "recorded refused": 969,
+                "recorded refused, a control character": 10,  # 979 refused before R9's refusal (PT-088)
                 "recorded requests": 1548}  # recorded 367 and 1,001 before the live run's L1
 
     def test_the_fuzz(self):
@@ -1634,15 +1640,16 @@ def rule_held(m) -> list[str]:
 # names each to measure); `nothing`: the Doc cannot show it; `requests`: in the reading, written by requests;
 # `model`: in the reading, but of a class of character no recorded insert holds (md2gdoc.py `_insert_classes`). Each
 # of `held`, `unproven` and `model` is PD-006's refusal, then sent by --replace; `rewritten`: no request writes it in
-# place, and its paragraph's rewrite does, its shapes proven since the second live run.
+# place, and its paragraph's rewrite does, its shapes proven since the second live run; `control`: a control
+# character, which R9 refuses before any call to Google (PT-088), so the writer never meets it in a file.
 TAB, NBSP = "\t", "\u00a0"
 WHITE = (
     ("a tab made a space", f"Mid{TAB}word.", "Mid word.", "rewritten", "TX-002 raw: a tab in a line kept"),
     ("a space made a tab", "Mid word.", f"Mid{TAB}word.", "held", "TX-002 raw"),
     ("a space made two", "Mid word.", "Mid  word.", "rewritten", "HT-004 raw: kept"),
     ("a space made a non-breaking one", "Mid word.", f"Mid{NBSP}word.", "rewritten", "TX-005, EN-001 raw: kept"),
-    ("a space made a vertical tab", "Mid word.", "Mid\x0bword.", "held", "LE-589 raw: a line break"),
-    ("a space made a form feed", "Mid word.", "Mid\x0cword.", "held", "live D1 (a): dropped by the import"),
+    ("a space made a vertical tab", "Mid word.", "Mid\x0bword.", "control", "LE-589 raw: a line break"),
+    ("a space made a form feed", "Mid word.", "Mid\x0cword.", "control", "live D1 (a): dropped by the import"),
     ("a space made U+0085", "Mid word.", "Mid\x85word.", "held", "live D1 (a): kept"),
     ("a space made U+2028", "Mid word.", "Mid\u2028word.", "held", "live D1 (a): kept"),
     ("a space made U+2029", "Mid word.", "Mid\u2029word.", "held", "live D1 (a): kept"),
@@ -1672,9 +1679,9 @@ WHITE = (
     # a symbol no insert of the record or the live run holds: its class, in no shape of SHAPES
     ("a degree sign put in", "Mid word.", "Mid a \u00b0 b word.", "model", "no case: in no insert"),  # a
     # plus-minus sign until the fourth live run put one in (H3)
-    ("U+0001 put in", "Mid word.", "Mid a\x01b word.", "unproven", "CB-310 raw: dropped from code"),
+    ("U+0001 put in", "Mid word.", "Mid a\x01b word.", "control", "CB-310 raw: dropped from code"),
     ("the code mark U+E907 put in", "Mid word.", "Mid a\ue907b word.", "unproven", "TX-566 raw: dropped"),
-    ("U+0001 put in a code line", "```\nx = 1\n```", "```\nx = 1\x01\n```", "unproven", "CB-310 raw: dropped"),
+    ("U+0001 put in a code line", "```\nx = 1\n```", "```\nx = 1\x01\n```", "control", "CB-310 raw: dropped"),
     ("a byte order mark first in the file", "Mid word.", "\ufeffMid word.", "nothing", "TX-009, TX-533 raw: dropped"),
 )
 
@@ -1701,6 +1708,10 @@ def rule_white(m) -> list[str]:
             drive = ImportingDrive(D.Doc.parse(before))
             f.put(after, before, drive.doc.export())
             code, out, err = f.run(drive, "sync")
+            if want == "control":
+                if (code, drive.calls) != (m.EXIT_MOVED, []) or "holds a control character" not in err:
+                    bad.append(f"{what}: exit {code}, {drive.calls}: {err[:120]}")
+                continue
             how = block_way(way(drive, 0, code), out, err)
             says = {"held": "white space the reading folds", "unproven": "a character no recorded case shows",
                     "model": "has not yet seen Google apply the request", "requests": "", "rewritten": ""}[want]
@@ -5512,7 +5523,6 @@ class PairedUnits(unittest.TestCase):
         for cid, old, new in (
                 ("TX-586", "## Beta heading {#beta-id}\n\n", "## Beta heading {#beta-id}\n\nZq new para.\n\n"),
                 ("TL-005", "- [ ]\n- [x]\n", "- [ ]\n- [x]\n\nZq new para.\n"),
-                ("CB-311", "Para after the block.\n", "Para after the block.\n\nZq new para.\n"),
                 ("HT-006", "</summary>\n\n", "</summary>\n\nZq new para.\n\n"),
                 ("HT-013", "<!DOCTYPE html>\n", "<!DOCTYPE html>\n\nZq new para.\n")):
             with self.subTest(cid):
@@ -5733,6 +5743,8 @@ def user_outcome(row, folder: Folder) -> str:
         return "not run: a footer in the case's file, which init cuts off and the recorded import holds"
     if "inlineObjects" in get or after_get is not None and "inlineObjects" in after_get:
         return "not modelled: an image in the Doc"
+    if md2gdoc.CONTROL.search(file_text) or side == "file" and md2gdoc.CONTROL.search(after):
+        return AsUsersRunIt.CONTROL
     doc = D.Doc.of(get, export)
     edited = D.Doc.of(after_get, after) if side == "doc" else None
     if doc.export() != export or edited is not None and edited.export() != after:
@@ -5803,13 +5815,17 @@ class AsUsersRunIt(unittest.TestCase):
     N = "not modelled: the model's export is not the recorded one"
     FOOTER = "not run: a footer in the case's file, which init cuts off and the recorded import holds"
     IMAGE = "not modelled: an image in the Doc"
+    CONTROL = "not run: a control character in the file, which R9 refuses before any call (PT-088; `ControlCharacters`)"
     # since the fourth live run's shapes (ALL before: 1,258 by requests, 203 block rewrite, 178 refused; under PD-006's
     # looser rule, rejected: 1,293, 184, 162)
-    ALL = {("doc", "nothing written"): 2599, ("doc", "exit 2"): 60, ("doc", "exit 3"): 73, ("doc", IMAGE): 57,
-           ("doc", N): 124, ("doc", FOOTER): 24, ("file", "requests"): 1273, ("file", "block rewrite"): 200,
-           ("file", "literal"): 19, ("file", "refused"): 166, ("file", "nothing written"): 154, ("file", IMAGE): 25,
-           ("file", N): 50, ("file", FOOTER): 15}
-    SAMPLE = {("doc", "nothing written"): 176, ("doc", "exit 2"): 2, ("doc", "exit 3"): 3, ("doc", IMAGE): 3,
+    # R9's refusal of control characters (PT-088) took 3 of the Doc edits written nothing and 2 refused file edits
+    ALL = {("doc", "nothing written"): 2596, ("doc", "exit 2"): 60, ("doc", "exit 3"): 73, ("doc", IMAGE): 57,
+           ("doc", N): 124, ("doc", FOOTER): 24, ("doc", CONTROL): 3, ("file", "requests"): 1273,
+           ("file", "block rewrite"): 200, ("file", "literal"): 19, ("file", "refused"): 164,
+           ("file", "nothing written"): 154, ("file", IMAGE): 25, ("file", N): 50, ("file", FOOTER): 15,
+           ("file", CONTROL): 2}
+    SAMPLE = {("doc", "nothing written"): 175, ("doc", "exit 2"): 2, ("doc", "exit 3"): 3, ("doc", IMAGE): 3,
+              ("doc", CONTROL): 1,  # nothing written before R9's refusal was built (PT-088)
               # requests 73 and block rewrite 7 under PD-006's looser rule (rejected)
               ("doc", N): 10, ("doc", FOOTER): 1, ("file", "requests"): 71, ("file", "block rewrite"): 9,
               ("file", "literal"): 1, ("file", "refused"): 9, ("file", "nothing written"): 10, ("file", IMAGE): 3,

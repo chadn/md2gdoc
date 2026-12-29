@@ -155,10 +155,12 @@ class Same(Replayed):
         elsewhere = sum(1 for _ in commands(None, sorted(replayed)))
         self.assertGreater(ran, 1000)
         self.assertEqual((ran + elsewhere, dict(changed)), (
-            14341, {"footer": 130, "cure": 84, "markers": 18, "unchanged": 12, "held": 3}))
+            14132, {"footer": 130, "cure": 82, "markers": 18, "unchanged": 12, "held": 3, "control": 125, "taken": 43,
+                    "after taken": 43}))
         # The commands whose last read of `documents.get` the record does not hold, the export having come out as
         # before the command: there the fake gave the one read before the write, and that is the fake's guess.
-        self.assertEqual(stood_in, 32) if everything else self.assertLessEqual(stood_in, 32)
+        # 32 before R9's refusal of control characters took 4 of them before any read (PT-088, `Control`)
+        self.assertEqual(stood_in, 28) if everything else self.assertLessEqual(stood_in, 28)
 
     def test_the_commands_a_rule_changes_are_few_and_named(self):
         cases = collections.defaultdict(set)
@@ -171,7 +173,7 @@ class Same(Replayed):
             i for i, rec in RECORDS.items() if any(e in str(list(CHANGED.get(i, {}))) for e in T.R8_EDITS))}))
         edits = collections.Counter(label.split("/")[-1] for labels in CHANGED.values()
                                     for label, rule in labels.items() if rule == "cure")
-        self.assertEqual(dict(edits), {"F15": 23, "F22": 25, "F41": 26, "F21": 9, "F03": 1})
+        self.assertEqual(dict(edits), {"F15": 22, "F22": 24, "F41": 26, "F21": 9, "F03": 1})  # LE-003's two: `Control`
 
     def test_no_comments_read_of_the_record_holds_a_comment(self):
         """What `no_comments` rests on."""
@@ -277,6 +279,8 @@ class SettledRead(Replayed):
             for label in labels:
                 if CHANGED[case_id].get(label) == "markers" and label.split("/")[-1] in MORE:
                     continue  # no read of the Doc as it stood then is in the record (`how`)
+                if CHANGED[case_id].get(label) in ("control", "after taken"):  # refused: no export read, no place
+                    ran["of a command refused before any read, for a control character (`Control`)"] += 1
                 command, before, state, _, _, when = by_label[case_id, label]
                 if (case_id, label) not in settled:
                     got, fake = self.run_command(case_id, label, command, before, state, when)
@@ -299,12 +303,14 @@ class SettledRead(Replayed):
                         ran["injected"] += 1
                 ran[kind] += 1
         self.assertEqual(dict(ran), {
-            "injected": 939, "refused before a whole replace, nothing written to the Doc": 34,
+            "injected": 927, "refused before a whole replace, nothing written to the Doc": 34,
             "transient_read": 253, "rests": 22,  # counted once for each command of the scenario
-            "of a scenario the record did not keep": 30, "of the raw layer, where md2gdoc does not run": 1}
+            "of a scenario the record did not keep": 30, "of the raw layer, where md2gdoc does not run": 1,
+            "of a command refused before any read, for a control character (`Control`)": 4}
             if everything else {
-                "injected": 330, "refused before a whole replace, nothing written to the Doc": 18,
-                "transient_read": 85, "rests": 8, "of a scenario the record did not keep": 11})
+                "injected": 324, "refused before a whole replace, nothing written to the Doc": 18,
+                "transient_read": 85, "rests": 8, "of a scenario the record did not keep": 11,
+                "of a command refused before any read, for a control character (`Control`)": 2})
 
     def test_exports_that_never_agree_end_a_recorded_sync_with_nothing_written(self):
         """Synthetic reads in recorded commands: ten exports, no two alike, in place of every read of a sync that
@@ -418,10 +424,11 @@ class Cure(Replayed):
     holds, and no longer with those of the file as it is now."""
 
     def test_no_edit_of_the_file_alone_ends_in_a_conflict(self):
-        """The 62 recorded conflicts of the tool layer after F15, F22 and F41, and the 12 of the footer layer's two
-        runs. Each now leaves the file as the person wrote it, with no marker and the state as it was, and replaces
-        the Doc: by text that holds every word of the file but its fences' languages, and no word the edit took
-        out of the file. The fake ends the command at that write, which the record cannot answer."""
+        """The 62 recorded conflicts of the tool layer after F15, F22 and F41 but LE-003's two, of a file that holds a
+        vertical tab, which `Control` holds refused first, and the 12 of the footer layer's two runs. Each now leaves
+        the file as the person wrote it, with no marker and the state as it was, and replaces the Doc: by text that
+        holds every word of the file but its fences' languages, and no word the edit took out of the file. The fake
+        ends the command at that write, which the record cannot answer."""
         gone = collections.Counter()
         for case_id, label, command, before, state, file_after, _, when in commands("cure"):
             if command["exit"] != md2gdoc.EXIT_CONFLICT:
@@ -446,20 +453,21 @@ class Cure(Replayed):
                 taken_out = words(body_of(init["file_after"]["text"], own)) - words(body_of(before, own))
                 self.assertFalse(taken_out & words(upload))
                 gone[label.split("/")[0], label.split("/")[-1]] += 1
-        self.assertEqual(sum(n for (layer, _), n in gone.items() if layer == "tool"), 62)
-        self.assertEqual(dict(gone), {("tool", "F15"): 19, ("tool", "F22"): 21, ("tool", "F41"): 22,
+        self.assertEqual(sum(n for (layer, _), n in gone.items() if layer == "tool"), 60)
+        self.assertEqual(dict(gone), {("tool", "F15"): 18, ("tool", "F22"): 20, ("tool", "F41"): 22,
                                       ("tool_footer", "F15"): 4, ("tool_footer", "F22"): 4,
                                       ("tool_footer", "F41"): 4})
 
     def test_the_two_other_recorded_exits_2_after_a_file_edit_were_the_marker_rule_s(self):
         """PD-005 counts 64 in the tool layer, 62 of them of cause 2. The other two are CB-511's, refused for its
-        own marker lines, which `Markers` holds: so no recorded edit of the file alone ends in exit 2 any more."""
+        own marker lines, which `Markers` holds: so no recorded edit of the file alone ends in exit 2 any more. Two of
+        the 62, LE-003's, are refused first now, for the vertical tab the file holds (`Control`)."""
         ended = collections.Counter(
             CHANGED[case_id].get(label) for case_id in CHANGED
             for label, command, *_ in rt.tool_commands(RECORDS[case_id])
             if label.startswith("tool/file_edits/") and label.split("/")[-1] not in MORE
             and command["exit"] == md2gdoc.EXIT_CONFLICT and "doc_edit" not in T.scenario_of(RECORDS[case_id], label))
-        self.assertEqual(dict(ended), {"cure": 62, "markers": 2})
+        self.assertEqual(dict(ended), {"cure": 60, "markers": 2, "control": 2})
 
     def test_a_file_whose_edit_was_pushed_keeps_its_fences_languages(self):
         """Release 0.1.0 pushed these edits and then wrote the file anew, a fence's language lost (F21). Now the
@@ -610,6 +618,75 @@ class Markers(Replayed):
         self.assertTrue(md2gdoc.markers_left(marked + "<<<<<<< api-edited\n", {"local": marked, "snapshot": marked}))
         junk = {"local": marked, "snapshot": marked, "pending": {"markers": 9}}
         self.assertFalse(md2gdoc.markers_left(marked, junk), "a `pending` that is not one is none")
+
+
+# D22, a line put after a code block's last line by U+000B, now carried as a line, as a line break would be: on CB-007
+# and CB-008, whose file holds an indented code block, that carry writes the Doc's closing fence after it too, as the
+# record shows release A doing for D16 of both, the same line put there by a new paragraph; on CB-027 the file keeps
+# the closing fence that 0.1.0's write of the line with its U+000B dropped.
+FENCE_LINE = {("CB-007", "tool/doc_edits/D22"), ("CB-008", "tool/doc_edits/D22"), ("CB-027", "tool/doc_edits/D22")}
+
+
+class Control(Replayed):
+    """R9's refusal of control characters (PT-088): each recorded `init`, `sync` or `push` of a file whose case's
+    input holds U+0000 or another character below U+0020 but tab, LF and CR, which release 0.1.0 sent to Google, is
+    refused now before any call: exit 3, the lines named, the file and the state file as they were."""
+
+    def test_each_is_refused_before_any_call(self):
+        ran = collections.Counter()
+        for case_id, label, command, before, state, _, _, when in commands("control"):
+            with self.subTest(case=case_id, command=label):
+                got, fake = self.run_command(case_id, label, command, before, state, when)
+                self.assertEqual((got["exit"], got["stdout"], got["crash"]), (md2gdoc.EXIT_MOVED, "", None))
+                self.assertRegex(got["stderr"], rf"^{command['argv'][0]} refused: {rt.FILE_NAME} holds a control "
+                                                r"character on lines? \d+")
+                self.assertEqual((got["file"], got["state"], fake.calls), (before, state, []))
+                ran[case_id.split("-")[0], command["argv"][0]] += 1
+        self.assertEqual(dict(ran), {("CB", "init"): 12, ("CB", "sync"): 23, ("LE", "init"): 3, ("LE", "sync"): 81,
+                                     ("TX", "init"): 3, ("TX", "sync"): 3})
+
+    def test_md2gdoc_writes_none_from_the_doc_s_export(self):
+        """`controls_taken`: the 43 recorded commands that wrote a U+000B of the Doc's export into the file (D12, D21
+        and D22 of 13 CB cases, a hard break in code; D12 of TB-001 and TB-558, in a cell) give the recorded exit and
+        output and make the recorded calls, and the file and the state now hold none: the file is the recorded one
+        but for white space, the U+000B a line break in code, a space in a cell, and but for a closing fence on D22
+        of three (`FENCE_LINE`). Each sync after one, run from
+        what it writes now, not from the file 0.1.0 wrote, is refused by no rule: 30 end in sync as recorded, and 13
+        make the whole replace 0.1.0 made there, which sends none either; the fake ends them at that write."""
+        after, ran = {}, collections.Counter()
+        for case_id, label, command, before, state, file_after, state_after, when in commands("taken"):
+            with self.subTest(case=case_id, command=label):
+                got, fake = self.run_command(case_id, label, command, before, state, when, no_comments=True)
+                self.assertEqual((got["exit"], got["stdout"], got["stderr"], got["crash"], fake.new_write),
+                                 (command["exit"], command["stdout"]["text"], command["stderr"]["text"], None, None))
+                self.assertEqual([c["call"] for c in got["left"] if c["call"] not in T.READS], [])
+                self.assertIsNone(md2gdoc.CONTROL.search(got["file"] + json.dumps(got["state"], ensure_ascii=False)))
+                have = re.sub(r"\s+", " ", got["file"])
+                if (case_id, label) in FENCE_LINE:
+                    have = "".join(have.rsplit(" ```", 1))
+                self.assertEqual(have, re.sub(r"\s+", " ", file_after.replace("\x0b", " ")))
+                after[case_id, label] = got["file"], got["state"]
+                ran["taken", label.split("/")[-1]] += 1
+        for case_id, label, command, before, state, _, _, when in commands("after taken"):
+            with self.subTest(case=case_id, command=label):
+                self.assertTrue(label.endswith("/sync_second"))
+                before, state = after[case_id, label.rsplit("/", 1)[0]]
+                got, fake = self.run_command(case_id, label, command, before, state, when, no_comments=True)
+                recorded = [c["call"] for c in command["traffic"] if c["call"] not in T.READS]
+                if fake.new_write is None:
+                    self.assertEqual((got["exit"], got["stdout"], got["stderr"], recorded),
+                                     (command["exit"], command["stdout"]["text"], command["stderr"]["text"], []))
+                    self.assertIn("in sync", got["stdout"])
+                    ran["after taken", "in sync as recorded"] += 1
+                else:
+                    self.assertEqual((fake.new_write[0], recorded), ("update", ["update"]))
+                    self.assertIn("whole replace", command["stdout"]["text"])
+                    self.assertIsNone(md2gdoc.CONTROL.search(fake.new_write[1]["markdown"]["text"]))
+                    ran["after taken", "the recorded whole replace"] += 1
+                self.assertIsNone(md2gdoc.CONTROL.search(got["file"]))
+        self.assertEqual(dict(ran), {("taken", "D12"): 17, ("taken", "D21"): 13, ("taken", "D22"): 13,
+                                     ("after taken", "in sync as recorded"): 30,
+                                     ("after taken", "the recorded whole replace"): 13})
 
 
 OWN = "1AbC_dEfGhIjKlMnOpQrStUvWxYz0123456789-_abcd"  # synthetic: shaped as a Doc's id; no Doc has it

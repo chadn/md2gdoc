@@ -626,7 +626,8 @@ def hello(): # CHANGED bash one space
  ```
 
  ```sql
-# CHANGED adding sql:CREATE TABLE employee(
+# CHANGED adding sql:
+CREATE TABLE employee(
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(30) NOT NULL,
   profile VARCHAR(40) DEFAULT 'engineer'

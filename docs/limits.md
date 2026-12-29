@@ -363,8 +363,6 @@ Each change was made on a fenced code block of two lines between two paragraphs,
 - A tab put between two words of a paragraph the gdoc already holds.
   - md2gdoc says: "its rewrite needs a request md2gdoc has not yet seen Google apply in that place"
     (request: `insertText`)
-- A vertical tab character put between two words of a paragraph.
-  - md2gdoc says: "a vertical tab among the words, which Google keeps as a line break"
 - A code span that starts or ends with a backtick character added to a paragraph.
   - md2gdoc says: "md2gdoc cannot rewrite a block that holds a code span that opens or ends with a backtick, which
     Google's export writes with no space inside its fence (CS-002 raw), so that the gdoc after any write would not read
@@ -459,6 +457,33 @@ one font (Georgia) set on all the gdoc's text.
 - In a gdoc whose text is all in one font: a heading's first word changed, or its level.
   - md2gdoc says: "the write would lose formatting set in the gdoc, which no request is proven to put back there ('...':
     a font)"
+
+## Control characters
+
+An md that holds U+0000 or any other character below U+0020 but a tab, LF and CR, a vertical tab or a form feed
+among them, is refused whole before any call to Google, whatever the edit: `init`, `push`, `sync` and
+`md2gdoc auto FILE --run` write nothing on either side, since Google's import drops such a character or makes a
+vertical tab a line break. `pull` and `status` are not refused, and `status` says the next sync would be. This holds
+for an md last synced by md2gdoc 0.1.0 too. md2gdoc writes none into an md itself: where Google's export of the gdoc
+holds a vertical tab, as it gives a line break typed in a code block or a table cell, it becomes a line break in code
+and a space elsewhere, so only a character a person typed into the md is refused. A line break typed in a gdoc's
+table cell becomes a space at any whole replace of the gdoc, the upgrade included, since an md cannot hold a line
+break inside a table cell.
+
+- md2gdoc says: "sync refused: notes.md holds a control character on lines 12, 30 and 41, the first U+000B; Google's
+  import drops such a character or makes it a line break, so nothing was sent and nothing written"
+
+It names up to five lines of each md. It then prints a command that makes a vertical tab or a form feed a space and
+removes every other such character, a tab, LF and CR kept, and changes the md in place. On macOS and Linux it is
+this, with the md's path:
+
+```sh
+perl -pi -e 'tr/\x0b\x0c/  /; tr/\x00-\x08\x0e-\x1f//d' notes.md
+```
+
+On Windows, which may have no perl, it prints a line for cmd that runs the Python md2gdoc runs on and does the same;
+in PowerShell, where that Python's path stands in double quotes, put `& ` before the line. Where a vertical tab stood
+for a line break, as in a code block, put the line break there instead.
 
 ## Not covered
 

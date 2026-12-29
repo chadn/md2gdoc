@@ -1500,3 +1500,9 @@
 - Summary: Reviewer and judge on the full tier. First pass 72: the refusal saved a state file 0.1.0 wrote while saying it was as it was; an edits-only file was exempt and had its md rewritten; with the Docs API off a dry run and status contradicted themselves; the README's unattended paragraph was stale. All fixed; confirmation pass 88 with one optional finding, the message naming config.yaml where the state file holds the option, fixed by the main session after the pass and covered by the test. Left open for the maintainer: with the Docs API off every push of such a file is still a whole replace made unasked, older than this change.
 - Related: PT-089
 
+### PLR-20261228-02 t_qa [PT-076,PT-088] PT-088 gate: full tier, 70, 74, then 83
+
+- Date: 2026-12-28
+- Summary: Reviewer and judge on the full tier, three passes. First 70: md2gdoc itself wrote a gdoc's U+000B into an md (init --doc on rules 2, the old paths on rules 1), which the new refusal then rejected; the clean command joined words. Second 74: the fix had changed the export at the settled read, so an md edit in a table row removed a line break typed in a gdoc cell; moved so only text written into an md is converted and the writer reads Google's raw export. Third 83, nothing blocking; its three optional findings (a conflict's pending snapshot stored converted, a docs sentence on a cell's break lost at a whole replace) fixed after the pass with a test, not reviewed again. Not verified: the Windows clean command, PowerShell, anything on Google. Left for PT-076: a stray fence on indented code on rules 1.
+- Related: PT-088
+

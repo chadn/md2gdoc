@@ -695,6 +695,28 @@ the live run's M6; nothing new is sent. The refusal of U+0000 and the other cont
 Google" that the next paragraph states is not in the code as of 2026-12-23: a search of
 [md2gdoc.py](../../md2gdoc.py) found no such refusal, so neither way of the take-over has one to keep.
 
+**Amended 2026-12-28 ([PT-088](../work/PT-088.md), PLR-20261224-03):** the refusal of the next paragraph is in the
+code (`control_refused()`). Before any call to Google, `init`, `sync`, `push` and `auto FILE --run` read each file
+of the group, and where one holds U+0000 or another character below U+0020 but tab, LF and CR they exit 3, reason
+`refused_control_chars`, nothing written on either side and the state file as it was, of a state of rules 1 or 2
+alike and before any upgrade. The message names the file, its first five lines holding one, the first character
+and how many lines hold one, and prints a command that makes a vertical tab or a form feed a space and removes the
+others in place, perl's on macOS and Linux and the running Python's on Windows (`clean_command()`). `init --doc`,
+`pull` and `status` send no text of the md and are not refused; `status` says the next sync would be. md2gdoc
+writes none into an md itself, so only a character a person typed is refused (`controls_taken()`): U+000B, which
+Google's export gives for a hard break in a code block or a cell (the live run's W8), becomes a line break in code
+and a space elsewhere, U+000C a space, the others are removed, in what a state of rules 1 reads of the gdoc, in the
+gdoc's text the carry of a state of rules 2 takes and in what `init --doc` writes. The export the writer, its
+guards and the snapshot of a state of rules 2 read stays Google's, so a hard break the gdoc holds in a cell is kept
+by an edit beside it; a whole replace, the upgrade included, makes it a space, since an md cannot hold a line break
+inside a table cell. Before it, the frozen paths wrote the U+000B into the md (the record's tool layer
+after D12, D21 and D22 of 13 CB cases and D12 of TB-001 and TB-558, 43 commands), and so did `init --doc`; a state
+of rules 2 carried a U+000B in code as a line break but kept a U+000C in code and every other one raw. Offline:
+`ControlCharacters` and `ControlsTaken` in [tests/test_release_b.py](../../tests/test_release_b.py), `Control` in
+[tests/test_release_a.py](../../tests/test_release_a.py): 125 recorded commands of an md that holds one refused, the
+43 that wrote one now writing none, and the 43 syncs after those, run from what is written now, 30 in sync as
+recorded and 13 the recorded whole replace, sending none.
+
 Before any call to Google, exit 3 naming the line: U+0000 and a control character below U+0020 other than tab, LF
 and CR (TX-008, CB-309 raw). Warned at `init`: U+E907, a lone CR in code, a file of more than 10,000 paragraphs.
 

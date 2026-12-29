@@ -1760,13 +1760,26 @@ def changed_on_purpose(rec: dict) -> dict:
       `local` than in `snapshot`, where the Doc's export reads as the snapshot with the snapshot's own languages
       and not with those of `local`, which 0.1.0 read it with: an unchanged Doc that 0.1.0 read as changed.
     - "held" (a change no Doc holds, `md2gdoc.doc_holds`): an edit of the file alone that changed nothing but a
-      closed fence's language or spelling, for which 0.1.0 wrote the Doc."""
+      closed fence's language or spelling, for which 0.1.0 wrote the Doc.
+    - "control" (R9's refusal of control characters, PT-088): an `init`, `sync` or `push` of a file that holds one
+      (`md2gdoc.CONTROL`) of the case's own input, which 0.1.0 sent to Google; refused now before any call,
+      whatever else a rule says.
+    - "taken" (`md2gdoc.controls_taken`, PT-088): a command that wrote into the file a control character of the
+      Doc's export, a U+000B Google gives for a hard break in code or a cell, which md2gdoc now writes as a line
+      break or a space; and "after taken", the `sync`, `push` or `init` after it, which starts from the file 0.1.0
+      wrote, holding that character, so refused, and is run from what md2gdoc writes now instead."""
     out: dict = {}
     for label, command, before, state, file_after, _, _ in rt.tool_commands(rec):
         parts = label.split("/")
         edit = next((p for p in parts if re.fullmatch(r"[DF]\d+", p)), None)
         exports = [c["result"]["text"] for c in command["traffic"] if c["call"] == "export" and "result" in c]
-        if rec["id"] in R8_FILES or edit in R8_EDITS:
+        own = md2gdoc.CONTROL.search(rec["input"]["text"])
+        if command["argv"][0] in ("init", "sync", "push") and "--doc" not in command["argv"] \
+                and md2gdoc.CONTROL.search(before or ""):
+            out[label] = "control" if own else "after taken"
+        elif not own and md2gdoc.CONTROL.search(file_after or "") and any(md2gdoc.CONTROL.search(x) for x in exports):
+            out[label] = "taken"
+        elif rec["id"] in R8_FILES or edit in R8_EDITS:
             out[label] = "footer"
         elif state and "pending" not in state and "holds conflict markers" in command["stderr"]["text"]:
             out[label] = "markers"
