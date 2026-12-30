@@ -21,14 +21,17 @@ import test_cli as C  # noqa: E402
 import test_docmodel as D  # noqa: E402
 import test_writer as W  # noqa: E402
 
-LABEL = md2gdoc.FOOTER_LABEL.encode()
+HEADING = "## " + md2gdoc.FOOTER_LABEL  # the md's label line (PT-059)
+LABEL = HEADING.encode()
 
 
 def above(raw: bytes) -> bytes:
-    """A file's bytes above its footer's label, the footer's blank line left out."""
-    if LABEL not in raw:
+    """A file's bytes above its footer's label, the heading or, in a file of rules 1, the old paragraph (PT-059), the
+    footer's blank line left out."""
+    label = LABEL if LABEL in raw else md2gdoc.FOOTER_LABEL_OLD.encode()
+    if label not in raw:
         return raw
-    return re.sub(rb"(\r\n|\r|\n)(\r\n|\r|\n)\Z", rb"\1", raw[:raw.index(LABEL)])
+    return re.sub(rb"(\r\n|\r|\n)(\r\n|\r|\n)\Z", rb"\1", raw[:raw.index(label)])
 
 
 def usual(raw: bytes) -> bytes:
@@ -210,7 +213,7 @@ class LineEnds(unittest.TestCase):
                         self.assertEqual(code, 0, err)
                         self.assertIn("Aleph", drive.doc.export())
                     if command != "push":  # `push` writes no file
-                        self.assertIn(last + "\n\n" + md2gdoc.FOOTER_LABEL + "\n\n* ", self.f.md.read_text())
+                        self.assertIn(last + "\n\n" + HEADING + "\n\n* ", self.f.md.read_text())
                     self.assertTrue(md2gdoc._ends_in_footer(md2gdoc.units(drive.doc.export())[0]), drive.doc.export())
 
     def test_a_line_the_gdoc_adds_takes_the_usual_line_end(self):
@@ -308,7 +311,7 @@ class AnOpenBlockAboveTheFooter(unittest.TestCase):
             with self.subTest(name):
                 drive = self.f.started(text.encode())
                 md = self.f.md.read_text()
-                self.assertTrue(md.startswith(text + "\n" + md2gdoc.FOOTER_LABEL), md)  # nothing closes it in the md
+                self.assertTrue(md.startswith(text + "\n" + HEADING), md)  # nothing closes it in the md
                 self.assertTrue(self.apart(drive), drive.doc.export())
                 self.assertIn("in sync", self.f.run(drive, "sync")[1])
                 for old, new in (("x = 1", "x = 2"), ("Alpha", "Beta")):
@@ -322,7 +325,7 @@ class AnOpenBlockAboveTheFooter(unittest.TestCase):
                 in_gdoc(drive, "Beta", "BETA")
                 self.assertEqual(self.f.run(drive, "sync")[0], 0)
                 got = self.f.md.read_text()
-                self.assertEqual(got[:got.index(md2gdoc.FOOTER_LABEL)],
+                self.assertEqual(got[:got.index(HEADING)],
                                  text.replace("x = 1", "x = 2").replace("Alpha", "BETA") + "\n")
                 self.assertEqual(self.f.run(drive, "sync", "--replace")[0], 0)
                 self.assertTrue(self.apart(drive))
@@ -336,7 +339,8 @@ class AnOpenBlockAboveTheFooter(unittest.TestCase):
                           ("A.\n\n<textarea>\nb\n", "</textarea>\n"), ("A.\n\n<!DOCTYPE html\n", ">\n"),
                           ("A.\n\n<?php\nb\n", "?>\n"), ("A.\n\n<![CDATA[\nb\n", "]]>\n")):
             with self.subTest(body=body):
-                self.assertEqual(md2gdoc.to_send(body, footer), md2gdoc.with_footer(body + end, footer))
+                self.assertEqual(md2gdoc.to_send(body, footer),  # under the old label (`sent_label`)
+                                 md2gdoc.with_footer(body + end, md2gdoc.Footer(footer, 0)))
                 self.assertEqual(md2gdoc.to_send(body, None), body)
                 # the md's own footer, in the open block, found by this gdoc's link
                 self.assertEqual(md2gdoc.split_footer(md2gdoc.with_footer(body, footer), "doc-1"), (body, footer))
@@ -346,11 +350,11 @@ class AnOpenBlockAboveTheFooter(unittest.TestCase):
         and the md as they were, and refused again."""
         self.f.md.write_text(md)
         gdoc, state = drive.doc.export(), self.f.state()
-        top = md[:md.rindex(md2gdoc.FOOTER_LABEL)]
+        top = md[:md.rindex(HEADING)]
         first, _, err = self.f.run(drive, "sync")
         left = self.f.md.read_text()
         if first == 0:
-            self.assertEqual(left[:left.rindex(md2gdoc.FOOTER_LABEL)], top, why)
+            self.assertEqual(left[:left.rindex(HEADING)], top, why)
             self.assertTrue(self.apart(drive), why)
             self.assertIn("in sync", self.f.run(drive, "sync")[1], why)
             return 0
@@ -412,7 +416,7 @@ class AnOpenBlockAboveTheFooter(unittest.TestCase):
         self.assertEqual(md2gdoc.closed("A.\n\n```\nb\n\n\n"), "A.\n\n```\nb\n```\n")
         drive = self.f.started(b"Alpha one.\n\n```\nx = 1\n\n\n")
         md = self.f.md.read_text()
-        added = "Alpha one.\n\n```\nx = 1\ny = 2\n\n" + md[md.index(md2gdoc.FOOTER_LABEL):]
+        added = "Alpha one.\n\n```\nx = 1\ny = 2\n\n" + md[md.index(HEADING):]
         self.assertEqual(self.refused_or_synced(drive, added, "a line added"), 0)
 
     def test_an_edit_that_opens_a_block(self):
@@ -440,7 +444,7 @@ class AnOpenBlockAboveTheFooter(unittest.TestCase):
         self.assertEqual(code, 0, err)
         for text in (self.f.md.read_text(), drive.doc.export()):
             self.assertIn("x = 2", text)
-            self.assertEqual(text.count(md2gdoc.FOOTER_LABEL), 1)
+            self.assertEqual(text.count("Read-only Footer"), 1)  # the label, new in the md, old in the gdoc
         self.assertIn("in sync", self.f.run(drive, "sync")[1])
         self.f.md.write_text(self.f.md.read_text().replace("x = 2", "x = 3"))
         self.assertEqual(self.f.run(drive, "sync", "--replace")[0], 0)
@@ -480,7 +484,7 @@ class AnOpenBlockTakenOver(unittest.TestCase):
         code, out, err = self.f.run(drive, "sync")
         self.assertEqual((code, self.f.state()["rules"]), (0, md2gdoc.RULES_B), err)
         self.assertNotIn("reads otherwise", err)
-        self.assertEqual(drive.doc.export().count(md2gdoc.FOOTER_LABEL), 1)
+        self.assertEqual(drive.doc.export().count("Read-only Footer"), 1)
         self.assertIn("in sync", self.f.run(drive, "sync")[1])
 
 
@@ -504,6 +508,7 @@ class EverythingAboveTheFooterDeleted(unittest.TestCase):
         drive = f.started(body.encode())
         get, md = drive.doc.get(), f.md.read_bytes()
         f.md.write_bytes(md[md.rindex(LABEL):])
+        del drive.batches[:]  # `init`'s own, which made the label the heading (PT-059): the sync's alone after
         return (*f.run(drive, "sync"), drive, f, get)
 
     def test_one_delete_once_proven(self):
@@ -514,7 +519,7 @@ class EverythingAboveTheFooterDeleted(unittest.TestCase):
                 code, _, err, drive, f, get = self.run_it(body)
                 self.assertEqual(code, 0, err)
                 texts = [p.text for p in drive.doc.paras()]
-                self.assertEqual((texts[0], len(texts)), (md2gdoc.FOOTER_LABEL + "\n", 5))
+                self.assertEqual((texts[0], len(texts)), (md2gdoc.FOOTER_LABEL + "\n", 5))  # the gdoc's label
                 kind, _, table = name.partition(", ")
                 self.assertEqual(md2gdoc.request_shapes(get, drive.batches[-1][-1:]), [
                     ("deleteContentRange", "to the footer" + (", a table in it" if table else ""), kind, "paras",

@@ -1459,10 +1459,11 @@ def live_items() -> dict:
     return _LIVE[0]
 
 
-# The live run's stages the proof reads: 1 to 8, the fifth live run's (stage 8) since the build after it (PT-066, the
-# plan of 2026-12-15, step 4), the fourth live run's (stage 7) since the build after it (PT-066,
+# The live run's stages the proof reads: 1 to 9, the sixth live run's (stage 9, the footer's heading label) since the
+# build after it (PT-059, step 6 of its plan of 2026-12-25), the fifth live run's (stage 8) since the build after it
+# (PT-066, the plan of 2026-12-15, step 4), the fourth live run's (stage 7) since the build after it (PT-066,
 # "The plan of 2026-12-15", step 3); its shapes enter SHAPES by `stage_rule` alone
-PROOF_STAGES = 8
+PROOF_STAGES = 9
 
 
 def live(last: int = PROOF_STAGES) -> tuple:
@@ -1925,8 +1926,9 @@ def _named_step(where: str, step: str, names) -> bool:
 
 
 _RULE: dict = {}
-# The stages the rule reads: 4 to 7, the fourth live run's since step 3 of the plan of 2026-12-15 (PT-066)
-RULE_STAGES = (4, 5, 6, 7, 8)
+# The stages the rule reads: 4 to 9, the fourth live run's since step 3 of the plan of 2026-12-15 (PT-066), the sixth's
+# since PT-059's step 6
+RULE_STAGES = (4, 5, 6, 7, 8, 9)
 
 
 def stage_rule(last: int = RULE_STAGES[-1]) -> dict:
@@ -2114,7 +2116,7 @@ class Proof(unittest.TestCase):
     # the gdoc before them does, "`drive`\-scope", a `-` after a code span the model's exporter does not escape
     # (`EXPORTER_ONLY_S`)
     LIVE_STEPS = {
-        "same": 810,
+        "same": 868,  # the sixth live run's 58 steps (stage 9, PT-059) among them
         "export differs, as the export of the recorded Doc does: deleteContentRange+deleteParagraphBullets+insertText+"
         "updateParagraphStyle+updateTextStyle": 4,
         "export differs, as the export of the recorded Doc does: insertText+updateTextStyle": 2,
@@ -2481,8 +2483,8 @@ class Proof(unittest.TestCase):
             d = Doc.of(st[2], st[3])
             d.apply(st[4])
             got[rows(d.get()) == rows(st[5])] += 1
-        self.assertEqual(dict(got), {True: 3852, False: 21})  # the fourth live run's 126 steps among them since, and
-        # the fifth's 22
+        self.assertEqual(dict(got), {True: 3910, False: 21})  # the fourth live run's 126 steps among them since, the
+        # fifth's 22, and the sixth's 58
 
     def test_the_content_of_an_insert_is_proven_by_class(self):
         """An insert's shape names each class of character it holds beyond ASCII letters and digits, single spaces,
@@ -2640,8 +2642,9 @@ class TableRequests(unittest.TestCase):
                 other[(s[0], s[1])] = o
         self.assertEqual(dict(got), {("record", "insertTable"): 20, ("record", "insertTableRow"): 2,
                                      ("record", "deleteTableRow"): 2, ("record", "insertTableColumn"): 2,
-                                     ("live", "insertTable"): 6,  # the fourth live run's G4, H2 and H3: a table
-                                     # made, rows put in under the header, last and beside styled rows, rows deleted
+                                     ("live", "insertTable"): 8,  # the fourth live run's G4, H2 and H3: a table
+                                     # made, rows put in under the header, last and beside styled rows, rows deleted;
+                                     # the sixth's N1a, a table right above the footer's heading label
                                      ("live", "insertTableRow"): 30, ("live", "insertTableColumn"): 4,  # and J2
                                      ("live", "deleteTableColumn"): 4, ("live", "deleteTableRow"): 6})
         self.assertEqual(other, {
@@ -3142,8 +3145,9 @@ class StageFour(unittest.TestCase):
             d.apply(st[4])
             self.assertEqual(indents(d.get()), indents(st[5]), st[0])
             held[o == "same"] += 1
-        self.assertEqual(dict(held), {True: 261, False: 11})  # 8 of the fourth live run's steps since, and 4 of the
-        # fifth's: K3's unticks, and K4's last sync, whose export differs as the gdoc's before it does
+        self.assertEqual(dict(held), {True: 271, False: 11})  # 8 of the fourth live run's steps since, and 4 of the
+        # fifth's: K3's unticks, and K4's last sync, whose export differs as the gdoc's before it does; 10 of the
+        # sixth's, its lists right above the footer's heading label
         self.assertEqual(sorted(left), ["IM-001 D34", "pilot 12 TL-001 before a ticked item A its bullet taken off "
                                         "and made again", "pilot 12 TL-001 before a ticked item B its bullet taken "
                                         "off and made again"])

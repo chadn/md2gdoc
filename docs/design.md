@@ -50,8 +50,9 @@ A shape no recorded run holds is proven only by a live run: a stage of
 new gdocs, whose shapes the command `shapes` of [tests/test_docmodel.py](../tests/test_docmodel.py) then writes into
 `SHAPES`. PT-059's footer label, one line of the md, was estimated at 5 hours of build, 8 after its plan review; its
 build found that a block added at the gdoc's end beside the new label is a write no recorded run proves, and the task
-left release 0.2.0; finishing it needs about 9 more hours and a run capped at 18 gdocs and 800 calls
-(PLR-20261222-09, [chadkit/work/PT-059.md](../chadkit/work/PT-059.md)).
+left release 0.2.0 (PLR-20261222-09). Planned again at 20 hours after it (PLR-20261225-02), it was proven by one run,
+stage 9, capped at 24 gdocs and 1500 calls, which took 20 and 905: five shapes of the writes right above the heading
+label ([chadkit/work/PT-059.md](../chadkit/work/PT-059.md)).
 
 ## What is proven (2026-10-21, through the Google Drive connector, same converter as the API)
 
@@ -327,9 +328,15 @@ how far the current state has got; where the two differ, the end state wins and 
   reshaping, a loose list's blank after every item, which an import reads back as the same loose list, so a Doc once
   loose stayed loose and every later push of it was a replace (`structure`, the indented empty paragraph the import
   writes between loose items).
-- Footer (PT-031, PT-034, PT-047): at the end of both sides, the paragraph `Read-only Footer For Sync`, then a `*`
-  bullet list of three items, since two prose lines in a row are one paragraph with soft breaks, which sends the edit
-  path to the whole replace; the label keeps the list apart from a list that ends the body (PLR-20261112-01), and `*`
+- Footer (PT-031, PT-034, PT-047, PT-059): at the end of both sides, the heading
+  `## Read-only Footer - DO NOT EDIT BELOW`, a Heading 2 in the Doc, each side keeping a level 1 to 5 a person gives
+  it (before PT-059 the paragraph `Read-only Footer For Sync`, still read, and made the heading at that side's next
+  write for an edit, except right under a code block in the Doc, where a heading would stop a later delete of the block,
+  `_code_last`; a state of rules 1 keeps it on both sides, `rules_1_label`; every whole replace sends the old label
+  and makes it the heading by requests after, since Google's import lays out a heading after a code block otherwise,
+  `sent_label`, `label_plan`), then a `*` bullet list of three items, since two prose lines in a row are one paragraph
+  with soft breaks, which sends the edit path to the whole replace; the label keeps the list apart from a list that
+  ends the body (PLR-20261112-01), and `*`
   is how a bullet the edit path creates exports ([PT-009.md](../chadkit/work/PT-009.md), f); the items:
   `md2gdoc sync last change: <date time>` in the machine's zone,
   the file's path from the repository root (the folder holding `.git` above it, else the path as given) as a code
@@ -342,7 +349,8 @@ how far the current state has got; where the two differ, the end state wins and 
   is this Doc's own: then wherever it stands, the last such. Or it is a paragraph and a list at the margin, outside
   code and outside an HTML comment (`_code_lines()`), the third item holding a link, with nothing under it but list
   items right under its list: again the last such. Any other text of that shape is body: three bare paragraphs as
-  written before PT-047, a heading for the label, a copy with another Doc's link in the middle of the file, one in
+  written before PT-047, the old label's words as a heading, a copy with another Doc's link in the middle of the
+  file, one in
   a fenced block. A line a tool appends after the footer (`chadkit task add` appends to the file) is
   body, and the footer moves back to the end at the next write; a footer line edited past recognition is body too,
   and a fresh footer follows it. `init` writes the file as it was with the footer appended, and gives the Doc its

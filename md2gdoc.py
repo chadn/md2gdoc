@@ -3785,18 +3785,101 @@ def carry_checked(file_text: str, last: str, new: str):
 
 
 # The footer (PT-031, built by PT-034, a labelled list since PT-047): at the end of both the file and the Doc, the
-# paragraph FOOTER_LABEL, then a `*` bullet list of three items: the time of the last sync that wrote that side, the
+# label, then a `*` bullet list of three items: the time of the last sync that wrote that side, the
 # file's path from the repository root as a code span, the Doc's link. The label keeps the list apart from a list
 # that ends the body. Stripped from both sides before they are compared or merged, written after; `--no-footer` on a
-# writing command turns it off, and the state file remembers.
+# writing command turns it off, and the state file remembers. The label is the heading FOOTER_LABEL since PT-059,
+# of level 2 where md2gdoc writes it and of the level 1 to 5 a person gave it on that side, each side keeping its own;
+# before PT-059 it was the paragraph FOOTER_LABEL_OLD, still read as the footer, and written as the new heading at
+# that side's next write for an edit, the md's and the gdoc's (GDOC_LEVEL), except right under a code block in the gdoc
+# (`_code_last`). A state of rules 1 keeps the old label on both sides (`rules_1_label`).
 
 FOOTER_MARK = "md2gdoc sync last change: "
-FOOTER_LABEL = "Read-only Footer For Sync"
+FOOTER_LABEL = "Read-only Footer - DO NOT EDIT BELOW"
+FOOTER_LABEL_OLD = "Read-only Footer For Sync"
+FOOTER_LEVEL = 2  # the label's level where md2gdoc writes it; 0 stands for the old label, a paragraph
+LABEL_PLAIN = -1  # the label's words a paragraph, no heading, as a person or Google may leave them: read, made the
+# heading at that side's next write for an edit
+# The label's level md2gdoc gives a gdoc's footer: 2, as the md's, since the live run's stage 9 proved the writes right
+# above a heading label (PT-059); 0 would keep the old paragraph. Every whole replace sends the old label whatever this
+# says (`sent_label`) and makes it the heading after (`label_plan`); right under a code block the old label stays
+# (`_code_last`)
+GDOC_LEVEL = 2
 _LIST_START = re.compile(r"^ {0,3}(?:[-*+]|\d{1,9}[.)])[ \t]")
 _BULLET = re.compile(r"^[-*+][ \t]+")
 
 
-_FOOTER_LABEL_LINE = re.compile(r"^([*_]{0,3})" + re.escape(FOOTER_LABEL) + r"[*_]{0,3}[ \t]*$")
+class Footer(list):
+    """A footer's three lines, and its label's `level` as one side holds it: 1 to 5 the heading FOOTER_LABEL, 0 the
+    paragraph FOOTER_LABEL_OLD. A plain list of three lines is a footer of FOOTER_LEVEL. Two footers are equal by
+    their lines alone: a level that differs between the two sides is no change to sync (PT-059)."""
+
+    def __init__(self, lines, level: int = FOOTER_LEVEL):
+        super().__init__(lines)
+        self.level = level
+
+
+def footer_on(footer: list[str] | None, present: list[str] | None, default: int | None = None,
+              keep: bool = False) -> list[str] | None:
+    """The footer a side is written with: `footer`'s lines, its label at the level of the heading label the side
+    already holds (`present`, that side's footer as read), else at `default`, FOOTER_LEVEL unless given, which
+    converts the old label; with `keep`, a run that writes the side for no edit, the old label too stays as the side
+    holds it. A `default` of 0, the gdoc's under GDOC_LEVEL 0, gives the paragraph label to a side that holds no
+    heading label, and a heading label a person made stays, since no request makes a heading a paragraph (hole W2).
+    No level is carried from one side to the other."""
+    if footer is None:
+        return None
+    level = getattr(present, "level", FOOTER_LEVEL) if present is not None else None
+    if level is not None and (1 <= level <= 5 or keep):
+        return Footer(footer, level)
+    return Footer(footer, FOOTER_LEVEL if default is None else default)
+
+
+_FOOTER_LABEL_LINE = re.compile(r"^([*_]{0,3})" + re.escape(FOOTER_LABEL_OLD) + r"[*_]{0,3}[ \t]*$")
+# The heading label as an md or an export writes it: the words, their hyphen escaped or not, in bold or not, at a
+# level of 1 to 5, a closing sequence of `#` allowed
+_FOOTER_WORDS = re.escape(FOOTER_LABEL).replace(r"\-", r"\\?-")
+_FOOTER_HEADING_LINE = re.compile(r"^ {0,3}(#{1,5})[ \t]+[*_]{0,3}" + _FOOTER_WORDS + r"[*_]{0,3}(?:[ \t]+#+)?[ \t]*$")
+_HEADING_MARKS = re.compile(r"^ {0,3}(#{1,6})(?:[ \t]|$)")
+
+
+_QUOTE_START = re.compile(r"^ {0,3}>")
+_FOOTER_PLAIN_LINE = re.compile(r"^ {0,3}[*_]{0,3}" + _FOOTER_WORDS + r"[*_]{0,3}[ \t]*$")
+
+
+# A line the label's words open, a heading's marks, bold or italic marks before them as Google exports them, the old
+# words or the new, their hyphen escaped or not: words typed after them on the line leave it the label (D80, F80)
+_FOOTER_OPENS = re.compile(r"^ {0,3}(?:#{1,5}[ \t]+)?[*_]{0,3}(?:" + _FOOTER_WORDS + "|" + re.escape(FOOTER_LABEL_OLD) +
+                           ")")
+
+
+def _label_opens(line: str) -> bool:
+    """Whether a label's words open the line, whatever follows them (`_FOOTER_OPENS`)."""
+    return bool(_FOOTER_OPENS.match(line))
+
+
+def _label_alone(line: str) -> bool:
+    """Whether a line is a footer's label on a line of its own: the heading or the old paragraph (`_label_level`
+    without the Doc's id), or the new words alone as a paragraph (LABEL_PLAIN)."""
+    return _label_level(line) is not None or bool(_FOOTER_PLAIN_LINE.match(line))
+
+
+def _label_level(line: str, own: bool = False) -> int | None:
+    """The level of the footer's label a line holds: 1 to 5 the heading FOOTER_LABEL, 0 the paragraph
+    FOOTER_LABEL_OLD, None for any other line. With `own`, the Doc's own address under it, either label's words
+    anywhere in the line, as `_footer_at` reads them there (which takes a label of level 1 to 5 alone): the new words
+    at the level of the line's heading, FOOTER_LEVEL for a heading of level 6, LABEL_PLAIN where the line is no
+    heading, so a word typed beside them leaves the footer the tool's (D80, F80) and a label left a paragraph is made
+    the heading again at the next write;
+    the old words at 0, as before PT-059."""
+    if m := _FOOTER_HEADING_LINE.match(line):
+        return len(m.group(1))
+    if own and re.search(_FOOTER_WORDS, line):
+        heading = _HEADING_MARKS.match(line)
+        return (len(heading.group(1)) if len(heading.group(1)) <= 5 else FOOTER_LEVEL) if heading else LABEL_PLAIN
+    if (FOOTER_LABEL_OLD in line) if own else bool(_FOOTER_LABEL_LINE.match(line)):
+        return 0
+    return None
 _FOOTER_ITEM = re.compile(r"^ {0,3}[-*+][ \t]+(?=\S)")
 _ANY_ITEM = re.compile(r"^[ \t]*(?:[-*+]|\d{1,9}[.)])(?:[ \t]+|$)")
 _RULE_LINE = re.compile(r"^ {0,3}([-*_])[ \t]*(?:\1[ \t]*){2,}$")
@@ -3848,43 +3931,72 @@ def _code_lines(lines: list[str]) -> set[int]:
 
 
 def _footer_at(lines: list[str], own: str | None) -> tuple[int, int, list[str]] | None:
-    """Where the tool's footer stands (PD-005, R8), as (the label's line, the line after its third item, the three
-    items' texts), or None. The footer is the label on a line of its own and three bullet items under it, the first
-    opening with the mark. It is the tool's in two cases only. Its link is this Doc's own (`own`, the Doc's id):
-    then wherever it stands, whatever follows it and whatever else the label's line holds, the last such. Or it is
-    a paragraph and a list at the margin, outside code and outside an HTML comment (`_code_lines`), the third item
-    holding a link, and nothing follows it but list items, the first of them right under its list (a task line a
-    tool appended), and the lines of an image's data the export ends with: again the last such. Any other text of
-    that shape is the file's own: three bare lines as before PT-047, a heading for a label, a copy with another
-    Doc's link in the middle of the file, one inside a fenced block (CB-510, FT-003, FT-564)."""
+    """Where the tool's footer stands (PD-005, R8; the rule of PT-059's work file, "The footer's rule"), as (the
+    label's line, the line after its third item, the three items' texts), or None, never an exception.
+
+    A footer is a label line and, after it, its three items in order: three bullet lines, the first opening with the
+    mark FOOTER_MARK, the third opened by a link (this gdoc's, with its id): words after the link on that line, typed
+    at the gdoc's end or a paragraph joined to it, are dropped when the footer is next written, and words before it
+    make the line no item. A label line holds a label's words: the heading FOOTER_LABEL of level 1 to 5, the paragraph
+    FOOTER_LABEL_OLD, or the new words alone as a paragraph (`_label_alone`); with the gdoc's id (`own`), also a line
+    that either label's words open and other words follow, words typed after the label on its line (D80, F80), but
+    then only with its three items right under it, and those words are dropped when the footer is next written, as
+    release 0.2.0 drops them. A line where other words come before the label's words is body, always, and no line of
+    a quote is a label. With the gdoc's id the footer's third item holds this gdoc's link, and the
+    footer may stand anywhere, inside a fenced block too (an import that took the footer into an open block), its items
+    then right under the label; lines typed between the label and its first item are allowed only under a label alone
+    on its line, outside code, up to the next line that holds a label's words, none of them inside code. Without the
+    id the footer is a label alone and its three items right under it, after a blank line, at the margin, outside code,
+    the third item holding a link, and nothing after it but list items right under its list (a task line a tool
+    appends) and an image's data. Where several footers are found, the last label wins. Anything else is no footer."""
     kept = [i for i, line in enumerate(lines) if line.strip()]
+    code = _code_lines(lines)
+
+    def items(idx: list[int], strict: bool) -> list[str] | None:
+        """The three items' texts at these line indexes, or None where they are not the footer's items."""
+        if len(idx) != 3:
+            return None
+        texts = []
+        for i in idx:
+            m = (_FOOTER_ITEM if strict else _BULLET).match(lines[i])
+            if m is None or strict and _RULE_LINE.match(lines[i]):
+                return None
+            texts.append(lines[i][m.end():].rstrip())
+        return texts if texts[0].startswith(FOOTER_MARK.rstrip()) else None
+
+    def quoted(i: int) -> bool:
+        return bool(_QUOTE_START.match(lines[i]))
+
     found = None
     if own:
         link = re.compile(r"/d/" + re.escape(own) + r"(?![\w-])")
         for n, k in enumerate(kept):
-            three = [i for i in kept[n + 1:n + 4] if i <= k + 7]
-            marks = [_BULLET.match(lines[i]) for i in three]
-            if FOOTER_LABEL in lines[k] and len(three) == 3 and all(marks):
-                texts = [lines[i][m.end():].rstrip() for i, m in zip(three, marks)]
-                if texts[0].startswith(FOOTER_MARK.rstrip()) and link.search(texts[2].replace("\\", "")):
-                    found = (k, three[2] + 1, texts)
+            if quoted(k) or not _label_opens(lines[k]) or _label_level(lines[k], own=True) is None:
+                continue
+            rest = kept[n + 1:]
+            tries = [[i for i in rest[:3] if i <= k + 7]]  # the items right under it
+            if _label_alone(lines[k]) and k not in code:  # or after lines typed between, outside code
+                stop = next((j for j, i in enumerate(rest) if i in code or
+                             _label_level(lines[i], own=True) is not None), len(rest))
+                tries += [rest[j:j + 3] for j in range(1, stop - 2)]
+            for idx in tries:
+                texts = items(idx, False)
+                if texts is not None and link.search((texts[2].split() or [""])[0].replace("\\", "")):
+                    found = (k, idx[-1] + 1, texts)
+                    break
         if found:
             return found
-    code = _code_lines(lines)
     for n, k in enumerate(kept):
-        three = kept[n + 1:n + 4]
-        if (len(three) < 3 or not _FOOTER_LABEL_LINE.match(lines[k]) or (k and lines[k - 1].strip())
-                or not code.isdisjoint([k, *three])):
+        if not _label_alone(lines[k]) or (k and lines[k - 1].strip()) or k in code:
             continue
-        marks = [None if _RULE_LINE.match(lines[i]) else _FOOTER_ITEM.match(lines[i]) for i in three]
-        if not all(marks):
+        idx = kept[n + 1:n + 4]
+        texts = items(idx, True)
+        if texts is None or not code.isdisjoint(idx) or "http" not in (texts[2].split() or [""])[0]:
             continue
-        texts = [lines[i][m.end():].rstrip() for i, m in zip(three, marks)]
-        rest = [i for i in kept[n + 4:] if not _DEFINITION.match(lines[i])]  # no paragraph: an image's data
-        under = not rest or (rest[0] == three[2] + 1 and all(
-            _ANY_ITEM.match(lines[i]) and not _RULE_LINE.match(lines[i]) and i not in code for i in rest))
-        if texts[0].startswith(FOOTER_MARK.rstrip()) and "http" in texts[2] and under:
-            found = (k, three[2] + 1, texts)
+        after = [i for i in kept[n + 4:] if not _DEFINITION.match(lines[i])]  # no paragraph: an image's data
+        if not after or (after[0] == idx[-1] + 1 and all(
+                _ANY_ITEM.match(lines[i]) and not _RULE_LINE.match(lines[i]) and i not in code for i in after)):
+            found = (k, idx[-1] + 1, texts)
     return found
 
 
@@ -3900,10 +4012,11 @@ def _after_footer(export: str, own: str | None = None) -> bool:
 
 
 def split_footer(text: str, own: str | None = None) -> tuple[str, list[str] | None]:
-    """The text without its footer, and the footer's three lines, or None when the text holds no footer. Which
+    """The text without its footer, and the footer's three lines with its label's level (`Footer`), or None when
+    the text holds no footer. Which
     lines are the footer is `_footer_at`'s rule, `own` the id of the Doc the text is synced with, where there is
     one; lines appended after the footer (a task line `chadkit task add` wrote) stay body, so the next write
-    moves the footer back to the end.
+    moves the footer back to the end, and so do lines typed between the label and its first item (PT-059).
     The blank before the footer was the footer's own: when a list item is appended right after a list, it goes with
     the footer, since a blank there makes the Doc's list loose (PT-036/syncs.out.txt); elsewhere it stays, a
     paragraph followed by a list or a paragraph wanting one."""
@@ -3912,7 +4025,12 @@ def split_footer(text: str, own: str | None = None) -> tuple[str, list[str] | No
     if at is None:
         return text, None
     start, end, footer = at
+    footer = Footer(footer, _label_level(lines[start], own=True))
+    items = [i for i in range(start + 1, end) if lines[i].strip()][-3:]
+    between = "\n".join(lines[start + 1:items[0]]).strip("\n")  # lines typed under the label, body above it
     before, after = lines[:start], lines[end:]
+    if between:
+        before += ([""] if before and before[-1].strip() else []) + between.split("\n") + [""]
     if after and after[0].strip() and before and before[-1] == "":
         last = next((line for line in reversed(before) if line.strip()), "")
         if _LIST_START.match(last) and _LIST_START.match(after[0]):
@@ -3927,20 +4045,28 @@ def split_footer(text: str, own: str | None = None) -> tuple[str, list[str] | No
 
 
 def with_footer(body: str, footer: list[str] | None) -> str:
+    """The body with the footer after it, its label at the footer's level (`Footer`; FOOTER_LEVEL for a plain list),
+    the old paragraph label for level 0."""
     if footer is None:
         return body
     items = "".join(f"* {line}\n" for line in footer)  # `*`, as the edit path's fresh bullet exports
     if not body.endswith("\n"):  # a file whose last line has no line end: the label never joins it
         body += "\n"
-    return (body + "\n" if body.strip() else "") + FOOTER_LABEL + "\n\n" + items
+    level = getattr(footer, "level", FOOTER_LEVEL)
+    label = FOOTER_LABEL if level == LABEL_PLAIN else "#" * level + " " + FOOTER_LABEL if level else FOOTER_LABEL_OLD
+    return (body + "\n" if body.strip() else "") + label + "\n\n" + items
 
 
 def _ends_in_footer(us: list[dict]) -> bool:
-    """Whether a text's last four units are the footer, a paragraph and three items of their own."""
+    """Whether a text's last four units are the footer, its label and three items of their own: a heading of
+    FOOTER_LABEL, level 1 to 5, or the paragraph FOOTER_LABEL_OLD or FOOTER_LABEL (LABEL_PLAIN)."""
     us = us[-4:]
-    return [u["kind"][0] for u in us] == ["para", "item", "item", "item"] and \
-        "".join(t[0] for t in us[0]["tokens"]) == FOOTER_LABEL and \
-        "".join(t[0] for t in us[1]["tokens"]).startswith(FOOTER_MARK.rstrip())
+    if len(us) < 4 or [u["kind"][0] for u in us][1:] != ["item", "item", "item"]:
+        return False
+    words = "".join(t[0] for t in us[0]["tokens"])
+    label = us[0]["kind"][0] == "para" and words in (FOOTER_LABEL_OLD, FOOTER_LABEL) or \
+        us[0]["kind"][0] == "heading" and us[0]["kind"][1] in ("h1", "h2", "h3", "h4", "h5") and words == FOOTER_LABEL
+    return label and "".join(t[0] for t in us[1]["tokens"]).startswith(FOOTER_MARK.rstrip())
 
 
 class _Apart(NamedTuple):
@@ -3972,7 +4098,7 @@ def closed(body: str) -> str:
     closes (a comment, `<pre>`), which would take the footer in, gets the line that closes it; any other as it is.
     The file never gets that line. Held by the reader: closed, the footer reads as units of its own, and every unit
     before the block as it did."""
-    probe = [FOOTER_MARK, "`x`", "https://x"]
+    probe = Footer([FOOTER_MARK, "`x`", "https://x"], 0)  # under the label a whole replace sends (`sent_label`)
     if not any(x in body for x in ("```", "~~~", "<")) or _ends_in_footer(units(with_footer(body, probe))[0]):
         return body
     given, body = body, body.rstrip("\n") + "\n"  # blank lines above the footer are its own: no command reads them
@@ -3991,14 +4117,40 @@ def closed(body: str) -> str:
 
 
 def to_send(body: str, footer: list[str] | None) -> str:
-    """The text sent to Google for a file: its body, an open block at its end closed (`closed`), and its footer."""
-    return body if footer is None else with_footer(closed(body), footer)
+    """The text sent to Google for a file: its body, an open block at its end closed (`closed`), and its footer, its
+    label the old paragraph (`sent_label`)."""
+    return body if footer is None else with_footer(closed(body), sent_label(footer))
+
+
+def sent_label(footer: list[str]) -> list[str]:
+    """The footer as a whole replace sends it: under the old paragraph label, whatever its level (PT-059). Google's
+    import of the heading label puts no empty paragraph between it and the block above it, where the writer's
+    edits at the body's end are proven beside one, and after a code block puts it in the paragraph of the block's
+    closing mark (CB-351), where the writer refuses a later change of the block (hole W2); the import of the old
+    label holds both apart."""
+    return Footer(footer, 0)
+
+
+def gdoc_level(doc_footer: list[str] | None) -> int:
+    """The level of the label a gdoc's footer is written with where the gdoc holds no heading label of its own
+    (`footer_on`): GDOC_LEVEL; but a footer added to a gdoc that holds none goes in under the old label, by the block
+    rewrite the live run's W2 proves for it, and is made the heading at the gdoc's next write for an edit (PT-059)."""
+    return GDOC_LEVEL if doc_footer is not None else 0
+
+
+def rules_1_label(footer: list[str] | None) -> list[str] | None:
+    """The footer as a state of rules 1 writes it, to the Doc and to the md, by each of release A's paths and the
+    upgrade's footer (`_at_once`): under the old paragraph label, as release A wrote it, whose edit path
+    (`plan_edits`) and frozen paths are measured on that label alone (PT-059). Both sides get the heading at their
+    next write for an edit after the upgrade."""
+    return None if footer is None else Footer(footer, 0)
 
 
 def closed_text(text: str, doc_id: str) -> str:
-    """A file's text, footer and all, as it is sent to Google (`to_send`)."""
+    """A file's text, footer and all, as it is sent to Google (`to_send`), its label the old one."""
     body, footer = split_footer(text, doc_id)
-    return text if footer is None or closed(body) == body else to_send(body, footer)
+    return text if footer is None or closed(body) == body and getattr(footer, "level", FOOTER_LEVEL) == 0 else \
+        to_send(body, footer)
 
 
 def footer_now(md: Path, link: str) -> list[str]:
@@ -4077,13 +4229,14 @@ def held_back(args, state: dict, md: Path) -> str:
 
 def footer_for(want: bool, *present: list[str] | None, md: Path, link: str, fresh: bool) -> list[str] | None:
     """The footer a side gets: none when off; new when a body was written (`fresh`); else the footer a side already
-    has, so an in-sync run adds a missing footer without changing the other side's time."""
+    has, so an in-sync run adds a missing footer without changing the other side's time. Its lines alone: the level
+    of its label is the side's own, which `footer_on` gives where the side is written."""
     if not want:
         return None
     if not fresh:
         for footer in present:
             if footer is not None:
-                return footer
+                return list(footer)
     return footer_now(md, link)
 
 
@@ -5052,18 +5205,22 @@ commands:
                  in the profile's folder, a JSON
                  object of time, file, exit, reason and message
   --no-footer    on init, pull, push, sync: no footer; by default every synced file and its Doc end with the
-                 paragraph `Read-only Footer For Sync` and a list of `md2gdoc sync last change: 2026-10-30
-                 09:43am PDT` (this machine's clock and
+                 heading `## Read-only Footer - DO NOT EDIT BELOW` (a Heading 2 in the Doc; a level 1 to 5 set on
+                 either side kept there; the paragraph `Read-only Footer For Sync` of earlier versions still read,
+                 and made the heading at that side's next write for an edit, except under a code block in the
+                 Doc; a footer the Doc gets again, after a person deleted it or --no-footer was lifted, goes in
+                 under the old label first)
+                 and a list of `md2gdoc sync last change: 2026-10-30 09:43am PDT` (this machine's clock and
                  zone), FILE's path from the repository root in backticks, and the Doc's link, refreshed by
                  whichever command writes that side and never read as a change (each file of a file group
                  has its own, refreshed when that file is written); remembered in the state file, so one
                  --no-footer is enough. The label and three `*`, `-` or `+` items are read as the footer in two
-                 cases only: the link is this Doc's own, wherever they stand; or they are a paragraph and a
+                 cases only: the link is this Doc's own, wherever they stand; or they are a label and a
                  list at the margin, outside code, with nothing under them but list items put right under
                  the list, as a tool appends a task line. Lines under the footer are FILE's text, and the next
                  write puts the footer back at the end. Any other text of that shape is FILE's own: a copy
-                 with another Doc's link above other text, one in a fenced block, a heading for the label,
-                 three bare lines
+                 with another Doc's link above other text, one in a fenced block, the old label's words as a
+                 heading, three bare lines
   --edits-only   on push, sync: from now on write this file's Doc by edits alone, so every heading keeps its link
                  (#heading=...) and the Doc its outline, which a whole replace renews; the upgrade of a
                  file last synced by md2gdoc 0.1.0 then waits for a run given --replace; synced 0.1.0's way, a
@@ -5695,7 +5852,10 @@ def write_group(md: Path, text: str, state: dict) -> bool:
             had, had_footer = split_footer(read_md(path), state.get("doc_id"))
             if normalize(had).strip("\n") == normalize(part).strip("\n") and (had_footer is None) == (footer is None):
                 continue
-        write_md(path, with_footer(part, footer and [footer[0], f"`{repo_path(path)}`", footer[2]]))
+        level = getattr(footer, "level", FOOTER_LEVEL)  # the joined text's label; a file's own heading kept (PT-059)
+        if level and path.is_file() and 1 <= getattr(had_footer, "level", 0) <= 5:
+            level = had_footer.level
+        write_md(path, with_footer(part, footer and Footer([footer[0], f"`{repo_path(path)}`", footer[2]], level)))
         wrote = True
     return wrote
 
@@ -5977,7 +6137,7 @@ def cmd_init(args, drive) -> int:
     state.update(d.create(name, push_form(doc_view(body)), args.folder))
     left = (f"the Doc was created, {state['link']}, and no state file written; trash that Doc in Drive and run init "
             f"again")
-    footer = footer_for(want, md=md, link=state["link"], fresh=True)
+    footer = rules_1_label(footer_for(want, md=md, link=state["link"], fresh=True))
     if footer is not None:  # the file gets its footer, and the Doc, which the create could not name, gets it by edits
         _, export, doc = read_doc(args, out, d, state["doc_id"], None, left, taken=True)
         raw, _ = split_footer(text)
@@ -6015,7 +6175,7 @@ def _attach(args, out: dict, md: Path, drive, names: list[str]) -> int:
     body, doc_footer = split_footer(new, args.doc)
     if (code := marks_held(args, out, md, state, body, names, "init")) is not None:
         return code
-    footer = footer_for(want, doc_footer, md=md, link=state["link"], fresh=doc_footer is None)
+    footer = rules_1_label(footer_for(want, doc_footer, md=md, link=state["link"], fresh=doc_footer is None))
     # the Doc, a first pull's source, is not written; its first push adds a footer
     write_group(md, with_footer(body, footer), state)
     state.update(snapshot=body, local=body)
@@ -6044,15 +6204,18 @@ def _init_b(args, out: dict, md: Path, d, state: dict, text: str, name: str) -> 
         text, sent = with_footer(body, footer), to_send(body, footer)
         write_group(md, text, state)
         d.update(doc_id, sent)
-    _, export, _ = read_doc(args, out, d, doc_id, None, left)
+    _, export, doc = read_doc(args, out, d, doc_id, None, left)
+    imported = export
+    if footer is not None and GDOC_LEVEL:  # the label, sent as the old paragraph, made the heading (PT-059)
+        export = _label_written(args, out, d, doc_id, export, doc, GDOC_LEVEL, left)
     state.update(version=d.version(doc_id), snapshot=split_footer(export, doc_id)[0],
                  local=_read_back(md, state, True, text), rules=RULES_B)
     save_state(md, state)
     errors = []
-    if not _reads_as(export, sent):
+    if not _reads_as(imported, sent):
         errors.append(f"the Doc reads otherwise than the file after Google's import; `pull --force` would write it "
                       f"back (docs/features.md lists what the converter loses):\n"
-                      f"{diff(sent, export, f'{md} (sent)', f'{md} (Doc)')}")
+                      f"{diff(sent, imported, f'{md} (sent)', f'{md} (Doc)')}")
     return _finish(args, out, EXIT_OK, "created", pushed=True, doc_id=doc_id, link=state["link"],
                    version=state["version"], lines=[f"created {state['link']}"], errors=errors)
 
@@ -6078,7 +6241,7 @@ def _init_a(args, out: dict, md: Path, d, state: dict, text: str, want: bool, le
     release A sends it, its footer with it. A later run that finds the API on takes it over (`_take_over`), where it
     is given --replace or `avoid_whole_replace` is false, and else is refused (`_unasked`, PT-089)."""
     body, _ = split_footer(normalize(text))
-    footer = footer_for(want, md=md, link=state["link"], fresh=True)
+    footer = rules_1_label(footer_for(want, md=md, link=state["link"], fresh=True))
     sent = body
     if footer is not None:
         raw, _ = split_footer(text)
@@ -6390,7 +6553,8 @@ def cmd_pull(args, drive) -> int:
     new = theirs if args.force else replay(state["snapshot"], theirs, state["local"])
     if (code := split_held(args, out, md, state, new, "pull")) is not None:
         return code
-    footer = footer_for(want, file_footer, doc_footer, md=md, link=state["link"], fresh=new != local)
+    footer = rules_1_label(footer_for(want, file_footer, doc_footer, md=md, link=state["link"],
+                                      fresh=new != local))
     new_text = with_footer(new, footer)
     changes = diff(text, new_text, f"{md} (local)", f"{md} (Doc)")
     if args.dry_run:
@@ -6454,7 +6618,7 @@ def _push(args, drive) -> int:
         return _finish(args, out, EXIT_OK, "nothing_to_push", pushed=False, lines=[
             f"nothing to push: the Doc already holds {who(md, state)}'s text; what changed is what a Doc cannot hold, "
             f"a fence's language or spelling"])
-    footer = footer_for(want, md=md, link=state["link"], fresh=True)
+    footer = rules_1_label(footer_for(want, md=md, link=state["link"], fresh=True))
     if args.dry_run:
         changes = diff(state["local"], local, f"{md} (last sync)", f"{md} (local)")
         how = would_write(d, state["doc_id"], doc_now, with_footer(new_doc, footer), doc)
@@ -6584,8 +6748,8 @@ def _sync(args, drive) -> int:
         merged, conflicts = merge3(base, local, carried)
     if (code := split_held(args, out, md, state, merged, "sync")) is not None:
         return code
-    footer = footer_for(want, file_footer, doc_footer, md=md, link=state["link"],
-                        fresh=file_changed or doc_changed or local != held)
+    footer = rules_1_label(footer_for(want, file_footer, doc_footer, md=md, link=state["link"],
+                                      fresh=file_changed or doc_changed or local != held))
     if conflicts:
         changes = diff(held, merged, f"{md} (local)", f"{md} (merged, with markers)")
         places = f"conflict: {conflicts} place{'s' if conflicts > 1 else ''} changed differently on both sides"
@@ -7015,7 +7179,7 @@ def _at_once(args, drive, md: Path, state: dict) -> int | None:
     if args.command != "push":  # release A's push never writes the file
         body, file_footer = split_footer(text, doc_id)
         fresh = split_footer(normalize(text), doc_id)[0] != state["local"]
-        footer = footer_for(want, file_footer, doc_footer, md=md, link=state["link"], fresh=fresh)
+        footer = rules_1_label(footer_for(want, file_footer, doc_footer, md=md, link=state["link"], fresh=fresh))
         if footer != file_footer:
             old, now = (with_footer("", f) if f is not None else None for f in (file_footer, footer))
             # the footer's lines alone where the file ends in them as written, the blank lines above them kept
@@ -7203,6 +7367,8 @@ def _finish_take_over(args, out: dict, md: Path, d, state: dict, resumed: bool =
     state[TAKING] = mark
     text = mark["text"]
     sent = closed_text(text, doc_id)
+    body, footer = split_footer(text, doc_id)  # as a version that did not close it sent it, under the old label
+    unclosed = [text] + ([with_footer(body, sent_label(footer))] if footer is not None else [])
     left = f"the Doc was written again and {name} was not; the next sync finishes the upgrade"
     export = None
     if resumed and not force:
@@ -7212,7 +7378,7 @@ def _finish_take_over(args, out: dict, md: Path, d, state: dict, resumed: bool =
                 return [], [], {"stopped": True}
             export = now
         elif now != mark["export_before"]:
-            if not _reads_as(now, sent) and not _reads_as(now, text):  # written by a version that did not close it
+            if not any(_reads_as(now, x) for x in [sent, *unclosed]):  # written by a version that did not close it
                 return [], [], {"stopped": True}
             export = now
     if export is None:
@@ -7242,7 +7408,7 @@ def _finish_take_over(args, out: dict, md: Path, d, state: dict, resumed: bool =
         f"{name}'s record of the Doc's comments could not be read whole: of the {held} comments the Doc held, "
         f"{moved['carried']} were put back on the words they still stood on; the others could not be put back and "
         f"stay in its comment list without an anchor"] if held is not None else [])
-    if not _reads_as(export, sent) and not _reads_as(export, text):
+    if not any(_reads_as(export, x) for x in [sent, *unclosed]):
         wrong.append(f"the Doc reads otherwise than the file after Google's import; `pull --force` would write it "
                      f"back (docs/features.md lists what the converter loses):\n"
                      f"{diff(sent, export, f'{md} (sent)', f'{md} (Doc)')}")
@@ -9732,8 +9898,9 @@ def sync_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
         return _unmarkable_b(args, out, md, state, "sync", e.line)
     if (code := split_held(args, out, md, state, merged, "sync")) is not None:
         return code
-    footer = footer_for(want, file_footer, doc_footer, md=md, link=state["link"],
-                        fresh=file_changed or doc_changed or local != held)
+    footer = footer_on(footer_for(want, file_footer, doc_footer, md=md, link=state["link"],
+                                  fresh=file_changed or doc_changed or local != held), file_footer)  # the md's
+    # level; the gdoc's own is given where the gdoc is written (`push_b`)
     if conflicts or stop is not None:
         causes = [x[4] for x in stop.stops] if stop is not None else []
         return _conflict_b(args, out, md, state, text, local, merged, answered, theirs, base, steps, footer,
@@ -9745,8 +9912,9 @@ def sync_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
         if file_changed:
             how = preview_b(args, state, export, doc, carried, merged, footer)
             if how:
-                diff_doc = diff(with_footer(carried, doc_footer), with_footer(merged, footer), f"{md} (Doc)",
-                                f"{md} (merged)")
+                diff_doc = diff(with_footer(carried, doc_footer),
+                                with_footer(merged, footer_on(footer, doc_footer, gdoc_level(doc_footer))),
+                                f"{md} (Doc)", f"{md} (merged)")
                 if how.get("write") == "refused" and not replace_instead(args, state, md):
                     return _refused_block(args, out, md, "sync", how["refusal"], theirs, merged, written=False,
                                           held=held_back(args, state, md), diff_file=diff_file, diff_doc=diff_doc)
@@ -9873,7 +10041,8 @@ def pull_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
                     marked, conflicts, answered = _with_stops(base, mine, c, theirs)
                 except Unmarkable as e:
                     return _unmarkable_b(args, out, md, state, "pull", e.line)
-                footer = footer_for(want, file_footer, doc_footer, md=md, link=state["link"], fresh=True)
+                footer = footer_on(footer_for(want, file_footer, doc_footer, md=md, link=state["link"], fresh=True),
+                                   file_footer)
                 return _conflict_b(args, out, md, state, text, mine, marked, answered, theirs, base, steps, footer,
                                    conflicts, [x[4] for x in c.stops], "pull", raw)
     if not args.force and not changed and _atomic_changed(base, mine, carried):
@@ -9883,14 +10052,16 @@ def pull_b(args, drive, md: Path, state: dict, out: dict, text: str) -> int:
             merged, conflicts = merge_b(base, mine, carried)
         except Unmarkable as e:
             return _unmarkable_b(args, out, md, state, "pull", e.line)
-        footer = footer_for(want, file_footer, doc_footer, md=md, link=state["link"], fresh=True)
+        footer = footer_on(footer_for(want, file_footer, doc_footer, md=md, link=state["link"], fresh=True),
+                           file_footer)
         return _conflict_b(args, out, md, state, text, mine, merged, carried, theirs, base, steps, footer,
                            conflicts, [], "pull", raw)
     # With --force, the file's own change merged with the Doc's, the Doc's side where both changed one place
     new = merge_b(base, mine, carried, THEIRS)[0] if args.force and changed and not whole else carried
     if (code := split_held(args, out, md, state, new, "pull")) is not None:
         return code
-    footer = footer_for(want, file_footer, doc_footer, md=md, link=state["link"], fresh=new != local)
+    footer = footer_on(footer_for(want, file_footer, doc_footer, md=md, link=state["link"], fresh=new != local),
+                       file_footer, keep=new == local)  # a pull of no edit leaves the md's label as it is
     new_text = with_footer(new, footer)
     changes = diff(text, new_text, f"{md} (local)", f"{md} (Doc)")
     if args.dry_run:
@@ -9997,7 +10168,13 @@ WHOLE = {
 # live run's steps (tests/roundtrip/live, every run of each) count as recorded ones. A batch holding another shape
 # goes to the block layer (WHOLE["model"]), its insert's classes proven apart from their place since PD-006
 # (`proven`); tests/test_docmodel.py holds this set equal to what the record and
-# the live run prove and writes it again with `python3 tests/test_docmodel.py shapes`.
+# the live run prove and writes it again with `python3 tests/test_docmodel.py shapes`. The sixth live run's stage 9
+# (PT-059, tests/roundtrip/live/item-N1a.json, item-N1c.json and item-N2.json, runs A and B) added five shapes, each
+# measured right above the footer's heading label alone (`_new_before`, `_new_table` beside `_label_next`), though
+# none names the label: `\nw\n` at an empty paragraph's start, and `w\n\n` at a heading's start, each proving that
+# place for any empty paragraph or heading, and through INSERT_PLACES every class of character already proven in a
+# paragraph of that kind; NORMAL_TEXT over paragraphs that stand between a heading, or the gdoc's start, and a
+# heading; and `insertTable` at an empty paragraph between a paragraph and a heading. Only those recipes send them.
 SHAPES = frozenset({
     ('createParagraphBullets', 'BULLET_ARROW3D_CIRCLE_SQUARE', 'para', 'paras', 'empty', 'edge', ''),
     ('createParagraphBullets', 'BULLET_ARROW_DIAMOND_DISC', 'para', 'paras', 'empty', 'edge', ''),
@@ -10201,6 +10378,7 @@ SHAPES = frozenset({
     ('deleteParagraphBullets', '', 'para', 'text', 'heading', 'edge', ''),
     ('deleteTableRow', '', 'body row', '', '', 'body row', ''),
     ('deleteTableRow', '', 'body row', '', '', 'edge', ''),
+    ('insertTable', '', 'empty', 'text', 'para', 'heading', ''),
     ('insertTable', '', 'empty', 'text', 'para', 'para', ''),
     ('insertTable', '', 'para', 'part', 'code', 'edge', ''),
     ('insertTable', '', 'para', 'part', 'empty', 'edge', ''),
@@ -10279,6 +10457,7 @@ SHAPES = frozenset({
     ('insertText', '\nw+', 'para', 'end', 'plain', 'edge', ''),
     ('insertText', '\nw+\n\nw+ tab', 'para', 'end', 'plain', 'edge', ''),
     ('insertText', '\nw+\n\nw+\n\nw', 'para', 'end', 'plain', 'edge', ''),
+    ('insertText', '\nw\n', 'empty', 'start', 'edge', 'edge', ''),
     ('insertText', '\nw\n', 'heading', 'end', 'plain', 'edge', ''),
     ('insertText', '\nw\n', 'heading', 'start', 'edge', 'edge', ''),
     ('insertText', 'w astral', 'bullet', 'end', 'plain', 'edge', ''),
@@ -10409,6 +10588,7 @@ SHAPES = frozenset({
     ('insertText', 'w\n', 'para', 'start', 'edge', 'edge', ''),
     ('insertText', 'w\n', 'para', 'start', 'edge', 'plain', ''),
     ('insertText', 'w\n', 'quote', 'start', 'edge', 'plain', ''),
+    ('insertText', 'w\n\n', 'heading', 'start', 'edge', 'plain', ''),
     ('insertText', 'w\n\n', 'para', 'start', 'edge', 'plain', ''),
     ('insertText', 'w\n\nw', 'para', 'start', 'edge', 'edge', ''),
     ('insertText', 'w\n\nw+', 'para', 'start', 'edge', 'edge', ''),
@@ -10505,6 +10685,8 @@ SHAPES = frozenset({
     ('updateParagraphStyle', 'normal', 'empty', 'text', 'edge', 'edge', ''),
     ('updateParagraphStyle', 'normal', 'empty', 'text', 'para', 'code', ''),
     ('updateParagraphStyle', 'normal', 'empty', 'text', 'para', 'edge', ''),
+    ('updateParagraphStyle', 'normal', 'heading', 'paras', 'edge', 'heading', ''),
+    ('updateParagraphStyle', 'normal', 'heading', 'paras', 'heading', 'heading', ''),
     ('updateParagraphStyle', 'normal', 'heading', 'part', 'edge', 'para', ''),
     ('updateParagraphStyle', 'normal', 'heading', 'part', 'para', 'para', ''),
     ('updateParagraphStyle', 'normal', 'heading', 'text', 'empty', 'empty', ''),
@@ -11178,7 +11360,8 @@ def _skeleton(doc: dict) -> list[dict]:
         cls = ["mark" if c[0] in (CODE_MARK, "￼") else "link" if c[2] else "styled" if c[1] else "plain"
                for c in p["chars"]]
         out.append({"start": p["start"], "kind": kind, "chars": cls,
-                    "label": p["cell"] is None and text.startswith(FOOTER_LABEL), "cell": p["cell"],
+                    "label": p["cell"] is None and text.startswith((FOOTER_LABEL, FOOTER_LABEL_OLD)),
+                    "cell": p["cell"],
                     "look": _names(looks[p["cell"][:2]][0]) | looks[p["cell"][:2]][1] if p["cell"] else ()})
     return out
 
@@ -12387,11 +12570,18 @@ def _new_before(plan: _Plan, k: int, nxt: dict, new: list[dict], held_new: list)
     next unit, a plain paragraph, which the insert leaves after them as it was (the live run's W2, both runs, after
     each of these and first in the Doc: the Doc and the export as the model gives them). The new words take the style
     of that paragraph's first character but its link (M3), so a style there they must not take is the whole replace
-    (W11); a next unit of another kind, or one the file changes or deletes, is the whole replace (W2)."""
+    (W11); a next unit of another kind, or one the file changes or deletes, is the whole replace (W2). Before the
+    footer's heading label (PT-059, `_label_next`), the one recipe there, which the live run's stage 9 measures:
+    where an empty paragraph stands right above the label, as after a table, a quote or a rule once the old label
+    was made the heading, the new paragraphs go in at that empty paragraph's start, after a newline, each followed by
+    an empty one, the last by that one, so the gdoc is laid out as before the old label; else at the label's start,
+    as above, and `updateParagraphStyle` NORMAL_TEXT over them, which the insert gave the label's heading."""
     p = nxt["paras"][0]
     _not_a_footnote(nxt, "beside new units")
-    if nxt["kind"] != "para" or p["quote"] or p["objects"] or p["list"] or p["named"] != "NORMAL_TEXT" or \
-            not p["chars"] or p["chars"][0][0] == CODE_MARK or p.get("mark"):  # `mark`: the mark stands before it
+    label = plan is not None and not p.get("mark") and _label_next(nxt, plan.doc)
+    if not label and (nxt["kind"] != "para" or p["quote"] or p["objects"] or p["list"] or
+                      p["named"] != "NORMAL_TEXT" or not p["chars"] or p["chars"][0][0] == CODE_MARK or
+                      p.get("mark")):  # `mark`: the mark stands before it
         raise Whole("W2", "a new paragraph after a block, before a unit that is no plain paragraph")
     plan.before_next.add(k + 1)
     expected, text, fix = [], [], []
@@ -12407,12 +12597,35 @@ def _new_before(plan: _Plan, k: int, nxt: dict, new: list[dict], held_new: list)
         expected.append((reading(a), ((), tuple(r for r in runs if _counts(r)), (), ())))
         fix.append((len(text), words))
         text += [c[0] for c in words] + ["\n", "\n"]
+    empty = label and next((q for q in _body_paras(plan.doc) if q["end"] == p["start"] and not q["chars"]), None)
+    if empty:  # at the start of the empty paragraph above the heading label, a newline first, so the gdoc is laid
+        # out as before the old label: empty, the new paragraph, empty, the label (PT-059)
+        p, text, fix = empty, ["\n"] + text[:-1], [(off + 1, words) for off, words in fix]
     at = p["start"]
     reqs = [{"insertText": {"location": {"index": at}, "text": _plain(text)}}]
+    if label and not empty:  # the new paragraphs took the label's heading (PT-059)
+        reqs.append({"updateParagraphStyle": {"range": {"startIndex": at, "endIndex": at + len(text)},
+                                              "paragraphStyle": {"namedStyleType": "NORMAL_TEXT"},
+                                              "fields": "namedStyleType"}})
     for off, words in fix:
         reqs += _style_requests(at + off, words)
     plan.added[k] = expected
     plan.add(at, reqs)
+
+
+def _label_next(du: dict | None, doc: dict) -> bool:
+    """Whether a unit of the Doc's is the footer's heading label (PT-059): a heading of level 1 to 5 outside a table,
+    its words FOOTER_LABEL, and the footer's three items the next paragraphs of words after it, the first opening
+    with the mark; a heading of those words in the body is none, and gets no recipe of the label's."""
+    if du is None or du["kind"] != "heading":
+        return False
+    p = du["paras"][0]
+    if not (p["cell"] is None and p["named"] in ("HEADING_1", "HEADING_2", "HEADING_3", "HEADING_4", "HEADING_5") and
+            "".join(c[0] for c in p["chars"]).strip() == FOOTER_LABEL):
+        return False
+    items = [q for q in _body_paras(doc) if q["start"] >= p["end"] and q["chars"]][:3]
+    return len(items) == 3 and all(q["list"] for q in items) and \
+        "".join(c[0] for c in items[0]["chars"]).startswith(FOOTER_MARK.rstrip())
 
 
 def _not_a_footnote(du: dict | None, how: str) -> None:
@@ -14321,19 +14534,23 @@ def _new_table(plan: _Plan, t: _Texts, blk: list[int], cause: Whole, name: str, 
     does; each cell's words, the last cell first, so no index moves; bold on the first row's, then each word's own
     styles. Anywhere else no table was measured being made. Its first row is no header row to the gdoc, as the
     import's is (`pinTableHeaderRows`), since the one step that sent that request is none of the rule's, and its cells
-    hold explicit defaults the import leaves out (E2 against E3)."""
+    hold explicit defaults the import leaves out (E2 against E3). Since PT-059 also between a plain paragraph and the
+    footer's heading label (`_label_next`), at the one empty paragraph between them, the same requests, which the
+    live run's stage 9 measures."""
     b0, _, a0, a1 = blk
     E, D, pairs, of = t.placed()
     new = t.A[a0:a1]
     starts = [n for n, a in enumerate(new) if len(a.get("src") or []) > 1]
     e = of.get(b0 - 1) if b0 > 0 else None
     plain = ("para", "", "", 0, 0)
+    label = e is not None and of.get(b0) == e + 1 and a1 == len(t.A) - 4 and _ends_in_footer(t.A) and \
+        t.A[a1]["kind"][0] == "heading" and _label_next(D[e + 1], plan.doc)
     if e is None or not a0 or a1 >= len(t.A) or b0 >= len(t.B) or of.get(b0) != e + 1 or \
-            (t.A[a0 - 1]["kind"], t.A[a1]["kind"]) != (plain, plain):
+            (t.A[a0 - 1]["kind"], plain if label else t.A[a1]["kind"]) != (plain, plain):
         refuse("a new table that does not stand between two plain paragraphs, where no request is measured making one")
     gap = [p for p in _body_paras(plan.doc) if D[e]["paras"][-1]["end"] <= p["start"] < _next_start(D, e)]
-    if any(D[k]["kind"] != "para" or D[k].get("literal") for k in (e, e + 1)) or len(gap) != 1 or gap[0]["chars"] or \
-            starts != [0]:
+    if any(D[k]["kind"] != ("heading" if label and k == e + 1 else "para") or D[k].get("literal") for k in (e, e + 1)) \
+            or len(gap) != 1 or gap[0]["chars"] or starts != [0]:
         refuse("a new table that does not stand between two plain paragraphs, where no request is measured making one")
     cells: list[list] = []
     for a, h in zip(new, t.ha[a0:a1]):
@@ -14974,7 +15191,8 @@ def preview_b(args, state: dict, export: str, doc: dict | None, before: str, aft
     doc_footer = split_footer(export, doc_id)[1]
     try:
         plan, kept = _planned(args, state, export, doc, before, after, doc_footer,
-                              _footer_link_as_doc(footer, doc_footer, state.get("link")))
+                              footer_on(_footer_link_as_doc(footer, doc_footer, state.get("link")), doc_footer,
+                                        gdoc_level(doc_footer)))
     except Whole as w:
         return {"write": "replace", "why": str(w), "key": w.key}
     except Refusal as r:  # popped by the caller, which refuses as the push would (`_refused_block`)
@@ -15018,8 +15236,62 @@ def _emptied(doc: dict, export: str, before: _Apart | str, after: _Apart | str, 
     return plan
 
 
+def label_plan(doc_id: str, export: str, doc: dict | None, level: int) -> "_Plan | None":
+    """The requests that make a gdoc's old paragraph label the heading of `level` (PT-059), the gdoc's body and the
+    footer's words, time and link left as they are: the push of the label alone, each shape proven (`plan_b`). None
+    where the gdoc holds no old label, where `level` is 0, or where no proven requests write it, such as right after a
+    code block: the old label then stays, as at a later push (`_planned`), and there it stays (`_code_last`)."""
+    body, doc_footer = split_footer(export, doc_id)
+    if doc is None or doc_footer is None or getattr(doc_footer, "level", FOOTER_LEVEL) or not level or \
+            _code_last(body):
+        return None
+    try:
+        plan = plan_b(doc, export, _Apart(body, doc_footer), _Apart(body, Footer(doc_footer, level)), {})
+        if plan is not None:
+            checked(doc, plan)
+    except Whole:
+        return None
+    return plan
+
+
+def _code_last(body: str) -> bool:
+    """Whether a body ends in a code block, where the gdoc's footer label keeps the level it has (PT-059): right under
+    the block's closing mark a heading label stops the delete of the block (`a code block deleted with a code block
+    or a heading right after it`, CB-030 F22 on the model), which the old label lets through."""
+    us = units(body)[0]
+    return bool(us) and us[-1]["kind"][0] == "code"
+
+
+def _label_written(args, out: dict, d, doc_id: str, export: str, doc: dict | None, level: int, then: str) -> str:
+    """After a whole replace, which sends the old label (`sent_label`): the label made the heading of `level` by
+    `label_plan`'s requests, the gdoc then read again; the export it leaves. A batch Google refuses leaves the old
+    label, which the next push writes again: said among the run's warnings, and in `--json`'s `label_refused`, its
+    status, Google's words and the first request, so a live run names the refusal; so does any other error of Google's
+    or of the network there, a 429 or a 5xx, never one that stops the command before its state is saved."""
+    plan = label_plan(doc_id, export, doc, level)
+    if plan is None:
+        return export
+    reqs = plan.requests()
+    try:
+        d.batch_update(doc_id, reqs, doc.get("revisionId"))
+    except Exception as e:
+        status = getattr(getattr(e, "resp", None), "status", None) or getattr(e, "status", None)
+        # any answer of Google's, a 429 or a 5xx too, or the network failing: the label is the footer's look alone, and
+        # `init` or the whole replace has written the gdoc and the md, so the state is saved and the next write for an
+        # edit tries the label again
+        if status is not None or isinstance(e, OSError) or type(e).__name__ in ("HttpError", "TransportError"):
+            out["label_refused"] = {"status": status, "message": str(e)[:200], "first": json.dumps(reqs[0])[:200]}
+            out["warnings"] = [*out.get("warnings", []), (
+                f"the gdoc's footer label is left the old one: Google did not take the requests that make it the "
+                f"heading ({str(e)[:200]}); the first was {json.dumps(reqs[0])[:200]}; the next write for an edit "
+                f"tries again")]
+            return export
+        raise
+    return read_doc(args, out, d, doc_id, None, then)[1]
+
+
 def _planned(args, state: dict, export: str, doc: dict | None, before: str, after: str, doc_footer,
-             footer) -> tuple[_Plan | None, str]:
+             footer, as_is: bool = False) -> tuple[_Plan | None, str]:
     """The plan of a push, and what it says of a footer it leaves as the Doc has it: the footer added or taken away
     (`footer` against `doc_footer`) is a block of its own (PD-006), and where its rewrite is refused the rest of the
     change is planned with the Doc's footer as it is, so that the refusal of one block that the file's own text
@@ -15028,6 +15300,9 @@ def _planned(args, state: dict, export: str, doc: dict | None, before: str, afte
     so."""
     if getattr(args, "replace", False):
         raise Whole("replace")
+    if footer is not None and doc_footer is not None and _code_last(after) and \
+            getattr(footer, "level", FOOTER_LEVEL) != getattr(doc_footer, "level", FOOTER_LEVEL):
+        footer = Footer(footer, getattr(doc_footer, "level", FOOTER_LEVEL))  # the gdoc's label kept (`_code_last`)
     join = with_footer if _footer_inside(export, state["doc_id"]) else _Apart
     old_full, new_full = join(before, doc_footer), join(after, footer)
     a, b = _read_apart(old_full), _read_apart(new_full)
@@ -15051,13 +15326,21 @@ def _planned(args, state: dict, export: str, doc: dict | None, before: str, afte
             checked(doc, plan)
         return plan, ""
     except Whole as w:  # PD-006: the block rewrite, else a refusal (`Refusal`)
+        if doc_footer is not None and footer is not None and not as_is and \
+                getattr(footer, "level", FOOTER_LEVEL) != getattr(doc_footer, "level", FOOTER_LEVEL):
+            # PT-059's safety net: the label's new level goes only with a change written in place whole. Where any of
+            # it is not, such as the label right after a code block, where no request is proven for it, the plan is
+            # made again with the gdoc's own label, as before PT-059: its time line and the rest of the change
+            # written as they were, never a refusal, a whole replace or another block rewrite for the label
+            return _planned(args, state, export, doc, before, after, doc_footer,
+                            Footer(footer, getattr(doc_footer, "level", FOOTER_LEVEL)), as_is=True)
         try:
             return plan_blocks(doc, export, old_full, new_full, cfg, w,
                                (doc_footer is not None, footer is not None)), ""
         except Refusal as r:
             if not r.footer or (doc_footer is None) == (footer is None):
                 raise
-            plan, _ = _planned(args, state, export, doc, before, after, doc_footer, doc_footer)
+            plan, _ = _planned(args, state, export, doc, before, after, doc_footer, doc_footer, as_is=True)
             return plan, (f"the gdoc's footer is left as it is, {'with no footer' if doc_footer is None else 'not '
                           'taken away'}: md2gdoc cannot yet {'add' if doc_footer is None else 'take away'} the "
                           f"footer without risking the gdoc's other content ({r.reason}); every later push tries "
@@ -15364,7 +15647,8 @@ def push_b(args, out: dict, md: Path, state: dict, d, export: str, doc: dict | N
     doc_footer = split_footer(export, doc_id)[1]
     try:
         plan, kept = _planned(args, state, export, doc, before, after, doc_footer,
-                              _footer_link_as_doc(footer, doc_footer, state.get("link")))
+                              footer_on(_footer_link_as_doc(footer, doc_footer, state.get("link")), doc_footer,
+                                        gdoc_level(doc_footer)))
     except Whole as w:  # --replace (PD-006); `replace_instead`'s is the Refusal below
         if w.key != "replace":  # never a whole replace the person did not ask for
             raise RuntimeError(f"a whole replace not asked for: {w}") from w
@@ -15481,16 +15765,20 @@ def _replace_b(args, out: dict, md: Path, state: dict, d, export: str, after: st
     sent = to_send(after, footer)
     d.update(doc_id, sent)
     moved = carry_comments(d, doc_id, comments)
-    _, new_export, _ = read_doc(args, out, d, doc_id, None, (
-        f"the Doc was written and {state_path(md).name} was not, so the next sync reads both sides as changed and "
-        f"merges them; run sync"))
+    then = (f"the Doc was written and {state_path(md).name} was not, so the next sync reads both sides as changed and "
+            f"merges them; run sync")
+    _, new_export, new_doc = read_doc(args, out, d, doc_id, None, then)
+    imported = new_export
+    if footer is not None and GDOC_LEVEL:  # the label, sent as the old paragraph, made the heading (PT-059)
+        new_export = _label_written(args, out, d, doc_id, new_export, new_doc,
+                                    footer_on(footer, split_footer(export, doc_id)[1], GDOC_LEVEL).level, then)
     state.update(version=d.version(doc_id), snapshot=split_footer(new_export, doc_id)[0], local=after)
     state.pop(PENDING, None)
     save_state(md, state)
     how = f"a whole replace ({why}){_carried(moved)}"
     errors = ([said] if said else []) + _uncarried(moved)
-    if not _reads_as(new_export, sent):
-        lost = diff(sent, new_export, f"{md} (sent)", f"{md} (Doc)")
+    if not _reads_as(imported, sent):
+        lost = diff(sent, imported, f"{md} (sent)", f"{md} (Doc)")
         errors.append(f"the Doc reads otherwise than the file after Google's import; `pull --force` would write it "
                       f"back (docs/features.md lists what the converter loses):\n{lost}")
     return _finish(args, out, EXIT_OK, verb, pushed=True, doc_id=doc_id, link=state["link"], version=state["version"],

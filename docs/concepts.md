@@ -47,9 +47,11 @@ than replace. Where it is `false`, an edits-only md keeps refusing. `--replace` 
 - `push` (md to gdoc) is refused while the gdoc has changed since the last sync; `pull` (gdoc to md) while the md has,
   unless given `--force`.
 - A pending suggestion in the gdoc stops `pull`, `push` and `sync`, exit 3, until you accept or reject it there.
-- Both sides end with md2gdoc's footer, `Read-only Footer For Sync` and three lines under it: the time of the last
-  change, the md's path and the gdoc's link. A write refreshes it, and it never counts as a change; `--no-footer` on
-  `init` leaves it out.
+- Both sides end with md2gdoc's footer, the heading `## Read-only Footer - DO NOT EDIT BELOW` and three lines under
+  it: the time of the last change, the md's path and the gdoc's link. A write refreshes it, and it never counts as a
+  change; `--no-footer` on `init` leaves it out. An earlier md2gdoc's footer, whose label is the paragraph `Read-only
+  Footer For Sync`, gets the heading at each side's next write for an edit, except in a gdoc whose body ends in a code
+  block, which keeps the old label until it ends otherwise.
 
 ## Rules 1: an older md, or the Docs API off
 

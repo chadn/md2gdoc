@@ -1,6 +1,6 @@
 {
  "format": 1,
- "docs_created": 622,
+ "docs_created": 642,
  "docs_ceiling": 700,
  "docs_by_stage": {
   "1": 64,
@@ -10,7 +10,8 @@
   "5": 37,
   "6": 28,
   "7": 58,
-  "8": 8
+  "8": 8,
+  "9": 20
  },
  "docs_by_item": {
   "B1": 30,
@@ -72,6 +73,10 @@
   "M6": 15,
   "M7": 4,
   "M8": 6,
+  "N1a": 2,
+  "N1b": 2,
+  "N1c": 2,
+  "N2": 14,
   "W1": 5,
   "W10": 6,
   "W11": 20,
@@ -93,10 +98,11 @@
   "5": 60,
   "6": 150,
   "7": 58,
-  "8": 8
+  "8": 8,
+  "9": 24
  },
  "docs_left_by_name_at_the_end": [],
- "ended": "2026-12-17T23:48:41Z",
+ "ended": "2026-12-29T05:45:10Z",
  "stage_4_ledger": {
   "caps": {
    "gdocs": 150,
@@ -208,5 +214,29 @@
   "gdocs_made": 8,
   "gdocs_trashed": 8,
   "gdocs_in_the_trash_by_a_drive_get": 8
+ },
+ "stage_9_ledger": {
+  "caps": {
+   "gdocs": 24,
+   "calls": 1500
+  },
+  "calls": 905,
+  "calls_by_name": {
+   "batch_update (md2gdoc)": 64,
+   "documents.get": 20,
+   "export (md2gdoc)": 332,
+   "files.create": 20,
+   "files.export": 60,
+   "files.get (trashed)": 20,
+   "files.list": 1,
+   "files.update (trash)": 20,
+   "get_doc (comments) (md2gdoc)": 2,
+   "get_doc (md2gdoc)": 186,
+   "update (md2gdoc)": 20,
+   "version (md2gdoc)": 160
+  },
+  "gdocs_made": 20,
+  "gdocs_trashed": 20,
+  "gdocs_in_the_trash_by_a_drive_get": 20
  }
 }

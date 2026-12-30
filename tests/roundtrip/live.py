@@ -47,11 +47,17 @@ Stage 8, the fifth live run (PT-066, step 4 of the plan of 2026-12-15), does as 
 of a task list, then held shut by a guard of their own, lifted for the run alone (the measurements' `lift`): items K1
 to K4.
 
+Stage 9, the sixth live run (PT-059, its plan of 2026-12-25), does as stage 7 with the footer's heading label in the
+gdoc, md2gdoc's `GDOC_LEVEL` 2 for the run alone (`gdoc_level`), the guard of `proven` off for the shapes
+tests/test_writer.py's HEADING_LABEL_SHAPES names alone: items N1a, N1b, N1c, md2gdoc's own `init` the setup, which
+sends the old label and makes it the heading; and N2, a gdoc as release 0.2.0's `init` leaves it, the old label
+imported, `GDOC_LEVEL` 0 for the setup alone.
+
   uv run --script tests/roundtrip/live.py token --ledger PATH
   python3 tests/roundtrip/live.py dry [--item ID ...]
-  uv run --script tests/roundtrip/live.py run --stage 1..8 --limit N [--item ID ...] [--again] --ledger PATH
+  uv run --script tests/roundtrip/live.py run --stage 1..9 --limit N [--item ID ...] [--again] --ledger PATH
       [--calls CALLS] [--gdocs GDOCS]
-  uv run --script tests/roundtrip/live.py verify --stage 1..8 --ledger PATH
+  uv run --script tests/roundtrip/live.py verify --stage 1..9 --ledger PATH
   uv run --script tests/roundtrip/live.py leftover | sweep --ledger PATH
   python3 tests/roundtrip/live.py status | readme [--check]
 """
@@ -101,7 +107,8 @@ DOC_NAME = NAME + " {}"
 # no further Doc is created. The ids of the Docs not yet trashed are kept beside it.
 LEDGER, ALIVE = "docs-step-3-live.json", "live-docs-alive.json"
 CEILING = 700
-STAGE_MOST = {1: 80, 2: 130, 3: 240, 4: 150, 5: 150, 6: 150, 7: 150, 8: 30}  # the most a stage's `--limit` may be
+STAGE_MOST = {1: 80, 2: 130, 3: 240, 4: 150, 5: 150, 6: 150, 7: 150, 8: 30, 9: 24}  # the most a stage's `--limit`
+# may be
 # Stage 4 (PT-066 plan step 5) runs under the session's terms of PLR-20261212-01 besides: at most CAPS gdocs and calls
 # to Google, every call counted (each try of it) in a ledger the command line names, outside the repository, which
 # lists every gdoc made, when, and when it was trashed; the run stops before a call that would pass a cap, keeping a
@@ -519,7 +526,7 @@ def word_edit(needle: str | None, word: str | None, new: str = EDITED):
         if i < 0:
             flags, offset, found = _flags(d.doc), 0, None
             for line in d.text.split("\n"):
-                if line.strip() and "md2gdoc" not in line and md2gdoc.FOOTER_LABEL not in line:
+                if line.strip() and "md2gdoc" not in line and "Read-only Footer" not in line:
                     for m in WORD.finditer(line):
                         if not any(flags[offset + m.start():offset + m.end()]):
                             found = (offset + m.start(), len(m.group()))
@@ -1310,11 +1317,11 @@ def _footer_lines(d: pilot.Doc) -> list[str]:
 
 def _footer_on(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
     pa = _case("PA-001")
-    return writer(pa, md2gdoc.with_footer(pa, _footer_lines(d)))(d, f)
+    return writer(pa, md2gdoc.with_footer(pa, md2gdoc.Footer(_footer_lines(d), 0)))(d, f)  # the label recorded
 
 
 def _footer_off_raw(d: pilot.Doc, f: pilot.Doc) -> list[dict]:
-    if md2gdoc.FOOTER_LABEL not in d.text:
+    if "Read-only Footer" not in d.text:  # either label, the heading or the old paragraph
         raise NoPlace("the Doc holds no footer")
     if md2gdoc.split_footer(CURRENT["export"], d.doc["documentId"])[1] is None:
         raise NoPlace("md2gdoc reads no footer in the export")
@@ -1669,10 +1676,10 @@ def closing_of(plan, export: str, after: str | None = None) -> str:
 
 def _seen_of(text: str) -> str:
     """The text a read after `files.create` waits for: `Para after the block.` where the file holds it, else its
-    last line's words."""
+    last line's words; none for an empty file (stage 9's N1c)."""
     if SEEN in text:
         return SEEN
-    return next(line for line in reversed(text.split("\n")) if line.strip()).strip("`# ")
+    return next((line for line in reversed(text.split("\n")) if line.strip()), "").strip("`# ")
 
 
 def recorded(cid: str, eid: str) -> str:
@@ -1844,8 +1851,8 @@ def item_b5() -> list[dict]:
               f"`createParagraphBullets` {PRESET} over it to the body's end", _nested(("\t\tDelta deep",)))])]
 
 
-FOOTER_CODE = md2gdoc.with_footer("Para before the block.\n\n```python\nalpha = 1\nbeta = 2\n```\n", [
-    md2gdoc.FOOTER_MARK + CLOCK.format(0), "`notes/file.md`", "https://docs.google.com/document/d/0000/edit"])
+FOOTER_CODE = md2gdoc.with_footer("Para before the block.\n\n```python\nalpha = 1\nbeta = 2\n```\n", md2gdoc.Footer([
+    md2gdoc.FOOTER_MARK + CLOCK.format(0), "`notes/file.md`", "https://docs.google.com/document/d/0000/edit"], 0))
 
 
 def item_b7() -> list[dict]:
@@ -2287,8 +2294,8 @@ LIT_CODE = "```python\nqq = 1\n```"
 MARKS = "Para one here.\n\nPara two here.\n\nPara three here.\n\nPara four here.\n\nPara after the block.\n"
 MARKS_CODE = "```js\nf(a, b); x: y! z? ~ / \"q\" 'r'\n```"
 MARKS_QUOTE = "> Delta quote one\n> epsilon quote two"
-FOOTED = md2gdoc.with_footer("Para before the block.\n\nPara two here.\n", [
-    md2gdoc.FOOTER_MARK + CLOCK.format(0), "`notes/file.md`", "https://docs.google.com/document/d/0000/edit"])
+FOOTED = md2gdoc.with_footer("Para before the block.\n\nPara two here.\n", md2gdoc.Footer([
+    md2gdoc.FOOTER_MARK + CLOCK.format(0), "`notes/file.md`", "https://docs.google.com/document/d/0000/edit"], 0))
 
 
 def put(*places: tuple[str, str]):
@@ -3679,7 +3686,7 @@ def _to_the_footer(shape: tuple) -> bool:
 def _emptied_named(body: str) -> list[tuple]:
     """The shapes of the delete to the footer, as md2gdoc plans it on the model's import of the file with a footer."""
     W, D = _writer_tests()
-    text = md2gdoc.with_footer(body, FOOTER_LINES)
+    text = md2gdoc.with_footer(body, md2gdoc.Footer(FOOTER_LINES, 0))  # the label the gdoc holds (GDOC_LEVEL)
     doc = D.Doc.parse(text, exact=False)
     get, export = doc.get(), doc.export()
     keep = md2gdoc.proven
@@ -3699,7 +3706,7 @@ def item_g6() -> list[dict]:
         out.append({**G(f"G6 everything above the footer deleted, first {what}", body, OWN + ": `md2gdoc init`, its "
                         "state taken over, then the md emptied", [
                             {**sync_step("emptied", "every line of the md above the footer deleted; then `md2gdoc "
-                                         "sync`", lambda t: t[t.index(md2gdoc.FOOTER_LABEL):]),
+                                         "sync`", lambda t: t[re.search(r"(?m)^(?:#+ )?Read-only Footer", t).start():]),
                              "edits": (), "writes": True}, quiet_last()], _emptied_named(body), setup="init_taken")})
     for what, body in OPEN_ENDS:
         sent = md2gdoc.to_send(body, FOOTER_LINES)
@@ -4750,6 +4757,144 @@ STAGE_8 = {  # in the order of worth the brief gives
 ITEMS.update(STAGE_8)
 
 
+# ---- stage 9, the sixth live run (PT-059): the footer's label the heading `## Read-only Footer - DO NOT EDIT BELOW`
+# in the gdoc as in the md, `GDOC_LEVEL` 2 for the run alone (`product_env`); md2gdoc's own `init` and syncs, the guard
+# of `proven` off for HEADING_LABEL_SHAPES alone, the shapes tests/test_writer.py `FooterHeading` names on the model
+# that SHAPES does not hold; each step held to the model's answer, as stage 7 holds its own. Every write at the body's
+# end that release 0.2.0 makes before the old label, made before the heading, and the old label made the heading
+# after each kind of last block; each sync moves the time line on the item right under the heading. An unfinished
+# measurement, cut short by a cap or by a call that failed past its retries, proves nothing: it is kept under
+# `unfinished`, never among `measurements`, which alone `stage_rule(9)` may read (the plan's rule)
+TYPED_TASK = "- [ ] T-003 typed under the footer\n"  # a task line a tool appended, as chadkit/tasks.md holds
+
+
+def heading_shapes() -> list[tuple]:
+    """The shapes stage 9 lets through, tests/test_writer.py's HEADING_LABEL_SHAPES."""
+    return sorted(_writer_tests()[0].HEADING_LABEL_SHAPES)
+
+
+def above_footer(block: str):
+    """The md with `block` put at its body's end, right above its footer, the footer as it stands."""
+    def edit(text: str) -> str:
+        body, footer = md2gdoc.split_footer(text)
+        if footer is None:
+            raise NoPlace("the md holds no footer")
+        return md2gdoc.with_footer(body + block, footer)
+    return edit
+
+
+# What the read after `init` waits for (`seen`): the label's first words, which only `init`'s whole replace puts in,
+# and which Google exports as written under either label: `## **Read-only Footer For Sync**` (FT-564's raw import)
+# and the paragraph `Read-only Footer For Sync` (the live run's B7 and E4, both runs); bold and an escaped hyphen
+# stand after them. Never the md's last line, which Google exports otherwise for an image (IM-001: `![alpha
+# image][image1]` and its definition) and for a code block's fence, which `_seen_of` reads as nothing.
+N_SEEN = "Read-only Footer"
+
+
+def N(name: str, markdown: str, source: str, syncs: list[tuple], init_level: int = 2, allow=None) -> dict:
+    """A product run of stage 9: `init` with the gdoc's label at `init_level`, then each sync's md edit, `md2gdoc
+    sync`, and a quiet sync last, `GDOC_LEVEL` 2 for every sync; the guard of `proven` lifted for `allow`,
+    HEADING_LABEL_SHAPES unless given."""
+    steps = [{**sync_step(title, f"{what}; then `md2gdoc sync`", edit), "edits": (), "writes": True}
+             for title, what, edit in syncs] + [quiet_last()]
+    return {**G(name, markdown, source, steps, heading_shapes() if allow is None else allow), "seen": N_SEEN,
+            "setup": "init_b", "gdoc_level": 2, "init_level": init_level}
+
+
+def _n(title: str, block: str, what: str) -> tuple:
+    return title, what, above_footer(block)
+
+
+TABLE_9 = "| a | b |\n| --- | --- |\n| c | d |\n"
+
+
+def item_n1a() -> list[dict]:
+    return [N("N1a a heading, a paragraph, a table and a paragraph above the heading label",
+              "Alpha para.\n\n## Alpha heading\n", OWN + ": a paragraph and a heading", [
+                  _n("a heading under it", "## Beta heading\n", "a heading put right under the md's last heading"),
+                  _n("a paragraph under that", "\nPara after heading.\n", "a paragraph put under it"),
+                  _n("a table", "\n" + TABLE_9, "a table of two rows put under that paragraph"),
+                  _n("a paragraph under the table", "\nPara after table.\n", "a paragraph put under the table")])]
+
+
+def item_n1b() -> list[dict]:
+    return [N("N1b lists and paragraphs above the heading label", "Alpha para.\n", OWN + ": one paragraph", [
+        _n("a list item", "\n- Item one\n", "a `-` list of one item put at the end"),
+        _n("a list item under it", "- Item two\n", "a second item put right under it"),
+        _n("a paragraph under the list", "\nPara after list.\n", "a paragraph put under the list"),
+        _n("a box", "\n- [ ] Box one\n", "a task list of one open box put under it"),
+        _n("a box under it", "- [ ] Box two\n", "a second open box put right under it"),
+        _n("a paragraph under the boxes", "\nPara after box.\n", "a paragraph put under the boxes")])]
+
+
+def item_n1c() -> list[dict]:
+    return [N("N1c a paragraph first, a quote and a code block above the heading label", "", OWN + ": an empty md, "
+              "its footer alone", [
+        _n("a paragraph", "Para one.\n", "a paragraph put in the md of its footer alone, first in the gdoc"),
+        _n("a quote", "\n> A quote.\n", "a quote put under it, written in its literal form"),
+        _n("a paragraph under the quote", "\nPara after quote.\n", "a paragraph put under the quote"),
+        _n("a code block", "\n```\nx = 1\n```\n", "a code block put under it, written in its literal form")])]
+
+
+N2_LAST = (("a table", TABLE_9), ("a quote", "> A quote.\n"), ("a code block", "```\nx = 1\n```\n"),
+           ("a rule", "---\n"), ("an image", f"![an image]({cases_mod.IMAGE})\n"))
+
+
+def item_n2() -> list[dict]:
+    word = ("a word changed", "`Alpha` made `Alef` in the md's first paragraph, which makes the label the heading in "
+            "the same batch", lambda t: t.replace("Alpha para.", "Alef para.", 1))
+    again = ("a word changed again", "`Alef` made `Alpha` again, the label no longer right under the code block",
+             lambda t: t.replace("Alef para.", "Alpha para.", 1))
+    # an image's gdoc has no model answer (the model makes no gdoc of the md), so nothing beyond SHAPES is let
+    # through there: what it proves, stage 9's other measurements prove, and step 6's rule takes no shape from it
+    out = [N(f"N2 the old label after {what}", "Alpha para.\n\n" + last, OWN + f": a paragraph and {what} last", [
+        word, _n("a paragraph at the end", "\nPara at the end.\n", f"a paragraph put under {what}"),
+        *([again] if what == "a code block" else [])], 0, [] if what == "an image" else None)
+        for what, last in N2_LAST]
+    out.append(N("N2 the old label after a numbered item", "Alpha para.\n\n1. First item\n",
+                 OWN + ": a paragraph and a numbered list of one item last", [
+                     word, _n("a numbered item under it", "2. Second item\n", "a numbered item put right under it")],
+                 0))
+    out.append(N("N2 the old label after ticked boxes", "Alpha para.\n\n- [x] Done one\n- [x] Done two\n",
+                 OWN + ": a paragraph and two ticked boxes last, as chadkit/tasks.md ends", [
+                     word, _n("a box under the ticked ones", "- [ ] Box new\n", "an open box put right under them"),
+                     ("a task line under the footer", "a task line typed under the md's footer, as a tool appends "
+                      "one", lambda t: t + TYPED_TASK),
+                     _n("a paragraph at the end", "\nPara at the end.\n", "a paragraph put under the boxes")], 0))
+    return out
+
+
+def _s9(title: str, make, docs: int, asked: str, **more) -> dict:
+    return {"stage": 9, "title": title, "make": make, "docs": docs, "asked": asked, **more}
+
+
+STAGE_9 = {
+    "N1a": _s9("a heading, a paragraph, a table and a paragraph right above the heading label", item_n1a, 2,
+               "Whether `init` makes the old label the heading as the model does, and a heading right under the md's "
+               "last heading, a paragraph under it (at the label's start, made NORMAL_TEXT), a table under that (at "
+               "the empty paragraph above the label) and a paragraph under the table (at that empty paragraph, a "
+               "newline first), each right above the heading label, come out as the model says; a sync after them "
+               "quiet."),
+    "N1b": _s9("lists and paragraphs right above the heading label", item_n1b, 2,
+               "Whether a list item, an item right under it, a paragraph, a box, a box under it and a paragraph, each "
+               "put right above the heading label, come out as the model says, the time line on the item under the "
+               "heading moved by each sync; a sync after them quiet."),
+    "N1c": _s9("a paragraph first, a quote and a code block right above the heading label", item_n1c, 2,
+               "Whether `init` of an md of its footer alone makes the old label the heading, and a paragraph put in "
+               "first in the gdoc (at the label's start, made NORMAL_TEXT), a quote in its literal form, a paragraph "
+               "under the quote and a code block in its literal form, each right above the heading label, come out "
+               "as the model says; a sync after them quiet."),
+    "N2": _s9("the old label made the heading after each kind of last block", item_n2, 14,
+              "Whether a gdoc as release 0.2.0 leaves it, its body ending in a table, a quote, a rule, an image, a "
+              "numbered item or ticked boxes, gets the heading label in the batch of a word changed, as the model "
+              "says, and then the write 0.2.0 makes after that block, right above the heading: a paragraph, a "
+              "numbered item, or a box, a task line typed under the footer and a paragraph; after a code block, the "
+              "old label kept by those two writes and made the heading by a word changed again; a sync after them "
+              "quiet."),
+}
+ITEMS.update(STAGE_9)
+
+
 def _files_linked(text: str) -> str:
     """A step's words with each of this repository's md files it names (stage 7's excerpts, `chadkit/tasks.md
     ad84b5db25 part 0`, and G5's target `docs/setup.md`) a link from the README's folder, as the gate's
@@ -5129,6 +5274,21 @@ class ModelDrives(FakeProductDrive):
     def __init__(self):
         super().__init__()
         self.docs: dict = {}
+        self.imports = False  # stage 9: `files.update` the model's import of the markdown sent, as `create` makes one
+
+    def update(self, doc_id: str, markdown: str) -> int:
+        """`files.update`; for stage 9 (`imports`, `run_product`), the gdoc the model's import makes of the markdown,
+        as tests/test_writer.py `ImportingDrive` makes it, so that `init`'s footer, sent by a whole replace, is in the
+        model's gdoc; before it, the pilot's fake alone, which every stage before keeps."""
+        rev = super().update(doc_id, markdown)
+        if self.imports and doc_id in self.docs:
+            W, D = _writer_tests()
+            doc = D.Doc.parse(markdown, exact=False)
+            if doc is not None:
+                doc.revision = self.docs[doc_id].doc.revision + 1
+                self.docs[doc_id] = W.ModelDrive(doc)
+                return doc.revision
+        return rev
 
     def create(self, name: str, markdown: str, folder) -> dict:
         W, D = _writer_tests()
@@ -5364,7 +5524,7 @@ def product_env(ctx: Run, argv: list[str], take_over: bool = True):
     guard(ctx.cfg, md2gdoc.config_dir())
     keep = (os.environ.get("MD2GDOC_CONFIG_DIR"), md2gdoc.TAKE_OVER, md2gdoc.READ_GAP, md2gdoc.connect,
             md2gdoc.footer_now, os.getcwd(), sys.argv, rt.pool_dir, md2gdoc.BLOCK_GUARD, md2gdoc.proven,
-            md2gdoc.sendable_target)
+            md2gdoc.sendable_target, md2gdoc.GDOC_LEVEL)
     pool = rt.pool_dir()  # the recorder's ledger, pacing and list of Docs alive stay where they are
     real_footer = md2gdoc.footer_now
 
@@ -5380,6 +5540,8 @@ def product_env(ctx: Run, argv: list[str], take_over: bool = True):
     md2gdoc.connect = factory  # `uses_config` reads the config file where the Drive is md2gdoc's `connect`
     md2gdoc.footer_now = lambda md, link: [md2gdoc.FOOTER_MARK + ctx.clock, *real_footer(md, link)[1:]]
     try:
+        if getattr(ctx, "gdoc_level", None) is not None:  # stage 9: the gdoc's label level for this run alone
+            md2gdoc.GDOC_LEVEL = ctx.gdoc_level
         md2gdoc.BLOCK_GUARD = not ctx.m.get("unguarded")  # off for a measurement of stage 4's block rewrite alone
         if ctx.m.get("allow"):  # stage 7: the guard of `proven` off for the shapes the measurement names alone
             named, kept = frozenset(map(tuple, ctx.m["allow"])), keep[9]
@@ -5395,6 +5557,7 @@ def product_env(ctx: Run, argv: list[str], take_over: bool = True):
         md2gdoc.TAKE_OVER, md2gdoc.READ_GAP, md2gdoc.connect, md2gdoc.footer_now = keep[1:5]
         os.chdir(keep[5])
         sys.argv, rt.pool_dir, md2gdoc.BLOCK_GUARD, md2gdoc.proven, md2gdoc.sendable_target = keep[6:11]
+        md2gdoc.GDOC_LEVEL = keep[11]
         md2gdoc.CONFIG.clear()
 
 
@@ -5703,6 +5866,8 @@ def run_product(live: Recorder, item: str, m: dict, run: str) -> dict:
     """One run of a product measurement on a Doc of its own, which is trashed whatever happens, its folder gone."""
     ctx = Run(live, item, m, run)
     out: dict = {"run": run, "_at": rt.now(), "route": "files.create" if m["setup"] == "put" else "init"}
+    if isinstance(getattr(live, "d", None), ModelDrives):
+        live.d.imports = m.get("gdoc_level") is not None  # stage 9 on the model: `init`'s whole replace imported
     try:
         ctx.md.write_bytes(m["markdown"].encode("utf-8"))
         if m["setup"] == "put":
@@ -5722,8 +5887,11 @@ def run_product(live: Recorder, item: str, m: dict, run: str) -> dict:
                 "footer": False})
         else:
             # with `TAKE_OVER` off, as release A's `init` wrote every state of rules 1 a user has (M6 measures
-            # the take-over of one); on, since stage 3c, `init` makes rules 2 itself
-            out["init"] = cmd = product(ctx, ["init", ctx.md.name], take_over=False)
+            # the take-over of one); on, since stage 3c, `init` makes rules 2 itself, as `init_b` runs it (stage 9),
+            # its gdoc's label at the level the measurement gives the setup (`init_level`)
+            ctx.gdoc_level = m.get("init_level", m.get("gdoc_level"))
+            out["init"] = cmd = product(ctx, ["init", ctx.md.name], take_over=m["setup"] == "init_b")
+            ctx.gdoc_level = m.get("gdoc_level")
             if not ctx.made or cmd["exit"] != 0:
                 out["init_failed"] = True
                 return out
@@ -6676,7 +6844,7 @@ def observed_4(item: str, ms: dict) -> list[str]:
                     x.replace("\t", "\\t") for x in items_of(step["after"]["documents.get"])))
         if item == "B7":
             paras = [_ptext(p) for p in _paras(run["before"]["documents.get"])]
-            label = next((t for t in paras if md2gdoc.FOOTER_LABEL in t), None)
+            label = next((t for t in paras if "Read-only Footer" in t), None)
             said.append("the footer's label " + ("is in no paragraph" if label is None else
                                                  "shares a paragraph with the code block's closing mark U+E907"
                                                  if md2gdoc.CODE_MARK in label else "is a paragraph of its own"))

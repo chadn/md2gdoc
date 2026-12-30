@@ -46,6 +46,10 @@ md2gdoc.READ_GAP = 0  # no wait between the two exports of a settled read (PD-00
 # and no command takes it over; tests/test_release_b.py `SwitchedOn` holds every command with the switch on.
 RELEASE_A = patch.object(md2gdoc, "TAKE_OVER", False)
 
+# record.py, frozen, finds the footer in a recorded text by md2gdoc's FOOTER_LABEL, the old words when the record was
+# made: the tests that run its placing of an edit read that label so (PT-059); they run no command of md2gdoc's
+AS_RECORDED = patch.object(md2gdoc, "FOOTER_LABEL", md2gdoc.FOOTER_LABEL_OLD)
+
 
 def setUpModule():
     RELEASE_A.start()
@@ -742,6 +746,7 @@ class Recomputed(unittest.TestCase):
     """What the record stores and can also be computed from other things it stores: each must come out the same, so
     a changed byte in either is caught even when every digest was updated with it."""
 
+    @AS_RECORDED
     def test_an_edit_s_requests_follow_from_the_doc_before_it_and_the_needle(self):
         def check(doc: dict, entry: dict, label: str):
             reqs, used = rt.plan_doc_edit(doc, entry["edit"])
@@ -804,6 +809,7 @@ class Recomputed(unittest.TestCase):
                     judged = [r for r in reads if r is not None]
                     self.assertEqual(entry.get(rt.UNSETTLED), all(judged) if judged else None, label)
 
+    @AS_RECORDED
     def test_a_file_edit_s_text_follows_from_the_file_after_init_and_the_edit(self):
         for case_id, rec in RECORDS.items():
             for part, seen in tool_parts(rec):
@@ -875,7 +881,7 @@ class Recomputed(unittest.TestCase):
                     self.assertEqual(edit.get("by"), "paragraph break" if "\n" in put else "U+000B" if VT in put
                                      else None)
                     self.assertEqual(edit.get("by") is not None, edit.get("by", "no such text") in edit["kind"])
-                footer = -1 if md2gdoc.FOOTER_LABEL in case["markdown"] else text.find(md2gdoc.FOOTER_LABEL)
+                footer = -1 if md2gdoc.FOOTER_LABEL_OLD in case["markdown"] else text.find(md2gdoc.FOOTER_LABEL_OLD)
                 above = footer < 0 or sum(len(x) for x in rt.paragraphs(text)[:landed["at"]]) + len(was) <= footer
                 if edit["target"] == "footer":
                     self.assertFalse(above, "an edit named for the footer landed above it")
@@ -899,7 +905,7 @@ class Recomputed(unittest.TestCase):
                         self.assertEqual(landed["at"], 0)
                     else:  # the last paragraph of the content: the footer's label, where there is one, follows
                         rest = "".join(rt.paragraphs(text)[landed["at"] + len(landed["before"]):])
-                        self.assertTrue(not rest.strip("\n") or rest.lstrip("\n").startswith(md2gdoc.FOOTER_LABEL))
+                        self.assertTrue(not rest.strip("\n") or rest.lstrip("\n").startswith(md2gdoc.FOOTER_LABEL_OLD))
 
     def test_a_file_edit_landed_where_its_name_says(self):
         fence = ("```", "~~~")
@@ -916,8 +922,8 @@ class Recomputed(unittest.TestCase):
                                                             rt.paragraphs(entry["file_before_sync"]["text"])))
                         was = [line.strip(" \t>\n") for line in landed["before"]]
                         # a case whose own text holds the label (FT-002) has no footer to be above or under
-                        footer = -1 if md2gdoc.FOOTER_LABEL in cases.BY_ID[case_id]["markdown"] else \
-                            file.find("\n" + md2gdoc.FOOTER_LABEL + "\n")
+                        footer = -1 if md2gdoc.FOOTER_LABEL_OLD in cases.BY_ID[case_id]["markdown"] else \
+                            file.find("\n" + md2gdoc.FOOTER_LABEL_OLD + "\n")
                         at = sum(len(x) for x in rt.paragraphs(file)[:landed["at"]])
                         # lines put in right above the label are above the footer; the label's own line is in it
                         above = footer < 0 or at <= footer or (at == footer + 1 and not landed["before"])
@@ -1963,8 +1969,9 @@ class Edits(unittest.TestCase):
             self.assertEqual(len(new), len(case["markdown"]) + 1, case_id)
             self.assertEqual(new.replace("\n", ""), case["markdown"].replace("\n", ""), case_id)
 
+    @AS_RECORDED
     def test_the_end_of_the_content_is_above_the_footer(self):
-        label = md2gdoc.FOOTER_LABEL
+        label = md2gdoc.FOOTER_LABEL_OLD
         text = f"A\n\nB\n\n{label}\n\n* x\n"
         end = rt.apply_file_edit(text, {"op": "insert", "where": "FILE_END", "text": "\nE\n"})[0]
         self.assertEqual(end, f"A\n\nB\n\nE\n\n{label}\n\n* x\n")

@@ -1028,3 +1028,121 @@ class TheVerdictsReadings(unittest.TestCase):
             lv.pop("glyphFormat", None)
         live._unmodelled(before, ours, google)
         self.assertEqual(google["lists"][list_id]["listProperties"]["nestingLevels"][0].get("glyphFormat"), "%0)")
+
+
+class TestStage9(unittest.TestCase):
+    """PT-059's live run, stage 9, before it is sent: its items within the plan's caps, and every step on the model as
+    planned, every shape it sends that SHAPES does not hold one of tests/test_writer.py's HEADING_LABEL_SHAPES."""
+
+    CAPS = {"gdocs": 24, "calls": 1500}  # the plan's caps, given to `run --gdocs --calls`
+
+    def test_its_items_fit_the_caps(self):
+        """N1a, N1b, N1c and N2, each measurement on two gdocs; under 24 gdocs with one measurement made again and the
+        third runs where two differ, and under the cap of calls by `estimate`, a trash and its check for each gdoc,
+        with room for N1b made again. Each `GDOC_LEVEL` 2 for its syncs, `init` its setup, N2's at level 0, the read
+        after it waiting for the label's first words; the guard of `proven` lifted for HEADING_LABEL_SHAPES alone, but
+        for N2's image, which has no model answer."""
+        import test_writer as W  # noqa: PLC0415
+        stage9 = [item for item, spec in live.ITEMS.items() if spec["stage"] == 9]
+        self.assertEqual(stage9, ["N1a", "N1b", "N1c", "N2"])
+        docs = calls = most = 0
+        for item in stage9:
+            self.assertEqual(sum(len(live.runs_of(m)) for m in PLANNED[item]), live.ITEMS[item]["docs"], item)
+            for m in PLANNED[item]:
+                with self.subTest(measurement=m["name"]):
+                    self.assertEqual((m["setup"], m["gdoc_level"], m["init_level"]),
+                                     ("init_b", 2, 0 if item == "N2" else 2))
+                    # the image's gdoc has no model answer: nothing beyond SHAPES let through there
+                    self.assertEqual({tuple(x) for x in m["allow"]},
+                                     set() if "image" in m["name"] else set(W.HEADING_LABEL_SHAPES))
+                    self.assertEqual(m["seen"], live.N_SEEN)  # what Google exports of either label, not the md's end
+                    self.assertEqual(m["steps"][-1]["expect"], "quiet")
+                docs += len(live.runs_of(m))
+                cost = live.estimate(m) + 2 * len(live.runs_of(m))
+                calls, most = calls + cost, max(most, cost)
+        self.assertEqual(docs, 20)
+        self.assertLessEqual(docs + 2 + 2, min(self.CAPS["gdocs"], live.STAGE_MOST[9]))  # one made again, a third
+        self.assertLessEqual(calls + most + 3 * self.CAPS["gdocs"], self.CAPS["calls"])
+
+    def test_google_gave_the_model_s_answer(self):
+        """The sixth live run, run against Google (2026-12-28, at 015aaf6): both runs agree; every step's verdict `as
+        the model` but the import, which differs from the model's only by the footer's address, a bare line Google
+        makes a link (as K4's); every sync planned to write exit 0 with one batch, every quiet one quiet; the five
+        shapes of HEADING_LABEL_SHAPES each sent and applied in both runs. N2's image, which has no model answer and
+        no shape beyond SHAPES let through, refused at both its syncs as release 0.2.0 refuses an edit of a gdoc whose
+        image is its last block right above the footer (its units not read as the export's), nothing written, the quiet
+        sync quiet."""
+        import test_writer as W  # noqa: PLC0415
+        sent = collections.Counter()
+        for item in ("N1a", "N1b", "N1c", "N2"):
+            for m in PLANNED[item]:
+                stored = STORED[item]["measurements"][m["name"]]
+                with self.subTest(measurement=m["name"]):
+                    self.assertTrue(stored["agree"])
+                    self.assertEqual(STORED[item]["unfinished"], {})
+                    said = live.verdicts(stored)
+                    image = "image" in m["name"]
+                    if not image:
+                        self.assertEqual(said[0], "the import: differs: another gdoc and another export")
+                        self.assertTrue(all(line.endswith("as the model") for line in said[1:]), said)
+                    for run in stored["runs"]:
+                        before = run["before"]
+                        for planned, step in zip(m["steps"], run["steps"], strict=True):
+                            cmd = step["command"]
+                            if planned.get("expect") == "quiet":
+                                self.assertTrue(step["quiet"], step["step"])
+                                continue
+                            batches = [s for s in cmd["sent"] if s["call"] == "batch_update"]
+                            if image:
+                                self.assertEqual((cmd["exit"], batches), (3, []), step["step"])
+                                self.assertIn("do not read as its export's units", cmd["stderr"]["text"])
+                                continue
+                            self.assertEqual((cmd["exit"], len(batches), "reply" in batches[0]), (0, 1, True))
+                            for x in set(md2gdoc.request_shapes(before["documents.get"],
+                                                                batches[0]["args"]["requests"])):
+                                if x in W.HEADING_LABEL_SHAPES:
+                                    sent[x, run["run"]] += 1
+                            before = step["after"]
+        self.assertEqual({k for k, _ in sent}, set(W.HEADING_LABEL_SHAPES))
+        self.assertEqual({r for _, r in sent}, {"A", "B"})
+        self.assertTrue(all(sent[k, "A"] == sent[k, "B"] for k in W.HEADING_LABEL_SHAPES))
+
+    def test_on_the_model_every_step_is_as_planned(self):
+        """The dry run of stage 9 on the model of a gdoc (`live.dry`): every sync exit 0 by requests, the gdoc's label
+        the heading after it (after a code block, the old label until a write with the label no longer under it), the
+        last sync quiet, the runs agree; each shape a step sends in SHAPES, HEADING_LABEL_SHAPES among them since the
+        run, and each of those sent by some step; N2's image, which the model makes no gdoc of, is said so and
+        measured on Google alone."""
+        import test_writer as W  # noqa: PLC0415
+        with tempfile.TemporaryDirectory() as tmp:
+            got = live.dry(Path(tmp), ["N1a", "N1b", "N1c", "N2"])
+        self.assertEqual((got["failed"], len(got["alive"]), got["left"]), (0, 0, []))
+        sent = set()
+        for item, rec in got["items"].items():
+            for name, m in rec["measurements"].items():
+                with self.subTest(measurement=name):
+                    self.assertTrue(m["agree"])
+                    if "image" in name:
+                        self.assertEqual(live.verdicts(m)[0], "not modelled: the model's import makes no gdoc of the "
+                                                              "file")
+                        continue
+                    run = m["runs"][0]
+                    self.assertEqual(run["init"]["exit"], 0)
+                    before = run["before"]
+                    for planned, step in zip(PLANNED[item][[x["name"] for x in PLANNED[item]].index(name)]["steps"],
+                                             run["steps"], strict=True):
+                        cmd = step["command"]
+                        if planned.get("expect") == "quiet":
+                            self.assertTrue(step["quiet"], step["step"])
+                            continue
+                        self.assertEqual((cmd["exit"], live.way_of(cmd)[0]), (0, "requests"), step["step"])
+                        for b in (s for s in cmd["sent"] if s["call"] == "batch_update" and "reply" in s):
+                            shapes = set(md2gdoc.request_shapes(before["documents.get"], b["args"]["requests"]))
+                            self.assertTrue(all(md2gdoc.proven(x) for x in shapes), step["step"])
+                            sent |= shapes & set(W.HEADING_LABEL_SHAPES)
+                        before = step["after"]
+                        footer = md2gdoc.split_footer(before["export"]["text"])[1]
+                        old = name.endswith("after a code block") and step["step"] != "a word changed again"
+                        self.assertEqual(getattr(footer, "level", None), 0 if old else 2, step["step"])
+                    self.assertTrue(all(line.endswith("as the model") for line in live.verdicts(m)), live.verdicts(m))
+        self.assertEqual(sent, set(W.HEADING_LABEL_SHAPES))

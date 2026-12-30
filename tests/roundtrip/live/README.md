@@ -87,8 +87,8 @@ the export and of the Doc's paragraphs as the pilot's README shows them. Run A i
 
 ## What was measured
 
-316 measurements over 70 items, 281 of them each on two Docs and 35 on one. The two runs agree byte for byte in 278 of
-the 281. 622 Docs were created, of the ceiling of 700, and every one was trashed as its run ended; at the end Drive
+326 measurements over 74 items, 291 of them each on two Docs and 35 on one. The two runs agree byte for byte in 288 of
+the 291. 642 Docs were created, of the ceiling of 700, and every one was trashed as its run ended; at the end Drive
 listed none under this script's name outside the trash.
 
 | Item | What | Measurements | Runs agree | Docs |
@@ -163,6 +163,10 @@ listed none under this script's name outside the trash.
 | K2 | tasks deleted and moved inside a list | 1 | 1 | 2 |
 | K3 | a ticked box made open between two boxes | 1 | 1 | 2 |
 | K4 | real edits of [chadkit/tasks.md](../../../chadkit/tasks.md) that step 4 frees | 1 | 1 | 2 |
+| N1a | a heading, a paragraph, a table and a paragraph right above the heading label | 1 | 1 | 2 |
+| N1b | lists and paragraphs right above the heading label | 1 | 1 | 2 |
+| N1c | a paragraph first, a quote and a code block right above the heading label | 1 | 1 | 2 |
+| N2 | the old label made the heading after each kind of last block | 7 | 7 | 14 |
 
 Not measured, and why:
 
@@ -20620,6 +20624,1289 @@ two; the two runs agree byte for byte):
 
 - **quiet, sync 3**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing
   written; the closing check: not run: no requests sent; the gdoc reads as the file after: no; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+## N1a: a heading, a paragraph, a table and a paragraph right above the heading label
+
+Asked: Whether `init` makes the old label the heading as the model does, and a heading right under the md's last
+heading, a paragraph under it (at the label's start, made NORMAL_TEXT), a table under that (at the empty paragraph above
+the label) and a paragraph under the table (at that empty paragraph, a newline first), each right above the heading
+label, come out as the model says; a sync after them quiet.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-N1a.json](item-N1a.json).
+
+Gathered from the file:
+
+- N1a a heading, a paragraph, a table and a paragraph above the heading label: the import: differs: another gdoc and
+  another export. `a heading under it`: as the model. `a paragraph under that`: as the model. `a table`: as the model.
+  `a paragraph under the table`: as the model. `quiet`: as the model.
+
+**N1a a heading, a paragraph, a table and a paragraph above the heading label** (input from live.py: a paragraph and a
+heading; the two runs agree byte for byte):
+
+- **init**: md2gdoc's own `init`, exit 0.
+- **a heading under it**: a heading put right under the md's last heading; then `md2gdoc sync`. Exit 0; the way:
+  requests; 4 requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 4 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + ## Beta heading
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  + ## **Beta heading**
+  + 
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  ```
+
+- **a paragraph under that**: a paragraph put under it; then `md2gdoc sync`. Exit 0; the way: requests; 4 requests in 1
+  batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 4 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + 
+  + Para after heading.
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:02am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  + Para after heading.
+  + 
+  - * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:02am ZZZ  
+  ```
+
+- **a table**: a table of two rows put under that paragraph; then `md2gdoc sync`. Exit 0; the way: requests; 9 requests
+  in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 9 requests, a block rewrite of the new table of 2 rows from 'a|b|'
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + | a | b |
+  + | --- | --- |
+  + | c | d |
+  + 
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:02am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:03am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  + | a | b |
+  + | :---- | :---- |
+  + | c | d |
+  + 
+  - * md2gdoc sync last change: 0000-00-00 00:02am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:03am ZZZ  
+  ```
+
+- **a paragraph under the table**: a paragraph put under the table; then `md2gdoc sync`. Exit 0; the way: requests; 3
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + Para after table.
+  + 
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:03am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:04am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  + Para after table.
+  + 
+  - * md2gdoc sync last change: 0000-00-00 00:03am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:04am ZZZ  
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+## N1b: lists and paragraphs right above the heading label
+
+Asked: Whether a list item, an item right under it, a paragraph, a box, a box under it and a paragraph, each put right
+above the heading label, come out as the model says, the time line on the item under the heading moved by each sync; a
+sync after them quiet.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-N1b.json](item-N1b.json).
+
+Gathered from the file:
+
+- N1b lists and paragraphs above the heading label: the import: differs: another gdoc and another export. `a list item`:
+  as the model. `a list item under it`: as the model. `a paragraph under the list`: as the model. `a box`: as the model.
+  `a box under it`: as the model. `a paragraph under the boxes`: as the model. `quiet`: as the model.
+
+**N1b lists and paragraphs above the heading label** (input from live.py: one paragraph; the two runs agree byte for
+byte):
+
+- **init**: md2gdoc's own `init`, exit 0.
+- **a list item**: a `-` list of one item put at the end; then `md2gdoc sync`. Exit 0; the way: requests; 4 requests in
+  1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 4 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + 
+  + - Item one
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  + 
+  + - Item one
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  ```
+
+- **a list item under it**: a second item put right under it; then `md2gdoc sync`. Exit 0; the way: requests; 3 requests
+  in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + - Item two
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:02am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  - - Item one
+  + - Item one  
+  + - Item two
+  - * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:02am ZZZ  
+  ```
+
+- **a paragraph under the list**: a paragraph put under the list; then `md2gdoc sync`. Exit 0; the way: requests; 5
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 5 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + 
+  + Para after list.
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:02am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:03am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  + Para after list.
+  + 
+  - * md2gdoc sync last change: 0000-00-00 00:02am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:03am ZZZ  
+  ```
+
+- **a box**: a task list of one open box put under it; then `md2gdoc sync`. Exit 0; the way: requests; 4 requests in 1
+  batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 4 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + - [ ] Box one
+  + 
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:03am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:04am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  + - [ ] Box one
+  + 
+  - * md2gdoc sync last change: 0000-00-00 00:03am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:04am ZZZ  
+  ```
+
+- **a box under it**: a second open box put right under it; then `md2gdoc sync`. Exit 0; the way: requests; 3 requests
+  in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + - [ ] Box two
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:04am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:05am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  - - [ ] Box one
+  + - [ ] Box one  
+  + - [ ] Box two
+  - * md2gdoc sync last change: 0000-00-00 00:04am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:05am ZZZ  
+  ```
+
+- **a paragraph under the boxes**: a paragraph put under the boxes; then `md2gdoc sync`. Exit 0; the way: requests; 5
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 5 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + Para after box.
+  + 
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:05am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:06am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  + Para after box.
+  + 
+  - * md2gdoc sync last change: 0000-00-00 00:05am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:06am ZZZ  
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+## N1c: a paragraph first, a quote and a code block right above the heading label
+
+Asked: Whether `init` of an md of its footer alone makes the old label the heading, and a paragraph put in first in the
+gdoc (at the label's start, made NORMAL_TEXT), a quote in its literal form, a paragraph under the quote and a code block
+in its literal form, each right above the heading label, come out as the model says; a sync after them quiet.
+
+Measured: 1 measurement, each on two gdocs; the two runs agree in all 1. The file is [item-N1c.json](item-N1c.json).
+
+Gathered from the file:
+
+- N1c a paragraph first, a quote and a code block above the heading label: the import: differs: another gdoc and another
+  export. `a paragraph`: as the model. `a quote`: as the model. `a paragraph under the quote`: as the model.
+  `a code block`: as the model. `quiet`: as the model.
+
+**N1c a paragraph first, a quote and a code block above the heading label** (input from live.py: an empty md, its footer
+alone; the two runs agree byte for byte):
+
+- **init**: md2gdoc's own `init`, exit 0.
+- **a paragraph**: a paragraph put in the md of its footer alone, first in the gdoc; then `md2gdoc sync`. Exit 0; the
+  way: requests; 4 requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 4 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + 
+  + Para one.
+  + 
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  + Para one.
+  + 
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  ```
+
+- **a quote**: a quote put under it, written in its literal form; then `md2gdoc sync`. Exit 0; the way: requests; 3
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + 
+  + > A quote.
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:02am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  - Para one.
+  + Para one.  
+  + \> A quote.
+  - * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:02am ZZZ  
+  ```
+
+- **a paragraph under the quote**: a paragraph put under the quote; then `md2gdoc sync`. Exit 0; the way: requests; 3
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + 
+  + Para after quote.
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:02am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:03am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  + Para after quote.
+  + 
+  - * md2gdoc sync last change: 0000-00-00 00:02am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:03am ZZZ  
+  ```
+
+- **a code block**: a code block put under it, written in its literal form; then `md2gdoc sync`. Exit 0; the way:
+  requests; 3 requests in 1 batch; the closing check: passed; the gdoc reads as the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ````text
+  + ```
+  + x = 1
+  + ```
+  + 
+  ````
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:03am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:04am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  - Para after quote.
+  + Para after quote.  
+  + \`\`\`  
+  + x \= 1  
+  + \`\`\`
+  - * md2gdoc sync last change: 0000-00-00 00:03am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:04am ZZZ  
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: no; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+## N2: the old label made the heading after each kind of last block
+
+Asked: Whether a gdoc as release 0.2.0 leaves it, its body ending in a table, a quote, a rule, an image, a numbered item
+or ticked boxes, gets the heading label in the batch of a word changed, as the model says, and then the write 0.2.0
+makes after that block, right above the heading: a paragraph, a numbered item, or a box, a task line typed under the
+footer and a paragraph; after a code block, the old label kept by those two writes and made the heading by a word
+changed again; a sync after them quiet.
+
+Measured: 7 measurements, each on two gdocs; the two runs agree in all 7. The file is [item-N2.json](item-N2.json).
+
+Gathered from the file:
+
+- N2 the old label after a table: the import: differs: another gdoc and another export. `a word changed`: as the model.
+  `a paragraph at the end`: as the model. `quiet`: as the model.
+- N2 the old label after a quote: the import: differs: another gdoc and another export. `a word changed`: as the model.
+  `a paragraph at the end`: as the model. `quiet`: as the model.
+- N2 the old label after a code block: the import: differs: another gdoc and another export. `a word changed`: as the
+  model. `a paragraph at the end`: as the model. `a word changed again`: as the model. `quiet`: as the model.
+- N2 the old label after a rule: the import: differs: another gdoc and another export. `a word changed`: as the model.
+  `a paragraph at the end`: as the model. `quiet`: as the model.
+- N2 the old label after an image: not modelled: the model's import makes no gdoc of the file. `a word changed`: no
+  answer of the model. `a paragraph at the end`: no answer of the model. `quiet`: no answer of the model.
+- N2 the old label after a numbered item: the import: differs: another gdoc and another export. `a word changed`: as the
+  model. `a numbered item under it`: as the model. `quiet`: as the model.
+- N2 the old label after ticked boxes: the import: differs: another gdoc and another export. `a word changed`: as the
+  model. `a box under the ticked ones`: as the model. `a task line under the footer`: as the model.
+  `a paragraph at the end`: as the model. `quiet`: as the model.
+
+**N2 the old label after a table** (input from live.py: a paragraph and a table last; the two runs agree byte for byte):
+
+- **init**: md2gdoc's own `init`, exit 0.
+- **a word changed**: `Alpha` made `Alef` in the md's first paragraph, which makes the label the heading in the same
+  batch; then `md2gdoc sync`. Exit 0; the way: requests; 7 requests in 1 batch; the closing check: passed; the gdoc 
+  reads
+  as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 7 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Alpha para.
+  + Alef para.
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  - Alpha para.
+  + Alef para.
+  - Read-only Footer For Sync
+  + ## **Read-only Footer \- DO NOT EDIT BELOW**
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  ```
+
+- **a paragraph at the end**: a paragraph put under a table; then `md2gdoc sync`. Exit 0; the way: requests; 3 requests
+  in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + 
+  + Para at the end.
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:02am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  + Para at the end.
+  + 
+  - * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:02am ZZZ  
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+**N2 the old label after a quote** (input from live.py: a paragraph and a quote last; the two runs agree byte for byte):
+
+- **init**: md2gdoc's own `init`, exit 0.
+- **a word changed**: `Alpha` made `Alef` in the md's first paragraph, which makes the label the heading in the same
+  batch; then `md2gdoc sync`. Exit 0; the way: requests; 7 requests in 1 batch; the closing check: passed; the gdoc 
+  reads
+  as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 7 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Alpha para.
+  + Alef para.
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  - Alpha para.
+  + Alef para.
+  - Read-only Footer For Sync
+  + ## **Read-only Footer \- DO NOT EDIT BELOW**
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  ```
+
+- **a paragraph at the end**: a paragraph put under a quote; then `md2gdoc sync`. Exit 0; the way: requests; 3 requests
+  in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + 
+  + Para at the end.
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:02am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  + Para at the end.
+  + 
+  - * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:02am ZZZ  
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+**N2 the old label after a code block** (input from live.py: a paragraph and a code block last; the two runs agree byte
+for byte):
+
+- **init**: md2gdoc's own `init`, exit 0.
+- **a word changed**: `Alpha` made `Alef` in the md's first paragraph, which makes the label the heading in the same
+  batch; then `md2gdoc sync`. Exit 0; the way: requests; 4 requests in 1 batch; the closing check: passed; the gdoc 
+  reads
+  as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 4 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Alpha para.
+  + Alef para.
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  - Alpha para.
+  + Alef para.
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  ```
+
+- **a paragraph at the end**: a paragraph put under a code block; then `md2gdoc sync`. Exit 0; the way: requests; 3
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + 
+  + Para at the end.
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:02am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  + Para at the end.
+  + 
+  - * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:02am ZZZ  
+  ```
+
+- **a word changed again**: `Alef` made `Alpha` again, the label no longer right under the code block; then
+  `md2gdoc sync`. Exit 0; the way: requests; 7 requests in 1 batch; the closing check: passed; the gdoc reads as the 
+  file
+  after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 7 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Alef para.
+  + Alpha para.
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:02am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:03am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  - Alef para.
+  + Alpha para.
+  - Read-only Footer For Sync
+  + ## **Read-only Footer \- DO NOT EDIT BELOW**
+  - * md2gdoc sync last change: 0000-00-00 00:02am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:03am ZZZ  
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+**N2 the old label after a rule** (input from live.py: a paragraph and a rule last; the two runs agree byte for byte):
+
+- **init**: md2gdoc's own `init`, exit 0.
+- **a word changed**: `Alpha` made `Alef` in the md's first paragraph, which makes the label the heading in the same
+  batch; then `md2gdoc sync`. Exit 0; the way: requests; 7 requests in 1 batch; the closing check: passed; the gdoc 
+  reads
+  as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 7 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Alpha para.
+  + Alef para.
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  - Alpha para.
+  + Alef para.
+  - Read-only Footer For Sync
+  + ## **Read-only Footer \- DO NOT EDIT BELOW**
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  ```
+
+- **a paragraph at the end**: a paragraph put under a rule; then `md2gdoc sync`. Exit 0; the way: requests; 3 requests
+  in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + 
+  + Para at the end.
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:02am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  + Para at the end.
+  + 
+  - * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:02am ZZZ  
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+**N2 the old label after an image** (input from live.py: a paragraph and an image last; the two runs agree byte for
+byte):
+
+- **init**: md2gdoc's own `init`, exit 0.
+- **a word changed**: `Alpha` made `Alef` in the md's first paragraph, which makes the label the heading in the same
+  batch; then `md2gdoc sync`. Exit 3; the way: exit 3 (sync refused: md2gdoc cannot yet write this change to the gdoc
+  without risking the gdoc's other content. The block it is in, the gdoc, could not be rewritten either: md2gdoc cannot
+  tell which of the gdoc's paragraphs hold the edit. Nothing was written and case.md.gdoc.json is as it was; `md2gdoc
+  syn); the closing check: not run: no requests sent; the gdoc reads as the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The block it 
+      is in, the gdoc, could not be rewritten either: md2gdoc cannot tell which of the gdoc's paragraphs hold the edit. 
+      Nothing was written and case.md.gdoc.json is as it was; `md2gdoc sync --replace case.md` writes the whole md to 
+      the gdoc instead, its comments put back. Not in place: the Doc's paragraphs do not read as its export's units 
+      ('￼an image')
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Alpha para.
+  + Alef para.
+  ```
+
+- **a paragraph at the end**: a paragraph put under an image; then `md2gdoc sync`. Exit 3; the way: exit 3 (sync
+  refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The block it is
+  in, the gdoc, could not be rewritten either: md2gdoc cannot tell which of the gdoc's paragraphs hold the edit. Nothing
+  was written and case.md.gdoc.json is as it was; `md2gdoc syn); the closing check: not run: no requests sent; the gdoc
+  reads as the file after: no.
+
+  What md2gdoc printed:
+
+  ```text
+  sync refused: md2gdoc cannot yet write this change to the gdoc without risking the gdoc's other content. The block it 
+      is in, the gdoc, could not be rewritten either: md2gdoc cannot tell which of the gdoc's paragraphs hold the edit. 
+      Nothing was written and case.md.gdoc.json is as it was; `md2gdoc sync --replace case.md` writes the whole md to 
+      the gdoc instead, its comments put back. Not in place: the Doc's paragraphs do not read as its export's units 
+      ('￼an image')
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Alef para.
+  + Alpha para.
+  + 
+  + Para at the end.
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - 
+  - Para at the end.
+  ```
+
+
+**N2 the old label after a numbered item** (input from live.py: a paragraph and a numbered list of one item last; the
+two runs agree byte for byte):
+
+- **init**: md2gdoc's own `init`, exit 0.
+- **a word changed**: `Alpha` made `Alef` in the md's first paragraph, which makes the label the heading in the same
+  batch; then `md2gdoc sync`. Exit 0; the way: requests; 7 requests in 1 batch; the closing check: passed; the gdoc 
+  reads
+  as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 7 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Alpha para.
+  + Alef para.
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  - Alpha para.
+  + Alef para.
+  - Read-only Footer For Sync
+  + ## **Read-only Footer \- DO NOT EDIT BELOW**
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  ```
+
+- **a numbered item under it**: a numbered item put right under it; then `md2gdoc sync`. Exit 0; the way: requests; 3
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + 2. Second item
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:02am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  - 1. First item
+  + 1. First item  
+  + 2. Second item
+  - * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:02am ZZZ  
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  in sync: neither case.md nor the Doc changed since the last sync
+  ```
+
+  The edit made in the file:
+
+  ```text
+  none
+  ```
+
+
+**N2 the old label after ticked boxes** (input from live.py: a paragraph and two ticked boxes last, as
+[chadkit/tasks.md](../../../chadkit/tasks.md) ends; the two runs agree byte for byte):
+
+- **init**: md2gdoc's own `init`, exit 0.
+- **a word changed**: `Alpha` made `Alef` in the md's first paragraph, which makes the label the heading in the same
+  batch; then `md2gdoc sync`. Exit 0; the way: requests; 7 requests in 1 batch; the closing check: passed; the gdoc 
+  reads
+  as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 7 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  - Alpha para.
+  + Alef para.
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  - Alpha para.
+  + Alef para.
+  - Read-only Footer For Sync
+  + ## **Read-only Footer \- DO NOT EDIT BELOW**
+  - * md2gdoc sync last change: 0000-00-00 00:00am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  ```
+
+- **a box under the ticked ones**: an open box put right under them; then `md2gdoc sync`. Exit 0; the way: requests; 3
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + - [ ] Box new
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:01am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:02am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  - - [x] Done two
+  + - [x] Done two  
+  + - [ ] Box new
+  - * md2gdoc sync last change: 0000-00-00 00:01am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:02am ZZZ  
+  ```
+
+- **a task line under the footer**: a task line typed under the md's footer, as a tool appends one; then `md2gdoc sync`.
+  Exit 0; the way: requests; 3 requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 3 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + - [ ] T-003 typed under the footer
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  + - [ ] T-003 typed under the footer
+  - * md2gdoc sync last change: 0000-00-00 00:02am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:03am ZZZ
+  - - [ ] T-003 typed under the footer
+  ```
+
+  The export:
+
+  ```text
+  - - [ ] Box new
+  + - [ ] Box new  
+  + - [ ] T-003 typed under the footer
+  - * md2gdoc sync last change: 0000-00-00 00:02am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:03am ZZZ  
+  ```
+
+- **a paragraph at the end**: a paragraph put under the boxes; then `md2gdoc sync`. Exit 0; the way: requests; 5
+  requests in 1 batch; the closing check: passed; the gdoc reads as the file after: yes.
+
+  What md2gdoc printed:
+
+  ```text
+  synced https://docs.google.com/document/d/00000000000000000000000000000000000000000000/edit?usp=drivesdk by 5 requests
+  ```
+
+  The edit made in the file:
+
+  ```text
+  + Para at the end.
+  + 
+  ```
+
+  What md2gdoc wrote to the file:
+
+  ```text
+  - * md2gdoc sync last change: 0000-00-00 00:03am ZZZ
+  + * md2gdoc sync last change: 0000-00-00 00:04am ZZZ
+  ```
+
+  The export:
+
+  ```text
+  + Para at the end.
+  + 
+  - * md2gdoc sync last change: 0000-00-00 00:03am ZZZ  
+  + * md2gdoc sync last change: 0000-00-00 00:04am ZZZ  
+  ```
+
+- **quiet**: `md2gdoc sync` again at once: it must say in sync and send nothing. Exit 0; the way: nothing written; the
+  closing check: not run: no requests sent; the gdoc reads as the file after: yes; quiet: yes.
 
   What md2gdoc printed:
 

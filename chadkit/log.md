@@ -1512,3 +1512,16 @@
 - Summary: PT-088 left four test classes failing that run only with MD2GDOC_ROUNDTRIP_ALL=1 (FixedPoint, TakeOverTurnedAround, TakeOverCutShort, Record): the recorded case CB-567 holds a U+000B in its own md and now meets the refusal. The repair accounts for those rows by name and asserts the refusal; no total loosened. Reviewer on the light tier, 93, no must-fix. One all-cases class, HandSteps, fails before and after PT-088 (its subprocess cannot import test_pilot); not fixed.
 - Related: PT-088
 
+### PLR-20261229-02 t_qa [PT-059] PT-059 gate: full tier, 75, 70, 62, 68, then 83
+
+- Date: 2026-12-29
+- Summary: A review before the live run (one check waited for text Google never exports; fixed before any gdoc was spent), then reviewer and judge on the full tier, five passes. 75: a line typed between the label and its first item lost the footer after a later edit. 70: the fix let a body line that quotes the label's words be taken as the label and dropped. 62: the next fix crashed on a last line holding the label's words, this repository's own task list's case. After three patches the footer search was rewritten whole against a written rule with a seeded property test over generated texts. 68: the rule that the link stand alone stopped a file syncing where words were typed after the link. 83, land: nothing blocking. Decided by the main session: a line is the label among other words only where the label's words open it; words after the label's words or after the link on the footer's own lines are dropped at its next write, as 0.2.0 does. Live run, stage 9: 20 gdocs, 905 calls, all trashed, five shapes proven, every measurement with a model answer as the model. Not measured on Google: deleting everything above the heading label; an image right above the footer, where every edit is refused before and after this change.
+- Related: PT-059
+
+### PLR-20261230-01 t_feedback [PT-059] Task agreed: edits refused when an image is the last block above the footer
+
+- Date: 2026-12-30
+- Source: the maintainer
+- Summary: Reported after PT-059: on Google, an md whose last block is an image right above the footer has every edit refused (the Doc's paragraphs do not read as its export's units), in 0.2.0 too; docs/limits.md lists it. The maintainer answered ok to a task that fixes it.
+- Related: PT-059
+

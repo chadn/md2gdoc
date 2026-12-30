@@ -896,7 +896,10 @@ results file.
   on the file's own text.
 - `push_form()`, `replay()`, `normalize()`, `split_footer()` and the code run stay frozen through release B for
   state files of rules 1, and go in the release after it; `merge3()`, `put_back()`, the commands and the exit
-  codes stay. Departure, 2026-12-08: a state of rules 2 merges by `merge_b`, not `merge3()` (R7).
+  codes stay. Departure, 2026-12-08: a state of rules 2 merges by `merge_b`, not `merge3()` (R7). Departure,
+  2026-12-28 ([PT-059](../work/PT-059.md)): `split_footer()` reads the footer's heading label too, of level 1 to 5,
+  and the old paragraph label as before; a state of rules 1 still writes the old paragraph label on both sides
+  (`rules_1_label()`), so its frozen paths read and write what they did.
 - A Doc edit the tool cannot place is a conflict on its units where today it is a line written in the Doc's
   shape: 1.7% of ordinary edits, measured.
 - [tests/roundtrip/design/](../../tests/roundtrip/design/) stays in the tree as the reference; step 3 keeps its

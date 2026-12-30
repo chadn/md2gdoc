@@ -16,7 +16,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from md2gdoc import (  # noqa: E402
-    EXIT_CONFLICT, EXIT_MOVED, EXIT_OK, FILE_MARK, FOOTER_LABEL, FOOTER_MARK, RULES, SCOPE_URL, Fallback, Marks,
+    EXIT_CONFLICT, EXIT_MOVED, EXIT_OK, FILE_MARK, FOOTER_LABEL, FOOTER_LABEL_OLD, FOOTER_MARK, RULES, SCOPE_URL,
+    Fallback, Marks,
     _base_id, _steps, anchored_comments, carry_comments, config_dir, doc_view, error_object, inline, main, marks,
     merge3,
     normalize, pending, put_back,
@@ -1275,7 +1276,7 @@ class Footer(_WithDoc):
         self.assertEqual(footer[1], self.md.as_posix())  # no repository root above the temp folder
         self.assertEqual(footer[2], "https://docs.google.com/document/d/doc-1/edit")
         items = "".join(f"* {line}\n" for line in split_footer(text)[1])
-        self.assertEqual(text, split_footer(text)[0] + "\n" + FOOTER_LABEL + "\n\n" + items)  # no blank between items
+        self.assertEqual(text, split_footer(text)[0] + "\n" + FOOTER_LABEL_OLD + "\n\n" + items)  # rules 1's label
         self.assertEqual(split_footer(text)[1][1], f"`{footer[1]}`")
         self.assertEqual(self.lines(self.drive.docs["doc-1"]), footer)
         state = json.loads(state_path(self.md).read_text(encoding="utf-8"))
@@ -1357,7 +1358,7 @@ class Footer(_WithDoc):
         footer = [FOOTER_MARK + "2026-11-12 03:51pm PST", "`a.md`", "https://docs.google.com/document/d/x/edit"]
         body = "# T\n\n- [ ] T-001 one\n- [ ] T-002 two\n"
         text = with_footer(body, footer)
-        self.assertIn("T-002 two\n\n" + FOOTER_LABEL + "\n\n* " + FOOTER_MARK, text)
+        self.assertIn("T-002 two\n\n## " + FOOTER_LABEL + "\n\n* " + FOOTER_MARK, text)
         self.assertEqual(split_footer(text), (body, footer))
         self.assertEqual(split_footer(text + "- [ ] T-003 appended\n"), (body + "- [ ] T-003 appended\n", footer))
         self.assertEqual(split_footer(body + "\n- " + "\n- ".join(footer) + "\n")[1], None)  # no label, no footer

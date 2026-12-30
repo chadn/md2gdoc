@@ -438,7 +438,7 @@ class TheFooter(unittest.TestCase):
             for m in D.json_of_item(item)["measurements"].values():
                 for run in m["runs"]:
                     get = D.get_of(run["before"]["documents.get"])
-                    if M.md2gdoc.FOOTER_LABEL not in str(get["body"]):
+                    if M.md2gdoc.FOOTER_LABEL_OLD not in str(get["body"]):
                         continue
                     footer = M.md2gdoc.split_footer(D.text_of(run["before"]["export"]))[1]
                     doc = D.Doc.of(get, D.text_of(run["before"]["export"]))
@@ -448,7 +448,7 @@ class TheFooter(unittest.TestCase):
                     drive = types.SimpleNamespace(doc=doc, calls=[])
                     footing = M.Footing(drive)
                     link = footer[2].split("](")[1].rstrip(")")
-                    drive.update("doc-1", M.md2gdoc.with_footer("Para.\n", [*footer[:2], link]))
+                    drive.update("doc-1", M.md2gdoc.with_footer("Para.\n", M.md2gdoc.Footer([*footer[:2], link], 0)))
                     self.assertIsNotNone(footing.empty)
                     self.assertEqual(paragraphs(doc.get()), paragraphs(get), item)
                     seen += 1
@@ -497,7 +497,7 @@ class TheFooter(unittest.TestCase):
     def test_an_md_that_ends_in_an_open_code_block(self):
         f, folder = self.edit("CB-027", "F01")
         self.assertEqual((f["verdict"], f["footer_wrong"], f["empties"]), ("as expected", None, 0))
-        self.assertRegex(folder.steps[2]["gdoc_after"], r"\n```\n\n" + M.md2gdoc.FOOTER_LABEL)
+        self.assertRegex(folder.steps[2]["gdoc_after"], r"\n```\n\n" + M.md2gdoc.FOOTER_LABEL_OLD)  # kept (PT-059)
 
     def test_the_empty_paragraphs_left_above_it(self):
         """Everything in the md deleted (PA-001 F41): until a live run proved one delete to the footer's label, the

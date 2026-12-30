@@ -58,7 +58,7 @@
 - [x] PT-056 [PG-01] Lines added before the first paragraph: generated edits show them taking the wrong style in the test double, with no block near; probe a real Doc first, then fix the edit path or the double; found by the PT-055 gate, ok in PLR-20261125-04. Completed: 2026-11-26
 - [x] PT-057 [PG-01] State files outlive the rules: on load, normalize the stored local and snapshot again by the current rules, and keep a rules number there so status says when one was refreshed; an old one read unchanged lines as changed; ok in PLR-20261126-01. Completed: 2026-11-26
 - [x] PT-058 [PG-04,PG-02] [#docs] Examples file: docs/examples.md synced to a Google Doc Chad makes public, the most common markdown features at its top, then the workarounds such as a fenced code block; from Chad's draft and README lines; asked in PLR-20261203-01. Completed: 2026-12-23
-- [ ] PT-059 [PG-01,PG-04] [needs:PT-062] Footer improvement: the label becomes the heading Read-only Footer - DO NOT EDIT BELOW, level 2 by default, another level kept by sync; in the gdoc too; asked in PLR-20261203-01, resumed in PLR-20261225-02. Work file chadkit/work/PT-059.md.
+- [x] PT-059 [PG-01,PG-04] [needs:PT-062] Footer improvement: the label becomes the heading Read-only Footer - DO NOT EDIT BELOW, level 2 by default, another level kept by sync; in the gdoc too; asked in PLR-20261203-01, resumed in PLR-20261225-02. Work file chadkit/work/PT-059.md. Completed: 2026-12-29
 - [ ] PT-060 [PG-01,PG-04] [needs:PT-062] Tricky Feature improvements: post 0.2.0 tasks: a resolved task line shown as resolved in the Doc, a blank line between two lists kept there, the [?] and [/] task boxes; asked in PLR-20261203-01. Work file chadkit/work/PT-060.md.
 - [ ] PT-061 [PG-02] [priority:low] Second person's setup: one person other than Chad sets the tool up from the README alone, and what stopped them is recorded and fixed; the first proof of PG-02; ok in PLR-20261203-01.
 - [x] PT-062 [PG-01,PG-04,PG-02] [needs:PT-051,PT-058,PT-063,PT-064,PT-065,PT-066,PT-073,PT-079,PT-080,PT-081,PT-084,PT-085,PT-086,PT-087] Release 0.2.0; asked in PLR-20261203-01, reworded in PLR-20261211-02. Members, proposed scope and open questions in chadkit/work/PT-062.md. Completed: 2026-12-25
@@ -90,9 +90,10 @@
 - [x] PT-088 [PG-04,PG-05] [needs:PT-062] Refuse control characters: a sync refuses an md holding control characters and names the line, as PD-005 R9 states and the code does not; the message and docs give an example command that cleans an md of them; after 0.2.0; asked in PLR-20261224-03. Completed: 2026-12-28
 - [x] PT-089 [PG-04] [needs:PT-062] Upgrade follows the option: with avoid_whole_replace true, the first sync of a file last synced by 0.1.0 does not replace the whole gdoc unasked; it says so and writes nothing until --replace; after 0.2.0; asked in PLR-20261224-03. Completed: 2026-12-28
 - [x] PT-090 [PG-02,PG-01] Release 0.2.1: fix what GitHub's tests found in 0.2.0: md2gdoc needs Python 3.12 or later, the tests pass on Linux, macOS and Windows on GitHub, the gate parses every .py file on the oldest Python; asked in PLR-20261225-03. Work file chadkit/work/PT-090.md. Completed: 2026-12-25
+- [ ] PT-091 [PG-01,PG-04] Image above the footer: an md whose last block is an image right above the footer has every edit refused on Google; make such a file sync, or prove on Google why not; found in PT-059, asked in PLR-20261230-01.
 
 Read-only Footer For Sync
 
-* md2gdoc sync last change: 2026-12-25 01:57pm PST
+* md2gdoc sync last change: 2026-12-29 04:12am PST
 * `chadkit/tasks.md`
 * https://docs.google.com/document/d/1ysytVxj8o1iu-KwezfWRNJnZ7n7JPzBWgNJBbUiujtA/edit?usp=drivesdk

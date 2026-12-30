@@ -1428,9 +1428,10 @@ class SwitchedOn(unittest.TestCase):
         self.assertEqual((code, self.drive.calls, md2gdoc.state_path(md).exists()), (0, [], False))
         code, out, err = self.run_cmd(md, "init", "--json", "--name", "A Doc")
         self.assertEqual((code, json.loads(out)["reason"], self.state(md)["rules"]), (0, "created", 2), err)
-        self.assertEqual([c for c in self.drive.calls if c in WRITES], ["create", "update"])
+        # the update sends the old label, one batch makes it the heading (`label_plan`, PT-059)
+        self.assertEqual([c for c in self.drive.calls if c in WRITES], ["create", "update", "batch_update"])
         self.assertIsNotNone(md2gdoc.split_footer(md.read_text(encoding="utf-8"), "doc-1")[1])
-        self.assertIn("Read-only Footer For Sync", self.doc(md))
+        self.assertEqual(md2gdoc.split_footer(self.doc(md), "doc-1")[1].level, 2)
         self.assertEqual(self.state(md)["local"], self.TEXT)
         bare = self.dir / "b.md"
         bare.write_text(self.TEXT, encoding="utf-8")
@@ -1750,8 +1751,8 @@ class TakeOverKeepsTheMd(unittest.TestCase):
                 self.assertEqual(self.everything(), before)
         self.made()  # the footer on: the dry run shows the md's footer written again, and only it
         body, footer = md2gdoc.split_footer(self.md.read_text(encoding="utf-8"), "doc-1")
-        self.md.write_text(md2gdoc.with_footer(body, [md2gdoc.FOOTER_MARK + "2020-01-01 01:00am UTC", *footer[1:]]),
-                           encoding="utf-8")  # a time other than this minute's
+        self.md.write_text(md2gdoc.with_footer(body, md2gdoc.Footer(  # a time other than this minute's, its label kept
+            [md2gdoc.FOOTER_MARK + "2020-01-01 01:00am UTC", *footer[1:]], footer.level)), encoding="utf-8")
         code, out, err = self.run_cmd("sync", "--dry-run", "--json")
         obj = json.loads(out)
         self.assertIn("would change in its footer alone", obj["message"])
@@ -2057,6 +2058,53 @@ class UpgradeAsked(unittest.TestCase):
             self.assertEqual(self.everything(), before, argv)
         code, out, err = self.run_cmd("sync", "--replace")
         self.assertEqual((code, self.state()["rules"]), (0, md2gdoc.RULES_B), err)
+
+    def test_the_old_label_until_the_upgrade_and_the_heading_after_it(self):
+        """PT-059, gate finding 1 of 2026-12-22: a state of rules 1 with its footer keeps the old label on both sides
+        by every path it runs with the switch on: `sync`, `push`, `auto --run` and `pull` with the Docs API off, and
+        the upgrade, `sync --replace`, whose own run writes the md's footer and the gdoc under the old label
+        (`_at_once`). Both sides get the heading at their next write for an edit after it; the sync after it is
+        quiet."""
+        def labels(text: str) -> tuple[int, int]:
+            return text.count(md2gdoc.FOOTER_LABEL_OLD), text.count(md2gdoc.FOOTER_LABEL)
+        self.md.write_text(SwitchedOn.TEXT, encoding="utf-8", newline="\n")  # one release A's fake writes by edits
+        self.drive = self.C.FakeDrive()
+        self.assertEqual(release_a_init(str(self.md), drive=self.drive), 0)
+        self.drive.docs_api_enabled = False
+        for argv, old, new in ((("sync",), "End.", "End one."), (("push",), "one.", "two."),
+                               (("auto", "--run"), "two.", "three.")):
+            with self.subTest(argv=argv):
+                text = self.md.read_text(encoding="utf-8")
+                self.md.write_text(text.replace(old, new), encoding="utf-8", newline="\n")
+                code, out, err = self.run_cmd(*argv)
+                self.assertEqual((code, self.state()["rules"]), (0, md2gdoc.RULES), err)
+                self.assertIn(new, self.drive.docs["doc-1"])
+                for side in (self.md.read_text(encoding="utf-8"), self.drive.docs["doc-1"]):
+                    self.assertEqual(labels(side), (1, 0))
+        self.drive.edit_in_ui("doc-1", "three.", "four.")
+        code, out, err = self.run_cmd("pull")
+        self.assertEqual(code, 0, err)
+        self.assertIn("four.", self.md.read_text(encoding="utf-8"))
+        self.assertEqual(labels(self.md.read_text(encoding="utf-8")), (1, 0))
+        self.drive.docs_api_enabled = True
+        text = self.md.read_text(encoding="utf-8")
+        self.md.write_text(text.replace("four.", "five."), encoding="utf-8", newline="\n")
+        code, out, err = self.run_cmd("sync", "--replace")
+        self.assertEqual((code, self.state()["rules"]), (0, md2gdoc.RULES_B), err)
+        self.assertRegex(out, UPGRADED)
+        for side in (self.md.read_text(encoding="utf-8"), self.drive.docs["doc-1"]):
+            self.assertEqual(labels(side), (1, 0))
+        self.assertIn("five.", self.drive.docs["doc-1"])
+        self.assertIn("in sync", self.run_cmd("sync")[1])
+        text = self.md.read_text(encoding="utf-8")
+        self.md.write_text(text.replace("five.", "six."), encoding="utf-8", newline="\n")
+        code, out, err = self.run_cmd("sync")
+        self.assertEqual(code, 0, err)
+        md = self.md.read_text(encoding="utf-8")
+        self.assertEqual((labels(md), labels(self.drive.docs["doc-1"])), ((0, 1), (0, 1)))
+        self.assertIn("\n## " + md2gdoc.FOOTER_LABEL + "\n", md)
+        self.assertIn("six.", self.drive.docs["doc-1"])
+        self.assertIn("in sync", self.run_cmd("sync")[1])
 
     def test_the_docs_api_off_and_markers_go_on_as_before(self):
         """No upgrade can be written with the Docs API off: synced 0.1.0's way, its dry run saying so, not the
@@ -2595,8 +2643,9 @@ class SwitchReview(unittest.TestCase):
                 self.assertEqual((code, self.state(md)["rules"]), (0, md2gdoc.RULES), err)
                 said = [line for line in err.splitlines() if "Docs API is not enabled" in line]
                 self.assertEqual(said, [md2gdoc.NO_API_RULES.format(md)])
-                self.assertEqual("Read-only Footer For Sync" in md.read_text(encoding="utf-8"), not footer)
-                self.assertEqual("Read-only Footer For Sync" in self.drive.docs["doc-1"], not footer)
+                # a state of rules 1 writes the old label on both sides (`rules_1_label`, PT-059)
+                self.assertEqual(md2gdoc.FOOTER_LABEL_OLD in md.read_text(encoding="utf-8"), not footer)
+                self.assertEqual(md2gdoc.FOOTER_LABEL_OLD in self.drive.docs["doc-1"], not footer)
                 md.write_text(md.read_text(encoding="utf-8").replace("Some prose", "Some FILE prose"),
                               encoding="utf-8")
                 code, out, err = self.run_cmd("sync", *footer, md=md)

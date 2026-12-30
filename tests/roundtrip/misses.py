@@ -154,7 +154,8 @@ class Watched:
 # ---- the footer. `init` writes it into the new gdoc by a whole replace, which the model of a gdoc does not read, so
 # `Footing` gives the model what Google's import makes of that markdown: the gdoc the record holds of the md with no
 # footer, and the footer's paragraphs as Google's imports of one hold them, field for field (FT-562's raw layer, the
-# live run's B7, a footer after a code block, and E4). Both are held to the record by tests/test_misses.py.
+# live run's B7, a footer after a code block, and E4). Both are held to the record by tests/test_misses.py. The
+# import is of the old paragraph label, which every whole replace sends (PT-059, `sent_label`).
 
 FOOTER_PATH = "notes/case.md"  # in place of the test's own folder, whose name changes by run
 FOOTER_EMPTY = {"namedStyleType": "NORMAL_TEXT", "direction": "LEFT_TO_RIGHT", "spaceAbove": {"unit": "PT"},
@@ -181,10 +182,20 @@ def _clock(n: int):
     return types.SimpleNamespace(datetime=Moment, time=datetime.time, timedelta=datetime.timedelta)
 
 
+_LABEL_LINE = re.compile(r"(?<![^\r\n])(?:#{1,5}[ \t]+" + re.escape(md2gdoc.FOOTER_LABEL) + "|" +
+                         re.escape(md2gdoc.FOOTER_LABEL_OLD) + ")")
+
+
 def parts(text: str) -> tuple[str, str]:
-    """A text cut at its footer, byte for byte: what stands above its last label line, and from there to the end."""
-    at = [m.start() for m in re.finditer(r"(?<![^\r\n])" + re.escape(md2gdoc.FOOTER_LABEL), text)]
+    """A text cut at its footer, byte for byte: what stands above its last label line, the heading or the old
+    paragraph, and from there to the end."""
+    at = [m.start() for m in _LABEL_LINE.finditer(text)]
     return (text[:at[-1]], text[at[-1]:]) if at else (text, "")
+
+
+def is_label(el) -> bool:
+    """Whether a paragraph of the model of a gdoc is the footer's label, the heading or the old paragraph."""
+    return getattr(el, "text", "").startswith((md2gdoc.FOOTER_LABEL, md2gdoc.FOOTER_LABEL_OLD))
 
 
 def above(text: str) -> str:
@@ -233,8 +244,7 @@ class Footing:
     def empties(self) -> int:
         """The empty paragraphs right above the footer's label beyond those Google's import would hold there."""
         body = self.drive.doc.body
-        at = max((k for k, el in enumerate(body) if getattr(el, "text", "").startswith(md2gdoc.FOOTER_LABEL)),
-                 default=0)
+        at = max((k for k, el in enumerate(body) if is_label(el)), default=0)
         n = 0
         while n < at and self._is_empty(body[at - 1 - n]):
             n += 1
@@ -265,7 +275,7 @@ class Footing:
                  "indentStart": {"magnitude": 36 + 36 * n, "unit": "PT"}, "startNumber": 1,
                  "textStyle": FOOTER_BULLET} for n in range(9)]}}
         doc.body += [para("", plain, FOOTER_EMPTY)] * self.empty + [
-            para(md2gdoc.FOOTER_LABEL, plain, {k: FOOTER_EMPTY[k] for k in ("namedStyleType", "direction")}),
+            para(md2gdoc.FOOTER_LABEL_OLD, plain, {k: FOOTER_EMPTY[k] for k in ("namedStyleType", "direction")}),
             para("", plain, FOOTER_EMPTY)] + [
             para(text, style, FOOTER_ITEM, (lid, 0, D.style_key({}))) for text, style in words]
 
@@ -283,26 +293,36 @@ class Footing:
             folder.md.write_bytes((now + foot).encode("utf-8", "surrogatepass"))
         if drive.doc is not doc:
             self.add(drive.doc)
+            heading = next((el.named for el in reversed(doc.body) if is_label(el)), "")
+            if heading.startswith("HEADING_"):  # as md2gdoc left it: its label made the heading by its requests
+                new = drive.doc
+                plan = md2gdoc.label_plan("doc-1", new.export(), new.get(), int(heading[-1]))
+                if plan is not None:
+                    new.apply(plan.requests())
 
     @staticmethod
     def tail(drive) -> list:
         """The gdoc from the footer's label on: each paragraph's text, text styles, own style, bullet and the first
         level of its list."""
         doc = drive.doc
-        at = [k for k, el in enumerate(doc.body) if getattr(el, "text", "").startswith(md2gdoc.FOOTER_LABEL)]
+        at = [k for k, el in enumerate(doc.body) if is_label(el)]
         return [(p.text.rstrip("\n"), {a[1] for a in p.atoms}, p.style, p.bullet,
                  p.bullet and doc.lists[p.bullet[0]]["listProperties"]["nestingLevels"][0])
                 for p in (doc.paras(doc.body[at[-1]:]) if at else ())]
 
     def wrong(self, step: dict, drive, was: list, time_now: str) -> str | None:
         """What is wrong with the two footers after a command: the md's and the gdoc's each there once, last, and as
-        before it but for the time, which is this command's where it wrote that side."""
+        before it but for the time, which is this command's where it wrote that side, and the gdoc's label, which a
+        write may make the heading (PT-059, `GDOC_LEVEL`): the old paragraph before, the heading after."""
         init = step["argv"][0] == "init"
         for side, text in (("gdoc", step["gdoc_after"]), ("md", step["md_after"])):
             held = sum(self.footer[2].split(":")[1] in line for line in text.splitlines())
             if held != 1:  # counted by its link, this gdoc's own: an md can hold the label in its own words (CB-510)
                 return f"the {side} holds {held} footers"
         now = self.tail(drive)
+        if now and was and now[0][0] == md2gdoc.FOOTER_LABEL and now[0][2].get("namedStyleType", "").startswith(
+                "HEADING_") and was[0][0] == md2gdoc.FOOTER_LABEL_OLD and (init or step["writes"]):
+            was = [now[0], *was[1:]]  # the old label made the heading by this write
         timed = [k for k, p in enumerate(now) if p[0].startswith(md2gdoc.FOOTER_MARK)]
         if timed != [2] or not init and [p[k:] for k, p in zip((0, 0, 1, 0, 0), now)] != \
                 [p[k:] for k, p in zip((0, 0, 1, 0, 0), was)] or len(now) != 5:

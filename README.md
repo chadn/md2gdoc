@@ -58,15 +58,25 @@ of prose, for agents and scripts ([docs/agents.md](docs/agents.md) has the field
 a profile's first login. `init` also takes `--name` (the Doc's title) and `--folder` (a Drive folder id); `pull`
 takes `--force`.
 
-Every synced file and its Doc end with a footer: the paragraph `Read-only Footer For Sync`, then a `*` bullet list
-of three items, `md2gdoc sync last change: 2026-10-30 09:43am PDT` (the machine's clock and zone), the file's path from
-the repository root in backticks (the path as given when no repository holds it), and the Doc's link; a search for
-`md2gdoc sync` finds every synced file. Whichever command
+Every synced file and its Doc end with a footer: the heading `## Read-only Footer - DO NOT EDIT BELOW`, a Heading 2
+in the Doc, then a `*` bullet list of three items, `md2gdoc sync last change: 2026-10-30 09:43am PDT` (the machine's
+clock and zone), the file's path from the repository root in backticks (the path as given when no repository holds
+it), and the Doc's link; a search for `md2gdoc sync` finds every synced file. Whichever command
 writes a side for a change refreshes that side's footer (a renamed file's path line too), so after a change made only
 in the Doc the file's time is the newer; the footer never counts as a change, and a line a tool appends after it is
 kept and the footer moves back to the end. The three bare paragraphs md2gdoc wrote as the footer before the list are
 no longer read as a footer: in a file or Doc that still holds them they are text, like any other line, and a write
 that adds the list footer leaves them where they stand; to remove them, delete them from the file and sync.
+A footer an earlier md2gdoc wrote, whose label is the paragraph `Read-only Footer For Sync`, is still read, and each
+side gets the heading the next time md2gdoc writes it for a change: the file at its next write, the Doc at its next
+write for an edit; a sync with nothing to do changes neither. In the Doc the old label stays while the body ends in a
+code block, since a heading right under a code block would stop md2gdoc deleting that block later; the Doc gets the
+heading at a write after its body ends in something else. A footer the Doc gets again, after a person deleted it
+there or `--no-footer` was taken back, goes in under the old label first and gets the heading at the Doc's next
+write for an edit. A file last synced by md2gdoc 0.1.0 keeps the old label on
+both sides until its upgrade (`sync --replace`, below) and gets the heading at its first write for an edit after it.
+The heading's level is yours to change to 1, 3, 4 or 5 on either side: each side keeps its own, and only the words
+must stay.
 `--no-footer` on `init`, `pull`, `push` or `sync` turns it off for that file, which the state file remembers.
 On a file of rules 2 (below), the footer added or taken away is a block of its own; until md2gdoc can rewrite it, the
 Doc's footer stays as it is, the rest of the change is written, and each push that writes a change says so and tries

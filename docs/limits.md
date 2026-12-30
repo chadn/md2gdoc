@@ -494,7 +494,22 @@ No line above answers for these, since the model of a gdoc does not build them o
 - Footnotes: the model writes a footnote as plain text, so no line here can be trusted for an md that holds one.
 - Paragraph formatting set in the gdoc, such as a centred title or a changed line spacing.
 - An edit at the md's end while the gdoc holds the footer, and words typed in the gdoc after the footer.
-- An image the gdoc holds already, which no md here held.
+- Words typed after the footer's label on its own line, on either side, are dropped when the footer is next written,
+  since the footer is md2gdoc's own, read-only, as release 0.2.0 drops them; so are words typed after the footer's
+  link, the gdoc's last line, where a click at the gdoc's end puts the cursor.
+- Backspace at the start of the footer's label in a gdoc joins the label onto the last line of the body: nothing is
+  lost, but every later sync says "the gdoc's footer is left as it is" until the label stands on a line of its own
+  again (press Enter before it) or `md2gdoc sync --replace FILE` runs.
+- A line typed in the gdoc between the footer's label and its first item: the content stays whole and one footer on
+  each side, but each paragraph added at the md's end then lands in the gdoc under the label, after that line, until
+  someone moves the typed line above the label or runs `md2gdoc sync --replace FILE`.
+- The footer's label in a gdoc whose body ends in a code block: it stays the old paragraph `Read-only Footer For Sync`,
+  since a heading right under the block would make a later delete of the block refused, and becomes the heading
+  `## Read-only Footer - DO NOT EDIT BELOW` at a write after the body ends in another block. A gdoc whose label a
+  person gave another level keeps that level.
+- An image the gdoc holds already, which no md here held. On Google, an image that is the md's last block, right
+  above the footer, makes every edit of the md refused, exit 3, "the Doc's paragraphs do not read as its export's
+  units" (the live run's stage 9, N2's image, both runs; the same under the old label before PT-059).
 - Formatting set in the gdoc on a table's row, when the row is deleted, moved or given another row's words.
 - In a gdoc whose text is all in one font, a heading's last word changed or a new heading added: written, but whether
   it then reads back bold is not known, since the model and Google may differ on what style an inserted word takes.

@@ -3108,7 +3108,7 @@ def rule_footer_block(m) -> list[str]:
             f = Folder(m)
             try:
                 footer = m.footer_now(f.md, link)
-                doc_text = body if added else m.with_footer(body, footer)
+                doc_text = body if added else m.with_footer(body, m.Footer(footer, 0))  # a gdoc's label (PT-059)
                 drive = ModelDrive(D.Doc.parse(doc_text, exact=False))
                 after = body.replace("Beta", "Gamma")
                 f.put(after, doc_text, drive.doc.export(), footer=added)
@@ -7511,6 +7511,1019 @@ class TaskListsStepFour(unittest.TestCase):
                     b = self.B + self.LIST + self.E
                     self.assertEqual({x[:2] for x in fields_lost(D.Doc.parse(b, exact=False).get(),
                                                                   drive.doc.get())} - BULLET_OWN, set())
+
+
+class FooterLabel(unittest.TestCase):
+    """PT-059, step 1: the footer's label is the heading `## Read-only Footer - DO NOT EDIT BELOW`, the paragraph
+    `Read-only Footer For Sync` before it, which is still read and is written as the heading at the md's next write
+    for an edit, on each side; each side keeps the level of its own heading label, a heading a person made in the
+    gdoc too."""
+
+    LINK = "https://docs.google.com/document/d/doc-1/edit"
+    FOOT = [md2gdoc.FOOTER_MARK + "2026-01-01 10:00am UTC", "`notes/case.md`", LINK]
+    PARA = "Alpha para.\n\nBeta para.\n"
+
+    def setUp(self):
+        here = mock.patch.object(md2gdoc, "repo_path", lambda md: "notes/case.md")  # the footer's path as written
+        here.start()
+        self.addCleanup(here.stop)
+
+    def footed(self, body: str, level: int = 0, foot=None) -> str:
+        return md2gdoc.with_footer(body, md2gdoc.Footer(foot or self.FOOT, level))
+
+    def folder(self, md_text: str, local: str, doc: D.Doc) -> tuple[Folder, ModelDrive]:
+        f = Folder()
+        self.addCleanup(f.close)
+        drive = ModelDrive(doc)
+        f.put(md_text, local, doc.export(), footer=True)
+        return f, drive
+
+    def test_the_label_s_levels(self):
+        """The new words a heading of level 1 to 5 are the footer, in the md's form and in the export's, bold and its
+        hyphen escaped, and the level is read; level 6 is not, with this gdoc's own address under it too (the footer's
+        rule, round 4); the new words alone as a paragraph are, LABEL_PLAIN. The old words as a paragraph are, level
+        0, and as a heading are body text where the gdoc's id is not known (FT-564). `with_footer` writes level 2 for
+        a plain list, the level a `Footer` holds, and the old paragraph for level 0."""
+        body = "Some words.\n"
+        items = "".join(f"* {x}\n" for x in self.FOOT)
+        for level in range(1, 7):
+            for label in (md2gdoc.FOOTER_LABEL, "**Read-only Footer \\- DO NOT EDIT BELOW**"):
+                text = body + "\n" + "#" * level + " " + label + "\n\n" + items
+                for own in (None, "doc-1"):
+                    got, footer = md2gdoc.split_footer(text, own)
+                    with self.subTest(level=level, label=label, own=own):
+                        if level <= 5:
+                            self.assertEqual((got, footer, footer.level), (body, self.FOOT, level))
+                        else:  # a heading of level 6 is no label, with this gdoc's own address under it or not
+                            self.assertEqual((got, footer), (text, None))
+        for label, level in ((md2gdoc.FOOTER_LABEL, md2gdoc.LABEL_PLAIN), (md2gdoc.FOOTER_LABEL_OLD, 0),
+                             ("## " + md2gdoc.FOOTER_LABEL_OLD, None)):
+            footer = md2gdoc.split_footer(body + "\n" + label + "\n\n" + items)[1]
+            self.assertEqual(None if footer is None else footer.level, level, label)
+        self.assertEqual(md2gdoc.with_footer(body, self.FOOT), body + "\n## " + md2gdoc.FOOTER_LABEL + "\n\n" + items)
+        self.assertEqual(self.footed(body, 4), body + "\n#### " + md2gdoc.FOOTER_LABEL + "\n\n" + items)
+        self.assertEqual(self.footed(body), body + "\n" + md2gdoc.FOOTER_LABEL_OLD + "\n\n" + items)
+        for level in (0, 1, 2, 5):
+            self.assertTrue(md2gdoc._ends_in_footer(md2gdoc.units(self.footed(body, level))[0]), level)
+        self.assertFalse(md2gdoc._ends_in_footer(md2gdoc.units(
+            body + "\n###### " + md2gdoc.FOOTER_LABEL + "\n\n" + items)[0]))
+
+    def test_both_sides_get_the_heading_at_their_next_write_for_an_edit(self):
+        """An md and a gdoc with the old label, and a body edit in the md: the gdoc written by requests alone, in one
+        batch with its label made the heading; the md written with the heading; one footer on each side, and the next
+        sync quiet. A pull of no edit leaves the md as it is, its old label too; a sync with nothing changed writes
+        nothing, the gdoc's old label kept. Both sides with the old label and an edit in the gdoc: the md written,
+        the heading in it; the gdoc, not written, keeps its old label until an md edit writes it."""
+        before = self.footed(self.PARA)
+        f, drive = self.folder(before, before, D.Doc.parse(before, exact=False))
+        for argv in (("pull",), ("sync",)):
+            raw = f.md.read_bytes()
+            code, out, err = f.run(drive, *argv)
+            self.assertEqual((code, f.md.read_bytes(), [c for c in drive.calls if c in WRITES]), (0, raw, []), err)
+        f.md.write_text(before.replace("Beta para.", "Beta para edited."), encoding="utf-8", newline="\n")
+        code, out, err = f.run(drive, "sync")
+        self.assertEqual(code, 0, err)
+        self.assertEqual([c for c in drive.calls if c in WRITES], ["batch_update"])
+        text, export = f.md.read_text(encoding="utf-8"), drive.doc.export()
+        self.assertIn("Beta para edited.", export)
+        self.assertEqual(md2gdoc.split_footer(text, "doc-1")[1].level, 2)
+        self.assertIn("\n\n## " + md2gdoc.FOOTER_LABEL + "\n\n* " + md2gdoc.FOOTER_MARK, text)
+        self.assertEqual(md2gdoc.split_footer(export, "doc-1")[1].level, 2)
+        for side in (text, export):
+            self.assertEqual((side.count(md2gdoc.FOOTER_MARK), side.count("Read-only Footer")), (1, 1))
+        self.assertIn("in sync", f.run(drive, "sync")[1])
+        f, drive = self.folder(before, before, D.Doc.parse(before, exact=False))
+        drive.doc.apply([{"insertText": {"location": {"index": 1}, "text": "New "}}])
+        n = len(drive.calls)
+        code, out, err = f.run(drive, "sync")
+        self.assertEqual((code, [c for c in drive.calls[n:] if c in WRITES]), (0, []), err)
+        text, export = f.md.read_text(encoding="utf-8"), drive.doc.export()
+        self.assertTrue(text.startswith("New Alpha"), text)
+        self.assertEqual((md2gdoc.split_footer(text, "doc-1")[1].level,
+                          md2gdoc.split_footer(export, "doc-1")[1].level), (2, 0))
+        self.assertIn("in sync", f.run(drive, "sync")[1])
+        f.md.write_text(text.replace("Beta para.", "Beta para edited."), encoding="utf-8", newline="\n")
+        self.assertEqual(f.run(drive, "sync")[0], 0)
+        self.assertEqual(md2gdoc.split_footer(drive.doc.export(), "doc-1")[1].level, 2)
+        self.assertIn("in sync", f.run(drive, "sync")[1])
+
+    def test_a_pull_reads_the_heading_label_as_the_export_gives_it(self):
+        """A gdoc whose label is a heading, as Google's import of the md gives it (no empty paragraph between it and
+        its list, FT-564), and an edit in it: the pull writes the md with one footer, its label at the md's own
+        level, and the next sync is quiet."""
+        md_text = self.footed(self.PARA, 3)
+        doc = D.Doc.parse(self.footed(self.PARA, 2), exact=False)
+        self.assertIn("## **Read-only Footer \\- DO NOT EDIT BELOW**\n", doc.export())
+        doc.apply([{"insertText": {"location": {"index": 1}, "text": "New "}}])
+        f, drive = self.folder(md_text, md_text, D.Doc.parse(self.footed(self.PARA, 2), exact=False))
+        drive.doc = doc
+        code, out, err = f.run(drive, "pull")
+        self.assertEqual(code, 0, err)
+        text = f.md.read_text(encoding="utf-8")
+        self.assertTrue(text.startswith("New Alpha para."), text)
+        self.assertEqual((text.count(md2gdoc.FOOTER_MARK), md2gdoc.split_footer(text, "doc-1")[1].level), (1, 3))
+        self.assertIn("\n### " + md2gdoc.FOOTER_LABEL + "\n", text)
+        code, out, err = f.run(drive, "sync")
+        self.assertEqual(code, 0, err)
+        self.assertIn("in sync", out)
+
+    def test_each_side_keeps_its_own_level(self):
+        """A level 3 in the md and a level 2 in the gdoc, the heading a person made there, both stay over two syncs,
+        each writing a change, the md's and then the gdoc's; the sync after each is quiet, a level that differs being
+        no change."""
+        md_text = self.footed(self.PARA, 3)
+        f, drive = self.folder(md_text.replace("Beta para.", "Beta para changed."), md_text,
+                               D.Doc.parse(self.footed(self.PARA, 2), exact=False))
+        code, out, err = f.run(drive, "sync")
+        self.assertEqual(code, 0, err)
+        self.assertEqual([c for c in drive.calls if c in WRITES], ["batch_update"])
+        self.assertIn("Beta para changed.", drive.doc.export())
+        self.assertIn("\n## **Read-only Footer \\- DO NOT EDIT BELOW**\n", drive.doc.export())
+        self.assertIn("\n### " + md2gdoc.FOOTER_LABEL + "\n", f.md.read_text(encoding="utf-8"))
+        self.assertIn("in sync", f.run(drive, "sync")[1])
+        drive.doc.apply([{"insertText": {"location": {"index": 1}, "text": "New "}}])
+        code, out, err = f.run(drive, "sync")
+        self.assertEqual(code, 0, err)
+        text = f.md.read_text(encoding="utf-8")
+        self.assertTrue(text.startswith("New Alpha para.") and "\n### " + md2gdoc.FOOTER_LABEL + "\n" in text, text)
+        self.assertIn("\n## **Read-only Footer \\- DO NOT EDIT BELOW**\n", drive.doc.export())
+        self.assertIn("in sync", f.run(drive, "sync")[1])
+
+    def test_a_word_typed_after_the_heading_leaves_one_footer(self):
+        """Gate finding 3 of 2026-12-22, through the commands: ` QQFOOT` typed after the heading label in the md, then
+        `sync`; in a gdoc whose label is the heading, then `sync`, and then `pull`; each side ends with one footer, the
+        body as it was, and the next sync is quiet, as D80 and F80 run for the old label."""
+        head = "## " + md2gdoc.FOOTER_LABEL
+        md_text = self.footed(self.PARA, 2)
+        for side in ("md", "gdoc"):
+            for command in (("sync",) if side == "md" else ("sync", "pull")):
+                with self.subTest(side=side, command=command):
+                    gdoc_text = self.footed(self.PARA, 2 if side == "gdoc" else 0)
+                    doc = D.Doc.parse(gdoc_text, exact=False)
+                    if side == "gdoc":
+                        at = next(a + len(p.text) - 1 for a, p, _, _ in doc.located()[0]
+                                  if p.text.startswith(md2gdoc.FOOTER_LABEL))
+                        doc.apply([{"insertText": {"location": {"index": at}, "text": " QQFOOT"}}])
+                    f, drive = self.folder(md_text.replace(head, head + " QQFOOT") if side == "md" else md_text,
+                                           md_text, D.Doc.parse(gdoc_text, exact=False))
+                    drive.doc = doc
+                    code, out, err = f.run(drive, command)
+                    self.assertEqual(code, 0, err)
+                    text, export = f.md.read_text(encoding="utf-8"), drive.doc.export()
+                    for got in (text, export):
+                        self.assertEqual(got.count(md2gdoc.FOOTER_MARK), 1, got)
+                        self.assertEqual(md2gdoc.split_footer(got, "doc-1")[0], self.PARA)
+                    self.assertNotIn("QQFOOT", md2gdoc.split_footer(text, "doc-1")[0])
+                    self.assertIn("in sync", f.run(drive, "sync")[1])
+
+    def test_a_line_typed_between_the_label_and_its_first_item(self):
+        """The plan review of 2026-12-25, finding 7: a line typed between the label and its first item, in the md
+        under the heading, or in the gdoc under its old label, is body, as a line typed under the footer is: one footer
+        on each side, the line kept above the md's footer, and the next sync quiet. Then three paragraphs added at the
+        md's end, one sync each: the gdoc puts each where its body ends, under the typed line, and still reads its
+        footer, however many lines then stand between the label and its first item; each sync after quiet."""
+        for side in ("md", "gdoc"):
+            with self.subTest(side=side):
+                md_text, gdoc_text = self.footed(self.PARA, 2), self.footed(self.PARA)
+                label = ("## " if side == "md" else "") + (md2gdoc.FOOTER_LABEL if side == "md" else
+                                                           md2gdoc.FOOTER_LABEL_OLD)
+                typed = (md_text if side == "md" else gdoc_text).replace(label + "\n", label + "\n\nTyped between.\n")
+                self.assertEqual(md2gdoc.split_footer(typed, "doc-1"),
+                                 (self.PARA + "\nTyped between.\n", self.FOOT))
+                f, drive = self.folder(typed if side == "md" else md_text, md_text,
+                                       D.Doc.parse(gdoc_text, exact=False))
+                if side == "gdoc":
+                    drive.doc = D.Doc.parse(typed, exact=False)
+                code, out, err = f.run(drive, "sync")
+                self.assertEqual(code, 0, err)
+                text, export = f.md.read_text(encoding="utf-8"), drive.doc.export()
+                for got in (text, export):
+                    self.assertEqual(got.count(md2gdoc.FOOTER_MARK), 1, got)
+                    self.assertEqual(md2gdoc.split_footer(got, "doc-1")[0], self.PARA + "\nTyped between.\n", got)
+                self.assertTrue(text.startswith(self.PARA + "\nTyped between.\n\n## "), text)
+                self.assertIn("in sync", f.run(drive, "sync")[1])
+                body = self.PARA + "\nTyped between.\n"
+                for k in range(3):
+                    md_body, footer = md2gdoc.split_footer(f.md.read_text(encoding="utf-8"), "doc-1")
+                    body = md_body + f"\nNew para {('one', 'two', 'three')[k]}.\n"
+                    f.md.write_text(md2gdoc.with_footer(body, footer), encoding="utf-8", newline="\n")
+                    code, out, err = f.run(drive, "sync")
+                    self.assertEqual((code, err), (0, ""), k)
+                    export = drive.doc.export()
+                    self.assertEqual(export.count(md2gdoc.FOOTER_MARK), 1, export)
+                    self.assertEqual(md2gdoc.split_footer(export, "doc-1")[0], body, export)
+                    self.assertIn("in sync", f.run(drive, "sync")[1])
+
+
+OWN_LINK = "https://docs.google.com/document/d/doc-1/edit"
+OTHER_LINK = "https://docs.google.com/document/d/other-doc/edit"
+
+
+def _tok(n: int) -> str:
+    """A word of letters alone, so no export escapes it: Zab, Zac, ..."""
+    out = ""
+    for _ in range(3):
+        n, r = divmod(n, 26)
+        out += "abcdefghijklmnopqrstuvwxyz"[r]
+    return "Z" + out
+
+
+def footer_text(r: random.Random, n: int, own: bool = True) -> tuple[str, str, bool]:
+    """A footer for the generator: its text, its kind, and whether it is whole, the tool's as written. Its label the
+    old paragraph, a heading of level 1 to 5, or the new words alone; mutated or not: the label deleted, reworded or
+    duplicated, the items reordered or one deleted, a line typed between label and items, lines appended after."""
+    level = r.choice([0, 0, 1, 2, 2, 3, 4, 5, md2gdoc.LABEL_PLAIN])
+    link = OWN_LINK if own else OTHER_LINK
+    items = [md2gdoc.FOOTER_MARK + "2026-01-01 10:00am UTC", "`notes/case.md`", link]
+    text = md2gdoc.with_footer("", md2gdoc.Footer(items, level))
+    label = text.split("\n", 1)[0]
+    how = r.choice(["whole"] * 6 + ["deleted", "reworded", "duplicated", "reordered", "item deleted", "between",
+                                    "appended", "after the link", "before the link", "code between"])
+    if how == "deleted":
+        text = text.replace(label + "\n\n", "")
+    elif how == "reworded":
+        text = text.replace(label, "## Read-only footer, do not edit", 1)
+    elif how == "duplicated":
+        text = label + "\n\n" + text
+    elif how == "reordered":
+        lines = text.rstrip("\n").split("\n")
+        lines[-3:] = [lines[-2], lines[-3], lines[-1]]
+        text = "\n".join(lines) + "\n"
+    elif how == "item deleted":
+        lines = text.rstrip("\n").split("\n")
+        del lines[-1 - r.randrange(3)]
+        text = "\n".join(lines) + "\n"
+    elif how == "between":
+        text = text.replace(label + "\n", label + f"\n\n{_tok(n)} typed between.\n", 1)
+    elif how == "after the link":
+        text = text.rstrip("\n") + f" {_tok(n)} typed after the link\n"
+    elif how == "before the link":
+        text = text.replace("* " + link, f"* {_tok(n)} typed before {link}", 1)
+    elif how == "code between":
+        text = text.replace(label + "\n", label + f"\n\n```\n{_tok(n)} code between\n```\n", 1)
+    elif how == "appended":
+        text += f"- [ ] {_tok(n)} appended about {r.choice([md2gdoc.FOOTER_LABEL, md2gdoc.FOOTER_LABEL_OLD])}\n"
+    return text, f"{level} {how}", how == "whole"
+
+
+def footer_case(r: random.Random) -> dict:
+    """One text of random pieces, with the facts the property test holds it to."""
+    pieces, kinds, n = [], [], r.randrange(10 ** 6)
+    tokens = []
+    for _ in range(r.randrange(0, 7)):
+        n += 1
+        t = _tok(n)
+        piece = r.choice([
+            f"Para {t} words.",
+            f"- [ ] {t} the paragraph {md2gdoc.FOOTER_LABEL_OLD} quoted",
+            f"- [x] {t} the heading {md2gdoc.FOOTER_LABEL} quoted",
+            f"- [ ] {t} both {md2gdoc.FOOTER_LABEL_OLD} and {md2gdoc.FOOTER_LABEL}",
+            f"## {t} {md2gdoc.FOOTER_LABEL}",
+            f"```\n{t} code\n## {md2gdoc.FOOTER_LABEL}\n```",
+            f"```\n{t} code\n{md2gdoc.FOOTER_LABEL_OLD}\n```",
+            f"> {t} quoted {md2gdoc.FOOTER_LABEL_OLD}",
+            f"> ## {t} {md2gdoc.FOOTER_LABEL}",
+            f"MENTION {t} {md2gdoc.FOOTER_LABEL} in passing.",
+            f"## {md2gdoc.FOOTER_LABEL} {t} typed after",
+            f"{md2gdoc.FOOTER_LABEL_OLD} {t} typed after"])
+        pieces.append(piece)
+        kinds.append("body")
+        tokens.append(t)
+    unclosed = r.random() < 0.08
+    if unclosed:
+        n += 1
+        pieces.append(f"```\n{_tok(n)} open code")
+        kinds.append("open")
+        tokens.append(_tok(n))
+    footers = r.choice([0, 1, 1, 1, 2])
+    whole_last = False
+    for k in range(footers):
+        n += 1
+        own = r.random() < 0.85
+        text, kind, whole = footer_text(r, n, own)
+        pieces.append(text.rstrip("\n"))
+        kinds.append(("footer", kind, whole, own))
+        whole_last = whole and own and k == footers - 1
+        if footers == 2 and k == 0 and r.random() < 0.5:
+            n += 1
+            pieces.append(f"Para {_tok(n)} between footers.")
+            kinds.append("body")
+            tokens.append(_tok(n))
+    text = "".join(p + "\n" * r.choice([1, 2, 2, 3]) for p in pieces)
+    if r.random() < 0.1:
+        text = text.rstrip("\n")
+    return {"text": text, "kinds": kinds, "tokens": tokens, "whole_last": whole_last,
+            "whole_last_any": bool(footers) and kinds[-1][2] if footers else False, "unclosed": unclosed}
+
+
+def _base_md2gdoc():
+    """md2gdoc as on `dev_tasks` before PT-059 (7ff7b53), from git, for the old label's answers; None where git or
+    that commit is not there (a shallow clone)."""
+    import importlib.util
+    import subprocess
+    try:
+        source = subprocess.run(["git", "show", "7ff7b53:md2gdoc.py"], cwd=ROOT, capture_output=True, text=True,
+                                check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    folder = tempfile.mkdtemp()
+    path = Path(folder) / "md2gdoc_base.py"
+    path.write_text(source, encoding="utf-8", newline="\n")
+    spec = importlib.util.spec_from_file_location("md2gdoc_base", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class FooterRule(unittest.TestCase):
+    """The QA gate's round 3 (PT-059): `_footer_at` and `split_footer` held to the footer's rule over generated texts,
+    seeded, deterministic: (a) no exception; (b) nothing dropped, the body's lines and the claimed label and items
+    the input's lines in order; (c) no label in a quote, none in code but with its items right under it and the
+    gdoc's id; (d) the claimed items the footer's three, its link; (e) one whole footer at the end found; (f) texts of
+    old-label footers alone, none mutated, read as release 0.2.0 reads them. Then a few hundred through `sync` and
+    `pull` on the model, on each side: no traceback, and every line of the body kept on both sides or nothing
+    written."""
+
+    N = 3000
+    COMMANDS = 150
+
+    def setUp(self):
+        here = mock.patch.object(md2gdoc, "repo_path", lambda md: "notes/case.md")
+        here.start()
+        self.addCleanup(here.stop)
+
+    def check(self, case: dict, own: str | None, base=None) -> str | None:
+        text = case["text"]
+        lines = text.rstrip("\n").split("\n")
+        at = md2gdoc._footer_at(lines, own)
+        body, footer = md2gdoc.split_footer(text, own)
+        if at is None:
+            self.assertIsNone(footer)
+            self.assertEqual(body, text)
+            if case["whole_last"] and own and (case["kinds"][-1][1].split()[0] in ("0", "1", "2", "3", "4", "5", "-1")):
+                return "a whole footer at the end, this gdoc's, not found"
+            return None
+        start, end, texts = at
+        items = [i for i in range(start + 1, end) if lines[i].strip()][-3:]
+        code = md2gdoc._code_lines(lines)
+        if len(items) != 3 or [lines[i].split(" ", 1)[1].rstrip() for i in items] != texts:
+            return f"the items claimed are not three lines: {items}"
+        if md2gdoc._QUOTE_START.match(lines[start]):
+            return "a label in a quote"
+        right_under = items == [i for i in range(start + 1, len(lines)) if lines[i].strip()][:3]
+        first = (texts[2].split() or [""])[0].replace("\\", "")  # the link that opens the third item
+        mine = bool(own) and "/d/" + own in first  # else the rule without the id
+        if not mine and not (md2gdoc._label_alone(lines[start]) and right_under and
+                             code.isdisjoint([start, *items])):
+            return "a footer without this gdoc's link that the rule without the id does not take"
+        if start in code and not right_under:
+            return "a label in code with lines between it and its items"
+        if not right_under and (not md2gdoc._label_alone(lines[start]) or not code.isdisjoint(range(start, end))):
+            return "lines between a label that may hold none"
+        if not texts[0].startswith(md2gdoc.FOOTER_MARK.rstrip()) or "http" not in first:
+            return f"items that are not the footer's: {texts}"
+        # every word of the claimed lines accounted for: the label's words, and words after them only on a line the
+        # label's words open (D80, F80); the items' texts, the third opened by the link, words after it the only ones
+        # the next write drops
+        label = lines[start]
+        if not md2gdoc._label_alone(label) and not md2gdoc._label_opens(label):
+            return f"a label line whose label's words do not open it: {label!r}"
+        for i, t in zip(items, texts):
+            if not lines[i].rstrip().endswith(t) or lines[i].split(None, 1)[0] not in ("*", "-", "+"):
+                return f"an item's words not all its text: {lines[i]!r}"
+        kept = [lines[i] for i, x in enumerate(lines) if x.strip() and i not in (start, *items)]
+        if [x for x in body.rstrip("\n").split("\n") if x.strip()] != kept:
+            return "a line of the body dropped or moved"
+        if base is not None:
+            old = base.split_footer(text, own)
+            if (old[0], old[1]) != (body, list(footer)):
+                return f"other than release 0.2.0: {old[1]} {list(footer)}"
+        return None
+
+    def test_the_rule_over_generated_texts(self):
+        r = random.Random(59)
+        base = _base_md2gdoc()
+        bad, counts = [], collections.Counter()
+        for _ in range(self.N):
+            case = footer_case(r)
+            old_only = all(k == "body" or k[0] == "footer" and k[1] == "0 whole" for k in case["kinds"])
+            for own in (None, "doc-1"):
+                try:
+                    said = self.check(case, own, base if old_only else None)
+                except Exception as e:  # noqa: BLE001 - (a): any exception is a fault of the rule
+                    said = f"{type(e).__name__}: {e}"
+                counts[own, said is None] += 1
+                if said:
+                    bad.append(f"{said}: own={own} {case['text']!r}")
+        self.assertEqual(sorted(collections.Counter(b.split(": own=")[0][:70] for b in bad).items())[:8], [], bad[:3])
+        self.assertEqual(sum(counts.values()), 2 * self.N)
+        if base is None:
+            self.skipTest("(f) not run: 7ff7b53 is not in this clone")
+
+    def test_reviewer_inputs(self):
+        """The round 3 inputs: no exception, no footer where none is, and the code block's label line kept."""
+        for text in ("Intro.\n\n- [ ] T1 about Read-only Footer For Sync\n",
+                     "Intro.\n\nThe label is Read-only Footer - DO NOT EDIT BELOW.\n",
+                     "Read-only Footer For Sync QQ\n"):
+            for own in (None, "doc-1"):
+                self.assertEqual(md2gdoc.split_footer(text, own), (text, None))
+        foot = md2gdoc.with_footer("", md2gdoc.Footer([md2gdoc.FOOTER_MARK + "2026", "`x.md`", OWN_LINK], 2))
+        appended = "Body.\n\n" + foot + "- [ ] T202 about Read-only Footer - DO NOT EDIT BELOW\n"
+        body, footer = md2gdoc.split_footer(appended, "doc-1")
+        self.assertEqual((body, footer is not None),
+                         ("Body.\n\n- [ ] T202 about Read-only Footer - DO NOT EDIT BELOW\n", True))
+        f = Folder()  # and through `sync`: the line a tool appended after the footer goes above it, both sides
+        self.addCleanup(f.close)
+        lines = md2gdoc.footer_now(f.md, OWN_LINK)
+        start = md2gdoc.with_footer("Body.\n", lines)
+        doc = D.Doc.parse(md2gdoc.with_footer("Body.\n", md2gdoc.Footer(lines, 0)), exact=False)
+        doc.apply(md2gdoc.label_plan("doc-1", doc.export(), doc.get(), 2).requests())  # as `init` leaves it
+        drive = ModelDrive(doc)
+        f.put(start + "- [ ] T202 about Read-only Footer - DO NOT EDIT BELOW\n", start, drive.doc.export(), footer=True)
+        code, out, err = f.run(drive, "sync")
+        self.assertEqual(code, 0, err)
+        for side in (f.md.read_text(encoding="utf-8"), drive.doc.export()):
+            self.assertIn("T202 about", side)
+            self.assertEqual(side.count(md2gdoc.FOOTER_MARK), 1)
+        items = foot.split("\n", 2)[2]
+        for kept in ("## Zofa Read-only Footer - DO NOT EDIT BELOW", "MENTION Zab in passing. Read-only Footer \\- DO "
+                     "NOT EDIT BELOW", "QQFOOT " + md2gdoc.FOOTER_LABEL_OLD):  # words before the label's: body
+            text = "Para.\n\n" + kept + "\n\n" + items
+            self.assertEqual(md2gdoc.split_footer(text, "doc-1"), (text, None), kept)
+        f = Folder()  # Google's import joined a paragraph in front of a plain label: the line stays body on both
+        self.addCleanup(f.close)  # sides, the gdoc's footer is left as it is, said, and none is stacked on it
+        md = "Para one.\n\nMENTION Zab in passing.\n" + md2gdoc.with_footer(
+            "", md2gdoc.Footer(md2gdoc.footer_now(f.md, OWN_LINK), md2gdoc.LABEL_PLAIN))
+        doc = D.Doc.parse(md, exact=False)
+        self.assertIn("in passing. Read-only Footer", doc.export())
+        drive = ModelDrive(doc)
+        f.put(md.replace("Para one.", "Para two."), md, doc.export(), footer=True)
+        for n in range(2):
+            code, out, err = f.run(drive, "sync")
+            self.assertEqual(code, 0, err)
+            for side in (f.md.read_text(encoding="utf-8"), drive.doc.export()):
+                self.assertIn("MENTION Zab in passing.", side)
+                self.assertEqual(side.count(md2gdoc.FOOTER_MARK), 1, side)
+        fenced = "Para.\n\n```\nC106 code\n## Read-only Footer - DO NOT EDIT BELOW\n```\n\n" + \
+            foot.replace("## Read-only Footer - DO NOT EDIT BELOW\n\n", "")
+        self.assertEqual(md2gdoc.split_footer(fenced, "doc-1"), (fenced, None))
+
+    def test_generated_texts_through_sync_and_pull(self):
+        r = random.Random(590)
+        ran, bad = collections.Counter(), []
+        for _ in range(self.COMMANDS):
+            case = footer_case(r)
+            if not case["text"].strip():
+                continue
+            for side in ("md", "gdoc"):
+                for command in ("sync", "pull"):
+                    f = Folder()
+                    self.addCleanup(f.close)
+                    foot = md2gdoc.footer_now(f.md, OWN_LINK)
+                    base_text = md2gdoc.with_footer("Base para.\n", foot)
+                    doc = D.Doc.parse(case["text"] if side == "gdoc" else base_text, exact=False)
+                    if doc is None:
+                        ran["no model"] += 1
+                        continue
+                    drive = ModelDrive(doc)
+                    f.put(case["text"] if side == "md" else base_text, base_text,
+                          D.Doc.parse(base_text, exact=False).export(), footer=True)
+                    before = (f.md.read_bytes(), drive.doc.export())
+                    try:
+                        code, out, err = f.run(drive, command)
+                    except Exception as e:  # noqa: BLE001 - a traceback is the fault
+                        bad.append(f"{side} {command}: {type(e).__name__}: {e} {case['text']!r}")
+                        continue
+                    ran[side, command, code] += 1
+                    after = (f.md.read_bytes(), drive.doc.export())
+                    if after == before:
+                        continue
+                    md, export = f.md.read_text(encoding="utf-8"), re.sub(r"[\\*]", "", drive.doc.export())
+                    lost = [t for t in case["tokens"] if t not in md or t not in export]
+                    if lost and code == 0:
+                        # D80 and F80, the rule's one exception to keeping every line: words typed after the label's
+                        # words on the label's own line, its three items right under it, go when the footer is next
+                        # written, as release 0.2.0 drops them
+                        read = before[0].decode("utf-8") if side == "md" else before[1]
+                        lines = read.rstrip("\n").split("\n")
+                        at = md2gdoc._footer_at(lines, "doc-1")
+                        if at is not None and md2gdoc._label_opens(lines[at[0]]) and \
+                                all(t in lines[at[0]][md2gdoc._FOOTER_OPENS.match(lines[at[0]]).end():] for t in lost):
+                            ran["words after the label's words, D80"] += 1
+                            continue
+                        third = lines[at[1] - 1] if at is not None else ""
+                        if at is not None and all(t in third.split(None, 2)[2:3][0] if third.split(None, 2)[2:]
+                                                  else False for t in lost):
+                            ran["words after the link on the third item"] += 1
+                            continue
+                        bad.append(f"{side} {command} exit {code}: lost {lost}: {case['text']!r}")
+        self.assertEqual(bad[:5], [])
+        self.assertGreater(sum(v for k, v in ran.items() if k != "no model"), self.COMMANDS)
+
+
+class FooterNeverTakesTheBody(unittest.TestCase):
+    """The QA gate's round 2 (PT-059): whatever is done to the footer's label line, on either side, deleted, reworded,
+    duplicated, moved to the top or left a paragraph, with lines of the body above it that mention either label's
+    words, through `sync` and through `pull`, twice: no line of the body is ever dropped from the md or the gdoc.
+    Where the footer cannot be read, the run refuses or leaves the footer alone; lines that only mention a label's
+    words are never taken for the label (`_label_alone`)."""
+
+    LINK = "https://docs.google.com/document/d/doc-1/edit"
+    LINES = ("# Notes Heading", "Para Alef words.", "- [x] PTOLD the paragraph Read-only Footer For Sync, then items",
+             "- [ ] PTNEW the label becomes the heading Read-only Footer - DO NOT EDIT BELOW, level two",
+             "Para Bet words.", "MENTIONED Read-only Footer - DO NOT EDIT BELOW in a paragraph", "Para Gimel words.")
+    LABEL = "## " + md2gdoc.FOOTER_LABEL
+    OPS = {"deleted": lambda t, l: t.replace(l + "\n\n", ""),
+           "reworded": lambda t, l: t.replace(l, "## Read-only footer, do not edit"),
+           "duplicated": lambda t, l: t.replace(l + "\n", l + "\n\n" + l + "\n"),
+           "moved to the top": lambda t, l: l + "\n\n" + t.replace(l + "\n\n", ""),
+           "left a paragraph": lambda t, l: t.replace(l, md2gdoc.FOOTER_LABEL)}
+
+    def setUp(self):
+        here = mock.patch.object(md2gdoc, "repo_path", lambda md: "notes/case.md")
+        here.start()
+        self.addCleanup(here.stop)
+
+    @staticmethod
+    def words(line: str) -> str:
+        return re.sub(r"[^A-Za-z ]", "", line).split()[1] if line.startswith("- [") else \
+            re.sub(r"[^A-Za-z ]", "", line).split()[0]
+
+    def test_no_line_of_the_body_is_dropped(self):
+        body = "\n\n".join(self.LINES[:2]) + "\n\n" + "\n".join(self.LINES[2:4]) + "\n\n" + \
+            "\n\n".join(self.LINES[4:]) + "\n"
+        tokens = [self.words(x) for x in self.LINES]
+        ran = collections.Counter()
+        for side in ("md", "gdoc"):
+            for name, op in self.OPS.items():
+                for command in ("sync", "pull"):
+                    with self.subTest(side=side, op=name, command=command):
+                        f = Folder()
+                        self.addCleanup(f.close)
+                        foot = md2gdoc.footer_now(f.md, self.LINK)
+                        whole = md2gdoc.with_footer(body, md2gdoc.Footer(foot, 2))
+                        changed = op(whole, self.LABEL)
+                        self.assertNotEqual(changed, whole)
+                        doc = D.Doc.parse(changed if side == "gdoc" else whole, exact=False)
+                        drive = ModelDrive(doc)
+                        f.put(changed if side == "md" else whole, whole,
+                              D.Doc.parse(whole, exact=False).export(), footer=True)
+                        for n in range(2):
+                            code, out, err = f.run(drive, command)
+                            self.assertIn(code, (0, 2, 3), err)
+                            ran[code] += 1
+                            md, export = f.md.read_text(encoding="utf-8"), drive.doc.export()
+                            for token in tokens:
+                                self.assertIn(token, md, f"run {n + 1}: {err}")
+                                self.assertIn(token, re.sub(r"[\\*]", "", export), f"run {n + 1}: {err}")
+        self.assertEqual(sum(ran.values()), 2 * 2 * len(self.OPS) * 2)
+
+    def test_words_typed_after_the_link_keep_the_file_syncing(self):
+        """The QA gate's round 4: words typed after the footer's link, at the gdoc's end where the cursor lands, or at
+        the md's: the line stays the footer's third item, its link opening it, and the words go at the footer's next
+        write (docs/limits.md); then a task ticked and a line a tool appends after the footer, every sync exit 0, one
+        footer on each side, the sync after quiet. On a body as chadkit/tasks.md holds it: task lists under headings,
+        lines that quote both labels."""
+        body = "# Tasks\n\n## Open\n\n" + "".join(f"- [ ] PT-{100 + n} task {n}\n" for n in range(12)) + \
+            "- [ ] PT-059 the label becomes the heading Read-only Footer - DO NOT EDIT BELOW\n\n## Done\n\n" + \
+            "- [x] PT-047 the paragraph Read-only Footer For Sync, then items\n" + \
+            "".join(f"- [x] PT-{200 + n} done {n}\n" for n in range(6))
+        for side in ("gdoc", "md"):
+            with self.subTest(side=side):
+                f = Folder()
+                self.addCleanup(f.close)
+                whole = md2gdoc.with_footer(body, md2gdoc.Footer(md2gdoc.footer_now(f.md, self.LINK), 0))
+                doc = D.Doc.parse(whole, exact=False)
+                doc.apply(md2gdoc.label_plan("doc-1", doc.export(), doc.get(), 2).requests())  # as `init` leaves it
+                drive = ModelDrive(doc)
+                md = md2gdoc.with_footer(body, md2gdoc.split_footer(whole, "doc-1")[1])
+                md = md.replace(md2gdoc.FOOTER_LABEL_OLD + "\n\n*", "## " + md2gdoc.FOOTER_LABEL + "\n\n*")
+                f.put(md, md, drive.doc.export(), footer=True)
+                if side == "gdoc":
+                    end = drive.doc.get()["body"]["content"][-1]["endIndex"] - 1
+                    drive.doc.apply([{"insertText": {"location": {"index": end}, "text": " typed words"}}])
+                else:
+                    f.md.write_text(md.rstrip("\n") + " typed words\n", encoding="utf-8", newline="\n")
+                for step in ("typed", "ticked", "appended"):
+                    if step == "ticked":
+                        text = f.md.read_text(encoding="utf-8").replace("- [ ] PT-059", "- [x] PT-059", 1)
+                        f.md.write_text(text, encoding="utf-8", newline="\n")
+                    if step == "appended":
+                        f.md.write_text(f.md.read_text(encoding="utf-8") + "- [ ] PT-094 appended after\n",
+                                        encoding="utf-8", newline="\n")
+                    code, out, err = f.run(drive, "sync")
+                    self.assertEqual(code, 0, f"{step}: {err}")
+                    for got in (f.md.read_text(encoding="utf-8"), drive.doc.export()):
+                        self.assertEqual(got.count(md2gdoc.FOOTER_MARK), 1, f"{step}: {got[-400:]}")
+                        self.assertIn("PT-059 the label", got)
+                    self.assertIn("in sync", f.run(drive, "sync")[1], step)
+                for got in (f.md.read_text(encoding="utf-8"), drive.doc.export()):
+                    self.assertNotIn("typed words", got)  # dropped at the footer's next write
+                    self.assertIn("PT-094 appended after", got)
+                self.assertIn("- [x] PT-059", f.md.read_text(encoding="utf-8"))  # the gdoc's tick its literal form
+
+    def test_a_label_left_a_paragraph_is_read_without_the_gdoc_s_id(self):
+        """`init` reads an md's footer without the gdoc's id: its label the new words alone as a paragraph is read
+        (LABEL_PLAIN), so `init` writes no second footer; the words beside other words are not."""
+        items = "".join(f"* {x}\n" for x in md2gdoc.footer_now(Path("x.md"), self.LINK))
+        self.assertTrue(md2gdoc._label_opens("##### " + md2gdoc.FOOTER_LABEL + " QQFOOT"))
+        self.assertFalse(md2gdoc._label_opens("###### " + md2gdoc.FOOTER_LABEL + " QQFOOT"))  # levels 1 to 5 alone
+        for label, read in ((md2gdoc.FOOTER_LABEL, True), ("Note: " + md2gdoc.FOOTER_LABEL, False)):
+            body, footer = md2gdoc.split_footer("Alpha para.\n\n" + label + "\n\n" + items)
+            self.assertEqual((footer is not None, getattr(footer, "level", None)),
+                             (read, md2gdoc.LABEL_PLAIN if read else None), label)
+
+
+# PT-059, step 2: the shapes a write beside the gdoc's heading label sends that SHAPES does not hold, on the model;
+# the live run's stage 9 proves them (tests/roundtrip/live.py, `STAGE_9`), and until it has, `proven` refuses them
+HEADING_LABEL_SHAPES = frozenset({
+    ("insertText", "\nw\n", "empty", "start", "edge", "edge", ""),  # a paragraph right above the heading label, at
+    # the empty paragraph there: after a table, a quote, a rule, or a heading a sync wrote under a paragraph
+    ("insertText", "w\n\n", "heading", "start", "edge", "plain", ""),  # a paragraph right above the heading label
+    # with no empty one there, at the label's start: after a heading of the import or one a sync wrote right under a
+    # heading (N1a's), or first in the gdoc. Neither insert names the label after it: once in SHAPES, both read as
+    # proven at any empty paragraph's or heading's start, though `_label_next`'s recipe alone sends them
+    ("updateParagraphStyle", "normal", "heading", "paras", "heading", "heading", ""),  # it made a paragraph again,
+    ("updateParagraphStyle", "normal", "heading", "paras", "edge", "heading", ""),  # after a heading, first
+    ("insertTable", "", "empty", "text", "para", "heading", ""),  # a table right above the label after a paragraph
+})
+
+
+class FooterHeading(unittest.TestCase):
+    """PT-059: the heading label in the gdoc, `GDOC_LEVEL` 2, the default since the live run's stage 9. The old label
+    made the heading in the batch of the gdoc's next write for an edit, and by `init` and `--replace` after their
+    whole replace, which sends the old label; every write at the body's end that release 0.2.0 makes before the old
+    label made before the heading, by the recipes of `_new_before` and `_new_table` where it stands right above it,
+    each shape of HEADING_LABEL_SHAPES in SHAPES since that run. Where a label's change is not proven, the gdoc's
+    label is kept and the rest written (the safety net, `_planned`)."""
+
+    LINK = "https://docs.google.com/document/d/doc-1/edit"
+    LAST = {"para": "Omega para.", "item": "- Omega item", "box": "- [ ] Omega task", "ticked": "- [x] Omega done",
+            "numbered": "1. Omega first", "heading": "## Omega heading",
+            "table": "| a | b |\n| --- | --- |\n| c | d |", "quote": "> Omega quote.", "code": "```\nomega = 1\n```",
+            "rule": "---"}
+    NEW = {"para": "Delta new words.", "item": "- Delta item", "box": "- [ ] Delta task", "numbered": "1. Delta first",
+           "heading": "## Delta heading", "table": "| x | y |\n| --- | --- |\n| z | w |", "quote": "> Delta quote.",
+           "code": "```\ndelta = 1\n```"}
+    # probe 1 of the work file: what release 0.2.0 writes at the body's end before the old label, the 21 with TYPED
+    WRITTEN = {"para": ("para", "item", "box", "heading", "table", "quote", "code"), "item": ("para", "item"),
+               "box": ("para", "box"), "ticked": ("para", "box"), "numbered": ("numbered",),
+               "heading": ("para", "heading"), "table": ("para",), "quote": ("para",), "code": ("para",),
+               "rule": ("para",)}
+    LISTS = ("item", "box", "ticked", "numbered")
+    TYPED = "- [ ] T-003 typed under the footer\n"  # a task line a tool appended, as chadkit/tasks.md holds
+
+    def setUp(self):
+        here = mock.patch.object(md2gdoc, "repo_path", lambda md: "notes/case.md")  # the footer's path as written
+        here.start()
+        self.addCleanup(here.stop)
+
+    def test_the_run_s_shapes_are_proven(self):
+        """Stage 9's shapes, each sent and applied in both runs of a measurement as the model gave it, are in SHAPES
+        (tests/roundtrip/live/item-N1a.json, item-N1c.json, item-N2.json), and the gdoc's label is the heading by
+        default."""
+        self.assertEqual(md2gdoc.GDOC_LEVEL, 2)
+        self.assertLessEqual(HEADING_LABEL_SHAPES, md2gdoc.SHAPES)
+
+    def added(self, lk: str, nk: str) -> str:
+        same = lk in self.LISTS and nk in self.LISTS and (lk == nk or {lk, nk} <= {"box", "ticked"})
+        return self.NEW[nk] + "\n" if same else "\n" + self.NEW[nk] + "\n"
+
+    def converted(self, body: str, foot: list[str]) -> D.Doc:
+        """The gdoc of `body` as 0.2.0 leaves it, the old label imported, then made the heading by `label_plan`."""
+        doc = D.Doc.parse(md2gdoc.with_footer(body, md2gdoc.Footer(foot, 0)), exact=False)
+        plan = md2gdoc.label_plan("doc-1", doc.export(), doc.get(), 2)
+        if plan is not None:
+            doc.apply(plan.requests())
+        return doc
+
+    def sync(self, f: Folder, drive, *argv) -> tuple:
+        n = len(drive.calls)
+        code, out, err = f.run(drive, "sync", *argv)
+        return code, way(drive, n, code), out, err
+
+    def check_written(self, f: Folder, drive, code, how, err, what, level: int = 2):
+        """Exit 0, the gdoc as the md, one footer on each side, the gdoc's label at `level`, the heading but where it
+        stays the old label (`_code_last`), the next sync quiet."""
+        self.assertEqual(code, 0, f"{what}: {err}")
+        text, export = f.md.read_text(encoding="utf-8"), drive.doc.export()
+        body = md2gdoc.split_footer(text, "doc-1")[0]
+        self.assertEqual(holds(md2gdoc.as_blocks(md2gdoc.split_footer(export, "doc-1")[0], body)), holds(body), what)
+        for side in (text, export):
+            self.assertEqual(side.count(md2gdoc.FOOTER_MARK), 1, what)
+        self.assertEqual(md2gdoc.split_footer(text, "doc-1")[1].level, 2, what)
+        self.assertEqual(md2gdoc.split_footer(export, "doc-1")[1].level, level, what)
+        self.assertIn("in sync", f.run(drive, "sync")[1], what)
+
+    def test_the_writes_at_the_body_s_end(self):
+        """The 21 of probe 1, the task line typed under the footer among them, each on a gdoc whose old label was made
+        the heading, then a paragraph added under the new block by a second sync where 0.2.0 writes one: each
+        written, the gdoc as the md, its label the heading (after a code block the old label until the write after),
+        the sync after it quiet: 40 syncs."""
+        written = 0
+        for lk, last in self.LAST.items():
+            body = "Alpha para.\n\n" + last + "\n"
+            for nk in self.WRITTEN[lk] + (("typed",) if lk == "ticked" else ()):
+                what = f"{lk} then {nk}"
+                with self.subTest(what):
+                    f = Folder()
+                    self.addCleanup(f.close)
+                    foot = md2gdoc.footer_now(f.md, self.LINK)
+                    doc = self.converted(body, foot)
+                    drive = ModelDrive(doc)
+                    start = md2gdoc.with_footer(body, foot)
+                    md_text = start + self.TYPED if nk == "typed" else \
+                        md2gdoc.with_footer(body + self.added(lk, nk), foot)
+                    f.put(md_text, start, doc.export(), footer=True)
+                    code, how, out, err = self.sync(f, drive)
+                    # after a code block the old label stays, then is made the heading by the write after it
+                    self.check_written(f, drive, code, how, err, what, 0 if lk == "code" else 2)
+                    written += 1
+                    if nk in ("numbered", "typed"):  # 0.2.0 writes no paragraph after a numbered item
+                        continue
+                    text = f.md.read_text(encoding="utf-8")
+                    new, footer = md2gdoc.split_footer(text, "doc-1")
+                    f.md.write_text(md2gdoc.with_footer(new + "\nENDLINE here.\n", footer), encoding="utf-8",
+                                    newline="\n")
+                    code, how, out, err = self.sync(f, drive)
+                    self.check_written(f, drive, code, how, err, what + ", then a paragraph under it")
+                    written += 1
+        self.assertEqual(written, 40)
+
+    def test_the_conversion_after_each_last_block(self):
+        """The old label made the heading in the batch of a word changed above it, and in that of the time line
+        alone, after each kind of last block and under no body, every shape proven; but after a code block, where the
+        heading would stop a later delete of the block (`_code_last`), the old label kept, the rest written as before
+        PT-059. The gdoc then reads its footer, its time the new one."""
+        foot = [md2gdoc.FOOTER_MARK + "2026-01-01 10:00am UTC", "`notes/case.md`", self.LINK]
+        new = [md2gdoc.FOOTER_MARK + "2026-01-02 11:00am UTC", *foot[1:]]
+        for lk, last in (*self.LAST.items(), ("nothing", "")):
+            body = "Alpha para.\n\n" + last + "\n" if last else ""
+            for edit in ("a word", "the time"):
+                what = f"after {lk}, {edit}"
+                after = body.replace("Alpha", "Alpha changed") if edit == "a word" else body
+                if edit == "a word" and not body:
+                    continue
+                with self.subTest(what):
+                    doc = D.Doc.parse(md2gdoc.with_footer(body, md2gdoc.Footer(foot, 0)), exact=False)
+                    get, export = doc.get(), doc.export()
+                    f = Folder()
+                    self.addCleanup(f.close)
+                    f.put(body, body, export)
+                    state = f.state()
+                    plan, kept = md2gdoc._planned(types.SimpleNamespace(), state, export, get, body, after,
+                                                  md2gdoc.split_footer(export, "doc-1")[1],
+                                                  md2gdoc.Footer(new, 2))
+                    self.assertEqual(kept, "", what)
+                    shapes = md2gdoc.request_shapes(get, plan.requests())
+                    self.assertTrue(all(md2gdoc.proven(x) for x in shapes), (what, shapes))
+                    doc.apply(plan.requests())
+                    got, footer = md2gdoc.split_footer(doc.export(), "doc-1")
+                    self.assertEqual((holds(got), [x.replace("\\", "") for x in footer]), (holds(after), new), what)
+                    self.assertEqual(footer.level, 0 if lk == "code" else 2, what)
+
+    def test_the_time_line_on_the_item_right_under_the_heading(self):
+        """Gate step 0's gap: the time line's change on the first item right under the heading label, in the layout
+        Google's import of the heading gives (no empty paragraph between), and in the one the conversion leaves: its
+        shapes proven, the gdoc's footer then the new one."""
+        foot = [md2gdoc.FOOTER_MARK + "2026-01-01 10:00am UTC", "`notes/case.md`", self.LINK]
+        new = [md2gdoc.FOOTER_MARK + "2026-01-02 11:00am UTC", *foot[1:]]
+        body = "Alpha para.\n\nBeta para.\n"
+        for layout in ("import", "converted"):
+            with self.subTest(layout):
+                doc = D.Doc.parse(md2gdoc.with_footer(body, md2gdoc.Footer(foot, 2)), exact=False) \
+                    if layout == "import" else self.converted(body, foot)
+                get, export = doc.get(), doc.export()
+                after = body.replace("Beta", "Gamma")
+                plan = md2gdoc.plan_b(get, export, md2gdoc._Apart(body, md2gdoc.Footer(foot, 2)),
+                                      md2gdoc._Apart(after, md2gdoc.Footer(new, 2)), {})
+                md2gdoc.checked(get, plan)
+                shapes = md2gdoc.request_shapes(get, plan.requests())
+                self.assertTrue(all(md2gdoc.proven(x) for x in shapes), shapes)
+                doc.apply(plan.requests())
+                got, footer = md2gdoc.split_footer(doc.export(), "doc-1")
+                self.assertEqual((got, [x.replace("\\", "") for x in footer]), (after, new))
+
+    def test_init_and_replace_send_the_old_label_and_make_it_the_heading(self):
+        """Every whole replace sends the old label (`sent_label`), the heading's import being laid out otherwise
+        (CB-351); `init` and `sync --replace` then make it the heading by `label_plan`'s proven requests, one batch,
+        the gdoc read again, its state the read after; after a code block, where that is not proven, the old label
+        stays. The md holds the heading; the next sync is quiet."""
+        code_body = "Alpha para.\n\n```\ncode line\n```\n"
+        for body in (code_body, "Alpha.\n\n```\nopen\n", "Alpha para.\n\nBeta para.\n", "Alpha para.\n\n- one\n",
+                     "> A quote.\n", "P.\n\n| a | b |\n| --- | --- |\n| c | d |\n", ""):
+            with self.subTest(body=body):
+                foot = [md2gdoc.FOOTER_MARK + "2026-01-01 10:00am UTC", "`notes/case.md`", self.LINK]
+                for footer in (foot, md2gdoc.Footer(foot, 3), md2gdoc.Footer(foot, 0)):
+                    sent = md2gdoc.to_send(body, footer)
+                    self.assertEqual(sent.count(md2gdoc.FOOTER_LABEL_OLD + "\n"), 1, body)
+                    self.assertNotIn(md2gdoc.FOOTER_LABEL, sent)
+                    self.assertEqual(md2gdoc.split_footer(sent, "doc-1")[1], foot)
+                    self.assertEqual(md2gdoc.closed_text(md2gdoc.with_footer(body, footer), "doc-1"), sent)
+                f = Folder()
+                self.addCleanup(f.close)
+                f.md.write_text(body, encoding="utf-8", newline="\n")
+                drive = ImportingDrive(D.Doc.parse("x\n", exact=False))
+                code, out, err = f.run(drive, "init")
+                self.assertEqual(code, 0, err)
+                heading = body.strip() and body != code_body and not body.endswith("open\n")
+                self.assertEqual([c for c in drive.calls if c in WRITES], ["create", "update"] + ["batch_update"] *
+                                 bool(heading) if body.strip() else ["create", "update", "batch_update"])
+                export, text = drive.doc.export(), f.md.read_text(encoding="utf-8")
+                self.assertEqual(md2gdoc.split_footer(export, "doc-1")[1].level,
+                                 2 if heading or not body.strip() else 0)
+                self.assertEqual(md2gdoc.split_footer(text, "doc-1")[1].level, 2)
+                self.assertEqual(f.state()["snapshot"], md2gdoc.split_footer(export, "doc-1")[0])  # the read after
+                self.assertIn("in sync", f.run(drive, "sync")[1])
+                if not body.strip():
+                    continue
+                n = len(drive.calls)
+                f.md.write_text(md2gdoc.with_footer(md2gdoc.split_footer(text, "doc-1")[0] + "\nZeta para.\n",
+                                                    md2gdoc.split_footer(text, "doc-1")[1]), encoding="utf-8",
+                                newline="\n")
+                code, out, err = f.run(drive, "sync", "--replace")
+                self.assertEqual(code, 0, err)
+                self.assertEqual([c for c in drive.calls[n:] if c in WRITES][:1], ["update"])
+                self.assertEqual(md2gdoc.split_footer(drive.doc.export(), "doc-1")[1].level,  # under a paragraph,
+                                 0 if body.endswith("open\n") else 2)  # but in the block still open
+                self.assertIn("in sync", f.run(drive, "sync")[1])
+
+    def test_every_writing_command_leaves_the_heading_on_both_sides(self):
+        """Gate finding 2 of 2026-12-22, on the default settings, no patch of the label: `init`, then an edit written
+        by `sync`, by `push`, a gdoc edit by `pull`, an edit by `auto --run`, and `sync --replace`; after each, the md
+        and the gdoc each end with one footer whose label is the heading of level 2, and the next sync is quiet."""
+        f = Folder()
+        self.addCleanup(f.close)
+        f.md.write_text("Alpha para.\n\nBeta para.\n", encoding="utf-8", newline="\n")
+        drive = ImportingDrive(D.Doc.parse("x\n", exact=False))
+
+        def both(what):
+            for side in (f.md.read_text(encoding="utf-8"), drive.doc.export()):
+                footer = md2gdoc.split_footer(side, "doc-1")[1]
+                self.assertEqual((side.count(md2gdoc.FOOTER_MARK), getattr(footer, "level", None)), (1, 2), what)
+            self.assertIn("in sync", f.run(drive, "sync")[1], what)
+
+        def edit(old, new):
+            f.md.write_text(f.md.read_text(encoding="utf-8").replace(old, new), encoding="utf-8", newline="\n")
+        self.assertEqual(f.run(drive, "init")[0], 0)
+        both("init")
+        for argv, old, new in ((("sync",), "Beta", "Gamma"), (("push",), "Gamma", "Delta")):
+            edit(old, new)
+            self.assertEqual(f.run(drive, *argv)[0], 0, argv)
+            both(argv[0])
+        at = next(a for a, p, _, _ in drive.doc.located()[0] if p.text.startswith("Alpha"))
+        drive.doc.apply([{"insertText": {"location": {"index": at}, "text": "New "}}])
+        self.assertEqual(f.run(drive, "pull")[0], 0)
+        self.assertTrue(f.md.read_text(encoding="utf-8").startswith("New Alpha"))
+        both("pull")
+        edit("Delta", "Epsilon")
+        out, err = io.StringIO(), io.StringIO()
+        cfg = tempfile.TemporaryDirectory()  # `auto --run` logs its run in the profile's folder: a folder of its own
+        self.addCleanup(cfg.cleanup)
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), \
+                mock.patch.dict(os.environ, {"MD2GDOC_CONFIG_DIR": cfg.name}):
+            code = md2gdoc.main(["auto", str(f.md), "--run"], drive=lambda account, scope, login=True: drive)
+        self.assertEqual(code, 0, err.getvalue())
+        both("auto --run")
+        edit("Epsilon", "Zeta")
+        self.assertEqual(f.run(drive, "sync", "--replace")[0], 0)
+        both("sync --replace")
+
+    def test_the_heading_label_and_control_characters(self):
+        """PT-088 beside PT-059: an md with the heading label and a form feed in its body is refused before any call
+        to Google, exit 3, nothing written; a gdoc's line break U+000B, carried into an md whose label is the
+        heading, is made a space there (`controls_taken`), the label kept, one footer, the next sync quiet."""
+        md = md2gdoc.with_footer("Alpha para.\n\nBeta para.\n", md2gdoc.footer_now(Path("x.md"), self.LINK))
+        f = Folder()
+        self.addCleanup(f.close)
+        doc = self.converted("Alpha para.\n\nBeta para.\n", md2gdoc.split_footer(md, "doc-1")[1])
+        drive = ModelDrive(doc)
+        f.put(md.replace("Beta para.", "Beta\x0cpara."), md, doc.export(), footer=True)
+        before = (f.files(), doc.export())
+        code, out, err = f.run(drive, "sync", "--json")
+        self.assertEqual((code, json.loads(out)["reason"]), (3, "refused_control_chars"), err)
+        self.assertEqual(((f.files(), drive.doc.export()), drive.calls), (before, []))
+        f.md.write_text(md, encoding="utf-8", newline="\n")
+        at = next(a for a, p, _, _ in drive.doc.located()[0] if p.text.startswith("Beta"))
+        drive.doc.apply([{"insertText": {"location": {"index": at + 4}, "text": "\x0bnew"}}])
+        code, out, err = f.run(drive, "sync")
+        self.assertEqual(code, 0, err)
+        text = f.md.read_text(encoding="utf-8")
+        self.assertIsNone(md2gdoc.CONTROL.search(text), repr(text))
+        self.assertIn("new", md2gdoc.split_footer(text, "doc-1")[0])
+        self.assertEqual((text.count(md2gdoc.FOOTER_MARK), md2gdoc.split_footer(text, "doc-1")[1].level), (1, 2))
+        self.assertIn("in sync", f.run(drive, "sync")[1])
+
+    def test_a_body_heading_of_the_label_s_words_gets_no_recipe(self):
+        """A heading in the body with the label's words, the footer below it or none: `_label_next` reads it as no
+        label, since the footer's items do not follow it, so a paragraph put in right above it after a quote or first
+        in the gdoc is refused as before PT-059, exit 3, nothing written, never by the label's recipes."""
+        head = "## " + md2gdoc.FOOTER_LABEL + "\n\nGamma para.\n"
+        for pre in ("Alpha para.\n\n> A quote.\n\n", ""):
+            for footer in (True, False):
+                with self.subTest(pre=pre, footer=footer):
+                    f = Folder()
+                    self.addCleanup(f.close)
+                    foot = md2gdoc.footer_now(f.md, self.LINK)
+                    before, after = pre + head, pre + "Delta new words.\n\n" + head
+                    if footer:
+                        before, after = (md2gdoc.with_footer(x, foot) for x in (before, after))
+                    doc = D.Doc.parse(before, exact=False)
+                    du = [u for u in md2gdoc.doc_units(doc.get()) if u["kind"] == "heading"][0]
+                    self.assertFalse(md2gdoc._label_next(du, doc.get()))
+                    drive = ModelDrive(doc)
+                    f.put(after, before, doc.export(), footer=footer)
+                    exported = drive.doc.export()
+                    code, out, err = f.run(drive, "sync")
+                    self.assertEqual((code, drive.batches, drive.doc.export()), (3, [], exported), err)
+        doc = self.converted("Alpha para.\n", md2gdoc.footer_now(Path("x.md"), self.LINK))
+        label = [u for u in md2gdoc.doc_units(doc.get()) if u["kind"] == "heading"][-1]
+        self.assertTrue(md2gdoc._label_next(label, doc.get()))  # the footer's own, its items after it
+
+    def test_a_label_left_a_paragraph_is_made_the_heading_again(self):
+        """The label's words left a paragraph, no heading, as Google might leave them after the delete of everything
+        above the footer (unmeasured) or a person does: read as the footer (LABEL_PLAIN), and made the heading again at
+        that side's next write for an edit, in the gdoc by requests every one proven, under a body; under none, where
+        the first paragraph put in moves it, at the write after that; a sync with nothing changed writes nothing."""
+        for body in ("Alpha para.\n\nBeta para.\n", ""):
+            with self.subTest(body=body):
+                f = Folder()
+                self.addCleanup(f.close)
+                foot = md2gdoc.footer_now(f.md, self.LINK)
+                plain = md2gdoc.with_footer(body, md2gdoc.Footer(foot, md2gdoc.LABEL_PLAIN))
+                self.assertEqual(md2gdoc.split_footer(plain, "doc-1")[1].level, md2gdoc.LABEL_PLAIN)
+                doc = D.Doc.parse(plain, exact=False)
+                drive = ModelDrive(doc)
+                f.put(plain, plain, doc.export(), footer=True)
+                self.assertIn("in sync", f.run(drive, "sync")[1])
+                self.assertEqual(drive.batches, [])
+                for new in ((body or "Gamma para.\n").replace("Beta", "Gamma"), "Gamma para.\n\nDelta para.\n")[
+                        :1 if body else 2]:
+                    md, footer = md2gdoc.split_footer(f.md.read_text(encoding="utf-8"), "doc-1")
+                    f.md.write_text(md2gdoc.with_footer(new, footer), encoding="utf-8", newline="\n")
+                    get = drive.doc.get()
+                    code, out, err = f.run(drive, "sync")
+                    self.assertEqual(code, 0, err)
+                    shapes = md2gdoc.request_shapes(get, drive.batches[-1])
+                    self.assertTrue(all(md2gdoc.proven(x) for x in shapes), shapes)
+                for side in (f.md.read_text(encoding="utf-8"), drive.doc.export()):
+                    self.assertEqual(md2gdoc.split_footer(side, "doc-1")[1].level, 2, side)
+                self.assertIn("in sync", f.run(drive, "sync")[1])
+
+    def test_a_file_group_keeps_each_file_s_level(self):
+        """`write_group`: a file group's joined text written back, each file's footer with its own path; a file that
+        holds a heading label of another level keeps it, one that holds the old label gets the joined text's heading
+        when it is written, and one whose body did not change keeps its bytes, old label and all."""
+        with tempfile.TemporaryDirectory() as tmp:
+            md, b, c = (Path(tmp) / n for n in ("a.md", "b.md", "c.md"))
+            state = {"doc_id": "doc-1", "files": ["b.md", "c.md"]}
+            foot = [md2gdoc.FOOTER_MARK + "2026-01-01 10:00am UTC", "`x.md`", self.LINK]
+            for path, body, level in ((md, "Alpha para.\n", 2), (b, "Beta para.\n", 4), (c, "Gamma para.\n", 0)):
+                path.write_text(md2gdoc.with_footer(body, md2gdoc.Footer(foot, level)), encoding="utf-8", newline="\n")
+            kept = c.read_bytes()
+            joined = md2gdoc.read_group(md, state)
+            body, footer = md2gdoc.split_footer(joined, "doc-1")
+            new = [md2gdoc.FOOTER_MARK + "2026-01-02 11:00am UTC", *foot[1:]]
+            self.assertTrue(md2gdoc.write_group(md, md2gdoc.with_footer(body.replace("Beta", "Beta two").replace(
+                "Alpha", "Alpha two"), md2gdoc.Footer(new, 2)), state))
+            levels = [md2gdoc.split_footer(p.read_text(encoding="utf-8"), "doc-1")[1].level for p in (md, b)]
+            self.assertEqual(levels, [2, 4])
+            self.assertEqual(c.read_bytes(), kept)
+            c.write_text(c.read_text(encoding="utf-8").replace("Gamma", "Gamma two"), encoding="utf-8", newline="\n")
+            joined = md2gdoc.read_group(md, state)
+            body, _ = md2gdoc.split_footer(joined, "doc-1")
+            md2gdoc.write_group(md, md2gdoc.with_footer(body.replace("Gamma two", "Gamma three"),
+                                                        md2gdoc.Footer(new, 2)), state)
+            self.assertEqual(md2gdoc.split_footer(c.read_text(encoding="utf-8"), "doc-1")[1].level, 2)
+
+    def test_a_label_batch_google_refuses_is_said(self):
+        """`init`'s batch that makes the old label the heading, refused by Google (400, 429, 503) or cut by the
+        network: the gdoc keeps the old label, exit 0, the state saved, the refusal said among the warnings and in
+        `--json`'s `label_refused`, the next sync quiet."""
+        class Refuses(ImportingDrive):
+            def batch_update(self, doc_id, requests, revision_id=None):
+                self.calls.append("batch_update")
+                raise self.error
+        for error, argv in ((HttpError(400, "Invalid requests[0].updateParagraphStyle"), ()),
+                            (HttpError(400, "Invalid requests[0].updateParagraphStyle"), ("--json",)),
+                            (HttpError(429, "Quota exceeded"), ()), (HttpError(503, "Backend Error"), ("--json",)),
+                            (ConnectionResetError("Connection reset by peer"), ())):
+            with self.subTest(error=str(error), argv=argv):
+                f = Folder()
+                self.addCleanup(f.close)
+                f.md.write_text("Alpha para.\n\nBeta para.\n", encoding="utf-8", newline="\n")
+                drive = Refuses(D.Doc.parse("x\n", exact=False))
+                drive.error = error
+                code, out, err = f.run(drive, "init", *argv)
+                self.assertEqual(code, 0, err)
+                self.assertEqual([c for c in drive.calls if c in WRITES], ["create", "update", "batch_update"])
+                self.assertEqual(f.state()["rules"], md2gdoc.RULES_B)  # the state saved
+                said = json.loads(out)["label_refused"]["message"] if argv else err
+                self.assertIn(str(error), said)
+                if not argv:
+                    self.assertIn("the gdoc's footer label is left the old one", err)
+                self.assertEqual(md2gdoc.split_footer(drive.doc.export(), "doc-1")[1].level, 0)
+                self.assertIn("in sync", f.run(drive, "sync")[1])
 
 
 if __name__ == "__main__":
