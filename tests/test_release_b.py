@@ -839,7 +839,8 @@ class ControlCharacters(_Folder):
         code, out, err = self.run_at(ExportDrive(TL_DOC), "status", "--json")
         obj = json.loads(out)
         self.assertEqual((code, obj["reason"], obj["control"][0]["lines"]), (0, "status", [3, 9]))
-        self.assertIn(f"the next sync or push is refused: {self.md} holds a control character on lines 3 and 9", out)
+        self.assertIn(f"the next sync or push is refused: {self.md} holds a control character on lines 3 and 9",
+                      obj["message"])  # the parsed value: JSON escapes a Windows path's backslashes in the raw text
 
     def test_init_is_refused_and_makes_no_doc_and_no_state_file(self):
         self.md.write_text(TL.replace("Alpha", "Al\x0cpha"), encoding="utf-8")

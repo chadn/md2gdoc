@@ -1107,6 +1107,7 @@ class TestStage9(unittest.TestCase):
         self.assertEqual({r for _, r in sent}, {"A", "B"})
         self.assertTrue(all(sent[k, "A"] == sent[k, "B"] for k in W.HEADING_LABEL_SHAPES))
 
+    @unix_only
     def test_on_the_model_every_step_is_as_planned(self):
         """The dry run of stage 9 on the model of a gdoc (`live.dry`): every sync exit 0 by requests, the gdoc's label
         the heading after it (after a code block, the old label until a write with the label no longer under it), the

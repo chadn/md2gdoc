@@ -6104,6 +6104,9 @@ def shapes_sent(run: dict) -> list:
     """For each step of the run that sent a batch, the request shapes of it (`md2gdoc.request_shapes`, on the Doc
     read before it) that md2gdoc did not hold proven (`proven`) when the run was made: the record of what a step 6
     may move into SHAPES, kept as it was then."""
+    if "before" not in run:  # a run that failed at its start (`run_product`): its own error said, not a KeyError
+        said = run.get("error") or {k: v for k, v in run.get("init", {}).items() if k in ("exit", "crash", "stderr")}
+        raise RuntimeError(f"run {run.get('run')} failed before its first read, so it has no steps: {said}"[:1500])
     out = []
     for step, before, _ in pilot.states(run):
         reqs = batch_of(step)
